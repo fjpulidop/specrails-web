@@ -37,11 +37,21 @@ A settled intent offers two equal paths. Neither is recommended; you choose.
 
 Choose **Explore**. A confirmation opens: Specrails creates an isolated worktree where the agent can write code, and your main branch is not touched. Press **Start Intent**. A placeholder spec carrying your intent appears on the board with the **In Intent** label; click it to jump back to the mission. You can also start any existing spec in Intent with **Start in Intent** on the board or in the spec detail.
 
+## Work across several repositories
+
+An Intent can work in several repositories of the project. The intent card names them (“Works in A, B, C”), and the agent can add another repository when it needs one.
+
+- Each repository gets its own worktree, and all of them are on the same branch. The agent writes only inside them.
+- The launch order is recorded as dependencies between the repositories’ pull requests (A → B, or A & B → C) and shown as waves, such as “A → B & C”.
+- Each repository has its own OpenSpec change.
+
+See [one project, several repositories](/docs/getting-started-multiple-repositories).
+
 ## Stay in control while you build
 
 A bar above the composer shows the worktree branch, the files changed with lines added and removed, and the real cost as billed by the provider (never an estimate).
 
-- **View changes** lists every changed file with its status and +/−.
+- **View changes** lists every changed file with its status and +/−, in every repository, measured from the commit the Intent started from.
 - **Pause Intent** stops the agent and keeps the worktree and the spec. The mission then offers **Resume Intent**, even after an app restart.
 - **Discard** deletes the worktree, its branch and the placeholder spec, after a confirmation. A spec that existed before comes back exactly as it was.
 - **Interrupt anytime**: write while the agent is working and your message interrupts the current step.
@@ -50,9 +60,26 @@ Intent writes only inside its worktree; outside Intent, missions stay read-only.
 
 ## Hand off
 
-When you are happy with the result, press **Hand off**. The row reads **Ready to turn into a PR**, with a rail, engine, model and effort already chosen for you. Adjust them if you like and press **Launch**, or **Not yet** to go back. If the review limit or a budget is reached, the line says so and nothing launches.
+When you are happy with the result, press **Hand off**. It is refused while nothing has been built yet, that is, while no file has changed in any repository. The row reads **Ready to turn into a PR**, with a rail, engine, model and effort already chosen for you. Adjust them if you like and press **Launch**, or **Not yet** to go back. If the review limit or a budget is reached, the line says so and nothing launches.
 
 The rail derives the spec and the OpenSpec change from what you built, verifies and reviews them, archives the change and delivers as any run does. The delivery card appears in the mission, and the [review packet](/docs/missions-review-and-delivery) shows how much of the change the derived spec explains. If the run fails for a technical reason, the work returns to the Intent intact.
+
+With several repositories, Hand off freezes every worktree and launches one delivery for the group, with one pull request per repository. Each pull request description has a “Part of a multi-repository change” block that lists the sibling repositories with their pull request links and “Merge after: …”. When the run succeeds, each repository’s OpenSpec change is archived and its specs are merged; a change that cannot be archived stays active in that pull request. **Back to Intent** and **Relaunch** work for every repository.
+
+## When a check can’t run here
+
+A run verifies the change with the project’s verification commands or, if there are none, with each repository’s own detected check (a test script in package.json, pytest, go test or cargo test). It also runs the commands that the change’s tasks.md proposes.
+
+When a check cannot run on this machine, for example because there is no check at all, a toolchain is missing or a private registry answers 401, the run stops at the check and says what to add. It does not fail with a cryptic error.
+
+If your CI runs those checks, open **Change how** on the Hand off card and turn on **Leave verification to CI if a check can't run here**. It is off by default.
+
+- A check that cannot run here no longer stops the run. The run goes on to the review, where the reviewer reads the code and the tests, then archives the change and delivers.
+- Checks that can run still decide.
+- The review packet warns that the change was not verified locally and asks you to check the pull request’s CI before merging. The pull request description opens with “Not verified locally.”
+- **Relaunch** keeps your choice.
+
+When a run comes back because a check could not run, the Intent agent offers this option.
 
 ## Jira only at delivery
 

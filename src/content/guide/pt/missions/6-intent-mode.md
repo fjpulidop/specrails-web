@@ -37,11 +37,19 @@ Um intent definido oferece dois caminhos iguais. Nenhum é recomendado; decide v
 
 Escolha **Explorar**. Abre-se uma confirmação: o Specrails cria um worktree isolado onde o agente pode escrever código, e o seu branch principal não é tocado. Prima **Iniciar Intent**. Uma spec provisória com o seu intent aparece no board com a etiqueta **Em Intent**; clique para voltar à missão. Pode também iniciar qualquer spec existente em Intent com **Começar em Intent**, no board ou no detalhe da spec.
 
+## Trabalhar em vários repositórios
+
+Um Intent pode trabalhar em vários repositórios do projeto. O cartão do intent nomeia-os («Trabalha em A, B, C») e o agente pode adicionar outro repositório quando precisar.
+
+- Cada repositório tem o seu próprio worktree, todos no mesmo branch. O agente só escreve dentro deles.
+- A ordem de lançamento fica registada como dependências entre as PR dos repositórios (A → B, ou A & B → C) e é mostrada por vagas, como «A → B & C».
+- Cada repositório tem a sua própria alteração OpenSpec.
+
 ## Mantenha o controlo enquanto constrói
 
 Uma barra acima do compositor mostra o branch do worktree, os ficheiros alterados com linhas adicionadas e removidas, e o custo real faturado pelo fornecedor (nunca uma estimativa).
 
-- **Ver alterações** lista cada ficheiro alterado com o seu estado e +/−.
+- **Ver alterações** lista cada ficheiro alterado com o seu estado e +/−, em todos os repositórios, medido a partir do commit em que o Intent começou.
 - **Pausar Intent** para o agente e mantém o worktree e a spec. A missão oferece então **Retomar Intent**, mesmo após reiniciar a app.
 - **Descartar** apaga o worktree, o seu branch e a spec provisória, após confirmação. Uma spec que já existia volta exatamente como estava.
 - **Interrompa quando quiser**: escreva enquanto o agente trabalha e a sua mensagem interrompe o passo atual.
@@ -50,9 +58,26 @@ O Intent só escreve dentro do seu worktree; fora do Intent, as missões são s�
 
 ## Passar a um rail
 
-Quando o resultado lhe agradar, prima **Passar a um rail**. A linha diz **Pronto para virar uma PR**, com rail, motor, modelo e esforço já escolhidos. Ajuste-os se quiser e prima **Lançar**, ou **Ainda não** para voltar. Se o limite de revisão ou um orçamento for atingido, a linha di-lo e nada é lançado.
+Quando o resultado lhe agradar, prima **Passar a um rail**. É recusado enquanto nada tiver sido construído, ou seja, enquanto nenhum ficheiro tiver mudado em nenhum repositório. A linha diz **Pronto para virar uma PR**, com rail, motor, modelo e esforço já escolhidos. Ajuste-os se quiser e prima **Lançar**, ou **Ainda não** para voltar. Se o limite de revisão ou um orçamento for atingido, a linha di-lo e nada é lançado.
 
 O rail deriva a spec e a alteração OpenSpec do que construiu, verifica-as e revê-as, arquiva a alteração e entrega como qualquer execução. O cartão de entrega aparece na missão, e o [pacote de revisão](/docs/missions-review-and-delivery) mostra quanto da alteração a spec derivada explica. Se a execução falhar por motivo técnico, o trabalho volta intacto ao Intent.
+
+Com vários repositórios, **Passar a um rail** congela todos os worktrees e lança uma única entrega para o grupo, com uma PR por repositório. Cada descrição de PR tem um bloco «Part of a multi-repository change» que lista os outros repositórios com as ligações às suas PR e «Merge after: …». Se a execução tiver êxito, a alteração OpenSpec de cada repositório é arquivada e as suas specs são integradas; uma alteração que não possa ser arquivada continua ativa nessa PR. **Voltar ao Intent** e **Relançar** funcionam para todos os repositórios.
+
+## Quando uma verificação não pode correr aqui
+
+Uma execução verifica a alteração com os comandos de verificação do projeto ou, se não existirem, com a verificação detetada em cada repositório (um script de teste no package.json, pytest, go test ou cargo test). Também corre os comandos que o tasks.md da alteração propõe.
+
+Quando uma verificação não pode correr nesta máquina, por exemplo porque não existe nenhuma, falta uma toolchain ou um registry privado responde 401, a execução para na verificação e diz o que acrescentar. Não falha com um erro críptico.
+
+Se a sua CI corre essas verificações, abra **Ajustar opções** no cartão **Passar a um rail** e ative **Deixar a verificação à CI se uma verificação não puder correr aqui**. Está desativada por omissão.
+
+- Uma verificação que não pode correr aqui já não para a execução. A execução segue para a revisão, onde o revisor lê o código e os testes, depois arquiva a alteração e entrega.
+- As verificações que podem correr continuam a decidir.
+- O pacote de revisão avisa que a alteração não foi verificada localmente e pede que verifique a CI da PR antes de integrar. A descrição da PR começa com «Not verified locally.»
+- **Relançar** mantém a sua escolha.
+
+Quando uma execução volta porque uma verificação não pôde correr, o agente do Intent oferece esta opção.
 
 ## Jira só na entrega
 

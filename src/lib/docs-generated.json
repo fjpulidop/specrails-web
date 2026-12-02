@@ -116,7 +116,8 @@
           "description": "A project is a logical product with one shared backlog. It can contain one repository, several repositories or extra folders used as context.",
           "headings": [
             "Create the project",
-            "Select implementation scope"
+            "Select implementation scope",
+            "Several projects on one repository"
           ]
         },
         "es": {
@@ -124,7 +125,8 @@
           "description": "Un proyecto representa un producto con un único backlog compartido. Puede incluir un repositorio, varios repositorios o carpetas adicionales de contexto.",
           "headings": [
             "Crea el proyecto",
-            "Selecciona dónde implementar"
+            "Selecciona dónde implementar",
+            "Varios proyectos sobre un repositorio"
           ]
         }
       }
@@ -166,7 +168,8 @@
           "description": "Use one shared spec when a feature crosses repository boundaries, such as an API endpoint and the client that consumes it.",
           "headings": [
             "Define the boundaries",
-            "Accept the whole change"
+            "Accept the whole change",
+            "With Intent"
           ]
         },
         "es": {
@@ -174,7 +177,8 @@
           "description": "Usa una spec compartida cuando una función atraviese varios repositorios, por ejemplo un endpoint y el cliente que lo consume.",
           "headings": [
             "Define los límites",
-            "Acepta el cambio completo"
+            "Acepta el cambio completo",
+            "Con Intent"
           ]
         }
       }
@@ -286,6 +290,7 @@
           "description": "An implementation produces evidence and a delivery decision. Review the actual diff and verification for each affected repository before moving the work into your normal checkout or a pull request.",
           "headings": [
             "Understand the actions",
+            "Read the review packet",
             "Resolve a blocked delivery"
           ]
         },
@@ -294,6 +299,7 @@
           "description": "Una implementación produce evidencias y una decisión de entrega. Revisa el diff real y la verificación de cada repositorio antes de llevar el trabajo a tu carpeta habitual o a una pull request.",
           "headings": [
             "Distingue las acciones",
+            "Lee el paquete de revisión",
             "Resuelve una entrega bloqueada"
           ]
         },
@@ -302,6 +308,7 @@
           "description": "Une implémentation fournit des changements et des preuves à examiner. Des tests de base réussis ne prouvent pas que la fonctionnalité demandée existe.",
           "headings": [
             "Choisir l’action",
+            "Lire le dossier de revue",
             "Préserver les résultats partiels"
           ]
         },
@@ -310,6 +317,7 @@
           "description": "Eine Umsetzung liefert Änderungen und Nachweise zur Prüfung. Bestehende grüne Tests allein beweisen nicht, dass die gewünschte Funktion umgesetzt wurde.",
           "headings": [
             "Die passende Aktion wählen",
+            "Das Review-Paket lesen",
             "Teilergebnisse erhalten"
           ]
         },
@@ -318,6 +326,7 @@
           "description": "Uma implementação produz alterações e evidências para rever. Testes de base bem-sucedidos não provam que a funcionalidade pedida foi implementada.",
           "headings": [
             "Escolha a ação",
+            "Leia o pacote de revisão",
             "Preserve os resultados parciais"
           ]
         },
@@ -326,6 +335,7 @@
           "description": "Un’implementazione produce modifiche e prove da esaminare. Il superamento dei test esistenti non dimostra che la funzionalità richiesta sia stata implementata.",
           "headings": [
             "Scegli l’azione",
+            "Leggi il pacchetto di revisione",
             "Conserva i risultati parziali"
           ]
         },
@@ -334,6 +344,7 @@
           "description": "实现会产生需要检查的代码变化和验证证据。已有测试通过，并不证明所要求的功能已经完成。",
           "headings": [
             "区分操作",
+            "阅读评审包",
             "保留部分成果"
           ]
         },
@@ -342,6 +353,7 @@
           "description": "実装は、確認すべき変更と検証結果を作成します。既存のテストが成功しても、要求された機能の完成を証明するものではありません。",
           "headings": [
             "操作を区別する",
+            "レビューパケットを読む",
             "部分的な結果を保つ"
           ]
         }
@@ -409,8 +421,10 @@
             "Where an intent comes from",
             "Explore or Delegate",
             "Start an Intent session",
+            "Work across several repositories",
             "Stay in control while you build",
             "Hand off",
+            "When a check can’t run here",
             "Jira only at delivery",
             "Requirements"
           ]
@@ -423,8 +437,10 @@
             "De dónde sale un intent",
             "Explorar o Delegar",
             "Inicia una sesión Intent",
+            "Trabaja en varios repositorios",
             "Mantén el control mientras construyes",
             "Pasar a un rail",
+            "Cuando una comprobación no puede ejecutarse aquí",
             "Jira solo en la entrega",
             "Requisitos"
           ]
@@ -437,8 +453,10 @@
             "D’où vient un intent",
             "Explorer ou Déléguer",
             "Démarrer une session Intent",
+            "Travailler dans plusieurs dépôts",
             "Gardez le contrôle pendant la construction",
             "Remettre à un rail",
+            "Quand une vérification ne peut pas tourner ici",
             "Jira seulement à la livraison",
             "Prérequis"
           ]
@@ -451,8 +469,10 @@
             "Woher ein Intent kommt",
             "Erkunden oder Delegieren",
             "Eine Intent-Sitzung starten",
+            "In mehreren Repositories arbeiten",
             "Behalten Sie beim Bauen die Kontrolle",
             "Übergeben",
+            "Wenn eine Prüfung hier nicht laufen kann",
             "Jira erst bei der Auslieferung",
             "Voraussetzungen"
           ]
@@ -465,8 +485,10 @@
             "De onde vem um intent",
             "Explorar ou Delegar",
             "Iniciar uma sessão Intent",
+            "Trabalhar em vários repositórios",
             "Mantenha o controlo enquanto constrói",
             "Passar a um rail",
+            "Quando uma verificação não pode correr aqui",
             "Jira só na entrega",
             "Requisitos"
           ]
@@ -479,8 +501,10 @@
             "Da dove arriva un intent",
             "Esplora o Delega",
             "Avviare una sessione Intent",
+            "Lavorare in più repository",
             "Mantieni il controllo mentre costruisci",
             "Affidare a un rail",
+            "Quando un controllo non può essere eseguito qui",
             "Jira solo alla consegna",
             "Requisiti"
           ]
@@ -493,8 +517,10 @@
             "Intent 从哪里来",
             "探索或委派",
             "开始 Intent 会话",
+            "在多个仓库中工作",
             "构建过程中始终由你掌控",
             "交给 Rail",
+            "当某项检查无法在这里运行时",
             "Jira 只在交付时介入",
             "使用要求"
           ]
@@ -507,8 +533,10 @@
             "Intent の出どころ",
             "探索するか、任せるか",
             "Intent セッションを始める",
+            "複数のリポジトリで作業する",
             "作っている間も主導権はあなたに",
             "引き渡す",
+            "ここでチェックを実行できないとき",
             "Jira はデリバリー時だけ",
             "必要条件"
           ]
@@ -1023,6 +1051,7 @@
           "headings": [
             "For agents only: connect your client",
             "Keep references scoped",
+            "Drive an Intent",
             "Inspect the tool result"
           ]
         },
@@ -1032,6 +1061,7 @@
           "headings": [
             "Exclusivamente para agentes: conecta tu cliente",
             "Mantén el alcance de las referencias",
+            "Dirige un Intent",
             "Lee el resultado"
           ]
         }

@@ -16,6 +16,10 @@ A logical project owns its backlog. Repository identifiers select individual cod
 
 Prefer the coordinated rails and loops tools for multi-repository implementation. Legacy direct job spawning remains limited to the primary repository and requires explicit selection in a multi-repository project; it is not a shortcut for changing an arbitrary secondary repository.
 
+## Drive an Intent
+
+An agent can run a whole Intent through MCP. `intent_start` sends its message as the first turn. `intent_add_repository` adds a repository to the Intent and `intent_launch_order` records the order between the repositories’ pull requests. `intent_hand_off` and `intent_relaunch` accept `options.verifyInCi` to leave verification to CI when a check cannot run here. The Hand off preview names the repositories that have no check.
+
 ## Inspect the tool result
 
 Tool availability is not proof that an action succeeded. Read structured errors and returned identifiers. Use the current project inventory rather than guessing an ID, path or loop capability from an old conversation.

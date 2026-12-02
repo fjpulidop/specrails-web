@@ -37,11 +37,19 @@ Un intent definito offre due strade uguali. Nessuna è consigliata; scegli tu.
 
 Scegli **Esplora**. Si apre una conferma: Specrails crea un worktree isolato in cui l’agente può scrivere codice, e il tuo branch principale non viene toccato. Premi **Avvia Intent**. Una spec provvisoria con il tuo intent compare sul board con l’etichetta **In Intent**; cliccala per tornare alla missione. Puoi anche avviare in Intent qualsiasi spec esistente con **Avvia in Intent**, sul board o nel dettaglio della spec.
 
+## Lavorare in più repository
+
+Un Intent può lavorare in più repository del progetto. La scheda dell’intent li nomina («Lavora in A, B, C») e l’agente può aggiungere un altro repository quando gli serve.
+
+- Ogni repository ha il proprio worktree, tutti sullo stesso branch. L’agente scrive solo al loro interno.
+- L’ordine di lancio viene registrato come dipendenze tra le PR dei repository (A → B, oppure A & B → C) e mostrato a ondate, come «A → B & C».
+- Ogni repository ha la propria modifica OpenSpec.
+
 ## Mantieni il controllo mentre costruisci
 
 Una barra sopra il compositore mostra il branch del worktree, i file modificati con righe aggiunte e rimosse, e il costo reale fatturato dal provider (mai una stima).
 
-- **Vedi modifiche** elenca ogni file modificato con il suo stato e +/−.
+- **Vedi modifiche** elenca ogni file modificato con il suo stato e +/−, in tutti i repository, misurato dal commit da cui è partito l’Intent.
 - **Sospendi Intent** ferma l’agente e conserva il worktree e la spec. La missione offre poi **Riprendi Intent**, anche dopo il riavvio dell’app.
 - **Scarta** elimina il worktree, il suo branch e la spec provvisoria, dopo una conferma. Una spec già esistente torna esattamente com’era.
 - **Interrompi quando vuoi**: scrivi mentre l’agente lavora e il tuo messaggio interrompe il passo corrente.
@@ -50,9 +58,26 @@ Intent scrive solo dentro il suo worktree; fuori da Intent le missioni restano i
 
 ## Affidare a un rail
 
-Quando il risultato ti convince, premi **Affida**. La riga dice **Pronto a diventare una PR**, con rail, motore, modello e impegno già scelti. Modificali se vuoi e premi **Lancia**, oppure **Non ancora** per tornare indietro. Se si raggiunge il limite di revisione o un budget, la riga lo dice e non parte nulla.
+Quando il risultato ti convince, premi **Affida**. Viene rifiutato finché non è stato costruito nulla, cioè finché nessun file è cambiato in nessun repository. La riga dice **Pronto a diventare una PR**, con rail, motore, modello e impegno già scelti. Modificali se vuoi e premi **Lancia**, oppure **Non ancora** per tornare indietro. Se si raggiunge il limite di revisione o un budget, la riga lo dice e non parte nulla.
 
 Il rail deriva la spec e la modifica OpenSpec da ciò che hai costruito, le verifica e le rivede, archivia la modifica e consegna come qualsiasi esecuzione. La scheda di consegna compare nella missione, e il [pacchetto di revisione](/docs/missions-review-and-delivery) mostra quanta parte della modifica la spec derivata spiega. Se l’esecuzione fallisce per un motivo tecnico, il lavoro torna intatto nell’Intent.
+
+Con più repository, **Affida** congela tutti i worktree e lancia un’unica consegna per il gruppo, con una PR per repository. Ogni descrizione di PR contiene un blocco «Part of a multi-repository change» che elenca gli altri repository con i link alle loro PR e «Merge after: …». Se l’esecuzione riesce, la modifica OpenSpec di ogni repository viene archiviata e le sue spec vengono unite; una modifica che non si può archiviare resta attiva in quella PR. **Torna in Intent** e **Rilancia** valgono per tutti i repository.
+
+## Quando un controllo non può essere eseguito qui
+
+Un’esecuzione verifica la modifica con i comandi di verifica del progetto o, se non ce ne sono, con il controllo rilevato in ogni repository (uno script di test in package.json, pytest, go test o cargo test). Esegue anche i comandi che propone il tasks.md della modifica.
+
+Quando un controllo non può essere eseguito su questa macchina, per esempio perché non ce n’è nessuno, manca una toolchain o un registry privato risponde 401, l’esecuzione si ferma al controllo e dice cosa aggiungere. Non fallisce con un errore criptico.
+
+Se la tua CI esegue quei controlli, apri **Cambia impostazioni** nella scheda **Affida** e attiva **Lascia la verifica alla CI se un controllo non può essere eseguito qui**. È disattivata per impostazione predefinita.
+
+- Un controllo che non può essere eseguito qui non ferma più l’esecuzione. L’esecuzione passa alla revisione, dove il revisore legge il codice e i test, poi archivia la modifica e consegna.
+- I controlli che possono essere eseguiti decidono comunque.
+- Il pacchetto di revisione avvisa che la modifica non è stata verificata in locale e chiede di controllare la CI della PR prima del merge. La descrizione della PR inizia con «Not verified locally.»
+- **Rilancia** mantiene la tua scelta.
+
+Quando un’esecuzione torna indietro perché un controllo non è stato eseguito, l’agente dell’Intent propone questa opzione.
 
 ## Jira solo alla consegna
 

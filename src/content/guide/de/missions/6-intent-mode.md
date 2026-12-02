@@ -37,11 +37,19 @@ Ein geklärter Intent bietet zwei gleichwertige Wege. Keiner wird empfohlen; Sie
 
 Wählen Sie **Erkunden**. Eine Bestätigung öffnet sich: Specrails legt einen isolierten Worktree an, in dem der Agent Code schreiben kann, und Ihr Hauptbranch bleibt unberührt. Drücken Sie **Intent starten**. Eine Platzhalter-Spec mit Ihrem Intent erscheint auf dem Board mit dem Label **Im Intent**; ein Klick bringt Sie zurück zur Mission. Jede bestehende Spec können Sie ebenfalls mit **In Intent starten** im Board oder in den Spec-Details starten.
 
+## In mehreren Repositories arbeiten
+
+Ein Intent kann in mehreren Repositories des Projekts arbeiten. Die Intent-Karte nennt sie („Arbeitet in A, B, C“), und der Agent kann ein weiteres Repository hinzufügen, wenn er eines braucht.
+
+- Jedes Repository bekommt einen eigenen Worktree, alle auf demselben Branch. Der Agent schreibt nur darin.
+- Die Startreihenfolge wird als Abhängigkeiten zwischen den PRs der Repositories festgehalten (A → B oder A & B → C) und in Wellen angezeigt, etwa „A → B & C“.
+- Jedes Repository hat seine eigene OpenSpec-Änderung.
+
 ## Behalten Sie beim Bauen die Kontrolle
 
 Eine Leiste über dem Eingabefeld zeigt den Worktree-Branch, die geänderten Dateien mit hinzugefügten und entfernten Zeilen und die tatsächlichen Kosten laut Anbieter (nie eine Schätzung).
 
-- **Änderungen ansehen** listet jede geänderte Datei mit Status und +/−.
+- **Änderungen ansehen** listet jede geänderte Datei mit Status und +/−, in allen Repositories, gemessen ab dem Commit, mit dem der Intent begonnen hat.
 - **Intent pausieren** hält den Agenten an und behält Worktree und Spec. Die Mission bietet dann **Intent fortsetzen**, auch nach einem Neustart der App.
 - **Verwerfen** löscht nach einer Bestätigung den Worktree, seinen Branch und die Platzhalter-Spec. Eine zuvor vorhandene Spec kommt genau so zurück, wie sie war.
 - **Jederzeit unterbrechen**: Schreiben Sie, während der Agent arbeitet, und Ihre Nachricht unterbricht den aktuellen Schritt.
@@ -50,9 +58,26 @@ Intent schreibt nur in seinen Worktree; außerhalb von Intent bleiben Missionen 
 
 ## Übergeben
 
-Sind Sie mit dem Ergebnis zufrieden, drücken Sie **Übergeben**. Die Zeile zeigt **Bereit, ein PR zu werden**, mit bereits gewähltem Rail, Engine, Modell und Aufwand. Passen Sie sie bei Bedarf an und drücken Sie **Starten**, oder **Noch nicht**, um zurückzugehen. Ist das Review-Limit oder ein Budget erreicht, sagt die Zeile es und es wird nichts gestartet.
+Sind Sie mit dem Ergebnis zufrieden, drücken Sie **Übergeben**. Das wird abgelehnt, solange noch nichts gebaut wurde, also solange in keinem Repository eine Datei geändert ist. Die Zeile zeigt **Bereit, ein PR zu werden**, mit bereits gewähltem Rail, Engine, Modell und Aufwand. Passen Sie sie bei Bedarf an und drücken Sie **Starten**, oder **Noch nicht**, um zurückzugehen. Ist das Review-Limit oder ein Budget erreicht, sagt die Zeile es und es wird nichts gestartet.
 
 Das Rail leitet Spec und OpenSpec-Änderung aus dem Gebauten ab, verifiziert und prüft sie, archiviert die Änderung und liefert wie jeder Lauf aus. Die Auslieferungskarte erscheint in der Mission, und das [Review-Paket](/docs/missions-review-and-delivery) zeigt, wie viel der Änderung die abgeleitete Spec erklärt. Scheitert der Lauf aus technischen Gründen, kehrt die Arbeit unversehrt in den Intent zurück.
+
+Bei mehreren Repositories friert **Übergeben** alle Worktrees ein und startet eine einzige Auslieferung für die Gruppe, mit einem PR pro Repository. Jede PR-Beschreibung enthält einen Block „Part of a multi-repository change“, der die anderen Repositories mit den Links zu ihren PRs und „Merge after: …“ auflistet. Ist der Lauf erfolgreich, wird die OpenSpec-Änderung jedes Repositorys archiviert und seine Specs werden zusammengeführt; eine Änderung, die sich nicht archivieren lässt, bleibt in diesem PR aktiv. **Zurück zum Intent** und **Neu starten** wirken für alle Repositories.
+
+## Wenn eine Prüfung hier nicht laufen kann
+
+Ein Lauf verifiziert die Änderung mit den Verifikationsbefehlen des Projekts oder, falls es keine gibt, mit der erkannten Prüfung jedes Repositorys (ein Test-Skript in package.json, pytest, go test oder cargo test). Außerdem führt er die Befehle aus, die die tasks.md der Änderung vorschlägt.
+
+Kann eine Prüfung auf diesem Rechner nicht laufen, etwa weil es keine gibt, eine Toolchain fehlt oder eine private Registry mit 401 antwortet, hält der Lauf bei der Prüfung an und sagt, was zu ergänzen ist. Er scheitert nicht mit einer kryptischen Fehlermeldung.
+
+Wenn Ihre CI diese Prüfungen ausführt, öffnen Sie auf der Karte **Übergeben** den Bereich **Vorgehen ändern** und aktivieren **Verifikation der CI überlassen, wenn eine Prüfung hier nicht laufen kann**. Die Option ist standardmäßig aus.
+
+- Eine Prüfung, die hier nicht laufen kann, stoppt den Lauf nicht mehr. Er geht weiter zum Review, in dem der Reviewer Code und Tests liest, archiviert dann die Änderung und liefert aus.
+- Prüfungen, die laufen können, entscheiden weiterhin.
+- Das Review-Paket warnt, dass die Änderung nicht lokal verifiziert wurde, und bittet Sie, vor dem Mergen die CI des PRs zu prüfen. Die PR-Beschreibung beginnt mit „Not verified locally.“
+- **Neu starten** behält Ihre Wahl bei.
+
+Kommt ein Lauf zurück, weil eine Prüfung nicht laufen konnte, bietet der Intent-Agent diese Option an.
 
 ## Jira erst bei der Auslieferung
 

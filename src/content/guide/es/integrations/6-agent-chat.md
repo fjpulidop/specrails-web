@@ -14,4 +14,6 @@ Las referencias conservan el lugar donde las insertas. Comprueba el repositorio 
 
 Enviar durante un turno deja el mensaje en cola por defecto. Usa Guiar para entregarlo al agente activo sin detenerlo, o edita y elimina los que sigan pendientes. Detener es una acción independiente.
 
+El **Plan de trabajo** sigue en directo la lista de tareas del propio agente, paso a paso: la lista de tareas de Claude o el plan de Codex.
+
 Empieza por [tu primera misión](/docs/missions-first-mission) y continúa con [recibos y Guiar](/docs/missions-steering-and-receipts) y [entregas](/docs/missions-review-and-delivery).
