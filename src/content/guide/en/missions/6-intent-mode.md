@@ -56,15 +56,15 @@ A bar above the composer shows the worktree branch, the files changed with lines
 - **Discard** deletes the worktree, its branch and the placeholder spec, after a confirmation. A spec that existed before comes back exactly as it was.
 - **Interrupt anytime**: write while the agent is working and your message interrupts the current step.
 
-Intent writes only inside its worktree; outside Intent, missions stay read-only. A mission has one Intent at a time.
+Intent writes only inside its worktrees, one per repository; outside Intent, missions stay read-only. A mission has one Intent at a time.
 
 ## Hand off
 
-When you are happy with the result, press **Hand off**. It is refused while nothing has been built yet, that is, while no file has changed in any repository. The row reads **Ready to turn into a PR**, with a rail, engine, model and effort already chosen for you. Adjust them if you like and press **Launch**, or **Not yet** to go back. If the review limit or a budget is reached, the line says so and nothing launches.
+When you are happy with the result, press **Hand off**. It is refused while nothing has been built yet, that is, while no file has changed in any repository. The row reads **Ready to turn into a PR** and the card **Turn this Intent into a reviewed PR** opens, with a rail, engine, model and effort already chosen for you. Adjust them if you like and press **Launch**, or **Not yet** to go back. If the review limit or a budget is reached, the line says so and nothing launches.
 
 The rail derives the spec and the OpenSpec change from what you built, verifies and reviews them, archives the change and delivers as any run does. The delivery card appears in the mission, and the [review packet](/docs/missions-review-and-delivery) shows how much of the change the derived spec explains. If the run fails for a technical reason, the work returns to the Intent intact.
 
-With several repositories, Hand off freezes every worktree and launches one delivery for the group, with one pull request per repository. Each pull request description has a “Part of a multi-repository change” block that lists the sibling repositories with their pull request links and “Merge after: …”. When the run succeeds, each repository’s OpenSpec change is archived and its specs are merged; a change that cannot be archived stays active in that pull request. **Back to Intent** and **Relaunch** work for every repository.
+With several repositories, **Hand off** freezes every worktree and launches one delivery for the group, with one pull request per repository. Each pull request description has a “Part of a multi-repository change” block that lists the sibling repositories with their pull request links and “Merge after: …”. When the run succeeds, each repository’s OpenSpec change is archived and its specs are merged; a change that cannot be archived stays active in that pull request. **Back to Intent** and **Relaunch** work for every repository.
 
 ## When a check can’t run here
 
@@ -72,7 +72,7 @@ A run verifies the change with the project’s verification commands or, if ther
 
 When a check cannot run on this machine, for example because there is no check at all, a toolchain is missing or a private registry answers 401, the run stops at the check and says what to add. It does not fail with a cryptic error.
 
-If your CI runs those checks, open **Change how** on the Hand off card and turn on **Leave verification to CI if a check can't run here**. It is off by default.
+If your CI runs those checks, open **Change how** on the **Hand off** card and turn on **Leave verification to CI if a check can't run here**. It is off by default.
 
 - A check that cannot run here no longer stops the run. The run goes on to the review, where the reviewer reads the code and the tests, then archives the change and delivers.
 - Checks that can run still decide.

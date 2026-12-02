@@ -54,11 +54,11 @@ Une barre au-dessus du compositeur affiche la branche du worktree, les fichiers 
 - **Abandonner** supprime le worktree, sa branche et la spec provisoire, après confirmation. Une spec qui existait déjà revient exactement comme elle était.
 - **Interrompez à tout moment** : écrivez pendant que l’agent travaille et votre message interrompt l’étape en cours.
 
-Intent n’écrit que dans son worktree ; hors Intent, les missions restent en lecture seule. Une mission a un seul Intent à la fois.
+Intent n’écrit que dans ses worktrees, un par dépôt ; hors Intent, les missions restent en lecture seule. Une mission a un seul Intent à la fois.
 
 ## Remettre à un rail
 
-Quand le résultat vous convient, appuyez sur **Remettre**. C’est refusé tant que rien n’a été construit, c’est-à-dire tant qu’aucun fichier n’a changé dans aucun dépôt. La ligne indique **Prêt à devenir une PR**, avec rail, moteur, modèle et effort déjà choisis. Ajustez-les si besoin et appuyez sur **Lancer**, ou sur **Pas encore** pour revenir. Si la limite de revue ou un budget est atteint, la ligne l’indique et rien n’est lancé.
+Quand le résultat vous convient, appuyez sur **Remettre**. C’est refusé tant que rien n’a été construit, c’est-à-dire tant qu’aucun fichier n’a changé dans aucun dépôt. La ligne indique **Prêt à devenir une PR** et la carte **Transformer cet Intent en PR relue** s’ouvre, avec rail, moteur, modèle et effort déjà choisis. Ajustez-les si besoin et appuyez sur **Lancer**, ou sur **Pas encore** pour revenir. Si la limite de revue ou un budget est atteint, la ligne l’indique et rien n’est lancé.
 
 Le rail dérive la spec et le changement OpenSpec à partir de ce que vous avez construit, les vérifie et les relit, archive le changement et livre comme toute exécution. La carte de livraison apparaît dans la mission, et le [dossier de revue](/docs/missions-review-and-delivery) montre quelle part du changement la spec dérivée explique. Si l’exécution échoue pour une raison technique, le travail revient intact dans l’Intent.
 

@@ -4,11 +4,23 @@
 
 Specrails MCP ofrece herramientas estructuradas de contexto, specs, rails, loops, entregas y observación. El agente de la misión las utiliza para operar con estados registrados.
 
+## Conecta Claude Code o Codex
+
+Specrails MCP está activado por defecto. Abre **Ajustes ▸ MCP** y pulsa **Conectar** junto a Claude Code o Codex, o escribe un comando en una terminal:
+
+```bash
+specrails-desktop mcp connect --client claude   # o codex
+```
+
+Specrails se añade a la configuración del propio cliente, guarda una copia del archivo, no escribe ningún token de acceso y comprueba la conexión al momento. Repetirlo no hace daño. Después abre una sesión nueva de Claude Code o Codex. **Copiar comando** muestra el comando del propio cliente si prefieres lanzarlo tú. Para otros asistentes, usa **Copiar configuración**.
+
+Si algo no funciona, ejecuta `specrails-desktop mcp doctor`. Revisa la app, el archivo del token de acceso, el puente y el Node que lo ejecuta, la entrada de cada cliente y una conexión real, y da la solución de cada problema. No cambia nada. Tras actualizar Node, vuelve a pulsar **Conectar** si tu asistente dejó de encontrar Specrails.
+
 ## Exclusivamente para agentes: conecta tu cliente
 
-Cuando una persona pida al agente conectarse, consulta el [procedimiento de conexión MCP para agentes](https://specrails.dev/for-agents/mcp.md). Cubre Claude Code y Codex CLI y escritorio: localizar el puente incluido, conservar la configuración, verificar la conexión real y diagnosticar fallos. La versión web es Markdown y no necesita JavaScript.
+Cuando una persona pida al agente conectarse, consulta el [procedimiento de conexión MCP para agentes](https://specrails.dev/for-agents/mcp.md). Cubre la conexión con un comando, el registro manual para Claude Code y Codex, la verificación y la resolución de problemas. La versión web es Markdown y no necesita JavaScript.
 
-Mantén Specrails en ejecución y abre **Ajustes ▸ MCP ▸ Copiar configuración de cliente**. Algunas versiones devuelven solo `specrails-mcp`, que puede no estar en PATH; el procedimiento explica cómo localizar ejecutable y script. El puente lee el token localmente: no lo copies en la configuración. Registrar no demuestra conexión: completa `initialize`, `tools/list` y una llamada de lectura a `specrails_projects` con `{"action":"list"}`.
+Mantén Specrails en ejecución. Ningún token va en la configuración del cliente. Registrar no demuestra conexión: completa `initialize`, `tools/list` y una llamada de solo lectura, como `specrails_overview` con `{"action":"app"}`.
 
 ## Mantén el alcance de las referencias
 
@@ -18,7 +30,7 @@ Prefiere las herramientas coordinadas de rails y loops para implementar entre re
 
 ## Dirige un Intent
 
-Un agente puede llevar un Intent completo por MCP. `intent_start` envía su mensaje como primer turno. `intent_add_repository` añade un repositorio al Intent e `intent_launch_order` registra el orden entre las PR de los repositorios. `intent_hand_off` e `intent_relaunch` aceptan `options.verifyInCi` para dejar la verificación a la CI cuando una comprobación no puede ejecutarse aquí. La vista previa de la entrega nombra los repositorios que no tienen comprobación.
+Un agente puede llevar un Intent completo por MCP. `intent_start` envía su mensaje como primer turno. `intent_add_repository` añade un repositorio al Intent e `intent_launch_order` registra el orden entre las PR de los repositorios. `intent_hand_off` e `intent_relaunch` aceptan `options.verifyInCi` para dejar la verificación a la CI cuando una comprobación no puede ejecutarse aquí. La vista previa de **Entregar** nombra los repositorios que no tienen comprobación.
 
 ## Lee el resultado
 

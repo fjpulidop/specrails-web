@@ -54,11 +54,11 @@ Eine Leiste über dem Eingabefeld zeigt den Worktree-Branch, die geänderten Dat
 - **Verwerfen** löscht nach einer Bestätigung den Worktree, seinen Branch und die Platzhalter-Spec. Eine zuvor vorhandene Spec kommt genau so zurück, wie sie war.
 - **Jederzeit unterbrechen**: Schreiben Sie, während der Agent arbeitet, und Ihre Nachricht unterbricht den aktuellen Schritt.
 
-Intent schreibt nur in seinen Worktree; außerhalb von Intent bleiben Missionen schreibgeschützt. Eine Mission hat jeweils einen Intent.
+Intent schreibt nur in seine Worktrees, einen pro Repository; außerhalb von Intent bleiben Missionen schreibgeschützt. Eine Mission hat jeweils einen Intent.
 
 ## Übergeben
 
-Sind Sie mit dem Ergebnis zufrieden, drücken Sie **Übergeben**. Das wird abgelehnt, solange noch nichts gebaut wurde, also solange in keinem Repository eine Datei geändert ist. Die Zeile zeigt **Bereit, ein PR zu werden**, mit bereits gewähltem Rail, Engine, Modell und Aufwand. Passen Sie sie bei Bedarf an und drücken Sie **Starten**, oder **Noch nicht**, um zurückzugehen. Ist das Review-Limit oder ein Budget erreicht, sagt die Zeile es und es wird nichts gestartet.
+Sind Sie mit dem Ergebnis zufrieden, drücken Sie **Übergeben**. Das wird abgelehnt, solange noch nichts gebaut wurde, also solange in keinem Repository eine Datei geändert ist. Die Zeile zeigt **Bereit, ein PR zu werden**, und die Karte **Mach aus diesem Intent einen geprüften PR** öffnet sich, mit bereits gewähltem Rail, Engine, Modell und Aufwand. Passen Sie sie bei Bedarf an und drücken Sie **Starten**, oder **Noch nicht**, um zurückzugehen. Ist das Review-Limit oder ein Budget erreicht, sagt die Zeile es und es wird nichts gestartet.
 
 Das Rail leitet Spec und OpenSpec-Änderung aus dem Gebauten ab, verifiziert und prüft sie, archiviert die Änderung und liefert wie jeder Lauf aus. Die Auslieferungskarte erscheint in der Mission, und das [Review-Paket](/docs/missions-review-and-delivery) zeigt, wie viel der Änderung die abgeleitete Spec erklärt. Scheitert der Lauf aus technischen Gründen, kehrt die Arbeit unversehrt in den Intent zurück.
 

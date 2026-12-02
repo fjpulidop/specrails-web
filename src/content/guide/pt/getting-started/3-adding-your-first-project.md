@@ -1,57 +1,23 @@
-# Adicionar o seu primeiro projeto
+<!-- guide-revision: mission-first-v1 -->
 
-Um projeto é apenas uma pasta no seu computador que contém uma base de código. Vamos ligar uma.
+# Adicionar um projeto e os seus repositórios
 
-## Abrir a janela Adicionar projeto
+Um projeto é um produto lógico com um backlog partilhado. Pode conter um repositório, vários repositórios ou pastas adicionais usadas como contexto.
 
-Clique em **Adicionar o seu primeiro projeto** no ecrã de boas-vindas (ou, mais tarde, no botão **Adicionar projeto** na barra lateral esquerda). Aparece uma pequena janela.
+## Criar o projeto
 
-## Preencher os dados
+Abra **Adicionar projeto**, escolha a pasta principal e dê ao projeto um nome reconhecível. Adicione as outras pastas que pertencem ao produto e conclua as verificações de pré-requisitos. O Desktop prepara o projeto com o seu motor integrado, o Specrails Core; não tem de executar nenhum comando de instalação. Um projeto novo funciona de imediato. Preparar agentes adaptados ao seu código é opcional.
 
-**Pasta do projeto** *(obrigatório)*
+Para um projeto existente, use **Definições do projeto → Geral → Repositórios e pastas**. Os nomes dos repositórios ajudam a distinguir caminhos como `frontend/src/index.ts` e `api/src/index.ts`; IDs de pertença estáveis mantêm os contextos separados.
 
-Aponte o specrails para a pasta que contém o seu código. Na app de desktop pode clicar no ícone de pasta para navegar e escolhê-la visualmente, ou colar o caminho completo. Esta deve ser a raiz do seu repositório — a pasta que contém o seu código e (normalmente) um diretório `.git`.
+## Escolher o âmbito da implementação
 
-**Nome do projeto** *(opcional)*
+Uma spec sem seleção explícita tem como alvo o repositório principal. Selecione todos os repositórios de que uma alteração precisa antes de a lançar. Ler outra pasta não lhe dá âmbito de implementação. As pastas secundárias sem Git dão contexto, mas não podem ser alvos de implementação isolados adicionais.
 
-Uma etiqueta amigável mostrada na barra lateral. Se a deixar em branco, o specrails usa o nome da pasta.
+O projeto é dono do seu backlog e das suas integrações. Adicionar uma pasta já usada noutro projeto não importa os tickets desse projeto nem a sua ligação ao Jira.
 
-**Fornecedores**
+## Vários projetos sobre um repositório
 
-Escolha que fornecedor(es) de IA este projeto deve usar. O specrails mostra-lhe os que detetou na sua máquina:
+Pode adicionar a um projeto novo um repositório que outro projeto já usa. Os projetos são independentes: cada um tem as suas próprias specs, execuções, definições e espaço de trabalho do Specrails. Só o checkout do código é partilhado. Remover um projeto deixa os outros intactos.
 
-- 🤖 **Claude**
-- ⚡ **Codex**
-
-Os fornecedores que não encontrou aparecem a cinzento e marcados como *não encontrado* — instale e inicie sessão num deles e volte a abrir a janela. Por predefinição, todos os fornecedores disponíveis ficam pré-selecionados, mas pode desmarcar até ficar apenas com o que pretende. Se escolher mais do que um, o **primeiro** torna-se o fornecedor predefinido do projeto; mais tarde poderá escolher por tarefa.
-
-> Uma verificação rápida corre em segundo plano para confirmar que as ferramentas necessárias estão presentes. Se faltar algo essencial, o botão **Adicionar** permanece desativado e uma ligação **Mais informações** dá-lhe os comandos de instalação exatos.
-
-Clique em **Adicionar** para continuar.
-
-## Uma configuração que corre em segundos
-
-Se a pasta já tiver o specrails configurado, está concluído — o projeto aparece instantaneamente na sua barra lateral.
-
-Se for um projeto novo, corre um breve **assistente de configuração**. Tem três passos:
-
-1. **Configurar** — confirme o essencial para cada fornecedor que escolheu.
-2. **Instalar** — o specrails prepara o projeto automaticamente. Esta é a instalação *rápida*: agentes de template prontos a usar, instalados em segundos. Vai ver um log em direto enquanto corre.
-3. **Concluído** — um resumo a confirmar que está tudo pronto.
-
-Num projeto com vários fornecedores, a instalação corre uma vez por fornecedor, um a seguir ao outro, e o passo Concluído mostra um cartão para cada um.
-
-## O que é instalado
-
-A configuração é deliberadamente leve e **não invasiva**. O specrails acrescenta uma pequena quantidade de configuração ao seu projeto para que o pipeline saiba como funcionar:
-
-- Uma pasta `.specrails/` que contém os perfis de agentes e as definições locais do seu projeto.
-- Definições de agentes em `.claude/agents/` que dão vida ao pipeline Arquiteto → Developer → Revisor → Ship.
-
-E é só isto — o specrails não reescreve o seu código-fonte durante a configuração, e estes ficheiros podem ser incluídos no commit sem problemas, caso queira partilhar a configuração com a sua equipa.
-
-> **Prefere a configuração aprofundada?** A app traz de propósito a instalação rápida por templates. Se preferir o fluxo enriquecido por IA (análise da base de código e personas de agentes personalizadas), pode executar `npx specrails-core@latest init` a partir da pasta do projeto num terminal.
-
-## Está dentro
-
-Assim que a configuração terminar, o specrails leva-o diretamente para o dashboard do seu projeto. É hora do tour — veja [O tour pelo dashboard](the-dashboard-tour).
+A seguir: [trabalho com vários repositórios](/docs/getting-started-multiple-repositories) e [a sua primeira missão](/docs/missions-first-mission).

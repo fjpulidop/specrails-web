@@ -54,11 +54,11 @@ Uma barra acima do compositor mostra o branch do worktree, os ficheiros alterado
 - **Descartar** apaga o worktree, o seu branch e a spec provisória, após confirmação. Uma spec que já existia volta exatamente como estava.
 - **Interrompa quando quiser**: escreva enquanto o agente trabalha e a sua mensagem interrompe o passo atual.
 
-O Intent só escreve dentro do seu worktree; fora do Intent, as missões são só de leitura. Uma missão tem um Intent de cada vez.
+O Intent só escreve dentro dos seus worktrees, um por repositório; fora do Intent, as missões são só de leitura. Uma missão tem um Intent de cada vez.
 
 ## Passar a um rail
 
-Quando o resultado lhe agradar, prima **Passar a um rail**. É recusado enquanto nada tiver sido construído, ou seja, enquanto nenhum ficheiro tiver mudado em nenhum repositório. A linha diz **Pronto para virar uma PR**, com rail, motor, modelo e esforço já escolhidos. Ajuste-os se quiser e prima **Lançar**, ou **Ainda não** para voltar. Se o limite de revisão ou um orçamento for atingido, a linha di-lo e nada é lançado.
+Quando o resultado lhe agradar, prima **Passar a um rail**. É recusado enquanto nada tiver sido construído, ou seja, enquanto nenhum ficheiro tiver mudado em nenhum repositório. A linha diz **Pronto para virar uma PR** e abre-se o cartão **Transforme este Intent em uma PR revisada**, com rail, motor, modelo e esforço já escolhidos. Ajuste-os se quiser e prima **Lançar**, ou **Ainda não** para voltar. Se o limite de revisão ou um orçamento for atingido, a linha di-lo e nada é lançado.
 
 O rail deriva a spec e a alteração OpenSpec do que construiu, verifica-as e revê-as, arquiva a alteração e entrega como qualquer execução. O cartão de entrega aparece na missão, e o [pacote de revisão](/docs/missions-review-and-delivery) mostra quanto da alteração a spec derivada explica. Se a execução falhar por motivo técnico, o trabalho volta intacto ao Intent.
 

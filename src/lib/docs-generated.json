@@ -128,6 +128,60 @@
             "Selecciona dónde implementar",
             "Varios proyectos sobre un repositorio"
           ]
+        },
+        "fr": {
+          "title": "Ajouter un projet et ses dépôts",
+          "description": "Un projet est un produit logique avec un backlog partagé. Il peut contenir un dépôt, plusieurs dépôts ou des dossiers supplémentaires utilisés comme contexte.",
+          "headings": [
+            "Créer le projet",
+            "Choisir le périmètre d’implémentation",
+            "Plusieurs projets sur un même dépôt"
+          ]
+        },
+        "de": {
+          "title": "Ein Projekt und seine Repositories hinzufügen",
+          "description": "Ein Projekt ist ein logisches Produkt mit einem gemeinsamen Backlog. Es kann ein Repository, mehrere Repositories oder zusätzliche Ordner als Kontext enthalten.",
+          "headings": [
+            "Das Projekt anlegen",
+            "Den Implementierungsumfang wählen",
+            "Mehrere Projekte auf einem Repository"
+          ]
+        },
+        "pt": {
+          "title": "Adicionar um projeto e os seus repositórios",
+          "description": "Um projeto é um produto lógico com um backlog partilhado. Pode conter um repositório, vários repositórios ou pastas adicionais usadas como contexto.",
+          "headings": [
+            "Criar o projeto",
+            "Escolher o âmbito da implementação",
+            "Vários projetos sobre um repositório"
+          ]
+        },
+        "it": {
+          "title": "Aggiungere un progetto e i suoi repository",
+          "description": "Un progetto è un prodotto logico con un unico backlog condiviso. Può contenere un repository, più repository o cartelle aggiuntive usate come contesto.",
+          "headings": [
+            "Creare il progetto",
+            "Scegliere l’ambito di implementazione",
+            "Più progetti sullo stesso repository"
+          ]
+        },
+        "zh": {
+          "title": "添加项目及其仓库",
+          "description": "项目是一个逻辑上的产品，拥有一个共享的待办列表。它可以包含一个仓库、多个仓库，或用作上下文的额外文件夹。",
+          "headings": [
+            "创建项目",
+            "选择实现范围",
+            "一个仓库上的多个项目"
+          ]
+        },
+        "ja": {
+          "title": "プロジェクトとそのリポジトリを追加する",
+          "description": "プロジェクトは、1 つの共有バックログを持つ論理的なプロダクトです。1 つのリポジトリ、複数のリポジトリ、またはコンテキストとして使う追加フォルダーを含められます。",
+          "headings": [
+            "プロジェクトを作成する",
+            "実装範囲を選ぶ",
+            "1 つのリポジトリに複数のプロジェクト"
+          ]
         }
       }
     },
@@ -179,6 +233,60 @@
             "Define los límites",
             "Acepta el cambio completo",
             "Con Intent"
+          ]
+        },
+        "fr": {
+          "title": "Un projet, plusieurs dépôts",
+          "description": "Utilisez une spec partagée quand une fonctionnalité traverse plusieurs dépôts, par exemple un endpoint d’API et le client qui l’utilise.",
+          "headings": [
+            "Définir les limites",
+            "Accepter le changement complet",
+            "Avec Intent"
+          ]
+        },
+        "de": {
+          "title": "Ein Projekt, mehrere Repositories",
+          "description": "Nutzen Sie eine gemeinsame Spec, wenn ein Feature Repository-Grenzen überschreitet, etwa ein API-Endpunkt und der Client, der ihn nutzt.",
+          "headings": [
+            "Die Grenzen festlegen",
+            "Die ganze Änderung annehmen",
+            "Mit Intent"
+          ]
+        },
+        "pt": {
+          "title": "Um projeto, vários repositórios",
+          "description": "Use uma spec partilhada quando uma funcionalidade atravessa vários repositórios, por exemplo um endpoint de API e o cliente que o consome.",
+          "headings": [
+            "Definir os limites",
+            "Aceitar a alteração completa",
+            "Com Intent"
+          ]
+        },
+        "it": {
+          "title": "Un progetto, più repository",
+          "description": "Usa una spec condivisa quando una funzionalità attraversa più repository, per esempio un endpoint di API e il client che lo usa.",
+          "headings": [
+            "Definire i confini",
+            "Accettare la modifica completa",
+            "Con Intent"
+          ]
+        },
+        "zh": {
+          "title": "一个项目，多个仓库",
+          "description": "当一个功能跨越多个仓库时，例如一个 API 端点和调用它的客户端，请使用共享的 spec。",
+          "headings": [
+            "划定边界",
+            "接受完整的变更",
+            "使用 Intent 时"
+          ]
+        },
+        "ja": {
+          "title": "1 つのプロジェクト、複数のリポジトリ",
+          "description": "API のエンドポイントとそれを使うクライアントのように、機能がリポジトリの境界をまたぐときは、共有の spec を使います。",
+          "headings": [
+            "境界を決める",
+            "変更全体を受け入れる",
+            "Intent の場合"
           ]
         }
       }
@@ -439,7 +547,7 @@
             "Inicia una sesión Intent",
             "Trabaja en varios repositorios",
             "Mantén el control mientras construyes",
-            "Pasar a un rail",
+            "Entregar",
             "Cuando una comprobación no puede ejecutarse aquí",
             "Jira solo en la entrega",
             "Requisitos"
@@ -1049,6 +1157,7 @@
           "title": "Give the agent project-aware tools",
           "description": "Specrails MCP exposes structured tools for project context, specs, rails, loops, deliveries and observation. The mission agent uses them to operate the application with recorded state.",
           "headings": [
+            "Connect Claude Code or Codex",
             "For agents only: connect your client",
             "Keep references scoped",
             "Drive an Intent",
@@ -1059,10 +1168,77 @@
           "title": "Da al agente herramientas con contexto",
           "description": "Specrails MCP ofrece herramientas estructuradas de contexto, specs, rails, loops, entregas y observación. El agente de la misión las utiliza para operar con estados registrados.",
           "headings": [
+            "Conecta Claude Code o Codex",
             "Exclusivamente para agentes: conecta tu cliente",
             "Mantén el alcance de las referencias",
             "Dirige un Intent",
             "Lee el resultado"
+          ]
+        },
+        "fr": {
+          "title": "Donner à l’agent des outils qui connaissent le projet",
+          "description": "Specrails MCP expose des outils structurés pour le contexte du projet, les specs, les rails, les loops, les livraisons et l’observation. L’agent de mission les utilise pour piloter l’application avec un état enregistré.",
+          "headings": [
+            "Connecter Claude Code ou Codex",
+            "Réservé aux agents : connecter votre client",
+            "Garder des références bien délimitées",
+            "Piloter un Intent",
+            "Examiner le résultat de l’outil"
+          ]
+        },
+        "de": {
+          "title": "Dem Agenten projektbewusste Tools geben",
+          "description": "Specrails MCP stellt strukturierte Tools für Projektkontext, Specs, Rails, Loops, Auslieferungen und Beobachtung bereit. Der Missionsagent nutzt sie, um die Anwendung mit festgehaltenem Zustand zu bedienen.",
+          "headings": [
+            "Claude Code oder Codex verbinden",
+            "Nur für Agenten: den Client verbinden",
+            "Referenzen eingegrenzt halten",
+            "Einen Intent steuern",
+            "Das Tool-Ergebnis prüfen"
+          ]
+        },
+        "pt": {
+          "title": "Dar ao agente ferramentas que conhecem o projeto",
+          "description": "O Specrails MCP disponibiliza ferramentas estruturadas para o contexto do projeto, specs, rails, loops, entregas e observação. O agente da missão usa-as para operar a aplicação com estado registado.",
+          "headings": [
+            "Ligar o Claude Code ou o Codex",
+            "Só para agentes: ligar o seu cliente",
+            "Manter as referências delimitadas",
+            "Conduzir um Intent",
+            "Inspecionar o resultado da ferramenta"
+          ]
+        },
+        "it": {
+          "title": "Dare all’agente strumenti che conoscono il progetto",
+          "description": "Specrails MCP espone strumenti strutturati per il contesto del progetto, le spec, i rail, i loop, le consegne e l’osservazione. L’agente della missione li usa per far funzionare l’applicazione con uno stato registrato.",
+          "headings": [
+            "Collegare Claude Code o Codex",
+            "Solo per agenti: collegare il tuo client",
+            "Tenere i riferimenti circoscritti",
+            "Guidare un Intent",
+            "Controllare il risultato dello strumento"
+          ]
+        },
+        "zh": {
+          "title": "为智能体提供了解项目的工具",
+          "description": "Specrails MCP 提供结构化的工具，涵盖项目上下文、spec、rail、loop、交付和观测。任务智能体用它们基于已记录的状态来操作应用。",
+          "headings": [
+            "连接 Claude Code 或 Codex",
+            "仅供智能体：连接你的客户端",
+            "让引用保持明确的范围",
+            "驱动 Intent",
+            "检查工具结果"
+          ]
+        },
+        "ja": {
+          "title": "プロジェクトを理解したツールをエージェントに渡す",
+          "description": "Specrails MCP は、プロジェクトのコンテキスト、spec、レール、ループ、デリバリー、観察のための構造化されたツールを公開します。ミッションのエージェントはこれらを使い、記録された状態に基づいてアプリを操作します。",
+          "headings": [
+            "Claude Code または Codex を接続する",
+            "エージェント向け: クライアントを接続する",
+            "参照の範囲を明確に保つ",
+            "Intent を動かす",
+            "ツールの結果を確認する"
           ]
         }
       }
@@ -1087,6 +1263,54 @@
           "headings": [
             "Empieza por la intención",
             "Mantén el control durante el trabajo"
+          ]
+        },
+        "fr": {
+          "title": "Utiliser la conversation de mission",
+          "description": "La conversation de mission est l’endroit principal pour travailler avec Specrails. Elle réunit le contexte du projet, les références, les outils et les décisions de livraison, tandis que le Tableau reste disponible pour organiser directement.",
+          "headings": [
+            "Commencer par l’intention",
+            "Garder le contrôle pendant le travail"
+          ]
+        },
+        "de": {
+          "title": "Die Missionsunterhaltung nutzen",
+          "description": "Die Missionsunterhaltung ist der wichtigste Ort, um mit Specrails zu arbeiten. Sie verbindet Projektkontext, Referenzen, Tools und Auslieferungsentscheidungen, während das Board für die direkte Organisation verfügbar bleibt.",
+          "headings": [
+            "Mit der Absicht beginnen",
+            "Die Kontrolle behalten, während gearbeitet wird"
+          ]
+        },
+        "pt": {
+          "title": "Usar a conversa da missão",
+          "description": "A conversa da missão é o sítio principal para trabalhar com o Specrails. Reúne o contexto do projeto, referências, ferramentas e decisões de entrega, enquanto o Quadro continua disponível para organizar diretamente.",
+          "headings": [
+            "Começar pela intenção",
+            "Manter o controlo enquanto o trabalho decorre"
+          ]
+        },
+        "it": {
+          "title": "Usare la conversazione della missione",
+          "description": "La conversazione della missione è il luogo principale per lavorare con Specrails. Riunisce contesto del progetto, riferimenti, strumenti e decisioni di consegna, mentre la Bacheca resta disponibile per organizzare direttamente.",
+          "headings": [
+            "Partire dall’intento",
+            "Mantenere il controllo mentre si lavora"
+          ]
+        },
+        "zh": {
+          "title": "使用任务对话",
+          "description": "任务对话是使用 Specrails 工作的主要场所。它汇集了项目上下文、引用、工具和交付决策，同时看板仍可用于直接整理。",
+          "headings": [
+            "从意图开始",
+            "工作进行时保持掌控"
+          ]
+        },
+        "ja": {
+          "title": "ミッションの会話を使う",
+          "description": "ミッションの会話は、Specrails で作業する中心の場所です。プロジェクトのコンテキスト、参照、ツール、デリバリーの判断がまとまっており、直接整理したいときはボードも使えます。",
+          "headings": [
+            "意図から始める",
+            "作業中も主導権を保つ"
           ]
         }
       }

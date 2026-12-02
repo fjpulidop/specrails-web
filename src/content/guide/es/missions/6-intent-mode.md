@@ -56,15 +56,15 @@ Una barra sobre el compositor muestra la rama del worktree, los archivos cambiad
 - **Descartar** elimina el worktree, su rama y la spec provisional, tras una confirmación. Una spec que ya existía vuelve exactamente como estaba.
 - **Interrumpe cuando quieras**: escribe mientras el agente trabaja y tu mensaje interrumpe el paso actual.
 
-Intent solo escribe dentro de su worktree; fuera de Intent, las misiones son de solo lectura. Una misión tiene un Intent a la vez.
+Intent solo escribe dentro de sus worktrees, uno por repositorio; fuera de Intent, las misiones son de solo lectura. Una misión tiene un Intent a la vez.
 
-## Pasar a un rail
+## Entregar
 
-Cuando el resultado te convence, pulsa **Pasar a un rail**. Se rechaza mientras no se haya construido nada, es decir, mientras no haya cambiado ningún archivo en ningún repositorio. La fila dice **Listo para convertirse en una PR**, con rail, motor, modelo y esfuerzo ya elegidos. Ajústalos si quieres y pulsa **Lanzar**, o **Todavía no** para volver. Si se alcanza el límite de revisión o un presupuesto, la línea lo indica y no se lanza nada.
+Cuando el resultado te convence, pulsa **Entregar**. Se rechaza mientras no se haya construido nada, es decir, mientras no haya cambiado ningún archivo en ningún repositorio. La fila dice **Listo para convertirse en un PR** y se abre la tarjeta **Convierte este Intent en un PR revisado**, con rail, motor, modelo y esfuerzo ya elegidos. Ajústalos si quieres y pulsa **Lanzar**, o **Todavía no** para volver. Si se alcanza el límite de revisión o un presupuesto, la línea lo indica y no se lanza nada.
 
 El rail deriva la spec y el cambio OpenSpec de lo que construiste, los verifica y revisa, archiva el cambio y entrega como cualquier ejecución. La tarjeta de entrega aparece en la misión, y el [paquete de revisión](/docs/missions-review-and-delivery) muestra cuánto del cambio explica la spec derivada. Si la ejecución falla por una causa técnica, el trabajo vuelve al Intent intacto.
 
-Con varios repositorios, **Pasar a un rail** congela todos los worktrees y lanza una sola entrega para el grupo, con una PR por repositorio. Cada descripción de PR incluye un bloque «Part of a multi-repository change» que lista los repositorios hermanos con los enlaces a sus PR y «Merge after: …». Si la ejecución tiene éxito, el cambio OpenSpec de cada repositorio se archiva y sus specs se fusionan; un cambio que no se puede archivar sigue activo en esa PR. **Volver a Intent** y **Relanzar** funcionan para todos los repositorios.
+Con varios repositorios, **Entregar** congela todos los worktrees y lanza una sola entrega para el grupo, con una PR por repositorio. Cada descripción de PR incluye un bloque «Part of a multi-repository change» que lista los repositorios hermanos con los enlaces a sus PR y «Merge after: …». Si la ejecución tiene éxito, el cambio OpenSpec de cada repositorio se archiva y sus specs se fusionan; un cambio que no se puede archivar sigue activo en esa PR. **Volver a Intent** y **Relanzar** funcionan para todos los repositorios.
 
 ## Cuando una comprobación no puede ejecutarse aquí
 
@@ -72,7 +72,7 @@ Una ejecución verifica el cambio con los comandos de verificación del proyecto
 
 Cuando una comprobación no puede ejecutarse en esta máquina, por ejemplo porque no hay ninguna, falta una toolchain o un registry privado responde 401, la ejecución se detiene en la comprobación y dice qué añadir. No falla con un error críptico.
 
-Si tu CI ejecuta esas comprobaciones, abre **Cambiar cómo** en la tarjeta de **Pasar a un rail** y activa **Dejar la verificación a la CI si una comprobación no puede ejecutarse aquí**. Está desactivada por defecto.
+Si tu CI ejecuta esas comprobaciones, abre **Cambiar cómo** en la tarjeta de **Entregar** y activa **Dejar la verificación a la CI si una comprobación no puede ejecutarse aquí**. Está desactivada por defecto.
 
 - Una comprobación que no puede ejecutarse aquí ya no detiene la ejecución. La ejecución pasa a la revisión, donde el revisor lee el código y los tests, y después archiva el cambio y entrega.
 - Las comprobaciones que sí pueden ejecutarse siguen decidiendo.

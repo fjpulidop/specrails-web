@@ -43,7 +43,7 @@ test('the committed guide and sitemap match all current article metadata',async(
  const root=resolve(import.meta.dirname,'..');const index=await syncGuide(root,true);
  assert.equal(index.entries.length,37);
  assert.ok(index.entries.every(entry=>entry.translations.en&&entry.translations.es));
- for(const language of ['fr','de','pt','it','zh','ja']) assert.equal(index.entries.filter(entry=>entry.translations[language]).length,4);
+ for(const language of ['fr','de','pt','it','zh','ja']) assert.equal(index.entries.filter(entry=>entry.translations[language]).length,8);
 });
 
 test('publishes static agent runbooks without unrelated content and detects body drift', async t => {

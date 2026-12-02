@@ -54,11 +54,11 @@ Una barra sopra il compositore mostra il branch del worktree, i file modificati 
 - **Scarta** elimina il worktree, il suo branch e la spec provvisoria, dopo una conferma. Una spec già esistente torna esattamente com’era.
 - **Interrompi quando vuoi**: scrivi mentre l’agente lavora e il tuo messaggio interrompe il passo corrente.
 
-Intent scrive solo dentro il suo worktree; fuori da Intent le missioni restano in sola lettura. Una missione ha un solo Intent alla volta.
+Intent scrive solo dentro i suoi worktree, uno per repository; fuori da Intent le missioni restano in sola lettura. Una missione ha un solo Intent alla volta.
 
 ## Affidare a un rail
 
-Quando il risultato ti convince, premi **Affida**. Viene rifiutato finché non è stato costruito nulla, cioè finché nessun file è cambiato in nessun repository. La riga dice **Pronto a diventare una PR**, con rail, motore, modello e impegno già scelti. Modificali se vuoi e premi **Lancia**, oppure **Non ancora** per tornare indietro. Se si raggiunge il limite di revisione o un budget, la riga lo dice e non parte nulla.
+Quando il risultato ti convince, premi **Affida**. Viene rifiutato finché non è stato costruito nulla, cioè finché nessun file è cambiato in nessun repository. La riga dice **Pronto a diventare una PR** e si apre la scheda **Trasforma questo Intent in una PR revisionata**, con rail, motore, modello e impegno già scelti. Modificali se vuoi e premi **Lancia**, oppure **Non ancora** per tornare indietro. Se si raggiunge il limite di revisione o un budget, la riga lo dice e non parte nulla.
 
 Il rail deriva la spec e la modifica OpenSpec da ciò che hai costruito, le verifica e le rivede, archivia la modifica e consegna come qualsiasi esecuzione. La scheda di consegna compare nella missione, e il [pacchetto di revisione](/docs/missions-review-and-delivery) mostra quanta parte della modifica la spec derivata spiega. Se l’esecuzione fallisce per un motivo tecnico, il lavoro torna intatto nell’Intent.
 

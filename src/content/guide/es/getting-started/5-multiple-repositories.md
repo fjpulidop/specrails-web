@@ -20,4 +20,4 @@ No se puede mover o separar un repositorio mientras haya specs o trabajo activo 
 
 ## Con Intent
 
-Un [Intent](/docs/missions-intent-mode) también puede trabajar en varios repositorios, cada uno en su propio worktree en la misma rama. Al pasarlo a un rail se entrega una PR por repositorio. Cada descripción incluye un bloque «Part of a multi-repository change» que lista los repositorios hermanos con los enlaces a sus PR y «Merge after: …». Fusionar o publicar un repositorio antes que aquellos de los que depende se rechaza; puedes forzarlo tras confirmar.
+Un [Intent](/docs/missions-intent-mode) también puede trabajar en varios repositorios, cada uno en su propio worktree en la misma rama. Al pulsar **Entregar** se entrega una PR por repositorio. Cada descripción incluye un bloque «Part of a multi-repository change» que lista los repositorios hermanos con los enlaces a sus PR y «Merge after: …». Fusionar o publicar un repositorio antes que aquellos de los que depende se rechaza; puedes forzarlo tras confirmar.
