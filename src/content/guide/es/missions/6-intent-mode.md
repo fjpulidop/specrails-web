@@ -42,7 +42,7 @@ Elige **Explorar**. Se abre una confirmación: Specrails crea un worktree aislad
 Un Intent puede trabajar en varios repositorios del proyecto. La tarjeta del intent los nombra («Trabaja en A, B, C») y el agente puede añadir otro repositorio cuando lo necesita.
 
 - Cada repositorio tiene su propio worktree, y todos están en la misma rama. El agente solo escribe dentro de ellos.
-- El orden de lanzamiento se registra como dependencias entre las PR de los repositorios (A → B, o A & B → C) y se muestra por oleadas, como «A → B & C».
+- El orden de lanzamiento se registra como dependencias entre los PR de los repositorios (A → B, o A & B → C) y se muestra por oleadas, como «A → B & C».
 - Cada repositorio tiene su propio cambio OpenSpec.
 
 Consulta [un proyecto, varios repositorios](/docs/getting-started-multiple-repositories).
@@ -64,7 +64,7 @@ Cuando el resultado te convence, pulsa **Entregar**. Se rechaza mientras no se h
 
 El rail deriva la spec y el cambio OpenSpec de lo que construiste, los verifica y revisa, archiva el cambio y entrega como cualquier ejecución. La tarjeta de entrega aparece en la misión, y el [paquete de revisión](/docs/missions-review-and-delivery) muestra cuánto del cambio explica la spec derivada. Si la ejecución falla por una causa técnica, el trabajo vuelve al Intent intacto.
 
-Con varios repositorios, **Entregar** congela todos los worktrees y lanza una sola entrega para el grupo, con una PR por repositorio. Cada descripción de PR incluye un bloque «Part of a multi-repository change» que lista los repositorios hermanos con los enlaces a sus PR y «Merge after: …». Si la ejecución tiene éxito, el cambio OpenSpec de cada repositorio se archiva y sus specs se fusionan; un cambio que no se puede archivar sigue activo en esa PR. **Volver a Intent** y **Relanzar** funcionan para todos los repositorios.
+Con varios repositorios, **Entregar** congela todos los worktrees y lanza una sola entrega para el grupo, con un PR por repositorio. Cada descripción de PR incluye un bloque «Part of a multi-repository change» que lista los repositorios hermanos con los enlaces a sus PR y «Merge after: …». Si la ejecución tiene éxito, el cambio OpenSpec de cada repositorio se archiva y sus specs se fusionan; un cambio que no se puede archivar sigue activo en ese PR. **Volver a Intent** y **Relanzar** funcionan para todos los repositorios.
 
 ## Cuando una comprobación no puede ejecutarse aquí
 
@@ -76,7 +76,7 @@ Si tu CI ejecuta esas comprobaciones, abre **Cambiar cómo** en la tarjeta de **
 
 - Una comprobación que no puede ejecutarse aquí ya no detiene la ejecución. La ejecución pasa a la revisión, donde el revisor lee el código y los tests, y después archiva el cambio y entrega.
 - Las comprobaciones que sí pueden ejecutarse siguen decidiendo.
-- El paquete de revisión avisa de que el cambio no se verificó en local y pide revisar la CI de la PR antes de fusionar. La descripción de la PR empieza con «Not verified locally.»
+- El paquete de revisión avisa de que el cambio no se verificó en local y pide revisar la CI del PR antes de fusionar. La descripción de la PR empieza con «Not verified locally.»
 - **Relanzar** conserva tu elección.
 
 Cuando una ejecución vuelve porque una comprobación no pudo ejecutarse, el agente del Intent te ofrece esta opción.
