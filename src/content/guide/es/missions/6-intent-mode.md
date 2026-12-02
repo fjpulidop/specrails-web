@@ -76,7 +76,7 @@ Si tu CI ejecuta esas comprobaciones, abre **Cambiar cómo** en la tarjeta de **
 
 - Una comprobación que no puede ejecutarse aquí ya no detiene la ejecución. La ejecución pasa a la revisión, donde el revisor lee el código y los tests, y después archiva el cambio y entrega.
 - Las comprobaciones que sí pueden ejecutarse siguen decidiendo.
-- El paquete de revisión avisa de que el cambio no se verificó en local y pide revisar la CI del PR antes de fusionar. La descripción de la PR empieza con «Not verified locally.»
+- El paquete de revisión avisa de que el cambio no se verificó en local y pide revisar la CI del PR antes de fusionar. La descripción del PR empieza con «Not verified locally.»
 - **Relanzar** conserva tu elección.
 
 Cuando una ejecución vuelve porque una comprobación no pudo ejecutarse, el agente del Intent te ofrece esta opción.
