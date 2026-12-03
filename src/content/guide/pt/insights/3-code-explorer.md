@@ -2,7 +2,7 @@
 
 # Explorar ficheiros e as suas evidências
 
-**Arquivos** é um explorador e uma superfície de observabilidade. Use-o para compreender o código-fonte e as alterações registadas, não como editor de código.
+**Ficheiros** é um explorador e uma superfície de observabilidade. Use-o para compreender o código-fonte e as alterações registadas, não como editor de código.
 
 ## Começar pelo repositório certo
 

@@ -2,7 +2,7 @@
 
 # Intent: diga o problema, não a solução
 
-**Intent** é a forma de começar um trabalho no Specrails. Em vez de escrever uma solução, escreve o **intent**: o problema, o resultado que procura, como saberá que funcionou, quem e o que é afetado, os limites e o que ninguém sabe ainda. O Specrails deriva a spec a partir dele, e você revê a spec em vez de a escrever. (Intent é o novo nome do que antes se chamava Flow, e mantém tudo o que o Flow fazia.)
+**Intent** é a forma de começar um trabalho no Specrails. Em vez de escrever uma solução, escreve o **intent**: o problema, o resultado que procura, como saberá que funcionou, quem e o que é afetado, os limites e o que ninguém sabe ainda. O Specrails deriva a spec a partir dele, e revê a spec em vez de a escrever. (Intent é o novo nome do que antes se chamava Flow, e mantém tudo o que o Flow fazia.)
 
 ## O intent
 
@@ -28,10 +28,10 @@ Todo o agente que trabalha na spec recebe primeiro o intent, como fonte de verda
 
 ## Explorar ou Delegar
 
-Um intent definido oferece dois caminhos iguais. Nenhum é recomendado; decide você.
+Um intent definido oferece dois caminhos iguais. Nenhum é recomendado; a escolha é sua.
 
 - **Explorar** constrói-o consigo um agente numa sessão Intent isolada. Quando o resultado está certo, um rail deriva a spec do que construíram. Use quando a forma ainda não está clara: algo exploratório ou visual.
-- **Delegar** faz o agente escrever a spec a partir do intent. Você revê-a e um rail constrói-a com o [Implement](/docs/pipeline-rails-and-jobs). Use quando o que quer já está claro.
+- **Delegar** faz o agente escrever a spec a partir do intent. Revê-a e um rail constrói-a com o [Implement](/docs/pipeline-rails-and-jobs). Use quando o que quer já está claro.
 
 ## Iniciar uma sessão Intent
 

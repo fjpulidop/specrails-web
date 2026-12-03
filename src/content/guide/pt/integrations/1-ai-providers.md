@@ -2,7 +2,7 @@
 
 # Ligar um fornecedor de IA
 
-O Specrails coordena a CLI do Claude ou do Codex em que já se autenticou, ou um motor local compatível com OpenAI que ligue em **Definições ▸ Provedores de IA** (**Mostrar ligações a fornecedores**). A instalação do fornecedor, o acesso à conta e a faturação dos modelos continuam separados da aplicação.
+O Specrails coordena a CLI do Claude ou do Codex em que já se autenticou, ou um motor local compatível com OpenAI que ligue em **Definições ▸ Fornecedores de IA** (**Mostrar ligações a fornecedores**). A instalação do fornecedor, o acesso à conta e a faturação dos modelos continuam separados da aplicação.
 
 ## Ligar e verificar
 

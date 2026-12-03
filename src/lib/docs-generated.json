@@ -833,7 +833,7 @@
         },
         "pt": {
           "title": "Intent: diga o problema, não a solução",
-          "description": "Intent é a forma de começar um trabalho no Specrails. Em vez de escrever uma solução, escreve o intent: o problema, o resultado que procura, como saberá que funcionou, quem e o que é afetado, os limites e o que ninguém sabe ainda. O Specrails deriva a spec a partir dele, e você revê a spec em vez de a escrever. (Intent é o novo nome do que antes se chamava Flow, e mantém tudo o que o Flow fazia.)",
+          "description": "Intent é a forma de começar um trabalho no Specrails. Em vez de escrever uma solução, escreve o intent: o problema, o resultado que procura, como saberá que funcionou, quem e o que é afetado, os limites e o que ninguém sabe ainda. O Specrails deriva a spec a partir dele, e revê a spec em vez de a escrever. (Intent é o novo nome do que antes se chamava Flow, e mantém tudo o que o Flow fazia.)",
           "headings": [
             "O intent",
             "De onde vem um intent",
@@ -1993,7 +1993,7 @@
         },
         "pt": {
           "title": "Explorar ficheiros e as suas evidências",
-          "description": "Arquivos é um explorador e uma superfície de observabilidade. Use-o para compreender o código-fonte e as alterações registadas, não como editor de código.",
+          "description": "Ficheiros é um explorador e uma superfície de observabilidade. Use-o para compreender o código-fonte e as alterações registadas, não como editor de código.",
           "headings": [
             "Começar pelo repositório certo",
             "Seguir o trabalho registado"
@@ -2137,7 +2137,7 @@
         },
         "pt": {
           "title": "Ligar um fornecedor de IA",
-          "description": "O Specrails coordena a CLI do Claude ou do Codex em que já se autenticou, ou um motor local compatível com OpenAI que ligue em Definições ▸ Provedores de IA (Mostrar ligações a fornecedores). A instalação do fornecedor, o acesso à conta e a faturação dos modelos continuam separados da aplicação.",
+          "description": "O Specrails coordena a CLI do Claude ou do Codex em que já se autenticou, ou um motor local compatível com OpenAI que ligue em Definições ▸ Fornecedores de IA (Mostrar ligações a fornecedores). A instalação do fornecedor, o acesso à conta e a faturação dos modelos continuam separados da aplicação.",
           "headings": [
             "Ligar e verificar",
             "Compreender a fronteira"

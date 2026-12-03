@@ -6,7 +6,7 @@ O Specrails MCP disponibiliza ferramentas estruturadas para o contexto do projet
 
 ## Ligar o Claude Code ou o Codex
 
-O Specrails MCP está ativo por omissão. Abra **Definições ▸ MCP** e clique em **Conectar** ao lado do Claude Code ou do Codex, ou execute um comando num terminal:
+O Specrails MCP está ativo por omissão. Abra **Definições ▸ MCP** e clique em **Ligar** ao lado do Claude Code ou do Codex, ou execute um comando num terminal:
 
 ```bash
 specrails-desktop mcp connect --client claude   # ou codex
@@ -14,7 +14,7 @@ specrails-desktop mcp connect --client claude   # ou codex
 
 O Specrails adiciona-se à configuração do próprio cliente, guarda um backup do ficheiro, não grava nenhum token de acesso e verifica a ligação de imediato. Repetir não faz mal. Depois, abra uma nova sessão do Claude Code ou do Codex. **Copiar comando** mostra o comando do próprio cliente, se preferir executá-lo. Para outros assistentes, use **Copiar configuração**.
 
-Se algo não funcionar, execute `specrails-desktop mcp doctor`. Verifica a app, o ficheiro do token de acesso, a ponte e o Node que a executa, a entrada de cada cliente e uma ligação real, e indica a solução para cada problema. Não altera nada. Depois de atualizar o Node, volte a clicar em **Conectar** se o assistente deixou de encontrar o Specrails.
+Se algo não funcionar, execute `specrails-desktop mcp doctor`. Verifica a app, o ficheiro do token de acesso, a ponte e o Node que a executa, a entrada de cada cliente e uma ligação real, e indica a solução para cada problema. Não altera nada. Depois de atualizar o Node, volte a clicar em **Ligar** se o assistente deixou de encontrar o Specrails.
 
 ## Só para agentes: ligar o seu cliente
 
