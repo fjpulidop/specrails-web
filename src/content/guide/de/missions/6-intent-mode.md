@@ -22,7 +22,7 @@ Nennen Sie eine Lösung („einen Redis-Cache hinzufügen“), behält der Inten
 ## Woher ein Intent kommt
 
 - **In einer Mission.** Beschreiben Sie eine Arbeit, befragt Sie der Agent zu Nutzern, Grenzen und dazu, woran Sie den Erfolg erkennen, und zeigt eine **Intent**-Karte mit allen Teilen und, bei mehrdeutiger Anfrage, zwei Lesarten. Klicken Sie eine Lesart an oder antworten Sie mit eigenen Worten.
-- **In Spec hinzufügen.** **Intent** ist der erste Modus und wird standardmäßig geöffnet. Beschreiben Sie das Problem, drücken Sie **Intent und Spec erzeugen** und prüfen Sie beides. Siehe die [Modi von Spec hinzufügen](/docs/specs-specs-and-the-backlog).
+- **In Spec hinzufügen.** **Intent** ist der erste Modus und wird standardmäßig geöffnet. Beschreiben Sie das Problem, drücken Sie **Intent und Spec schreiben** und prüfen Sie beides. Siehe die [Modi von Spec hinzufügen](/docs/specs-specs-and-the-backlog).
 
 Jeder Agent, der an der Spec arbeitet, erhält zuerst den Intent, als Quelle der Wahrheit für das Warum und das Ergebnis, nie für das Wie. Liefert ein Rail eine Spec mit Intent aus, wird er als `intent.md` in die OpenSpec-Änderung geschrieben und liegt damit in Git neben dem Code.
 
@@ -44,6 +44,8 @@ Ein Intent kann in mehreren Repositories des Projekts arbeiten. Die Intent-Karte
 - Jedes Repository bekommt einen eigenen Worktree, alle auf demselben Branch. Der Agent schreibt nur darin.
 - Die Startreihenfolge wird als Abhängigkeiten zwischen den PRs der Repositories festgehalten (A → B oder A & B → C) und in Wellen angezeigt, etwa „A → B & C“.
 - Jedes Repository hat seine eigene OpenSpec-Änderung.
+
+Siehe [Ein Projekt, mehrere Repositories](/docs/getting-started-multiple-repositories).
 
 ## Behalten Sie beim Bauen die Kontrolle
 

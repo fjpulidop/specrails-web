@@ -1,37 +1,13 @@
-# Themes
+<!-- guide-revision: mission-first-v1 -->
 
-Gestalte Specrails so, wie es dir gefällt. Die App bringt fünf sorgfältig abgestimmte Themes mit, zwischen denen du jederzeit blitzschnell wechseln kannst – ohne Neustart, ohne Neukompilieren, ganz ohne Konfiguration.
+# Ein angenehmes Theme wählen
 
-## Die fünf eingebauten Themes
+Wählen Sie über die Darstellungseinstellungen eines der verfügbaren Themes der Anwendung. Ein Theme-Wechsel soll das Lesen erleichtern, ohne den Zustand von Projekten oder Ausführungen zu ändern.
 
-| Theme | Charakter |
-| --- | --- |
-| **Specrails** | Der Standard. Ausgewogen, ruhig, im Markenlook. |
-| **Dracula** | Klassisches dunkles Violett. Schont die Augen bei Nacht. |
-| **Aurora Light** | Ein helles, luftiges Light-Theme für die Arbeit am Tag. |
-| **Obsidian Dark** | Tiefer, kontrastreicher Dark Mode. |
-| **Matrix** | Grün auf Schwarz – für das Gefühl, mitten im Mainframe zu sitzen. |
+## Den gesamten Arbeitsbereich prüfen
 
-## So wechselst du
+Prüfen Sie Unterhaltungstext, Code, Diffs und Statusanzeigen im gewählten Theme. Verlassen Sie sich bei der Deutung einer Ausführung nicht allein auf Farben: Lesen Sie auch den Status, das Symbol oder die barrierefreie Beschriftung.
 
-1. Öffne die **Einstellungen** (das app-weite Einstellungsfenster).
-2. Wechsle zum Bereich **Erscheinungsbild**.
-3. Wähle ein Theme. Es wird sofort in der gesamten App angewendet.
+Browserinhalte können das eigene Theme der Website verwenden; eine Änderung in Specrails gestaltet die getestete Seite also nicht unbedingt um. Ein Screenshot hält den sichtbaren Zustand der Seite zum Zeitpunkt der Aufnahme fest.
 
-Das war's schon. Die Änderung greift in dem Moment, in dem du klickst – die Oberfläche bekommt live ihr neues Aussehen.
-
-## Wo es überall greift
-
-Deine Theme-Wahl gilt **app-weit**, nicht pro Projekt. Jedes Projekt, jede Seite, jedes Panel folgt demselben Theme. Es erreicht auch Stellen, an die du vielleicht gar nicht denkst:
-
-- **Das Terminal-Panel** färbt sich live um und behält dabei deine Ausgabe-Historie und jede laufende Shell-Sitzung unverändert bei.
-- **Diagramme** auf der Analytics-Seite passen ihre Farben an.
-- **Code-Syntaxhervorhebung** im Code-Viewer folgt ebenfalls dem Theme.
-
-## Es merkt sich deine Wahl
-
-Deine Auswahl wird mit der App gespeichert und bleibt so über Neustarts hinweg erhalten. Damit beim ersten Öffnen nicht kurz die falschen Farben aufblitzen, wendet Specrails dein gespeichertes Theme bereits an, bevor die Oberfläche überhaupt fertig geladen ist – so stimmt das Bild schon ab dem allerersten Frame.
-
-## Eine Anmerkung für Neugierige
-
-Themes basieren auf einer kleinen Menge semantischer Farbrollen (einer „Akzent“-Farbe, einer „Surface“-Farbe und so weiter) statt auf fest verdrahteten Farbtönen. Deshalb lässt sich das nächste Theme so leicht ergänzen, und deshalb bleibt jedes Theme in sich stimmig – jedes belegt diese Rollen einfach neu. Du musst dir darüber keine Gedanken machen, um es zu nutzen; es ist schlicht der Grund, warum sich das Theming so nahtlos anfühlt.
+Die Website hat eigene Einstellungen für Theme und Sprache, unabhängig von den Einstellungen der Desktop-Anwendung.

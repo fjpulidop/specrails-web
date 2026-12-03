@@ -22,7 +22,7 @@ If you name a solution (“add a Redis cache”), the intent keeps what it is fo
 ## Where an intent comes from
 
 - **In a mission.** When you describe work, the agent interviews you about the users, the limits and how you will know it worked, then shows an **Intent** card with every part and, when the request is ambiguous, two readings of it. Click a reading or answer in your own words.
-- **In Add Spec.** **Intent** is the first mode and opens by default. Describe the problem, press **Generate intent and spec**, and review both. See [Add Spec modes](/docs/specs-specs-and-the-backlog).
+- **In Add Spec.** **Intent** is the first mode and opens by default. Describe the problem, press **Write the intent and a spec**, and review both. See [Add Spec modes](/docs/specs-specs-and-the-backlog).
 
 Every agent that works on the spec receives the intent first, as the source of truth for why and for what outcome, never for how. When a rail delivers a spec that has an intent, it is written as `intent.md` in the OpenSpec change, so it lives in Git next to the code.
 

@@ -22,7 +22,7 @@ Si nombras una solución («añade una caché Redis»), el intent conserva para 
 ## De dónde sale un intent
 
 - **En una misión.** Cuando describes un trabajo, el agente te entrevista sobre los usuarios, los límites y cómo sabrás que funcionó, y muestra una tarjeta **Intent** con todas las partes y, si la petición es ambigua, dos lecturas de ella. Pulsa una lectura o responde con tus palabras.
-- **En Añadir spec.** **Intent** es el primer modo y se abre por defecto. Describe el problema, pulsa **Generar intent y spec** y revisa ambos. Consulta los [modos de Añadir spec](/docs/specs-specs-and-the-backlog).
+- **En Añadir spec.** **Intent** es el primer modo y se abre por defecto. Describe el problema, pulsa **Escribir el intent y una spec** y revisa ambos. Consulta los [modos de Añadir spec](/docs/specs-specs-and-the-backlog).
 
 Todo agente que trabaja en la spec recibe primero el intent, como fuente de verdad del porqué y del resultado, nunca del cómo. Cuando un rail entrega una spec con intent, se escribe como `intent.md` en el cambio OpenSpec, de modo que vive en Git junto al código.
 

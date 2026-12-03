@@ -1,41 +1,28 @@
-# 安装与首次运行
+<!-- guide-revision: mission-first-v1 -->
 
-把 specrails 装到机器上只需要几分钟。下面是完整流程。
+# 安装并连接提供商
 
-## 1. 下载并安装
+在让智能体开始工作之前，先安装 Specrails、检查其前置条件，并登录你打算使用的提供商。
 
-获取适合你平台的安装包：
+## 选择应用
 
-- **macOS（Apple Silicon）**——一个 `.dmg` 文件。打开它，把 **specrails** 拖进你的“应用程序”文件夹。
-- **Windows**——一个 `.exe` 安装程序。运行它，按提示操作即可。
+从[下载页面](/download)获取适合你电脑的安装程序，该页面列出了发布在 [GitHub Releases](https://github.com/fjpulidop/specrails-desktop/releases/latest) 上的安装程序。请查看该版本的构件和要求：原生版本面向 macOS Apple Silicon 以及 Windows x64/ARM64。提供某个安装程序，并不表示每项平台功能的行为都完全相同。
 
-> **关于 macOS 和 Windows 安全提示的提醒**
->
-> - 在 **Windows** 上，安装包暂时还没有代码签名，所以 SmartScreen 可能会弹出警告。点击 **更多信息 → 仍要运行** 即可继续。
-> - 在 **macOS** 上，应用已签名并经过公证，所以应该可以顺利打开。
+npm 发行版在浏览器中提供 Specrails，需要 Node.js 20.19+、Git 以及一个已认证的提供商 CLI：
 
-## 2. 你需要准备什么（前置条件）
+```sh
+npm install -g specrails-desktop
+specrails-desktop start
+```
 
-specrails 通过驱动真实的命令行工具来运行 AI 开发流水线，所以有几样东西得就位。好消息是：桌面应用**已经替你内置了其中大部分**（Node.js、npm 和 Git 都随应用一起打包），所以在一台全新的机器上，通常什么都不用装。
+打开 `http://127.0.0.1:4200`。这种方式不会安装原生应用，也不会启用独立的原生任务窗口。请避免在同一端口上同时运行两种发行版。
 
-specrails 唯一无法内置的，是 **AI 提供商 CLI** 本身。你至少需要其中之一：
+无论哪种方式，Desktop 都是你唯一需要安装的 Specrails 软件。原生应用内置了引擎 Specrails Core；npm 发行版会在准备项目时自行下载匹配的 Core 版本。
 
-- **Claude Code**
-- **Codex CLI**
+## 完成设置
 
-把你打算用的那个装好，在终端里登录一次，就齐活了。specrails 会自动检测出有哪些提供商可用。
+使用提供商自己的 CLI 安装并认证至少一个受支持的提供商。在 Specrails 中检查提供商是否可用，然后添加你的项目。之后 Desktop 会使用 Core 在你的仓库中准备工作流文件：无需单独安装 Core 包或运行命令，Core 也不包含模型订阅。
 
-> 如果哪天你看到某个工具被标记为缺失，应用会给出一个 **更多信息** 链接，里面有针对你操作系统、可直接复制粘贴的安装命令（macOS 用 Homebrew，Windows 用 winget，Linux 用 apt/dnf）。你随时都能重新检测，无需重启。
+如果设置报告缺少运行时或有待完成的更新，请先在 Desktop 中解决该状态，再启动实现。**Desktop 设置 → 更新 → Specrails Core** 会显示正在使用的 Core 版本，并在更新中断后提供 **完成更新**；不要尝试手动安装 Core。请保留报告的错误：空白视图并不能证明你的项目已被删除。
 
-## 3. 首次启动——欢迎界面
-
-第一次打开 specrails 时，你会看到一个简洁的**欢迎界面**。此时还没有任何项目，所以应用会邀请你添加第一个。
-
-你会看到：
-
-- 一段关于 specrails 用途的简短介绍。
-- 一个 **添加你的第一个项目** 按钮。
-
-整个上手流程就这么多——不用创建账号，也不用注册。specrails 完全在你的机器上运行。
-
-点击 **添加你的第一个项目**，继续阅读[添加你的第一个项目](adding-your-first-project)。
+下一步：[添加你的项目](/docs/getting-started-adding-your-first-project)。

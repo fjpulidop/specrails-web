@@ -18,4 +18,4 @@ Core 不是独立的产品。你无需安装它、无需在终端中运行它，
 
 本指南说明当前产品。如果找不到某个控件，请检查已安装的版本。
 
-[第一个任务](/docs/missions-first-mission).
+继续阅读[安装](/docs/getting-started-installing-and-first-run)或[第一个任务](/docs/missions-first-mission)。

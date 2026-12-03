@@ -18,4 +18,4 @@ Core は単独の製品ではありません。インストールしたり、タ
 
 このガイドは現在の製品を説明しています。操作が見つからない場合はインストール済みのバージョンを確認してください。
 
-[最初のミッション](/docs/missions-first-mission).
+[インストール](/docs/getting-started-installing-and-first-run)または[最初のミッション](/docs/missions-first-mission)に進みます。

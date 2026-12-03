@@ -14,4 +14,4 @@ Demandez une exploration si la solution reste incertaine ; l’agent peut aussi 
 
 Pendant un tour, Envoyer place le message en attente du tour suivant. Orienter transmet explicitement un message en attente à l’agent actif sans l’arrêter. La livraison dépend des capacités du fournisseur ; Arrêter reste une action distincte. Les doubles coches vertes exigent une preuve de lecture, pas simplement une réponse du modèle.
 
-[Examiner la livraison](/docs/missions-review-and-delivery).
+Ensuite : [orienter un agent en cours](/docs/missions-steering-and-receipts), puis [examiner la livraison](/docs/missions-review-and-delivery).

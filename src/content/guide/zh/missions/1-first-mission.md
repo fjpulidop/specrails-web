@@ -14,4 +14,4 @@
 
 执行期间点击发送，默认将消息排队到下个回合。调整方向会明确地把待处理消息交给正在工作的代理，而不停止它。交付方式取决于提供商；停止是独立操作。绿色双勾需要明确的读取证据，不能仅凭模型回复判断。
 
-[审核交付](/docs/missions-review-and-delivery).
+下一步：[调整正在运行的智能体的方向](/docs/missions-steering-and-receipts)，然后[审核交付](/docs/missions-review-and-delivery)。

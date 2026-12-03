@@ -1,129 +1,61 @@
-# La vue détaillée du job
+<!-- guide-revision: mission-first-v1 -->
 
-Cliquez sur n'importe quelle carte de job de la page **Jobs** et vous arrivez ici : le poste de pilotage d'une exécution de rail unique. Tout repose sur une promesse — **les chiffres en direct que vous voyez sont réels, jamais des estimations.** Cette page parcourt les phases, les métriques en direct, les cartes de ticket — et le composeur qui vous permet de **parler au job en cours**.
+# Examiner une exécution avant de la relancer
 
-## La disposition
+Le détail de l’exécution réunit la progression des étapes, les logs, la vérification et le contexte de livraison. Commencez ici lorsqu’une implémentation s’arrête ou qu’un résultat demande une explication.
 
-Deux panneaux se trouvent au-dessus du log en streaming complet ; sur un job Claude en cours, un composeur de chat se trouve en dessous :
+## Trouver la limite réelle
 
-```
-┌─────────────────────────────────────────────┐
-│  En-tête de statut (icône · durée en direct · …)  │
-├─────────────────────────────────────────────┤
-│  En-tête de ticket ( #12  #14  #15 )        │
-├─────────────────────────────────────────────┤
-│                                             │
-│  Log en streaming (auto-défilement · recherche · …)  │
-│                                             │
-├─────────────────────────────────────────────┤
-│  Composeur (envoyer un message au job · …)  │
-└─────────────────────────────────────────────┘
-```
+Lisez l’étape en échec et son erreur avant de redémarrer. Distinguez les prérequis manquants, le quota ou l’authentification du fournisseur, les échecs de commande, les critères de spec non remplis et les conflits de livraison. Le dernier paragraphe d’un modèle ne remplace pas le résultat enregistré.
 
-## Les phases du pipeline
+Ouvrez les logs concernés et le diff du dépôt. Cherchez les commandes réellement exécutées, leur code de sortie et toute vérification ignorée. Les informations de coût ou de tokens peuvent être estimées ou indisponibles selon le fournisseur.
 
-Pour les jobs `Implement`, l'exécution traverse les phases définies par la slash command — par défaut :
+## Poursuivre le bon travail
 
-```
-Architect ──► Developer ──► Reviewer ──► Ship
-```
+Utilisez l’action de relance ou de révision disponible pour cette exécution. Ne lancez pas plusieurs implémentations identiques parce qu’une vue tarde à se reconnecter. Vérifiez d’abord le statut qui fait foi.
 
-Chaque phase est un agent spécialisé que le moteur du rail invoque dans le répertoire de votre projet :
+Une révision doit conserver la spec figée d’origine et le contexte de livraison. Si vous visez un autre périmètre, mettez à jour le backlog et lancez une nouvelle exécution. Gardez l’identifiant de l’exécution et les logs pertinents d’un rapport d’erreur lorsque vous [signalez un problème](/docs/settings-pipeline-telemetry-and-diagnostics).
 
-| Phase | Agent | Ce qu'il fait |
-|-------|-------|--------------|
-| **Architect** | `sr-architect` | Planifie l'implémentation. |
-| **Developer** | `sr-developer` | Écrit le code. |
-| **Reviewer** | `sr-reviewer` | Relit le résultat. |
-| **Ship** | (variable) | Finalisation : tests, commit, brouillon de PR. |
+## Lire le résultat de l’implémentation
 
-Quel agent gère chaque phase est décidé par le **profil d'agent** du projet. Le trio de base (`sr-architect`, `sr-developer`, `sr-reviewer`) est toujours présent ; les règles de routage d'un profil peuvent ajouter des agents ou changer celui qui exécute une phase. La barre de progression des phases n'apparaît que lorsque la commande définit réellement des phases — les jobs Freestyle (qui contournent le pipeline) n'en affichent pas.
+Avec un runtime Core qui prend en charge les preuves d’acceptation, l’exécution terminée affiche
+quatre états distincts : implémentation, validation, archivage et livraison. « Vérifiée avec
+exceptions » signifie que des interprétations d’exigences acceptées ou des vérifications
+complémentaires échouées ou indisponibles restent visibles. « Livraison par l’hôte en attente »
+signifie que Core n’a pas effectué le travail de livraison de l’hôte, même si le changement a été archivé.
 
-## Métriques en direct — honnêtes par conception
+Ouvrez **Preuves, exceptions et durées des phases** pour examiner les décisions, les références
+d’approbation, la portée et les limites des mesures, les constats de revue et les durées de phase
+enregistrées. Les vérifications obligatoires et les exigences non résolues bloquent l’acceptation.
+Un benchmark Node réussi n’établit pas les performances de rendu dans le navigateur. Les changements
+d’exigences importants nécessitent une autorisation existante de l’utilisateur ou de l’hôte ; les
+interprétations mineures peuvent être acceptées par le relecteur avec une raison et un impact enregistrés.
 
-L'en-tête de statut est la vedette. Il affiche une icône de statut, une ligne d'activité décrivant ce que le job fait *en ce moment même*, un compteur des étapes effectuées, et une ligne de métriques :
+Le succès de l’exécution décrit le processus. Si le runtime actuel signale une implémentation
+incomplète ou une validation bloquée ou en attente, Desktop clôt l’exécution comme bloquée
+et ne termine pas ses tickets. Les runtimes plus anciens ou indisponibles affichent les preuves
+d’acceptation comme indisponibles ; un processus réussi ne prouve pas à lui seul l’acceptation.
+Le résultat est un instantané capturé à la fin, pas une revalidation des modifications ultérieures.
 
-| Métrique | Quand vous voyez la vraie valeur |
-|--------|------------------------------|
-| **Durée** | **En direct.** Un compteur d'une seconde s'incrémente pendant l'exécution du job — c'est le seul chiffre véritablement en direct. |
-| **Tours** | Dérivés de façon incrémentale des événements d'assistant streamés à mesure qu'ils arrivent. |
-| **Tokens** | Agrégés de façon incrémentale depuis ce même flux (tolérant aux événements dépourvus de champs d'usage). |
-| **Coût** | Affiché comme `—` jusqu'à la sortie du job, puis révélé comme le `total_cost_usd` faisant autorité. |
-
-Le principe de conception : **aucun chiffre approximatif ou estimé en cours d'exécution.** La durée est réelle car ce n'est qu'une horloge. Les tours et les tokens sont accumulés à partir d'une activité réellement streamée. Le coût n'est délibérément *pas* estimé pendant l'exécution — il s'affiche comme en attente et ne se résout en son chiffre final et faisant autorité que lorsque le fournisseur le rapporte à la sortie du job. Si un chiffre semble en attente, c'est intentionnel — on vous montre la vérité, pas une projection.
-
-Le libellé et l'icône de l'en-tête correspondent au statut du job, et le panneau s'affiche aussi bien pour les jobs `running`, `completed` que `failed` — ainsi la vue détaillée d'un job terminé montre les mêmes métriques figées sur leurs valeurs finales.
-
-## Les cartes de ticket
-
-L'**en-tête de ticket** se trouve entre l'en-tête de statut et le log. C'est une carte d'identité premium qui affiche une puce pour chaque spec touchée par le job — issues de la commande lancée, donc elle reflète exactement quels tickets concernait cette exécution.
-
-- **2 à 3 tickets** — affichés sous forme de liste de puces.
-- **4 ou plus** — repliés en un mode compact `+ N de plus` avec un chevron de dépliage, pour que l'en-tête reste net.
-
-Cliquer sur une puce ouvre le détail de cette spec **par-dessus la page du job** — vous ne perdez pas votre place et ne changez pas de route. C'est un moyen rapide de relire ce qu'un job est censé livrer pendant que vous le regardez travailler. (Sur les écrans de largeur tablette, vous pouvez même glisser une fenêtre de ticket sur le côté pour comparer deux specs côte à côte.)
-
-## Le log en streaming
-
-Sous les panneaux se trouve le log complet de l'exécution, streamé en temps réel via le WebSocket :
-
-- **L'auto-défilement** garde la sortie la plus récente en vue (faites défiler vers le haut et il se met en pause pour vous laisser lire).
-- **Recherche** pour sauter à une expression.
-- **Copier** pour récupérer tout le log.
-
-C'est la vérité brute de ce que fait l'IA — chaque appel d'outil, chaque modification de fichier, chaque exécution de test.
-
-## Exécutions de loop : l'explorateur d'étapes
-
-Quand le job est une **exécution de loop** (voir [Le Loop Builder](the-loop-builder)), le log à plat cède la place à un **explorateur d'étapes** qui épouse la forme réelle du loop :
-
-- **Le bandeau de synthèse** en haut est la carte en direct du loop — une pastille par nœud (Étape IA, Shell, Décideur de boucle…), dans l'ordre où circule le graphe. Les pastilles s'allument au fil de l'exécution : estompées en attente, pulsantes pendant l'exécution, puis une coche ou une croix. La pastille d'un Décideur affiche aussi le verdict qu'il a suivi — reboucler ou passer à la suite — et un compteur d'itérations (`Itération 3/10`) tient le score à droite. Cliquez sur n'importe quelle pastille pour sauter directement à la dernière étape de ce nœud.
-- **Une boîte repliable par étape.** Chaque passage sur un nœud devient sa propre section, avec le numéro de l'étape, son nom, un badge d'itération, sa durée une fois terminée — et son propre bouton de copie, pour récupérer exactement la sortie d'une étape. (La copie de la barre d'outils emporte toujours le log entier.) Tout ce qui s'affiche avant la première étape — la bannière de lancement, l'avis de worktree — est rangé dans une section **Préparation**.
-- **Le mode suivi** est actif par défaut : l'étape en cours reste ouverte et défile automatiquement pendant que les précédentes se replient. Dès que vous remontez ou ouvrez une étape plus ancienne, le suivi se met en pause pour vous laisser lire — une pastille flottante **Reprendre le suivi** vous ramène au direct. **Tout développer / Tout réduire** vivent dans la barre d'outils, et la recherche parcourt toutes les étapes à la fois.
-- **Les étapes interrompues aussi sont honnêtes.** Une étape qui n'a jamais pu rapporter son issue — l'exécution a été annulée ou l'app s'est arrêtée en pleine étape — est marquée **Interrompue** avec une bordure en pointillés, plutôt que de faire semblant d'avoir fini.
-
-Tout le reste de cette page fonctionne à l'identique pour les exécutions de loop — les métriques en direct, les cartes de ticket, le composeur. Les jobs hors loop conservent le log en streaming classique ci-dessus.
-
-## Parlez au job en cours
-
-Chaque job Claude s'exécute par défaut comme une **session en direct** : un composeur de chat se trouve donc en bas de cette page — et de la modale de job en mode mission. Utilisez-le pour poser une question à l'agent en cours (« pourquoi ce test a-t-il échoué ? ») ou pour le réorienter en pleine exécution (« saute le refactoring, concentre-toi sur le correctif »).
-
-Quelques points à connaître :
-
-- **Les messages sont mis en file, ils n'interrompent rien.** Envoyez pendant que l'agent streame et votre message attend son tour — il s'exécute comme le prompt suivant, et le job continue de suivre son plan. Un petit compteur indique combien de messages sont en attente.
-- **La ligne de totaux est réelle.** Le composeur affiche un résumé en direct `N tours · $X`, sommé à partir de l'usage réel de chaque tour terminé — cohérent avec la promesse de cette page de ne rien deviner.
-- **Deux façons de terminer une session.** La plupart des jobs **se terminent tout seuls** : dès qu'un tour se conclut sans message en attente, la session se règle et le job se termine — vos messages sont un pilotage optionnel, jamais une obligation. Une action discrète **Conclure maintenant** l'arrête plus tôt avec tout ce qui a été produit. Les jobs **Freestyle** sont l'exception : ils patientent entre les tours jusqu'à ce que vous cliquiez sur **Finalize** — c'est leur conception, une session d'aller-retour que vous fermez quand vous avez fini.
-- **Dans un loop, les messages vont à l'étape active.** Sur un loop intégré ou personnalisé, votre message atteint **l'étape IA en cours d'exécution**. Entre les étapes (pendant que le Loop Decider réfléchit ou qu'une commande shell tourne), le composeur affiche un bref état *« En attente de la prochaine étape… »* — votre brouillon est conservé, et l'envoi se réactive au démarrage de la prochaine étape IA. **Régler cette étape** termine l'étape en cours plus tôt et laisse le loop avancer avec ce qu'elle a produit.
-
-## Export de diagnostic
-
-Si la [télémétrie](../settings/customizing) était activée pour le job, un bouton **Exporter le diagnostic** apparaît dans l'en-tête. Il télécharge un ZIP contenant :
-
-- `job-metadata.json` — commande, statut, profil, plugins.
-- `telemetry.ndjson` — signaux OTLP/JSON non compressés.
-- `logs.txt` — le log en streaming complet.
-- `summary.md` — points saillants en clair.
-- `profile.json`, `plugins.json` — instantanés exacts de ce qui s'est exécuté (lorsque présents).
-
-Pratique pour partager une exécution avec un coéquipier, ou pour déposer un rapport de bug précis.
-
-## Où aller ensuite
-
-- [Rails et jobs](rails-and-jobs) — lancement et mise en file.
-- [Suivre le coût](../analytics/tracking-cost) — transformer les coûts par job en analytics de projet.
+Les compteurs finaux distinguent les étapes exécutées, les évaluations du decider et les tours d’agent.
+Une exécution du loop intégré Implement peut compter une étape, zéro évaluation du decider et de nombreux
+tours d’agent. Les durées et tentatives des phases Core sont affichées lorsqu’elles sont enregistrées ;
+les coûts par phase sont indisponibles, car l’usage du fournisseur est attribué aux étapes du loop. Les
+reçus valides de tests complets sont réutilisés jusqu’à ce que leurs entrées changent ; chaque phase n’a
+pas besoin d’une nouvelle exécution identique de toute la suite.
 
 ## Reprendre l’exécution d’origine
 
-Les exécutions enregistrées conservent leur workflow, leurs dépôts et leur contexte de livraison d’origine. Répondez à une question en attente ou approuvez explicitement l’opération affichée. Après une écriture interrompue, inspectez le diff du worktree puis sélectionnez les tentatives exactes à reprendre. Le nœud et le périmètre distinguent les branches passées par la même étape. La reprise conserve l’exécution et sa comptabilité.
+Les exécutions enregistrées conservent leur workflow, leur périmètre de dépôts et leur contexte de livraison d’origine. Répondez à une question en attente ou approuvez explicitement l’opération affichée. Pour une écriture interrompue, examinez d’abord le diff du worktree, puis sélectionnez les tentatives exactes à récupérer. Le nœud et la portée distinguent des branches distinctes qui sont passées par la même étape. La reprise conserve l’exécution existante et sa comptabilité.
 
-L’accusé de réception d’une annulation indique que la demande est enregistrée ; attendez la fin de l’exécution avant de démarrer un travail concurrent. Les reçus de consignes distinguent leur acceptation de leur consommation par une tentative ultérieure de l’agent. Aucun reçu ne prouve que la modification demandée est terminée. Un coût inconnu n’est pas un coût nul.
+Un accusé d’annulation signifie que la demande a été enregistrée ; attendez que l’exécution se stabilise avant de démarrer un travail concurrent. Les accusés d’orientation distinguent une instruction acceptée d’une instruction consommée par une tentative ultérieure de l’agent. Aucun de ces accusés ne prouve que le changement demandé a été réalisé. Une information de coût manquante ne signifie pas un coût nul.
 
-## Après le redémarrage d’un workflow
+## Après un redémarrage du workflow
 
-Après un arrêt brutal, reprenez le workflow enregistré avec sa configuration et ses dépôts d’origine. Une écriture interrompue exige de sélectionner la tentative exacte après avoir examiné le diff du worktree. Les étapes terminées sont conservées. Un appel au fournisseur dont la réponse a été perdue reste comptabilisé comme interrompu, avec une consommation inconnue ; il n’est jamais présenté comme gratuit. Si les données enregistrées ne permettent pas de prouver la livraison d’origine, la récupération affiche une erreur et conserve le worktree.
+Après un plantage, reprenez le workflow enregistré avec sa configuration et ses dépôts d’origine. Une écriture interrompue exige de sélectionner la tentative exacte après avoir examiné le diff du worktree. Les étapes terminées sont réutilisées. Un appel au fournisseur dont la réponse a été perdue reste compté comme interrompu, avec un usage inconnu ; il n’est jamais présenté comme gratuit. Si la livraison d’origine ne peut pas être prouvée à partir des enregistrements, la récupération affiche une erreur et préserve le worktree.
 
-Quand une étape de décision pose une question, la reprise réutilise la décision enregistrée et transmet la réponse humaine à l’étape suivante. Elle ne rappelle pas le modèle pour cette même décision. Un prompt en pause peut nécessiter un nouveau tour du modèle pour appliquer votre réponse.
+Lorsqu’une étape de décision se met en pause pour poser une question, la reprise réutilise la décision enregistrée et transmet la réponse humaine à l’étape suivante. Elle ne rappelle pas le modèle pour cette même décision. Un prompt en pause peut nécessiter un autre tour du modèle pour agir sur votre réponse.
 
 ## Conservation de l’historique
 
-Les exécutions enregistrées sont conservées indéfiniment par défaut. Dans **Exécutions enregistrées → Conservation de l’historique**, un projet peut les conserver de 1 à 3650 jours. Rien n’est supprimé en arrière-plan : enregistrez la politique, choisissez **Aperçu du nettoyage** et examinez chaque exécution et sa raison avant **Supprimer les historiques expirés**. Une exécution reste protégée tant qu’elle est active, attend votre réponse ou approbation, a une écriture interrompue, une livraison ouverte ou un fork qui en dépend encore. Seul l’historique d’exécution dans le stockage Specrails du projet est supprimé ; votre dépôt, les worktrees, le journal du job et les coûts sont conservés. Une exécution expirée apparaît comme **Expiré** et ne peut plus être reprise ni forkée. Les versions de Core encore utilisées par une exécution conservée sont toujours gardées.
+Les exécutions enregistrées sont conservées indéfiniment par défaut. Dans **Exécutions enregistrées → Conservation de l’historique**, un projet peut plutôt les conserver de 1 à 3650 jours. Rien n’est supprimé en arrière-plan : enregistrez la règle, choisissez **Aperçu du nettoyage** et examinez chaque exécution et sa raison avant **Supprimer les historiques expirés**. Une exécution reste protégée tant qu’elle est active, attend votre réponse ou votre approbation, a une écriture interrompue, a une livraison ouverte ou un fork qui dépend encore d’elle. Seul l’historique d’exécution situé dans le stockage Specrails du projet est supprimé ; votre dépôt, vos worktrees, le journal des jobs et les enregistrements de coûts restent. Une exécution expirée apparaît comme **Expiré** et ne peut plus être reprise ni forkée. Les versions de Core encore utilisées par une exécution conservée sont toujours gardées.

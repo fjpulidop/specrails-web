@@ -46,7 +46,7 @@ identical full-suite execution.
 
 ## Resume the original execution
 
-Saved executions retain their original workflow, repository scope and delivery context. Answer a pending question or approve the displayed operation explicitly. For an interrupted write, inspect the worktree diff first, then select the exact attempts to recover. The node and scope distinguish separate branches that visited the same step. Resuming keeps the existing execution and its accounting.
+Saved runs retain their original workflow, repository scope and delivery context. Answer a pending question or approve the displayed operation explicitly. For an interrupted write, inspect the worktree diff first, then select the exact attempts to recover. The node and scope distinguish separate branches that visited the same step. Resuming keeps the existing execution and its accounting.
 
 Cancellation acknowledgement means the request was recorded; wait for the execution to settle before starting competing work. Steering receipts distinguish an accepted instruction from one consumed by a later agent attempt. Neither receipt proves that the requested change was completed. Missing cost information is not zero cost.
 
@@ -58,4 +58,4 @@ When a decision step pauses for a question, resuming reuses its saved decision a
 
 ## History retention
 
-Saved executions are kept indefinitely by default. In **Saved executions → History retention**, a project can keep them for 1 to 3650 days instead. Nothing is deleted in the background: save the policy, choose **Preview cleanup** and review each run and its reason before **Delete expired history**. A run stays protected while it is active, waiting for your answer or approval, has an interrupted write, has an open delivery or a fork that still depends on it. Only runtime history under the project's Specrails storage is removed; your repository, worktrees, job log and cost records remain. An expired run shows as **Expired** and can no longer be resumed or forked. Core versions still used by a surviving run are always kept.
+Saved runs are kept indefinitely by default. In **Saved runs → History retention**, a project can keep them for 1 to 3650 days instead. Nothing is deleted in the background: save the policy, choose **Preview cleanup** and review each run and its reason before **Delete expired history**. A run stays protected while it is active, waiting for your answer or approval, has an interrupted write, has an open delivery or a fork that still depends on it. Only runtime history under the project's Specrails storage is removed; your repository, worktrees, job log and cost records remain. An expired run shows as **Expired** and can no longer be resumed or forked. Core versions still used by a surviving run are always kept.

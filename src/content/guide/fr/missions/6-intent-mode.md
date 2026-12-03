@@ -22,7 +22,7 @@ Si vous nommez une solution (« ajouter un cache Redis »), l’intent garde son
 ## D’où vient un intent
 
 - **Dans une mission.** Quand vous décrivez un travail, l’agent vous interroge sur les utilisateurs, les limites et la façon de savoir que ça a marché, puis affiche une carte **Intent** avec toutes les parties et, si la demande est ambiguë, deux lectures possibles. Cliquez sur une lecture ou répondez avec vos mots.
-- **Dans Ajouter une spec.** **Intent** est le premier mode et s’ouvre par défaut. Décrivez le problème, appuyez sur **Générer l’intent et la spec** et relisez les deux. Voir les [modes d’Ajouter une spec](/docs/specs-specs-and-the-backlog).
+- **Dans Ajouter une spec.** **Intent** est le premier mode et s’ouvre par défaut. Décrivez le problème, appuyez sur **Écrire l’intent et une spec** et relisez les deux. Voir les [modes d’Ajouter une spec](/docs/specs-specs-and-the-backlog).
 
 Tout agent qui travaille sur la spec reçoit d’abord l’intent, comme source de vérité du pourquoi et du résultat, jamais du comment. Quand un rail livre une spec qui a un intent, il est écrit sous le nom `intent.md` dans le changement OpenSpec, donc il vit dans Git à côté du code.
 
@@ -44,6 +44,8 @@ Un Intent peut travailler dans plusieurs dépôts du projet. La carte de l’int
 - Chaque dépôt a son propre worktree, et tous sont sur la même branche. L’agent n’écrit qu’à l’intérieur.
 - L’ordre de lancement est enregistré comme des dépendances entre les PR des dépôts (A → B, ou A & B → C) et affiché par vagues, par exemple « A → B & C ».
 - Chaque dépôt a son propre changement OpenSpec.
+
+Voir [un projet, plusieurs dépôts](/docs/getting-started-multiple-repositories).
 
 ## Gardez le contrôle pendant la construction
 

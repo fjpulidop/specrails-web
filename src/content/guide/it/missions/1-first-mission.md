@@ -14,4 +14,4 @@ Chiedi un’esplorazione se la soluzione non è chiara; l’agente può anche in
 
 Durante un turno, Invia mette il messaggio in coda per il turno successivo. Guidare consegna esplicitamente un messaggio in attesa all’agente attivo senza fermarlo. La consegna dipende dal provider; Interrompi resta un’azione separata. Due spunte verdi richiedono evidenza di lettura, non una semplice risposta del modello.
 
-[Rivedi la consegna](/docs/missions-review-and-delivery).
+Poi: [indirizzare un agente in esecuzione](/docs/missions-steering-and-receipts), quindi [rivedere la consegna](/docs/missions-review-and-delivery).

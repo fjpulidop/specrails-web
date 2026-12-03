@@ -1,49 +1,17 @@
-# Engine pro Rail wählen
+<!-- guide-revision: mission-first-v1 -->
 
-## Wann die Auswahl erscheint
+# Einen Anbieter und seine Fähigkeiten wählen
 
-Die **Engine-Auswahl** sitzt im Rail-Header, direkt neben der Modus-Auswahl. Sie wird nur angezeigt, wenn das Projekt **mehr als einen** Provider installiert hat.
+Ausführungseinstellungen gehören zum gewählten Anbieter. Ein bekannter Modellname bedeutet nicht, dass jeder Anbieter dieselben Steuerelemente für Reasoning, strukturierte Ausgabe oder Freigaben unterstützt.
 
-> **Projekte mit nur einem Provider verhalten sich byteidentisch.** Hat ein Projekt nur eine Engine, erscheint keine Auswahl, und an der Provider-Wahl ändert sich nichts — es läuft einfach auf dieser Engine. Die Auswahl ist ausschließlich für Multi-Provider-Projekte da.
+## Zuerst die Verfügbarkeit prüfen
 
-Wenn sie erscheint, gilt deine Wahl **pro Rail und pro Start** — verschiedene Rails können verschiedene Engines ausführen, und deine Wahl wird pro Projekt gemerkt (mit der primären Engine des Projekts als Voreinstellung).
+Authentifizieren Sie die CLI des Anbieters und bestätigen Sie ihren Status in Specrails. Wählen Sie unter den Modellen und Aufwandswerten, die die Steuerelemente dieses Anbieters anbieten. Eine installierte CLI kann trotzdem scheitern, wenn ihre Sitzung, ihr Kontingent oder ihr entfernter Dienst nicht verfügbar ist.
 
-## So wählst du eine Engine
+Claude und Codex haben unterschiedliche Adapter. Nicht unterstützte Kombinationen sollten scheitern, bevor ein Loop startet; zum Beispiel kann man nicht davon ausgehen, dass ein Schritt, der eine strukturierte Antwort ohne Werkzeuge verlangt, mit jedem Anbieter funktioniert.
 
-Die ausgewählte Engine führt jede Phase der Pipeline dieser Rail aus. Ist die CLI der gewählten Engine nicht installiert, schlägt der Start sofort fehl — es wird nichts gestartet. Installiere die fehlende CLI und versuch es erneut.
+## Das richtige Maß an Kontrolle nutzen
 
-## Wofür jede Engine gut ist
+Die Wahl von Anbieter und Modell einer Rail steuert deren Ausführung. Rollenprofile und das Routing pro Agent hängen vom Anbieter und vom Core-Workflow ab, den Desktop im Projekt installiert hat; prüfen Sie die wirksame Konfiguration, statt anzunehmen, dass ein Profil jeden Aufruf ändert.
 
-Alle drei führen die Standard-Pipeline **Implement** aus. Hier ein praktischer Leitfaden zur Auswahl:
-
-| Engine | Greif dazu, wenn… | Hinweise |
-|--------|--------------------|-------|
-| **Claude** | Du den vollen Funktionsumfang willst: Agent-Profile, Freestyle, native Kostenmeldung, die umfangreichste Tool-Unterstützung. Der Standard für die meiste Arbeit. | Die einzige Engine, die **Agent-Profile**, **Freestyle** und ein paar Claude-exklusive Spec-Features (Contract Layer, SMASH) unterstützt. |
-| **Codex** | Du die OpenAI Codex CLI bevorzugst oder Implementierungen über verschiedene Provider hinweg vergleichen willst. | `codex` ≥ 0.128.0. Keine native Kostenmeldung — die App ergänzt die Kosten aus ihrer Preistabelle. Profile gelten nicht. |
-
-### Die Claude-exklusiven Features
-
-Ein paar Dinge funktionieren nur auf Claude-Rails — wähle Claude, wenn du sie brauchst:
-
-- **Freestyle** — der autonome, pipeline-umgehende Modus. Das `Freestyle`-Segment und seine Haiku/Sonnet/Opus-Modell-Auswahl erscheinen nur, wenn die Engine der Rail Claude ist.
-- **Contract Layer & SMASH** — Claude-exklusive Features zur Spec-Verfeinerung (das sind Add-Spec-Optionen, keine Rail-Optionen, aber dieselbe Einschränkung gilt).
-
-Wenn ein Projekt Engines mischt, zeigt die rechte Seitenleiste nur Bereiche, die **jeder** installierte Provider unterstützt — der **Agents**-Bereich verschwindet also komplett bei einem Projekt, das irgendeinen Nicht-Claude-Provider enthält, weil Profile Claude-spezifisch sind.
-
-## Ein praktischer Workflow
-
-Multi-Provider-Projekte spielen ihre Stärken aus, wenn du **vergleichen** oder **kostenoptimieren** willst:
-
-- **Implementierungen vergleichen.** Leg dieselbe Spec auf zwei Rails, stell eine auf Claude und eine auf Codex, starte beide (über Projekte hinweg oder nacheinander in der Queue desselben Projekts) und nutze dann den **Compare**-Button auf der Jobs-Seite, um die Ergebnisse zu vergleichen.
-- **Sinnvoll voreinstellen.** Lege deine meistgenutzte Engine als primäre Engine des Projekts fest, damit Rails standardmäßig darauf laufen, und wechsle nur pro Rail, wenn eine bestimmte Spec eine andere will.
-
-## Worauf du achten solltest
-
-- **Die Provider-Wahl ist nach dem Anlegen des Projekts unveränderlich** (v1). Du wählst die installierten Provider beim Hinzufügen des Projekts; es gibt keinen Einstellungs-Schalter, um später einen hinzuzufügen oder zu entfernen.
-- **Der „Open AI CLI“-Button im Terminal** bietet bei Multi-Provider-Projekten ebenfalls eine Provider-Auswahl, falls du eine CLI lieber von Hand bedienst.
-
-## Wie es weitergeht
-
-- [Codex verwenden](../integrations/using-codex) — installieren und anmelden.
-- [Rails & Jobs](rails-and-jobs) — die Queue und der Start-Flow.
-- [Kosten verfolgen](../analytics/tracking-cost) — Kostenaufschlüsselung pro Engine.
+Halten Sie beim Vergleichen von Läufen Spec, Repository-Revision und Verifikationskriterien gleich. Behandeln Sie gemeldete, geschätzte und nicht verfügbare Kosten getrennt. Siehe [Profile](/docs/agents-profiles-and-the-balanced-default) und [Nutzung](/docs/insights-analytics-and-cost-tracking).

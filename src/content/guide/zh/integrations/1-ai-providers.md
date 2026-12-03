@@ -1,10 +1,17 @@
-# AI 提供商
+<!-- guide-revision: mission-first-v1 -->
 
-可以选择 Claude 或 Codex 作为任务的 AI 提供商。
+# 连接 AI 提供商
 
-| Provider | CLI |
-|---|---|
-| Claude | `claude` |
-| Codex | `codex` |
+Specrails 协调你已认证的 Claude 或 Codex CLI，或者你在 **设置 ▸ AI 提供商**（**显示提供商连接**） 中连接的本地 OpenAI 兼容引擎。提供商的安装、账户访问和模型计费都独立于本应用。
 
-[Claude](https://docs.anthropic.com/en/docs/claude-code/overview) · [Codex](https://github.com/openai/codex)
+## 连接并验证
+
+按照官方说明安装所需的 CLI，并使用你打算使用的账户登录。在 Specrails 中检查可用性，然后为任务或 rail 选择受支持的模型和设置。
+
+发现检查成功并不能保证下一次调用时的配额或网络可用。在重试实现之前，请先解决认证和兼容性错误。
+
+## 了解边界
+
+应用在本地保存项目记录，而模型请求和已配置的集成可能会把上下文发送到你的电脑之外。请据此选择要提供的引用和附件。
+
+各提供商的能力不同：推理控制、结构化响应、子智能体以及对进行中回合的调整方向并不能互换。请参阅[提供商执行设置](/docs/pipeline-picking-an-engine-per-rail)和[调整方向](/docs/missions-steering-and-receipts)。

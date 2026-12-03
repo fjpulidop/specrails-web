@@ -1,42 +1,25 @@
-# L'app companion per il telefono
+<!-- guide-revision: mission-first-v1 -->
 
-Specrails ha un'app companion per il telefono così puoi tenere d'occhio i tuoi rail anche quando sei lontano dalla scrivania — guarda i job in esecuzione, vedili terminare e resta aggiornato senza dover stare davanti alla dashboard.
+# Continuare da Companion
 
-## A cosa serve
+Companion collega il tuo telefono o tablet a un Desktop in esecuzione. Il computer desktop continua a possedere i repository, le sessioni del provider e l’esecuzione.
 
-La companion è una superficie di **monitoraggio**. Si connette alla tua app desktop Specrails in esecuzione tramite la rete locale e rispecchia in tempo reale l'attività di progetti e job sul tuo telefono. Pensala come una finestra a colpo d'occhio sugli stessi rail che altrimenti seguiresti dalla dashboard.
+## Associa con l’accesso giusto
 
-## Abbinare il telefono
+Usa il flusso di associazione mobile di Desktop e concedi solo l’accesso di cui il dispositivo ha bisogno. Il client mobile negozia le capacità disponibili invece di presumere che ogni versione di Desktop supporti gli stessi controlli.
 
-L'abbinamento ruota attorno a un **codice QR**, così non devi digitare nulla di scomodo:
+L’accesso alle missioni richiede attualmente un’**autorizzazione su tutti i progetti**. Il progetto fissato in una missione è contesto, non un confine di autorizzazione imposto: un agente può lavorare su più progetti. Un dispositivo con accesso limitato mantiene l’accesso autorizzato a Spec e Rails, ma non riceve trascrizioni né controlli delle missioni tra progetti.
 
-1. Assicurati che la tua app desktop Specrails sia in esecuzione e che il telefono sia sulla **stessa rete locale** (stessa Wi-Fi).
-2. Nell'app desktop, apri la schermata di abbinamento per mostrare un codice QR.
-3. Nell'app companion sul telefono, scansiona quel codice.
-4. Il telefono individua l'app desktop sulla rete e si connette.
+## Segui il lavoro supportato
 
-Da quel momento in poi la companion mantiene una connessione in tempo reale e trasmette gli elenchi dei progetti e gli aggiornamenti dei job man mano che avvengono.
+Su un Desktop compatibile con accesso completo, crea missioni con impostazioni di provider e autonomia, invia testo, modifica o ritira i messaggi in coda, indirizza e ferma. Esamina i processi attivi o storici, i loro log e i controlli di arresto sicuri. I nomi dei repository distinguono l’ambito; le schede di consegna sono di sola osservazione e l’integrazione resta in Desktop. Caricamento di file e chip di riferimento strutturati `@`/`#` non fanno ancora parte del compositore mobile. I server meno recenti mantengono le funzionalità Board che supportano invece di presentare azioni di missione non disponibili.
 
-## Come funziona la connessione
+Dopo la riconnessione, attendi l’istantanea aggiornata prima di interpretare uno stato o ripetere un comando. I dati demo sono di sola lettura. L’associazione non sposta l’esecuzione sul telefono, non espone uno spazio di lavoro pubblico nel cloud e non rende disponibile un desktop disconnesso.
 
-L'app desktop si annuncia sulla tua rete locale così il telefono può trovarla, e il codice QR contiene i dettagli di cui il telefono ha bisogno per connettersi in modo sicuro. Tutto resta sulla tua rete locale — la companion dialoga direttamente con la tua macchina, non attraverso alcun servizio cloud.
+## Connessione e privacy
 
-Poiché si basa sulla rete locale, i due dispositivi devono potersi raggiungere a vicenda. Se l'abbinamento non riesce:
-
-- Verifica che entrambi i dispositivi siano sulla **stessa Wi-Fi** (e che la rete non isoli i client l'uno dall'altro).
-- Assicurati che l'app desktop sia **in esecuzione** quando esegui la scansione.
-- Riapri la schermata di abbinamento per aggiornare il codice QR e prova a scansionare di nuovo.
-
-## Cosa vedrai
-
-Una volta abbinata, la companion mostra i tuoi progetti e la loro attività di job in tempo reale, così ottieni gli stessi aggiornamenti dei rail in tempo reale che confluiscono nella dashboard desktop — inviati al tuo telefono nel momento in cui avvengono. È il modo più semplice per sapere nell'istante in cui un rail di lunga durata si conclude.
-
-## Buono a sapersi
-
-- **Prima il monitoraggio.** La companion è pensata per tenere d'occhio i rail, non per gestire l'intero flusso di lavoro desktop dal telefono.
-- **Solo in locale.** Nessun account, nessun relay cloud — la tua macchina e il tuo telefono, sulla tua rete.
-- **Tieni il desktop attivo.** La companion rispecchia un'app desktop in esecuzione; se la tua macchina va in sospensione o l'app si chiude, gli aggiornamenti in tempo reale si fermano finché non torna attiva.
+Associazione e connessione possono usare servizi di signaling; local-first non significa che nessun traffico di rete lasci il dispositivo. Mantieni private le credenziali di associazione e revoca i dispositivi che non usi più. Leggi le [informazioni sulla privacy](/privacy) per i dati di connessione e la loro conservazione.
 
 ## Spec, rail e file
 
-Esplora il backlog condiviso e i file con le autorizzazioni concesse. Un Desktop compatibile offre avvio e arresto dei rail e i loop disponibili. Implement elabora tutte le spec di un rail in un’esecuzione; rail distinti possono funzionare in parallelo. La precedente opzione Batch non è più disponibile.
+Consulta il backlog condiviso e i file del progetto con i permessi concessi al tuo dispositivo. Un Desktop compatibile espone i controlli di avvio e arresto per i rail e i loop disponibili. Implement elabora ogni spec di quel rail in un’unica esecuzione; rail separati possono essere eseguiti in parallelo. La vecchia opzione Batch non è più offerta.

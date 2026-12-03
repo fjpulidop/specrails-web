@@ -22,7 +22,7 @@ Se indichi una soluzione («aggiungi una cache Redis»), l’intent conserva a c
 ## Da dove arriva un intent
 
 - **In una missione.** Quando descrivi un lavoro, l’agente ti intervista su utenti, limiti e su come saprai che ha funzionato, poi mostra una scheda **Intent** con tutte le parti e, se la richiesta è ambigua, due letture. Clicca una lettura o rispondi con parole tue.
-- **In Aggiungi spec.** **Intent** è il primo modo e si apre per impostazione predefinita. Descrivi il problema, premi **Genera intent e spec** e rivedi entrambi. Vedi i [modi di Aggiungi spec](/docs/specs-specs-and-the-backlog).
+- **In Aggiungi spec.** **Intent** è il primo modo e si apre per impostazione predefinita. Descrivi il problema, premi **Scrivere l’intent e una spec** e rivedi entrambi. Vedi i [modi di Aggiungi spec](/docs/specs-specs-and-the-backlog).
 
 Ogni agente che lavora sulla spec riceve prima l’intent, come fonte di verità del perché e del risultato, mai del come. Quando un rail consegna una spec con intent, questo viene scritto come `intent.md` nella modifica OpenSpec, quindi vive in Git accanto al codice.
 
@@ -44,6 +44,8 @@ Un Intent può lavorare in più repository del progetto. La scheda dell’intent
 - Ogni repository ha il proprio worktree, tutti sullo stesso branch. L’agente scrive solo al loro interno.
 - L’ordine di lancio viene registrato come dipendenze tra le PR dei repository (A → B, oppure A & B → C) e mostrato a ondate, come «A → B & C».
 - Ogni repository ha la propria modifica OpenSpec.
+
+Vedi [Un progetto, più repository](/docs/getting-started-multiple-repositories).
 
 ## Mantieni il controllo mentre costruisci
 

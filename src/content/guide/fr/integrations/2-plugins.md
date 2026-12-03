@@ -1,40 +1,17 @@
-# Plugins (Intégrations)
+<!-- guide-revision: mission-first-v1 -->
 
-La section **Intégrations** est une place de marché par projet de modules optionnels qui étendent les capacités de l'IA. Chaque projet décide indépendamment des plugins qu'il souhaite — installer un plugin dans un projet ne touche jamais à un autre.
+# Connecter les intégrations du projet
 
-Les plugins fonctionnent en enregistrant discrètement un **serveur MCP** (Model Context Protocol) dans votre projet, ce qui donne à l'IA de nouveaux outils à appeler pendant les rails et le chat. Pas besoin de comprendre MCP pour vous en servir : installez-le, et il sera disponible au prochain rail.
+Les plugins relient Specrails aux systèmes du projet, comme les fournisseurs de tickets externes. Configurez-les pour le projet logique plutôt que séparément pour chaque dépôt.
 
-## Ce qui est disponible aujourd'hui
+## Vérifier l’appartenance et les identifiants
 
-Cette version est **fournie en mode intégré uniquement** : les plugins que vous pouvez installer sont ceux qui sont embarqués dans l'app. Il n'y a pas de registre distant, pas de plugin déposé par les utilisateurs, ni de chargement de code tiers — tout ce qui figure dans le catalogue est donc vérifié et livré avec Specrails.
+Ouvrez les paramètres d’intégration du projet et examinez la configuration requise par le plugin. Utilisez le compte et la correspondance de projet prévus. Les identifiants et les règles d’accès appartiennent à cette intégration ; activer un plugin ne donne pas accès à toutes les ressources externes.
 
-Le plugin phare est :
+Testez la connexion et examinez les données importées avant de vous y fier pour une implémentation. Conservez les identifiants externes pour que les mises à jour reviennent au bon système.
 
-- **Serena** — navigation sémantique du code. Il donne à l'IA une compréhension de votre code basée sur un serveur de langage (aller à la définition, trouver les références, recherche tenant compte des symboles) plutôt qu'une simple correspondance de texte. Idéal pour les dépôts volumineux ou inconnus, lorsque vous voulez que l'agent raisonne sur de vrais symboles.
+## Ajouter des dépôts sans scinder le backlog
 
-  Serena requiert l'outil `uv` dans votre `PATH` (il s'exécute via `uvx`). L'app détecte automatiquement la présence de `uv` et vous prévient s'il manque.
+Ajouter un autre dépôt ne crée pas un autre propriétaire d’intégration et ne fusionne pas un backlog étranger. Les specs peuvent cibler plusieurs dépôts tandis que l’intégration de tickets du projet reste partagée.
 
-## Installer un plugin
-
-1. Ouvrez **Intégrations** depuis la barre latérale droite.
-2. Repérez le plugin dans le catalogue. Chaque carte affiche un statut : **Non installé**, **Installé**, **Dégradé** ou **Orphelin**.
-3. Cliquez sur le plugin pour **prévisualiser l'installation** — cela vous montre exactement quels fichiers vont changer avant que quoi que ce soit ne se produise.
-4. Cliquez sur **Installer**. Vous suivez la progression en direct pendant la mise en place.
-
-En coulisses, l'installation est *chirurgicale et additive* : elle n'ajoute que ses propres entrées au `.mcp.json` de votre projet (et, pour certains plugins, un fichier de fragment dans l'espace de noms protégé `.claude/agents/`). Elle ne réécrit jamais votre configuration dans son ensemble, et l'ajout d'un second plugin ne peut jamais perturber le premier. Si l'installation ne parvient pas à se vérifier comme saine, elle effectue un retour arrière propre.
-
-## Gérer les plugins installés
-
-- **Santé.** Chaque plugin dispose d'une vérification de santé à la demande. Un plugin qui s'installe correctement mais ne démarre plus ensuite est marqué **Dégradé** — il ne bloquera pas vos rails ; vous verrez simplement le badge et la raison.
-- **Désinstaller.** Retirer un plugin supprime chirurgicalement uniquement les entrées qu'il possède, en laissant le reste de votre configuration intact.
-- **Orphelins.** Si les fichiers d'un plugin subsistent sans état correct (par exemple après une modification interrompue), il apparaît comme **Orphelin** et vous pouvez le nettoyer d'un clic.
-
-## Comment les plugins interviennent dans votre travail
-
-- **Rails.** Avant qu'un rail ne s'exécute, Specrails vérifie quels plugins sont installés et sains, et rend ces outils disponibles pour l'agent sur ce job. Un plugin dégradé est simplement ignoré pour cette exécution — le rail se lance quand même normalement. Chaque job enregistre un instantané des plugins actifs, visible dans l'export de diagnostic du job.
-- **Chat.** Le chat reprend automatiquement la configuration MCP de votre projet, de sorte que les plugins installés y sont également disponibles.
-- **Configuration.** Les plugins sont ignorés tant qu'un projet est encore en cours de configuration — ils entrent en jeu une fois le projet prêt.
-
-## Fichiers réservés
-
-Les plugins gèrent un petit ensemble de fichiers bien défini dans votre projet : votre `.mcp.json` (fusionné chirurgicalement), un peu d'état sous `.specrails/plugins/`, et les fragments d'agent par plugin dans `.claude/agents/custom-<plugin>.md`. Ce sont des ressources d'équipe versionnables si vous souhaitez partager une intégration avec vos coéquipiers — l'app ne les écrase jamais aveuglément.
+Si un plugin est indisponible ou signale une erreur, conservez l’erreur et évitez les écritures répétées qui pourraient créer des enregistrements en double. Consultez [Jira](/docs/integrations-jira-integration) pour la correspondance de projet et [MCP](/docs/integrations-mcp-server) pour les outils des agents.

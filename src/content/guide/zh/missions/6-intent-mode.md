@@ -22,7 +22,7 @@
 ## Intent 从哪里来
 
 - **在任务中。** 当你描述一项工作时，智能体会像分析师一样询问用户、限制，以及如何判断成功，然后显示一张 **Intent** 卡片，列出各个部分；若请求有歧义，还会给出两种理解。点击一种理解，或用自己的话回答。
-- **在添加 spec 中。** **Intent** 是第一个模式，默认打开。描述问题，点击 **生成 Intent 和规格**，然后审阅两者。参见[添加 spec 的各个模式](/docs/specs-specs-and-the-backlog)。
+- **在添加 spec 中。** **Intent** 是第一个模式，默认打开。描述问题，点击 **编写 Intent 和规格**，然后审阅两者。参见[添加 spec 的各个模式](/docs/specs-specs-and-the-backlog)。
 
 每个处理该 spec 的智能体都会先收到 Intent，把它当作“为什么”和“要什么结果”的依据，而不是“怎么做”的依据。Rail 交付带有 Intent 的 spec 时，会把它写成 OpenSpec 变更中的 `intent.md`，因此它和代码一起保存在 Git 中。
 
@@ -44,6 +44,8 @@
 - 每个仓库都有自己的 worktree，并且都在同一分支上。智能体只在其中写入。
 - 启动顺序会记录为各仓库 PR 之间的依赖（A → B，或 A & B → C），并按批次显示，例如“A → B & C”。
 - 每个仓库都有自己的 OpenSpec 变更。
+
+另见[一个项目，多个仓库](/docs/getting-started-multiple-repositories)。
 
 ## 构建过程中始终由你掌控
 

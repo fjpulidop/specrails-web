@@ -18,4 +18,4 @@ Core n’est pas un produit à part. Vous ne l’installez pas, ne le lancez pas
 
 Cette documentation décrit le produit actuel. Vérifiez votre version si une commande manque.
 
-[Première mission](/docs/missions-first-mission).
+Continuez avec [l’installation](/docs/getting-started-installing-and-first-run) ou [votre première mission](/docs/missions-first-mission).
