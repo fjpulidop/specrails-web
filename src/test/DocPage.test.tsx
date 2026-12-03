@@ -5,6 +5,13 @@ import { MemoryRouter, Route, Routes, Link } from 'react-router-dom';
 import DocPage from '@/pages/DocPage';
 import { I18nProvider } from '@/lib/i18n';
 import { loadDocContent } from '@/lib/docs-registry';
+// Every article is translated now: drop one French translation so the English fallback stays covered.
+vi.mock('@/lib/docs-generated.json', async original => {
+  const actual = await original<{ default: { entries: Array<{ slug: string; translations: Record<string, unknown> }> } }>();
+  const data = structuredClone(actual.default);
+  delete data.entries.find(entry => entry.slug === 'pipeline-the-loop-builder')!.translations.fr;
+  return { default: data };
+});
 vi.mock('@/lib/docs-registry', async original => ({...await original<typeof import('@/lib/docs-registry')>(), loadDocContent: vi.fn()}));
 const load = vi.mocked(loadDocContent);
 function setup(path='/docs/getting-started') {

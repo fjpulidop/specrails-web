@@ -1,46 +1,26 @@
-# Pipeline-Telemetrie & Diagnose
+<!-- guide-revision: mission-first-v1 -->
 
-Wenn ein Pipeline-Job nicht so läuft, wie du es erwartet hast, liefert dir die Telemetrie eine detaillierte Aufzeichnung dessen, was die AI-CLI hinter den Kulissen tatsächlich getan hat. Sie ist **standardmäßig aus** und vollständig optional, pro Projekt – aktiviere sie nur dann, wenn du sie wirklich willst.
+# Ein Problem mit Nachweisen diagnostizieren
 
-## Was es ist
+Ein nützlicher Problembericht nennt die Anwendungsversion, den betroffenen Vorgang und den beobachtbaren Fehler, ohne fremde Projektdaten preiszugeben.
 
-Die Telemetrie erfasst strukturierte Diagnosesignale (Traces, Metriken und Logs), die die AI-CLI während eines Pipeline-Jobs aussendet. Stell es dir wie einen Flugschreiber für deine Pipeline-Läufe vor: Zeitabläufe, Token-Verbrauch und die Aktivität Schritt für Schritt – lokal aufgezeichnet, damit du einen Job im Nachhinein untersuchen kannst.
+## Den relevanten Zustand festhalten
 
-Es baut auf **OpenTelemetry** auf, einem offenen Standardformat – die Daten sind also nicht in einer proprietären Blackbox eingesperrt.
+Notieren Sie Ihr Betriebssystem, die Specrails-Version, den Anbieter, die Lauf- oder Unterhaltungs-ID und den genauen Fehler. Fügen Sie den fehlgeschlagenen Schritt und die relevanten Logs bei. Unterscheiden Sie eine getrennte Oberfläche von einer leeren Datenbank: Prüfen Sie zuerst den Status von Backend und Runtime, bevor Sie schließen, dass Daten verloren gegangen sind.
 
-## Aktivieren
+Nennen Sie bei Lieferproblemen Repository, Branch und Aktion. Bewahren Sie lokale Änderungen und Worktrees auf, bis der Fehler verstanden ist. Geben Sie bei Browserproblemen an, ob Sie die native App oder eine Entwicklungs- bzw. Browser-Oberfläche verwendet haben.
 
-Die Telemetrie wird **pro Projekt** konfiguriert:
+## Einen begrenzten Bericht teilen
 
-1. Öffne die **Einstellungen** des Projekts (die projektspezifische Einstellungsseite).
-2. Suche den Schalter **Pipeline-Telemetrie**.
-3. Schalte ihn ein.
+Entfernen Sie Zugangsdaten, Sitzungstokens und fremden Quellcode aus Logs oder Screenshots. Modellanfragen, Integrationen und optionale Diagnosefunktionen haben eigene Datengrenzen; „lokal zuerst“ bedeutet nicht, dass jeder konfigurierte Vorgang offline läuft.
 
-Ab diesem Moment zeichnen Pipeline-Jobs in diesem Projekt Telemetrie auf. Andere Projekte bleiben davon unberührt – jedes Projekt entscheidet für sich selbst.
+Melden Sie eine reproduzierbare Abfolge und das erwartete Ergebnis im [Issue-Tracker](https://github.com/fjpulidop/specrails-desktop/issues) des Projekts.
 
-### Was abgedeckt ist
 
-Die Telemetrie gilt für **Pipeline-Jobs** (die in der Queue eingereihten Architect → Developer → Reviewer → Ship-Rail-Läufe). Interaktive Sitzungen wie der Chat und der Einrichtungsassistent sind bewusst ausgenommen – die Telemetrie ist für die wiederholbaren, untersuchbaren Pipeline-Läufe gedacht, nicht für einmalige Unterhaltungen.
+## Abschlussnachweise
 
-## Wo die Daten liegen
-
-Alles bleibt auf deinem Rechner, in deinem Home-Verzeichnis (`~/.specrails/`) – niemals in deinem Repository. Die Rohaufzeichnungen werden komprimiert neben ihrem Job gespeichert, und ältere Aufzeichnungen werden nach einer Woche automatisch zu kompakten Zusammenfassungen verdichtet, damit alles aufgeräumt bleibt. Du musst nichts davon von Hand verwalten.
-
-## Ein Diagnose-Paket exportieren
-
-Das Nützlichste, was die Telemetrie ermöglicht, ist der **Diagnose-Export** – ein einzelnes ZIP, das alles zu einem Job bündelt, um Probleme zu untersuchen oder Informationen zu teilen.
-
-Sobald für einen Job Telemetrie aufgezeichnet wurde, erscheint auf seiner Job-Karte eine **Export-Schaltfläche**. Klick darauf, um ein ZIP herunterzuladen, das Folgendes enthält:
-
-- **`job-metadata.json`** – Identität und Parameter des Jobs
-- **`telemetry.ndjson`** – die aufgezeichneten Rohsignale
-- **`logs.txt`** – die erfasste Log-Ausgabe
-- **`summary.md`** – eine gut lesbare Zusammenfassung des Laufs
-
-Verwendet das Projekt Plugins, enthält das Paket zusätzlich eine Momentaufnahme, welche Plugins für diesen Job aktiv waren.
-
-Genau dieses Paket schnappst du dir, wenn du einen kniffligen Lauf nachvollziehen, eine Aufzeichnung aufbewahren oder jemandem die Details geben willst, der dir beim Debuggen hilft.
-
-## Deaktivieren
-
-Stell den Schalter jederzeit wieder aus. Neue Jobs hören sofort auf aufzuzeichnen. Was bereits erfasst wurde, bleibt auf der Festplatte, bis es verdichtet wird oder du das Projekt entfernst – nichts wird irgendwohin gesendet oder hinter deinem Rücken verloren.
+Der Loop-Verlauf speichert ein Endergebnis unabhängig von optionaler Anbieter-Telemetrie.
+Er trennt die Prozessausführung von Core-Akzeptanz und Lieferung und unterscheidet
+Schritte, Entscheider-Auswertungen und Agentenrunden. Phasendauern und Versuche stammen aus
+dem Journal von Core; Kosten pro Phase werden nicht aus der Gesamtsumme abgeleitet. Ältere Runtimes
+zeigen Akzeptanznachweise weiterhin als nicht verfügbar. Lesen Sie, wie Sie [das Ergebnis der Umsetzung lesen](/docs/pipeline-the-job-detail-view).

@@ -1,41 +1,17 @@
-# Profils et le défaut équilibré
+<!-- guide-revision: mission-first-v1 -->
 
-Un **profil** est une recette enregistrée pour une exécution de pipeline. Il répond à trois questions au même endroit :
+# Utiliser les profils à bon escient
 
-1. **Quels agents** participent (le trio de base, plus d'éventuels spécialistes ou agents personnalisés).
-2. **Quel modèle** chaque agent utilise.
-3. **Comment les tâches sont routées** vers ces agents.
+Les profils sont des préréglages de workflow qui répartissent la capacité des modèles entre les rôles. Ils ne sont utiles que là où le fournisseur sélectionné et le workflow installé les prennent en charge.
 
-Vous trouverez les profils dans la section **Agents** de n'importe quel projet (barre latérale droite → **Agents** → onglet **Profils**).
+## Partir des paramètres effectifs
 
-## Le défaut équilibré
+Examinez le profil affiché par Specrails plutôt que de supposer qu’une ancienne valeur par défaut s’applique à votre installation. Un préréglage équilibré cherche à répartir le travail de façon raisonnable ; il ne peut pas prévoir la complexité ni le coût d’un changement particulier.
 
-Par défaut, un projet se rabat sur un profil **default** sensé. Il inclut le trio de base — `sr-architect`, `sr-developer`, `sr-reviewer` — et route chaque tâche vers le développeur via une unique règle fourre-tout. Les modèles sont équilibrés pour le travail quotidien : un modèle compétent là où ça compte, sans dégainer l'option la plus chère à chaque étape.
+Claude dispose de chemins qui tiennent compte des profils. Codex expose ses propres réglages de modèle et de capacités. Un nom de profil ne doit pas être interprété comme la promesse que chaque appel imbriqué utilise le même modèle.
 
-Si votre projet avait déjà des modèles d'agents configurés à l'ancienne (dans le frontmatter des fichiers d'agents), le bouton **Migrer** les lit et construit un profil `default` qui reproduit exactement le comportement actuel — aucune perte, rien ne change tant que vous ne décidez pas de l'ajuster.
+## Comparer sur une vraie tâche
 
-L'essentiel à retenir : **vous n'avez pas besoin de créer un profil pour utiliser Specrails.** Le défaut fait simplement le travail. Les profils, c'est la manière d'aller plus loin.
+Gardez la spec et les critères de vérification stables, puis comparez l’aboutissement, les corrections et l’usage mesuré. Un appel individuel moins cher peut tout de même entraîner davantage de relances. Ne modifiez que les rôles que vous avez une raison d’ajuster, et vérifiez la configuration obtenue avant le lancement.
 
-## Comment un profil est choisi pour une exécution
-
-Quand vous lancez un rail, Specrails choisit un profil dans cet ordre :
-
-1. **Votre choix explicite** dans l'en-tête du rail (voir ci-dessous).
-2. Votre **préférence par développeur** — un profil que vous avez marqué comme votre défaut personnel pour ce projet (il est local à vous et n'est pas commité).
-3. Le profil **`default`** du projet.
-
-Le profil est *figé en snapshot au lancement*, si bien que chaque rail d'un lot peut faire tourner un profil différent, et modifier un profil plus tard ne réécrit jamais les jobs déjà démarrés.
-
-## Sélectionner un profil par rail
-
-La sélection du profil se fait là où vous lancez — dans l'**en-tête du rail**, via le sélecteur de profil.
-
-- Choisissez un profil dans le menu déroulant pour l'utiliser **pour ce lancement uniquement**.
-- Utilisez l'option de persistance pour faire d'un profil le choix permanent du rail à l'avenir.
-
-Voilà tout le flux : choisir un profil, lancer, terminé. Des rails simultanés dans un même lot peuvent chacun porter leur propre profil, si bien qu'un correctif rapide et une grosse fonctionnalité peuvent tourner côte à côte avec des configurations différentes.
-
-## Pour aller plus loin
-
-- [Personnaliser les modèles par agent](customizing-models-per-agent) — construisez des profils `fast` et `max`.
-- [Agents personnalisés et le catalogue](custom-agents-catalog) — visualisez et étendez l'équipe.
+Continuez avec les [modèles par agent](/docs/agents-customizing-models-per-agent).

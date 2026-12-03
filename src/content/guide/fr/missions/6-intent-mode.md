@@ -22,7 +22,7 @@ Si vous nommez une solution (« ajouter un cache Redis »), l’intent garde son
 ## D’où vient un intent
 
 - **Dans une mission.** Quand vous décrivez un travail, l’agent vous interroge sur les utilisateurs, les limites et la façon de savoir que ça a marché, puis affiche une carte **Intent** avec toutes les parties et, si la demande est ambiguë, deux lectures possibles. Cliquez sur une lecture ou répondez avec vos mots.
-- **Dans Ajouter une spec.** **Intent** est le premier mode et s’ouvre par défaut. Décrivez le problème, appuyez sur **Générer l’intent et la spec** et relisez les deux. Voir les [modes d’Ajouter une spec](/docs/specs-specs-and-the-backlog).
+- **Dans Ajouter une spec.** **Intent** est le premier mode et s’ouvre par défaut. Décrivez le problème, appuyez sur **Écrire l’intent et une spec** et relisez les deux. Voir les [modes d’Ajouter une spec](/docs/specs-specs-and-the-backlog).
 
 Tout agent qui travaille sur la spec reçoit d’abord l’intent, comme source de vérité du pourquoi et du résultat, jamais du comment. Quand un rail livre une spec qui a un intent, il est écrit sous le nom `intent.md` dans le changement OpenSpec, donc il vit dans Git à côté du code.
 
@@ -37,22 +37,49 @@ Un intent validé propose deux chemins égaux. Aucun n’est recommandé ; vous 
 
 Choisissez **Explorer**. Une confirmation s’ouvre : Specrails crée un worktree isolé où l’agent peut écrire du code, et votre branche principale n’est pas modifiée. Appuyez sur **Démarrer l’Intent**. Une spec provisoire portant votre intent apparaît sur le board avec l’étiquette **En Intent** ; cliquez dessus pour revenir à la mission. Vous pouvez aussi démarrer n’importe quelle spec existante en Intent avec **Démarrer en Intent**, sur le board ou dans le détail de la spec.
 
+## Travailler dans plusieurs dépôts
+
+Un Intent peut travailler dans plusieurs dépôts du projet. La carte de l’intent les nomme (« Travaille dans A, B, C »), et l’agent peut ajouter un autre dépôt quand il en a besoin.
+
+- Chaque dépôt a son propre worktree, et tous sont sur la même branche. L’agent n’écrit qu’à l’intérieur.
+- L’ordre de lancement est enregistré comme des dépendances entre les PR des dépôts (A → B, ou A & B → C) et affiché par vagues, par exemple « A → B & C ».
+- Chaque dépôt a son propre changement OpenSpec.
+
+Voir [un projet, plusieurs dépôts](/docs/getting-started-multiple-repositories).
+
 ## Gardez le contrôle pendant la construction
 
 Une barre au-dessus du compositeur affiche la branche du worktree, les fichiers modifiés avec les lignes ajoutées et supprimées, et le coût réel facturé par le fournisseur (jamais une estimation).
 
-- **Voir les modifications** liste chaque fichier modifié avec son statut et ses +/−.
+- **Voir les modifications** liste chaque fichier modifié avec son statut et ses +/−, dans tous les dépôts, mesurés depuis le commit de départ de l’Intent.
 - **Suspendre l’Intent** arrête l’agent et conserve le worktree et la spec. La mission propose alors **Reprendre l’Intent**, même après un redémarrage de l’app.
 - **Abandonner** supprime le worktree, sa branche et la spec provisoire, après confirmation. Une spec qui existait déjà revient exactement comme elle était.
 - **Interrompez à tout moment** : écrivez pendant que l’agent travaille et votre message interrompt l’étape en cours.
 
-Intent n’écrit que dans son worktree ; hors Intent, les missions restent en lecture seule. Une mission a un seul Intent à la fois.
+Intent n’écrit que dans ses worktrees, un par dépôt ; hors Intent, les missions restent en lecture seule. Une mission a un seul Intent à la fois.
 
 ## Remettre à un rail
 
-Quand le résultat vous convient, appuyez sur **Remettre**. La ligne indique **Prêt à devenir une PR**, avec rail, moteur, modèle et effort déjà choisis. Ajustez-les si besoin et appuyez sur **Lancer**, ou sur **Pas encore** pour revenir. Si la limite de revue ou un budget est atteint, la ligne l’indique et rien n’est lancé.
+Quand le résultat vous convient, appuyez sur **Remettre**. C’est refusé tant que rien n’a été construit, c’est-à-dire tant qu’aucun fichier n’a changé dans aucun dépôt. La ligne indique **Prêt à devenir une PR** et la carte **Transformer cet Intent en PR relue** s’ouvre, avec rail, moteur, modèle et effort déjà choisis. Ajustez-les si besoin et appuyez sur **Lancer**, ou sur **Pas encore** pour revenir. Si la limite de revue ou un budget est atteint, la ligne l’indique et rien n’est lancé.
 
 Le rail dérive la spec et le changement OpenSpec à partir de ce que vous avez construit, les vérifie et les relit, archive le changement et livre comme toute exécution. La carte de livraison apparaît dans la mission, et le [dossier de revue](/docs/missions-review-and-delivery) montre quelle part du changement la spec dérivée explique. Si l’exécution échoue pour une raison technique, le travail revient intact dans l’Intent.
+
+Avec plusieurs dépôts, **Remettre** fige tous les worktrees et lance une seule livraison pour le groupe, avec une PR par dépôt. Chaque description de PR contient un bloc « Part of a multi-repository change » qui liste les dépôts frères avec le lien de leur PR et « Merge after: … ». Si l’exécution réussit, le changement OpenSpec de chaque dépôt est archivé et ses specs sont fusionnées ; un changement qui ne peut pas être archivé reste actif dans cette PR. **Revenir dans Intent** et **Relancer** fonctionnent pour tous les dépôts.
+
+## Quand une vérification ne peut pas tourner ici
+
+Une exécution vérifie le changement avec les commandes de vérification du projet ou, à défaut, avec la vérification détectée dans chaque dépôt (un script de test dans package.json, pytest, go test ou cargo test). Elle exécute aussi les commandes que propose le tasks.md du changement.
+
+Quand une vérification ne peut pas tourner sur cette machine, par exemple parce qu’il n’y en a aucune, qu’une chaîne d’outils manque ou qu’un registre privé répond 401, l’exécution s’arrête à la vérification et indique quoi ajouter. Elle n’échoue pas avec une erreur obscure.
+
+Si votre CI exécute ces vérifications, ouvrez **Changer la méthode** sur la carte **Remettre** et activez **Laisser la vérification à la CI si une vérification ne peut pas tourner ici**. L’option est désactivée par défaut.
+
+- Une vérification qui ne peut pas tourner ici n’arrête plus l’exécution. Celle-ci passe à la revue, où le relecteur lit le code et les tests, puis archive le changement et livre.
+- Les vérifications qui peuvent tourner décident toujours.
+- Le dossier de revue signale que le changement n’a pas été vérifié localement et demande de vérifier la CI de la PR avant de fusionner. La description de la PR commence par « Not verified locally. »
+- **Relancer** conserve votre choix.
+
+Quand une exécution revient parce qu’une vérification n’a pas pu tourner, l’agent de l’Intent propose cette option.
 
 ## Jira seulement à la livraison
 

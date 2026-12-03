@@ -1,39 +1,17 @@
-# Langue
+<!-- guide-revision: mission-first-v1 -->
 
-Specrails parle votre langue. L'interface est entièrement traduite en huit langues et, par défaut, elle suit la langue configurée sur votre ordinateur — pour la plupart des gens, elle s'affiche donc d'emblée dans la bonne langue dès le premier lancement.
+# Choisir la langue de l’interface
 
-## Langues prises en charge
+Specrails et ce site web proposent des traductions de l’interface en anglais, espagnol, français, allemand, portugais, italien, chinois et japonais.
 
-- English
-- Español (Spanish)
-- Français (French)
-- Deutsch (German)
-- Português (Portuguese)
-- Italiano (Italian)
-- 中文 (Chinese)
-- 日本語 (Japanese)
+## Séparer la langue du contenu du projet
 
-## Elle démarre dans la langue de votre système
+Changer la langue de l’interface ne traduit pas automatiquement le code source, les specs existantes ni les réponses du fournisseur. Précisez la langue de réponse souhaitée lorsqu’elle compte pour la mission, et laissez les identifiants techniques inchangés.
 
-La première fois que vous ouvrez Specrails, l'application regarde les préférences linguistiques de votre système d'exploitation et les associe à la langue prise en charge la plus proche. Si votre Mac ou votre PC est en espagnol, vous verrez l'espagnol. S'il est réglé sur une variante régionale (comme `es-ES` ou `zh-Hans-CN`), Specrails la fait automatiquement correspondre à la bonne langue de base.
+Les explications de fichiers générées enregistrent leur langue et leurs métadonnées de génération. Régénérez une explication lorsque vous en avez besoin dans une autre langue, plutôt que de supposer qu’une ancienne réponse en cache a changé avec l’interface.
 
-Vous n'avez rien à faire — et si vous ne touchez jamais au réglage de langue, Specrails continue de suivre votre système. Changez plus tard la langue de votre ordinateur, et Specrails s'aligne aussitôt.
+## Lire la documentation à jour
 
-## Choisir une langue vous-même
+Le guide utilise les articles traduits à jour lorsqu’ils existent. Sinon, il ouvre explicitement l’article anglais à jour, tout en gardant la navigation dans la langue sélectionnée. Cela évite de présenter une ancienne traduction comme mode d’emploi du produit actuel.
 
-Vous voulez autre chose que la langue de votre système ? Choisissez-la explicitement :
-
-1. Ouvrez les **Paramètres**.
-2. Rendez-vous dans la section **Langue**.
-3. Choisissez votre langue.
-
-Le changement est **instantané** — toute l'interface se réaffiche dans la nouvelle langue, sans redémarrage. Dès que vous faites un choix explicite, Specrails le mémorise et cesse de suivre le système, si bien que votre préférence est respectée à chaque ouverture de l'application.
-
-## Ce qui est traduit
-
-Tout ce que vous lisez dans l'interface — boutons, libellés, messages d'état, titres de page, boîtes de dialogue. Les dates s'adaptent elles aussi à la langue choisie, et sont donc formatées de la façon attendue dans cette langue.
-
-## Bon à savoir
-
-- **L'anglais est la langue source.** Si une toute nouvelle fonctionnalité arrive avant la fin de sa traduction, vous pourrez voir brièvement un libellé en anglais ici ou là — il sera traduit dans une mise à jour suivante.
-- Votre choix de langue vaut pour **toute l'application**, à l'identique sur tous vos projets.
+L’anglais et l’espagnol couvrent l’intégralité du guide actuel ; les autres langues incluent les parcours essentiels d’introduction, de première mission et de livraison.

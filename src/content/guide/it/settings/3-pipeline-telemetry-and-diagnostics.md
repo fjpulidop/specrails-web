@@ -1,46 +1,26 @@
-# Telemetria della pipeline e diagnostica
+<!-- guide-revision: mission-first-v1 -->
 
-Quando un job della pipeline non va come ti aspettavi, la telemetria ti offre un resoconto dettagliato e dietro le quinte di ciò che la AI CLI ha realmente fatto. È **disattivata per impostazione predefinita** e completamente opzionale, per ogni progetto — attivala solo quando ti serve.
+# Diagnosticare un problema con le prove
 
-## Cos'è
+Una segnalazione di problema utile identifica la versione dell’applicazione, l’operazione interessata e il fallimento osservabile senza esporre dati di progetto non pertinenti.
 
-La telemetria cattura segnali diagnostici strutturati (traces, metriche e log) emessi dalla AI CLI mentre esegue un job della pipeline. Pensala come una scatola nera per le tue esecuzioni della pipeline: tempistiche, uso dei token e attività passo dopo passo, catturati localmente così da poter ispezionare un job a posteriori.
+## Acquisisci lo stato pertinente
 
-È costruita su **OpenTelemetry**, un formato aperto e standard — quindi i dati non restano rinchiusi in una scatola proprietaria.
+Annota il sistema operativo, la versione di Specrails, il provider, l’identificatore dell’esecuzione o della conversazione e l’errore esatto. Includi il passaggio fallito e i log pertinenti. Distingui un’interfaccia disconnessa da un database vuoto: controlla prima lo stato del backend e del runtime, poi trai conclusioni sulla perdita di dati.
 
-## Come attivarla
+Per i problemi di consegna, identifica repository, branch e azione. Conserva le modifiche locali e i worktree finché il fallimento non è stato compreso. Per i problemi del browser, indica se hai usato l’app nativa o una superficie di sviluppo/ospitata nel browser.
 
-La telemetria si configura **per singolo progetto**:
+## Condividi una segnalazione circoscritta
 
-1. Apri la pagina **Impostazioni** del progetto (la route delle impostazioni di progetto).
-2. Trova l'interruttore **Telemetria della pipeline**.
-3. Attivalo.
+Rimuovi credenziali, token di sessione e codice sorgente non pertinente da log o screenshot. Le richieste ai modelli, le integrazioni e le funzionalità di diagnostica facoltative hanno i propri confini per i dati; “local-first” non significa che ogni operazione configurata avvenga offline.
 
-Da quel momento in poi, i job della pipeline in quel progetto registrano la telemetria. Gli altri progetti non ne sono toccati — ciascun progetto decide per conto suo.
+Segnala una sequenza riproducibile e il risultato atteso tramite l’[issue tracker](https://github.com/fjpulidop/specrails-desktop/issues) del progetto.
 
-### Cosa viene coperto
 
-La telemetria si applica ai **job della pipeline** (le esecuzioni dei rail Architect → Developer → Reviewer → Ship messi in coda). Le sessioni interattive come la chat e il wizard di setup sono lasciate fuori di proposito — la telemetria è pensata per le esecuzioni ripetibili e ispezionabili della pipeline, non per le conversazioni occasionali.
+## Prove di completamento
 
-## Dove vivono i dati
-
-Tutto resta sulla tua macchina, sotto la tua home directory (`~/.specrails/`) — mai nel tuo repository. Le registrazioni grezze sono salvate in forma compressa accanto al loro job e, dopo una settimana, quelle più vecchie vengono automaticamente condensate in riassunti compatti per mantenere tutto in ordine. Non devi mai gestire nulla di tutto questo a mano.
-
-## Esportare un bundle diagnostico
-
-La cosa più utile che la telemetria sblocca è l'**export diagnostico** — un singolo ZIP che racchiude tutto ciò che riguarda un job, per il troubleshooting o per condividerlo.
-
-Quando un job ha la telemetria registrata, sulla sua card compare un **pulsante di esportazione**. Cliccalo per scaricare uno ZIP contenente:
-
-- **`job-metadata.json`** — l'identità e i parametri del job
-- **`telemetry.ndjson`** — i segnali grezzi registrati
-- **`logs.txt`** — l'output di log catturato
-- **`summary.md`** — un riassunto leggibile dell'esecuzione
-
-Se il progetto usa plugin, il bundle include anche uno snapshot di quali plugin erano attivi per quel job.
-
-Questo è il bundle da prendere quando vuoi capire un'esecuzione complicata, conservare una traccia o passare i dettagli a qualcuno che ti aiuta con il debug.
-
-## Come disattivarla
-
-Riporta l'interruttore su off in qualsiasi momento. I nuovi job smettono di registrare immediatamente. Tutto ciò che è già stato catturato resta su disco finché non viene compattato o non rimuovi il progetto — niente viene inviato da nessuna parte né perso alle tue spalle.
+La cronologia dei loop memorizza un risultato terminale indipendentemente dalla telemetria facoltativa del provider.
+Separa l’esecuzione del processo dall’accettazione e dalla consegna di Core e distingue
+passaggi, valutazioni dei decisori e turni dell’agente. Durate e tentativi delle fasi provengono dal
+journal di Core; nessun costo per fase viene dedotto dal totale. I runtime meno recenti mantengono
+non disponibili le prove di accettazione. Scopri come [leggere il risultato dell’implementazione](/docs/pipeline-the-job-detail-view).

@@ -1,48 +1,17 @@
-# Onde ficam os seus dados
+<!-- guide-revision: mission-first-v1 -->
 
-Versão curta: **o Specrails mantém os seus repositórios impecáveis.** Quando aponta a aplicação para um dos seus projetos, ela não se instala lá dentro, não espalha ficheiros de configuração por todo o lado nem reescreve nada que não lhe tenha pedido. O seu código continua a ser seu, e limpo.
+# Saber o que guardar em cópia de segurança
 
-## O seu repositório continua limpo
+Os seus repositórios e os registos locais do Specrails são partes diferentes do espaço de trabalho. Faça cópia de segurança de ambos quando proteger ou mover o seu trabalho.
 
-Os ficheiros do próprio Specrails — as suas bases de dados, o estado por projeto, as definições de agentes, as configurações, a telemetria, os resumos e tudo o mais de que precisa para funcionar — vivem todos num único lar arrumado, dentro da sua pasta pessoal:
+## Manter as duas camadas
 
-```
-~/.specrails/
-```
+Os ficheiros de código-fonte ficam nas pastas que registou. As specs, os artefactos de runtime, os worktrees e o histórico do projeto podem ter localizações geridas distintas. A pasta de dados do Specrails por omissão é `~/.specrails`; uma configuração de ambiente explícita pode alterá-la.
 
-Essa pasta é o workspace privado da aplicação. É onde ficam o registo de projetos, as bases de dados por projeto, as ferramentas integradas e toda a parte operacional. Os seus repositórios de código nunca são usados como depósito para nada disto.
+Um projeto lógico com vários repositórios mantém um único backlog e uma única identidade de integração, conservando as associações de repositórios separadas. Acrescentar uma pasta não importa o histórico de outro projeto.
 
-Isto significa que:
+## Mover ou remover de forma deliberada
 
-- O `.gitignore` do seu repositório **não** é reescrito pela aplicação.
-- O seu repositório não fica cheio de configurações de ferramentas nem de diretórios de estado ocultos.
-- Remover um projeto do Specrails não deixa nenhuma trapalhada no seu código.
+Antes de mover um repositório ou apagar um projeto, inspecione as execuções pendentes, as referências de entrega e o histórico de processos guardado. Remover uma associação não deve apagar em silêncio as suas pastas de código-fonte, mas apagar registos da aplicação pode remover o respetivo histórico.
 
-Se já usou ferramentas que, em silêncio, adicionavam pastas e ficheiros por todo o projeto, isto é um afastamento deliberado dessa prática. O Specrails foi construído para que apontá-lo a um repositório seja um **não-acontecimento** para o histórico git desse repositório.
-
-## A única coisa que *é* commitada — por desenho
-
-Há exatamente uma exceção intencional, e é o cerne da ferramenta: **as suas specs OpenSpec.**
-
-As specs vivem no seu repositório, em:
-
-```
-openspec/
-```
-
-Isto é de propósito. As suas specs são um **entregável** — um registo versionado e revisável daquilo que decidiu construir e porquê. Pertencem ao lado do seu código, controladas no git, visíveis nos pull requests, partilhadas com a sua equipa. É esse o valor: as specs não são estado descartável de rascunho, são parte do histórico do seu projeto.
-
-Portanto, a regra é simples e honesta:
-
-- **`openspec/`** → vive no seu repositório, commitado, por desenho.
-- **Tudo o resto de que o Specrails precisa** → vive em `~/.specrails/`, fora do seu caminho.
-
-## Porque funciona assim
-
-O Specrails executa as ferramentas de IA a partir do seu próprio workspace privado (em `~/.specrails/`) e só volta ao seu repositório real para aquilo que genuinamente precisa de o tocar — ler o seu código e escrever as specs que pediu. As ferramentas, as definições da framework e a contabilidade ficam todas na pasta pessoal da aplicação.
-
-A conclusão, para si: pode adicionar um projeto, executar pipelines, explorar specs e experimentar com a confiança de que a árvore de trabalho e o histórico git do seu repositório só mudam de formas que esperaria — as suas specs commitadas e o código que os seus pipelines escrevem. Mais nada se infiltra.
-
-## Remover um projeto
-
-Quando remove um projeto do Specrails, a aplicação limpa o seu próprio estado por projeto dentro de `~/.specrails/`. As specs já commitadas no seu repositório ficam onde pertencem — no seu repositório — porque são suas.
+Pare os processos relevantes da aplicação antes de restaurar manualmente uma cópia de segurança da base de dados. Guarde a cópia de segurança original até ter verificado os projetos e os caminhos restaurados. Não resolva um erro de arranque apagando o diretório de dados sem compreender que registos contém.

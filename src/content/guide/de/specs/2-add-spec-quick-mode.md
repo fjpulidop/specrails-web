@@ -1,43 +1,19 @@
-# Spec hinzufügen – Quick-Modus
+<!-- guide-revision: mission-first-v1 -->
 
-Der Quick-Modus ist für die Momente gedacht, in denen du bereits weißt, was du willst. Du tippst deine Idee ein, die KI schreibt die vollständige Spec, und sie landet als **To-do** auf deinem Board. Kein Hin und Her – einfach beschreiben und los.
+# Eine Spec mit Quick oder Raw erstellen
 
-## Eine Spec im Quick-Modus erstellen
+**Intent** ist der erste und standardmäßige Modus von Spec hinzufügen: Beschreiben Sie das Problem und drücken Sie **Intent und Spec schreiben**; ein einziger Durchgang schreibt den [Intent](/docs/missions-intent-mode) und die daraus abgeleitete Spec. Quick, Explore und Raw bleiben für den Fall, dass Sie einen anderen Weg bevorzugen.
 
-So erstellst du schnell eine Spec:
+Quick macht aus einer fokussierten Anfrage einen Entwurf, den Sie prüfen können. Mit Raw geben Sie die Spezifikation direkt ein, ohne dass ein Modell zur Erstellung aufgerufen wird.
 
-1. Klicke auf dem Dashboard auf **Hinzufügen** (die Plus-Schaltfläche in der SpecsBoard-Toolbar).
-2. Wähle den Modus **Quick**.
-3. Tippe deine Idee ins Textfeld – ein Satz oder ein Absatz, was immer sie auf den Punkt bringt.
-4. Klicke auf Generieren.
+## Mit einem beobachtbaren Ergebnis beginnen
 
-Während die Spec geschrieben wird, zeigt ein kleiner Toast in der Ecke den Projektnamen, einen Ausschnitt deiner Idee und die **vergangene Zeit** („Wird generiert… 0:12"). Sobald es fertig ist, wechselt der Toast zu „Generiert in <Zeit>" mit einer Aktion **Anzeigen**, die direkt zu deiner neuen Spec springt.
+Öffnen Sie **Spec hinzufügen** im aktiven Projekt. Beschreiben Sie in Quick, wer die Änderung braucht, was passieren soll und wie Sie es prüfen werden. Fügen Sie relevante Einschränkungen hinzu und wählen Sie die Ziel-Repositories. Senden Sie die Anfrage ab und warten Sie auf den Entwurf.
 
-Das ist der ganze Ablauf. Alles Weitere unten ist optionale Feinjustierung.
+Prüfen Sie Titel, Beschreibung, Akzeptanzkriterien und Repository-Umfang. Korrigieren Sie erfundene Annahmen vor dem Speichern. Erstellungsfehler hinterlassen eine Aktion zum erneuten Versuchen; sie sind keine erfolgreichen Speichervorgänge.
 
-## Was du anpassen kannst
+## Erstellung und Ausführung trennen
 
-**Modell** – standardmäßig wählt die KI ein sinnvolles Modell. Du kannst es pro Spec über die Modellauswahl überschreiben, wenn du ein schnelleres oder leistungsfähigeres möchtest.
+Beim Speichern wird die Spec dem gemeinsamen Backlog hinzugefügt. Eine Umsetzung zu starten ist eine separate Aktion, bei der Loop und Ausführungseinstellungen gewählt werden. Der gespeicherte Umfang wird zur Referenz für den Lauf.
 
-**Kontext** – der Quick-Modus läuft meist als einzelner Durchgang, weil er deine Codebasis nicht lesen muss, um aus deiner Beschreibung eine Spec zu schreiben. Aber ein Kontext-Schieberegler erlaubt dir, ihm mehr an die Hand zu geben:
-
-- In der niedrigsten Einstellung liest er nur deine Beschreibung.
-- In höheren Einstellungen kann er vor dem Schreiben deine vorhandenen Specs, die OpenSpec-Specs deines Projekts und sogar deine gesamte Codebasis lesen.
-
-Je mehr Kontext du ihm gibst, desto länger dauert die Generierung (er wechselt in den Mehrfach-Durchgang, um vorher lesen zu können), dafür kommt die Spec aber fest in deinem tatsächlichen Projekt verankert zurück. Greif zu höherem Kontext, wenn die Spec echten Code, Dateinamen oder bestehendes Verhalten referenzieren muss.
-
-**Anhänge** – zieh Mockups, Briefings oder Datendateien ins Ideenfeld. Die KI liest sie beim Schreiben der Spec mit. (Anhänge schalten die Generierung ebenfalls auf den Mehrfach-Durchgang um.)
-
-**Mit Contract Layer anreichern** – ein Schalter, der der generierten Spec einen strukturierten Block anhängt, damit die nachgelagerte Pipeline keine Namen oder Datenformen raten muss. Er ist optional und standardmäßig aus; deine letzte Wahl wird pro Projekt gemerkt. Was er hinzufügt und wann er sich lohnt, liest du unter [Entwürfe & der Contract Layer](drafts-and-contract-layer.md).
-
-## Wann Quick-Modus, wann Explore
-
-Nutze **Quick**, wenn die Idee in deinem Kopf schon klar ist – du könntest die Spec selbst schreiben, du lässt sie nur lieber von der KI verfassen. Nutze [**Explore**](add-spec-explore-mode.md), wenn du sie noch durchdenkst und einen Partner möchtest, der dir beim Formen hilft.
-
-Eine im Quick-Modus erstellte Spec ist eine ganz normale Spec: Du kannst sie später öffnen und in einer Explore-Session **weiter bearbeiten**, falls sie noch Feinschliff braucht.
-
-## Wie es weitergeht
-
-- [Spec hinzufügen – Explore-Modus](add-spec-explore-mode.md) – für Specs, die noch geformt werden müssen.
-- [Entwürfe & der Contract Layer](drafts-and-contract-layer.md) – die Contract-Layer-Anreicherung erklärt.
-- [Pipelines ausführen](running-pipelines.md) – zieh deine neue Spec auf eine Rail und setze sie um.
+Hat die Anfrage offene Designentscheidungen, fahren Sie in [Explore](/docs/specs-add-spec-explore-mode) fort. Haben Sie bereits einen vereinbarten Vertrag, fügen Sie ihn in Raw ein und prüfen Sie dieselben Felder.

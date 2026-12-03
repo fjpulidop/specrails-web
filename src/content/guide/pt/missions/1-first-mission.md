@@ -14,4 +14,4 @@ Peça uma exploração se a solução ainda não estiver clara; o agente também
 
 Durante uma resposta, Enviar deixa a mensagem em fila para o turno seguinte. Orientar entrega explicitamente uma mensagem pendente ao agente ativo sem o parar. A entrega depende do fornecedor; Parar é uma ação separada. Dois vistos verdes exigem evidência de leitura, não apenas uma resposta do modelo.
 
-[Rever a entrega](/docs/missions-review-and-delivery).
+A seguir: [orientar um agente em execução](/docs/missions-steering-and-receipts) e depois [rever a entrega](/docs/missions-review-and-delivery).

@@ -1,37 +1,13 @@
-# Thèmes
+<!-- guide-revision: mission-first-v1 -->
 
-Donnez à Specrails l'allure qui vous plaît. L'application est livrée avec cinq thèmes peaufinés à la main que vous pouvez changer instantanément — sans redémarrage, sans recompilation, sans rien à configurer.
+# Choisir un thème confortable
 
-## Les cinq thèmes intégrés
+Utilisez les réglages d’apparence pour choisir le thème disponible de l’application. Un changement de thème doit améliorer la lecture sans modifier l’état du projet ni celui de l’exécution.
 
-| Thème | Ambiance |
-| --- | --- |
-| **Specrails** | Le thème par défaut. Équilibré, apaisant, fidèle à la marque. |
-| **Dracula** | Le grand classique sombre et violet. Doux pour les yeux la nuit. |
-| **Aurora Light** | Un thème clair, lumineux et aéré pour travailler en journée. |
-| **Obsidian Dark** | Un mode sombre profond et très contrasté. |
-| **Matrix** | Du vert sur fond noir, pour quand vous avez envie de vous sentir dans le mainframe. |
+## Vérifier tout l’espace de travail
 
-## Comment changer de thème
+Examinez le texte de la conversation, le code, les diffs et les indicateurs de statut dans le thème sélectionné. Ne vous fiez pas uniquement à la couleur pour interpréter une exécution : lisez aussi le statut, l’icône ou le libellé accessible.
 
-1. Ouvrez les **Paramètres** (la fenêtre de paramètres globale de l'application).
-2. Rendez-vous dans la section **Apparence**.
-3. Choisissez un thème. Il s'applique immédiatement à toute l'application.
+Le contenu du navigateur peut utiliser le thème propre au site web, si bien que changer celui de Specrails ne modifie pas nécessairement le style de la page que vous testez. Une capture d’écran enregistre l’état visible de la page au moment de la capture.
 
-C'est tout. Le changement prend effet dès que vous cliquez — l'interface se recolore en direct.
-
-## Là où il s'applique
-
-Votre choix de thème est valable pour **toute l'application**, pas projet par projet. Chaque projet, chaque page, chaque panneau suit le même thème. Il atteint même les endroits auxquels vous ne penseriez pas :
-
-- **Le panneau de terminal** se recolore en direct, tout en préservant votre historique de défilement et toute session shell en cours.
-- **Les graphiques** de la page Analytics se reteintent pour rester assortis.
-- **La coloration syntaxique du code** dans la visionneuse Code suit elle aussi le thème.
-
-## Il se souvient de votre choix
-
-Votre sélection est enregistrée avec l'application, donc elle reste en place d'un démarrage à l'autre. Pour éviter ce bref flash de mauvaises couleurs à la première ouverture, Specrails applique votre thème enregistré avant même que l'interface ait fini de charger — ce que vous voyez est donc correct dès la toute première image.
-
-## Une note pour les curieux
-
-Les thèmes reposent sur un petit ensemble de rôles de couleur sémantiques (une couleur « accent », une couleur « surface », etc.) plutôt que sur des teintes codées en dur. C'est pour cela qu'ajouter le prochain thème est si simple et que chaque thème reste cohérent de l'intérieur — il lui suffit de réassigner ces rôles. Vous n'avez pas besoin de penser à tout cela pour l'utiliser ; c'est simplement la raison pour laquelle le thème paraît si fluide.
+Le site web possède ses propres réglages de thème et de langue, indépendants des préférences de l’application de bureau.

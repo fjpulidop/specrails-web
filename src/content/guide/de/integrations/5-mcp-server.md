@@ -1,80 +1,39 @@
-# Specrails von jeder KI aus steuern (MCP-Server)
+<!-- guide-revision: mission-first-v1 -->
 
-Specrails kann **sich selbst** für jeden KI-Assistenten bereitstellen, der das [Model Context Protocol](https://modelcontextprotocol.io) spricht — Claude Desktop, Claude Code, Cursor, Cline oder deinen eigenen Agenten. Schalte es ein, richte deinen Assistenten auf Specrails aus, und schon kannst du die ganze App per Chat steuern: *„Liste meine Projekte auf", „Erstelle eine Spec für Social-Login im API-Projekt", „Starte Rail 0 und sag mir, wenn es fertig ist", „Wie viel habe ich diese Woche ausgegeben?"*. Dein Assistent ruft im Hintergrund die Tools von Specrails auf, statt dass du dich durchklickst.
+# Dem Agenten projektbewusste Tools geben
 
-Das ist die umgekehrte Richtung zu den Plugins und dem Feature „Meine freigegebenen MCPs": Diese lassen Specrails andere MCP-Server *nutzen*; dieses hier lässt andere Apps **Specrails** nutzen.
+Specrails MCP stellt strukturierte Tools für Projektkontext, Specs, Rails, Loops, Auslieferungen und Beobachtung bereit. Der Missionsagent nutzt sie, um die Anwendung mit festgehaltenem Zustand zu bedienen.
 
-## Einschalten
+## Claude Code oder Codex verbinden
 
-Es ist **standardmäßig aus**. Öffne **Einstellungen ▸ MCP** und aktiviere **MCP aktivieren**. Das war's — der Server startet sofort, ohne Neustart.
+Specrails MCP ist standardmäßig aktiv. Öffnen Sie **Einstellungen ▸ MCP** und klicken Sie neben Claude Code oder Codex auf **Verbinden**, oder führen Sie einen Befehl im Terminal aus:
 
-Du behältst die Kontrolle darüber, *was* eine externe KI über Specrails tun darf, und zwar über eine Reihe von Berechtigungsstufen:
-
-| Stufe | Was sie erlaubt | Standard |
-|---|---|---|
-| **Lesen** | Projekte, Specs, Jobs, Analytics … auflisten und einsehen | Immer an (wenn MCP aktiviert ist) |
-| **Schreiben** | Specs erstellen und bearbeiten, Einstellungen und Rail-Konfiguration ändern | Aus — opt-in |
-| **KI-Start** | Aktionen, die eine KI ausführen und **Geld kosten** (ein Rail starten, eine Spec generieren, einen Chat-Zug senden) | Aus — opt-in |
-| **Destruktiv** | Projekte/Specs/Jobs löschen, laufende Arbeit stoppen | Aus — opt-in |
-
-Versucht dein Assistent etwas, das eine deaktivierte Stufe abdeckt, verweigert Specrails mit einer klaren Meldung, die dir sagt, welche Stufe du einschalten musst. So kannst du nur-lesend starten und genau das freigeben, was du brauchst.
-
-## Deinen Assistenten verbinden
-
-Das Panel zeigt einen fertigen Konfigurationsblock zum Einfügen. Der einfachste, universelle Weg ist die mitgelieferte **Bridge** (`specrails-mcp`): Dein Assistent führt sie aus, und sie leitet für dich an Specrails weiter. Die Bridge liest den Zugriffstoken lokal aus, sodass **der Token nie in der Konfiguration deines Assistenten auftaucht**.
-
-In einem Client wie Claude Desktop oder Cursor sieht die Konfiguration so aus:
-
-```json
-{ "mcpServers": { "specrails": { "command": "specrails-mcp" } } }
+```bash
+specrails-desktop mcp connect --client claude   # oder codex
 ```
 
-Clients, die entfernte HTTP-MCP-Server unterstützen, können stattdessen direkt auf `http://127.0.0.1:4200/api/mcp` mit dem Token aus dem Panel zeigen.
+Specrails trägt sich in die Konfiguration des Clients ein, sichert die Datei vorher, schreibt kein Zugriffstoken und prüft die Verbindung sofort. Mehrfaches Ausführen schadet nicht. Starten Sie danach eine neue Claude-Code- oder Codex-Sitzung. **Befehl kopieren** zeigt den Befehl des Clients, falls Sie ihn selbst ausführen möchten. Für andere Assistenten nutzen Sie **Konfiguration kopieren**.
 
-# Codex CLI (stdio — registriere den Bridge-Befehl aus Einstellungen ▸ MCP)
-codex mcp add specrails -- <Bridge-Befehl aus Einstellungen ▸ MCP>
-```
+Wenn etwas nicht funktioniert, führen Sie `specrails-desktop mcp doctor` aus. Er prüft die App, die Datei mit dem Zugriffstoken, die Brücke und das Node, das sie ausführt, den Eintrag jedes Clients und eine echte Verbindung und nennt zu jedem Problem die Lösung. Er ändert nichts. Findet Ihr Assistent Specrails nach einem Node-Update nicht mehr, klicken Sie noch einmal auf **Verbinden**.
 
-Der Header `Authorization: Bearer <token>` funktioniert ebenfalls. Falls du den App-Port geändert hast, ersetze `4200`.
+## Nur für Agenten: den Client verbinden
 
-Einmal verbunden, sieht dein Assistent etwa **18 Tools**, die die ganze App abdecken — Projekte, Specs, Rails und Jobs, Chat/Explore, Agenten, Plugins, Jira, Loops, den Code-Explorer, Analytics, Einstellungen — plus ein eingebautes **Guide**-Tool, das er zuerst liest, sodass er versteht, wie Specrails funktioniert, ohne dass du irgendetwas erklären musst.
+Wenn eine Person einen Agenten bittet, sich zu verbinden, lesen Sie die [eigene MCP-Verbindungsanleitung](https://specrails.dev/for-agents/mcp.md). Sie behandelt das Verbinden mit einem Befehl, die manuelle Registrierung für Claude Code und Codex, die Überprüfung und die Fehlersuche. Die Webversion ist schlichtes Markdown und braucht kein JavaScript.
 
-## Was du damit machen kannst
+Lassen Sie Specrails laufen. In die Client-Konfiguration gehört kein Token. Eine Registrierung allein beweist keine Verbindung: Schließen Sie `initialize`, `tools/list` und einen nur lesenden Aufruf ab, etwa `specrails_overview` mit `{"action":"app"}`.
 
-Ein paar Rezepte, sobald dein Assistent verbunden ist. Beginne mit aktiviertem **Lesen** und schalte dann **Schreiben** und **KI-Start** hinzu, wenn er tatsächlich Arbeit erstellen und starten soll.
+## Referenzen eingegrenzt halten
 
-**Mach aus Arbeit in deinen anderen Tools Specs.** Wenn dein Assistent auch GitHub, Jira, Gmail oder Slack verbunden hat, kann er die Arbeit für dich nach Specrails holen:
-> *„Nimm die diese Woche offenen GitHub-Issues mit dem Label ‚bug', erstelle für jedes eine Spec im API-Projekt und starte sie."*
->
-> *„Lies meine neuesten Kundenfeedback-E-Mails, gruppiere sie nach Thema und erstelle pro Thema eine Spec."*
+Ein logisches Projekt besitzt sein Backlog. Repository-Kennungen wählen einzelne Code-Wurzeln aus, während eine Spec oder eine koordinierte Ausführung mehrere Repositories nennen kann. Derselbe Dateipfad in zwei Repositories ist nicht dieselbe Referenz.
 
-**Autopilot über Nacht.** Lass es mit der App im Tray laufen und komm zu einem Bericht zurück:
-> *„Hier sind 12 Ideen. Mach aus jeder eine Spec, starte sie zu dritt über die Rails, beobachte jeden Job und gib mir morgen eine Zusammenfassung, was fertig wurde, was fehlschlug und was es gekostet hat."*
+Bevorzugen Sie für Implementierungen über mehrere Repositories die koordinierten Rails- und Loops-Tools. Das ältere direkte Starten von Jobs bleibt auf das Haupt-Repository beschränkt und verlangt in einem Projekt mit mehreren Repositories eine ausdrückliche Auswahl; es ist keine Abkürzung, um ein beliebiges sekundäres Repository zu ändern.
 
-Lass **Destruktiv** aus, und es kann die ganze Nacht bauen, ohne jemals etwas zu löschen.
+## Einen Intent steuern
 
-**Über alle deine Projekte hinweg.** Etwas, das das Dashboard von allein nicht kann:
-> *„Prüfe alle meine Projekte. Sag mir, welche Specs im Backlog haben und kein laufendes Rail, und starte in jedem das mit der höchsten Priorität."*
+Ein Agent kann einen ganzen Intent über MCP führen. `intent_start` sendet seine Nachricht als ersten Turn. `intent_add_repository` fügt dem Intent ein Repository hinzu, und `intent_launch_order` hält die Reihenfolge zwischen den PRs der Repositories fest. `intent_hand_off` und `intent_relaunch` akzeptieren `options.verifyInCi`, um die Verifikation der CI zu überlassen, wenn eine Prüfung hier nicht laufen kann. Die Vorschau der Übergabe nennt die Repositories, die keine Prüfung haben.
 
-**Freihändig, während du programmierst.** Steuere Specrails aus deinem Editor oder per Sprache, ohne das Fenster zu wechseln:
-> *„Starte Rail 0 im Freestyle-Modus mit Opus für Ticket #42 und sag mir, wenn es fertig ist."*
+## Das Tool-Ergebnis prüfen
 
-**Frag nach Kosten und Verlauf.** Deine Analytics, in einfacher Sprache:
-> *„Wofür habe ich diese Woche am meisten für KI ausgegeben, nach Projekt und nach Modell? Zeig mir die fünf teuersten Tickets."*
+Dass ein Tool verfügbar ist, beweist nicht, dass eine Aktion gelungen ist. Lesen Sie strukturierte Fehler und zurückgegebene Kennungen. Nutzen Sie das aktuelle Projektinventar, statt eine ID, einen Pfad oder eine Loop-Fähigkeit aus einer alten Unterhaltung zu erraten.
 
-**Dein tägliches Standup.**
-> *„Schreib mein Standup: welche Rails gestern liefen, was abgeschlossen wurde, was fehlschlug, Gesamtkosten — als Stichpunkte, fertig zum Einfügen in Slack."*
-
-**Den Code verstehen.** Kein Editor nötig:
-> *„Welche Dateien hat Ticket #38 berührt? Fasse in einer Zeile zusammen, was sich in jeder geändert hat."*
-
-Da dein Assistent zuerst das eingebaute Guide liest, musst du selten Tools oder Specs benennen — beschreibe das Ergebnis, und er findet die passenden Aufrufe heraus.
-
-## Ein paar Dinge, die du wissen solltest
-
-- **Specrails muss laufen.** Der MCP-Server lebt innerhalb der App, sodass dein Assistent ihn nur erreichen kann, solange Specrails geöffnet ist. Dank des Tray-Symbols hält das Schließen des Fensters die App im Hintergrund am Laufen — nur **Beenden** über das Tray (Mac-Menüleiste / Windows-Infobereich) stoppt sie wirklich.
-- **Lange Aktionen streamen.** Ein Rail zu starten oder eine Spec zu generieren, kehrt sofort zurück und läuft im Hintergrund zu Ende; dein Assistent kann es „beobachten" und sich zurückmelden, sobald es abgeschlossen ist.
-- **Sicherheit.** MCP verwendet seinen eigenen Zugriffstoken, getrennt von allem anderen, und lauscht nur auf deinem eigenen Rechner (Loopback). Du kannst diesen Token jederzeit aus dem Panel kopieren oder neu generieren.
-- **Nicht freigegeben (v1).** Aus Sicherheitsgründen sind einige risikoreiche Funktionen bewusst ausgenommen: das Ausführen von Shell-Befehlen im Terminal, der eingebettete Browser, das In-App-Bearbeiten von Dateien und das Installieren von System-Voraussetzungen. Alles, was Specrails *verwaltet*, ist verfügbar; roher Zugriff auf den Rechner ist es nicht.
-
-Du kannst MCP jederzeit über dasselbe Panel deaktivieren — dein Assistent verliert dann einfach den Zugriff, und sonst ändert sich nichts.
+Die aktive Missionsverbindung kann ausdrücklich hochgestufte [Steuernachrichten](/docs/missions-steering-and-receipts) an sicheren Tool-Grenzen zustellen, wenn keine native Zustellung verfügbar ist. Eine bereits laufende Operation wird dadurch nicht unterbrochen.

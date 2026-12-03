@@ -1,46 +1,22 @@
-# Telemetria do pipeline e diagnóstico
+<!-- guide-revision: mission-first-v1 -->
 
-Quando um job do pipeline não corre como esperava, a telemetria dá-lhe um registo detalhado, dos bastidores, do que a CLI de IA fez de facto. Está **desativada por omissão** e é totalmente opcional, por projeto — ative-a apenas quando quiser.
+# Diagnosticar um problema com evidências
 
-## O que é
+Um relatório de problema útil identifica a versão da aplicação, a operação afetada e a falha observável sem expor dados do projeto não relacionados.
 
-A telemetria capta sinais de diagnóstico estruturados (traces, métricas e logs) emitidos pela CLI de IA enquanto executa um job do pipeline. Pense nela como a caixa-preta das suas execuções de pipeline: tempos, uso de tokens e atividade passo a passo, capturados localmente para poder inspecionar um job depois do facto.
+## Registar o estado relevante
 
-Assenta no **OpenTelemetry**, um formato aberto e padronizado — por isso os dados não ficam presos numa caixa proprietária.
+Registe o seu sistema operativo, a versão do Specrails, o fornecedor, o identificador da execução ou da conversa e o erro exato. Inclua o passo que falhou e os logs relevantes. Distinga uma interface desligada de uma base de dados vazia: verifique primeiro o estado do backend e do runtime antes de concluir que se perderam registos.
 
-## Como ativar
+Em problemas de entrega, identifique o repositório, o ramo e a ação. Preserve as alterações locais e os worktrees até a falha estar compreendida. Em problemas de navegador, indique se usou a aplicação nativa ou uma superfície de desenvolvimento ou alojada no navegador.
 
-A telemetria é configurada **por projeto**:
+## Partilhar um relatório delimitado
 
-1. Abra a página de **Definições** do projeto (a rota de definições por projeto).
-2. Encontre o interruptor **Telemetria do pipeline**.
-3. Ligue-o.
+Remova credenciais, tokens de sessão e código-fonte não relacionado dos logs ou das capturas de ecrã. Os pedidos aos modelos, as integrações e as funcionalidades opcionais de diagnóstico têm as suas próprias fronteiras de dados; «local-first» não significa que todas as operações configuradas funcionem offline.
 
-A partir desse momento, os jobs do pipeline desse projeto passam a registar telemetria. Os outros projetos não são afetados — cada projeto decide por si.
+Comunique uma sequência reproduzível e o resultado esperado através do [gestor de issues](https://github.com/fjpulidop/specrails-desktop/issues) do projeto.
 
-### O que é abrangido
 
-A telemetria aplica-se aos **jobs do pipeline** (as execuções em rail Architect → Developer → Reviewer → Ship que estão em fila). Sessões interativas como o chat e o assistente de configuração ficam intencionalmente de fora — a telemetria destina-se às execuções de pipeline repetíveis e inspecionáveis, não a conversas pontuais.
+## Evidências de conclusão
 
-## Onde ficam os dados
-
-Tudo fica na sua máquina, dentro da sua pasta pessoal (`~/.specrails/`) — nunca no seu repositório. As gravações em bruto são guardadas comprimidas junto do respetivo job, e as gravações mais antigas são automaticamente condensadas em resumos compactos ao fim de uma semana para manter tudo arrumado. Nunca precisa de gerir nada disto à mão.
-
-## Exportar um pacote de diagnóstico
-
-A coisa mais útil que a telemetria desbloqueia é a **exportação de diagnóstico** — um único ZIP que empacota tudo sobre um job para resolução de problemas ou partilha.
-
-Quando um job tem telemetria registada, surge um **botão de exportação** no respetivo cartão de job. Clique nele para descarregar um ZIP que contém:
-
-- **`job-metadata.json`** — a identidade e os parâmetros do job
-- **`telemetry.ndjson`** — os sinais registados em bruto
-- **`logs.txt`** — a saída de logs capturada
-- **`summary.md`** — um resumo legível da execução
-
-Se o projeto usar plugins, o pacote inclui também um instantâneo de quais plugins estavam ativos nesse job.
-
-Este é o pacote a obter quando quer perceber uma execução complicada, guardar um registo ou entregar os detalhes a alguém que o esteja a ajudar a depurar.
-
-## Como desativar
-
-Desligue o interruptor a qualquer momento. Os novos jobs deixam de registar de imediato. Tudo o que já foi capturado fica no disco até ser compactado ou até remover o projeto — nada é enviado para parte nenhuma nem se perde sem você saber.
+O histórico de loops guarda um resultado final independentemente da telemetria opcional do fornecedor. Separa a execução do processo da aceitação e da entrega do Core, e distingue passos, avaliações do decisor e turnos do agente. As durações e tentativas das fases vêm do diário do Core; nenhum custo por fase é deduzido do total. Os runtimes mais antigos mantêm as evidências de aceitação indisponíveis. Veja como [ler o resultado da implementação](/docs/pipeline-the-job-detail-view).

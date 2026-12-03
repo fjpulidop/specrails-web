@@ -14,4 +14,6 @@ References belong where you insert them in the message. Check the selected repos
 
 Sending during a turn queues a follow-up by default. Promote a pending message with Steer when it should reach the active agent without stopping it, or edit and delete messages that are still pending. Stop is a separate action.
 
+The **Work plan** follows the agent’s own task list live, step by step: Claude’s task list or Codex’s plan.
+
 Start with [your first mission](/docs/missions-first-mission), then read [receipts and steering](/docs/missions-steering-and-receipts) and [delivery actions](/docs/missions-review-and-delivery).

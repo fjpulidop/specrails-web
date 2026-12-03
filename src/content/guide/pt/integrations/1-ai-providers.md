@@ -1,49 +1,17 @@
-# Providers de IA (Claude, Codex)
+<!-- guide-revision: mission-first-v1 -->
 
-O Specrails não está preso a uma única IA. Todas as partes da app que falam com uma IA — Explore Spec, spec rápida (Quick), rails, chat, AI Edit, o botão "Open AI CLI" do terminal — podem correr através de qualquer um dos dois providers de primeira linha. Você escolhe quais é que cada projeto usa e pode até alternar tarefa a tarefa.
+# Ligar um fornecedor de IA
 
-## Os dois providers
+O Specrails coordena a CLI do Claude ou do Codex em que já se autenticou, ou um motor local compatível com OpenAI que ligue em **Definições ▸ Fornecedores de IA** (**Mostrar ligações a fornecedores**). A instalação do fornecedor, o acesso à conta e a faturação dos modelos continuam separados da aplicação.
 
-| Provider | CLI | Feito por | Notas |
-|---|---|---|---|
-| **Claude** | `claude` | Anthropic | O mais completo. O único provider para Agentes (perfis) e rails Freestyle, e para o Contract Refine. |
-| **Codex** | `codex` | OpenAI | Requer codex `0.128.0+`. Lê os seus servidores MCP a partir do `~/.codex/config.toml` global. |
+## Ligar e verificar
 
-## Instalar um provider para um projeto
+Instale a CLI pretendida seguindo as instruções oficiais e inicie sessão com a conta que tenciona usar. Verifique a disponibilidade no Specrails e depois selecione um modelo e definições suportados para a missão ou o rail.
 
-Quando adiciona um projeto, o assistente de configuração pergunta qual ou quais providers instalar. Escolha um, avance pelo passo de instalação e está feito. A partir daí o projeto simplesmente *tem* esse provider — nunca mais precisa de pensar nisso. Specs, rails, chat e analytics funcionam todos da mesma forma, independentemente do que escolheu.
+Uma verificação de deteção bem-sucedida não garante quota nem disponibilidade de rede para a chamada seguinte. Resolva os erros de autenticação e de compatibilidade antes de repetir uma implementação.
 
-Se um CLI que quer não aparecer em Adicionar Projeto, é quase sempre porque o CLI não está instalado ou não está no seu `PATH`. Instale-o e volte a abrir Adicionar Projeto.
+## Compreender a fronteira
 
-## Instalar vários providers num só projeto
+A aplicação guarda os registos do projeto localmente, mas os pedidos aos modelos e as integrações configuradas podem enviar contexto para fora da sua máquina. Escolha as referências e os anexos que fornece tendo isso em conta.
 
-Algumas coisas que vale a pena saber sobre projetos multi-provider:
-
-- **Com um só provider, tudo se comporta exatamente como antes.** Se um projeto tiver apenas um provider, nunca verá um seletor de provider em lado nenhum — a app mantém-se limpa e simples.
-- **A barra lateral direita só mostra as secções que todos os providers instalados suportam.** Como os Agentes (perfis) são um conceito exclusivo do Claude, a secção **Agentes** desaparece assim que um projeto inclui qualquer provider que não seja Claude. Todo o resto (Specs, Código, Analytics, Integrações, Terminal, Chat) permanece.
-- **A escolha de providers fica fixada após a criação.** Nesta versão escolhe os seus providers quando adiciona o projeto e não podem ser alterados mais tarde nas Definições. Se precisar de uma combinação diferente, isso é um projeto novo.
-
-## Escolher um provider a cada invocação
-
-A grande vantagem de um projeto multi-provider é poder escolher a IA certa para cada tarefa — sem mexer em nenhuma definição global. Sempre que uma IA corre, aparece um pequeno seletor de provider (apenas quando o projeto tem mais do que um):
-
-- **Adicionar Spec** — um seletor de motor permite-lhe Explorar ou gerar rapidamente (Quick) uma spec com o provider que preferir.
-- **Cabeçalho do rail** — escolha o motor para esse rail específico antes de o lançar.
-- **Terminal** — o botão "Open AI CLI" (Sparkles) abre um menu de providers para que possa entrar em qualquer CLI instalado na diretoria desse projeto.
-
-A sua escolha é guardada por projeto, predefinida para o provider primário, para que não tenha de a repetir de cada vez.
-
-## O que só o Claude consegue fazer
-
-Algumas funcionalidades são, por natureza, específicas do Claude, por isso ficam escondidas ou são ignoradas quando outro provider está em jogo:
-
-- **Agentes (perfis)** — o catálogo de agentes por projeto e o roteamento de modelos. Escondido em qualquer projeto que inclua um provider que não seja Claude.
-- **Rails Freestyle** — correm sempre no Claude.
-- **Contract Refine** — a passagem extra de "Contract Layer" sobre uma spec confirmada só corre quando o provider da conversa é o Claude.
-- **Modos avançados de Adicionar Spec** (SMASH / Contract Layer) — escondidos para motores que não sejam Claude.
-
-Todo o resto — Explore, spec rápida (Quick), o pipeline completo de rails, AI Edit, chat, analytics de custos — funciona nos dois.
-
-## Resolução de problemas
-
-- **Os servidores MCP do Codex não carregam no chat.** O Codex lê os servidores MCP a partir do `~/.codex/config.toml` global — registe-os aí com `codex mcp add`.
+As capacidades diferem: controlos de raciocínio, respostas estruturadas, subagentes e orientação durante o turno ativo não são intercambiáveis entre fornecedores. Consulte as [definições de execução do fornecedor](/docs/pipeline-picking-an-engine-per-rail) e a [orientação](/docs/missions-steering-and-receipts).

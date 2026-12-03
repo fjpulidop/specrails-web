@@ -1,42 +1,25 @@
-# A app companion para telemóvel
+<!-- guide-revision: mission-first-v1 -->
 
-O Specrails tem uma app companion para telemóvel para que possa ficar de olho nos seus rails enquanto está longe da secretária — ver trabalhos a correr, vê-los terminar e manter-se a par sem estar sentado em frente ao painel.
+# Continuar a partir do Companion
 
-## Para que serve
+O Companion liga o seu telemóvel ou tablet a um Desktop em execução. A máquina de secretária continua a ser dona dos repositórios, das sessões dos fornecedores e da execução.
 
-A companion é uma superfície de **monitorização**. Liga-se à sua app de ambiente de trabalho Specrails em execução através da sua rede local e espelha a atividade ao vivo de projetos e trabalhos para o seu telemóvel. Pense nela como uma janela de relance para os mesmos rails que de outra forma veria no painel.
+## Emparelhar com o acesso certo
 
-## Emparelhar o telemóvel
+Use o fluxo de emparelhamento móvel do Desktop e conceda apenas o acesso de que o dispositivo precisa. O cliente móvel negoceia as capacidades disponíveis em vez de assumir que todas as versões do Desktop suportam os mesmos controlos.
 
-O emparelhamento assenta num **código QR** para que não tenha de escrever nada de complicado:
+O acesso às missões exige atualmente uma **concessão para todos os projetos**. O projeto fixado numa missão é contexto, não uma fronteira de autorização imposta: um agente pode trabalhar em vários projetos. Um dispositivo restrito mantém o acesso autorizado a Specs e Rails, mas não recebe transcrições nem controlos de missões entre projetos.
 
-1. Certifique-se de que a sua app de ambiente de trabalho Specrails está em execução e de que o seu telemóvel está na **mesma rede local** (mesmo Wi-Fi).
-2. Na app de ambiente de trabalho, abra o ecrã de emparelhamento para mostrar um código QR.
-3. Na app companion do seu telemóvel, leia esse código.
-4. O telemóvel descobre a app de ambiente de trabalho na rede e liga-se.
+## Acompanhar o trabalho suportado
 
-A partir daí a companion mantém uma ligação ao vivo e transmite listas de projetos e atualizações de trabalhos à medida que acontecem.
+Num Desktop compatível com acesso total, crie missões com definições de fornecedor e de autonomia, envie texto, edite ou retire mensagens em fila, oriente e pare. Inspecione processos ao vivo ou do histórico, os respetivos logs e os controlos seguros de **Parar**. Os nomes dos repositórios distinguem o âmbito; os cartões de entrega são apenas de observação e a integração continua no Desktop. O carregamento de ficheiros e os indicadores estruturados de referência `@`/`#` ainda não fazem parte do compositor móvel. Os servidores mais antigos mantêm as funcionalidades do Quadro que suportam, em vez de apresentarem ações de missão indisponíveis.
 
-## Como funciona a ligação
+Depois de voltar a ligar, aguarde pelo instantâneo atualizado antes de interpretar um estado ou repetir um comando. Os dados de demonstração são só de leitura. Emparelhar não passa a execução para o telemóvel, não expõe um espaço de trabalho público na cloud nem torna disponível um computador desligado.
 
-A app de ambiente de trabalho anuncia-se na sua rede local para que o telemóvel a encontre, e o código QR transporta os detalhes de que o telemóvel precisa para se ligar com segurança. Tudo permanece na sua rede local — a companion fala diretamente com a sua máquina, não através de qualquer serviço na cloud.
+## Ligação e privacidade
 
-Como assenta na rede local, os dois dispositivos precisam de conseguir alcançar-se. Se o emparelhamento não funcionar:
-
-- Confirme que ambos os dispositivos estão no **mesmo Wi-Fi** (e que a rede não isola os clientes uns dos outros).
-- Certifique-se de que a app de ambiente de trabalho está **em execução** quando lê o código.
-- Volte a abrir o ecrã de emparelhamento para atualizar o código QR e tente ler de novo.
-
-## O que vai ver
-
-Uma vez emparelhada, a companion apresenta os seus projetos e a respetiva atividade de trabalhos ao vivo, dando-lhe as mesmas atualizações de rails em tempo real que chegam ao painel de ambiente de trabalho — enviadas para o seu telemóvel à medida que ocorrem. É a forma mais fácil de saber o momento exato em que um rail de longa duração termina.
-
-## Bom saber
-
-- **Monitorização em primeiro lugar.** A companion foi pensada para acompanhar os rails, não para conduzir todo o fluxo de trabalho de ambiente de trabalho a partir do telemóvel.
-- **Apenas local.** Sem conta, sem relé na cloud — a sua máquina e o seu telemóvel, na sua rede.
-- **Mantenha o ambiente de trabalho acordado.** A companion espelha uma app de ambiente de trabalho em execução; se a sua máquina adormecer ou a app fechar, as atualizações ao vivo ficam em pausa até voltar.
+O emparelhamento e a ligação podem usar serviços de sinalização; local-first não significa que nenhum tráfego de rede sai do dispositivo. Mantenha privadas as credenciais de emparelhamento e revogue os dispositivos que já não usa. Leia as [informações de privacidade](/privacy) sobre os dados de ligação e a sua conservação.
 
 ## Specs, rails e ficheiros
 
-Explore o backlog partilhado e os ficheiros com as permissões concedidas. Um Desktop compatível oferece lançamento e paragem dos rails e os loops disponíveis. Implement processa todas as specs do rail numa execução; rails distintos podem correr em paralelo. A antiga opção Batch já não é apresentada.
+Navegue pelo backlog partilhado e pelos ficheiros do projeto com as permissões concedidas ao seu dispositivo. Um Desktop compatível expõe controlos para lançar e parar rails e os loops disponíveis. **Implementar** processa todas as specs desse rail numa única execução; rails separados podem correr em paralelo. A antiga opção Batch já não é oferecida.

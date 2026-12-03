@@ -18,4 +18,4 @@ Core ist kein eigenständiges Produkt. Sie installieren es nicht, starten es nic
 
 Diese Anleitung beschreibt den aktuellen Produktstand. Prüfen Sie Ihre Version, wenn ein Steuerelement fehlt.
 
-[Erste Mission](/docs/missions-first-mission).
+Weiter mit der [Installation](/docs/getting-started-installing-and-first-run) oder Ihrer [ersten Mission](/docs/missions-first-mission).

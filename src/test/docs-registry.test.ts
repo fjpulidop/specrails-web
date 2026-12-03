@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { vi, describe, it, expect } from "vitest";
 import {
   DOCS,
   docPathToSlug,
@@ -10,6 +10,13 @@ import {
   searchDocs,
 } from "@/lib/docs-registry";
 
+// Every article is translated now: drop one French translation so the English fallback stays covered.
+vi.mock('@/lib/docs-generated.json', async original => {
+  const actual = await original<{ default: { entries: Array<{ slug: string; translations: Record<string, unknown> }> } }>();
+  const data = structuredClone(actual.default);
+  delete data.entries.find(entry => entry.slug === 'pipeline-the-loop-builder')!.translations.fr;
+  return { default: data };
+});
 describe("docs-registry", () => {
   it("has 37 English guide entries", () => {
     expect(DOCS).toHaveLength(37);

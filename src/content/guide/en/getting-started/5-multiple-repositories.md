@@ -17,3 +17,7 @@ The delivery card has a section for each repository. Review and integrate them s
 Git cannot make separate repositories one atomic transaction. Avoid assuming that one green repository means the whole feature is delivered.
 
 Changing or detaching a member is blocked while specs or active work reference it. Detaching never deletes local files. See [delivery decisions](/docs/missions-review-and-delivery).
+
+## With Intent
+
+An [Intent](/docs/missions-intent-mode) can also work in several repositories, each in its own worktree on the same branch. Hand off delivers one pull request per repository. Each description has a “Part of a multi-repository change” block that lists the sibling repositories with their pull request links and “Merge after: …”. Merging or publishing a repository before the ones it depends on is refused; you can force it after confirming.

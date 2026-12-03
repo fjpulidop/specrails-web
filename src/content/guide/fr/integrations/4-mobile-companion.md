@@ -1,42 +1,25 @@
-# L'application compagnon mobile
+<!-- guide-revision: mission-first-v1 -->
 
-Specrails dispose d'une application compagnon pour téléphone afin de garder un œil sur vos rails quand vous êtes loin de votre bureau — regardez les jobs s'exécuter, voyez-les se terminer et restez dans la boucle sans rester assis devant le tableau de bord.
+# Continuer depuis Companion
 
-## À quoi elle sert
+Companion connecte votre téléphone ou votre tablette à un Desktop en cours d’exécution. La machine de bureau reste propriétaire des dépôts, des sessions de fournisseur et de l’exécution.
 
-Le compagnon est une surface de **supervision**. Il se connecte à votre app Specrails de bureau en cours d'exécution via votre réseau local et reflète sur votre téléphone l'activité en direct des projets et des jobs. Voyez-le comme une fenêtre d'un coup d'œil sur les mêmes rails que vous suivriez autrement sur le tableau de bord.
+## Appairer avec le bon accès
 
-## Appairer votre téléphone
+Utilisez le parcours d’appairage mobile de Desktop et n’accordez que l’accès dont l’appareil a besoin. Le client mobile négocie les capacités disponibles plutôt que de supposer que chaque version de Desktop prend en charge les mêmes commandes.
 
-L'appairage repose sur un **QR code** pour ne rien avoir à saisir de fastidieux :
+L’accès aux missions exige actuellement une **autorisation sur tous les projets**. Le projet épinglé d’une mission est un contexte, pas une limite d’autorisation appliquée : un agent peut travailler sur plusieurs projets. Un appareil restreint garde l’accès autorisé aux Specs et aux Rails, mais ne reçoit ni les transcriptions ni les commandes de missions qui couvrent plusieurs projets.
 
-1. Assurez-vous que votre app Specrails de bureau est en cours d'exécution et que votre téléphone est sur le **même réseau local** (même Wi-Fi).
-2. Dans l'app de bureau, ouvrez l'écran d'appairage pour afficher un QR code.
-3. Dans l'app compagnon de votre téléphone, scannez ce code.
-4. Le téléphone découvre l'app de bureau sur le réseau et s'y connecte.
+## Suivre le travail pris en charge
 
-À partir de là, le compagnon maintient une connexion en direct et diffuse les listes de projets et les mises à jour des jobs au fur et à mesure.
+Sur un Desktop compatible avec un accès complet, créez des missions avec leurs paramètres de fournisseur et d’autonomie, envoyez du texte, modifiez ou retirez des messages en attente, orientez et arrêtez. Examinez les processus en direct ou passés, leurs logs et leurs commandes d’arrêt sécurisées. Les noms de dépôt distinguent le périmètre ; les cartes de livraison sont en lecture seule et l’intégration reste dans Desktop. L’envoi de fichiers et les puces de référence structurées `@`/`#` ne font pas encore partie du compositeur mobile. Les serveurs plus anciens conservent leurs fonctionnalités de Tableau prises en charge au lieu de présenter des actions de mission indisponibles.
 
-## Comment fonctionne la connexion
+Après une reconnexion, attendez l’instantané actualisé avant d’interpréter un statut ou de répéter une commande. Les données de démonstration sont en lecture seule. L’appairage ne déplace pas l’exécution vers le téléphone, n’expose pas d’espace de travail public dans le cloud et ne rend pas disponible un ordinateur de bureau déconnecté.
 
-L'app de bureau s'annonce sur votre réseau local pour que le téléphone puisse la trouver, et le QR code transporte les informations dont le téléphone a besoin pour se connecter de façon sécurisée. Tout reste sur votre réseau local — le compagnon dialogue directement avec votre machine, sans passer par un quelconque service cloud.
+## Connexion et confidentialité
 
-Comme tout repose sur le réseau local, les deux appareils doivent pouvoir se joindre. Si l'appairage ne se fait pas :
-
-- Vérifiez que les deux appareils sont sur le **même Wi-Fi** (et que le réseau n'isole pas les clients les uns des autres).
-- Assurez-vous que l'app de bureau est **en cours d'exécution** au moment où vous scannez.
-- Rouvrez l'écran d'appairage pour rafraîchir le QR code et réessayez de le scanner.
-
-## Ce que vous verrez
-
-Une fois appairé, le compagnon fait remonter vos projets et l'activité en direct de leurs jobs : vous obtenez ainsi les mêmes mises à jour de rails en temps réel que celles qui alimentent le tableau de bord de bureau — poussées vers votre téléphone dès qu'elles surviennent. C'est le moyen le plus simple de savoir au moment précis où un rail de longue durée se termine.
-
-## À garder à l'esprit
-
-- **La supervision d'abord.** Le compagnon est conçu pour surveiller les rails, pas pour piloter l'intégralité du workflow de bureau depuis votre téléphone.
-- **Local uniquement.** Pas de compte, pas de relais cloud — votre machine et votre téléphone, sur votre réseau.
-- **Gardez le bureau éveillé.** Le compagnon reflète une app de bureau en cours d'exécution ; si votre machine se met en veille ou que l'app se ferme, les mises à jour en direct se mettent en pause jusqu'à son retour.
+L’appairage et la connexion peuvent utiliser des services de signalisation ; « local-first » ne veut pas dire qu’aucun trafic réseau ne quitte l’appareil. Gardez les identifiants d’appairage privés et révoquez les appareils que vous n’utilisez plus. Lisez les [informations de confidentialité](/privacy) sur les données de connexion et leur conservation.
 
 ## Specs, rails et fichiers
 
-Parcourez le backlog partagé et les fichiers selon les droits accordés. Un Desktop compatible propose les commandes de lancement et d’arrêt des rails et les boucles disponibles. Implement traite toutes les specs du rail en une exécution ; des rails distincts peuvent fonctionner en parallèle. L’ancienne option Batch n’est plus proposée.
+Parcourez le backlog partagé et les fichiers du projet avec les permissions accordées à votre appareil. Un Desktop compatible expose les commandes de lancement et d’arrêt des rails et des loops disponibles. Implement traite toutes les specs de ce rail en une seule exécution ; des rails distincts peuvent s’exécuter en parallèle. L’ancienne option Batch n’est plus proposée.

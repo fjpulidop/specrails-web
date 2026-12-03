@@ -18,4 +18,4 @@ Core non è un prodotto a sé. Non lo installi, non lo avvii da un terminale e n
 
 La guida descrive il prodotto attuale. Controlla la versione se manca un comando.
 
-[Prima missione](/docs/missions-first-mission).
+Continua con l’[installazione](/docs/getting-started-installing-and-first-run) o la [prima missione](/docs/missions-first-mission).

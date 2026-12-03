@@ -1,57 +1,23 @@
-# Dein erstes Projekt hinzufügen
+<!-- guide-revision: mission-first-v1 -->
 
-Ein Projekt ist einfach ein Ordner auf deinem Computer, der eine Codebasis enthält. Verbinden wir eins.
+# Ein Projekt und seine Repositories hinzufügen
 
-## Den Dialog „Projekt hinzufügen“ öffnen
+Ein Projekt ist ein logisches Produkt mit einem gemeinsamen Backlog. Es kann ein Repository, mehrere Repositories oder zusätzliche Ordner als Kontext enthalten.
 
-Klicke auf dem Willkommensbildschirm auf **Dein erstes Projekt hinzufügen** (oder später auf die Schaltfläche **Projekt hinzufügen** in der linken Seitenleiste). Ein kleiner Dialog erscheint.
+## Das Projekt anlegen
 
-## Die Details ausfüllen
+Öffnen Sie **Projekt hinzufügen**, wählen Sie den Hauptordner und geben Sie dem Projekt einen gut erkennbaren Namen. Fügen Sie die anderen Ordner des Produkts hinzu und schließen Sie dann die Prüfung der Voraussetzungen ab. Desktop bereitet das Projekt mit seiner eingebauten Engine Specrails Core vor; Sie müssen keinen Einrichtungsbefehl ausführen. Ein neues Projekt funktioniert sofort. Agenten, die auf seinen Code zugeschnitten sind, einzurichten ist optional.
 
-**Projektordner** *(erforderlich)*
+Für ein bestehendes Projekt nutzen Sie **Projekteinstellungen → Allgemein → Repositories und Ordner**. Repository-Namen helfen, Pfade wie `frontend/src/index.ts` und `api/src/index.ts` zu unterscheiden; stabile Mitglieds-IDs halten ihren Kontext getrennt.
 
-Zeige specrails den Ordner, der deinen Code enthält. In der Desktop-App kannst du auf das Ordnersymbol klicken, um ihn visuell auszuwählen, oder den vollständigen Pfad einfügen. Das sollte das Wurzelverzeichnis deines Repositorys sein – der Ordner, der deinen Code und (üblicherweise) ein `.git`-Verzeichnis enthält.
+## Den Implementierungsumfang wählen
 
-**Projektname** *(optional)*
+Eine Spec ohne ausdrückliche Auswahl zielt auf das Haupt-Repository. Wählen Sie vor dem Start jedes Repository aus, das eine Änderung braucht. Einen anderen Ordner zu lesen gibt ihm keinen Implementierungsumfang. Sekundäre Ordner ohne Git liefern Kontext, können aber keine zusätzlichen isolierten Implementierungsziele sein.
 
-Ein freundliches Label, das in der Seitenleiste angezeigt wird. Lässt du es leer, verwendet specrails den Ordnernamen.
+Das Projekt besitzt sein Backlog und seine Integrationen. Einen Ordner hinzuzufügen, der schon anderswo genutzt wird, übernimmt weder die Tickets des anderen Projekts noch dessen Jira-Zuordnung.
 
-**Provider**
+## Mehrere Projekte auf einem Repository
 
-Wähle, welche KI-Provider dieses Projekt nutzen soll. specrails zeigt dir die, die es auf deinem Rechner gefunden hat:
+Sie können einem neuen Projekt ein Repository hinzufügen, das ein anderes Projekt bereits nutzt. Die Projekte sind unabhängig: Jedes hat eigene Specs, Läufe, Einstellungen und einen eigenen Specrails-Arbeitsbereich. Nur der Code-Checkout wird geteilt. Wenn Sie ein Projekt entfernen, bleiben die anderen unverändert.
 
-- 🤖 **Claude**
-- ⚡ **Codex**
-
-Nicht gefundene Provider sind ausgegraut und als *nicht gefunden* markiert – installiere einen, melde dich an und öffne den Dialog dann erneut. Standardmäßig ist jeder verfügbare Provider vorausgewählt, du kannst die Auswahl aber auf genau den reduzieren, den du möchtest. Wählst du mehr als einen, wird der **erste** zum Standard des Projekts; pro Aufgabe kannst du später trotzdem wählen.
-
-> Im Hintergrund läuft eine schnelle Prüfung, um sicherzustellen, dass die benötigten Tools vorhanden sind. Fehlt etwas Wesentliches, bleibt die **Hinzufügen**-Schaltfläche deaktiviert, und ein **Weitere Informationen**-Link liefert dir die genauen Installationsbefehle.
-
-Klicke auf **Hinzufügen**, um fortzufahren.
-
-## Setup, das in Sekunden läuft
-
-Ist der Ordner bereits für specrails konfiguriert, bist du fertig – das Projekt erscheint sofort in deiner Seitenleiste.
-
-Handelt es sich um ein frisches Projekt, läuft ein kurzer **Einrichtungsassistent**. Er hat drei Schritte:
-
-1. **Konfigurieren** – bestätige die Grundlagen für jeden Provider, den du ausgewählt hast.
-2. **Installieren** – specrails richtet das Projekt automatisch ein. Das ist die *schnelle* Installation: einsatzbereite Vorlagen-Agenten, die in Sekunden bereitstehen. Du siehst dabei ein Live-Log.
-3. **Fertig** – eine Zusammenfassung, die bestätigt, dass alles bereit ist.
-
-Bei einem Projekt mit mehreren Providern läuft die Installation einmal pro Provider, nacheinander, und der Schritt „Fertig“ zeigt für jeden eine eigene Karte.
-
-## Was installiert wird
-
-Das Setup ist bewusst schlank und **nicht-invasiv**. specrails fügt deinem Projekt eine kleine Menge Konfiguration hinzu, damit die Pipeline weiß, wie sie laufen soll:
-
-- Einen `.specrails/`-Ordner, der die Agent-Profile und lokalen Einstellungen deines Projekts enthält.
-- Agent-Definitionen unter `.claude/agents/`, die die Pipeline Architect → Developer → Reviewer → Ship antreiben.
-
-Mehr nicht – specrails schreibt deinen Quellcode beim Setup nicht um, und diese Dateien lassen sich problemlos committen, wenn du die Konfiguration mit deinem Team teilen möchtest.
-
-> **Lieber das tiefgehende Setup?** Die App liefert bewusst die schnelle Vorlagen-Installation. Wenn du den KI-angereicherten Ablauf bevorzugst (Codebasis-Analyse und individuelle Agent-Personas), kannst du `npx specrails-core@latest init` aus deinem Projektordner in einem Terminal ausführen.
-
-## Du bist drin
-
-Sobald das Setup abgeschlossen ist, setzt specrails dich direkt ins Dashboard deines Projekts. Zeit für die Tour – siehe [Die Dashboard-Tour](the-dashboard-tour).
+Weiter: [Arbeit über mehrere Repositories](/docs/getting-started-multiple-repositories) und [Ihre erste Mission](/docs/missions-first-mission).

@@ -14,4 +14,4 @@ Bitten Sie bei offenen Fragen zuerst um Untersuchung; der Agent kann Sie auch be
 
 Während eines laufenden Durchgangs stellt Senden die Nachricht für den nächsten Durchgang zurück. Mit Lenken übergeben Sie eine wartende Nachricht ausdrücklich an den aktiven Agenten, ohne ihn anzuhalten. Die Übermittlung hängt vom Anbieter ab; Stoppen bleibt getrennt. Zwei grüne Häkchen erfordern einen Lesenachweis und nicht nur eine Modellantwort.
 
-[Ergebnis prüfen](/docs/missions-review-and-delivery).
+Weiter: [einen laufenden Agenten lenken](/docs/missions-steering-and-receipts), dann [das Ergebnis prüfen](/docs/missions-review-and-delivery).

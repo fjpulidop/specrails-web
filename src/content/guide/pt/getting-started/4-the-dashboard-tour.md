@@ -1,53 +1,23 @@
-# O tour pelo dashboard
+<!-- guide-revision: mission-first-v1 -->
 
-Com um projeto adicionado, está a olhar para o seu **dashboard do projeto** — a sua base para transformar specs em código entregue. Aqui fica como se orientar.
+# Orientar-se no espaço de trabalho
 
-## A visão geral
+O modo Missão é o ponto de partida para falar com o agente e acompanhar o trabalho. O modo Quadro dá ao mesmo backlog do projeto uma vista de organização.
 
-A janela tem três zonas:
+## Começar pela missão
 
-- **Barra lateral esquerda** — a sua lista de projetos. Clique em qualquer projeto para mudar para ele instantaneamente; tudo o resto na janela se atualiza em conformidade. O botão **Adicionar projeto** também vive aqui.
-- **Área principal** — o dashboard do projeto ativo: as suas specs e o pipeline que as executa.
-- **Barra lateral direita** — a navegação entre as secções do projeto atual.
+Selecione o projeto, abra uma missão e use o compositor para descrever um resultado. Os controlos de fornecedor, modelo e permissões aplicam-se às operações do agente; escolha as definições adequadas à tarefa. Use referências para identificar com precisão uma spec, um ficheiro ou um repositório.
 
-## O dashboard principal
+O espaço de trabalho reúne conversa, cartões de entrega, ficheiros, Git, navegador e terminal. Abra apenas os painéis de que precisa: ler código não exige um editor, e inspecionar um processo não exige outra sessão de terminal.
 
-É aqui que o trabalho acontece. O dashboard mostra:
+## Usar o Quadro para organizar o trabalho
 
-- **As suas specs** — os tickets que criou, organizados por estado (de Backlog / Por fazer até Concluído). Pode vê-los como uma lista, uma grelha ou cartões tipo post-it, conforme preferir.
-- **Uma forma de adicionar uma spec** — comece um novo trabalho. Pode escrever uma spec rápida diretamente, ou abrir um chat **Explorar** guiado que o ajuda a moldá-la através de conversa e redige o ticket por si.
-- **Rails** — estas são as pistas onde as specs são construídas. Largue uma spec num rail e lance-o para a enviar pelo pipeline Arquiteto → Developer → Revisor → Ship. Vários rails podem correr ao mesmo tempo, por isso pode trabalhar em várias coisas em paralelo.
+O Quadro agrupa as specs por estado e prioridade. Os rails permitem escolher um loop e inspecionar os passos de uma implementação. Mude de vista para planear várias specs ou distribuir trabalho independente por rails; voltar à missão mantém a conversa como o sítio onde dirige o trabalho.
 
-Quando uma spec está em execução, vai ver o progresso do seu pipeline e os logs em direto — a saída em tempo real da IA enquanto desenha, programa e revê a sua alteração.
+Na aplicação nativa, as [janelas de missão separadas](/docs/missions-mission-windows) permitem manter visíveis tarefas independentes. O agente continua no backend local partilhado.
 
-## A barra lateral direita: secções do projeto
+## Usar o rodapé e organizar conversas
 
-A barra lateral direita é o seu painel de comutação para o projeto atual. Passe o rato por cima para a expandir, ou afixe-a aberta. As secções que vai encontrar:
+O rodapé mostra o consumo local das subscrições Claude e Codex. Passe o cursor ou dê-lhe foco para ver cada janela de consumo, a contagem decrescente até à reposição e a última atualização bem-sucedida. O consumo inclui atividade fora do Specrails; valores indisponíveis não são zero. O seletor nativo **Manter o computador ativo** impede a suspensão por inatividade enquanto estiver ligado e volta a **Desligado** quando a aplicação reinicia.
 
-- **Dashboard** — o quadro de specs e os rails (onde estava agora mesmo).
-- **Jobs** — todas as execuções do pipeline deste projeto, passadas e presentes, com estado, duração e a possibilidade de aprofundar o detalhe e os logs de qualquer execução.
-- **Analytics** — quanto lhe está a custar a utilização de IA. Gastos divididos por dia, por atividade, por modelo e por ticket — para que não haja surpresas.
-- **Agentes** — os perfis de agentes do seu projeto: que agentes correm no pipeline e que modelos de IA usam. *(Apenas projetos com Claude.)*
-- **Code** — um explorador de ficheiros só de leitura com resumos de IA em linguagem simples, e etiquetas a mostrar que ficheiros a IA tocou. Ótimo para quem não programa mas quer acompanhar.
-- **Integrações** — extras opcionais, como ligar as suas specs a um quadro do **Jira** ou ativar ferramentas adicionais para a IA.
-- **Definições** — opções por projeto (telemetria, orçamentos, configuração de fornecedores e muito mais).
-
-> Algumas secções só aparecem quando fazem sentido para os fornecedores que escolheu — por exemplo, **Agentes** é específico do Claude. Se não vir uma secção, é simplesmente porque não se aplica à configuração deste projeto.
-
-## A barra de estado
-
-Uma faixa fina percorre o fundo da janela. É pequena, mas prática:
-
-- **Indicador de ligação** (à esquerda) — um ponto colorido e uma etiqueta a mostrar que a app está ativa: verde para *ligado*, âmbar enquanto *reconecta*, azul enquanto *sincroniza* logo após uma reconexão. Raramente vai precisar dele, mas é tranquilizador quando precisa.
-- **Gasto total** (à direita) — um total acumulado do que gastou, para que o custo esteja sempre a um relance de distância.
-- **Botão do terminal** (à direita ao fundo) — abre o painel de terminal integrado. Carregue em **Cmd+J** (macOS) ou **Ctrl+J** (Windows/Linux) para o alternar a qualquer momento. É uma shell completa, aberta diretamente na pasta do seu projeto.
-
-## Alguns atalhos úteis
-
-- **Cmd/Ctrl+B** — afixar ou recolher as barras laterais.
-- **Cmd/Ctrl+J** — alternar o painel de terminal.
-- **Cmd/Ctrl+K** — abrir a pesquisa.
-
-## Para onde ir a seguir
-
-E aqui está a vista de conjunto. A partir daqui, o passo natural é **adicionar uma spec** e lançá-la num rail — veja o pipeline correr de ponta a ponta e, depois, consulte **Analytics** para ver quanto custou. Bem-vindo a bordo.
+Use a **Vista dividida** para comparar missões diferentes; uma conversa já visível não oferece uma ação de divisão redundante. Os controlos da barra lateral ficam na barra de título nativa, e **Docs**, **Análises**, **Companion** e **Definições** partilham a fila inferior.

@@ -17,3 +17,7 @@ La tarjeta de entrega muestra una sección por repositorio. Revísalos e intégr
 Git no convierte varios repositorios en una transacción atómica. Que uno esté correcto no significa que toda la función esté entregada.
 
 No se puede mover o separar un repositorio mientras haya specs o trabajo activo que lo referencien. Separarlo nunca borra sus archivos. Consulta las [decisiones de entrega](/docs/missions-review-and-delivery).
+
+## Con Intent
+
+Un [Intent](/docs/missions-intent-mode) también puede trabajar en varios repositorios, cada uno en su propio worktree en la misma rama. Al pulsar **Entregar** se entrega una PR por repositorio. Cada descripción incluye un bloque «Part of a multi-repository change» que lista los repositorios hermanos con los enlaces a sus PR y «Merge after: …». Fusionar o publicar un repositorio antes que aquellos de los que depende se rechaza; puedes forzarlo tras confirmar.
