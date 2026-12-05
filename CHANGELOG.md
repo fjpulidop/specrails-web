@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.0](https://github.com/fjpulidop/specrails-web/compare/v1.21.2...v1.22.0) (2026-12-05)
+
+
+### Features
+
+* interactive product demos and Learn video series ([#240](https://github.com/fjpulidop/specrails-web/issues/240)) ([2bbb347](https://github.com/fjpulidop/specrails-web/commit/2bbb3479bb941742a5d105e320219224360ace3a))
+
 ## [1.21.2](https://github.com/fjpulidop/specrails-web/compare/v1.21.1...v1.21.2) (2026-11-03)
 
 
