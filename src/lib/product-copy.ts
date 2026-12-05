@@ -37,7 +37,7 @@ const en: ProductCopy = {
   accent: "Ship with a plan.",
   intro:
     "Bring your idea, your repositories and your favorite agent. Specrails connects the conversation, the spec and the work — all the way to review.",
-  explore: "Explore the product",
+  explore: "Try the live demos",
   workflow: "Workflow",
   skip: "Skip to content",
   theme: "Change color theme",
@@ -123,7 +123,7 @@ const es: ProductCopy = {
   accent: "Entrega con un plan.",
   intro:
     "Trae tu idea, tus repositorios y tu agente favorito. Specrails conecta la conversación, la spec y el trabajo hasta la revisión final.",
-  explore: "Explora el producto",
+  explore: "Prueba las demos",
   workflow: "Flujo de trabajo",
   skip: "Saltar al contenido",
   theme: "Cambiar tema de color",
@@ -210,7 +210,7 @@ const fr: ProductCopy = {
   accent: "Livrez avec un plan.",
   intro:
     "Votre idée, vos dépôts et votre agent préféré. Specrails relie la conversation, la spec et le travail jusqu’à la revue.",
-  explore: "Explorer le produit",
+  explore: "Essayer les démos",
   workflow: "Méthode",
   skip: "Aller au contenu",
   theme: "Changer de thème",
@@ -296,7 +296,7 @@ const de: ProductCopy = {
   accent: "Liefere mit einem Plan.",
   intro:
     "Deine Idee, deine Repositories und dein bevorzugter Agent. Specrails verbindet Gespräch, Spec und Umsetzung bis zum Review.",
-  explore: "Produkt erkunden",
+  explore: "Demos ausprobieren",
   workflow: "Arbeitsablauf",
   skip: "Zum Inhalt",
   theme: "Farbschema ändern",
@@ -382,7 +382,7 @@ const pt: ProductCopy = {
   accent: "Entregue com um plano.",
   intro:
     "Sua ideia, seus repositórios e seu agente favorito. O Specrails conecta a conversa, a spec e o trabalho até a revisão.",
-  explore: "Explore o produto",
+  explore: "Experimente as demos",
   workflow: "Fluxo de trabalho",
   skip: "Ir para o conteúdo",
   theme: "Alterar tema",
@@ -468,7 +468,7 @@ const it: ProductCopy = {
   accent: "Consegna con un piano.",
   intro:
     "La tua idea, i tuoi repository e il tuo agente preferito. Specrails collega la conversazione, la spec e il lavoro fino alla revisione.",
-  explore: "Esplora il prodotto",
+  explore: "Prova le demo",
   workflow: "Flusso di lavoro",
   skip: "Vai al contenuto",
   theme: "Cambia tema",
@@ -554,7 +554,7 @@ const zh: ProductCopy = {
   accent: "有计划地交付。",
   intro:
     "带上你的想法、代码仓库和常用智能体。Specrails 将对话、规格与开发工作连接起来，直到代码审查。",
-  explore: "探索产品",
+  explore: "试用在线演示",
   workflow: "工作流程",
   skip: "跳至内容",
   theme: "切换主题",
@@ -627,7 +627,7 @@ const ja: ProductCopy = {
   accent: "計画を持って届ける。",
   intro:
     "アイデア、リポジトリ、お気に入りのエージェントを持ち寄りましょう。Specrails が会話、Spec、実装をレビューまでつなぎます。",
-  explore: "製品を見る",
+  explore: "デモを試す",
   workflow: "ワークフロー",
   skip: "本文へ移動",
   theme: "テーマを変更",

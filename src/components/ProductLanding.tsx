@@ -8,6 +8,7 @@ import {
   FolderGit2,
   GitBranch,
   MessageSquare,
+  Play,
   LayoutGrid,
   Monitor,
   Network,
@@ -53,8 +54,12 @@ export function ProductHero() {
   return (
     <section
       id="hero"
-      className="mx-auto max-w-6xl pb-12 pt-32 sm:pb-16 sm:pt-40"
+      className="mx-auto flex max-w-6xl flex-col pb-12 pt-32 sm:pb-16 sm:pt-40 lg:min-h-[100svh] lg:pb-10"
     >
+      {/* Large screens: the hero fills the first screen (content centred, the
+          platform strip at its foot) so the demos start cleanly below the fold
+          instead of peeking in half-cut; the hero's demo button leads there. */}
+      <div className="lg:my-auto">
       <div className="mb-7 flex items-center gap-3">
         <span
           className="h-2 w-2 rounded-full bg-brand-cyan"
@@ -94,8 +99,8 @@ export function ProductHero() {
               className="h-12 rounded-full px-4 text-foreground"
             >
               <a href="#product">
+                <Play className="h-4 w-4" aria-hidden="true" />
                 {c.explore}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </Button>
           </div>
@@ -105,6 +110,7 @@ export function ProductHero() {
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </Link>
         </div>
+      </div>
       </div>
       <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-5 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
