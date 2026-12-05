@@ -1,111 +1,79 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { FRAMES, MASK_H, MASK_W, renderSandFrames, type SandBlobs } from "@/lib/sand-frames";
 
 const DURATION_MS = 1500;
 /** How long the halves take to disintegrate completely. */
 const DISSOLVE_MS = 1300;
 
 // ── Disintegration ───────────────────────────────────────────────────────────
-// Each grain of a half gets its own moment to go: its distance from the cut
-// plus some jitter, so the front advances from the cut to the outer edge as a
-// scattered gradient. Shortly before its moment a grain starts sliding
-// sideways, outwards, gathering speed, and it vanishes as the slide ends — like
-// sand running off. Two runs of frames are drawn once, off the click path: a
-// mask (which grains remain) and a displacement map (how far each has slid).
-// Both are decoded up front: an undecoded mask would hide a half outright.
-const GRAIN = 1;          // map px per grain (≈1.5–2 screen px once stretched)
-const MASK_W = 480;       // stretched to the half's width
-const MASK_H = 160;       // tiled down the half (at 1:1.5 like the width)
-const FRAMES = 24;
-/** On-screen height of one map tile; index.css `mask-size` uses the same. */
-const TILE_PX = 240;
-const JITTER = 0.3;       // how scattered the front is (0 = a straight wipe)
-const LEAD = 0.22;        // how long (of the run) a grain slides before it goes
+// The frames (src/lib/sand-frames.ts) are drawn once in a worker, so loading the
+// page never stutters, kept as short blob URLs and decoded up front: an
+// undecoded mask would hide a half outright. A click never waits long for
+// them; until they are ready the halves just part.
 /** Farthest a grain slides (px) before it vanishes. */
 const SLIDE_PX = 150;
+/** On-screen height of one map tile; index.css `mask-size` uses the same. */
+const TILE_PX = 240;
 
 type Frames = { mask: string[]; slide: string[] };
 type SandFrames = { left: Frames; right: Frames; keep: HTMLImageElement[] };
 let framesReady: Promise<SandFrames | null> | null = null;
+let framesNow: SandFrames | null = null;
 
-function seeded(seed: number) {
-  return () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+/** Runs work when the page is idle (Safari has no requestIdleCallback). */
+function idle(run: () => void) {
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 2500 });
+  else window.setTimeout(run, 1200);
 }
 
-async function buildFrames(): Promise<SandFrames | null> {
+async function blobsInWorker(slide: boolean): Promise<SandBlobs | null> {
+  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return null;
+  const worker = new Worker(new URL("../lib/sand-frames.worker.ts", import.meta.url), { type: "module" });
+  try {
+    return await new Promise<SandBlobs | null>((resolve) => {
+      worker.onmessage = (event: MessageEvent<{ frames: SandBlobs | null }>) => resolve(event.data.frames);
+      worker.onerror = () => resolve(null);
+      worker.postMessage({ slide });
+    });
+  } finally {
+    worker.terminate();
+  }
+}
+
+async function blobsOnPage(slide: boolean): Promise<SandBlobs | null> {
   const canvas = document.createElement("canvas");
   canvas.width = MASK_W;
   canvas.height = MASK_H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null; // no canvas (tests, very old engines): the halves just part
-  const cols = MASK_W / GRAIN;
-  const rows = MASK_H / GRAIN;
-  const random = seeded(7);
-  // Moment each grain goes, laid out for the left half (cut on its right edge).
-  const at = new Float32Array(cols * rows);
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const fromCut = (cols - 1 - c) / (cols - 1);
-      at[r * cols + c] = LEAD + fromCut * (1 - JITTER - LEAD) + random() * JITTER;
-    }
-  }
-  const draw = (t: number, mirror: boolean, kind: "mask" | "slide") => {
-    const image = ctx.createImageData(MASK_W, MASK_H);
-    const data = image.data;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const moment = at[r * cols + c];
-        let red = 128, alpha = 255;
-        if (kind === "mask") {
-          if (moment <= t) alpha = 0; // gone
-        } else {
-          // 0 → 1 over the grain's slide, eased in (it gathers speed).
-          const slid = Math.min(1, Math.max(0, (t - (moment - LEAD)) / LEAD));
-          const amount = slid * slid;
-          // The map is read at the output pixel: sampling from the cut side
-          // moves content away from it (left half: sample rightwards).
-          red = Math.round(128 + 127 * amount * (mirror ? -1 : 1));
-        }
-        const x0 = (mirror ? cols - 1 - c : c) * GRAIN;
-        for (let y = r * GRAIN; y < (r + 1) * GRAIN; y++) {
-          for (let x = x0; x < x0 + GRAIN; x++) {
-            const i = (y * MASK_W + x) * 4;
-            data[i] = red;
-            data[i + 1] = 128;
-            data[i + 3] = alpha;
-          }
-        }
-      }
-    }
-    ctx.putImageData(image, 0, 0);
-    return canvas.toDataURL("image/png");
-  };
-  const left: Frames = { mask: [], slide: [] };
-  const right: Frames = { mask: [], slide: [] };
-  for (let i = 1; i <= FRAMES; i++) {
-    const t = i / FRAMES;
-    left.mask.push(draw(t, false, "mask"));
-    left.slide.push(draw(t, false, "slide"));
-    right.mask.push(draw(t, true, "mask"));
-    right.slide.push(draw(t, true, "slide"));
-    // Yield between frames so building never blocks the page.
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  }
+  const toBlob = () => new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/png"));
+  return renderSandFrames(ctx, toBlob, { slide, yieldEvery: () => new Promise((r) => idle(() => r())) });
+}
+
+async function buildFrames(): Promise<SandFrames | null> {
+  const slide = canSlideGrains();
+  const blobs = (await blobsInWorker(slide).catch(() => null)) ?? (await blobsOnPage(slide));
+  if (!blobs) return null;
+  const urls = (list: Blob[]) => list.map((blob) => URL.createObjectURL(blob));
+  const left = { mask: urls(blobs.left.mask), slide: urls(blobs.left.slide) };
+  const right = { mask: urls(blobs.right.mask), slide: urls(blobs.right.slide) };
   const keep = [...left.mask, ...left.slide, ...right.mask, ...right.slide].map((src) => {
     const image = new Image();
     image.src = src;
     return image;
   });
   await Promise.all(keep.map((image) => (typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined)));
-  return { left, right, keep };
+  framesNow = { left, right, keep };
+  return framesNow;
 }
 
+/** Starts drawing the frames once the page is idle (idempotent). */
 function loadMasks() {
-  framesReady ??= buildFrames().catch(() => null);
+  framesReady ??= new Promise<SandFrames | null>((resolve) => {
+    idle(() => { buildFrames().then(resolve, () => resolve(null)); });
+  });
   return framesReady;
 }
 
@@ -255,7 +223,9 @@ export function splitsOnTheWayTo(url: URL, current: Location) {
 async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
   const root = document.getElementById("root");
   if (!root) return go();
-  const frames = await loadMasks();
+  // Never hold the click: use the frames if they are ready, else just part.
+  void loadMasks();
+  const frames = framesNow;
   const layer = document.createElement("div");
   layer.className = "page-split";
   layer.setAttribute("aria-hidden", "true");
