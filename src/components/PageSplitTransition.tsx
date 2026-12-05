@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-const DURATION_MS = 900;
+const DURATION_MS = 1500;
 /** The disintegration masks (index.css `.page-split__half--*`). An unloaded
  *  mask would hide a half outright, so they are fetched ahead of any click. */
 const MASKS = ["/fx/split-left.png", "/fx/split-right.png"];
@@ -11,7 +11,7 @@ function loadMasks() {
   masksReady ??= Promise.all(MASKS.map((src) => {
     const image = new Image();
     image.src = src;
-    return image.decode().catch(() => undefined);
+    return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
   }));
   return masksReady;
 }
@@ -34,8 +34,21 @@ function copyCanvases(from: HTMLElement, to: HTMLElement) {
 }
 
 /**
+ * Whether a URL is another page of this single-page site (not a section of the
+ * current page, and not a static file such as the Learn episodes or the
+ * companion web app, which load outside the router).
+ */
+export function isOtherSitePage(url: URL, current: Location) {
+  if (url.origin !== current.origin) return false;
+  if (url.pathname === current.pathname) return false;
+  if (/\.[a-z0-9]+$/i.test(url.pathname)) return false;
+  if (url.pathname.startsWith("/companion-app")) return false;
+  return true;
+}
+
+/**
  * Splits the page in view down the middle: two still copies of it, cut at the
- * centre line, slide apart while the downloads come forward behind them.
+ * centre line, slide apart while the next page comes forward behind them.
  */
 async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
   const root = document.getElementById("root");
@@ -64,7 +77,7 @@ async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
     layer.append(half);
   }
   document.body.append(layer);
-  // Load the downloads before the page opens, so it is there to step into.
+  // Load the next page before this one opens, so it is there to step into.
   await preload?.().catch(() => undefined);
   document.documentElement.dataset.pageSplit = "";
   go();
@@ -77,11 +90,14 @@ async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
 }
 
 /**
- * Any same-site link to /download (navbar, hero, menus, footer) opens the page
- * in view down the middle and steps into the downloads. Plain clicks only:
+ * Moving to another page of the site (navbar, buttons, menus, footer) splits
+ * the page in view down the middle and steps into the next one. Links to a
+ * section of the same page keep their plain scroll. Plain clicks only:
  * modified clicks, other targets and reduced motion keep the normal link.
+ * `preload(pathname)` loads the next page's code first, so it is there to
+ * step into.
  */
-export function DownloadSplitTransition({ preload }: { preload?: () => Promise<unknown> }) {
+export function PageSplitTransition({ preload }: { preload?: (pathname: string) => Promise<unknown> }) {
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
 
@@ -93,9 +109,9 @@ export function DownloadSplitTransition({ preload }: { preload?: () => Promise<u
       const anchor = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!anchor || (anchor.target && anchor.target !== "_self") || anchor.hasAttribute("download")) return;
       const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin || url.pathname !== "/download" || window.location.pathname === "/download") return;
+      if (!isOtherSitePage(url, window.location)) return;
       event.preventDefault();
-      void splitInto(() => navigate(`/download${url.search}${url.hash}`), preload);
+      void splitInto(() => navigate(`${url.pathname}${url.search}${url.hash}`), preload ? () => preload(url.pathname) : undefined);
     };
     // Capture phase: runs before the router's own link handler, which then
     // sees the event as handled.
@@ -106,4 +122,4 @@ export function DownloadSplitTransition({ preload }: { preload?: () => Promise<u
   return null;
 }
 
-export default DownloadSplitTransition;
+export default PageSplitTransition;

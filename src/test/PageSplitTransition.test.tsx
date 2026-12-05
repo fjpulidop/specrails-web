@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { MemoryRouter, Link, Route, Routes } from "react-router-dom";
-import { DownloadSplitTransition } from "@/components/DownloadSplitTransition";
+import { PageSplitTransition, isOtherSitePage } from "@/components/PageSplitTransition";
 
 function mockReducedMotion(reduce: boolean) {
   window.matchMedia = ((query: string) => ({
@@ -13,9 +13,9 @@ function mockReducedMotion(reduce: boolean) {
 function App() {
   return (
     <>
-      <DownloadSplitTransition />
+      <PageSplitTransition />
       <Routes>
-        <Route path="/" element={<Link to="/download">Download</Link>} />
+        <Route path="/" element={<><Link to="/download">Download</Link><a href="#demos">Demos</a></>} />
         <Route path="/download" element={<h1>Downloads</h1>} />
       </Routes>
     </>
@@ -38,13 +38,13 @@ afterEach(() => {
   delete document.documentElement.dataset.pageSplit;
 });
 
-describe("DownloadSplitTransition", () => {
+describe("PageSplitTransition", () => {
   it("splits the page in view into two copies, opens into the downloads and cleans up", async () => {
     mockReducedMotion(false);
     renderApp();
     fireEvent.click(screen.getByText("Download"));
+    await waitFor(() => expect(document.querySelector(".page-split")).not.toBeNull());
     const layer = document.querySelector(".page-split");
-    expect(layer).not.toBeNull();
     expect(layer).toHaveAttribute("aria-hidden", "true");
     expect(layer!.querySelectorAll(".page-split__half--left, .page-split__half--right")).toHaveLength(2);
     expect(layer!.querySelector(".page-split__page")?.textContent).toContain("Download");
@@ -65,5 +65,27 @@ describe("DownloadSplitTransition", () => {
     await act(async () => { fireEvent.click(screen.getByText("Download")); });
     expect(document.querySelector(".page-split")).toBeNull();
     expect(screen.getByRole("heading", { name: "Downloads" })).toBeInTheDocument();
+  });
+
+  it("keeps links to a section of the same page as a plain scroll", () => {
+    mockReducedMotion(false);
+    renderApp();
+    fireEvent.click(screen.getByText("Demos"));
+    expect(document.querySelector(".page-split")).toBeNull();
+  });
+});
+
+describe("isOtherSitePage", () => {
+  const here = new URL("https://specrails.dev/") as unknown as Location;
+  const url = (path: string) => new URL(path, "https://specrails.dev/");
+  it("is true for another page of the site", () => {
+    expect(isOtherSitePage(url("/download"), here)).toBe(true);
+    expect(isOtherSitePage(url("/docs/getting-started"), here)).toBe(true);
+  });
+  it("is false for the same page, static files, the companion web app and other sites", () => {
+    expect(isOtherSitePage(url("/#product"), here)).toBe(false);
+    expect(isOtherSitePage(url("/videos/specrails-ep0.html"), here)).toBe(false);
+    expect(isOtherSitePage(url("/companion-app/"), here)).toBe(false);
+    expect(isOtherSitePage(new URL("https://github.com/fjpulidop/specrails-desktop"), here)).toBe(false);
   });
 });

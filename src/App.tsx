@@ -5,19 +5,36 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import Index from "./pages/Index.tsx";
-import { DownloadSplitTransition } from "@/components/DownloadSplitTransition";
+import { PageSplitTransition } from "@/components/PageSplitTransition";
 
 // Index stays eager (the landing). Everything else is route-split so the docs
 // markdown/highlight stack and subpage code stay off the initial bundle.
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
-const DocsLayout = lazy(() => import("./pages/DocsLayout.tsx"));
-const DocPage = lazy(() => import("./pages/DocPage.tsx"));
-const DocsIndex = lazy(() => import("./pages/DocsIndex.tsx"));
+const loadDocsLayout = () => import("./pages/DocsLayout.tsx");
+const DocsLayout = lazy(loadDocsLayout);
+const loadDocPage = () => import("./pages/DocPage.tsx");
+const DocPage = lazy(loadDocPage);
+const loadDocsIndex = () => import("./pages/DocsIndex.tsx");
+const DocsIndex = lazy(loadDocsIndex);
 const loadDownloadPage = () => import("./pages/DownloadPage.tsx");
 const DownloadPage = lazy(loadDownloadPage);
-const PrivacyPage = lazy(() => import("./pages/PrivacyPage.tsx"));
-const CompanionPage = lazy(() => import("./pages/CompanionPage.tsx"));
-const VideosPage = lazy(() => import("./pages/VideosPage.tsx"));
+const loadPrivacyPage = () => import("./pages/PrivacyPage.tsx");
+const PrivacyPage = lazy(loadPrivacyPage);
+const loadCompanionPage = () => import("./pages/CompanionPage.tsx");
+const CompanionPage = lazy(loadCompanionPage);
+const loadVideosPage = () => import("./pages/VideosPage.tsx");
+const VideosPage = lazy(loadVideosPage);
+
+/** Loads a page's code ahead of the page-split transition into it. */
+function preloadPage(pathname: string): Promise<unknown> {
+  if (pathname === "/download") return loadDownloadPage();
+  if (pathname === "/companion") return loadCompanionPage();
+  if (pathname === "/privacy") return loadPrivacyPage();
+  if (pathname === "/learn" || pathname === "/videos") return loadVideosPage();
+  if (pathname === "/docs") return Promise.all([loadDocsLayout(), loadDocsIndex()]);
+  if (pathname.startsWith("/docs/")) return Promise.all([loadDocsLayout(), loadDocPage()]);
+  return Promise.resolve();
+}
 
 function RouteLoading() {
   const { languageId } = useI18n();
@@ -34,7 +51,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-          <DownloadSplitTransition preload={loadDownloadPage} />
+          <PageSplitTransition preload={preloadPage} />
           <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<Index />} />
