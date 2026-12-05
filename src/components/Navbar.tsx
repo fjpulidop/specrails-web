@@ -142,13 +142,10 @@ const Navbar = () => {
           {/* Group 5: the ONE primary CTA */}
           <Button
             asChild
-            size="lg"
-            className="ml-1 h-12 rounded-full bg-foreground px-6 text-background hover:bg-foreground/90"
+            size="sm"
+            className="ml-1 h-10 rounded-lg bg-foreground px-4 text-sm text-background hover:bg-foreground/90"
           >
-            <Link to="/download">
-              {nav.download}
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <Link to="/download">{nav.download}</Link>
           </Button>
         </div>
 
