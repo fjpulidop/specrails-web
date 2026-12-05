@@ -136,14 +136,27 @@ function sandFilters(halfWidth: number): SVGSVGElement {
   return svg;
 }
 
+/**
+ * The sideways slide runs an SVG filter over each half on every frame change.
+ * Chromium draws it on the GPU; WebKit and Gecko draw SVG filters on HTML on the
+ * CPU, where it costs 100–350 ms frames (measured in WebKit), so they get the
+ * disintegration alone.
+ */
+function canSlideGrains() {
+  return typeof navigator !== "undefined" && navigator.vendor === "Google Inc.";
+}
+
 /** Plays the disintegration on both halves: grains slide sideways and go. */
 function dissolve(layer: HTMLElement, halves: HTMLElement[], frames: SandFrames | null) {
   if (!frames) return;
-  const halfWidth = halves[0]?.getBoundingClientRect().width || window.innerWidth / 2;
-  const filters = sandFilters(halfWidth);
-  layer.append(filters);
-  const images = [...filters.querySelectorAll("feImage")];
-  halves.forEach((half, side) => { half.style.filter = `url(#page-split-sand-${side === 0 ? "left" : "right"})`; });
+  let images: SVGFEImageElement[] = [];
+  if (canSlideGrains()) {
+    const halfWidth = halves[0]?.getBoundingClientRect().width || window.innerWidth / 2;
+    const filters = sandFilters(halfWidth);
+    layer.append(filters);
+    images = [...filters.querySelectorAll("feImage")];
+    halves.forEach((half, side) => { half.style.filter = `url(#page-split-sand-${side === 0 ? "left" : "right"})`; });
+  }
   const start = performance.now();
   let shown = -1;
   const step = (now: number) => {
