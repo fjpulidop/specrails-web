@@ -57,9 +57,10 @@ export function ProductHero() {
       className="mx-auto max-w-6xl pb-12 pt-32 sm:pb-16 sm:pt-40"
     >
       <div>
-      <div className="mb-7 flex items-center gap-3">
+      <div className="mb-7 flex items-start gap-3">
+        {/* Centred on the first line, also when the label wraps on a phone. */}
         <span
-          className="h-2 w-2 rounded-full bg-brand-cyan"
+          className="mt-[0.3rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-cyan sm:mt-[0.4rem]"
           aria-hidden="true"
         />
         <p className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground sm:text-xs">
@@ -69,7 +70,7 @@ export function ProductHero() {
         </p>
       </div>
       <div className="grid gap-8 lg:grid-cols-[1.45fr_1fr] lg:items-end lg:gap-12">
-        <h1 className="text-[clamp(2.6rem,5.3vw,4.7rem)] font-semibold leading-[1.06] tracking-[-0.055em]">
+        <h1 className="text-[clamp(2.6rem,5.3vw,4.7rem)] font-semibold leading-[1.06] tracking-[-0.04em]">
           {c.title}
           <br />
           <span className="text-muted-foreground">{c.accent}</span>
@@ -141,7 +142,7 @@ export function ProductWorkflow() {
           <p className="mb-4 font-mono text-xs text-brand-cyan">
             01 / {c.workflow}
           </p>
-          <h2 className="text-balance max-w-xl text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
+          <h2 className="text-balance max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             {c.workflowTitle}
           </h2>
         </div>
@@ -216,7 +217,7 @@ export function ProductFeatures() {
             <p className="mb-4 font-mono text-xs text-brand-cyan">
               02 / Specrails Desktop
             </p>
-            <h2 className="text-balance max-w-xl text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
+            <h2 className="text-balance max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
               {c.featureTitle}
             </h2>
           </div>
@@ -224,7 +225,7 @@ export function ProductFeatures() {
             {c.featureIntro}
           </p>
         </div>
-        <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {c.features.map((feature, index) => {
             const Icon = featureIcons[index];
             return (
@@ -283,7 +284,7 @@ export function CompanionShowcase({
             <Smartphone className="h-4 w-4" aria-hidden="true" />
             Specrails Companion
           </p>
-          <Heading className="text-balance max-w-lg text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
+          <Heading className="text-balance max-w-lg text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
             {c.companionTitle}
           </Heading>
           <p className="mt-6 max-w-lg text-pretty text-base leading-relaxed text-muted-foreground">
@@ -343,7 +344,7 @@ export function DocumentationShowcase() {
     <section className="mx-auto mb-20 mt-16 grid max-w-6xl gap-6 rounded-2xl border border-border bg-surface-1 p-7 sm:mb-28 sm:mt-24 sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
       <div>
         <BookOpen className="mb-5 h-5 w-5 text-brand-cyan" aria-hidden="true" />
-        <h2 className="text-balance text-2xl font-medium tracking-tight">{c.docsTitle}</h2>
+        <h2 className="text-balance text-2xl font-semibold tracking-tight">{c.docsTitle}</h2>
         <p className="mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
           {c.docsBody}
         </p>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  BookOpen,
   Github,
   Coffee,
   Menu,
@@ -93,9 +94,7 @@ const Navbar = () => {
           )}
 
           {/* Group 3: docs */}
-          <span className="px-2">
-            <DocsDropdown />
-          </span>
+          <DocsDropdown />
 
           {/* divider */}
           <span className="mx-1 h-4 w-px bg-border/50" aria-hidden="true" />
@@ -186,8 +185,9 @@ const Navbar = () => {
                 <SheetClose asChild>
                   <Link
                     to="/docs"
-                    className="flex items-center rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-surface-2 transition-colors"
+                    className="flex items-center gap-2 rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-surface-2 transition-colors"
                   >
+                    <BookOpen className="w-5 h-5" aria-hidden="true" />
                     {nav.docs}
                   </Link>
                 </SheetClose>

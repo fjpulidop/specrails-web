@@ -103,7 +103,7 @@ export default function PrivacyPage() {
           </p>
         )}
         <article lang={resolvedLanguage}>
-          <h1 className="text-4xl font-medium tracking-tight">{copy.title}</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">{copy.title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">{copy.updated}</p>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
             {copy.intro}
@@ -111,7 +111,7 @@ export default function PrivacyPage() {
           <div className="mt-12 space-y-10">
             {copy.sections.map(([title, body]) => (
               <section key={title}>
-                <h2 className="text-xl font-medium">{title}</h2>
+                <h2 className="text-xl font-semibold">{title}</h2>
                 <p className="mt-3 leading-relaxed text-muted-foreground">
                   {body}
                 </p>

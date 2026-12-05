@@ -22,7 +22,7 @@ export default function FooterSection() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-8 pb-12 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="max-w-xl text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
+            <h2 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
               {c.closing}
             </h2>
             <p className="mt-4 text-sm text-muted-foreground">{c.local}</p>

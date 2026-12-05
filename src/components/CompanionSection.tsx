@@ -37,7 +37,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
             <Smartphone className="h-4 w-4" aria-hidden="true" />
             Specrails Companion
           </p>
-          <Heading className="text-balance max-w-xl text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
+          <Heading className="text-balance max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
             {c.companionTitle}
           </Heading>
           <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">
