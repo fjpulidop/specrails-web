@@ -61,6 +61,8 @@ export function ProductHero() {
           aria-hidden="true"
         />
         <p className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground sm:text-xs">
+          <span className="text-foreground">SPECRAILS</span>
+          <span aria-hidden="true"> · </span>
           {c.eyebrow}
         </p>
       </div>
