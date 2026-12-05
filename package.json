@@ -1,7 +1,7 @@
 {
   "name": "specrails-web",
   "private": true,
-  "version": "1.21.2",
+  "version": "1.22.0",
   "license": "MIT",
   "repository": {
     "type": "git",
