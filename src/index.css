@@ -536,25 +536,38 @@
   @keyframes reduced-surface-out { from { opacity: 1; } to { opacity: 0; } }
 }
 
-/* ── Download arrival: the screen opens down the middle (SplitReveal) ───── */
+/* ── Into the downloads: the current page splits down the middle ───────── */
 @layer components {
-  .split-reveal {
-    @apply pointer-events-none fixed inset-0 z-[70];
+  .page-split {
+    @apply pointer-events-none fixed inset-0 z-[80];
   }
-  .split-reveal__half {
+  .page-split__half {
     @apply absolute inset-y-0 w-1/2 overflow-hidden bg-background;
-    animation: split-reveal-left 800ms cubic-bezier(0.76, 0, 0.24, 1) 300ms forwards;
+    /* A transform makes each half the containing block of the clone's fixed
+       elements (the navbar stays at the top of its half). */
+    transform: translateX(0);
+    transition: transform 900ms cubic-bezier(0.76, 0, 0.24, 1);
   }
-  .split-reveal__half--left { @apply left-0; }
-  .split-reveal__half--right {
-    @apply right-0;
-    animation-name: split-reveal-right;
+  .page-split__half--left { @apply left-0; box-shadow: 24px 0 48px -24px hsl(0 0% 0% / 0.7); }
+  .page-split__half--right { @apply right-0; box-shadow: -24px 0 48px -24px hsl(0 0% 0% / 0.7); }
+  .page-split__viewport {
+    @apply absolute left-0 top-0 h-screen w-screen overflow-hidden;
+    transform: translateZ(0);
   }
-  /* The mark sits across the seam, so each half carries one half of it. */
-  .split-reveal__mark { @apply absolute top-1/2; }
-  .split-reveal__mark--left { @apply right-0 -translate-y-1/2 translate-x-1/2; }
-  .split-reveal__mark--right { @apply left-0 -translate-y-1/2 -translate-x-1/2; }
+  .page-split__half--right .page-split__viewport { left: -50vw; }
+  .page-split__page {
+    @apply absolute left-0 w-full;
+    top: var(--split-y, 0px);
+  }
+  .page-split.is-open .page-split__half--left { transform: translateX(-100%); }
+  .page-split.is-open .page-split__half--right { transform: translateX(100%); }
 
-  @keyframes split-reveal-left { to { transform: translateX(-100%); } }
-  @keyframes split-reveal-right { to { transform: translateX(100%); } }
+  /* …and the downloads come forward from behind it. */
+  html[data-page-split] .download-enter {
+    animation: download-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes download-enter {
+    from { transform: scale(0.94); opacity: 0.4; }
+    to { transform: none; opacity: 1; }
+  }
 }

@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import Index from "./pages/Index.tsx";
+import { DownloadSplitTransition } from "@/components/DownloadSplitTransition";
 
 // Index stays eager (the landing). Everything else is route-split so the docs
 // markdown/highlight stack and subpage code stay off the initial bundle.
@@ -12,7 +13,8 @@ const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const DocsLayout = lazy(() => import("./pages/DocsLayout.tsx"));
 const DocPage = lazy(() => import("./pages/DocPage.tsx"));
 const DocsIndex = lazy(() => import("./pages/DocsIndex.tsx"));
-const DownloadPage = lazy(() => import("./pages/DownloadPage.tsx"));
+const loadDownloadPage = () => import("./pages/DownloadPage.tsx");
+const DownloadPage = lazy(loadDownloadPage);
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage.tsx"));
 const CompanionPage = lazy(() => import("./pages/CompanionPage.tsx"));
 const VideosPage = lazy(() => import("./pages/VideosPage.tsx"));
@@ -23,7 +25,7 @@ function RouteLoading() {
     en: "Loading…", es: "Cargando…", fr: "Chargement…", de: "Wird geladen…",
     pt: "A carregar…", it: "Caricamento…", zh: "正在加载…", ja: "読み込み中…",
   }[languageId];
-  return <div role="status" className="grid min-h-screen place-content-center gap-3 bg-background text-center"><span className="font-mono text-sm text-brand-cyan">specrails</span><span className="text-sm text-muted-foreground">{label}</span></div>;
+  return <div role="status" className="grid min-h-screen place-content-center gap-3 bg-background text-center"><span className="font-mono text-sm text-foreground">specrails</span><span className="text-sm text-muted-foreground">{label}</span></div>;
 }
 
 const App = () => (
@@ -32,6 +34,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+          <DownloadSplitTransition preload={loadDownloadPage} />
           <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<Index />} />

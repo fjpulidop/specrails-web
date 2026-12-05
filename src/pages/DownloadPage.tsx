@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { Apple, ArrowLeft, ArrowRight, BookOpen, Coffee, Download, ExternalLink, Github, LoaderCircle, Monitor, PackageCheck } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import SplitReveal from "@/components/SplitReveal";
 import FooterSection from "@/components/FooterSection";
 import { Button } from "@/components/ui/button";
 import { useSeo } from "@/hooks/useSeo";
@@ -91,8 +90,7 @@ export default function DownloadPage() {
   const published = date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat(languageId, { dateStyle: "medium" }).format(date) : null;
   const releaseUrl = httpsUrl(release?.releaseUrl) ? release.releaseUrl : RELEASES_URL;
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SplitReveal />
+    <div className="download-enter min-h-screen bg-background text-foreground">
       <a href="#download-content" className="sr-only z-[100] rounded-lg bg-foreground p-4 text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{PRODUCT_COPY[languageId].skip}</a>
       <Navbar />
       <main id="download-content" className="mx-auto max-w-6xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40">
