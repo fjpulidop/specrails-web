@@ -54,12 +54,9 @@ export function ProductHero() {
   return (
     <section
       id="hero"
-      className="mx-auto flex max-w-6xl flex-col pb-12 pt-32 sm:pb-16 sm:pt-40 lg:min-h-[100svh] lg:pb-10"
+      className="mx-auto max-w-6xl pb-12 pt-32 sm:pb-16 sm:pt-40"
     >
-      {/* Large screens: the hero fills the first screen (content centred, the
-          platform strip at its foot) so the demos start cleanly below the fold
-          instead of peeking in half-cut; the hero's demo button leads there. */}
-      <div className="lg:my-auto">
+      <div>
       <div className="mb-7 flex items-center gap-3">
         <span
           className="h-2 w-2 rounded-full bg-brand-cyan"
