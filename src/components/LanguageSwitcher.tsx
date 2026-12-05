@@ -59,7 +59,7 @@ export function LanguageSwitcher({
       {open && (
         <div
           id={choicesId}
-          className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-xl border border-border/50 bg-popover p-1.5 shadow-xl"
+          className="absolute right-0 top-full z-50 mt-2 flex w-52 flex-col gap-1 overflow-hidden rounded-xl border border-border/50 bg-popover p-1.5 shadow-xl"
         >
           {LANGUAGE_IDS.map((id) => {
             const language = LANGUAGES[id];
