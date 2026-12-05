@@ -15,6 +15,7 @@ const DocsIndex = lazy(() => import("./pages/DocsIndex.tsx"));
 const DownloadPage = lazy(() => import("./pages/DownloadPage.tsx"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage.tsx"));
 const CompanionPage = lazy(() => import("./pages/CompanionPage.tsx"));
+const VideosPage = lazy(() => import("./pages/VideosPage.tsx"));
 
 function RouteLoading() {
   const { languageId } = useI18n();
@@ -49,6 +50,9 @@ const App = () => (
             <Route path="/download" element={<DownloadPage />} />
             <Route path="/companion" element={<CompanionPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
+            {/* Learn: the Specrails video series. /videos was its first name. */}
+            <Route path="/learn" element={<VideosPage />} />
+            <Route path="/videos" element={<Navigate to="/learn" replace />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

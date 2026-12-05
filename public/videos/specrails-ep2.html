@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specrails Ep. 3 — Loops that verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic product episode, same engine as Ep. 0, focused on one concept: loops that verify
+   IDEA: show HOW to operate loops in the real app: library, Implement inside, build your own, limits, publish, rail, run views
+   PICTURE: full-bleed 1920x1080 canvas with letterbox, grain and bloom; recreated Loops page, Loop Builder, rail card and job views
+   COLOUR and TYPE: specrails.dev tokens (#05060c, cyan #1ccbe2 → violet #a374db); Inter + JetBrains Mono
+   LAYOUT: letterboxed stage, caption column left, app window right, overlay to play / record */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eeeef5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:#000}
+#ui{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .3s}
+#ui.hide{opacity:0;pointer-events:none}
+.card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 38px;border-radius:24px;background:#0c0e18;border:1px solid hsl(228 20% 16%);box-shadow:0 24px 60px -20px rgba(28,203,226,.4);text-align:center;max-width:min(520px,90vw)}
+.card h1{margin:0;font-size:28px;font-weight:700;color:#eeeef5}
+.card p{margin:0;color:#9b9bab;font-size:14px;line-height:1.5}
+button,.btn{font:600 16px/1 Inter,-apple-system,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+#play{background:linear-gradient(120deg,hsl(188 80% 52%),hsl(212 70% 60%) 45%,hsl(268 56% 66%));color:#05060c}
+#rec{background:transparent;color:#eeeef5;border:1px solid hsl(228 20% 22%)}
+#dl{background:hsl(150 64% 45%);color:#05060c}
+button:focus-visible,.btn:focus-visible{outline:3px solid #1ccbe2;outline-offset:3px}
+.embed #rec,.embed #langs,.embed #keys,.embed #dl{display:none!important}
+#unmute{position:fixed;right:18px;bottom:18px;display:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(28,203,226,.5);background:rgba(12,14,24,.85);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;backdrop-filter:blur(6px);cursor:pointer}
+#back{position:fixed;left:16px;top:14px;display:none;min-height:40px;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,24,.75);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;text-decoration:none;backdrop-filter:blur(6px);z-index:5}#back:hover{border-color:rgba(28,203,226,.6)}
+#recdot{position:fixed;top:14px;right:16px;font:600 13px/1 ui-monospace,Menlo,monospace;color:#e85530;display:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div id="ui"><div class="card">
+ <h1>Specrails · Ep. 3</h1>
+ <p id="msg">Episode 3: Loops that verify. Turn the sound up.</p>
+ <button id="play">▶ Play with music</button>
+ <button id="rec">⏺ Record video (MP4/WebM)</button>
+ <a id="dl" class="btn" style="display:none">⬇ Download video</a>
+ <p id="keys">Space: pause · F: fullscreen</p>
+ <p id="langs" style="font-size:13px;line-height:1.9"></p>
+</div></div>
+<div id="recdot">● REC</div>
+<a id="back" href="/learn">←</a>
+<button id="unmute" type="button">🔊</button>
+<script>
+{
+/* language: ?lang=xx picks one of the eight languages specrails.dev supports (en, es, fr, de, pt, it, zh, ja) */
+const LANGS={en:'English',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',zh:'中文',ja:'日本語'};
+const LANG=(q=>LANGS[q]?q:'en')((new URLSearchParams(location.search).get('lang')||'en').toLowerCase());
+/* translations keyed by the English text (Spanish is passed inline to T) */
+const I18N={
+fr:{"Episode 3: Loops that verify. Turn the sound up.":"Épisode 3 : des loops qui vérifient. Montez le son.","▶ Play with music":"▶ Lire avec la musique","⏺ Record video (MP4/WebM)":"⏺ Enregistrer la vidéo (MP4/WebM)","⬇ Download video":"⬇ Télécharger la vidéo","Space: pause · F: fullscreen":"Espace : pause · F : plein écran",
+ "Episode 3":"Épisode 3","verifying…":"vérification…","Loops that":"Des loops qui","verify.":"vérifient.","Learn Specrails · one concept at a time":"Apprendre Specrails · un concept à la fois",
+ "01 · RAILS RUN LOOPS":"01 · LES RAILS EXÉCUTENT DES LOOPS","A rail runs":"Un rail exécute","a loop.":"un loop.","Every spec on the rail goes through it":"Chaque spec du rail le parcourt","until its checks pass.":"jusqu’à ce que ses vérifications passent.","Plan":"Planifier","Build":"Construire","Verify":"Vérifier","Review":"Relire","fix":"corriger",
+ "02 · THE LOOPS LIBRARY":"02 · LA BIBLIOTHÈQUE DE LOOPS","Start from":"Partez","Implement.":"d’Implement.","The built-in loop, on every rail.":"Le loop intégré, sur chaque rail.","Or start from a gallery template.":"Ou partez d’un modèle de la galerie.","Also built in":"Aussi intégrés","When Core supports host tasks":"Si Core prend en charge les host tasks",
+ "03 · INSIDE IMPLEMENT":"03 · DANS IMPLEMENT","Plan. Build.":"Planifier. Construire.","Verify. Review.":"Vérifier. Relire.","Checks fail? A fixer corrects":"Ça échoue ? Un fixer corrige","and verification runs again.":"et la vérification repart.",
+ "04 · DESIGN YOUR OWN":"04 · CRÉEZ LE VÔTRE","New loop.":"Nouveau loop.","Wire it up.":"Reliez-le.","Add pieces from the palette,":"Ajoutez des pièces depuis la palette,","connect each outcome to a step.":"reliez chaque issue à une étape.",
+ "05 · GOAL & LIMITS":"05 · OBJECTIF ET LIMITES","Set the goal.":"Fixez l’objectif.","Cap the run.":"Bornez l’exécution.","Max iterations, timeout and cost.":"Itérations max, délai et coût.","Preview it, then Publish.":"Prévisualisez, puis publiez.",
+ "06 · ON A RAIL":"06 · SUR UN RAIL","Pick it":"Choisissez-le","on a rail.":"sur un rail.","Drag a spec, choose the loop,":"Glissez une spec, choisissez le loop","and press Play.":"et appuyez sur Play.",
+ "07 · WATCH IT VERIFY":"07 · REGARDEZ-LE VÉRIFIER","Fail. Fix.":"Échec. Correction.","Verify again.":"Nouvelle vérif.","The execution graph shows":"Le graphe d’exécution montre","the path the run took.":"le chemin suivi par l’exécution.",
+ "08 · EVERY STEP":"08 · CHAQUE ÉTAPE","Done means":"Terminé veut dire","verified.":"vérifié.","Every step logged, visit by visit.":"Chaque étape journalisée, passage après passage.","Success needs a verified candidate.":"Le succès exige un candidat vérifié.",
+ "Implement verifies.":"Implement vérifie.","Your loops can too.":"Vos loops aussi.","Within your limits.":"Dans vos limites.","Design it, publish it, pick it on a rail.":"Concevez-le, publiez-le, choisissez-le sur un rail.",
+ "Ep. 3 · Loops that verify":"Ép. 3 · Des loops qui vérifient","Free · Open source · macOS and Windows":"Gratuit · Open source · macOS et Windows","NEXT EPISODE":"PROCHAIN ÉPISODE","Specrails over MCP ▸":"Specrails via MCP ▸",
+ "The end. Again?":"Fin. On recommence ?","Video recorded (":"Vidéo enregistrée (","This browser cannot record: ":"Ce navigateur ne peut pas enregistrer : ","↺ Watch again":"↺ Revoir"},
+de:{"Episode 3: Loops that verify. Turn the sound up.":"Episode 3: Loops, die prüfen. Ton an!","▶ Play with music":"▶ Mit Musik abspielen","⏺ Record video (MP4/WebM)":"⏺ Video aufnehmen (MP4/WebM)","⬇ Download video":"⬇ Video herunterladen","Space: pause · F: fullscreen":"Leertaste: Pause · F: Vollbild",
+ "Episode 3":"Episode 3","verifying…":"wird geprüft…","Loops that":"Loops,","verify.":"die prüfen.","Learn Specrails · one concept at a time":"Specrails lernen · ein Konzept nach dem anderen",
+ "01 · RAILS RUN LOOPS":"01 · RAILS FÜHREN LOOPS AUS","A rail runs":"Eine Rail führt","a loop.":"einen Loop aus.","Every spec on the rail goes through it":"Jede Spec auf der Rail durchläuft ihn,","until its checks pass.":"bis ihre Prüfungen bestehen.","Plan":"Planen","Build":"Bauen","Verify":"Prüfen","Review":"Review","fix":"fixen",
+ "02 · THE LOOPS LIBRARY":"02 · DIE LOOP-BIBLIOTHEK","Start from":"Starte mit","Implement.":"Implement.","The built-in loop, on every rail.":"Der eingebaute Loop, auf jeder Rail.","Or start from a gallery template.":"Oder starte mit einer Vorlage aus der Galerie.","Also built in":"Ebenfalls eingebaut","When Core supports host tasks":"Wenn Core Host-Tasks unterstützt",
+ "03 · INSIDE IMPLEMENT":"03 · IN IMPLEMENT","Plan. Build.":"Planen. Bauen.","Verify. Review.":"Prüfen. Reviewen.","Checks fail? A fixer corrects":"Prüfung rot? Ein Fixer korrigiert,","and verification runs again.":"und die Prüfung läuft erneut.",
+ "04 · DESIGN YOUR OWN":"04 · BAU DEINEN EIGENEN","New loop.":"Neuer Loop.","Wire it up.":"Verbinde ihn.","Add pieces from the palette,":"Füge Bausteine aus der Palette hinzu,","connect each outcome to a step.":"verbinde jedes Ergebnis mit einem Schritt.",
+ "05 · GOAL & LIMITS":"05 · ZIEL UND LIMITS","Set the goal.":"Setz das Ziel.","Cap the run.":"Begrenze den Lauf.","Max iterations, timeout and cost.":"Max. Iterationen, Timeout und Kosten.","Preview it, then Publish.":"Vorschau ansehen, dann veröffentlichen.",
+ "06 · ON A RAIL":"06 · AUF EINER RAIL","Pick it":"Wähl ihn","on a rail.":"auf einer Rail.","Drag a spec, choose the loop,":"Spec hineinziehen, Loop wählen","and press Play.":"und Play drücken.",
+ "07 · WATCH IT VERIFY":"07 · SIEH IHM BEIM PRÜFEN ZU","Fail. Fix.":"Fehler. Fix.","Verify again.":"Neu prüfen.","The execution graph shows":"Der Ausführungsgraph zeigt","the path the run took.":"den Weg, den der Lauf nahm.",
+ "08 · EVERY STEP":"08 · JEDER SCHRITT","Done means":"Fertig heißt","verified.":"geprüft.","Every step logged, visit by visit.":"Jeder Schritt protokolliert, Besuch für Besuch.","Success needs a verified candidate.":"Erfolg braucht einen geprüften Kandidaten.",
+ "Implement verifies.":"Implement prüft.","Your loops can too.":"Deine Loops auch.","Within your limits.":"Innerhalb deiner Limits.","Design it, publish it, pick it on a rail.":"Entwerfen, veröffentlichen, auf einer Rail wählen.",
+ "Ep. 3 · Loops that verify":"Ep. 3 · Loops, die prüfen","Free · Open source · macOS and Windows":"Kostenlos · Open Source · macOS und Windows","NEXT EPISODE":"NÄCHSTE EPISODE","Specrails over MCP ▸":"Specrails über MCP ▸",
+ "The end. Again?":"Ende. Nochmal?","Video recorded (":"Video aufgenommen (","This browser cannot record: ":"Dieser Browser kann nicht aufnehmen: ","↺ Watch again":"↺ Nochmal ansehen"},
+pt:{"Episode 3: Loops that verify. Turn the sound up.":"Episódio 3: loops que verificam. Aumente o som.","▶ Play with music":"▶ Reproduzir com música","⏺ Record video (MP4/WebM)":"⏺ Gravar vídeo (MP4/WebM)","⬇ Download video":"⬇ Baixar vídeo","Space: pause · F: fullscreen":"Espaço: pausa · F: tela cheia",
+ "Episode 3":"Episódio 3","verifying…":"verificando…","Loops that":"Loops que","verify.":"verificam.","Learn Specrails · one concept at a time":"Aprenda Specrails · um conceito de cada vez",
+ "01 · RAILS RUN LOOPS":"01 · TRILHOS EXECUTAM LOOPS","A rail runs":"Um trilho executa","a loop.":"um loop.","Every spec on the rail goes through it":"Cada spec do trilho passa por ele","until its checks pass.":"até as verificações passarem.","Plan":"Planejar","Build":"Construir","Verify":"Verificar","Review":"Revisar","fix":"corrigir",
+ "02 · THE LOOPS LIBRARY":"02 · A BIBLIOTECA DE LOOPS","Start from":"Comece pelo","Implement.":"Implement.","The built-in loop, on every rail.":"O loop integrado, em todo trilho.","Or start from a gallery template.":"Ou parta de um modelo da galeria.","Also built in":"Também integrados","When Core supports host tasks":"Quando o Core suporta host tasks",
+ "03 · INSIDE IMPLEMENT":"03 · POR DENTRO DO IMPLEMENT","Plan. Build.":"Planejar. Construir.","Verify. Review.":"Verificar. Revisar.","Checks fail? A fixer corrects":"Falhou? Um fixer corrige","and verification runs again.":"e a verificação roda de novo.",
+ "04 · DESIGN YOUR OWN":"04 · CRIE O SEU","New loop.":"Novo loop.","Wire it up.":"Conecte tudo.","Add pieces from the palette,":"Adicione peças da paleta,","connect each outcome to a step.":"ligue cada resultado a um passo.",
+ "05 · GOAL & LIMITS":"05 · OBJETIVO E LIMITES","Set the goal.":"Defina o objetivo.","Cap the run.":"Limite a execução.","Max iterations, timeout and cost.":"Máx. de iterações, timeout e custo.","Preview it, then Publish.":"Visualize e depois publique.",
+ "06 · ON A RAIL":"06 · NUM TRILHO","Pick it":"Escolha-o","on a rail.":"num trilho.","Drag a spec, choose the loop,":"Arraste uma spec, escolha o loop","and press Play.":"e aperte Play.",
+ "07 · WATCH IT VERIFY":"07 · VEJA-O VERIFICAR","Fail. Fix.":"Falha. Correção.","Verify again.":"Verifica de novo.","The execution graph shows":"O grafo de execução mostra","the path the run took.":"o caminho que a execução seguiu.",
+ "08 · EVERY STEP":"08 · CADA PASSO","Done means":"Pronto significa","verified.":"verificado.","Every step logged, visit by visit.":"Cada passo registrado, visita a visita.","Success needs a verified candidate.":"O sucesso exige um candidato verificado.",
+ "Implement verifies.":"Implement verifica.","Your loops can too.":"Seus loops também.","Within your limits.":"Dentro dos seus limites.","Design it, publish it, pick it on a rail.":"Crie, publique e escolha num trilho.",
+ "Ep. 3 · Loops that verify":"Ep. 3 · Loops que verificam","Free · Open source · macOS and Windows":"Grátis · Open source · macOS e Windows","NEXT EPISODE":"PRÓXIMO EPISÓDIO","Specrails over MCP ▸":"Specrails via MCP ▸",
+ "The end. Again?":"Fim. De novo?","Video recorded (":"Vídeo gravado (","This browser cannot record: ":"Este navegador não consegue gravar: ","↺ Watch again":"↺ Ver de novo"},
+it:{"Episode 3: Loops that verify. Turn the sound up.":"Episodio 3: loop che verificano. Alza il volume.","▶ Play with music":"▶ Riproduci con musica","⏺ Record video (MP4/WebM)":"⏺ Registra video (MP4/WebM)","⬇ Download video":"⬇ Scarica video","Space: pause · F: fullscreen":"Spazio: pausa · F: schermo intero",
+ "Episode 3":"Episodio 3","verifying…":"verifica in corso…","Loops that":"Loop che","verify.":"verificano.","Learn Specrails · one concept at a time":"Impara Specrails · un concetto alla volta",
+ "01 · RAILS RUN LOOPS":"01 · I BINARI ESEGUONO LOOP","A rail runs":"Un binario esegue","a loop.":"un loop.","Every spec on the rail goes through it":"Ogni spec sul binario lo attraversa","until its checks pass.":"finché i controlli passano.","Plan":"Pianifica","Build":"Costruisci","Verify":"Verifica","Review":"Revisiona","fix":"correggi",
+ "02 · THE LOOPS LIBRARY":"02 · LA LIBRERIA DEI LOOP","Start from":"Parti da","Implement.":"Implement.","The built-in loop, on every rail.":"Il loop integrato, su ogni binario.","Or start from a gallery template.":"Oppure parti da un modello della galleria.","Also built in":"Anche integrati","When Core supports host tasks":"Se Core supporta gli host task",
+ "03 · INSIDE IMPLEMENT":"03 · DENTRO IMPLEMENT","Plan. Build.":"Pianifica. Costruisci.","Verify. Review.":"Verifica. Revisiona.","Checks fail? A fixer corrects":"Controlli falliti? Un fixer corregge","and verification runs again.":"e la verifica riparte.",
+ "04 · DESIGN YOUR OWN":"04 · CREA IL TUO","New loop.":"Nuovo loop.","Wire it up.":"Collegalo.","Add pieces from the palette,":"Aggiungi pezzi dalla palette,","connect each outcome to a step.":"collega ogni esito a un passo.",
+ "05 · GOAL & LIMITS":"05 · OBIETTIVO E LIMITI","Set the goal.":"Fissa l’obiettivo.","Cap the run.":"Limita l’esecuzione.","Max iterations, timeout and cost.":"Iterazioni max, timeout e costo.","Preview it, then Publish.":"Anteprima, poi pubblica.",
+ "06 · ON A RAIL":"06 · SU UN BINARIO","Pick it":"Sceglilo","on a rail.":"su un binario.","Drag a spec, choose the loop,":"Trascina una spec, scegli il loop","and press Play.":"e premi Play.",
+ "07 · WATCH IT VERIFY":"07 · GUARDALO VERIFICARE","Fail. Fix.":"Errore. Correzione.","Verify again.":"Nuova verifica.","The execution graph shows":"Il grafo di esecuzione mostra","the path the run took.":"il percorso seguito.",
+ "08 · EVERY STEP":"08 · OGNI PASSO","Done means":"Finito vuol dire","verified.":"verificato.","Every step logged, visit by visit.":"Ogni passo registrato, visita dopo visita.","Success needs a verified candidate.":"Il successo richiede un candidato verificato.",
+ "Implement verifies.":"Implement verifica.","Your loops can too.":"Anche i tuoi loop.","Within your limits.":"Entro i tuoi limiti.","Design it, publish it, pick it on a rail.":"Progettalo, pubblicalo, sceglilo su un binario.",
+ "Ep. 3 · Loops that verify":"Ep. 3 · Loop che verificano","Free · Open source · macOS and Windows":"Gratis · Open source · macOS e Windows","NEXT EPISODE":"PROSSIMO EPISODIO","Specrails over MCP ▸":"Specrails via MCP ▸",
+ "The end. Again?":"Fine. Ancora?","Video recorded (":"Video registrato (","This browser cannot record: ":"Questo browser non può registrare: ","↺ Watch again":"↺ Rivedi"},
+zh:{"Episode 3: Loops that verify. Turn the sound up.":"第 3 集：会自我验证的循环。请打开声音。","▶ Play with music":"▶ 播放（含音乐）","⏺ Record video (MP4/WebM)":"⏺ 录制视频 (MP4/WebM)","⬇ Download video":"⬇ 下载视频","Space: pause · F: fullscreen":"空格：暂停 · F：全屏",
+ "Episode 3":"第 3 集","verifying…":"验证中…","Loops that":"会自我验证的","verify.":"循环。","Learn Specrails · one concept at a time":"学习 Specrails · 一次讲透一个概念",
+ "01 · RAILS RUN LOOPS":"01 · 轨道运行循环","A rail runs":"每条轨道","a loop.":"运行一个循环。","Every spec on the rail goes through it":"轨道上的每个规格都会走一遍，","until its checks pass.":"直到检查全部通过。","Plan":"规划","Build":"构建","Verify":"验证","Review":"审查","fix":"修复",
+ "02 · THE LOOPS LIBRARY":"02 · 循环库","Start from":"从","Implement.":"Implement 开始。","The built-in loop, on every rail.":"内置循环，每条轨道都可用。","Or start from a gallery template.":"也可以从模板库起步。","Also built in":"其他内置循环","When Core supports host tasks":"需 Core 支持 host tasks",
+ "03 · INSIDE IMPLEMENT":"03 · IMPLEMENT 内部","Plan. Build.":"规划，构建，","Verify. Review.":"验证，审查。","Checks fail? A fixer corrects":"检查失败？修复步骤会纠正，","and verification runs again.":"然后重新验证。",
+ "04 · DESIGN YOUR OWN":"04 · 设计你自己的循环","New loop.":"新建循环，","Wire it up.":"连接步骤。","Add pieces from the palette,":"从面板添加组件，","connect each outcome to a step.":"把每个结果连到下一步。",
+ "05 · GOAL & LIMITS":"05 · 目标与上限","Set the goal.":"设定目标，","Cap the run.":"限制运行。","Max iterations, timeout and cost.":"最大迭代次数、超时和成本。","Preview it, then Publish.":"先预览，再发布。",
+ "06 · ON A RAIL":"06 · 放上轨道","Pick it":"在轨道上","on a rail.":"选择它。","Drag a spec, choose the loop,":"拖入规格，选择循环，","and press Play.":"然后点击播放。",
+ "07 · WATCH IT VERIFY":"07 · 看它验证","Fail. Fix.":"失败，修复，","Verify again.":"再次验证。","The execution graph shows":"执行图展示了","the path the run took.":"这次运行走过的路径。",
+ "08 · EVERY STEP":"08 · 每一步","Done means":"完成就意味着","verified.":"已验证。","Every step logged, visit by visit.":"每一步、每一次访问都有日志。","Success needs a verified candidate.":"只有通过验证的候选才算成功。",
+ "Implement verifies.":"Implement 会验证。","Your loops can too.":"你的循环也可以。","Within your limits.":"始终在你的上限之内。","Design it, publish it, pick it on a rail.":"设计、发布，然后在轨道上选用。",
+ "Ep. 3 · Loops that verify":"第 3 集 · 会自我验证的循环","Free · Open source · macOS and Windows":"免费 · 开源 · macOS 和 Windows","NEXT EPISODE":"下一集","Specrails over MCP ▸":"通过 MCP 使用 Specrails ▸",
+ "The end. Again?":"结束。再看一遍？","Video recorded (":"视频已录制 (","This browser cannot record: ":"此浏览器无法录制：","↺ Watch again":"↺ 再看一遍"},
+ja:{"Episode 3: Loops that verify. Turn the sound up.":"第3話：検証するループ。音を出してどうぞ。","▶ Play with music":"▶ 音楽付きで再生","⏺ Record video (MP4/WebM)":"⏺ 動画を録画 (MP4/WebM)","⬇ Download video":"⬇ 動画をダウンロード","Space: pause · F: fullscreen":"スペース：一時停止 · F：全画面",
+ "Episode 3":"第3話","verifying…":"検証中…","Loops that":"検証する","verify.":"ループ。","Learn Specrails · one concept at a time":"Specrails を、ひとつずつ学ぶ",
+ "01 · RAILS RUN LOOPS":"01 · レールがループを実行","A rail runs":"レールは","a loop.":"ループを回す。","Every spec on the rail goes through it":"レール上のスペックはすべてここを通り、","until its checks pass.":"チェックが通るまで繰り返す。","Plan":"計画","Build":"構築","Verify":"検証","Review":"レビュー","fix":"修正",
+ "02 · THE LOOPS LIBRARY":"02 · ループライブラリ","Start from":"まずは","Implement.":"Implement から。","The built-in loop, on every rail.":"どのレールでも使える組み込みループ。","Or start from a gallery template.":"ギャラリーのテンプレートからも始められる。","Also built in":"その他の組み込み","When Core supports host tasks":"Core が host task に対応している場合",
+ "03 · INSIDE IMPLEMENT":"03 · IMPLEMENT の中身","Plan. Build.":"計画、構築、","Verify. Review.":"検証、レビュー。","Checks fail? A fixer corrects":"チェック失敗？ fixer が修正し、","and verification runs again.":"もう一度検証する。",
+ "04 · DESIGN YOUR OWN":"04 · 自分で設計する","New loop.":"新しいループ。","Wire it up.":"つないで組む。","Add pieces from the palette,":"パレットからピースを追加し、","connect each outcome to a step.":"各結果を次のステップへつなぐ。",
+ "05 · GOAL & LIMITS":"05 · ゴールと上限","Set the goal.":"ゴールを決め、","Cap the run.":"実行に上限を。","Max iterations, timeout and cost.":"最大反復回数・タイムアウト・コスト。","Preview it, then Publish.":"プレビューして、公開。",
+ "06 · ON A RAIL":"06 · レールで使う","Pick it":"レールで","on a rail.":"選ぶ。","Drag a spec, choose the loop,":"スペックをドラッグし、ループを選んで","and press Play.":"Play を押す。",
+ "07 · WATCH IT VERIFY":"07 · 検証を見守る","Fail. Fix.":"失敗、修正、","Verify again.":"再検証。","The execution graph shows":"実行グラフが","the path the run took.":"実際にたどった経路を示す。",
+ "08 · EVERY STEP":"08 · すべてのステップ","Done means":"完了とは","verified.":"検証済みのこと。","Every step logged, visit by visit.":"各ステップを訪問ごとに記録。","Success needs a verified candidate.":"成功には検証済みの候補が必要。",
+ "Implement verifies.":"Implement は検証する。","Your loops can too.":"あなたのループも。","Within your limits.":"上限はあなたが決める。","Design it, publish it, pick it on a rail.":"設計し、公開し、レールで選ぶ。",
+ "Ep. 3 · Loops that verify":"第3話 · 検証するループ","Free · Open source · macOS and Windows":"無料 · オープンソース · macOS と Windows","NEXT EPISODE":"次回予告","Specrails over MCP ▸":"MCP で使う Specrails ▸",
+ "The end. Again?":"終了。もう一度？","Video recorded (":"動画を録画しました (","This browser cannot record: ":"このブラウザは録画できません：","↺ Watch again":"↺ もう一度見る"}};
+const T=(en,es)=>LANG==='en'?en:LANG==='es'?es:((I18N[LANG]||{})[en]??en);
+document.documentElement.lang=LANG;
+{const ids={msg:T('Episode 3: Loops that verify. Turn the sound up.','Episodio 3: Loops que verifican. Sube el volumen.'),play:T('▶ Play with music','▶ Reproducir con música'),rec:T('⏺ Record video (MP4/WebM)','⏺ Grabar vídeo (MP4/WebM)'),dl:T('⬇ Download video','⬇ Descargar vídeo'),keys:T('Space: pause · F: fullscreen','Espacio: pausa · F: pantalla completa')};for(const k in ids)document.getElementById(k).textContent=ids[k];
+ const box=document.getElementById('langs');for(const [k,v] of Object.entries(LANGS)){const a=document.createElement(k===LANG?'strong':'a');a.textContent=v;if(k!==LANG)a.href='?lang='+k;a.style.cssText='margin:0 6px;color:'+(k===LANG?'#eeeef5':'#47def5');box.appendChild(a)}}
+const W=1920,H=1080,cv=document.getElementById('cv'),g=cv.getContext('2d');
+const ui=document.getElementById('ui'),msg=document.getElementById('msg'),playB=document.getElementById('play'),recB=document.getElementById('rec'),dl=document.getElementById('dl'),recdot=document.getElementById('recdot');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+addEventListener('resize',fit);fit();
+
+const BPM=128,BEAT=60/BPM,BAR=BEAT*4,STEP=BEAT/4,DUR=83.75,BARS=44;
+const FIN=75,LAST=80.625,TEASE=81.1;
+const K=k=>k*BEAT;
+/* specrails.dev brand tokens */
+const B={bg:'#05060c',s1:'#0c0e18',s2:'#141828',cyan:'#1ccbe2',violet:'#a374db',mid:'#5294e0',tc:'#47def5',tv:'#ba91e8',rail:'#7a7f96',fg:'#eeeef5',muted:'#9b9bab',border:'#212638'};
+/* Specrails Desktop "specrails" theme tokens */
+const A={bg:'#06060c',card:'#0e0e1a',surface:'#141424',fg:'#f0f0f5',muted:'#9191aa',soft:'#c9c9d6',border:'rgba(255,255,255,0.12)',primary:'#00c4dc',intent:'#1ce3c2',success:'#1bda81',info:'#8995fa',warning:'#f6bb31',danger:'#e85530',review:'#df90c2',violet:'#ad73ca',highlight:'#8879ec',high:'#e8634a',claude:'#d97757'};
+const CJK='"PingFang SC","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK SC","Noto Sans JP","Microsoft YaHei","Yu Gothic"';
+const FONT='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",'+CJK+',sans-serif';
+const APP='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,'+CJK+',sans-serif';
+const MONO='"JetBrains Mono","SF Mono",Menlo,Consolas,monospace';
+const TAU=Math.PI*2;
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, P=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=t=>1-(1-t)**3, eIn=t=>t*t*t, eIO=t=>t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+const eBack=t=>{const c=1.70158;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const chars=s=>Array.from(s);
+const typed=(s,p)=>{const a=chars(s);return a.slice(0,Math.floor(a.length*clamp(p)+1e-6)).join('')};
+const cursorOn=t=>Math.floor(t*4)%2===0;
+function pulse(t){if(t<3.75||t>LAST+0.05)return 0;return Math.exp(-((t-3.75)%BEAT)/BEAT*6)}
+const HITS=[3.75,7.5,15,22.5,30,37.5,45,52.5,60,67.5,FIN,LAST];
+function hitAmt(t){let m=0;for(const h of HITS)if(t>=h)m=Math.max(m,Math.exp(-(t-h)*9));return m}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function txt(s,x,y,o={}){g.save();g.globalAlpha*=o.alpha??1;g.font=`${o.weight||600} ${o.size||48}px ${o.font||FONT}`;if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.weight||600} ${(o.size||48)*o.maxW/w}px ${o.font||FONT}`}g.textAlign=o.align||'center';g.textBaseline=o.base||'middle';if(o.ls)g.letterSpacing=o.ls+'px';if(o.glow){g.shadowColor=o.glowColor||o.color||B.fg;g.shadowBlur=o.glow}g.fillStyle=o.color||B.fg;g.fillText(s,x,y);g.restore()}
+function gradX(x0,x1,cols){const gr=g.createLinearGradient(x0,0,x1,0);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));return gr}
+const BRAND=[B.cyan,B.mid,B.violet],BTEXT=[B.tc,B.tv];
+function measure(s,size,weight=600,font=FONT){g.save();g.font=`${weight} ${size}px ${font}`;const w=g.measureText(s).width;g.restore();return w}
+function wrap(s,size,weight,maxW,font){g.save();g.font=`${weight} ${size}px ${font}`;const out=[];let line='';for(const w of s.split(' ')){const t2=line?line+' '+w:w;if(g.measureText(t2).width>maxW&&line){out.push(line);line=w}else line=t2}if(line)out.push(line);g.restore();return out}
+/* trims a single line to maxW with an ellipsis */
+function ell(s,size,weight,maxW,font=APP){if(measure(s,size,weight,font)<=maxW)return s;let a=chars(s);while(a.length>1&&measure(a.join('')+'…',size,weight,font)>maxW)a.pop();return a.join('').trimEnd()+'…'}
+function fade(s,x,y,lt,st,o={}){const a=eOut(P(lt,st,st+0.4));if(a<=0)return;txt(s,x,y+(1-a)*20,{...o,alpha:(o.alpha??1)*a})}
+function words(s,x,y,lt,o={}){
+ let size=o.size||96;const delay=o.delay||0,stg=o.stagger??0.07,acc=o.accent||[];
+ g.save();g.font=`800 ${size}px ${FONT}`;let ws=s.split(' '),sp=size*0.26,wd=ws.map(w=>g.measureText(w).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+ if(o.maxW&&tot>o.maxW){size*=o.maxW/tot;g.font=`800 ${size}px ${FONT}`;sp=size*0.26;wd=ws.map(w=>g.measureText(w).width);tot=o.maxW}
+ g.textAlign='left';g.textBaseline='alphabetic';if(g.letterSpacing!==undefined)g.letterSpacing='-1px';
+ let cx=o.align==='center'?x-tot/2:x;
+ ws.forEach((w,i)=>{const p=eOut(P(lt,delay+i*stg,delay+i*stg+0.5));
+  if(p>0){g.save();g.beginPath();g.rect(cx-20,y-size*1.1,wd[i]+40,size*1.45);g.clip();
+   if(acc==='all'||acc.includes(i)){g.fillStyle=gradX(cx,cx+wd[i],BTEXT);g.shadowColor='rgba(28,203,226,0.45)';g.shadowBlur=30}else g.fillStyle=o.color||B.fg;
+   g.fillText(w,cx,y+(1-p)*size*1.15);g.restore()}
+  cx+=wd[i]+sp});
+ g.restore()}
+function eyebrow(lt,eb){const a=eOut(P(lt,0.05,0.45));if(a<=0)return;g.save();g.globalAlpha*=a;const x=110,y=262,w=measure(eb,16,600,MONO)+chars(eb).length*2.8+56;
+ rr(x,y-20,w,40,20);g.fillStyle='rgba(20,24,40,0.85)';g.fill();g.strokeStyle='rgba(28,203,226,0.35)';g.lineWidth=1.5;g.stroke();
+ g.fillStyle=B.cyan;g.beginPath();g.arc(x+21,y,4.5,0,TAU);g.fill();txt(eb,x+38,y+1,{size:16,font:MONO,weight:600,color:B.cyan,align:'left',ls:2.8});g.restore()}
+function caption(lt,eb,l1,l2,s1,s2){eyebrow(lt,eb);
+ words(l1,110,385,lt,{size:80,delay:0.1,maxW:560});
+ words(l2,110,478,lt,{size:80,delay:0.28,accent:'all',maxW:560});
+ fade(s1,110,556,lt,0.6,{size:27,weight:500,color:B.muted,align:'left',maxW:570});
+ fade(s2,110,594,lt,0.72,{size:27,weight:500,color:B.muted,align:'left',maxW:570})}
+function chipB(x,y,label,col,p){if(p<=0)return;const w=measure(label,20,600)+56,s=eBack(clamp(p));g.save();g.translate(x+w/2,y);g.scale(s,s);g.globalAlpha*=clamp(p*3);
+ rr(-w/2,-22,w,44,22);g.fillStyle=B.s2;g.fill();g.strokeStyle=hexA(col,0.45);g.lineWidth=1.5;g.stroke();g.fillStyle=col;g.beginPath();g.arc(-w/2+22,0,5,0,TAU);g.fill();
+ txt(label,-w/2+36,1,{size:20,weight:600,align:'left'});g.restore();return w}
+const chipBW=l=>measure(l,20,600)+56;
+function pill(x,y,label,col,o={}){const w=measure(label,13,600,APP)+(o.dot===false?20:32);const x0=o.right?x-w:x;rr(x0,y-13,w,26,13);g.fillStyle=hexA(col,0.09);g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1;g.stroke();
+ if(o.dot!==false){g.fillStyle=col;g.beginPath();g.arc(x0+13,y,3.5,0,TAU);g.fill()}txt(label,x0+(o.dot===false?10:22),y+1,{size:13,font:APP,weight:600,color:col,align:'left'});return w}
+function liveDot(x,y,col,t){g.save();const p=(t*1.4)%1;g.globalAlpha*=1-p;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(x,y,4+p*8,0,TAU);g.stroke();g.restore();g.fillStyle=col;g.beginPath();g.arc(x,y,4.5,0,TAU);g.fill()}
+function burst(x,y,lp,col,n=12,seed=0){if(lp<0||lp>0.6)return;const p=eOut(lp/0.6);g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const a=i/n*TAU+rnd(i+seed)*0.5,r=16+p*(50+rnd(i+seed+5)*60);g.globalAlpha=1-p;g.fillStyle=col;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3.5*(1-p)+1,0,TAU);g.fill()}g.restore()}
+function ripple(x,y,lp,col,R=300){const p=P(lp,0,0.6);if(p<=0||p>=1)return;g.save();g.strokeStyle=col;g.globalAlpha*=1-p;g.lineWidth=5*(1-p)+1;g.beginPath();g.arc(x,y,20+p*R,0,TAU);g.stroke();g.restore()}
+function cursorArrow(x,y,down){g.save();g.translate(x,y);const s=down?0.85:1;g.scale(s,s);g.beginPath();g.moveTo(0,0);g.lineTo(0,40);g.lineTo(11,30);g.lineTo(19,47);g.lineTo(26,44);g.lineTo(18,27);g.lineTo(32,27);g.closePath();
+ g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fill();g.shadowBlur=0;g.lineWidth=2;g.strokeStyle='#111';g.stroke();g.restore()}
+/* pts: [time, x, y, press]; returns the current position. A press shows for 0.14 s; "hold" keeps it down (drag) */
+function cursorPath(lt,pts,hold){let x=pts[0][1],y=pts[0][2],down=false;for(let i=0;i<pts.length-1;i++){const [t0,x0,y0]=pts[i],[t1,x1,y1]=pts[i+1];if(lt>=t0){const e=eIO(P(lt,t0,t1));x=lerp(x0,x1,e);y=lerp(y0,y1,e)}}
+ for(const p of pts)if(p[3]&&lt>=p[0]&&lt<p[0]+0.14)down=true;if(hold&&hold.some(([a,b])=>lt>=a&&lt<b))down=true;cursorArrow(x,y,down);return[x,y]}
+function eglow(cx,cy,rx,ry,col,a,end=1){g.save();g.translate(cx,cy);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,hexA(col,a));gr.addColorStop(end,hexA(col,0));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}
+/* anamorphic lens flare */
+function flare(x,y,a,col=B.cyan){if(a<=0.01)return;g.save();g.globalCompositeOperation='lighter';const w=W*1.15;
+ let gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,hexA(col,0));gr.addColorStop(0.5,hexA(col,0.5*a));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(x-w/2,y-3,w,6);
+ gr=g.createLinearGradient(x-w/4,0,x+w/4,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,`rgba(255,255,255,${0.7*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-w/4,y-1,w/2,2);
+ const rg=g.createRadialGradient(x,y,0,x,y,170);rg.addColorStop(0,`rgba(255,255,255,${0.42*a})`);rg.addColorStop(0.25,hexA(col,0.22*a));rg.addColorStop(1,hexA(col,0));g.fillStyle=rg;g.fillRect(x-170,y-170,340,340);
+ [[-0.6,46,B.violet],[-1.15,24,B.cyan],[0.45,70,B.violet]].forEach(([k,r,c])=>{const gx=W/2+(x-W/2)*k+(k*90),gy=H/2+(y-H/2)*k;const r2=g.createRadialGradient(gx,gy,0,gx,gy,r);r2.addColorStop(0,hexA(c,0.1*a));r2.addColorStop(0.8,hexA(c,0.06*a));r2.addColorStop(1,hexA(c,0));g.fillStyle=r2;g.beginPath();g.arc(gx,gy,r,0,TAU);g.fill()});
+ g.restore()}
+
+/* ---------- lucide-style line icons ---------- */
+const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM21 21l-4.3-4.3',chev:'M9 18l6-6-6-6',chevd:'M6 9l6 6 6-6',back:'M19 12H5M12 19l-7-7 7-7',
+ folder:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z',
+ rocket:'M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5',
+ file:'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+ branch:'M6 3v12M18 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+ spark:'M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z',flag:'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+ terminal:'M4 17l6-6-6-6M12 19h8',phone:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01',
+ chart:'M3 3v18h18M18 17V9M13 17V5M8 17v-3',puzzle:'M19.4 14.6a2.5 2.5 0 0 0 0-5H18V6a2 2 0 0 0-2-2h-3.5v1.5a2.5 2.5 0 0 1-5 0V4H4a2 2 0 0 0-2 2v3.5h1.5a2.5 2.5 0 0 1 0 5H2V18a2 2 0 0 0 2 2h3.5v-1.5a2.5 2.5 0 0 1 5 0V20H16a2 2 0 0 0 2-2v-3.4z',
+ loop:'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
+ chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+ gear:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+ check:'M20 6L9 17l-5-5',play:'M6 3l14 9-14 9V3z',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',
+ x:'M18 6L6 18M6 6l12 12',layers:'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+ workflow:'M3 3h7v7H3zM14 14h7v7h-7zM6.5 10v4a2 2 0 0 0 2 2H14',upload:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
+ save:'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8',trash:'M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4h6v2',
+ info:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 16v-4M12 8h.01',vert:'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4',horiz:'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4'};
+const P2={};
+function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
+
+/* ---------- the real logo: rails + gradient pill (SpecrailsLogo.tsx) ---------- */
+function wordmark(cx,cy,s,k,o={}){
+ const rails=eOut(P(k,0,0.35)),travel=P(k,0.3,0.85),expand=eOut(P(k,0.85,1.15)),txtP=P(k,1.05,1.5),sh=o.shine??P(k,1.6,2.1);
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ g.fillStyle=hexA(B.rail,0.6);rr(4,6,Math.max(0.01,180*rails),6,3);g.fill();rr(184-180*rails,52,Math.max(0.01,180*rails),6,3);g.fill();
+ if(k>0.3){let px,pw;if(expand<=0){pw=46;px=lerp(4,184-46,eIO(travel))}else{pw=lerp(46,180,expand);px=lerp(184-46,4,expand)}
+  g.save();g.globalAlpha*=clamp((k-0.3)*6);rr(px,18,pw,28,14);g.shadowColor='rgba(28,203,226,0.75)';g.shadowBlur=(o.glow??16);g.fillStyle=gradX(4,184,[B.cyan,B.violet]);g.fill();g.restore();
+  if(expand>=1){rr(14,21,160,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill()}
+  if(txtP>0){g.save();g.beginPath();g.rect(4,18,lerp(0,180,eOut(txtP)),28);g.clip();g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle='#0a0e1a';g.fillText('specrails',94,33);g.restore()}
+  if(sh>0&&sh<1){g.save();rr(4,18,180,28,14);g.clip();const sx=lerp(-40,224,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}}
+ g.restore()}
+
+/* ---------- background: hero glow, volumetric haze, dust (no rays, no rails) ---------- */
+const DUST=Array.from({length:90},(_,i)=>({x:rnd(i)*W,y:rnd(i+300)*H,r:rnd(i+600)<0.85?0.8+rnd(i+7)*2.2:12+rnd(i+8)*28,vy:6+rnd(i+9)*22,vx:(rnd(i+10)-.5)*10,ph:rnd(i+11)*TAU,c:rnd(i+12)<0.6?B.cyan:B.violet}));
+function background(t,amt){
+ const pu=pulse(t);g.fillStyle=B.bg;g.fillRect(0,0,W,H);
+ eglow(W*0.5,-H*0.05,W*0.9,H*0.6,B.cyan,0.2*(1+pu*0.5),0.65);eglow(W*0.72,H*0.22,W*0.5,H*0.4,B.violet,0.12*(1+pu*0.4),0.58);eglow(W*0.26,H*0.3,W*0.42,H*0.32,B.cyan,0.06,0.52);
+ for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.09+i*2.1)*220,y=H*(0.66+0.08*Math.sin(t*0.06+i));eglow(x,y,W*0.42,H*0.24,i===1?B.violet:B.cyan,0.07*(0.4+amt*0.6))}
+ g.save();g.globalCompositeOperation='lighter';
+ for(const d of DUST){const x=((d.x+t*d.vx)%W+W)%W,y=((d.y-t*d.vy)%H+H)%H,tw=0.5+0.5*Math.sin(t*1.3+d.ph);
+  if(d.r>5){const gr=g.createRadialGradient(x,y,0,x,y,d.r);gr.addColorStop(0,hexA(d.c,0.07*amt*tw));gr.addColorStop(1,hexA(d.c,0));g.fillStyle=gr;g.fillRect(x-d.r,y-d.r,d.r*2,d.r*2)}
+  else{g.globalAlpha=(0.12+0.4*tw)*amt;g.fillStyle=d.c;g.beginPath();g.arc(x,y,d.r,0,TAU);g.fill();g.globalAlpha=1}}
+ g.restore()}
+
+/* ---------- Specrails Desktop window (recreated from the real app) ---------- */
+const WX=720,WY=140,WW=1110,WH=800;
+function appWin(o,fn){const x=o.x??WX,y=o.y??WY,w=o.w??WW,h=o.h??WH;
+ g.save();rr(x,y,w,h,16);g.shadowColor='rgba(28,203,226,0.30)';g.shadowBlur=90;g.shadowOffsetY=30;g.fillStyle=A.bg;g.fill();g.restore();
+ g.save();rr(x,y,w,h,16);g.clip();g.fillStyle=A.bg;g.fillRect(x,y,w,h);
+ g.fillStyle='#020205';g.fillRect(x,y,w,46);['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+24+i*22,y+23,6.5,0,TAU);g.fill()});
+ if(o.title)txt(o.title,x+w/2,y+23,{size:15,font:APP,weight:500,color:A.muted});
+ else if(o.view==='board'){const sx=x+w/2-170;rr(sx,y+10,340,26,7);g.fillStyle='#0c0c16';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();ico('search',sx+112,y+16,14,A.muted);txt('my-saas-app',sx+134,y+23,{size:15,font:APP,weight:500,color:A.fg,align:'left'});txt('⌘K',sx+238,y+23,{size:13,font:APP,weight:500,color:A.muted,align:'left'})}
+ g.fillStyle=A.border;g.fillRect(x,y+46,w,1);
+ const sw=o.sw??230;if(sw>0)sidebar(x,y+47,sw,h-47,o);
+ fn({x:x+sw,y:y+47,w:w-sw,h:h-47});
+ g.restore();
+ g.save();rr(x+0.75,y+0.75,w-1.5,h-1.5,16);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ const sg=g.createLinearGradient(x,y,x+w*0.6,y+h*0.6);sg.addColorStop(0,'rgba(255,255,255,0.05)');sg.addColorStop(0.3,'rgba(255,255,255,0)');rr(x,y,w,h,16);g.fillStyle=sg;g.fill();g.restore()}
+function sidebar(x,y,w,h,o){g.fillStyle='#08080f';g.fillRect(x,y,w,h);g.fillStyle=A.border;g.fillRect(x+w-1,y,1,h);
+ let yy=y+14;
+ rr(x+12,yy,w-24,40,9);g.fillStyle='rgba(0,196,220,0.12)';g.fill();g.strokeStyle='rgba(0,196,220,0.35)';g.lineWidth=1;g.stroke();ico('plus',x+24,yy+11,18,A.primary);txt('New Mission',x+52,yy+21,{size:16,font:APP,weight:500,color:A.primary,align:'left'});
+ yy+=52;rr(x+12,yy,w-24,40,9);g.strokeStyle=A.border;g.stroke();const half=(w-24)/2,act=o.view==='board'?1:0;rr(x+15+act*half,yy+3,half-6,34,7);g.fillStyle=A.surface;g.fill();
+ ['Mission','Board'].forEach((l,i)=>{const cx=x+12+i*half+half/2;ico(i?'grid':'chat',cx-40,yy+12,15,i===act?A.fg:A.muted);txt(l,cx-18,yy+20,{size:15,font:APP,weight:500,color:i===act?A.fg:A.muted,align:'left'})});
+ yy+=60;ico('search',x+20,yy-8,16,A.muted);txt('Search',x+48,yy+1,{size:15,font:APP,weight:500,color:A.muted,align:'left'});
+ yy+=24;g.fillStyle=A.border;g.fillRect(x,yy,w,1);yy+=28;txt('Workspace',x+20,yy,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+ [['workflow','Loops'],['puzzle','Plugins']].forEach(([ic,l],i)=>{const yi=yy+32+i*36,on=o.ws===l;if(on){rr(x+10,yi-16,w-20,32,7);g.fillStyle=A.surface;g.fill()}ico(ic,x+20,yi-8,16,on?A.primary:A.muted);txt(l,x+48,yi,{size:15,font:APP,weight:500,color:on?A.fg:A.soft,align:'left'})});
+ yy+=96;g.fillStyle=A.border;g.fillRect(x,yy,w,1);yy+=28;txt('Projects',x+20,yy,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+ yy+=18;rr(x+10,yy,w-20,34,7);g.fillStyle=A.surface;g.fill();g.fillStyle=A.primary;g.fillRect(x+10,yy+6,3,22);ico('folder',x+22,yy+9,16,A.primary);txt('my-saas-app',x+48,yy+17,{size:15,font:APP,weight:500,align:'left',color:A.fg});
+ [['chart','All-projects analytics'],['phone','Companion'],['gear','App settings']].forEach(([ic,l],i)=>{const yi=y+h-100+i*34;ico(ic,x+20,yi-8,16,A.muted);txt(l,x+48,yi,{size:15,font:APP,weight:500,color:A.soft,align:'left'})})}
+function winIn(lt){const wa=eOut(P(lt,0,0.6));g.globalAlpha*=wa;g.translate(WX+WW/2,WY+WH/2);g.scale(lerp(0.94,1,wa),lerp(0.94,1,wa));g.rotate((1-wa)*-0.025);g.translate(-(WX+WW/2)+(1-wa)*140,-(WY+WH/2))}
+function sBtn(x,y,label,o={}){const w=measure(label,13,500,APP)+22;rr(x,y-13,w,26,6);if(o.primary){g.fillStyle=A.primary;g.fill()}else{if(o.hot){g.fillStyle=A.surface;g.fill()}g.strokeStyle=o.hot?hexA(A.primary,0.6):A.border;g.lineWidth=1.1;g.stroke()}txt(label,x+w/2,y+1,{size:13,font:APP,weight:500,color:o.primary?A.bg:A.fg});return w}
+function toast(m,label,a){if(a<=0)return;const w=measure(label,14.5,500,APP)+62,x=m.x+m.w-w-24,y=m.y+m.h-72+(1-a)*30;g.save();g.globalAlpha*=a;rr(x,y,w,46,10);g.fillStyle='#16162a';g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=30;g.fill();g.shadowBlur=0;g.strokeStyle=hexA(A.success,0.5);g.lineWidth=1.4;g.stroke();
+ ico('check',x+16,y+14,18,A.success,2.4);txt(label,x+46,y+24,{size:14.5,font:APP,weight:500,color:A.fg,align:'left'});g.restore()}
+
+/* ---------- Loop Builder (Core mode), recreated from LoopBuilderPage + the real screenshot ---------- */
+const PAL=[['AI',['Prompt','Agent step','Decision']],['Verification',['Verify','Shell']],['OpenSpec',['Artifact contract','Validate OpenSpec','Archive OpenSpec']],['Control flow',['Condition','End','Approval','Question','Gate','Set variables']]];
+const BWIN={sw:0};/* the builder opens as the "Loops" surface: no app sidebar */
+function builder(m,o){
+ const X=m.x,Y=m.y,Wd=m.w,Hb=m.h,R={btn:{},pal:{}};
+ g.fillStyle=A.bg;g.fillRect(X,Y,Wd,Hb);
+ ico('workflow',X+20,Y+16,18,A.primary);txt('Loops',X+48,Y+25,{size:17,font:APP,weight:600,color:A.fg,align:'left'});ico('x',X+Wd-38,Y+16,18,A.muted);
+ g.fillStyle=A.border;g.fillRect(X,Y+50,Wd,1);
+ const ty=Y+76;ico('back',X+18,ty-9,18,A.fg);
+ if(o.nameEdit){const nw=Math.max(150,measure(o.name,16.5,600,APP)+20);rr(X+42,ty-16,nw,32,7);g.fillStyle='#0b0b14';g.fill();g.strokeStyle=hexA(A.primary,0.7);g.lineWidth=1.5;g.stroke()}
+ txt(o.name,X+50,ty,{size:16.5,font:APP,weight:600,color:A.fg,align:'left'});
+ if(o.nameEdit&&cursorOn(o.t||0)){g.fillStyle=A.primary;g.fillRect(X+52+measure(o.name,16.5,600,APP),ty-10,2,20)}
+ R.name=[X+90,ty];
+ let bx=X+Wd-16;bx-=34;rr(bx,Y+60,34,32,7);g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();[0,1,2].forEach(i=>{g.fillStyle=A.fg;g.beginPath();g.arc(bx+11+i*6,Y+76,1.6,0,TAU);g.fill()});
+ [['Publish','upload',1],['Save','save'],['Preview','eye'],['Advanced settings','gear']].forEach(([l,ic,p])=>{const w=measure(l,14,500,APP)+46;bx-=w+8;const on=o.on===l,pr=o.press===l?0.93:1;
+  g.save();g.translate(bx+w/2,Y+76);g.scale(pr,pr);g.translate(-(bx+w/2),-(Y+76));
+  rr(bx,Y+60,w,32,7);if(p){g.fillStyle=A.primary;if(o.hot===l){g.shadowColor=A.primary;g.shadowBlur=20}g.fill();g.shadowBlur=0}else{g.fillStyle=on?'rgba(0,196,220,0.12)':o.hot===l?A.surface:'rgba(0,0,0,0)';g.fill();g.strokeStyle=on||o.hot===l?hexA(A.primary,0.6):A.border;g.lineWidth=1.2;g.stroke()}
+  ico(ic,bx+13,Y+69,14,p?A.bg:on?A.primary:A.fg);txt(l,bx+34,Y+77,{size:14,font:APP,weight:500,color:p?A.bg:A.fg,align:'left'});g.restore();R.btn[l]=[bx+w/2,Y+76]});
+ g.fillStyle=A.border;g.fillRect(X,Y+101,Wd,1);
+ let bt=Y+102;
+ if(o.banner){g.fillStyle=hexA(A.info,0.08);g.fillRect(X,bt,Wd,36);ico('info',X+16,bt+10,16,A.info);txt(ell(o.banner,13,500,Wd-60),X+42,bt+19,{size:13,font:APP,weight:500,color:A.soft,align:'left'});bt+=36;g.fillStyle=A.border;g.fillRect(X,bt,Wd,1);bt+=1}
+ const pw=170;g.fillStyle='#08080f';g.fillRect(X,bt,pw,Y+Hb-bt);g.fillStyle=A.border;g.fillRect(X+pw,bt,1,Y+Hb-bt);
+ let yy=bt+24;txt('Add node',X+16,yy,{size:13,font:APP,weight:500,color:A.muted,align:'left'});
+ PAL.forEach(([sec,items])=>{yy+=28;txt(sec,X+16,yy,{size:12.5,font:APP,weight:500,color:A.muted,align:'left'});items.forEach(it=>{yy+=24;if(o.palHot===it&&!(it in R.pal)){rr(X+8,yy-11,pw-16,22,5);g.fillStyle=A.surface;g.fill()}ico('plus',X+16,yy-6,12,A.soft);txt(it,X+34,yy,{size:13.5,font:APP,weight:500,color:A.fg,align:'left'});if(!(it in R.pal))R.pal[it]=[X+70,yy]})});
+ const sy=Y+Hb-22;g.save();g.globalAlpha*=o.hasStart?0.4:1;if(o.palHot==='Start'){rr(X+8,sy-11,pw-16,22,5);g.fillStyle=A.surface;g.fill()}ico('play',X+16,sy-6,12,A.success);txt('Start',X+34,sy,{size:13.5,font:APP,weight:500,color:A.fg,align:'left'});ico('plus',X+pw-26,sy-6,12,A.muted);g.restore();R.pal.Start=[X+60,sy];
+ const cx0=X+pw+1,cw=Wd-pw-1-280;g.fillStyle='#09090f';g.fillRect(cx0,bt,cw,Y+Hb-bt);g.fillStyle='rgba(255,255,255,0.07)';for(let x=cx0+11;x<cx0+cw;x+=22)for(let y=bt+11;y<Y+Hb;y+=22)g.fillRect(x,y,1.5,1.5);
+ rr(cx0+14,bt+14,124,32,7);g.fillStyle=A.card;g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();['vert','horiz','grid','loop'].forEach((ic,i)=>ico(ic,cx0+22+i*30,bt+22,15,i===3?A.primary:A.muted));
+ const bw=measure(o.name,13,500,APP)+28;rr(cx0+cw/2-bw/2,bt+14,bw,32,7);g.fillStyle=A.card;g.fill();g.strokeStyle=A.border;g.stroke();txt(o.name,cx0+cw/2,bt+31,{size:13,font:APP,weight:500,color:A.fg});
+ const hw=measure('How steps connect',12.5,500,APP)+36;rr(cx0+cw-14-hw,bt+16,hw,28,7);g.strokeStyle=A.border;g.stroke();ico('info',cx0+cw-hw-6,bt+23,13,A.muted);txt('How steps connect',cx0+cw-14-hw+28,bt+31,{size:12.5,font:APP,weight:500,color:A.muted,align:'left'});
+ const ix=X+Wd-280;g.fillStyle=A.bg;g.fillRect(ix,bt,280,Y+Hb-bt);g.fillStyle=A.border;g.fillRect(ix,bt,1,Y+Hb-bt);
+ if(!(o.insp&&o.insp(ix+1,bt,279)!==false))txt('Select a node to edit it.',ix+140,bt+60,{size:13.5,font:APP,weight:500,color:A.muted});
+ return {...R,cx0,cw,bt,ct:bt+58,cb:Y+Hb,ix}}
+/* inspector building blocks (CoreWorkflowInspector + CoreParameterForm) */
+function inspHead(x,y,w,title){txt(title,x+16,y+28,{size:15,font:APP,weight:600,color:A.fg,align:'left'});ico('trash',x+w-34,y+19,16,A.muted);return y+58}
+function inField(x,y,w,label,val,o={}){txt(label,x,y,{size:13,font:APP,weight:600,color:A.fg,align:'left'});const h=o.h||30;rr(x,y+12,w,h,6);g.fillStyle='#0b0b14';g.fill();g.strokeStyle=o.focus?hexA(A.primary,0.75):A.border;g.lineWidth=o.focus?1.5:1;g.stroke();
+ if(o.h){wrap(val,12.5,500,w-20,MONO).slice(0,Math.floor((h-8)/17)).forEach((l,i)=>txt(l,x+10,y+28+i*17,{size:12.5,font:MONO,weight:500,color:A.fg,align:'left'}))}
+ else if(val)txt(val,x+10,y+12+h/2+1,{size:13,font:APP,weight:500,color:o.ph?A.muted:A.fg,align:'left'});
+ return y+12+h+24}
+function plusChips(x,y,list,maxW,size=12.5){let cx=x,cy=y;list.forEach(l=>{const w=measure(l,size,500,APP)+30;if(cx+w>x+maxW&&cx>x){cx=x;cy+=32}rr(cx,cy,w,26,6);g.strokeStyle=A.border;g.lineWidth=1;g.stroke();ico('plus',cx+8,cy+7,12,A.soft);txt(l,cx+24,cy+13,{size,font:APP,weight:500,color:A.fg,align:'left'});cx+=w+6});return cy+26+22}
+function inSec(x,y,label){txt(label,x,y,{size:14,font:APP,weight:700,color:A.fg,align:'left'});return y+14}
+function hint(x,y,w,s){const ls=wrap(s,12,400,w,APP);ls.forEach((l,i)=>txt(l,x,y+i*16,{size:12,font:APP,weight:400,color:A.muted,align:'left'}));return y+ls.length*16+16}
+
+/* node box: icon, custom name + piece name, one-line summary, one output handle per outcome (as on the real canvas) */
+function geo(n){const piece=n.k!=='start'&&n.k!=='end';n.h=n.k==='start'?34:26+(n.sub?18:0)+(piece?22:6);n.op={};n.in=[n.x+n.w/2,n.y];
+ if(n.k==='start')n.op.start=[n.x+n.w/2,n.y+n.h];
+ if(piece){let px=n.x+11;(n.outs||[]).forEach(o=>{const wd=measure(o,11.5,500,APP);n.op[o]=[px+wd/2,n.y+n.h];px+=wd+9})}return n}
+function nodeBox(n,lt,o={}){const st=o.st||'idle',a=o.a??1;if(a<=0)return;const col=n.k==='start'?A.success:n.k==='end'?A.violet:A.primary,bc=st==='fail'?A.danger:st==='ok'?A.success:st==='active'?A.info:col;
+ g.save();const s=eBack(clamp(a));g.globalAlpha*=clamp(a*3);g.translate(n.x+n.w/2,n.y+n.h/2);g.scale(s,s);g.translate(-(n.x+n.w/2),-(n.y+n.h/2));
+ if(o.sel){rr(n.x-4,n.y-4,n.w+8,n.h+8,10);g.strokeStyle=hexA(A.primary,0.45);g.lineWidth=1.2;g.stroke()}
+ rr(n.x,n.y,n.w,n.h,7);g.fillStyle=st==='ok'?'#0c1814':st==='fail'?'#1c0f10':A.card;if(st!=='idle'||o.sel){g.shadowColor=o.sel&&st==='idle'?A.primary:bc;g.shadowBlur=st==='active'?26:16}g.fill();g.shadowBlur=0;g.lineWidth=o.sel?2.2:1.6;g.strokeStyle=hexA(bc,st==='idle'&&!o.sel?0.8:1);g.stroke();
+ const ic=n.k==='start'?'play':n.k==='end'?'flag':n.ic||'spark';ico(ic,n.x+10,n.y+(n.k==='start'?10:7),13,A.fg);
+ const tw=n.w-(st!=='idle'?52:38),t1=ell(n.title,13,600,tw);txt(t1,n.x+29,n.y+(n.k==='start'?17:14),{size:13,font:APP,weight:600,color:A.fg,align:'left'});
+ if(n.type&&t1===n.title){const w1=measure(n.title,13,600,APP),room=tw-w1-6;if(room>34)txt(ell(n.type,12,500,room),n.x+35+w1,n.y+14,{size:12,font:APP,weight:500,color:A.muted,align:'left'})}
+ if(n.sub)txt(ell(n.sub,11.5,500,n.w-22,MONO),n.x+11,n.y+33,{size:11.5,font:MONO,weight:500,color:A.muted,align:'left'});
+ if(n.outs&&n.k!=='start'&&n.k!=='end'){const lit=o.lit||{};let px=n.x+11;n.outs.forEach(w=>{txt(w,px,n.y+n.h-11,{size:11.5,font:APP,weight:500,color:lit[w]||A.primary,align:'left'});px+=measure(w,11.5,500,APP)+9})}
+ if(st==='active')liveDot(n.x+n.w-14,n.y+13,A.info,lt);if(st==='ok')ico('check',n.x+n.w-24,n.y+5,15,A.success,2.6);if(st==='fail')ico('x',n.x+n.w-24,n.y+5,15,A.danger,2.6);
+ g.restore()}
+function polyAt(pts,p){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}let d=p*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const f=seg[i]?d/seg[i]:0;return[lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)]}d-=seg[i]}return pts[pts.length-1]}
+/* orthogonal route from an outcome handle to a node's top input; targets above go round a side lane */
+function orth(a,b,lane,dx=0){const bx=b[0]+dx;if(b[1]>a[1]+18){if(Math.abs(a[0]-bx)<1)return[a,[bx,b[1]]];const my=a[1]+Math.min(14,(b[1]-a[1])/2);return[a,[a[0],my],[bx,my],[bx,b[1]]]}
+ return[a,[a[0],a[1]+10],[lane,a[1]+10],[lane,b[1]-12],[bx,b[1]-12],[bx,b[1]]]}
+function wire(pts,o={}){const p=o.p??1;if(p<=0)return;const col=o.col||'rgba(255,255,255,0.3)';g.save();g.strokeStyle=col;g.lineWidth=o.w||1.4;if(o.glow){g.shadowColor=col;g.shadowBlur=12}if(o.dash){g.setLineDash(o.dash);g.lineDashOffset=o.off||0}
+ let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ let rem=p*L;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=0;i<seg.length&&rem>0;i++){const f=Math.min(1,rem/(seg[i]||1));g.lineTo(lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f));rem-=seg[i]}g.stroke();g.setLineDash([]);g.shadowBlur=0;
+ if(p>=0.999){const [ex,ey]=pts[pts.length-1],[px,py]=pts[pts.length-2],a=Math.atan2(ey-py,ex-px);g.fillStyle=col;g.beginPath();g.moveTo(ex,ey);g.lineTo(ex-8*Math.cos(a-0.45),ey-8*Math.sin(a-0.45));g.lineTo(ex-8*Math.cos(a+0.45),ey-8*Math.sin(a+0.45));g.closePath();g.fill();
+  if(o.label){const [lx,ly]=o.at||polyAt(pts,o.lp??0.5),w=measure(o.label,11.5,500,APP)+12;rr(lx-w/2,ly-9,w,18,4);g.fillStyle='#0a0a12';g.fill();txt(o.label,lx,ly+1,{size:11.5,font:APP,weight:500,color:o.lcol||A.muted})}}
+ g.restore()}
+function token(pts,p,col){const [x,y]=polyAt(pts,eIO(clamp(p)));g.save();g.globalCompositeOperation='lighter';g.fillStyle='#fff';g.shadowColor=col;g.shadowBlur=24;g.beginPath();g.arc(x,y,6,0,TAU);g.fill();g.restore()}
+
+/* ---------- scene: intro (cold open, logo pill) ---------- */
+function sIntro(lt,t){
+ if(lt<4){const e=eIn(P(lt,0,3.7)),fo=1-P(lt,3.7,3.9);g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<220;i++){const a0=rnd(i)*TAU,r0=480+rnd(i+3)*1100,ang=a0+e*4+lt*0.25,r=r0*(1-e),x=W/2+Math.cos(ang)*r,y=H/2+Math.sin(ang)*r*0.6,col=[B.cyan,B.violet,B.mid][i%3],s=1.4+rnd(i+4)*3;
+   g.globalAlpha=clamp(lt/0.8)*(0.3+0.7*rnd(i+9))*fo;g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
+   if(e>0.25){const a2=ang-0.1,r2=r*1.1;g.strokeStyle=col;g.lineWidth=s*0.7;g.beginPath();g.moveTo(x,y);g.lineTo(W/2+Math.cos(a2)*r2,H/2+Math.sin(a2)*r2*0.6);g.stroke()}}
+  const cr=8+e*80,cg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,cr*3);cg.addColorStop(0,'rgba(255,255,255,0.95)');cg.addColorStop(0.3,'rgba(28,203,226,0.6)');cg.addColorStop(1,'rgba(163,116,219,0)');
+  g.globalAlpha=clamp(lt)*fo;g.fillStyle=cg;g.beginPath();g.arc(W/2,H/2,cr*3,0,TAU);g.fill();g.restore();
+  const a=1-P(lt,3.4,3.75);
+  txt(typed(T('Episode 3','Episodio 3'),P(lt,0.5,1.2))+(lt<1.8&&cursorOn(lt)?'▋':''),W/2,H-250,{size:30,font:MONO,weight:500,color:B.tc,alpha:a*clamp(lt*2)});
+  if(lt>1.6){const bp=eIO(P(lt,1.7,3.3)),bw=520,bx=W/2-bw/2,by=H-202;g.save();g.globalAlpha*=a;rr(bx,by,bw,6,3);g.fillStyle='rgba(255,255,255,0.08)';g.fill();
+   if(bp>0.01){rr(bx,by,bw*bp,6,3);g.fillStyle=bp>=1?gradX(bx,bx+bw,[A.success,B.cyan]):gradX(bx,bx+bw,BRAND);g.shadowColor=bp>=1?A.success:B.cyan;g.shadowBlur=18;g.fill()}g.restore();
+   txt(`${T('verifying…','verificando…')} ${Math.round(bp*100)}%${bp>=1?'  ✓':''}`,W/2,H-164,{size:20,font:MONO,weight:500,color:bp>=1?A.success:B.muted,alpha:a})}}
+ if(lt>=3.75){const lp=lt-3.75;
+  for(let k=0;k<2;k++){const sp=P(lp,k*0.08,0.8+k*0.1);if(sp>0&&sp<1){g.save();g.strokeStyle=k?B.violet:B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=g.strokeStyle;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-80,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+  logoIntro(W/2,H/2-90,lerp(5.6,5.85,P(lp,0,3.75)),lp);
+  const LIT=2*BEAT;if(lp>LIT)flare(W/2,H/2-90,Math.exp(-(lp-LIT)*3)*0.9);
+  g.save();g.globalAlpha*=1-P(lp,2.85,3.25);
+  fade(T('Loops that','Loops que'),W/2-10,H/2+150,lp,1.3,{size:50,weight:700,align:'right',color:B.fg});
+  fade(T('verify.','verifican.'),W/2+10,H/2+150,lp,1.55,{size:50,weight:700,align:'left',color:B.tc});
+  fade(T('Learn Specrails · one concept at a time','Aprende Specrails · concepto a concepto'),W/2,H/2+225,lp,2.0,{size:28,weight:500,color:B.muted,maxW:1500});g.restore()}}
+/* intro logo: rails draw in, the pill rolls in from the left, "specrails" lights up, then the pill rolls off to the right */
+function logoIntro(cx,cy,s,lp){
+ const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=eOut(P(lp,0.3,2*BEAT)),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ const rx0=4+180*rOut,rw=Math.max(0.01,180*rIn-180*rOut);g.fillStyle=hexA(B.rail,0.6);rr(rx0,6,rw,6,3);g.fill();rr(rx0,52,rw,6,3);g.fill();
+ const px=lerp(-182,4,enter)+lerp(0,186,leave);
+ if(lp>0.3&&px<184){g.save();g.beginPath();g.rect(4,0,180,64);g.clip();
+  const mv=(1-enter)+leave;if(mv>0.02){const sl=Math.min(150,mv*260),sg=g.createLinearGradient(px-sl,0,px,0);sg.addColorStop(0,'rgba(28,203,226,0)');sg.addColorStop(1,`rgba(28,203,226,${0.5*Math.min(1,mv*2)})`);g.fillStyle=sg;g.fillRect(px-sl,24,sl,16)}
+  g.save();g.globalAlpha*=0.5+0.5*lit;rr(px,18,180,28,14);g.shadowColor='rgba(28,203,226,0.8)';g.shadowBlur=6+lit*26;g.fillStyle=gradX(px,px+180,[B.cyan,B.violet]);g.fill();g.restore();
+  rr(px+10,21,160,9,4.5);g.fillStyle=`rgba(255,255,255,${0.06+0.12*lit})`;g.fill();
+  g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle=`rgba(10,14,26,${0.2+0.8*lit})`;g.fillText('specrails',px+90,33);
+  const sh=P(lp,2*BEAT+0.05,2*BEAT+0.6);if(sh>0&&sh<1){g.save();rr(px,18,180,28,14);g.clip();const sx=px+lerp(-40,220,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.8)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}
+  g.restore()}
+ g.restore()}
+
+/* ---------- board pieces: spec cards and the rail card (RailRow + RailLoopSelector + RailControls) ---------- */
+const BM={x:WX+230,y:WY+47,w:WW-230,h:WH-47},SPW=480,RX=BM.x+SPW,RCX=RX+14,RCW=372,RY1=BM.y+92,RY2=BM.y+92+262;
+const IMPL_DESC='Plans, builds and reviews each spec, then prepares the delivery.';
+function specCardC(x,y,w,h,s){const [id,pr,title]=s;rr(x,y,w,h,10);g.fillStyle=A.card;g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1.2;g.stroke();
+ txt(id,x+14,y+22,{size:13,font:MONO,weight:500,color:A.muted,align:'left'});const pc=pr==='high'?A.high:A.muted;txt(pr,x+w-14,y+22,{size:13,font:APP,weight:500,color:pc,align:'right'});
+ wrap(title,15.5,600,w-28,APP).slice(0,2).forEach((l,i)=>txt(l,x+14,y+52+i*21,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'}));
+ g.fillStyle=A.border;g.fillRect(x+12,y+h-38,w-24,1);txt('Move to rail →',x+w-14,y+h-19,{size:13,font:APP,weight:500,color:A.highlight,align:'right'})}
+const specPos=i=>({x:BM.x+16+(i%2)*(216+16),y:BM.y+116+Math.floor(i/2)*(140+14),w:216,h:140});
+function boardBase(m,lt,specs,hide,railsLabel){
+ ico('file',m.x+18,m.y+18,18,A.fg);txt('Specs',m.x+44,m.y+28,{size:18,font:APP,weight:600,color:A.fg,align:'left'});
+ rr(m.x+SPW-140,m.y+11,124,34,8);g.fillStyle=A.primary;g.fill();ico('plus',m.x+SPW-128,m.y+19,17,A.bg);txt('New spec',m.x+SPW-106,m.y+28,{size:15,font:APP,weight:600,color:A.bg,align:'left'});
+ let tx=m.x+16;[['Active',String(specs.length)],['All','31'],['Done','11']].forEach(([l,n],i)=>{const w=measure(l+'  '+n,14,500,APP)+24;if(i===0){rr(tx,m.y+58,w,30,7);g.fillStyle=A.surface;g.fill()}txt(l,tx+12,m.y+73,{size:14,font:APP,weight:500,color:i?A.muted:A.fg,align:'left'});txt(n,tx+w-12,m.y+73,{size:14,font:APP,weight:500,color:A.muted,align:'right'});tx+=w+8});
+ g.fillStyle=A.border;g.fillRect(m.x,m.y+100,SPW,1);
+ specs.forEach((s,i)=>{const p=specPos(i);if(i===hide){rr(p.x,p.y,p.w,p.h,10);g.setLineDash([6,6]);g.strokeStyle='rgba(255,255,255,0.12)';g.lineWidth=1.2;g.stroke();g.setLineDash([]);return}const ca=eOut(P(lt,0.15+i*0.06,0.45+i*0.06));g.save();g.globalAlpha*=ca;specCardC(p.x,p.y+(1-ca)*20,p.w,p.h,s);g.restore()});
+ g.fillStyle=A.border;g.fillRect(RX,m.y,1,m.h);
+ txt('Rails',RX+18,m.y+28,{size:18,font:APP,weight:600,color:A.fg,align:'left'});
+ rr(RX+400-96,m.y+12,34,34,8);g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();ico('plus',RX+400-88,m.y+20,18,A.fg);rr(RX+400-55,m.y+12,34,34,8);g.stroke();ico('rocket',RX+400-47,m.y+20,18,A.fg);
+ txt(railsLabel,RX+18,m.y+66,{size:14,font:APP,weight:500,color:railsLabel.includes('running')?A.info:A.muted,align:'left'})}
+function railCard(x,y,w,o){const run=!!o.run,h=250;
+ rr(x,y,w,h,12);g.fillStyle=A.card;g.fill();g.strokeStyle=run?'rgba(137,149,250,0.45)':'rgba(255,255,255,0.12)';g.lineWidth=1.3;g.stroke();
+ [0,1,2].forEach(k=>{g.fillStyle=A.muted;g.fillRect(x+14,y+18+k*5,2,2);g.fillRect(x+19,y+18+k*5,2,2)});
+ if(run)liveDot(x+36,y+24,A.info,o.t);else{g.fillStyle=A.muted;g.beginPath();g.arc(x+36,y+24,4,0,TAU);g.fill()}
+ txt(o.label,x+50,y+24,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});const lw=measure(o.label,15.5,600,APP);txt(o.count,x+60+lw,y+24,{size:13.5,font:APP,weight:500,color:A.muted,align:'left'});
+ const px=x+w-28,py=y+24,pr=o.press?0.86:1;g.save();g.translate(px,py);g.scale(pr,pr);g.beginPath();g.arc(0,0,15,0,TAU);g.fillStyle=run?'rgba(232,85,48,0.18)':'rgba(27,218,129,0.15)';g.fill();if(o.playHot&&!run){g.strokeStyle=A.success;g.lineWidth=1.5;g.stroke()}if(run){g.fillStyle=A.danger;g.fillRect(-5,-5,10,10)}else ico('play',-5,-6,12,A.success,2,true);g.restore();
+ if(run){const lw2=48,lx=px-27-lw2;rr(lx,py-13,lw2,26,6);if(o.logHot){g.fillStyle=A.surface;g.fill()}g.strokeStyle=o.logHot?hexA(A.primary,0.7):A.border;g.lineWidth=1.2;g.stroke();txt('Log',lx+lw2/2,py+1,{size:13,font:APP,weight:500,color:A.fg})}
+ const sa=o.selA??1;
+ if(sa>0.01){g.save();g.globalAlpha*=sa;const sy=y+46;rr(x+12,sy,w-24,92,9);g.fillStyle='#0a0a14';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();
+  rr(x+22,sy+10,w-44,32,7);g.fillStyle=A.surface;g.fill();g.fillStyle=A.claude;g.beginPath();g.arc(x+38,sy+26,4.5,0,TAU);g.fill();txt('Claude Code',x+50,sy+26,{size:13.5,font:APP,weight:600,color:A.fg,align:'left'});txt('Sonnet 5.5',x+w-52,sy+26,{size:13,font:APP,weight:500,color:A.muted,align:'right'});ico('chevd',x+w-46,sy+19,14,A.muted);
+  const ly=sy+50;rr(x+22,ly,w-44,32,7);g.fillStyle=A.surface;g.fill();g.strokeStyle=o.selHot?hexA(A.primary,0.75):A.border;g.lineWidth=o.selHot?1.6:1;g.stroke();
+  if(o.glow>0){g.save();g.shadowColor=A.primary;g.shadowBlur=26*o.glow;rr(x+22,ly,w-44,32,7);g.strokeStyle=hexA(A.primary,0.85*o.glow);g.lineWidth=2;g.stroke();g.restore()}
+  ico('workflow',x+32,ly+8,15,A.primary);txt(o.loop||'Pick a loop…',x+56,ly+16,{size:13.5,font:APP,weight:500,color:o.loop?A.fg:A.muted,align:'left'});ico('chevd',x+w-46,ly+9,14,A.muted);
+  if(o.desc)wrap(o.desc,12.5,400,w-28,APP).slice(0,2).forEach((l,i)=>txt(l,x+14,y+156+i*18,{size:12.5,font:APP,weight:400,color:A.muted,align:'left'}));
+  g.restore()}
+ if(run&&sa<0.99){g.save();g.globalAlpha*=1-sa;const ty=y+84;rr(x+14,ty,w-28,4,2);g.fillStyle='rgba(255,255,255,0.1)';g.fill();const ph=(o.t*0.7)%1;rr(x+14+(w-70)*eIO(ph),ty-2,42,8,4);g.fillStyle=gradX(x,x+w,[A.primary,A.violet]);g.shadowColor=A.primary;g.shadowBlur=12;g.fill();g.shadowBlur=0;
+  txt(`${o.steps} ${o.steps===1?'step':'steps'}`,x+14,y+122,{size:13.5,font:APP,weight:500,color:A.info,align:'left'});g.restore()}
+ const s0=y+196;if(o.spec){rr(x+12,s0,w-24,40,8);g.fillStyle='rgba(255,255,255,0.05)';g.fill();g.strokeStyle='rgba(255,255,255,0.12)';g.lineWidth=1;g.stroke();txt(o.spec[0],x+24,s0+20,{size:13,font:MONO,weight:500,color:A.muted,align:'left'});txt(ell(o.spec[2],14,600,w-110),x+76,s0+20,{size:14,font:APP,weight:600,color:A.fg,align:'left'})}
+ else{rr(x+12,s0,w-24,40,8);g.setLineDash([5,5]);g.strokeStyle=o.dropHot?hexA(A.primary,0.7):'rgba(255,255,255,0.14)';g.lineWidth=1;g.stroke();g.setLineDash([]);txt('Drop a spec onto this rail',x+w/2,s0+20,{size:13,font:APP,weight:500,color:A.muted})}}
+const SEL1=[RCX+RCW/2,RY1+46+50+16],PLAY1=[RCX+RCW-28,RY1+24],SLOT1=[RCX+12,RY1+196],LOG1=[RCX+RCW-28-27-24,RY1+24];
+
+/* ---------- scene 1: a rail runs a loop ---------- */
+const SPECS1=[['#143','high','Stream job events over WebSocket'],['#144','medium','Cost breakdown by command'],['#145','medium','Drag-and-drop ticket order'],['#146','low','Export job reports']];
+function loopRing(lt){const a=eOut(P(lt,0.8,1.3));if(a<=0)return;const cx=330,cy=795,r=92;g.save();g.globalAlpha*=a;
+ g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=2;g.setLineDash([4,8]);g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();g.setLineDash([]);
+ const KF=[[1.3,-90],[2.4,90],[2.8,90],[3.3,0],[3.8,90],[4.5,180],[5.2,270]];let ang=-90;for(let i=0;i<KF.length-1;i++){const [t0,a0]=KF[i],[t1,a1]=KF[i+1];if(lt>=t0)ang=lerp(a0,a1,eIO(P(lt,t0,t1)))}
+ const rad=ang*Math.PI/180,back=lt>2.8&&lt<3.3,trailCol=back?A.warning:B.cyan;
+ g.save();g.strokeStyle=trailCol;g.lineWidth=4;g.shadowColor=trailCol;g.shadowBlur=14;g.beginPath();if(back)g.arc(cx,cy,r,rad,rad+0.7);else g.arc(cx,cy,r,rad-0.7,rad);g.stroke();g.restore();
+ g.save();g.globalCompositeOperation='lighter';g.fillStyle='#fff';g.shadowColor=trailCol;g.shadowBlur=22;g.beginPath();g.arc(cx+Math.cos(rad)*r,cy+Math.sin(rad)*r,7,0,TAU);g.fill();g.restore();
+ const vFail=lt>2.4&&lt<3.8,vOk=lt>=3.8;
+ [[T('Plan','Planifica'),-90],[T('Build','Construye'),0],[T('Verify','Verifica'),90],[T('Review','Revisa'),180]].forEach(([l,d],i)=>{const rd=d*Math.PI/180,x=cx+Math.cos(rd)*r,y=cy+Math.sin(rd)*r,near=Math.abs(((ang-d)%360+540)%360-180)<18;
+  const col=i===2&&vFail?A.danger:i===2&&vOk?A.success:near?B.cyan:B.muted,w=measure(l,17,600)+28;rr(x-w/2,y-17,w,34,17);g.fillStyle=B.s2;g.fill();g.strokeStyle=hexA(col,near||i===2&&(vFail||vOk)?0.9:0.35);g.lineWidth=1.5;g.stroke();txt(l,x,y+1,{size:17,weight:600,color:near||i===2&&(vFail||vOk)?B.fg:B.muted})});
+ if(lt>2.7&&lt<3.6){const fa=eOut(P(lt,2.7,2.9))*(1-P(lt,3.4,3.6));txt('↺ '+T('fix','corrige'),cx+r*0.92,cy+r*0.58,{size:16,font:MONO,weight:600,color:A.warning,align:'left',alpha:fa})}
+ ico('workflow',cx-10,cy-30,20,B.cyan);txt('Implement',cx,cy+8,{size:16,font:MONO,weight:600,color:B.fg});
+ if(lt>5.2){ico('check',cx-10,cy+20,20,A.success,2.6);burst(cx,cy,lt-5.2,A.success,14,3)}
+ burst(cx,cy+r,lt-2.4,A.danger,10,1);burst(cx,cy+r,lt-3.8,A.success,10,2);g.restore()}
+function sWhat(lt,t){
+ caption(lt,T('01 · RAILS RUN LOOPS','01 · LOS RAÍLES EJECUTAN LOOPS'),T('A rail runs','Un raíl ejecuta'),T('a loop.','un loop.'),T('Every spec on the rail goes through it','Cada spec del raíl pasa por él'),T('until its checks pass.','hasta que pasa sus checks.'));
+ loopRing(lt);
+ const PL=4.2,run=lt>PL;g.save();winIn(lt);
+ appWin({view:'board'},m=>{
+  boardBase(m,lt,SPECS1,-1,run?'1 running · 2 rails':'2 rails');
+  const sa=run?1-eOut(P(lt,PL,PL+0.45)):1,hov=lt>1.1&&lt<3.6;
+  railCard(RCX,RY1,RCW,{label:'Rail 1',count:'1 spec',t:lt,run,selA:sa,loop:'Implement',desc:IMPL_DESC,spec:['#142','high','Google sign-in + system theme'],glow:hov?0.5+0.5*Math.sin(lt*5):0,selHot:hov,playHot:lt>3.7&&lt<PL+0.2,press:lt>PL&&lt<PL+0.14,steps:Math.min(9,1+Math.floor(Math.max(0,lt-PL-0.4)*1.4))});
+  railCard(RCX,RY2,RCW,{label:'Rail 2',count:'0 specs',t:lt,loop:'Implement',desc:IMPL_DESC});
+  ripple(PLAY1[0],PLAY1[1],lt-PL,A.success,200);
+  const ta=eOut(P(lt,1.3,1.6))*(1-P(lt,3.4,3.7));if(ta>0){const s='Loop — run a published automation loop against the rail\'s specs',w=measure(s,13,500,APP)+24,x=RCX+RCW-12-w,y=SEL1[1]-56;g.save();g.globalAlpha*=ta;rr(x,y,w,30,7);g.fillStyle='#1d1d30';g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=20;g.fill();g.shadowBlur=0;txt(s,x+12,y+15,{size:13,font:APP,weight:500,color:A.fg,align:'left'});g.restore()}});
+ g.restore();
+ if(run)flare(PLAY1[0],PLAY1[1],Math.exp(-(lt-PL)*3)*0.7,A.success);
+ cursorPath(lt,[[0,1500,1000],[1.0,SEL1[0]+40,SEL1[1]+6],[3.4,SEL1[0]+60,SEL1[1]+10],[PL-0.1,PLAY1[0]+4,PLAY1[1]+4],[PL,PLAY1[0]+4,PLAY1[1]+4,1],[PL+0.9,PLAY1[0]-160,PLAY1[1]+300]])}
+
+/* ---------- scene 2: the Loops library (LoopsPage) ---------- */
+const BUILTIN=[['Implement','44 nodes',['Edit']],['Fix PR CI','12 nodes',['Run on a PR…','Edit']],['Test in Mobile Device','8 nodes',['Run on a device…','Edit']]];
+const TPL=[['Ship & Green','CI',1,['CI','testing'],"Fully autonomous: run the loop's implementation steps for the spec, then verify with the project's configured checks and refine (fix) on failure."],
+ ['Verify Pass','Testing',0,['testing','quality'],"Autonomous verify-and-fix: run the project's configured build/lint/tests through Core's verify piece, then refine on failure."],
+ ['Lint & Fix','Quality',1,['quality','lint'],"The agent detects and runs the project's linter and fixes every issue, iterating until the codebase is clean."],
+ ['Type Safe','Quality',1,['quality','types'],"The agent detects and runs the project's type checker and resolves every error, iterating until it passes cleanly."]];
+function sLibrary(lt){
+ caption(lt,T('02 · THE LOOPS LIBRARY','02 · LA BIBLIOTECA DE LOOPS'),T('Start from','Empieza con'),T('Implement.','Implement.'),T('The built-in loop, on every rail.','El loop integrado, en todos los raíles.'),T('Or start from a gallery template.','O parte de una plantilla de la galería.'));
+ fade(T('Also built in','También integrados'),110,664,lt,3.2,{size:18,font:MONO,weight:600,color:B.muted,align:'left',ls:2});
+ let cx=110;['Fix PR CI','Test in Mobile Device'].forEach((l,i)=>{const st=3.4+i*0.25;chipB(cx,716,l,i?A.intent:A.warning,P(lt,st,st+0.35));cx+=chipBW(l)+14});
+ fade(T('When Core supports host tasks','Cuando Core admite host tasks'),110,772,lt,3.9,{size:21,weight:500,color:B.muted,align:'left',maxW:560});
+ let edit=[0,0],useT=[0,0];const EDT=6.6;g.save();winIn(lt);
+ appWin({ws:'Loops'},m=>{
+  txt('Loops',m.x+24,m.y+34,{size:22,font:APP,weight:700,color:A.fg,align:'left'});
+  txt('Reusable automation loops — shared across all your projects.',m.x+24,m.y+62,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'});
+  let bx=m.x+m.w-24;const nb=measure('New loop',14,600,APP)+44;bx-=nb;rr(bx,m.y+18,nb,34,8);g.fillStyle=A.primary;g.fill();ico('plus',bx+12,m.y+27,16,A.bg);txt('New loop',bx+34,m.y+35,{size:14,font:APP,weight:600,color:A.bg,align:'left'});
+  const ib=measure('Import',14,500,APP)+28;bx-=ib+8;rr(bx,m.y+18,ib,34,8);g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();txt('Import',bx+ib/2,m.y+35,{size:14,font:APP,weight:500,color:A.fg});
+  g.fillStyle=A.border;g.fillRect(m.x,m.y+84,m.w,1);
+  txt('Built-in',m.x+24,m.y+110,{size:15,font:APP,weight:600,color:A.fg,align:'left'});
+  const cw=(m.w-48-24)/3;
+  BUILTIN.forEach(([n,cnt,btns],i)=>{const x=m.x+24+i*(cw+12),y=m.y+126,h=134,a=eOut(P(lt,0.2+i*0.1,0.6+i*0.1));if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(0,(1-a)*16);
+   const hl=i===0?eOut(P(lt,5.8,6.2)):(lt>3.4+i*0.25?Math.exp(-(lt-3.4-i*0.25)*1.2):0),hc=i===0?A.primary:i===1?A.warning:A.intent;
+   rr(x,y,cw,h,10);g.fillStyle=A.card;if(hl>0.05){g.shadowColor=hc;g.shadowBlur=24*hl}g.fill();g.shadowBlur=0;g.strokeStyle=hl>0.05?hexA(hc,0.3+0.6*hl):'rgba(255,255,255,0.1)';g.lineWidth=1.3;g.stroke();
+   rr(x+14,y+16,16,16,4);g.strokeStyle='rgba(255,255,255,0.25)';g.lineWidth=1.2;g.stroke();
+   txt(ell(n,15.5,600,cw-60),x+40,y+25,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});
+   let px=x+14;px+=pill(px,y+56,'Built-in',A.muted,{dot:false})+6;pill(px,y+56,'Published',A.success);
+   txt(cnt,x+14,y+84,{size:13,font:APP,weight:500,color:A.muted,align:'left'});
+   let bx2=x+14;btns.forEach(b=>{const hot=i===0&&b==='Edit'&&lt>EDT-0.5&&lt<EDT+0.3,pr=hot&&lt>EDT&&lt<EDT+0.14?0.92:1;g.save();g.translate(bx2+30,y+112);g.scale(pr,pr);g.translate(-(bx2+30),-(y+112));const w=sBtn(bx2,y+112,b,{hot});g.restore();if(i===0&&b==='Edit')edit=[bx2+w/2,y+112];bx2+=w+6});
+   [0,1,2].forEach(k=>{g.fillStyle=A.muted;g.beginPath();g.arc(x+cw-30+k*6,y+112,1.6,0,TAU);g.fill()});
+   g.restore()});
+  const ty=m.y+290;txt('Templates',m.x+24,ty,{size:15,font:APP,weight:600,color:A.fg,align:'left'});
+  const ga=eOut(P(lt,0.6,1.0));g.save();g.globalAlpha*=ga;
+  rr(m.x+24,ty+18,240,32,8);g.strokeStyle=A.border;g.lineWidth=1.1;g.stroke();ico('search',m.x+34,ty+27,14,A.muted);txt('Search templates…',m.x+56,ty+35,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'});
+  let chx=m.x+276;[['CI','3'],['Testing','2'],['Quality','3'],['DevOps','1']].forEach(([c,n])=>{const s=c+'  '+n,w=measure(s,13,500,APP)+22;rr(chx,ty+21,w,26,13);g.strokeStyle=A.border;g.stroke();txt(c,chx+11,ty+35,{size:13,font:APP,weight:500,color:A.soft,align:'left'});txt(n,chx+w-11,ty+35,{size:13,font:APP,weight:500,color:A.muted,align:'right'});chx+=w+6});
+  g.restore();
+  const tw=(m.w-48-12)/2;
+  TPL.forEach(([n,cat,needs,tags,desc],i)=>{const x=m.x+24+(i%2)*(tw+12),y=ty+64+Math.floor(i/2)*170,h=158,a=eOut(P(lt,0.8+i*0.12,1.2+i*0.12));if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(0,(1-a)*16);
+   const hot=i===2&&lt>4.2&&lt<5.6;rr(x,y,tw,h,10);g.fillStyle=A.card;g.fill();g.strokeStyle=hot?hexA(A.primary,0.6):'rgba(255,255,255,0.1)';g.lineWidth=1.2;g.stroke();
+   ico('spark',x+14,y+13,16,A.primary);txt(n,x+38,y+22,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});pill(x+46+measure(n,15.5,600,APP),y+22,cat,A.info,{dot:false});
+   const ls=wrap(desc,13,400,tw-28,APP);ls.slice(0,2).forEach((l,k)=>txt(k===1&&ls.length>2?ell(l+' …',13,400,tw-28):l,x+14,y+52+k*19,{size:13,font:APP,weight:400,color:A.muted,align:'left'}));
+   let cxx=x+14;cxx+=pill(cxx,y+104,needs?'Needs spec':'Standalone',needs?A.highlight:A.success,{dot:false})+6;tags.forEach(tg=>{cxx+=pill(cxx,y+104,tg,A.muted,{dot:false})+6});
+   const uw=measure('Use template',13,500,APP)+22,ux=x+tw-14-uw;sBtn(ux,y+138,'Use template',{hot});if(i===2)useT=[ux+uw/2,y+138];const pw2=measure('Preview',13,500,APP)+22;sBtn(ux-pw2-6,y+138,'Preview');
+   g.restore()})});
+ g.restore();
+ cursorPath(lt,[[0,1520,1000],[1.6,1500,900],[4.4,useT[0]+10,useT[1]+6],[5.4,useT[0]+14,useT[1]+8],[EDT-0.1,edit[0]+4,edit[1]+4],[EDT,edit[0]+4,edit[1]+4,1],[7.5,edit[0]+4,edit[1]+4]])}
+
+/* ---------- scene 3: inside Implement (the built-in graph in the Loop Builder) ---------- */
+const IMPL_BANNER='Built-in loop. You are editing the built-in itself: once published, your changes apply to every rail, agent-chat launch and companion that uses it.';
+function implGraph(c){const w=178,cA=c.cx0+22,cB=cA+w+34,cC=cB+w+34,r=i=>c.ct+i*90;
+ const N={st:{k:'start',title:'Start',x:cA,y:r(0)},
+  arch:{title:'Architect',type:'Agent step',sub:'plan',outs:['next','invalid','failed'],x:cA,y:r(1)},
+  val:{title:'Validate OpenSpec',ic:'check',outs:['pass','fail','failed'],x:cA,y:r(2)},
+  frz:{title:'Freeze approved artifacts',type:'Artifact contract',ic:'file',outs:['pass','fail','failed'],x:cA,y:r(3)},
+  dev:{title:'Developer',type:'Agent step',sub:'build',outs:['next','invalid','failed'],x:cA,y:r(4)},
+  tsk:{title:'Check artifacts and completed tasks',ic:'file',outs:['pass','fail','failed'],x:cA,y:r(5)},
+  ver:{title:'Verify candidate',type:'Verify',ic:'check',outs:['pass','fail','failed','blocked'],x:cB,y:r(0)},
+  rev:{title:'Reviewer',type:'Agent step',sub:'assess',outs:['next','invalid','failed'],x:cB,y:r(1)},
+  pol:{title:'Review acceptance policy',type:'Condition',ic:'branch',outs:['true','false'],x:cB,y:r(2)},
+  arc:{title:'Archive OpenSpec',ic:'layers',outs:['next','failed'],x:cB,y:r(3)},
+  va:{title:'Verify archived candidate',type:'Verify',ic:'check',outs:['pass','fail','failed'],x:cB,y:r(4)},
+  end:{k:'end',title:'End',sub:'success',x:cB,y:r(5)},
+  bud:{title:'Check automatic correction budget',type:'Condition',ic:'branch',outs:['true','false'],x:cC,y:r(1)},
+  fix:{title:'Fixer',type:'Agent step',sub:'correct',outs:['next','invalid','failed'],x:cC,y:r(2)}};
+ for(const k in N){N[k].w=w;geo(N[k])}
+ const lAB=cA+w+17,lBC=cB+w+17;
+ const E={E1:[orth(N.st.op.start,N.arch.in)],E2:[orth(N.arch.op.next,N.val.in),'next'],E3:[orth(N.val.op.pass,N.frz.in),'pass'],E4:[orth(N.frz.op.pass,N.dev.in),'pass'],E5:[orth(N.dev.op.next,N.tsk.in),'next'],
+  E6:[orth(N.tsk.op.pass,N.ver.in,lAB),'pass'],E7:[orth(N.ver.op.pass,N.rev.in),'pass'],E8:[orth(N.rev.op.next,N.pol.in),'next'],E9:[orth(N.pol.op.true,N.arc.in),'true'],E10:[orth(N.arc.op.next,N.va.in),'next'],E11:[orth(N.va.op.pass,N.end.in),'pass'],
+  E12:[orth(N.ver.op.fail,N.bud.in),'fail'],E13:[orth(N.bud.op.true,N.fix.in),'true'],
+  E14:[[N.fix.op.next,[N.fix.op.next[0],N.tsk.y-12],[N.tsk.in[0]+36,N.tsk.y-12],[N.tsk.in[0]+36,N.tsk.y]],'next'],
+  E15:[orth(N.pol.op.false,N.bud.in,lBC,36),'false']};
+ return {N,E}}
+const IM_SEQ=[['E1','arch'],['E2','val'],['E3','frz'],['E4','dev'],['E5','tsk'],['E6','ver'],['E12','bud',1],['E13','fix'],['E14','tsk'],['E6','ver'],['E7','rev',1],['E8','pol'],['E9','arc'],['E10','va'],['E11','end']];
+const IM_T=(()=>{let t=0.7;return IM_SEQ.map(([e,n,p])=>{if(p)t+=0.5;const r=[e,n,t,t+0.24];t+=0.28;return r})})();
+const VER_FAIL=IM_T[5][3],VER_PASS=IM_T[9][3],IM_END=IM_T[14][3];
+function inspVerify(x,y,w){let yy=inspHead(x,y,w,'Verify');yy=inField(x+16,yy,w-32,'Name','Verify candidate');yy=inSec(x+16,yy,'params');yy=plusChips(x+16,yy,['additionalCommandsFrom','maxConcurrency','setup'],w-32);
+ yy=inField(x+16,yy,w-32,'commands','configured');yy=inField(x+16,yy,w-32,'hostBlockers','true');yy=inSec(x+16,yy,'retry');plusChips(x+16,yy,['maxAttempts','backoffMs','retryOn'],w-32)}
+function sInside(lt,t){
+ caption(lt,T('03 · INSIDE IMPLEMENT','03 · DENTRO DE IMPLEMENT'),T('Plan. Build.','Planifica. Construye.'),T('Verify. Review.','Verifica. Revisa.'),T('Checks fail? A fixer corrects','¿Fallan los checks? Un fixer corrige'),T('and verification runs again.','y la verificación vuelve a correr.'));
+ const SELT=0.5;let vc=[0,0],endPt=null;g.save();winIn(lt);
+ appWin(BWIN,m=>{
+  const c=builder(m,{name:'Implement',banner:IMPL_BANNER,insp:lt>SELT?(x,y,w)=>inspVerify(x,y,w):null});
+  const {N,E}=implGraph(c);vc=[N.ver.x+N.ver.w/2,N.ver.y+N.ver.h/2];endPt=[N.end.x+N.end.w/2,N.end.y+N.end.h/2];
+  g.save();g.beginPath();g.rect(c.cx0,c.bt+50,c.cw,c.cb-c.bt-50);g.clip();
+  const ga=eOut(P(lt,0.1,0.5));g.globalAlpha*=ga;
+  const done={},moving=[];for(const [e,n,t0,t1] of IM_T){if(lt>=t1)done[e]=1;else if(lt>=t0)moving.push([e,P(lt,t0,t1)])}
+  for(const k in E){const [pts,label]=E[k],red=k==='E12',grn=k==='E7'||k==='E11';const col=done[k]?(red?A.danger:grn?A.success:hexA(A.primary,0.75)):'rgba(255,255,255,0.28)';
+   wire(pts,{label,col,lcol:done[k]?(red?A.danger:grn?A.success:A.primary):A.muted,w:done[k]?2:1.3,glow:!!done[k]})}
+  const arr={};for(const [e,n,t0,t1] of IM_T)if(lt>=t1)(arr[n]=arr[n]||[]).push(t1);
+  for(const k in N){const n=N[k],a=arr[k],lastT=a?a[a.length-1]:null;let st='idle';
+   if(k==='st')st=lt>0.7?'ok':'active';else if(a){st=lt-lastT<0.28?'active':'ok';if(k==='ver'&&lt>=VER_FAIL+0.12&&lt<VER_PASS)st='fail';if(k==='end')st='ok'}
+   const lit={};if(k==='ver'){if(lt>=VER_FAIL+0.1&&lt<VER_PASS)lit.fail=A.danger;if(lt>=VER_PASS+0.1)lit.pass=A.success}
+   nodeBox(n,lt,{st,lit,sel:k==='ver'&&lt>SELT})}
+  for(const [e,p] of moving)token(E[e][0],p,e==='E12'?A.danger:A.primary);
+  burst(vc[0],vc[1],lt-VER_FAIL-0.12,A.danger,14,2);burst(vc[0],vc[1],lt-VER_PASS,A.success,14,3);burst(endPt[0],endPt[1],lt-IM_END,A.success,22,5);
+  g.restore()});
+ g.restore();
+ if(lt>IM_END)flare(endPt[0],endPt[1],Math.exp(-(lt-IM_END)*3)*0.7,A.success);
+ cursorPath(lt,[[0,1560,1000],[SELT-0.1,vc[0]+30,vc[1]+4],[SELT,vc[0]+30,vc[1]+4,1],[1.4,1600,1010]])}
+
+/* ---------- scenes 4-5: design your own (New loop) ---------- */
+function myGraph(c,named){const w=186,c0=c.cx0+110,c1=c0+w+84,y0=c.ct;
+ const N={st:{k:'start',title:'Start',x:c0,y:y0},
+  work:{title:named?'Lint':'Prompt',type:named?'Prompt':null,sub:named?'Detect the linter, fix every issue for {{spec.title}}':null,outs:['next','failed'],x:c0,y:y0+72},
+  ver:{title:'Verify',ic:'check',outs:['pass','fail','failed'],x:c0,y:y0+180},
+  dec:{title:named?'Decide':'Decision',type:named?'Decision':null,ic:'branch',sub:named?'loop-decider':null,outs:['continue','stop','failed'],x:c0,y:y0+290},
+  fix:{title:named?'Fix':'Prompt',type:named?'Prompt':null,sub:named?'{{cmd:fix}}':null,outs:['next','failed'],x:c1,y:y0+290},
+  done:{k:'end',title:'End',sub:'success',x:c0,y:y0+430},
+  fail:{k:'end',title:'End',sub:'failure',x:c1,y:y0+430}};
+ for(const k in N){N[k].w=w;geo(N[k])}
+ const lR=c1+w+18,lL=c0-26;
+ const E={a:[orth(N.st.op.start,N.work.in)],b:[orth(N.work.op.next,N.ver.in),'next'],c:[orth(N.ver.op.pass,N.dec.in),'pass'],d:[orth(N.ver.op.fail,N.fix.in),'fail'],
+  e:[orth(N.fix.op.next,N.ver.in,lR,40),'next'],f:[orth(N.dec.op.stop,N.done.in),'stop'],g:[orth(N.dec.op.continue,N.work.in,lL,-40),'continue'],
+  h:[orth(N.dec.op.failed,N.fail.in,0,-30),'failed'],i:[orth(N.fix.op.failed,N.fail.in,0,30),'failed']};
+ return {N,E}}
+const DROPS=[['Prompt',1.0,1.45,'work'],['Verify',1.7,2.15,'ver'],['Decision',2.4,2.85,'dec'],['Prompt',3.1,3.55,'fix'],['End',3.75,4.15,'done'],['End',4.25,4.6,'fail']];
+const BORN={st:0.75,work:1.45,ver:2.15,dec:2.85,fix:3.55,done:4.15,fail:4.6};
+const WIRES=[['b',4.85,5.25],['a',5.3,5.6],['c',5.45,5.75],['d',5.6,5.9],['e',5.75,6.1],['f',5.9,6.2],['g',6.05,6.4],['h',6.2,6.5],['i',6.3,6.6]];
+function inspNew(x,y,w,key){if(!key||key==='st')return false;
+ if(key==='done'||key==='fail'){let yy=inspHead(x,y,w,'End');yy=inField(x+16,yy,w-32,'Name','');yy=inSec(x+16,yy,'params');inField(x+16,yy+6,w-32,'outcome',key==='done'?'success':'failure');return}
+ const piece={work:'Prompt',fix:'Prompt',ver:'Verify',dec:'Decision'}[key];let yy=inspHead(x,y,w,piece);yy=inField(x+16,yy,w-32,'Name','');yy=inSec(x+16,yy,'params');
+ if(piece==='Prompt'){yy=plusChips(x+16,yy,['access','sentinel','roleId'],w-32);inField(x+16,yy,w-32,'text','',{h:90})}
+ else if(piece==='Verify'){yy=plusChips(x+16,yy,['additionalCommandsFrom','maxConcurrency','setup'],w-32);inField(x+16,yy,w-32,'commands','configured')}
+ else{yy=plusChips(x+16,yy,['timeoutMs','idleTimeoutMs'],w-32);yy=inField(x+16,yy,w-32,'roleId','');inField(x+16,yy,w-32,'goal','',{h:78})}}
+function sBuild(lt,t){
+ caption(lt,T('04 · DESIGN YOUR OWN','04 · DISEÑA EL TUYO'),T('New loop.','New loop.'),T('Wire it up.','Conéctalo.'),T('Add pieces from the palette,','Añade piezas desde la paleta'),T('connect each outcome to a step.','y une cada salida con un paso.'));
+ const NAMET=6.4,name=lt<NAMET?'New loop':typed('Lint until clean',P(lt,NAMET+0.1,NAMET+0.75));
+ let R0=null,G0=null,ghost=null;g.save();winIn(lt);
+ appWin(BWIN,m=>{
+  let sel=null;for(const k in BORN)if(lt>=BORN[k])sel=k;if(lt>4.7)sel=null;
+  const hotLbl=(DROPS.find(([l,a,b])=>lt>=a-0.25&&lt<a+0.05)||[])[0]||(lt>0.45&&lt<0.8?'Start':undefined);
+  const c=builder(m,{name,t:lt,nameEdit:lt>NAMET-0.05,hasStart:lt>=BORN.st,palHot:hotLbl,insp:(x,y,w)=>inspNew(x,y,w,sel)});R0=c;
+  const {N,E}=myGraph(c,false);G0={N,E};
+  g.save();g.beginPath();g.rect(c.cx0,c.bt+50,c.cw,c.cb-c.bt-50);g.clip();
+  for(const [k,a,b] of WIRES){const [pts,label]=E[k];wire(pts,{p:eIO(P(lt,a,b)),label,col:hexA(A.primary,0.7),lcol:A.primary,w:1.6})}
+  for(const k in N){const b=BORN[k];if(lt<b)continue;nodeBox(N[k],lt,{a:P(lt,b,b+0.35),sel:sel===k})}
+  g.restore();
+  const dr=DROPS.find(([l,a,b])=>lt>=a&&lt<b);if(dr){const [l,a,b,key]=dr,from=c.pal[l]||c.pal.Start,n=N[key],e=eIO(P(lt,a,b));ghost=[lerp(from[0],n.x+n.w/2,e),lerp(from[1],n.y+20,e),l]}});
+ g.restore();
+ if(ghost){const [gx,gy,l]=ghost,w=measure(l,13,600,APP)+40;g.save();g.globalAlpha*=0.85;rr(gx-w/2,gy-17,w,34,7);g.fillStyle=A.card;g.shadowColor=A.primary;g.shadowBlur=18;g.fill();g.shadowBlur=0;g.strokeStyle=A.primary;g.lineWidth=1.6;g.stroke();txt(l,gx,gy+1,{size:13,font:APP,weight:600,color:A.fg});g.restore()}
+ if(!R0||!G0)return;const {N}=G0,pal=R0.pal,ctr=k=>[N[k].x+N[k].w/2+6,N[k].y+24];
+ const nxt=N.work.op.next,vin=N.ver.in;
+ if(lt>4.85&&lt<5.25){const e=eIO(P(lt,4.85,5.25));g.save();g.strokeStyle=A.primary;g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(nxt[0],nxt[1]);g.lineTo(lerp(nxt[0],vin[0],e),lerp(nxt[1],vin[1],e));g.stroke();g.restore()}
+ const pts=[[0,1560,1000],[0.55,pal.Start[0],pal.Start[1]],[0.62,pal.Start[0],pal.Start[1],1]];
+ for(const [l,a,b,key] of DROPS){const f=l==='End'&&key==='fail'?pal.End:pal[l];pts.push([a-0.12,f[0],f[1]],[a,f[0],f[1]],[b,...ctr(key)])}
+ pts.push([4.75,nxt[0],nxt[1]],[4.85,nxt[0],nxt[1]],[5.25,vin[0],vin[1]+4],[NAMET-0.2,R0.name[0],R0.name[1]+4],[NAMET-0.1,R0.name[0],R0.name[1]+4,1],[7.5,R0.name[0]+20,R0.name[1]+60]);
+ cursorPath(lt,pts,[...DROPS.map(([l,a,b])=>[a,b]),[4.85,5.25]])}
+const GOAL='The linter reports zero errors and zero warnings.';
+function inspDecision(x,y,w,lt){let yy=inspHead(x,y,w,'Decision');yy=inField(x+16,yy,w-32,'Name','Decide');yy=inSec(x+16,yy,'params');yy=plusChips(x+16,yy,['timeoutMs','idleTimeoutMs'],w-32);
+ yy=inField(x+16,yy,w-32,'roleId','loop-decider');yy=inField(x+16,yy,w-32,'goal',typed(GOAL,P(lt,0.6,1.7)),{h:62,focus:lt>0.5&&lt<1.9});
+ yy=plusChips(x+16,yy-6,['Continue while this condition holds'],w-32,11.5);yy=inField(x+16,yy,w-32,'noProgress','3');yy=inSec(x+16,yy,'retry');yy=plusChips(x+16,yy,['maxAttempts','backoffMs','retryOn'],w-32);
+ txt('Step agent and options',x+16,yy+4,{size:14.5,font:APP,weight:600,color:A.fg,align:'left'})}
+let COSTPT=null;
+function inspLimits(x,y,w,lt){let yy=y+30;txt('Run limits',x+16,yy,{size:15,font:APP,weight:600,color:A.fg,align:'left'});yy+=30;
+ yy=inField(x+16,yy,w-32,'Max iterations','10');yy=hint(x+16,yy-12,w-32,"Hard limit on Loop Decider iterations — the loop stops when it's reached even if the goal isn't met. Prevents runaway loops.");
+ yy=inField(x+16,yy,w-32,'Timeout (min)','30');yy=hint(x+16,yy-12,w-32,'If exceeded, the run is stopped and marked failed. 0 disables this time limit.');
+ const set=lt>3.4;COSTPT=[x+16+90,yy+27];yy=inField(x+16,yy,w-32,'Max cost ($)',set?'5':'∞',{ph:!set,focus:lt>3.05&&lt<4.0});yy=hint(x+16,yy-12,w-32,'Checked between steps — may overshoot by one step. For non-Claude providers the cost is an estimate.');
+ ['Workflow policy','Review evidence node','Workflow options','Components'].forEach(l=>{g.fillStyle=A.border;g.fillRect(x+16,yy-10,w-32,1);txt(l,x+16,yy+10,{size:13.5,font:APP,weight:600,color:A.soft,align:'left'});ico('chevd',x+w-36,yy+3,14,A.muted);yy+=38})}
+function previewModal(m,a){if(a<=0)return;g.save();g.globalAlpha*=a;g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(m.x,m.y,m.w,m.h);
+ const w=560,h=360,x=m.x+m.w/2-w/2,y=m.y+150+(1-a)*20;rr(x,y,w,h,14);g.fillStyle=A.card;g.shadowColor='rgba(0,0,0,0.7)';g.shadowBlur=40;g.fill();g.shadowBlur=0;g.strokeStyle=A.border;g.lineWidth=1.4;g.stroke();
+ ico('eye',x+22,y+20,18,A.primary);txt('Dry-run preview',x+50,y+30,{size:17,font:APP,weight:600,color:A.fg,align:'left'});ico('x',x+w-40,y+20,18,A.muted);
+ wrap('Spec values use sample data; commands and constants resolve exactly as they will at run time.',13,400,w-44,APP).forEach((l,i)=>txt(l,x+22,y+66+i*18,{size:13,font:APP,weight:400,color:A.muted,align:'left'}));
+ txt('Steps',x+22,y+118,{size:14,font:APP,weight:600,color:A.fg,align:'left'});
+ [['Lint','Prompt','Detect the linter, fix every issue for "Sample spec"'],['Verify','Verify','commands: configured'],['Decide','Decision','goal: '+GOAL],['Fix','Prompt','{{cmd:fix}} → fix instructions'],['End','End','success']].forEach(([n,p,s],i)=>{const yy=y+150+i*40;
+  g.beginPath();g.arc(x+34,yy+8,11,0,TAU);g.fillStyle=A.surface;g.fill();txt(String(i+1),x+34,yy+9,{size:12,font:MONO,weight:600,color:A.soft});
+  txt(n,x+56,yy+2,{size:14,font:APP,weight:600,color:A.fg,align:'left'});txt(p,x+62+measure(n,14,600,APP),yy+2,{size:12.5,font:APP,weight:500,color:A.muted,align:'left'});
+  txt(ell(s,12,500,w-90,MONO),x+56,yy+20,{size:12,font:MONO,weight:500,color:A.muted,align:'left'})});
+ g.restore()}
+function sLimits(lt,t){
+ caption(lt,T('05 · GOAL & LIMITS','05 · OBJETIVO Y LÍMITES'),T('Set the goal.','Fija el objetivo.'),T('Cap the run.','Acota la ejecución.'),T('Max iterations, timeout and cost.','Máx. de iteraciones, timeout y coste.'),T('Preview it, then Publish.','Previsualízalo y publícalo.'));
+ const SEL=0.35,ADV=2.4,COST=3.2,PREV=4.2,CLOSE=5.3,PUB=5.9;let R0=null,dc=[0,0],mm=null;g.save();winIn(lt);
+ appWin(BWIN,m=>{mm=m;
+  const adv=lt>=ADV,press=lt>ADV&&lt<ADV+0.14?'Advanced settings':lt>PREV&&lt<PREV+0.14?'Preview':lt>PUB&&lt<PUB+0.14?'Publish':null;
+  const hot=lt>ADV-0.4&&lt<ADV+0.2?'Advanced settings':lt>PREV-0.4&&lt<PREV+0.2?'Preview':lt>PUB-0.4&&lt<PUB+0.4?'Publish':null;
+  const c=builder(m,{name:'Lint until clean',t:lt,hasStart:1,on:adv?'Advanced settings':null,press,hot,insp:lt<SEL?null:(x,y,w)=>adv?inspLimits(x,y,w,lt):inspDecision(x,y,w,lt)});R0=c;
+  const {N,E}=myGraph(c,true);dc=[N.dec.x+N.dec.w/2,N.dec.y+N.dec.h/2];
+  g.save();g.beginPath();g.rect(c.cx0,c.bt+50,c.cw,c.cb-c.bt-50);g.clip();
+  for(const k in E){const [pts,label]=E[k];wire(pts,{label,col:hexA(A.primary,0.7),lcol:A.primary,w:1.6})}
+  for(const k in N)nodeBox(N[k],lt,{sel:k==='dec'&&lt>SEL});
+  g.restore();
+  previewModal(m,eOut(P(lt,PREV+0.05,PREV+0.3))*(1-P(lt,CLOSE,CLOSE+0.2)));
+  toast(m,'Loop published',eOut(P(lt,PUB+0.15,PUB+0.45)))});
+ g.restore();
+ if(!R0)return;const b=R0.btn,[cx,cy]=COSTPT||[R0.ix+106,R0.bt+323];
+ if(lt>PUB+0.15&&mm)burst(mm.x+mm.w-110,mm.y+mm.h-49,lt-PUB-0.15,A.success,14,4);
+ cursorPath(lt,[[0,1560,980],[SEL-0.1,dc[0]+20,dc[1]],[SEL,dc[0]+20,dc[1],1],[ADV-0.3,b['Advanced settings'][0],b['Advanced settings'][1]+4],[ADV,b['Advanced settings'][0],b['Advanced settings'][1]+4,1],
+  [COST-0.1,cx,cy],[COST,cx,cy,1],[PREV-0.2,b.Preview[0],b.Preview[1]+4],[PREV,b.Preview[0],b.Preview[1]+4,1],[CLOSE-0.2,WX+WW/2+246,WY+47+150+30],[CLOSE,WX+WW/2+246,WY+47+150+30,1],
+  [PUB-0.2,b.Publish[0],b.Publish[1]+4],[PUB,b.Publish[0],b.Publish[1]+4,1],[7.5,b.Publish[0]-60,b.Publish[1]+160]])}
+
+/* ---------- scene 6: pick it on a rail ---------- */
+const SPECS6=[['#148','high','Lint-clean the auth module'],['#143','high','Stream job events over WebSocket'],['#144','medium','Cost breakdown by command'],['#145','medium','Drag-and-drop ticket order']];
+function loopMenu(x,y,w,a,hov){if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(0,(1-a)*-8);rr(x,y,w,128,9);g.fillStyle='#16162a';g.shadowColor='rgba(0,0,0,0.65)';g.shadowBlur=30;g.fill();g.shadowBlur=0;g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();
+ txt('Built-in',x+14,y+18,{size:12,font:APP,weight:600,color:A.muted,align:'left'});
+ rr(x+6,y+30,w-12,30,6);g.fillStyle='rgba(255,255,255,0.03)';g.fill();ico('workflow',x+16,y+38,14,A.primary);txt('Implement',x+38,y+45,{size:13.5,font:APP,weight:500,color:A.fg,align:'left'});ico('check',x+w-30,y+38,14,A.primary,2.4);
+ txt('Custom loops',x+14,y+78,{size:12,font:APP,weight:600,color:A.muted,align:'left'});
+ if(hov){rr(x+6,y+90,w-12,30,6);g.fillStyle='rgba(0,196,220,0.14)';g.fill()}ico('workflow',x+16,y+98,14,A.primary);txt('Lint until clean',x+38,y+105,{size:13.5,font:APP,weight:500,color:A.fg,align:'left'});g.restore()}
+function sRail(lt,t){
+ caption(lt,T('06 · ON A RAIL','06 · EN UN RAÍL'),T('Pick it','Elígelo'),T('on a rail.','en un raíl.'),T('Drag a spec, choose the loop,','Arrastra una spec, elige el loop'),T('and press Play.','y pulsa Play.'));
+ const DR0=0.6,DR1=1.3,OPEN=1.9,PICK=2.9,PL=4.0,LOG=6.7,picked=lt>=PICK,run=lt>PL,arrived=lt>=DR1;
+ const sp=specPos(0),slot=[SLOT1[0]+(RCW-24)/2,SLOT1[1]+20],menuY=SEL1[1]+22,menuItem=[RCX+RCW/2,menuY+105];
+ g.save();winIn(lt);
+ appWin({view:'board'},m=>{
+  boardBase(m,lt,lt>=DR1+0.4?SPECS6.slice(1):SPECS6,lt>=DR0&&lt<DR1+0.4?0:-1,run?'1 running · 2 rails':'2 rails');
+  const sa=run?1-eOut(P(lt,PL,PL+0.45)):1;
+  railCard(RCX,RY1,RCW,{label:'Rail 1',count:arrived?'1 spec':'0 specs',t:lt,run,selA:sa,loop:picked?'Lint until clean':'Implement',desc:picked?null:IMPL_DESC,spec:arrived?SPECS6[0]:null,dropHot:lt>DR0&&lt<DR1,selHot:lt>OPEN-0.3&&lt<PICK+0.2,glow:lt>PICK&&lt<PICK+0.8?1-P(lt,PICK,PICK+0.8):0,playHot:lt>PL-0.5&&lt<PL+0.2,press:lt>PL&&lt<PL+0.14,steps:Math.min(9,1+Math.floor(Math.max(0,lt-PL-0.4)*1.4)),logHot:lt>LOG-0.4});
+  railCard(RCX,RY2,RCW,{label:'Rail 2',count:'0 specs',t:lt,loop:'Implement',desc:IMPL_DESC});
+  loopMenu(RCX+22,menuY,RCW-44,lt>OPEN&&lt<PICK+0.15?eOut(P(lt,OPEN,OPEN+0.2)):0,lt>2.3);
+  ripple(PLAY1[0],PLAY1[1],lt-PL,A.success,200);
+  if(lt>=DR0&&lt<DR1){const e=eIO(P(lt,DR0,DR1)),x=lerp(sp.x,SLOT1[0],e),y=lerp(sp.y,SLOT1[1],e)-Math.sin(e*Math.PI)*80,w=lerp(sp.w,RCW-24,e),h=lerp(sp.h,40,e);
+   g.save();g.shadowColor='rgba(0,196,220,0.5)';g.shadowBlur=40;rr(x,y,w,h,10);g.fillStyle=A.card;g.fill();g.restore();g.save();rr(x,y,w,h,10);g.clip();g.globalAlpha*=1-e*0.5;specCardC(x,y,w,sp.h,SPECS6[0]);g.restore();g.save();rr(x,y,w,h,10);g.strokeStyle=A.primary;g.lineWidth=2;g.stroke();g.restore()}});
+ g.restore();
+ if(run)flare(PLAY1[0],PLAY1[1],Math.exp(-(lt-PL)*3)*0.7,A.success);
+ cursorPath(lt,[[0,1300,1000],[DR0-0.15,sp.x+120,sp.y+60],[DR0,sp.x+120,sp.y+60],[DR1,slot[0],slot[1]],[OPEN-0.15,SEL1[0]+40,SEL1[1]+6],[OPEN,SEL1[0]+40,SEL1[1]+6,1],[2.5,menuItem[0],menuItem[1]+4],[PICK-0.1,menuItem[0],menuItem[1]+4],[PICK,menuItem[0],menuItem[1]+4,1],
+  [PL-0.15,PLAY1[0]+4,PLAY1[1]+4],[PL,PLAY1[0]+4,PLAY1[1]+4,1],[5.2,PLAY1[0]-120,PLAY1[1]+220],[LOG-0.15,LOG1[0]+6,LOG1[1]+6],[LOG,LOG1[0]+6,LOG1[1]+6,1],[7.5,LOG1[0]+6,LOG1[1]+6]],[[DR0,DR1]])}
+
+/* ---------- scenes 7-8: the job page (Execution graph, Log detail) ---------- */
+function jobHead(m,o){
+ txt('Jobs',m.x+24,m.y+28,{size:13.5,font:APP,weight:500,color:A.muted,align:'left'});ico('chev',m.x+60,m.y+21,14,A.muted);txt('Job #4f2a9c1e',m.x+80,m.y+28,{size:13.5,font:APP,weight:500,color:A.soft,align:'left'});
+ txt('Lint until clean',m.x+24,m.y+64,{size:23,font:APP,weight:700,color:A.fg,align:'left'});txt('started 3 min ago · Rail 1 · #148',m.x+24,m.y+94,{size:13.5,font:APP,weight:500,color:A.muted,align:'left'});
+ let rx=m.x+m.w-24;if(!o.done){const w=measure('Stop',13.5,600,APP)+40;rx-=w;rr(rx,m.y+48,w,32,8);g.strokeStyle=hexA(A.danger,0.6);g.lineWidth=1.3;g.stroke();g.fillStyle=A.danger;g.fillRect(rx+13,m.y+59,10,10);txt('Stop',rx+30,m.y+64,{size:13.5,font:APP,weight:600,color:A.danger,align:'left'});rx-=12}
+ txt(o.el,rx,m.y+64,{size:14,font:MONO,weight:500,color:A.soft,align:'right'});rx-=measure(o.el,14,500,MONO)+12;
+ pill(rx,m.y+64,o.done?'Completed':'Running',o.done?A.success:A.info,{right:true});if(o.doneT!==undefined)burst(rx-50,m.y+64,o.doneT,A.success,12,6);
+ let tx=m.x+24;['Execution graph','Log detail'].forEach(l=>{const w=measure(l,14.5,600,APP);txt(l,tx,m.y+130,{size:14.5,font:APP,weight:600,color:o.tab===l?A.fg:A.muted,align:'left'});if(o.tab===l){g.fillStyle=A.primary;g.fillRect(tx,m.y+146,w,2)}tx+=w+28});
+ g.fillStyle=A.border;g.fillRect(m.x,m.y+148,m.w,1)}
+const elapsed=s=>`${Math.floor(s/60)}m ${String(Math.floor(s%60)).padStart(2,'0')}s`;
+const RG={work:['Lint','Prompt'],ver:['Verify','Verify'],dec:['Decide','Decision'],fix:['Fix','Prompt'],done:['Done','End'],fail:['Failed','End']};
+function rnode(x,y,w,key,st,cnt,lt){const [lb,pc]=RG[key],h=58,vis=st!=='pending',col={running:A.info,ok:A.success,fail:A.danger,pending:A.muted}[st];
+ rr(x,y,w,h,9);if(vis){g.fillStyle=hexA(col,0.08);g.fill();if(st==='running'){g.shadowColor=col;g.shadowBlur=22}g.strokeStyle=hexA(col,0.75);g.lineWidth=1.6;g.stroke();g.shadowBlur=0}else{g.fillStyle=A.bg;g.fill();g.setLineDash([5,5]);g.strokeStyle='rgba(255,255,255,0.22)';g.lineWidth=1.2;g.stroke();g.setLineDash([])}
+ if(st==='running')liveDot(x+22,y+20,col,lt);else if(st==='ok')ico('check',x+13,y+12,16,col,2.6);else if(st==='fail')ico('x',x+13,y+12,16,col,2.6);else{g.strokeStyle=A.muted;g.lineWidth=1.5;g.beginPath();g.arc(x+21,y+20,6,0,TAU);g.stroke()}
+ txt(lb,x+40,y+21,{size:14.5,font:APP,weight:600,color:vis?A.fg:A.muted,align:'left'});
+ const sl={running:'Running',ok:'Succeeded',fail:'Failed',pending:'Pending'}[st],pre=pc+' · ';txt(pre,x+40,y+42,{size:12.5,font:APP,weight:500,color:A.muted,align:'left'});txt(sl,x+40+measure(pre,12.5,500,APP),y+42,{size:12.5,font:APP,weight:600,color:vis?col:A.muted,align:'left'});
+ if(cnt>1)txt('×'+cnt,x+w-12,y+20,{size:13,font:MONO,weight:600,color:A.soft,align:'right'})}
+function sGraph(lt,t){
+ caption(lt,T('07 · WATCH IT VERIFY','07 · MÍRALO VERIFICAR'),T('Fail. Fix.','Falla. Corrige.'),T('Verify again.','Verifica otra vez.'),T('The execution graph shows','El grafo de ejecución muestra'),T('the path the run took.','el camino que siguió la ejecución.'));
+ const DONE=6.3,done=lt>=DONE;let donePt=null;g.save();winIn(lt);
+ appWin({},m=>{
+  jobHead(m,{tab:'Execution graph',done,el:elapsed(96+Math.min(lt,DONE)*15),doneT:lt-DONE});
+  const ty=m.y+176;let tx=m.x+24;rr(tx,ty-8,30,16,8);g.fillStyle='rgba(255,255,255,0.12)';g.fill();g.fillStyle=A.muted;g.beginPath();g.arc(tx+8,ty,5,0,TAU);g.fill();txt('Only the path taken',tx+40,ty,{size:13,font:APP,weight:500,color:A.soft,align:'left'});tx+=40+measure('Only the path taken',13,500,APP)+18;
+  rr(tx,ty-14,98,28,7);g.fillStyle=done?'rgba(0,0,0,0)':hexA(A.info,0.12);g.fill();g.strokeStyle=done?A.border:hexA(A.info,0.5);g.lineWidth=1.1;g.stroke();txt('Follow run',tx+49,ty+1,{size:13,font:APP,weight:500,color:done?A.soft:A.info});tx+=108;
+  rr(tx,ty-14,64,28,7);g.strokeStyle=A.border;g.stroke();txt('Fit all',tx+32,ty+1,{size:13,font:APP,weight:500,color:A.soft});
+  let lx=m.x+m.w-24;[['Paused',A.warning],['Failed',A.danger],['Succeeded',A.success],['Running',A.info]].forEach(([l,cl])=>{const w=measure(l,12.5,500,APP);lx-=w;txt(l,lx,ty,{size:12.5,font:APP,weight:500,color:A.muted,align:'left'});g.fillStyle=cl;g.beginPath();g.arc(lx-10,ty,4,0,TAU);g.fill();lx-=28});
+  const pa=eOut(P(lt,DONE+0.2,DONE+0.5));if(pa>0){g.save();g.globalAlpha*=pa;const w1=pill(m.x+24,ty+38,'Acceptance: Complete',A.success);pill(m.x+30+w1,ty+38,'Verified: Verified',A.success);g.restore()}
+  const gx=m.x+150,nw=230,y0=m.y+256,fx=m.x+500;
+  const S={work:lt<0.3?'pending':lt<1.3?'running':'ok',ver:lt<1.6?'pending':lt<2.6?'running':lt<4.3?'fail':lt<5.0?'running':'ok',fix:lt<3.0?'pending':lt<4.0?'running':'ok',dec:lt<5.3?'pending':lt<5.9?'running':'ok',done:lt<6.2?'pending':'ok',fail:'pending'};
+  const Y={work:y0,ver:y0+110,dec:y0+220,done:y0+330},cxm=gx+nw/2,fcx=fx+nw/2;
+  const EG=[['w',[[cxm,Y.work+58],[cxm,Y.ver]],null,1.3,1.6,A.info],['vf',[[gx+nw,Y.ver+29],[fx,Y.ver+29]],'Did not pass',2.6,3.0,A.danger],['fv',[[fcx,Y.ver],[fcx,Y.ver-18],[gx+nw-50,Y.ver-18],[gx+nw-50,Y.ver]],null,4.0,4.3,A.info],
+   ['vd',[[cxm,Y.ver+58],[cxm,Y.dec]],'Passed',5.0,5.3,A.success],['ds',[[cxm,Y.dec+58],[cxm,Y.done]],'Stop',5.9,6.2,A.success],['dc',[[gx,Y.dec+29],[gx-36,Y.dec+29],[gx-36,Y.work-18],[gx+50,Y.work-18],[gx+50,Y.work]],'Continue',99,99,A.highlight]];
+  for(const [k,pts,label,a,b,cl] of EG){wire(pts,{dash:[5,5],col:'rgba(255,255,255,0.22)',label,lcol:A.muted,lp:k==='dc'?0.18:0.5});const p=P(lt,a,b);if(p>0){wire(pts,{p:eOut(p),col:cl,w:2.2,glow:true,label,lcol:cl,lp:k==='dc'?0.18:0.5});if(p<1)token(pts,p,cl)}}
+  rnode(gx,Y.work,nw,'work',S.work,1,lt);rnode(gx,Y.ver,nw,'ver',S.ver,lt>=4.3?2:1,lt);rnode(gx,Y.dec,nw,'dec',S.dec,1,lt);rnode(gx,Y.done,nw,'done',S.done,1,lt);rnode(fx,Y.ver,nw,'fix',S.fix,1,lt);rnode(fx,Y.done,nw,'fail',S.fail,0,lt);
+  burst(gx+nw/2,Y.ver+29,lt-2.6,A.danger,14,1);burst(gx+nw/2,Y.ver+29,lt-5.0,A.success,14,2);donePt=[gx+nw/2,Y.done+29];burst(donePt[0],donePt[1],lt-6.2,A.success,22,4)});
+ g.restore();
+ if(lt>6.2&&donePt)flare(donePt[0],donePt[1],Math.exp(-(lt-6.2)*3)*0.7,A.success)}
+const STEPS=[[1,'lint','spark','iter 1','1m 12s',null,'86 lines','ok'],[2,'verify','terminal','iter 1','24s','exit 1','14 lines','fail'],[3,'fix','spark','iter 1','41s',null,'52 lines','ok'],[4,'verify','terminal','iter 2','19s','exit 0','9 lines','ok'],[5,'decide','branch','iter 1','12s',null,'6 lines','ok']];
+const VLOG=[['$ npm run lint',A.soft],['/src/auth/session.ts',A.fg],["  14:7  error  'token' is assigned a value but never used  no-unused-vars",A.danger],['  31:3  error  Unexpected console statement  no-console',A.danger],['✖ 2 problems (2 errors, 0 warnings)',A.danger]];
+function sLog(lt,t){
+ caption(lt,T('08 · EVERY STEP','08 · CADA PASO'),T('Done means','Hecho significa'),T('verified.','verificado.'),T('Every step logged, visit by visit.','Cada paso registrado, visita a visita.'),T('Success needs a verified candidate.','El éxito exige un candidato verificado.'));
+ let pillPt=null;g.save();winIn(lt);
+ appWin({},m=>{
+  jobHead(m,{tab:'Log detail',done:true,el:elapsed(190)});
+  const sy=m.y+180;let sx=m.x+24;STEPS.forEach(([i,n,ic,it,d,ex,ln,st])=>{const col=st==='fail'?A.danger:A.success,w=measure(n,12.5,600,MONO)+40;rr(sx,sy-14,w,28,7);g.fillStyle=hexA(col,0.08);g.fill();g.strokeStyle=hexA(col,0.45);g.lineWidth=1;g.stroke();ico(st==='fail'?'x':'check',sx+9,sy-7,13,col,2.6);txt(n,sx+28,sy+1,{size:12.5,font:MONO,weight:600,color:A.fg,align:'left'});sx+=w+6});
+  pill(m.x+m.w-24,sy,'Iteration 1/10',A.info,{right:true});
+  let y=m.y+214;const exp=eOut(P(lt,1.1,1.6)),dexp=eOut(P(lt,3.2,3.6));
+  STEPS.forEach(([i,n,ic,it,d,ex,ln,st],k)=>{const a=eOut(P(lt,0.15+k*0.22,0.5+k*0.22));if(a<=0){y+=52;return}g.save();g.globalAlpha*=a;
+   const extra=k===1?exp*(VLOG.length*21+16):k===4?dexp*36:0,h=44+extra,col=st==='fail'?A.danger:A.success;
+   rr(m.x+24,y,m.w-48,h,9);g.fillStyle=st==='fail'?'rgba(232,85,48,0.05)':A.card;g.fill();g.strokeStyle=st==='fail'?hexA(A.danger,0.3):'rgba(255,255,255,0.1)';g.lineWidth=1.2;g.stroke();
+   ico((k===1&&exp>0.5)||(k===4&&dexp>0.5)?'chevd':'chev',m.x+36,y+15,14,A.muted);txt(String(i),m.x+62,y+22,{size:13,font:MONO,weight:600,color:A.muted,align:'left'});
+   ico(ic,m.x+80,y+14,16,ic==='branch'?A.highlight:A.primary);txt(n,m.x+104,y+22,{size:14.5,font:MONO,weight:600,color:A.fg,align:'left'});
+   const pw=pill(m.x+116+measure(n,14.5,600,MONO),y+22,it,k===3?A.highlight:A.muted,{dot:false});if(k===3)pillPt=[m.x+116+measure(n,14.5,600,MONO)+pw/2,y+22];
+   let rx=m.x+m.w-40;txt(ln,rx,y+22,{size:13,font:APP,weight:500,color:A.muted,align:'right'});rx-=measure(ln,13,500,APP)+18;if(ex){txt(ex,rx,y+22,{size:13,font:MONO,weight:500,color:ex==='exit 1'?A.danger:A.success,align:'right'});rx-=measure(ex,13,500,MONO)+18}
+   txt(d,rx,y+22,{size:13,font:MONO,weight:500,color:A.soft,align:'right'});rx-=measure(d,13,500,MONO)+16;ico(st==='fail'?'x':'check',rx-16,y+14,16,col,2.6);
+   if(k===1&&exp>0){g.save();g.beginPath();g.rect(m.x+24,y+44,m.w-48,extra);g.clip();rr(m.x+44,y+46,m.w-88,VLOG.length*21+6,6);g.fillStyle='#08080e';g.fill();VLOG.forEach(([l,c],j)=>txt(ell(l,12.5,500,m.w-120,MONO),m.x+58,y+60+j*21,{size:12.5,font:MONO,weight:500,color:c,align:'left'}));g.restore()}
+   if(k===4&&dexp>0){g.save();g.beginPath();g.rect(m.x+24,y+44,m.w-48,extra);g.clip();txt('verdict: stop — eslint reports 0 problems on the verified candidate.',m.x+58,y+58,{size:12.5,font:MONO,weight:500,color:A.success,align:'left'});g.restore()}
+   g.restore();y+=h+8});
+  const ca=eOut(P(lt,4.0,4.4));if(ca>0){g.save();g.globalAlpha*=ca;const cy=y+10;rr(m.x+24,cy,m.w-48,52,10);g.fillStyle='rgba(27,218,129,0.07)';g.fill();g.strokeStyle=hexA(A.success,0.5);g.lineWidth=1.4;g.stroke();
+   let cx=m.x+44;[['Run: ','Succeeded'],['Acceptance: ','Complete'],['Verified: ','Verified']].forEach(([a,b],i)=>{ico('check',cx,cy+17,16,A.success,2.6);cx+=24;txt(a,cx,cy+26,{size:14,font:APP,weight:500,color:A.soft,align:'left'});cx+=measure(a,14,500,APP);txt(b,cx,cy+26,{size:14,font:APP,weight:700,color:A.success,align:'left'});cx+=measure(b,14,700,APP)+(i<2?34:0);if(i<2)txt('·',cx-17,cy+26,{size:14,font:APP,weight:700,color:A.muted})});
+   g.restore();burst(m.x+m.w/2,cy+26,lt-4.1,A.success,20,8)}
+  if(pillPt&&lt>2.2&&lt<3.4){const p=eOut(P(lt,2.2,2.5))*(1-P(lt,3.1,3.4));g.save();g.globalAlpha*=p;g.strokeStyle=A.highlight;g.lineWidth=2;g.shadowColor=A.highlight;g.shadowBlur=18;rr(pillPt[0]-38,pillPt[1]-17,76,34,17);g.stroke();g.restore()}});
+ g.restore();
+ if(pillPt)cursorPath(lt,[[0,1600,1000],[1.0,1500,560],[2.2,pillPt[0]+10,pillPt[1]+8],[3.4,pillPt[0]+14,pillPt[1]+10],[4.6,1500,880]])}
+
+/* ---------- scene 9: recap ---------- */
+function sRecap(lt){
+ const L=[[T('Implement verifies.','Implement verifica.'),0,[]],[T('Your loops can too.','Tus loops, también.'),4*BEAT,[]],[T('Within your limits.','Dentro de tus límites.'),8*BEAT,'all']];
+ L.forEach(([s,st,acc],i)=>{words(s,W/2,H/2-95+i*130,lt,{size:108,delay:st,align:'center',accent:acc,stagger:0.06,maxW:1640});if(lt>st)flare(W/2,H/2-135+i*130,Math.exp(-(lt-st)*3.5)*0.7,i===2?B.violet:B.cyan)});
+ fade(T('Design it, publish it, pick it on a rail.','Diséñalo, publícalo y elígelo en un raíl.'),W/2,H/2+250,lt,11*BEAT,{size:34,weight:500,color:B.muted,maxW:1500})}
+
+/* ---------- scene 10: finale ---------- */
+function sFinale(lt,t){
+ const WS=['Loop.','Verify.','Ship.'];
+ for(let k=0;k<3;k++){const st=k*2*BEAT;if(lt>=st&&lt<st+2*BEAT){const q=lt-st,s=lerp(1.6,1,eOut(P(q,0,0.2))),ex=P(q,2*BEAT-0.12,2*BEAT),w=measure(WS[k],270,800);
+  g.save();g.globalAlpha*=1-ex;g.translate(W/2,H/2-40);g.scale(s*(1+ex*0.4),s*(1+ex*0.4));g.font=`800 270px ${FONT}`;if(g.letterSpacing!==undefined)g.letterSpacing='-8px';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle=gradX(-w/2,w/2,BTEXT);g.shadowColor='rgba(28,203,226,0.55)';g.shadowBlur=60;g.fillText(WS[k],0,0);g.restore();flare(W/2,H/2-40,Math.exp(-q*4)*0.6)}}
+ const lp=lt-6*BEAT;if(lp<0)return;
+ const fh=LAST-FIN,hp=lt>fh?Math.exp(-(lt-fh)*6)*0.08:0;wordmark(W/2,H/2-110,5.2*(1+hp),lp*1.6,{glow:24+hp*300,shine:lt>fh?P(lt,fh,fh+0.5):undefined});
+ const up=P(lt,3.6,4.2);if(up>0)txt(typed('specrails.dev',up)+(up<1&&cursorOn(lt)?'▋':''),W/2,H/2+130,{size:66,font:MONO,weight:600,color:B.tc,glow:24,glowColor:'rgba(28,203,226,0.6)'});
+ fade(T('Ep. 3 · Loops that verify','Ep. 3 · Loops que verifican'),W/2,H/2+212,lt,4.3,{size:36,weight:600,color:B.fg,maxW:1500});
+ fade(T('Free · Open source · macOS and Windows','Gratis · Open source · macOS y Windows'),W/2,H/2+262,lt,4.55,{size:28,weight:500,color:B.muted,maxW:1500});
+ const sp=P(lt,fh,fh+0.7);if(sp>0&&sp<1){g.save();g.strokeStyle=B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=B.cyan;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-110,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+
+/* ---------- compositor + cinematic post ---------- */
+const SC=[[0,7.5,sIntro,1],[7.5,15,sWhat,.45],[15,22.5,sLibrary,.45],[22.5,30,sInside,.45],[30,37.5,sBuild,.45],[37.5,45,sLimits,.45],[45,52.5,sRail,.45],[52.5,60,sGraph,.45],[60,67.5,sLog,.45],[67.5,FIN,sRecap,1],[FIN,DUR+0.01,sFinale,1]];
+function bgAmt(t){for(let i=0;i<SC.length;i++){const [a,b,,v]=SC[i];if(t>=a&&t<b){const prev=i?SC[i-1][3]:v;return lerp(prev,v,eOut(P(t,a,a+0.6)))}}return 1}
+const bl1=mk(480,270),bl1c=bl1.getContext('2d'),bl2=mk(240,135),bl2c=bl2.getContext('2d'),prevC=mk(W,H),prevX=prevC.getContext('2d');
+const vign=mk(W,H);{const v=vign.getContext('2d');const rg=v.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*1.05);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,0.72)');v.fillStyle=rg;v.fillRect(0,0,W,H)}
+const GRAIN=[0,1,2].map(()=>{const c=mk(256,256),x=c.getContext('2d'),im=x.createImageData(256,256);for(let p=0;p<im.data.length;p+=4){const v=128+(Math.random()-0.5)*110;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}x.putImageData(im,0,0);return g.createPattern(c,'repeat')});
+const FPOS={3.75:[W/2,H/2-90],67.5:[W/2,H/2-135],[LAST]:[W/2,H/2-110]};
+function barH(t){return t<1.4?lerp(H/2,64,eOut(P(t,0,1.4))):t>DUR-0.8?lerp(64,H/2,eIn(P(t,DUR-0.8,DUR))):64}
+function draw(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowOffsetY=0;g.setLineDash([]);
+ const ha=hitAmt(t),bi=Math.floor(t*30),sh=ha*12;
+ g.save();g.translate((rnd(bi*3+1)-.5)*sh,(rnd(bi*7+2)-.5)*sh);
+ background(t,bgAmt(t));
+ for(const [a,b,fn] of SC){if(t>=a&&t<b){const lt=t-a,d=b-a,ex=fn===sFinale?0:P(lt,d-0.25,d),en=a===0?1:eOut(P(lt,0,0.3)),s=(1+eIn(ex)*0.45)*lerp(1.05,1,en)*(1+0.035*P(lt,0,d));
+  g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2-lt*1.5,-H/2);g.globalAlpha=(1-ex)*en;fn(lt,t);g.restore();break}}
+ g.restore();
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation='source-over';g.setLineDash([]);
+ if(ha>0.05){g.globalAlpha=0.5*ha;g.drawImage(prevC,0,0);g.globalAlpha=1}
+ bl1c.globalCompositeOperation='copy';bl1c.drawImage(cv,0,0,480,270);bl2c.globalCompositeOperation='copy';bl2c.drawImage(bl1,0,0,240,135);
+ g.globalCompositeOperation='screen';g.globalAlpha=0.32;g.drawImage(bl2,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const h of HITS){const age=t-h;if(age>=0&&age<1.4){const [fx,fy]=FPOS[h]||[W/2,H*0.42];flare(fx,fy,Math.exp(-age*3)*0.85,h===67.5?B.violet:B.cyan);
+  g.save();g.globalCompositeOperation='screen';eglow(lerp(-300,W+300,age/1.4),H*0.32,760,520,(HITS.indexOf(h)%2)?B.violet:B.cyan,0.16*(1-age/1.4));g.restore()}}
+ if(ha>0.01){g.fillStyle=`rgba(220,248,255,${ha*0.22})`;g.fillRect(0,0,W,H)}
+ if(t>TEASE){g.fillStyle=`rgba(5,6,12,${eOut(P(t,TEASE,TEASE+0.4))*0.95})`;g.fillRect(0,0,W,H);const ta=P(t,TEASE+0.3,TEASE+0.55)*(rnd(Math.floor(t*20))>0.12?1:0.35);
+  txt(T('NEXT EPISODE','PRÓXIMO EPISODIO'),W/2,H/2-56,{size:22,font:MONO,weight:600,color:B.cyan,alpha:ta,ls:4});txt(T('Specrails over MCP ▸','Specrails por MCP ▸'),W/2,H/2+16,{size:58,weight:700,alpha:ta,glow:20,glowColor:'rgba(163,116,219,0.6)',maxW:1600});
+  if(ta>0)flare(W/2,H/2-20,Math.exp(-(t-TEASE-0.3)*2.5)*0.6,B.violet)}
+ prevX.globalCompositeOperation='copy';prevX.drawImage(cv,0,0);
+ g.save();g.globalCompositeOperation='soft-light';const gg=g.createLinearGradient(0,0,W,H);gg.addColorStop(0,'rgba(28,203,226,0.35)');gg.addColorStop(0.5,'rgba(5,6,12,0)');gg.addColorStop(1,'rgba(163,116,219,0.35)');g.fillStyle=gg;g.fillRect(0,0,W,H);g.restore();
+ g.drawImage(vign,0,0);
+ g.save();g.globalCompositeOperation='overlay';g.globalAlpha=0.16;const fi=Math.floor(t*24);g.fillStyle=GRAIN[fi%3];g.translate(-Math.floor(rnd(fi)*256),-Math.floor(rnd(fi+1)*256));g.fillRect(0,0,W+256,H+256);g.restore();
+ const bh=barH(t);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+
+/* ---------- music: synthwave at 128 BPM, synthesized live (same instruments as Ep. 0, its own progression and hook) ---------- */
+let ac=null,t0=0,started=false,ended=false,timer=null,step=0,nextT=0,rec=null,chunks=[];
+let bus,drums,verb,nbuf,recDest;
+const mtof=m=>440*2**((m-69)/12);
+function setupAudio(){if(ac){try{ac.close()}catch(e){}}ac=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.2;
+ const out=ac.createGain();out.gain.value=0.9;comp.connect(out);out.connect(ac.destination);
+ recDest=ac.createMediaStreamDestination?ac.createMediaStreamDestination():null;if(recDest)out.connect(recDest);
+ drums=ac.createGain();drums.gain.value=0.85;drums.connect(comp);bus=ac.createGain();bus.connect(comp);
+ verb=ac.createConvolver();const len=Math.floor(ac.sampleRate*2.4),ib=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+ verb.buffer=ib;const vg=ac.createGain();vg.gain.value=0.5;verb.connect(vg);vg.connect(comp);
+ nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
+function env(gn,t,v,a,dur){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+a);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function kick(t,v=1){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(44,t+0.12);env(gn,t,v,0.003,0.42);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+0.45);
+ bus.gain.setValueAtTime(0.35,t);bus.gain.linearRampToValueAtTime(1,t+0.22)}
+function nz(t,dur,o={}){const s=ac.createBufferSource();s.buffer=nbuf;s.loop=true;const fl=ac.createBiquadFilter();fl.type=o.type||'highpass';fl.frequency.setValueAtTime(o.f||8000,t);if(o.fEnd)fl.frequency.exponentialRampToValueAtTime(o.fEnd,t+dur);fl.Q.value=o.q||0.7;
+ const gn=ac.createGain(),v=o.v||0.2;if(o.rise){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+dur);gn.gain.linearRampToValueAtTime(0,t+dur+0.03)}else env(gn,t,v,o.a||0.002,dur);
+ s.connect(fl);fl.connect(gn);gn.connect(o.dest||drums);s.start(t,Math.random()*1.5);s.stop(t+dur+0.05)}
+const clap=(t,v=0.5)=>{nz(t,0.18,{type:'bandpass',f:1600,q:0.9,v});nz(t+0.012,0.12,{type:'bandpass',f:1200,q:1,v:v*0.6})};
+const hat=(t,v=0.12,d=0.05)=>nz(t,d,{f:7500,v});
+const crash=t=>nz(t,1.8,{f:4500,v:0.22});
+const riser=(t,d,v)=>nz(t,d,{type:'bandpass',f:300,fEnd:7000,q:2,v,rise:true,dest:bus});
+function impact(t){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+1.2);env(gn,t,0.9,0.005,1.6);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+1.7);nz(t,1.0,{type:'lowpass',f:900,v:0.5});crash(t)}
+function tone(t,m,dur,o={}){const os=ac.createOscillator();os.type=o.type||'sawtooth';os.frequency.value=mtof(m);if(o.det)os.detune.value=o.det;
+ const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.cut||2000,t);if(o.cutEnd)fl.frequency.exponentialRampToValueAtTime(o.cutEnd,t+dur);fl.Q.value=o.q||1;
+ const gn=ac.createGain(),a=o.a||0.005,r=Math.min(o.r||0.08,dur*0.8),v=o.v||0.1;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+a);gn.gain.setValueAtTime(v,t+Math.max(a,dur-r));gn.gain.linearRampToValueAtTime(0,t+dur);
+ os.connect(fl);fl.connect(gn);gn.connect(o.dest||bus);if(o.send){const sg=ac.createGain();sg.gain.value=o.send;gn.connect(sg);sg.connect(verb)}os.start(t);os.stop(t+dur+0.05)}
+/* Em – C – Am – B: an E pedal on top, the B major chord is the "check" that resolves back to Em */
+const CH=[[52,55,59],[52,55,60],[52,57,60],[51,54,59]],ROOT=[40,48,45,47];
+/* 44 bars: intro 0-1 · drop 2 · groove 4-35 · recap break 36-37 · rebuild 38-39 · finale 40-42 · final hit 43 */
+function scheduleStep(s,t){
+ const bar=s>>4,st=s&15,ci=bar===43?0:bar%4,ch=CH[ci],root=ROOT[ci];
+ const reb=bar===38||bar===39,fill=bar%4===3&&st>=12&&bar>=3&&bar<=39&&bar!==37,drumsOn=(bar>=2&&bar<=35)||reb,brk=bar===36||bar===37,fin=bar>=40&&bar<=42;
+ if(st===0){if([2,36,40,43].includes(bar))impact(t);else if((bar%4===0&&bar>=4&&bar<=32)||bar===38)crash(t);
+  if(bar===0)riser(t,BAR*2,0.22);if(bar>=3&&bar<=31&&bar%4===3)riser(t,BAR,0.15);if(bar===34)riser(t,BAR*2,0.25);if(bar===37||bar===39||bar===42)riser(t,BAR,0.2)}
+ if(bar===1){const on=st<8?st%4===0:st<12?st%2===0:true;if(on)clap(t,0.12+0.4*(st/16))}
+ if(st===0&&bar<=43){const dur=bar===43?BAR*1.6:BAR,v=bar<2?0.05:fin||brk||bar===43?0.05:0.028;
+  for(const n of ch){tone(t,n,dur,{v,cut:bar<2?lerp(300,1800,bar/2):1400,cutEnd:bar<2?lerp(800,2600,bar/2):0,a:0.1,r:0.35,send:0.5,det:-9});tone(t,n+12,dur,{v:v*0.6,cut:1600,a:0.1,r:0.35,send:0.5,det:9})}
+  if(bar===43)tone(t,40,BAR*1.6,{type:'sine',v:0.3,cut:400,a:0.01,r:1.2})}
+ if(drumsOn){if(st%4===0&&!fill)kick(t);if((st===4||st===12)&&!fill)clap(t,0.5);if(fill)clap(t,0.25+(st-12)*0.12);
+  if(st%4===2)hat(t,bar>=28?0.2:0.12,bar>=28?0.2:0.05);else if(bar>=12&&st%2===1)hat(t,0.05,0.03)}
+ if(brk||fin){if(st===0||st===8)kick(t);if(st===8)clap(t,0.45);if(st%4===2)hat(t,0.08,0.05);if(bar===37&&st>=8)clap(t,0.15+0.4*(st-8)/8);
+  if(st===0){tone(t,root,BAR,{v:0.12,cut:600,q:3,a:0.01,r:0.3});tone(t,root-12,BAR,{type:'sine',v:0.25,cut:300,a:0.01,r:0.3})}
+  if(st%2===0){const tn=[ch[0],ch[2],ch[1],ch[0]+12];tone(t,tn[(st/2)%4]+24,STEP*1.5,{type:'triangle',v:0.04,cut:5000,send:0.6})}}
+ if(drumsOn&&(st%4===2||st%4===3)){const n=st%4===3?root+12:st===14?root+7:root;tone(t,n,STEP*0.9,{v:0.16,cut:900,cutEnd:250,q:6,a:0.003,r:0.05});tone(t,n-12,STEP*0.9,{type:'sine',v:0.22,cut:300,a:0.003,r:0.05})}
+ if((bar>=4&&bar<=35)||reb){const seq=[0,2,1,3,2,0,3,1,0,2,1,3,2,3,1,2],tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[seq[st]]+12,STEP*0.8,{type:'square',v:bar<32?0.035:0.045,cut:bar<12?1600:bar<28?2800:4500,q:2,a:0.003,r:0.04,send:0.35})}
+ if((bar>=20&&bar<=35)||reb){const hk=[0,3,6,8,11,14].indexOf(st);if(hk>=0)tone(t,ch[[2,1,2,0,1,2][hk]]+24,STEP*(hk===2?2:1.5),{v:0.045,cut:3200,q:2,send:0.45,det:6})}
+ if((((bar>=32&&bar<=35)||reb)&&(st===0||st===8))||((brk||fin)&&(st===0||st===8)))for(const n of ch)tone(t,n+12,0.24,{v:0.06,cut:4500,cutEnd:900,a:0.002,r:0.12,send:0.4})}
+/* the picture runs on the wall clock; audio follows it, so a muted or blocked AudioContext never freezes the video */
+let w0=0,pausedAt=null,pausedTot=0;const wall=()=>performance.now()/1000;
+const rawClock=()=>(pausedAt??wall())-w0-pausedTot;
+function sched(){if(pausedAt!==null)return;const t=rawClock();while(step<BARS*16){const st=step*STEP;if(st>t+0.25)break;if(st>=t-0.03)scheduleStep(step,ac.currentTime+Math.max(0,st-t)+0.02);step++}}
+
+/* ---------- transport & recording ---------- */
+const params=new URLSearchParams(location.search);let seekT=parseFloat(params.get('t'))||26;if(params.get('ui')==='0')ui.classList.add('hide');
+/* ?embed=1 (specrails.dev/videos): no start card, autoplay, and a small "sound on" button if the browser blocks audio */
+const EMBED=params.get('embed')==='1',unmute=document.getElementById('unmute');
+unmute.textContent='🔊 '+{en:'Turn sound on',es:'Activar sonido',fr:'Activer le son',de:'Ton einschalten',pt:'Ativar som',it:'Attiva audio',zh:'开启声音',ja:'音声をオン'}[LANG];
+unmute.addEventListener('click',()=>{if(ac)ac.resume().then(()=>{unmute.style.display='none'}).catch(()=>{})});
+if(EMBED){document.body.classList.add('embed');ui.classList.add('hide')}
+/* Opened as a page of specrails.dev (not embedded): a way back to the site */
+const back=document.getElementById('back');if(!EMBED&&/^\/videos\//.test(location.pathname)){back.style.display='inline-flex';back.textContent='← '+{en:'Back to specrails.dev',es:'Volver a specrails.dev',fr:'Retour à specrails.dev',de:'Zurück zu specrails.dev',pt:'Voltar para specrails.dev',it:'Torna a specrails.dev',zh:'返回 specrails.dev',ja:'specrails.dev に戻る'}[LANG]}
+function startEmbed(){start(false);setTimeout(()=>{if(ac&&ac.state!=='running')unmute.style.display='inline-flex'},500)}
+window.__seek=x=>{seekT=x;started=false};
+function start(record){setupAudio();ac.resume().catch(()=>{});t0=ac.currentTime+0.3;w0=wall()+0.3;pausedAt=null;pausedTot=0;step=0;nextT=t0;clearInterval(timer);timer=setInterval(sched,20);sched();started=true;ended=false;ui.classList.add('hide');dl.style.display='none';msg.textContent=T('The end. Again?','Fin. ¿Otra vez?');
+ if(!record)return;
+ try{const vs=cv.captureStream(60),ms=new MediaStream([...vs.getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])]);
+  const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt=types.find(x=>MediaRecorder.isTypeSupported(x))||'';
+  rec=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:16e6,audioBitsPerSecond:192e3}:{});chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const type=rec.mimeType||mt||'video/webm',blob=new Blob(chunks,{type});dl.href=URL.createObjectURL(blob);dl.download='specrails-ep2.'+(type.includes('mp4')?'mp4':'webm');dl.style.display='inline-flex';
+   msg.textContent=T('Video recorded (','Vídeo grabado (')+(blob.size/1048576).toFixed(1)+' MB).';recdot.style.display='none';rec=null};
+  rec.start(500);recdot.style.display='block'}catch(e){msg.textContent=T('This browser cannot record: ','Este navegador no permite grabar: ')+e.message}}
+function finish(){ended=true;clearInterval(timer);if(rec&&rec.state!=='inactive')rec.stop();playB.textContent=T('↺ Watch again','↺ Ver otra vez');ui.classList.remove('hide');
+ /* Tell specrails.dev/learn the episode ended so it can offer the next one */
+ if(EMBED&&window.parent!==window){try{window.parent.postMessage({type:'specrails:video-ended',episode:3},location.origin)}catch(e){}}}
+playB.addEventListener('click',()=>start(false));
+recB.addEventListener('click',()=>start(true));
+addEventListener('keydown',e=>{if(e.code==='Space'&&started&&!ended){e.preventDefault();if(pausedAt===null){pausedAt=wall();ac.suspend()}else{pausedTot+=wall()-pausedAt;pausedAt=null;ac.resume()}}
+ if(e.key==='f'||e.key==='F'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}});
+function loop(){let t=seekT;if(started){t=Math.max(0,rawClock());if(!ended&&t>=DUR+0.3)finish()}try{draw(Math.min(t,DUR-0.001))}catch(err){console.error(err)}requestAnimationFrame(loop)}
+window.__draw=t=>draw(t);window.DUR=DUR;
+const fontsReady=document.fonts?Promise.race([Promise.all(['400 16px Inter','600 16px Inter','800 16px Inter','500 16px "JetBrains Mono"','700 16px "JetBrains Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+fontsReady.then(()=>{loop();if(EMBED)startEmbed()});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specrails Ep. 0 teaser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic product teaser, stadium-rock tempo, on-brand and premium
+   IDEA: a film trailer for Specrails: volumetric light, anamorphic flares, the real app screens play out
+   PICTURE: full-bleed 1920x1080 canvas with letterbox, grain and bloom; recreated Mission Control, Board, Loop Builder, Analytics, MCP
+   COLOUR and TYPE: specrails.dev tokens (#05060c, cyan #1ccbe2 → violet #a374db); Inter + JetBrains Mono
+   LAYOUT: letterboxed stage, caption column left, app window right, overlay to play / record */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eeeef5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:#000}
+#ui{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .3s}
+#ui.hide{opacity:0;pointer-events:none}
+.card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 38px;border-radius:24px;background:#0c0e18;border:1px solid hsl(228 20% 16%);box-shadow:0 24px 60px -20px rgba(28,203,226,.4);text-align:center;max-width:min(520px,90vw)}
+.card h1{margin:0;font-size:28px;font-weight:700;color:#eeeef5}
+.card p{margin:0;color:#9b9bab;font-size:14px;line-height:1.5}
+button,.btn{font:600 16px/1 Inter,-apple-system,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+#play{background:linear-gradient(120deg,hsl(188 80% 52%),hsl(212 70% 60%) 45%,hsl(268 56% 66%));color:#05060c}
+#rec{background:transparent;color:#eeeef5;border:1px solid hsl(228 20% 22%)}
+#dl{background:hsl(150 64% 45%);color:#05060c}
+button:focus-visible,.btn:focus-visible{outline:3px solid #1ccbe2;outline-offset:3px}
+.embed #rec,.embed #langs,.embed #keys,.embed #dl{display:none!important}
+#unmute{position:fixed;right:18px;bottom:18px;display:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(28,203,226,.5);background:rgba(12,14,24,.85);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;backdrop-filter:blur(6px);cursor:pointer}
+#back{position:fixed;left:16px;top:14px;display:none;min-height:40px;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,24,.75);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;text-decoration:none;backdrop-filter:blur(6px);z-index:5}#back:hover{border-color:rgba(28,203,226,.6)}
+#recdot{position:fixed;top:14px;right:16px;font:600 13px/1 ui-monospace,Menlo,monospace;color:#e85530;display:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div id="ui"><div class="card">
+ <h1>Specrails · Ep. 0</h1>
+ <p id="msg">An 80-second teaser. Turn the sound up.</p>
+ <button id="play">▶ Play with music</button>
+ <button id="rec">⏺ Record video (MP4/WebM)</button>
+ <a id="dl" class="btn" style="display:none">⬇ Download video</a>
+ <p id="keys">Space: pause · F: fullscreen</p>
+ <p id="langs" style="font-size:13px;line-height:1.9"></p>
+</div></div>
+<div id="recdot">● REC</div>
+<a id="back" href="/learn">←</a>
+<button id="unmute" type="button">🔊</button>
+<script>
+{
+/* language: ?lang=xx picks one of the eight languages specrails.dev supports (en, es, fr, de, pt, it, zh, ja) */
+const LANGS={en:'English',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',zh:'中文',ja:'日本語'};
+const LANG=(q=>LANGS[q]?q:'en')((new URLSearchParams(location.search).get('lang')||'en').toLowerCase());
+/* translations keyed by the English text (Spanish is passed inline to T) */
+const I18N={
+fr:{"An 80-second teaser. Turn the sound up.":"Teaser de 80 secondes. Montez le son.","▶ Play with music":"▶ Lire avec la musique","⏺ Record video (MP4/WebM)":"⏺ Enregistrer la vidéo (MP4/WebM)","⬇ Download video":"⬇ Télécharger la vidéo","Space: pause · F: fullscreen":"Espace : pause · F : plein écran","preparing rails…":"préparation des rails…",
+ "Start with a mission.":"Commencez par une mission.","Ship with a plan.":"Livrez avec un plan.","Works with Claude and Codex · on your machine":"Compatible avec Claude et Codex · sur votre machine",
+ "Start with":"Commencez par","an intent.":"une intention.","Tell your agent what you want.":"Dites à votre agent ce que vous voulez.","Agree on the what before building.":"Accordez-vous sur le quoi avant de construire.","Works with":"Compatible avec","Local AI":"IA locale",
+ "Explore.":"Explorez.","Delegate.":"Déléguez.","Build it in an isolated worktree.":"Construisez dans un worktree isolé.","The spec comes from what you built.":"La spec naît de ce que vous construisez.",
+ "To the board.":"Au tableau.","Onto the rails.":"Sur les rails.","Assign specs to rails":"Assignez les specs aux rails","and launch them all at once.":"et lancez-les toutes d'un coup.",
+ "Iterate until":"Itérez jusqu'à","it works.":"ce que ça marche.","Use Implement or design":"Utilisez Implement ou créez","your own loops.":"vos propres loops.",
+ "or local AI.":"ou IA locale.","Pick the engine per rail, mission or spec.":"Choisissez le moteur par rail, mission ou spec.","Hit a limit? Carry on with another.":"Limite atteinte ? Continuez avec un autre.",
+ "06 · OBSERVABILITY":"06 · OBSERVABILITÉ","See everything":"Voyez tout ce","your AI does.":"que fait votre IA.","Tokens, cost and quotas per provider.":"Tokens, coûts et quotas par fournisseur.","And why any step failed.":"Et pourquoi une étape a échoué.",
+ "> launch the ready specs and ping me":"> lance les specs prêtes et préviens-moi","Done: 3 PRs are waiting for your review.":"Terminé : 3 PR attendent votre revue.",
+ "Drive it":"Pilotez-le","from your agent.":"depuis votre agent.","Claude or Codex control":"Claude ou Codex pilotent","Specrails over MCP.":"Specrails via MCP.",
+ "Extend Specrails your way":"Étendez Specrails à votre façon","Follow and steer missions from your phone":"Suivez et guidez vos missions depuis votre mobile","One change, many repos, one PR each":"Un changement, plusieurs repos, une PR chacun","Every change isolated in its own worktree":"Chaque changement isolé dans son propre worktree","Review":"Revue","Review packet, PR or local merge: you decide":"Review packet, PR ou merge local : vous décidez","Browser":"Navigateur","Turn any website into context":"Transformez n'importe quel site en contexte","Explorer":"Explorateur","Browse the code and its history":"Parcourez le code et son historique","Built-in processes and logs":"Processus et logs intégrés",
+ "08 · AND MUCH MORE":"08 · ET BIEN PLUS","Observable.":"Observable.","Multi-provider.":"Multi-fournisseur.","Built for you.":"Pensé pour vous.","AI you can see, steer and enjoy using.":"Une IA que vous voyez, pilotez et aimez utiliser.",
+ "Works with Claude and Codex":"Compatible avec Claude et Codex","Free · Open source · macOS and Windows":"Gratuit · Open source · macOS et Windows","NEXT EPISODE":"PROCHAIN ÉPISODE","Add a project ▸":"Ajouter un projet ▸",
+ "The end. Again?":"Fin. On recommence ?","Video recorded (":"Vidéo enregistrée (","This browser cannot record: ":"Ce navigateur ne peut pas enregistrer : ","↺ Watch again":"↺ Revoir"},
+de:{"An 80-second teaser. Turn the sound up.":"Ein 80-Sekunden-Teaser. Ton an!","▶ Play with music":"▶ Mit Musik abspielen","⏺ Record video (MP4/WebM)":"⏺ Video aufnehmen (MP4/WebM)","⬇ Download video":"⬇ Video herunterladen","Space: pause · F: fullscreen":"Leertaste: Pause · F: Vollbild","preparing rails…":"Rails werden vorbereitet…",
+ "Start with a mission.":"Starte mit einer Mission.","Ship with a plan.":"Liefere mit einem Plan.","Works with Claude and Codex · on your machine":"Funktioniert mit Claude und Codex · auf deinem Rechner",
+ "Start with":"Starte mit","an intent.":"einer Absicht.","Tell your agent what you want.":"Sag deinem Agenten, was du willst.","Agree on the what before building.":"Klärt das Was, bevor gebaut wird.","Works with":"Funktioniert mit","Local AI":"Lokale KI",
+ "Explore.":"Erkunde.","Delegate.":"Delegiere.","Build it in an isolated worktree.":"Baue in einem isolierten Worktree.","The spec comes from what you built.":"Die Spec entsteht aus dem, was du baust.",
+ "To the board.":"Aufs Board.","Onto the rails.":"Auf die Rails.","Assign specs to rails":"Weise Specs den Rails zu","and launch them all at once.":"und starte alle auf einmal.",
+ "Iterate until":"Iteriere,","it works.":"bis es läuft.","Use Implement or design":"Nutze Implement oder baue","your own loops.":"eigene Loops.",
+ "or local AI.":"oder lokale KI.","Pick the engine per rail, mission or spec.":"Wähle die Engine pro Rail, Mission oder Spec.","Hit a limit? Carry on with another.":"Limit erreicht? Mach mit einer anderen weiter.",
+ "06 · OBSERVABILITY":"06 · OBSERVABILITY","See everything":"Sieh alles,","your AI does.":"was deine KI tut.","Tokens, cost and quotas per provider.":"Tokens, Kosten und Kontingente pro Anbieter.","And why any step failed.":"Und warum ein Schritt fehlschlug.",
+ "> launch the ready specs and ping me":"> starte die fertigen Specs und sag Bescheid","Done: 3 PRs are waiting for your review.":"Fertig: 3 PRs warten auf dein Review.",
+ "Drive it":"Steuere es","from your agent.":"aus deinem Agenten.","Claude or Codex control":"Claude oder Codex steuern","Specrails over MCP.":"Specrails über MCP.",
+ "Extend Specrails your way":"Erweitere Specrails nach deinen Wünschen","Follow and steer missions from your phone":"Verfolge und steuere Missionen vom Handy","One change, many repos, one PR each":"Eine Änderung, viele Repos, je ein PR","Every change isolated in its own worktree":"Jede Änderung isoliert im eigenen Worktree","Review":"Review","Review packet, PR or local merge: you decide":"Review-Paket, PR oder lokaler Merge: du entscheidest","Browser":"Browser","Turn any website into context":"Mach jede Website zu Kontext","Explorer":"Explorer","Browse the code and its history":"Durchsuche den Code und seine Historie","Built-in processes and logs":"Integrierte Prozesse und Logs",
+ "08 · AND MUCH MORE":"08 · UND VIELES MEHR","Observable.":"Beobachtbar.","Multi-provider.":"Multi-Anbieter.","Built for you.":"Für dich gemacht.","AI you can see, steer and enjoy using.":"KI, die du siehst, steuerst und gern nutzt.",
+ "Works with Claude and Codex":"Funktioniert mit Claude und Codex","Free · Open source · macOS and Windows":"Kostenlos · Open Source · macOS und Windows","NEXT EPISODE":"NÄCHSTE EPISODE","Add a project ▸":"Ein Projekt hinzufügen ▸",
+ "The end. Again?":"Ende. Nochmal?","Video recorded (":"Video aufgenommen (","This browser cannot record: ":"Dieser Browser kann nicht aufnehmen: ","↺ Watch again":"↺ Nochmal ansehen"},
+pt:{"An 80-second teaser. Turn the sound up.":"Teaser de 80 segundos. Aumente o som.","▶ Play with music":"▶ Reproduzir com música","⏺ Record video (MP4/WebM)":"⏺ Gravar vídeo (MP4/WebM)","⬇ Download video":"⬇ Baixar vídeo","Space: pause · F: fullscreen":"Espaço: pausa · F: tela cheia","preparing rails…":"preparando os trilhos…",
+ "Start with a mission.":"Comece com uma missão.","Ship with a plan.":"Entregue com um plano.","Works with Claude and Codex · on your machine":"Compatível com Claude e Codex · na sua máquina",
+ "Start with":"Comece com","an intent.":"uma intenção.","Tell your agent what you want.":"Diga ao seu agente o que você quer.","Agree on the what before building.":"Combinem o quê antes de construir.","Works with":"Compatível com","Local AI":"IA local",
+ "Explore.":"Explore.","Delegate.":"Delegue.","Build it in an isolated worktree.":"Construa em um worktree isolado.","The spec comes from what you built.":"A spec nasce do que você construiu.",
+ "To the board.":"Para o quadro.","Onto the rails.":"Para os trilhos.","Assign specs to rails":"Atribua specs aos trilhos","and launch them all at once.":"e lance todas de uma vez.",
+ "Iterate until":"Itere até","it works.":"funcionar.","Use Implement or design":"Use Implement ou crie","your own loops.":"seus próprios loops.",
+ "or local AI.":"ou IA local.","Pick the engine per rail, mission or spec.":"Escolha o motor por trilho, missão ou spec.","Hit a limit? Carry on with another.":"Bateu o limite? Siga com outro.",
+ "06 · OBSERVABILITY":"06 · OBSERVABILIDADE","See everything":"Veja tudo o que","your AI does.":"sua IA faz.","Tokens, cost and quotas per provider.":"Tokens, custo e cotas por provedor.","And why any step failed.":"E por que cada passo falhou.",
+ "> launch the ready specs and ping me":"> lance as specs prontas e me avise","Done: 3 PRs are waiting for your review.":"Pronto: 3 PRs aguardam sua revisão.",
+ "Drive it":"Controle tudo","from your agent.":"pelo seu agente.","Claude or Codex control":"Claude ou Codex controlam","Specrails over MCP.":"o Specrails via MCP.",
+ "Extend Specrails your way":"Amplie o Specrails do seu jeito","Follow and steer missions from your phone":"Acompanhe e guie missões pelo celular","One change, many repos, one PR each":"Uma mudança, vários repos, um PR cada","Every change isolated in its own worktree":"Cada mudança isolada no seu próprio worktree","Review":"Revisão","Review packet, PR or local merge: you decide":"Review packet, PR ou merge local: você decide","Browser":"Navegador","Turn any website into context":"Transforme qualquer site em contexto","Explorer":"Explorador","Browse the code and its history":"Navegue pelo código e seu histórico","Built-in processes and logs":"Processos e logs integrados",
+ "08 · AND MUCH MORE":"08 · E MUITO MAIS","Observable.":"Observável.","Multi-provider.":"Multiprovedor.","Built for you.":"Feito para você.","AI you can see, steer and enjoy using.":"Uma IA que você vê, controla e gosta de usar.",
+ "Works with Claude and Codex":"Compatível com Claude e Codex","Free · Open source · macOS and Windows":"Grátis · Open source · macOS e Windows","NEXT EPISODE":"PRÓXIMO EPISÓDIO","Add a project ▸":"Adicione um projeto ▸",
+ "The end. Again?":"Fim. De novo?","Video recorded (":"Vídeo gravado (","This browser cannot record: ":"Este navegador não consegue gravar: ","↺ Watch again":"↺ Ver de novo"},
+it:{"An 80-second teaser. Turn the sound up.":"Teaser di 80 secondi. Alza il volume.","▶ Play with music":"▶ Riproduci con musica","⏺ Record video (MP4/WebM)":"⏺ Registra video (MP4/WebM)","⬇ Download video":"⬇ Scarica video","Space: pause · F: fullscreen":"Spazio: pausa · F: schermo intero","preparing rails…":"preparazione dei binari…",
+ "Start with a mission.":"Parti da una missione.","Ship with a plan.":"Consegna con un piano.","Works with Claude and Codex · on your machine":"Compatibile con Claude e Codex · sulla tua macchina",
+ "Start with":"Parti da","an intent.":"un'intenzione.","Tell your agent what you want.":"Di' al tuo agente cosa vuoi.","Agree on the what before building.":"Concordate il cosa prima di costruire.","Works with":"Compatibile con","Local AI":"IA locale",
+ "Explore.":"Esplora.","Delegate.":"Delega.","Build it in an isolated worktree.":"Costruisci in un worktree isolato.","The spec comes from what you built.":"La spec nasce da ciò che costruisci.",
+ "To the board.":"Sulla board.","Onto the rails.":"Sui binari.","Assign specs to rails":"Assegna le spec ai binari","and launch them all at once.":"e lanciale tutte insieme.",
+ "Iterate until":"Itera finché","it works.":"non funziona.","Use Implement or design":"Usa Implement o crea","your own loops.":"i tuoi loop.",
+ "or local AI.":"o IA locale.","Pick the engine per rail, mission or spec.":"Scegli il motore per binario, missione o spec.","Hit a limit? Carry on with another.":"Limite raggiunto? Continua con un altro.",
+ "06 · OBSERVABILITY":"06 · OSSERVABILITÀ","See everything":"Vedi tutto ciò","your AI does.":"che fa la tua IA.","Tokens, cost and quotas per provider.":"Token, costi e quote per provider.","And why any step failed.":"E perché un passo è fallito.",
+ "> launch the ready specs and ping me":"> lancia le spec pronte e avvisami","Done: 3 PRs are waiting for your review.":"Fatto: 3 PR attendono la tua revisione.",
+ "Drive it":"Guidalo","from your agent.":"dal tuo agente.","Claude or Codex control":"Claude o Codex controllano","Specrails over MCP.":"Specrails via MCP.",
+ "Extend Specrails your way":"Estendi Specrails come vuoi","Follow and steer missions from your phone":"Segui e guida le missioni dal telefono","One change, many repos, one PR each":"Una modifica, più repo, una PR ciascuno","Every change isolated in its own worktree":"Ogni modifica isolata nel suo worktree","Review":"Revisione","Review packet, PR or local merge: you decide":"Review packet, PR o merge locale: decidi tu","Browser":"Browser","Turn any website into context":"Trasforma qualsiasi sito in contesto","Explorer":"Explorer","Browse the code and its history":"Naviga il codice e la sua storia","Built-in processes and logs":"Processi e log integrati",
+ "08 · AND MUCH MORE":"08 · E MOLTO ALTRO","Observable.":"Osservabile.","Multi-provider.":"Multi-provider.","Built for you.":"Pensato per te.","AI you can see, steer and enjoy using.":"Un'IA che vedi, guidi e usi con piacere.",
+ "Works with Claude and Codex":"Compatibile con Claude e Codex","Free · Open source · macOS and Windows":"Gratis · Open source · macOS e Windows","NEXT EPISODE":"PROSSIMO EPISODIO","Add a project ▸":"Aggiungi un progetto ▸",
+ "The end. Again?":"Fine. Ancora?","Video recorded (":"Video registrato (","This browser cannot record: ":"Questo browser non può registrare: ","↺ Watch again":"↺ Rivedi"},
+zh:{"An 80-second teaser. Turn the sound up.":"80 秒预告片，请打开声音。","▶ Play with music":"▶ 播放（含音乐）","⏺ Record video (MP4/WebM)":"⏺ 录制视频 (MP4/WebM)","⬇ Download video":"⬇ 下载视频","Space: pause · F: fullscreen":"空格：暂停 · F：全屏","preparing rails…":"正在准备轨道…",
+ "Start with a mission.":"从一个任务开始。","Ship with a plan.":"按计划交付。","Works with Claude and Codex · on your machine":"支持 Claude 和 Codex · 在你的电脑上运行",
+ "Start with":"先说清楚","an intent.":"你的意图。","Tell your agent what you want.":"告诉你的智能体你想要什么。","Agree on the what before building.":"动手之前，先对齐要做什么。","Works with":"支持","Local AI":"本地 AI",
+ "Explore.":"探索。","Delegate.":"委派。","Build it in an isolated worktree.":"在隔离的 worktree 中构建。","The spec comes from what you built.":"规格说明源自你构建的内容。",
+ "To the board.":"放上看板，","Onto the rails.":"送上轨道。","Assign specs to rails":"把规格分配到轨道上，","and launch them all at once.":"一键全部启动。",
+ "Iterate until":"持续迭代，","it works.":"直到成功。","Use Implement or design":"使用 Implement，","your own loops.":"或设计你自己的循环。",
+ "or local AI.":"或本地 AI。","Pick the engine per rail, mission or spec.":"按轨道、任务或规格选择引擎。","Hit a limit? Carry on with another.":"达到额度上限？换一个继续。",
+ "06 · OBSERVABILITY":"06 · 可观测性","See everything":"看清你的 AI","your AI does.":"做的每件事。","Tokens, cost and quotas per provider.":"每个提供商的 Token、成本和额度。","And why any step failed.":"以及每一步为何失败。",
+ "> launch the ready specs and ping me":"> 启动已就绪的规格，完成后通知我","Done: 3 PRs are waiting for your review.":"完成：3 个 PR 等待你审查。",
+ "Drive it":"在智能体中","from your agent.":"驾驭它。","Claude or Codex control":"Claude 或 Codex","Specrails over MCP.":"通过 MCP 控制 Specrails。",
+ "Extend Specrails your way":"按你的方式扩展 Specrails","Follow and steer missions from your phone":"在手机上跟进和引导任务","One change, many repos, one PR each":"一次变更，多个仓库，各一个 PR","Every change isolated in its own worktree":"每个变更隔离在独立的 worktree 中","Review":"审查","Review packet, PR or local merge: you decide":"审查包、PR 或本地合并：由你决定","Browser":"浏览器","Turn any website into context":"把任何网站变成上下文","Explorer":"代码浏览","Browse the code and its history":"浏览代码及其历史","Built-in processes and logs":"内置进程与日志",
+ "08 · AND MUCH MORE":"08 · 以及更多","Observable.":"可观测。","Multi-provider.":"多提供商。","Built for you.":"为你而生。","AI you can see, steer and enjoy using.":"看得见、可掌控、用得愉快的 AI。",
+ "Works with Claude and Codex":"支持 Claude 和 Codex","Free · Open source · macOS and Windows":"免费 · 开源 · macOS 和 Windows","NEXT EPISODE":"下一集","Add a project ▸":"添加项目 ▸",
+ "The end. Again?":"结束。再看一遍？","Video recorded (":"视频已录制 (","This browser cannot record: ":"此浏览器无法录制：","↺ Watch again":"↺ 再看一遍"},
+ja:{"An 80-second teaser. Turn the sound up.":"80秒のティーザー。音を出してどうぞ。","▶ Play with music":"▶ 音楽付きで再生","⏺ Record video (MP4/WebM)":"⏺ 動画を録画 (MP4/WebM)","⬇ Download video":"⬇ 動画をダウンロード","Space: pause · F: fullscreen":"スペース：一時停止 · F：全画面","preparing rails…":"レールを準備中…",
+ "Start with a mission.":"ミッションから始めよう。","Ship with a plan.":"計画どおりに届けよう。","Works with Claude and Codex · on your machine":"Claude と Codex に対応 · あなたのマシンで",
+ "Start with":"まずは","an intent.":"意図から。","Tell your agent what you want.":"やりたいことをエージェントに伝えよう。","Agree on the what before building.":"作る前に「何を」をすり合わせる。","Works with":"対応","Local AI":"ローカル AI",
+ "Explore.":"探る。","Delegate.":"任せる。","Build it in an isolated worktree.":"隔離された worktree で構築。","The spec comes from what you built.":"スペックは作ったものから生まれる。",
+ "To the board.":"ボードへ。","Onto the rails.":"レールへ。","Assign specs to rails":"スペックをレールに割り当て、","and launch them all at once.":"まとめて一斉に起動。",
+ "Iterate until":"動くまで","it works.":"繰り返す。","Use Implement or design":"Implement を使うか、","your own loops.":"独自のループを設計。",
+ "or local AI.":"ローカル AI も。","Pick the engine per rail, mission or spec.":"レール・ミッション・スペックごとにエンジンを選択。","Hit a limit? Carry on with another.":"上限に達したら、別のプロバイダーで続行。",
+ "06 · OBSERVABILITY":"06 · オブザーバビリティ","See everything":"AI の動きを","your AI does.":"すべて可視化。","Tokens, cost and quotas per provider.":"プロバイダーごとのトークン・コスト・クォータ。","And why any step failed.":"そして、各ステップの失敗理由まで。",
+ "> launch the ready specs and ping me":"> 準備できたスペックを起動して知らせて","Done: 3 PRs are waiting for your review.":"完了：3 件の PR がレビュー待ちです。",
+ "Drive it":"エージェントから","from your agent.":"操作する。","Claude or Codex control":"Claude や Codex が","Specrails over MCP.":"MCP で Specrails を操作。",
+ "Extend Specrails your way":"Specrails を思いどおりに拡張","Follow and steer missions from your phone":"スマホからミッションを確認・指示","One change, many repos, one PR each":"1つの変更、複数リポジトリ、各1件の PR","Every change isolated in its own worktree":"変更ごとに専用の worktree で隔離","Review":"レビュー","Review packet, PR or local merge: you decide":"レビューパケット、PR、ローカルマージ：決めるのはあなた","Browser":"ブラウザ","Turn any website into context":"あらゆるサイトをコンテキストに","Explorer":"エクスプローラー","Browse the code and its history":"コードとその履歴をたどる","Built-in processes and logs":"プロセスとログを内蔵",
+ "08 · AND MUCH MORE":"08 · まだまだあります","Observable.":"可観測。","Multi-provider.":"マルチプロバイダー。","Built for you.":"あなたのために。","AI you can see, steer and enjoy using.":"見えて、操れて、使うのが楽しい AI。",
+ "Works with Claude and Codex":"Claude と Codex に対応","Free · Open source · macOS and Windows":"無料 · オープンソース · macOS と Windows","NEXT EPISODE":"次回予告","Add a project ▸":"プロジェクトを追加 ▸",
+ "The end. Again?":"終了。もう一度？","Video recorded (":"動画を録画しました (","This browser cannot record: ":"このブラウザは録画できません：","↺ Watch again":"↺ もう一度見る"}};
+const T=(en,es)=>LANG==='en'?en:LANG==='es'?es:((I18N[LANG]||{})[en]??en);
+document.documentElement.lang=LANG;
+{const ids={msg:T('An 80-second teaser. Turn the sound up.','Teaser de 80 segundos. Sube el volumen.'),play:T('▶ Play with music','▶ Reproducir con música'),rec:T('⏺ Record video (MP4/WebM)','⏺ Grabar vídeo (MP4/WebM)'),dl:T('⬇ Download video','⬇ Descargar vídeo'),keys:T('Space: pause · F: fullscreen','Espacio: pausa · F: pantalla completa')};for(const k in ids)document.getElementById(k).textContent=ids[k];
+ const box=document.getElementById('langs');for(const [k,v] of Object.entries(LANGS)){const a=document.createElement(k===LANG?'strong':'a');a.textContent=v;if(k!==LANG)a.href='?lang='+k;a.style.cssText='margin:0 6px;color:'+(k===LANG?'#eeeef5':'#47def5');box.appendChild(a)}}
+const W=1920,H=1080,cv=document.getElementById('cv'),g=cv.getContext('2d');
+const ui=document.getElementById('ui'),msg=document.getElementById('msg'),playB=document.getElementById('play'),recB=document.getElementById('rec'),dl=document.getElementById('dl'),recdot=document.getElementById('recdot');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+addEventListener('resize',fit);fit();
+
+const BPM=128,BEAT=60/BPM,BAR=BEAT*4,STEP=BEAT/4,DUR=80,BARS=42;
+const FIN=71.25,LAST=76.875,TEASE=77.35;
+/* specrails.dev brand tokens */
+const B={bg:'#05060c',s1:'#0c0e18',s2:'#141828',cyan:'#1ccbe2',violet:'#a374db',mid:'#5294e0',tc:'#47def5',tv:'#ba91e8',rail:'#7a7f96',fg:'#eeeef5',muted:'#9b9bab',border:'#212638'};
+/* Specrails Desktop "specrails" theme tokens */
+const A={bg:'#06060c',card:'#0e0e1a',surface:'#141424',fg:'#f0f0f5',muted:'#9191aa',soft:'#c9c9d6',border:'rgba(255,255,255,0.12)',primary:'#00c4dc',intent:'#1ce3c2',success:'#1bda81',info:'#8995fa',warning:'#f6bb31',danger:'#e85530',review:'#df90c2',violet:'#ad73ca',highlight:'#8879ec',high:'#e8634a',claude:'#d97757'};
+const CJK='"PingFang SC","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK SC","Noto Sans JP","Microsoft YaHei","Yu Gothic"';
+const FONT='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",'+CJK+',sans-serif';
+const APP='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,'+CJK+',sans-serif';
+const MONO='"JetBrains Mono","SF Mono",Menlo,Consolas,monospace';
+const TAU=Math.PI*2;
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, P=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=t=>1-(1-t)**3, eIn=t=>t*t*t, eIO=t=>t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+const eBack=t=>{const c=1.70158;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const chars=s=>Array.from(s);
+const typed=(s,p)=>{const a=chars(s);return a.slice(0,Math.floor(a.length*clamp(p)+1e-6)).join('')};
+const cursorOn=t=>Math.floor(t*4)%2===0;
+function pulse(t){if(t<3.75||t>LAST+0.05)return 0;return Math.exp(-((t-3.75)%BEAT)/BEAT*6)}
+const HITS=[3.75,7.5,15,22.5,30,37.5,45,52.5,60,67.5,FIN,LAST];
+function hitAmt(t){let m=0;for(const h of HITS)if(t>=h)m=Math.max(m,Math.exp(-(t-h)*9));return m}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function txt(s,x,y,o={}){g.save();g.globalAlpha*=o.alpha??1;g.font=`${o.weight||600} ${o.size||48}px ${o.font||FONT}`;if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.weight||600} ${(o.size||48)*o.maxW/w}px ${o.font||FONT}`}g.textAlign=o.align||'center';g.textBaseline=o.base||'middle';if(o.ls)g.letterSpacing=o.ls+'px';if(o.glow){g.shadowColor=o.glowColor||o.color||B.fg;g.shadowBlur=o.glow}g.fillStyle=o.color||B.fg;g.fillText(s,x,y);g.restore()}
+function gradX(x0,x1,cols){const gr=g.createLinearGradient(x0,0,x1,0);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));return gr}
+const BRAND=[B.cyan,B.mid,B.violet],BTEXT=[B.tc,B.tv];
+function measure(s,size,weight=600,font=FONT){g.save();g.font=`${weight} ${size}px ${font}`;const w=g.measureText(s).width;g.restore();return w}
+function wrap(s,size,weight,maxW,font){g.save();g.font=`${weight} ${size}px ${font}`;const out=[];let line='';for(const w of s.split(' ')){const t2=line?line+' '+w:w;if(g.measureText(t2).width>maxW&&line){out.push(line);line=w}else line=t2}if(line)out.push(line);g.restore();return out}
+function fade(s,x,y,lt,st,o={}){const a=eOut(P(lt,st,st+0.4));if(a<=0)return;txt(s,x,y+(1-a)*20,{...o,alpha:(o.alpha??1)*a})}
+function words(s,x,y,lt,o={}){
+ let size=o.size||96;const delay=o.delay||0,stg=o.stagger??0.07,acc=o.accent||[];
+ g.save();g.font=`800 ${size}px ${FONT}`;let ws=s.split(' '),sp=size*0.26,wd=ws.map(w=>g.measureText(w).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+ if(o.maxW&&tot>o.maxW){size*=o.maxW/tot;g.font=`800 ${size}px ${FONT}`;sp=size*0.26;wd=ws.map(w=>g.measureText(w).width);tot=o.maxW}
+ g.textAlign='left';g.textBaseline='alphabetic';if(g.letterSpacing!==undefined)g.letterSpacing='-1px';
+ let cx=o.align==='center'?x-tot/2:x;
+ ws.forEach((w,i)=>{const p=eOut(P(lt,delay+i*stg,delay+i*stg+0.5));
+  if(p>0){g.save();g.beginPath();g.rect(cx-20,y-size*1.1,wd[i]+40,size*1.45);g.clip();
+   if(acc==='all'||acc.includes(i)){g.fillStyle=gradX(cx,cx+wd[i],BTEXT);g.shadowColor='rgba(28,203,226,0.45)';g.shadowBlur=30}else g.fillStyle=o.color||B.fg;
+   g.fillText(w,cx,y+(1-p)*size*1.15);g.restore()}
+  cx+=wd[i]+sp});
+ g.restore()}
+function eyebrow(lt,eb){const a=eOut(P(lt,0.05,0.45));if(a<=0)return;g.save();g.globalAlpha*=a;const x=110,y=262,w=measure(eb,16,600,MONO)+eb.length*2.8+56;
+ rr(x,y-20,w,40,20);g.fillStyle='rgba(20,24,40,0.85)';g.fill();g.strokeStyle='rgba(28,203,226,0.35)';g.lineWidth=1.5;g.stroke();
+ g.fillStyle=B.cyan;g.beginPath();g.arc(x+21,y,4.5,0,TAU);g.fill();txt(eb,x+38,y+1,{size:16,font:MONO,weight:600,color:B.cyan,align:'left',ls:2.8});g.restore()}
+function caption(lt,eb,l1,l2,s1,s2){eyebrow(lt,eb);
+ words(l1,110,385,lt,{size:80,delay:0.1,maxW:560});
+ words(l2,110,478,lt,{size:80,delay:0.28,accent:'all',maxW:560});
+ fade(s1,110,556,lt,0.6,{size:27,weight:500,color:B.muted,align:'left',maxW:570});
+ fade(s2,110,594,lt,0.72,{size:27,weight:500,color:B.muted,align:'left',maxW:570})}
+function chipB(x,y,label,col,p){if(p<=0)return;const w=measure(label,20,600)+56,s=eBack(clamp(p));g.save();g.translate(x+w/2,y);g.scale(s,s);g.globalAlpha*=clamp(p*3);
+ rr(-w/2,-22,w,44,22);g.fillStyle=B.s2;g.fill();g.strokeStyle=hexA(col,0.45);g.lineWidth=1.5;g.stroke();g.fillStyle=col;g.beginPath();g.arc(-w/2+22,0,5,0,TAU);g.fill();
+ txt(label,-w/2+36,1,{size:20,weight:600,align:'left'});g.restore();return w}
+const chipBW=l=>measure(l,20,600)+56;
+function pill(x,y,label,col,o={}){const w=measure(label,13,600,APP)+(o.dot===false?20:32);const x0=o.right?x-w:x;rr(x0,y-13,w,26,13);g.fillStyle=hexA(col,0.09);g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1;g.stroke();
+ if(o.dot!==false){g.fillStyle=col;g.beginPath();g.arc(x0+13,y,3.5,0,TAU);g.fill()}txt(label,x0+(o.dot===false?10:22),y+1,{size:13,font:APP,weight:600,color:col,align:'left'});return w}
+function liveDot(x,y,col,t){g.save();const p=(t*1.4)%1;g.globalAlpha*=1-p;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(x,y,4+p*8,0,TAU);g.stroke();g.restore();g.fillStyle=col;g.beginPath();g.arc(x,y,4.5,0,TAU);g.fill()}
+function checkBox(x,y,s,p,col=A.success){g.save();rr(x,y,s,s,6);g.lineWidth=2;g.strokeStyle=p>0?col:'rgba(255,255,255,0.25)';g.stroke();
+ if(p>0){g.globalAlpha*=clamp(p*4);rr(x,y,s,s,6);g.fillStyle=col;g.fill();g.globalAlpha=1;g.strokeStyle=A.bg;g.lineWidth=3;g.lineCap='round';g.lineJoin='round';const q=clamp(p*2.2),a=[x+s*.24,y+s*.52],b=[x+s*.43,y+s*.7],c=[x+s*.77,y+s*.32];
+  g.beginPath();g.moveTo(a[0],a[1]);if(q<.4)g.lineTo(lerp(a[0],b[0],q/.4),lerp(a[1],b[1],q/.4));else{g.lineTo(b[0],b[1]);const r=(q-.4)/.6;g.lineTo(lerp(b[0],c[0],r),lerp(b[1],c[1],r))}g.stroke()}g.restore()}
+function burst(x,y,lp,col,n=12,seed=0){if(lp<0||lp>0.6)return;const p=eOut(lp/0.6);g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const a=i/n*TAU+rnd(i+seed)*0.5,r=16+p*(50+rnd(i+seed+5)*60);g.globalAlpha=1-p;g.fillStyle=col;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3.5*(1-p)+1,0,TAU);g.fill()}g.restore()}
+function ripple(x,y,lp,col,R=300){const p=P(lp,0,0.6);if(p<=0||p>=1)return;g.save();g.strokeStyle=col;g.globalAlpha*=1-p;g.lineWidth=5*(1-p)+1;g.beginPath();g.arc(x,y,20+p*R,0,TAU);g.stroke();g.restore()}
+function cursorArrow(x,y,down){g.save();g.translate(x,y);const s=down?0.85:1;g.scale(s,s);g.beginPath();g.moveTo(0,0);g.lineTo(0,40);g.lineTo(11,30);g.lineTo(19,47);g.lineTo(26,44);g.lineTo(18,27);g.lineTo(32,27);g.closePath();
+ g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fill();g.shadowBlur=0;g.lineWidth=2;g.strokeStyle='#111';g.stroke();g.restore()}
+function cursorPath(lt,pts){let x=pts[0][1],y=pts[0][2],down=false;for(let i=0;i<pts.length-1;i++){const [t0,x0,y0]=pts[i],[t1,x1,y1]=pts[i+1];if(lt>=t0){const e=eIO(P(lt,t0,t1));x=lerp(x0,x1,e);y=lerp(y0,y1,e)}}
+ for(const p of pts)if(p[3]&&lt>=p[0]&&lt<p[0]+0.14)down=true;cursorArrow(x,y,down)}
+function eglow(cx,cy,rx,ry,col,a,end=1){g.save();g.translate(cx,cy);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,hexA(col,a));gr.addColorStop(end,hexA(col,0));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}
+/* anamorphic lens flare */
+function flare(x,y,a,col=B.cyan){if(a<=0.01)return;g.save();g.globalCompositeOperation='lighter';const w=W*1.15;
+ let gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,hexA(col,0));gr.addColorStop(0.5,hexA(col,0.5*a));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(x-w/2,y-3,w,6);
+ gr=g.createLinearGradient(x-w/4,0,x+w/4,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,`rgba(255,255,255,${0.7*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-w/4,y-1,w/2,2);
+ const rg=g.createRadialGradient(x,y,0,x,y,170);rg.addColorStop(0,`rgba(255,255,255,${0.42*a})`);rg.addColorStop(0.25,hexA(col,0.22*a));rg.addColorStop(1,hexA(col,0));g.fillStyle=rg;g.fillRect(x-170,y-170,340,340);
+ [[-0.6,46,B.violet],[-1.15,24,B.cyan],[0.45,70,B.violet]].forEach(([k,r,c])=>{const gx=W/2+(x-W/2)*k+(k*90),gy=H/2+(y-H/2)*k;const r2=g.createRadialGradient(gx,gy,0,gx,gy,r);r2.addColorStop(0,hexA(c,0.1*a));r2.addColorStop(0.8,hexA(c,0.06*a));r2.addColorStop(1,hexA(c,0));g.fillStyle=r2;g.beginPath();g.arc(gx,gy,r,0,TAU);g.fill()});
+ g.restore()}
+
+/* ---------- lucide-style line icons ---------- */
+const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM21 21l-4.3-4.3',chev:'M9 18l6-6-6-6',chevd:'M6 9l6 6 6-6',back:'M19 12H5M12 19l-7-7 7-7',
+ folder:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z',
+ send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',rocket:'M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5',
+ compass:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z',
+ waves:'M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
+ file:'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+ branch:'M6 3v12M18 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+ spark:'M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z',flag:'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+ terminal:'M4 17l6-6-6-6M12 19h8',phone:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01',
+ chart:'M3 3v18h18M18 17V9M13 17V5M8 17v-3',puzzle:'M19.4 14.6a2.5 2.5 0 0 0 0-5H18V6a2 2 0 0 0-2-2h-3.5v1.5a2.5 2.5 0 0 1-5 0V4H4a2 2 0 0 0-2 2v3.5h1.5a2.5 2.5 0 0 1 0 5H2V18a2 2 0 0 0 2 2h3.5v-1.5a2.5 2.5 0 0 1 5 0V20H16a2 2 0 0 0 2-2v-3.4z',
+ loop:'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
+ chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',pencil:'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z',
+ gear:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+ check:'M20 6L9 17l-5-5',play:'M6 3l14 9-14 9V3z',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',
+ x:'M18 6L6 18M6 6l12 12',layers:'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+ globe:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z',
+ alert:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 8v4M12 16h.01'};
+const P2={};
+function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
+
+/* ---------- the real logo: rails + gradient pill (SpecrailsLogo.tsx) ---------- */
+function wordmark(cx,cy,s,k,o={}){
+ const rails=eOut(P(k,0,0.35)),travel=P(k,0.3,0.85),expand=eOut(P(k,0.85,1.15)),txtP=P(k,1.05,1.5),sh=o.shine??P(k,1.6,2.1);
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ g.fillStyle=hexA(B.rail,0.6);rr(4,6,Math.max(0.01,180*rails),6,3);g.fill();rr(184-180*rails,52,Math.max(0.01,180*rails),6,3);g.fill();
+ if(k>0.3){let px,pw;if(expand<=0){pw=46;px=lerp(4,184-46,eIO(travel))}else{pw=lerp(46,180,expand);px=lerp(184-46,4,expand)}
+  g.save();g.globalAlpha*=clamp((k-0.3)*6);rr(px,18,pw,28,14);g.shadowColor='rgba(28,203,226,0.75)';g.shadowBlur=(o.glow??16);g.fillStyle=gradX(4,184,[B.cyan,B.violet]);g.fill();g.restore();
+  if(expand>=1){rr(14,21,160,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill()}
+  if(txtP>0){g.save();g.beginPath();g.rect(4,18,lerp(0,180,eOut(txtP)),28);g.clip();g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle='#0a0e1a';g.fillText('specrails',94,33);g.restore()}
+  if(sh>0&&sh<1){g.save();rr(4,18,180,28,14);g.clip();const sx=lerp(-40,224,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}}
+ g.restore()}
+function railMark(cx,cy,w,t){const s=w/384;g.save();g.translate(cx-w/2,cy-91*s);g.scale(s,s);g.translate(-64,-166);
+ g.fillStyle='rgba(255,255,255,0.16)';rr(80,182,352,18,9);g.fill();rr(80,314,352,18,9);g.fill();
+ const ph=(t%1.6)/1.6,e=1-(1-ph)**3;g.globalAlpha*=clamp(ph/0.12);rr(80+224*e,220,128,72,36);g.fillStyle=gradX(80,432,[A.primary,A.violet]);g.fill();g.restore()}
+
+/* ---------- background: hero glow, volumetric haze, god rays, dust ---------- */
+const DUST=Array.from({length:90},(_,i)=>({x:rnd(i)*W,y:rnd(i+300)*H,r:rnd(i+600)<0.85?0.8+rnd(i+7)*2.2:12+rnd(i+8)*28,vy:6+rnd(i+9)*22,vx:(rnd(i+10)-.5)*10,ph:rnd(i+11)*TAU,c:rnd(i+12)<0.6?B.cyan:B.violet}));
+function background(t,amt){
+ const pu=pulse(t);g.fillStyle=B.bg;g.fillRect(0,0,W,H);
+ eglow(W*0.5,-H*0.05,W*0.9,H*0.6,B.cyan,0.2*(1+pu*0.5),0.65);eglow(W*0.72,H*0.22,W*0.5,H*0.4,B.violet,0.12*(1+pu*0.4),0.58);eglow(W*0.26,H*0.3,W*0.42,H*0.32,B.cyan,0.06,0.52);
+ for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.09+i*2.1)*220,y=H*(0.66+0.08*Math.sin(t*0.06+i));eglow(x,y,W*0.42,H*0.24,i===1?B.violet:B.cyan,0.07*(0.4+amt*0.6))}
+ g.save();g.globalCompositeOperation='lighter';
+ for(const d of DUST){const x=((d.x+t*d.vx)%W+W)%W,y=((d.y-t*d.vy)%H+H)%H,tw=0.5+0.5*Math.sin(t*1.3+d.ph);
+  if(d.r>5){const gr=g.createRadialGradient(x,y,0,x,y,d.r);gr.addColorStop(0,hexA(d.c,0.07*amt*tw));gr.addColorStop(1,hexA(d.c,0));g.fillStyle=gr;g.fillRect(x-d.r,y-d.r,d.r*2,d.r*2)}
+  else{g.globalAlpha=(0.12+0.4*tw)*amt;g.fillStyle=d.c;g.beginPath();g.arc(x,y,d.r,0,TAU);g.fill();g.globalAlpha=1}}
+ g.restore()}
+
+/* ---------- Specrails Desktop window (recreated from the real app) ---------- */
+const WX=720,WY=140,WW=1110,WH=800;
+function appWin(o,fn){const x=o.x??WX,y=o.y??WY,w=o.w??WW,h=o.h??WH;
+ g.save();rr(x,y,w,h,16);g.shadowColor='rgba(28,203,226,0.30)';g.shadowBlur=90;g.shadowOffsetY=30;g.fillStyle=A.bg;g.fill();g.restore();
+ g.save();rr(x,y,w,h,16);g.clip();g.fillStyle=A.bg;g.fillRect(x,y,w,h);
+ g.fillStyle='#020205';g.fillRect(x,y,w,46);['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+24+i*22,y+23,6.5,0,TAU);g.fill()});
+ if(o.title)txt(o.title,x+w/2,y+23,{size:15,font:APP,weight:500,color:A.muted});
+ else if(o.view==='board'){const sx=x+w/2-170;rr(sx,y+10,340,26,7);g.fillStyle='#0c0c16';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();ico('search',sx+112,y+16,14,A.muted);txt('my-saas-app',sx+134,y+23,{size:15,font:APP,weight:500,color:A.fg,align:'left'});txt('⌘K',sx+238,y+23,{size:13,font:APP,weight:500,color:A.muted,align:'left'})}
+ g.fillStyle=A.border;g.fillRect(x,y+46,w,1);
+ const sw=o.sw??230;if(sw>0)sidebar(x,y+47,sw,h-47,o);
+ fn({x:x+sw,y:y+47,w:w-sw,h:h-47});
+ g.restore();
+ g.save();rr(x+0.75,y+0.75,w-1.5,h-1.5,16);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ const sg=g.createLinearGradient(x,y,x+w*0.6,y+h*0.6);sg.addColorStop(0,'rgba(255,255,255,0.05)');sg.addColorStop(0.3,'rgba(255,255,255,0)');rr(x,y,w,h,16);g.fillStyle=sg;g.fill();g.restore()}
+function sidebar(x,y,w,h,o){g.fillStyle='#08080f';g.fillRect(x,y,w,h);g.fillStyle=A.border;g.fillRect(x+w-1,y,1,h);
+ let yy=y+14;
+ rr(x+12,yy,w-24,40,9);g.fillStyle='rgba(0,196,220,0.12)';g.fill();g.strokeStyle='rgba(0,196,220,0.35)';g.lineWidth=1;g.stroke();ico('plus',x+24,yy+11,18,A.primary);txt('New Mission',x+52,yy+21,{size:16,font:APP,weight:500,color:A.primary,align:'left'});
+ yy+=52;rr(x+12,yy,w-24,40,9);g.strokeStyle=A.border;g.stroke();const half=(w-24)/2,act=o.view==='board'?1:0;rr(x+15+act*half,yy+3,half-6,34,7);g.fillStyle=A.surface;g.fill();
+ ['Mission','Board'].forEach((l,i)=>{const cx=x+12+i*half+half/2;ico(i?'grid':'chat',cx-40,yy+12,15,i===act?A.fg:A.muted);txt(l,cx-18,yy+20,{size:15,font:APP,weight:500,color:i===act?A.fg:A.muted,align:'left'})});
+ yy+=60;ico('search',x+20,yy-8,16,A.muted);txt('Search',x+48,yy+1,{size:15,font:APP,weight:500,color:A.muted,align:'left'});
+ yy+=24;g.fillStyle=A.border;g.fillRect(x,yy,w,1);yy+=28;txt('Workspace',x+20,yy,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+ [['loop','Loops'],['puzzle','Plugins']].forEach(([ic,l],i)=>{const yi=yy+32+i*36,on=o.ws===l;if(on){rr(x+10,yi-16,w-20,32,7);g.fillStyle=A.surface;g.fill()}ico(ic,x+20,yi-8,16,on?A.primary:A.muted);txt(l,x+48,yi,{size:15,font:APP,weight:500,color:on?A.fg:A.soft,align:'left'})});
+ yy+=96;g.fillStyle=A.border;g.fillRect(x,yy,w,1);yy+=28;txt('Projects',x+20,yy,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+ yy+=18;rr(x+10,yy,w-20,34,7);g.fillStyle=A.surface;g.fill();g.fillStyle=A.primary;g.fillRect(x+10,yy+6,3,22);ico('folder',x+22,yy+9,16,A.primary);txt('my-saas-app',x+48,yy+17,{size:15,font:APP,weight:500,align:'left',color:A.fg});
+ if(o.mission){yy+=40;rr(x+10,yy,w-20,32,7);g.fillStyle='rgba(255,255,255,0.04)';g.fill();ico('chat',x+28,yy+8,15,A.primary);txt(o.mission,x+52,yy+16,{size:14,font:APP,weight:500,align:'left',color:A.fg})}
+ [['chart','All-projects analytics',o.ws==='Analytics'],['phone','Companion'],['gear','App settings']].forEach(([ic,l,on],i)=>{const yi=y+h-100+i*34;if(on){rr(x+10,yi-16,w-20,32,7);g.fillStyle=A.surface;g.fill()}ico(ic,x+20,yi-8,16,on?A.primary:A.muted);txt(l,x+48,yi,{size:15,font:APP,weight:500,color:on?A.fg:A.soft,align:'left'})})}
+function chatHeader(m,title){g.fillStyle=A.bg;g.fillRect(m.x,m.y,m.w,56);g.fillStyle=A.border;g.fillRect(m.x,m.y+56,m.w,1);
+ const w1=measure('my-saas-app',15,500,APP);txt('my-saas-app',m.x+24,m.y+28,{size:15,font:APP,weight:500,color:A.muted,align:'left'});ico('chev',m.x+30+w1,m.y+21,14,A.muted);
+ txt(title,m.x+52+w1,m.y+28,{size:16,font:APP,weight:600,color:A.fg,align:'left'});[0,1,2].forEach(i=>{g.fillStyle=A.muted;g.beginPath();g.arc(m.x+m.w-30,m.y+20+i*8,1.8,0,TAU);g.fill()})}
+function composer(m){const x=m.x+24,w=m.w-48,y=m.y+m.h-128,h=100;rr(x,y,w,h,14);g.fillStyle=A.surface;g.fill();g.strokeStyle=A.border;g.lineWidth=1.5;g.stroke();
+ txt("Reply, or @ to reference…",x+16,y+26,{size:16,font:APP,weight:400,color:A.muted,align:'left'});
+ ico('plus',x+16,y+61,18,A.muted);ico('pencil',x+52,y+62,15,A.info);txt('Edit',x+74,y+70,{size:15,font:APP,weight:500,color:A.info,align:'left'});ico('terminal',x+126,y+62,15,A.muted);txt('Processes',x+148,y+70,{size:15,font:APP,weight:500,color:A.muted,align:'left'});
+ txt('High',x+w-62,y+70,{size:15,font:APP,weight:500,color:A.muted,align:'right'});txt('Sonnet 5.5',x+w-100,y+70,{size:15,font:APP,weight:500,color:A.fg,align:'right'});
+ g.beginPath();g.arc(x+w-30,y+70,17,0,TAU);g.fillStyle='rgba(0,196,220,0.22)';g.fill();ico('send',x+w-39,y+61,17,A.primary)}
+function winIn(lt){const wa=eOut(P(lt,0,0.6));g.globalAlpha*=wa;g.translate(WX+WW/2,WY+WH/2);g.scale(lerp(0.94,1,wa),lerp(0.94,1,wa));g.rotate((1-wa)*-0.025);g.translate(-(WX+WW/2)+(1-wa)*140,-(WY+WH/2))}
+
+/* Intent card (AgentIntentDraftCard) */
+const ROWS=[['Problem',"Users can't sign in with Google, and the theme ignores the OS."],['Outcome sought','One-click Google sign-in, and a theme that follows the system.'],['How we will know','Sign-in works end to end · the theme switches with the OS']];
+function intentCard(x,y,w,lp,o={}){const a=eOut(P(lp,0,0.35));if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(0,(1-a)*30);
+ const h=420;rr(x,y,w,h,14);g.fillStyle='rgba(14,14,26,0.96)';g.fill();g.strokeStyle='rgba(28,227,194,0.3)';g.lineWidth=1.5;g.stroke();
+ g.save();rr(x,y,w,h,14);g.clip();g.fillStyle='rgba(28,227,194,0.07)';g.fillRect(x,y,w,44);g.fillStyle='rgba(28,227,194,0.18)';g.fillRect(x,y+44,w,1);g.restore();
+ ico('compass',x+16,y+12,19,A.intent);txt('Intent',x+44,y+22,{size:16,font:APP,weight:600,color:A.intent,align:'left'});
+ pill(x+w-16,y+22,o.agreed?'Agreed':'2 open',A.intent,{right:true});
+ ROWS.forEach(([l,v],i)=>{const ra=eOut(P(lp,0.3+i*0.22,0.6+i*0.22));if(ra<=0)return;const yy=y+72+i*62;g.save();g.globalAlpha*=ra;txt(l,x+18,yy,{size:14,font:APP,weight:600,color:A.muted,align:'left'});txt(v,x+18,yy+25,{size:16.5,font:APP,weight:400,color:i===1?A.soft:A.fg,align:'left'});g.restore()});
+ const qa=eOut(P(lp,o.tilesAt??1.6,(o.tilesAt??1.6)+0.35));
+ if(qa>0){g.save();g.globalAlpha*=qa;g.fillStyle=A.border;g.fillRect(x+18,y+262,w-36,1);txt('How do you want to continue?',x+18,y+290,{size:15,font:APP,weight:500,color:A.muted,align:'left'});
+  const tw=(w-48)/2;[['waves','Explore','Build it together in an isolated session;','the spec comes from what you build.'],['file','Delegate','The agent writes the spec from this intent','for you to review, then a rail builds it.']].forEach(([ic,l,d1,d2],i)=>{
+   const tx=x+18+i*(tw+12),ty=y+310,hot=o.hover===i,on=o.chosen===i;rr(tx,ty,tw,94,10);g.fillStyle=on?'rgba(0,196,220,0.12)':'rgba(20,20,36,0.6)';g.fill();g.strokeStyle=hot||on?'rgba(0,196,220,0.6)':'rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+   ico(ic,tx+14,ty+14,18,on||hot?A.primary:A.fg);txt(l,tx+42,ty+24,{size:16,font:APP,weight:600,color:A.fg,align:'left'});if(on)pill(tx+tw-12,ty+24,'Exploring',A.primary,{right:true});
+   txt(d1,tx+14,ty+54,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'});txt(d2,tx+14,ty+74,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'})});g.restore()}
+ g.restore()}
+
+/* ---------- scene: intro ---------- */
+function sIntro(lt,t){
+ if(lt<4){const e=eIn(P(lt,0,3.7)),fo=1-P(lt,3.7,3.9);g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<220;i++){const a0=rnd(i)*TAU,r0=480+rnd(i+3)*1100,ang=a0+e*4+lt*0.25,r=r0*(1-e),x=W/2+Math.cos(ang)*r,y=H/2+Math.sin(ang)*r*0.6,col=[B.cyan,B.violet,B.mid][i%3],s=1.4+rnd(i+4)*3;
+   g.globalAlpha=clamp(lt/0.8)*(0.3+0.7*rnd(i+9))*fo;g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
+   if(e>0.25){const a2=ang-0.1,r2=r*1.1;g.strokeStyle=col;g.lineWidth=s*0.7;g.beginPath();g.moveTo(x,y);g.lineTo(W/2+Math.cos(a2)*r2,H/2+Math.sin(a2)*r2*0.6);g.stroke()}}
+  const cr=8+e*80,cg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,cr*3);cg.addColorStop(0,'rgba(255,255,255,0.95)');cg.addColorStop(0.3,'rgba(28,203,226,0.6)');cg.addColorStop(1,'rgba(163,116,219,0)');
+  g.globalAlpha=clamp(lt)*fo;g.fillStyle=cg;g.beginPath();g.arc(W/2,H/2,cr*3,0,TAU);g.fill();g.restore();
+  const a=1-P(lt,3.4,3.75);
+  txt(typed('$ specrails start',P(lt,0.5,1.4))+(lt<1.8&&cursorOn(lt)?'▋':''),W/2,H-250,{size:30,font:MONO,weight:500,color:B.tc,alpha:a*clamp(lt*2)});
+  if(lt>1.6){const bp=eIO(P(lt,1.7,3.5)),bw=520,bx=W/2-bw/2,by=H-202;g.save();g.globalAlpha*=a;rr(bx,by,bw,6,3);g.fillStyle='rgba(255,255,255,0.08)';g.fill();
+   if(bp>0.01){rr(bx,by,bw*bp,6,3);g.fillStyle=gradX(bx,bx+bw,BRAND);g.shadowColor=B.cyan;g.shadowBlur=18;g.fill()}g.restore();
+   txt(`${T('preparing rails…','preparando raíles…')} ${Math.round(bp*100)}%`,W/2,H-164,{size:20,font:MONO,weight:500,color:B.muted,alpha:a})}}
+ if(lt>=3.75){const lp=lt-3.75;
+  for(let k=0;k<2;k++){const sp=P(lp,k*0.08,0.8+k*0.1);if(sp>0&&sp<1){g.save();g.strokeStyle=k?B.violet:B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=g.strokeStyle;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-80,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+  logoIntro(W/2,H/2-90,lerp(5.6,5.85,P(lp,0,3.75)),lp);
+  const LIT=2*BEAT;if(lp>LIT)flare(W/2,H/2-90,Math.exp(-(lp-LIT)*3)*0.9);
+  g.save();g.globalAlpha*=1-P(lp,2.85,3.25);
+  fade(T('Start with a mission.','Empieza con una misión.'),W/2-10,H/2+150,lp,1.3,{size:50,weight:700,align:'right',color:B.fg});
+  fade(T('Ship with a plan.','Entrega con un plan.'),W/2+10,H/2+150,lp,1.55,{size:50,weight:700,align:'left',color:B.tc});
+  fade(T('Works with Claude and Codex · on your machine','Compatible con Claude y Codex · en tu máquina'),W/2,H/2+225,lp,2.0,{size:28,weight:500,color:B.muted});g.restore()}}
+/* intro logo: rails draw in, the pill rolls in from the left, "specrails" lights up, then the pill rolls off to the right */
+function logoIntro(cx,cy,s,lp){
+ const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=eOut(P(lp,0.3,2*BEAT)),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ const rx0=4+180*rOut,rw=Math.max(0.01,180*rIn-180*rOut);g.fillStyle=hexA(B.rail,0.6);rr(rx0,6,rw,6,3);g.fill();rr(rx0,52,rw,6,3);g.fill();
+ const px=lerp(-182,4,enter)+lerp(0,186,leave);
+ if(lp>0.3&&px<184){g.save();g.beginPath();g.rect(4,0,180,64);g.clip();
+  const mv=(1-enter)+leave;if(mv>0.02){const sl=Math.min(150,mv*260),sg=g.createLinearGradient(px-sl,0,px,0);sg.addColorStop(0,'rgba(28,203,226,0)');sg.addColorStop(1,`rgba(28,203,226,${0.5*Math.min(1,mv*2)})`);g.fillStyle=sg;g.fillRect(px-sl,24,sl,16)}
+  g.save();g.globalAlpha*=0.5+0.5*lit;rr(px,18,180,28,14);g.shadowColor='rgba(28,203,226,0.8)';g.shadowBlur=6+lit*26;g.fillStyle=gradX(px,px+180,[B.cyan,B.violet]);g.fill();g.restore();
+  rr(px+10,21,160,9,4.5);g.fillStyle=`rgba(255,255,255,${0.06+0.12*lit})`;g.fill();
+  g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle=`rgba(10,14,26,${0.2+0.8*lit})`;g.fillText('specrails',px+90,33);
+  const sh=P(lp,2*BEAT+0.05,2*BEAT+0.6);if(sh>0&&sh<1){g.save();rr(px,18,180,28,14);g.clip();const sx=px+lerp(-40,220,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.8)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}
+  g.restore()}
+ g.restore()}
+
+/* ---------- scene: intent (Mission Control) ---------- */
+function intentWin(lt,o){appWin({mission:'Google sign-in'},m=>{
+ const top=m.y+57,bot=m.y+m.h-140;g.save();g.beginPath();g.rect(m.x,top,m.w,(o.noComposer?m.h-57:bot-top));g.clip();
+ const scroll=-(o.scroll??0);let y=top+28+scroll;const hx=m.x+24;
+ if(o.userP>0){const U1='Add Google sign-in and a dark mode',U2='that follows the system.',bw=Math.max(measure(U1,17,400,APP),measure(U2,17,400,APP))+34,bx=m.x+m.w-24-bw,n1=chars(U1).length,tp=Math.floor(o.userP*(n1+chars(U2).length));
+  rr(bx,y,bw,74,[18,18,4,18]);g.fillStyle='rgba(255,255,255,0.06)';g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1;g.stroke();
+  txt(chars(U1).slice(0,Math.min(n1,tp)).join(''),bx+17,y+24,{size:17,font:APP,weight:400,color:A.fg,align:'left'});txt(chars(U2).slice(0,Math.max(0,tp-n1)).join('')+(o.userP<1&&cursorOn(o.t)?'▋':''),bx+17,y+50,{size:17,font:APP,weight:400,color:A.fg,align:'left'});
+  txt('Sep 30, 12:00',m.x+m.w-30,y+92,{size:13,font:APP,weight:400,color:A.muted,align:'right'})}
+ y+=122;
+ if(o.thinking){railMark(hx+26,y+6,52,o.t);txt('Thinking…',hx+62,y+6,{size:15,font:APP,weight:500,color:A.muted,align:'left'})}
+ if(o.agentP>0)txt(typed("Before building, let's agree on what this means.",o.agentP),hx,y+6,{size:17,font:APP,weight:400,color:A.fg,align:'left'});
+ y+=38;
+ if(o.cardP!==undefined)intentCard(hx,y,m.w-48,o.cardP,o);
+ if(o.extra)o.extra(m,y+420+24);
+ g.restore();chatHeader(m,'Google sign-in + system theme');if(!o.noComposer)composer(m)})}
+function sIntent(lt,t){
+ caption(lt,'01 · INTENT',T('Start with','Empieza con'),T('an intent.','una intención.'),T('Tell your agent what you want.','Cuéntale a tu agente qué quieres.'),T('Agree on the what before building.','Antes de construir, acordáis el qué.'));
+ fade(T('Works with','Compatible con'),110,660,lt,9*BEAT-0.25,{size:18,font:MONO,weight:600,color:B.muted,align:'left',ls:2});
+ let cx=110;[['Claude',A.claude],['Codex',B.fg],[T('Local AI','IA local'),A.intent]].forEach(([l,c],i)=>{const st=(9+i)*BEAT;chipB(cx,712,l,c,P(lt,st,st+0.35));cx+=chipBW(l)+14});
+ g.save();winIn(lt);
+ intentWin(lt,{t:lt,userP:P(lt,0.55,1.7),thinking:lt>1.85&&lt<2.45,agentP:P(lt,2.45,2.95),scroll:eIO(P(lt,2.9,3.5))*190,cardP:lt>2.95?lt-2.95:undefined,agreed:lt>10*BEAT,hover:lt>6.35?0:undefined,tilesAt:5.16-2.95});
+ g.restore();
+ burst(1780,267,lt-10*BEAT,A.intent,12,4);
+ if(lt>5.3)cursorPath(lt,[[5.3,1500,880],[6.3,1150,600]])}
+
+/* ---------- scene: explore → delegate → spec ---------- */
+const ACT=[['pencil','Editing src/auth/google.ts',A.info],['pencil','Editing src/theme/system.ts',A.info],['play','Running tests · 24 passed',A.success],['branch','+214 −31 · 9 files changed',A.primary]];
+const CRIT=['“Continue with Google” button signs in','Session persists after reload','Theme follows the OS setting','e2e tests pass'];
+function sDelegate(lt,t){
+ caption(lt,'02 · EXPLORE → DELEGATE',T('Explore.','Explora.'),T('Delegate.','Delega.'),T('Build it in an isolated worktree.','Construye en un worktree aislado.'),T('The spec comes from what you built.','La spec sale de lo que construyes.'));
+ const click1=2*BEAT,click2=8*BEAT,sc=190+eIO(P(lt,1.1,1.6))*250;
+ intentWin(lt,{t:lt,userP:1,agentP:1,scroll:sc,cardP:9,agreed:true,tilesAt:0,hover:lt<click1?0:undefined,chosen:lt>=click1?0:undefined,noComposer:true,
+  extra:(m,y)=>{const pa=eOut(P(lt,1.3,1.7))*(1-P(lt,click2+0.1,click2+0.4));if(pa<=0)return;const x=m.x+24,w=m.w-48;y-=10;g.save();g.globalAlpha*=pa;
+   rr(x,y,w,330,10);g.fillStyle=A.card;g.fill();g.strokeStyle=A.border;g.lineWidth=1.5;g.stroke();g.save();rr(x,y,w,330,10);g.clip();g.fillStyle='rgba(0,196,220,0.05)';g.fillRect(x,y,w,48);g.restore();
+   ico('waves',x+16,y+14,18,A.intent);txt('Intent session · Explore',x+44,y+24,{size:16,font:APP,weight:600,color:A.fg,align:'left'});pill(x+w-14,y+24,'feat/google-login',A.intent,{right:true});
+   ACT.forEach(([ic,l,c],i)=>{const st=(3+i)*BEAT,ra=eOut(P(lt,st,st+0.2));if(ra<=0)return;const yy=y+80+i*44,done=lt>(4+i)*BEAT||i===3;g.save();g.globalAlpha*=ra;g.translate((1-ra)*30,0);
+    if(done&&i<3)ico('check',x+18,yy-9,18,A.success,2.4);else if(i<3)liveDot(x+27,yy,A.info,lt);else ico(ic,x+18,yy-9,18,c);
+    txt(l,x+52,yy,{size:16,font:MONO,weight:500,color:i===3?c:A.fg,align:'left'});g.restore()});
+   const ba=eBack(P(lt,7*BEAT,7*BEAT+0.35));if(ba>0){const bx=x+16,by=y+262,bw=170;g.save();g.translate(bx+bw/2,by+22);const pr=lt>click2&&lt<click2+0.14?0.92:1;g.scale(ba*pr,ba*pr);g.translate(-(bx+bw/2),-(by+22));
+    rr(bx,by,bw,44,8);g.fillStyle=A.primary;g.shadowColor='rgba(0,196,220,0.6)';g.shadowBlur=24+pulse(t)*20;g.fill();g.shadowBlur=0;ico('file',bx+16,by+12,19,A.bg);txt('Delegate',bx+44,by+23,{size:17,font:APP,weight:700,color:A.bg,align:'left'});g.restore();
+    txt('Turn what you built into a spec',x+204,y+284,{size:15,font:APP,weight:400,color:A.muted,align:'left',alpha:ba})}
+   g.restore()}});
+ const sa=eOut(P(lt,click2+0.15,click2+0.55));
+ if(sa>0){const x=WX+230+24,w=WW-230-48,y=WY+47+70+(1-sa)*500,h=WH-47-94;g.save();g.globalAlpha*=sa;
+  rr(x,y,w,h,14);g.fillStyle=A.card;g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=40;g.fill();g.shadowBlur=0;g.strokeStyle='rgba(163,116,219,0.45)';g.lineWidth=1.5;g.stroke();
+  txt('#142',x+24,y+34,{size:15,font:MONO,weight:500,color:A.muted,align:'left'});
+  const ready=lt>13.6*BEAT;pill(x+w-20,y+34,ready?'Ready':'Draft',ready?A.success:A.violet,{right:true});burst(x+w-60,y+34,lt-13.6*BEAT,A.success,14,7);
+  txt('Google sign-in + system theme',x+24,y+76,{size:26,font:APP,weight:700,color:A.fg,align:'left'});
+  txt('Generated from intent session · feat/google-login · +214 −31',x+24,y+110,{size:14,font:APP,weight:400,color:A.muted,align:'left'});
+  g.fillStyle=A.border;g.fillRect(x+24,y+136,w-48,1);
+  txt('Acceptance criteria',x+24,y+168,{size:15,font:APP,weight:600,color:A.muted,align:'left'});
+  let done=0;CRIT.forEach((c,i)=>{const ct=(10+i)*BEAT,yy=y+212+i*56,cp=P(lt,ct,ct+0.25);if(cp>0)done++;rr(x+24,yy-22,w-48,44,8);g.fillStyle=cp>0?'rgba(27,218,129,0.06)':'rgba(255,255,255,0.03)';g.fill();
+   checkBox(x+38,yy-11,22,cp);txt(c,x+76,yy+1,{size:16.5,font:APP,weight:500,color:cp>0?A.fg:A.soft,align:'left'});burst(x+49,yy,lt-ct,A.success,10,i*7)});
+  const bp=eOut(P(lt,10*BEAT,13*BEAT+0.25));rr(x+24,y+h-46,w-48,6,3);g.fillStyle='rgba(255,255,255,0.08)';g.fill();if(bp>0.01){rr(x+24,y+h-46,(w-48)*bp,6,3);g.fillStyle=gradX(x+24,x+w-24,[A.success,A.primary]);g.fill()}
+  txt(`${done}/4 verified`,x+w-24,y+h-70,{size:14,font:APP,weight:500,color:A.muted,align:'right'});
+  pill(x+24,y+h-70,'Repos: web · api',A.info,{dot:false});
+  g.restore()}
+ cursorPath(lt,[[0,1300,800],[0.75,1150,610,0],[click1,1150,610,1],[click1+0.3,1150,610],[7.5*BEAT,1050,850],[click2-0.05,1060,880],[click2,1060,880,1],[click2+0.6,1400,960]])}
+
+/* ---------- scene: board & rails ---------- */
+const SPECS=[['#142','high','Google sign-in + system theme'],['#143','high','Stream job events over WebSocket'],['#144','medium','Cost breakdown by command'],['#145','medium','Drag-and-drop ticket order'],['#146','low','Export job reports'],['#147','high','CI pipeline with GitHub Actions']];
+function specCardB(x,y,w,h,s){const [id,pr,title]=s;rr(x,y,w,h,10);g.fillStyle=A.card;g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1.2;g.stroke();
+ txt(id,x+14,y+22,{size:13,font:MONO,weight:500,color:A.muted,align:'left'});const pc=pr==='high'?A.high:A.muted;txt(pr,x+w-14,y+22,{size:13,font:APP,weight:500,color:pc,align:'right'});
+ const pw=measure(pr,13,500,APP);[0,1,2].forEach(i=>{g.fillStyle=i<(pr==='high'?3:pr==='medium'?2:1)?pc:'rgba(255,255,255,0.15)';g.fillRect(x+w-24-pw+i*4-10,y+26-(i+1)*3,2.5,(i+1)*3)});
+ wrap(title,16.5,600,w-28,APP).slice(0,2).forEach((l,i)=>txt(l,x+14,y+54+i*22,{size:16.5,font:APP,weight:600,color:A.fg,align:'left'}));
+ g.fillStyle=A.border;g.fillRect(x+12,y+h-40,w-24,1);ico('chat',x+14,y+h-27,13,A.primary);txt('Continue Editing',x+32,y+h-20,{size:13.5,font:APP,weight:500,color:A.primary,align:'left'});txt('Move to rail →',x+w-14,y+h-20,{size:13.5,font:APP,weight:500,color:A.highlight,align:'right'})}
+function sRails(lt,t){
+ caption(lt,'03 · BOARD & RAILS',T('To the board.','Al tablero.'),T('Onto the rails.','A los raíles.'),T('Assign specs to rails','Asigna specs a raíles'),T('and launch them all at once.','y lánzalos todos a la vez.'));
+ const launch=7*BEAT;g.save();winIn(lt);
+ let rocket={x:0,y:0};
+ appWin({view:'board'},m=>{
+  const sw=m.w-330,gx=m.x+16,cw=(sw-48)/2,ch=150;
+  ico('file',m.x+18,m.y+18,18,A.fg);txt('Specs',m.x+44,m.y+28,{size:18,font:APP,weight:600,color:A.fg,align:'left'});
+  rr(m.x+sw-140,m.y+11,124,34,8);g.fillStyle=A.primary;g.fill();ico('plus',m.x+sw-128,m.y+19,17,A.bg);txt('New spec',m.x+sw-106,m.y+28,{size:15,font:APP,weight:600,color:A.bg,align:'left'});
+  let tx=m.x+16;[['Active','6'],['All','31'],['Done','11']].forEach(([l,n],i)=>{const w=measure(l+'  '+n,14,500,APP)+24;if(i===0){rr(tx,m.y+58,w,30,7);g.fillStyle=A.surface;g.fill()}txt(l,tx+12,m.y+73,{size:14,font:APP,weight:500,color:i?A.muted:A.fg,align:'left'});txt(n,tx+w-12,m.y+73,{size:14,font:APP,weight:500,color:A.muted,align:'right'});tx+=w+8});
+  g.fillStyle=A.border;g.fillRect(m.x,m.y+100,sw,1);
+  const pos=i=>({x:gx+(i%2)*(cw+16),y:m.y+116+Math.floor(i/2)*(ch+14)});
+  const rx=m.x+sw;g.fillStyle=A.border;g.fillRect(rx,m.y,1,m.h);
+  txt('Rails',rx+18,m.y+28,{size:18,font:APP,weight:600,color:A.fg,align:'left'});
+  rr(rx+330-96,m.y+12,34,34,8);g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();ico('plus',rx+330-88,m.y+20,18,A.fg);
+  rocket={x:rx+330-38,y:m.y+29};const hot=lt>launch-0.5&&lt<launch+0.4;rr(rx+330-55,m.y+12,34,34,8);g.fillStyle=hot?'rgba(0,196,220,0.2)':'transparent';g.fill();g.strokeStyle=hot?A.primary:A.border;g.stroke();ico('rocket',rx+330-47,m.y+20,18,hot?A.primary:A.fg);
+  const running=lt>launch+0.1;txt(running?'3 running · 3 rails':'3 rails',rx+18,m.y+73,{size:14,font:APP,weight:500,color:running?A.info:A.muted,align:'left'});
+  if(hot){const tw=96;rr(rocket.x-tw/2,m.y+52,tw,28,6);g.fillStyle='#1d1d30';g.fill();txt('Launch all',rocket.x,m.y+66,{size:13,font:APP,weight:500,color:A.fg})}
+  const slot=i=>({x:rx+14,y:m.y+92+i*196+84,w:302,h:40});
+  SPECS.forEach((s,i)=>{const p=pos(i),ca=eOut(P(lt,0.2+i*0.06,0.5+i*0.06));if(i<3){const f=P(lt,(2+i)*BEAT,(2+i)*BEAT+0.45);if(f>0){rr(p.x,p.y,cw,ch,10);g.setLineDash([6,6]);g.strokeStyle='rgba(255,255,255,0.12)';g.lineWidth=1.2;g.stroke();g.setLineDash([]);return}}
+   g.save();g.globalAlpha*=ca;specCardB(p.x,p.y+(1-ca)*20,cw,ch,s);g.restore()});
+  for(let i=0;i<3;i++){const x=rx+14,y=m.y+92+i*196,w=302,h=182,st=launch+0.1+i*0.12,run=lt>st,rev=(i===0&&lt>13*BEAT)||(i===1&&lt>14*BEAT),arrived=lt>(2+i)*BEAT+0.45;
+   const col=rev?A.review:run?A.info:A.muted;rr(x,y,w,h,12);g.fillStyle=A.card;g.fill();g.strokeStyle=rev?'rgba(223,144,194,0.45)':run?'rgba(137,149,250,0.4)':'rgba(255,255,255,0.1)';g.lineWidth=1.3;g.stroke();
+   [0,1,2].forEach(k=>{g.fillStyle=A.muted;g.fillRect(x+14,y+16+k*5,2,2);g.fillRect(x+19,y+16+k*5,2,2)});
+   if(run&&!rev)liveDot(x+36,y+22,A.info,lt);else{g.fillStyle=col;g.beginPath();g.arc(x+36,y+22,4,0,TAU);g.fill()}
+   txt(`Rail ${i+1}`,x+50,y+22,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});
+   pill(x+w-12,y+22,rev?'Ready for review':run?'Running':'Idle',col,{right:true});burst(x+w-60,y+22,lt-(i===0?13:14)*BEAT,A.review,12,i);
+   rr(x+14,y+44,w-28,30,6);g.fillStyle=A.surface;g.fill();ico('loop',x+24,y+51,15,A.muted);txt('Implement',x+48,y+59,{size:14,font:APP,weight:500,color:A.fg,align:'left'});ico('chevd',x+w-38,y+51,15,A.muted);
+   const s=slot(i);if(arrived){rr(s.x+12,s.y,s.w-24,s.h,8);g.fillStyle='rgba(255,255,255,0.05)';g.fill();g.strokeStyle='rgba(255,255,255,0.12)';g.stroke();txt(SPECS[i][0],s.x+24,s.y+20,{size:13,font:MONO,weight:500,color:A.muted,align:'left'});
+     txt(wrap(SPECS[i][2],14.5,600,200,APP)[0]+'…',s.x+72,s.y+20,{size:14.5,font:APP,weight:600,color:A.fg,align:'left'})}
+   else{rr(s.x+12,s.y,s.w-24,s.h,8);g.setLineDash([5,5]);g.strokeStyle='rgba(255,255,255,0.14)';g.stroke();g.setLineDash([]);txt('Drop a spec onto this rail',s.x+s.w/2,s.y+20,{size:13,font:APP,weight:500,color:A.muted})}
+   const by=y+148;if(run&&!rev){txt(['Planning','Building','Reviewing'][Math.floor(((lt-st)*0.9+i)%3)]+'…',x+14,by-12,{size:12.5,font:APP,weight:500,color:A.info,align:'left'});
+     rr(x+14,by+4,w-70,3,1.5);g.fillStyle='rgba(255,255,255,0.1)';g.fill();const ph=((lt-st)*0.8+i*0.3)%1;rr(x+14+(w-106)*eIO(ph),by+2.5,36,6,3);g.fillStyle=gradX(x+14,x+w-56,[A.primary,A.violet]);g.shadowColor=A.primary;g.shadowBlur=12;g.fill();g.shadowBlur=0}
+   else if(rev){ico('eye',x+14,by-8,16,A.review);txt('PR #'+(214+i)+' ready',x+38,by,{size:13.5,font:APP,weight:500,color:A.review,align:'left'})}
+   else{rr(x+14,by-14,80,28,6);g.strokeStyle=A.border;g.stroke();ico('branch',x+22,by-7,14,A.muted);txt('New PR',x+42,by,{size:13,font:APP,weight:500,color:A.soft,align:'left'})}
+   g.beginPath();g.arc(x+w-28,by,14,0,TAU);g.fillStyle=run&&!rev?'rgba(232,85,48,0.18)':'rgba(27,218,129,0.15)';g.fill();if(run&&!rev){g.fillStyle=A.danger;g.fillRect(x+w-33,by-5,10,10)}else ico('play',x+w-34,by-6,12,A.success,2,true)}
+  for(let i=0;i<3;i++){const f=P(lt,(2+i)*BEAT,(2+i)*BEAT+0.45);if(f<=0||f>=1)continue;const p=pos(i),s=slot(i),e=eIO(f),x=lerp(p.x,s.x+12,e),y=lerp(p.y,s.y,e)-Math.sin(e*Math.PI)*90,w=lerp(cw,s.w-24,e),h=lerp(ch,s.h,e);
+   g.save();g.shadowColor='rgba(0,196,220,0.5)';g.shadowBlur=40;rr(x,y,w,h,10);g.fillStyle=A.card;g.fill();g.restore();g.save();rr(x,y,w,h,10);g.clip();g.globalAlpha*=1-e*0.5;specCardB(x,y,w,ch,SPECS[i]);g.restore();g.save();rr(x,y,w,h,10);g.strokeStyle=A.primary;g.lineWidth=2;g.stroke();g.restore()}
+  ripple(rocket.x,rocket.y,lt-launch,A.primary,260)});
+ g.restore();
+ if(lt>launch)flare(rocket.x,rocket.y,Math.exp(-(lt-launch)*3)*0.8);
+ cursorPath(lt,[[0,1300,1000],[1.6,1400,900],[launch-0.05,rocket.x+4,rocket.y+4],[launch,rocket.x+4,rocket.y+4,1],[launch+0.8,rocket.x-120,rocket.y+260]])}
+
+/* ---------- scene: loops (Loop Builder) ---------- */
+function lnode(x,y,w,h,col,ic,title,sub,ports,st,lt){g.save();const act=st==='active',fail=st==='fail',ok=st==='ok';const bc=fail?A.danger:ok?A.success:col;
+ rr(x,y,w,h,8);g.fillStyle=A.card;if(act||fail||ok){g.shadowColor=bc;g.shadowBlur=act?30+pulse(lt)*20:22}g.fill();g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=hexA(bc,act||fail||ok?1:0.55);g.stroke();
+ ico(ic,x+12,y+11,15,A.fg);txt(title,x+34,y+19,{size:14.5,font:APP,weight:700,color:A.fg,align:'left'});
+ if(sub)txt(sub,x+12,y+42,{size:12.5,font:MONO,weight:400,color:A.muted,align:'left'});
+ if(ports){let px=x+12;ports.forEach(([p,on])=>{txt(p,px,y+h-13,{size:12.5,font:APP,weight:500,color:on?(p==='fail'||p==='failed'?A.danger:on==='g'?A.success:A.primary):hexA(A.primary,0.55),align:'left'});px+=measure(p,12.5,500,APP)+10})}
+ if(act)liveDot(x+w-14,y+16,A.info,lt);if(ok)ico('check',x+w-26,y+8,16,A.success,2.6);if(fail)ico('x',x+w-26,y+8,16,A.danger,2.6);g.restore()}
+function polyAt(pts,p){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}let d=p*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const f=seg[i]?d/seg[i]:0;return[lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)]}d-=seg[i]}return pts[pts.length-1]}
+function edge(pts,label,lit,col=A.primary){g.save();g.strokeStyle=lit?col:'rgba(255,255,255,0.28)';g.lineWidth=lit?2.5:1.5;if(lit){g.shadowColor=col;g.shadowBlur=12}g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))g.lineTo(p[0],p[1]);g.stroke();g.shadowBlur=0;
+ const [ex,ey]=pts[pts.length-1],[px,py]=pts[pts.length-2],a=Math.atan2(ey-py,ex-px);g.fillStyle=g.strokeStyle;g.beginPath();g.moveTo(ex,ey);g.lineTo(ex-9*Math.cos(a-0.45),ey-9*Math.sin(a-0.45));g.lineTo(ex-9*Math.cos(a+0.45),ey-9*Math.sin(a+0.45));g.closePath();g.fill();
+ if(label){const [lx,ly]=polyAt(pts,0.5),w=measure(label,12,500,APP)+12;rr(lx-w/2,ly-10,w,20,5);g.fillStyle='#0a0a12';g.fill();txt(label,lx,ly+1,{size:12,font:APP,weight:500,color:lit?col:A.muted})}g.restore()}
+function sLoop(lt,t){
+ caption(lt,'04 · LOOPS',T('Iterate until','Itera hasta'),T('it works.','que funcione.'),T('Use Implement or design','Usa Implement o diseña'),T('your own loops.','tus propios loops.'));
+ g.save();winIn(lt);let endPt=null;
+ appWin({ws:'Loops'},m=>{
+  ico('back',m.x+18,m.y+17,20,A.fg);txt('Implement',m.x+48,m.y+28,{size:18,font:APP,weight:600,color:A.fg,align:'left'});
+  let bx=m.x+m.w-16;[['Publish',1],['Save',0],['Preview',0]].forEach(([l,p])=>{const w=measure(l,14,500,APP)+28;bx-=w;rr(bx,m.y+12,w,32,7);if(p){g.fillStyle=A.primary;g.fill()}else{g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke()}txt(l,bx+w/2,m.y+28,{size:14,font:APP,weight:600,color:p?A.bg:A.fg});bx-=8});
+  g.fillStyle=A.border;g.fillRect(m.x,m.y+56,m.w,1);
+  const px=m.x,py=m.y+57;g.fillStyle='#08080f';g.fillRect(px,py,180,m.h-57);g.fillStyle=A.border;g.fillRect(px+180,py,1,m.h-57);
+  let yy=py+30;txt('Add node',px+18,yy,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+  [['AI',['Prompt','Agent step','Decision']],['Verification',['Verify','Shell']],['Control flow',['Condition','End','Approval']]].forEach(([sec,items])=>{yy+=34;txt(sec,px+18,yy,{size:13.5,font:APP,weight:500,color:A.muted,align:'left'});items.forEach(it=>{yy+=32;ico('plus',px+18,yy-7,14,A.soft);txt(it,px+40,yy,{size:14.5,font:APP,weight:500,color:A.fg,align:'left'})})});
+  const cx0=px+181,cw=m.w-181;g.fillStyle='#09090f';g.fillRect(cx0,py,cw,m.h-57);g.fillStyle='rgba(255,255,255,0.07)';for(let x=cx0+11;x<cx0+cw;x+=22)for(let y=py+11;y<py+m.h-57;y+=22)g.fillRect(x,y,1.6,1.6);
+  const ax=cx0+cw/2+40,nw=196,fx=cx0+130,ex=cx0+cw-120;
+  const Y={s:py+60,p:py+150,v:py+262,d:py+374,f:py+500};
+  const T=k=>k*BEAT;const iter=lt>T(6)?2:1;
+  const vState=lt>=T(10)?'ok':lt>=T(5)&&lt<T(7.6)?'fail':(lt>T(3)&&lt<T(5))||(lt>T(8.6)&&lt<T(10))?'active':'idle';
+  const dState=(lt>T(5.6)&&lt<T(6.2))||(lt>T(10.6)&&lt<T(11.2))?'active':lt>=T(12)?'ok':'idle';
+  const E={e0:[[ax,Y.s+40],[ax,Y.p]],e1:[[ax,Y.p+74],[ax,Y.v]],e2:[[ax,Y.v+74],[ax,Y.d]],e3:[[ax-40,Y.d+74],[ax-40,Y.d+100],[fx,Y.d+100],[fx,Y.f]],e4:[[fx-nw/2,Y.f+37],[cx0+22,Y.f+37],[cx0+22,Y.v+37],[ax-nw/2,Y.v+37]],e6:[[ax+40,Y.d+74],[ax+40,Y.d+100],[ex,Y.d+100],[ex,Y.f]]};
+  const RUN=[['e0',T(1),T(1.8)],['e1',T(2.2),T(3)],['e2',T(5.1),T(5.6)],['e3',T(6.2),T(7)],['e4',T(7.6),T(8.6)],['e2',T(10.1),T(10.6)],['e6',T(11.2),T(11.9)]];
+  const litE=k=>RUN.some(([e,a,b])=>e===k&&lt>=a&&lt<b+0.35);
+  edge(E.e0,null,litE('e0'));edge(E.e1,'next',litE('e1'));edge(E.e2,'result',litE('e2'),lt>T(5)&&lt<T(6.2)?A.danger:A.primary);edge(E.e3,'continue',litE('e3'),A.highlight);edge(E.e4,'retry',litE('e4'),A.warning);edge(E.e6,'stop',litE('e6'),A.success);
+  lnode(ax-nw/2,Y.s,nw,40,A.success,'play','Start',null,null,lt>T(1)?'ok':'active',lt);
+  lnode(ax-nw/2,Y.p,nw,74,A.primary,'spark','Prompt','{{cmd:implement}}',[['next',lt>T(2)&&lt<T(3.2)],['blocked'],['failed']],lt>T(1.8)&&lt<T(2.2)?'active':lt>=T(2.2)?'ok':'idle',lt);
+  lnode(ax-nw/2,Y.v,nw,74,A.primary,'check','Verify',vState==='fail'?'2 tests failing':vState==='ok'?'24 passed':'tests · lint · types',[['pass',vState==='ok'?'g':false],['fail',vState==='fail'],['failed']],vState,lt);
+  lnode(ax-nw/2,Y.d,nw,74,A.highlight,'branch','Decision','loop-decider',[['continue',lt>T(5.6)&&lt<T(7)],['stop',lt>T(10.6)?'g':false],['failed']],dState,lt);
+  lnode(fx-nw/2,Y.f,nw,74,A.primary,'spark','Prompt','{{cmd:fix}}',[['next',lt>T(7.4)&&lt<T(8.6)],['blocked'],['failed']],lt>T(6.7)&&lt<T(7.6)?'active':lt>=T(7.6)?'ok':'idle',lt);
+  lnode(ex-nw/2,Y.f,nw,58,A.violet,'flag','End','success',null,lt>=T(12)?'ok':'idle',lt);
+  burst(ax,Y.v+37,lt-T(5),A.danger,14,2);burst(ax,Y.v+37,lt-T(10),A.success,14,3);burst(ex,Y.f+29,lt-T(12),A.success,22,5);endPt=[ex,Y.f+29];
+  for(const [k,a,b] of RUN){if(lt>=a&&lt<b){const [x,y]=polyAt(E[k],eIO(P(lt,a,b)));g.save();g.globalCompositeOperation='lighter';g.fillStyle='#fff';g.shadowColor=A.primary;g.shadowBlur=26;g.beginPath();g.arc(x,y,7,0,TAU);g.fill();g.restore()}}
+  const sx=cx0+cw-20,sy=py+30;pill(sx,sy,lt>=T(12)?'Completed':`Running · iter ${iter}`,lt>=T(12)?A.success:A.info,{right:true});
+  if(iter===2){const ip=P(lt,T(6),T(6)+0.3);if(ip<1){g.save();g.globalAlpha*=1-ip;txt('iter 2',sx-60,sy+38+ip*-20,{size:20,font:MONO,weight:700,color:A.highlight});g.restore()}}});
+ g.restore();
+ if(endPt&&lt>12*BEAT)flare(endPt[0],endPt[1],Math.exp(-(lt-12*BEAT)*3)*0.7,A.success)}
+
+/* ---------- scene: multi-provider ---------- */
+const PROV={claude:['Claude Code','Sonnet 5.5 · High',A.claude],codex:['Codex CLI','High effort',B.fg],local:['Local engine','Ollama · qwen3-coder',A.intent]};
+function engineChip(x,y,w,key,flip){const [n,mdl,c]=PROV[key];g.save();g.translate(x,y+20);g.scale(1,flip);g.translate(-x,-(y+20));rr(x,y,w,40,8);g.fillStyle=A.surface;g.fill();g.strokeStyle=hexA(c,0.5);g.lineWidth=1.3;g.stroke();
+ g.fillStyle=c;g.beginPath();g.arc(x+18,y+20,5,0,TAU);g.fill();txt(n,x+32,y+20,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});txt(mdl,x+w-34,y+20,{size:13.5,font:APP,weight:500,color:A.muted,align:'right'});ico('chevd',x+w-26,y+13,14,A.muted);g.restore()}
+function meter(x,y,label,col,v){g.fillStyle=col;g.beginPath();g.arc(x,y,4,0,TAU);g.fill();txt(label,x+12,y,{size:13.5,font:APP,weight:500,color:A.soft,align:'left'});const mx=x+20+measure(label,13.5,500,APP);
+ const c=v>=100?A.danger:v>=80?A.warning:A.primary;txt(Math.round(v)+'%',mx,y,{size:13.5,font:APP,weight:600,color:v>=80?c:A.fg,align:'left'});const bx=mx+44;rr(bx,y-2,60,4,2);g.fillStyle='rgba(255,255,255,0.12)';g.fill();rr(bx,y-2,Math.max(0.5,60*Math.min(1,v/100)),4,2);g.fillStyle=c;g.fill();return bx+60}
+function sProviders(lt,t){
+ caption(lt,'05 · MULTI-PROVIDER','Claude, Codex',T('or local AI.','o tu IA local.'),T('Pick the engine per rail, mission or spec.','Elige motor por raíl, misión o spec.'),T('Hit a limit? Carry on with another.','Si uno llega al límite, sigue con otro.'));
+ const K=k=>k*BEAT,SW=K(10),btn={x:WX+WW-24-110,y:WY+WH-150-80+117};
+ g.save();winIn(lt);
+ appWin({view:'board'},m=>{
+  txt('Rails',m.x+24,m.y+30,{size:18,font:APP,weight:600,color:A.fg,align:'left'});txt('3 engines · one board',m.x+88,m.y+31,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+  const claude=lt<K(1)?58:lt<K(7)?lerp(58,100,eIO(P(lt,K(1),K(7)))):100,switched=lt>SW+0.1,paused=lt>=K(7)&&!switched,codexV=28+(switched?8*P(lt,SW,K(14)):0);
+  const specs=['#142  Google sign-in + system theme','#143  Stream job events over WebSocket','#144  Cost breakdown by command'];
+  for(let i=0;i<3;i++){const x=m.x+24,w=m.w-48,y=m.y+64+i*168,h=150,ra=eOut(P(lt,0.15+i*0.1,0.5+i*0.1));if(ra<=0)continue;g.save();g.globalAlpha*=ra;
+   const pz=i===0&&paused,col=pz?A.warning:A.info;
+   rr(x,y,w,h,12);g.fillStyle=A.card;g.fill();g.strokeStyle=hexA(col,0.35);g.lineWidth=1.3;g.stroke();
+   if(!pz)liveDot(x+22,y+26,A.info,lt);else{g.fillStyle=col;g.beginPath();g.arc(x+22,y+26,4.5,0,TAU);g.fill()}
+   txt(`Rail ${i+1}`,x+38,y+26,{size:16,font:APP,weight:600,color:A.fg,align:'left'});txt(specs[i],x+108,y+26,{size:14.5,font:APP,weight:500,color:A.muted,align:'left'});
+   pill(x+w-16,y+26,pz?'Paused · usage limit':'Running',col,{right:true});
+   const fp=P(lt,SW,SW+0.3),key=i===0?(fp<0.5?'claude':'codex'):i===1?'codex':'local',flip=i===0?Math.max(0.02,Math.abs(Math.cos(fp*Math.PI))):1;
+   engineChip(x+16,y+52,380,key,flip);
+   rr(x+410,y+52,140,40,8);g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();ico('loop',x+422,y+64,15,A.muted);txt('Implement',x+444,y+72,{size:14,font:APP,weight:500,color:A.fg,align:'left'});
+   const by=y+118;rr(x+16,by,w-32,3,1.5);g.fillStyle='rgba(255,255,255,0.1)';g.fill();
+   if(!pz){const ph=(lt*0.7+i*0.37)%1;rr(x+16+(w-72)*eIO(ph),by-1.5,40,6,3);g.fillStyle=gradX(x,x+w,[A.primary,A.violet]);g.shadowColor=A.primary;g.shadowBlur=12;g.fill();g.shadowBlur=0}
+   else{rr(x+16,by-1.5,(w-32)*0.46,6,3);g.fillStyle=hexA(A.warning,0.7);g.fill()}
+   g.restore();if(i===0)burst(x+w-80,y+26,lt-SW-0.3,A.success,14,3)}
+  const sy=m.y+m.h-28;g.fillStyle='#04040a';g.fillRect(m.x,sy-24,m.w,52);g.fillStyle=A.border;g.fillRect(m.x,sy-24,m.w,1);
+  let sx=m.x+24;sx=meter(sx,sy,'Claude',A.claude,claude)+28;sx=meter(sx,sy,'Codex',B.fg,codexV)+28;g.fillStyle=A.intent;g.beginPath();g.arc(sx,sy,4,0,TAU);g.fill();txt('Local · $0',sx+12,sy,{size:13.5,font:APP,weight:500,color:A.soft,align:'left'});
+  if(lt>K(3)&&lt<K(7))pill(m.x+24,sy-50,claude>=90?'90% of the Claude limit':'80% of the Claude limit',A.warning);
+  const ta=eOut(P(lt,K(8),K(8)+0.3))*(1-P(lt,SW+0.15,SW+0.4));
+  if(ta>0){const tw=440,th=150,tx=m.x+m.w-tw-24,ty=m.y+m.h-th-80+(1-ta)*30;g.save();g.globalAlpha*=ta;rr(tx,ty,tw,th,14);g.fillStyle='#16162a';g.shadowColor='rgba(0,0,0,0.7)';g.shadowBlur=40;g.fill();g.shadowBlur=0;g.strokeStyle=hexA(A.warning,0.5);g.lineWidth=1.5;g.stroke();
+   ico('alert',tx+20,ty+19,20,A.warning);txt('Claude usage limit reached',tx+50,ty+30,{size:16.5,font:APP,weight:600,color:A.fg,align:'left'});txt('Resume at the reset (2h 14m) or continue',tx+20,ty+60,{size:14,font:APP,weight:400,color:A.muted,align:'left'});txt('the run on another provider.',tx+20,ty+80,{size:14,font:APP,weight:400,color:A.muted,align:'left'});
+   rr(tx+20,ty+100,140,34,8);g.strokeStyle=A.border;g.stroke();txt('Wait for reset',tx+90,ty+117,{size:14,font:APP,weight:500,color:A.fg});
+   const pr=lt>SW&&lt<SW+0.14?0.94:1;g.save();g.translate(tx+tw-110,ty+117);g.scale(pr,pr);rr(-90,-17,180,34,8);g.fillStyle=A.primary;g.fill();txt('Continue on Codex',0,1,{size:14,font:APP,weight:600,color:A.bg});g.restore();g.restore()}
+  ripple(btn.x,btn.y,lt-SW,A.primary,200)});
+ g.restore();
+ if(lt>K(7.5))cursorPath(lt,[[K(7.5),1560,1000],[SW-0.05,btn.x+10,btn.y+6],[SW,btn.x+10,btn.y+6,1],[SW+0.8,btn.x-260,btn.y-300]])}
+
+/* ---------- scene: observability (Analytics + Failure reasons) ---------- */
+const SPEND=[[3.1,1.2,.4,.2],[4.2,1.8,.6,.3],[2.8,2.2,.5,.2],[5.1,1.4,.8,.4],[6.2,2.6,.7,.3],[3.4,1.1,.3,.2],[4.8,2.0,.9,.5]],CATS=[['Implementation',A.primary],['Missions',A.violet],['Specs',A.intent],['Support',A.warning]];
+function sObserve(lt,t){
+ caption(lt,T('06 · OBSERVABILITY','06 · OBSERVABILIDAD'),T('See everything','Ve todo lo que'),T('your AI does.','hace tu IA.'),T('Tokens, cost and quotas per provider.','Tokens, coste y cuotas por proveedor.'),T('And why any step failed.','Y por qué falló cada paso.'));
+ const K=k=>k*BEAT;g.save();winIn(lt);
+ appWin({ws:'Analytics'},m=>{
+  ico('chart',m.x+22,m.y+18,18,A.fg);txt('Analytics',m.x+50,m.y+28,{size:18,font:APP,weight:600,color:A.fg,align:'left'});txt('my-saas-app',m.x+142,m.y+29,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+  let tx=m.x+m.w-24;['30 days','7 days','Today'].forEach((l,i)=>{const w=measure(l,14,500,APP)+24;tx-=w;if(i===1){rr(tx,m.y+13,w,30,7);g.fillStyle=A.surface;g.fill()}txt(l,tx+w/2,m.y+28,{size:14,font:APP,weight:500,color:i===1?A.fg:A.muted});tx-=6});
+  g.fillStyle=A.border;g.fillRect(m.x,m.y+56,m.w,1);
+  const kp=eOut(P(lt,0.35,1.6)),tw=(m.w-48-36)/4;
+  [['Spend · 7 days','$'+(38.4*kp).toFixed(2),'estimated'],['Tokens',(12.4*kp).toFixed(1)+'M','input + output'],['Runs',String(Math.round(126*kp)),'92% succeeded'],['Avg. run',`${Math.round(6*kp)}m ${String(Math.round(12*kp)).padStart(2,'0')}s`,'per spec']].forEach(([l,v,s],i)=>{
+   const x=m.x+24+i*(tw+12),y=m.y+72,a=eOut(P(lt,0.2+i*0.08,0.6+i*0.08));g.save();g.globalAlpha*=a;rr(x,y,tw,96,10);g.fillStyle=A.card;g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1.2;g.stroke();
+   txt(l,x+16,y+24,{size:13.5,font:APP,weight:500,color:A.muted,align:'left'});txt(v,x+16,y+56,{size:28,font:APP,weight:700,color:A.fg,align:'left'});txt(s,x+16,y+82,{size:12.5,font:APP,weight:500,color:i===2?A.success:A.muted,align:'left'});g.restore()});
+  const px=m.x+24,py=m.y+184,pw=m.w-48,ph=300,pa=eOut(P(lt,0.5,0.9));g.save();g.globalAlpha*=pa;
+  rr(px,py,pw,ph,12);g.fillStyle=A.card;g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.stroke();
+  txt('Spend by category',px+18,py+26,{size:15,font:APP,weight:600,color:A.fg,align:'left'});
+  let lx=px+18;CATS.forEach(([n,c])=>{g.fillStyle=c;rr(lx,py+48,10,10,2);g.fill();txt(n,lx+16,py+54,{size:12.5,font:APP,weight:500,color:A.soft,align:'left'});lx+=measure(n,12.5,500,APP)+34});
+  const cb=py+ph-34,chH=176,sc=chH/10,bw=46,gap=(pw-300-7*bw)/6;
+  for(let k=1;k<=3;k++){g.fillStyle='rgba(255,255,255,0.06)';g.fillRect(px+18,cb-k*sc*3.3,pw-300,1)}
+  SPEND.forEach((d,i)=>{const bx=px+18+i*(bw+gap),gp=eOut(P(lt,K(2+i*0.8),K(2+i*0.8)+0.45));let yb=cb;d.forEach((v,j)=>{const hh=v*sc*gp;g.fillStyle=CATS[j][1];g.globalAlpha=0.9;rr(bx,yb-hh,bw,Math.max(0.1,hh),j===d.length-1?[4,4,0,0]:0);g.fill();yb-=hh});g.globalAlpha=1;
+   txt(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],bx+bw/2,cb+16,{size:12,font:APP,weight:500,color:A.muted})});
+  const rx=px+pw-262;g.fillStyle=A.border;g.fillRect(rx-18,py+20,1,ph-40);txt('By provider',rx,py+26,{size:15,font:APP,weight:600,color:A.fg,align:'left'});
+  [['Claude',64,A.claude],['Codex',28,B.fg],['Local',8,A.intent]].forEach(([n,v,c],i)=>{const y=py+80+i*62,gp=eOut(P(lt,K(4+i*0.6),K(4+i*0.6)+0.5));txt(n,rx,y,{size:14,font:APP,weight:500,color:A.soft,align:'left'});txt(Math.round(v*gp)+'%',rx+230,y,{size:14,font:APP,weight:600,color:A.fg,align:'right'});
+   rr(rx,y+16,230,6,3);g.fillStyle='rgba(255,255,255,0.08)';g.fill();rr(rx,y+16,Math.max(0.1,230*v/100*gp),6,3);g.fillStyle=c;g.fill()});
+  g.restore();
+  const fa=eOut(P(lt,K(9),K(9)+0.4));if(fa>0){const fx=m.x+24,fy=m.y+500+(1-fa)*120,fw=m.w-48,fh=236;g.save();g.globalAlpha*=fa;
+   rr(fx,fy,fw,fh,12);g.fillStyle='#120e1a';g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=30;g.fill();g.shadowBlur=0;g.strokeStyle=hexA(A.danger,0.45);g.lineWidth=1.5;g.stroke();
+   ico('x',fx+18,fy+16,18,A.danger,2.6);txt('Job #318 · Verify failed',fx+46,fy+26,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});
+   let tbx=fx+fw-18;['Failure reasons','Execution graph','Log'].forEach((l,i)=>{const w=measure(l,13.5,500,APP);tbx-=w;txt(l,tbx,fy+26,{size:13.5,font:APP,weight:500,color:i===0?A.fg:A.muted,align:'left'});if(i===0){g.fillStyle=A.primary;g.fillRect(tbx,fy+40,w,2)}tbx-=22});
+   g.fillStyle=A.border;g.fillRect(fx,fy+50,fw,1);
+   txt('Recorded diagnosis',fx+18,fy+78,{size:13.5,font:APP,weight:600,color:A.muted,align:'left'});txt('2 e2e tests time out waiting for the OAuth popup.',fx+18,fy+104,{size:16,font:APP,weight:400,color:A.fg,align:'left'});
+   txt('AI analysis · on the job’s own provider',fx+18,fy+142,{size:13.5,font:APP,weight:600,color:A.muted,align:'left'});const ap=P(lt,K(11),K(13));txt(typed('Raise the popup wait in login.spec.ts and mock the provider in CI.',ap)+(ap>0&&ap<1&&cursorOn(lt)?'▋':''),fx+18,fy+168,{size:16,font:APP,weight:400,color:A.tc||A.primary,align:'left'});
+   const ba=eBack(P(lt,K(13.3),K(13.3)+0.35));if(ba>0){g.save();g.translate(fx+fw-100,fy+fh-34);g.scale(ba,ba);rr(-82,-17,164,34,8);g.fillStyle=A.primary;g.fill();txt('Retry with fix',0,1,{size:14,font:APP,weight:600,color:A.bg});g.restore()}
+   g.restore()}});
+ g.restore()}
+
+/* ---------- scene: MCP ---------- */
+const TERM=[[0.5,T('> launch the ready specs and ping me','> lanza las specs listas y avísame'),B.fg,'type'],[4*BEAT,'⏺ specrails_runs(launch_all)',A.warning],[5*BEAT,'  ⎿ 3 runs started',A.muted],[6*BEAT,'⏺ specrails_wait(until: settled)',A.warning],[8*BEAT,'  ⎿ 3 runs ready for review',A.success],[9*BEAT,'⏺ specrails_deliveries(create_pr)',A.warning],[10*BEAT,'  ⎿ 3 PRs opened',A.success],[11.5*BEAT,T('Done: 3 PRs are waiting for your review.','Listo: 3 PRs esperan tu revisión.'),B.tc]];
+function sMCP(lt,t){
+ caption(lt,'07 · MCP',T('Drive it','Sin abrir'),T('from your agent.','la app.'),T('Claude or Codex control','Claude o Codex controlan'),T('Specrails over MCP.','Specrails por MCP.'));
+ const ta=eOut(P(lt,0.1,0.55)),tx=720,ty=150,tw=640,th=560;
+ g.save();g.globalAlpha*=ta;g.translate((1-ta)*120,0);
+ rr(tx,ty,tw,th,14);g.shadowColor='rgba(217,119,87,0.28)';g.shadowBlur=70;g.shadowOffsetY=24;g.fillStyle='#07070c';g.fill();g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ g.save();rr(tx,ty,tw,th,14);g.clip();g.fillStyle='#020205';g.fillRect(tx,ty,tw,44);g.restore();['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(tx+24+i*22,ty+22,6.5,0,TAU);g.fill()});
+ txt('claude — ~/my-saas-app',tx+tw/2,ty+22,{size:15,font:MONO,weight:500,color:A.muted});
+ rr(tx+24,ty+64,tw-48,54,10);g.strokeStyle='rgba(217,119,87,0.6)';g.lineWidth=1.5;g.stroke();txt('✻',tx+46,ty+91,{size:22,font:APP,weight:700,color:A.claude});txt('Claude Code',tx+70,ty+91,{size:18,font:APP,weight:700,color:B.fg,align:'left'});txt('mcp: specrails ●',tx+tw-40,ty+91,{size:14,font:MONO,weight:500,color:A.success,align:'right'});
+ TERM.forEach(([st,l,col,mode],i)=>{if(lt<st)return;const y=ty+160+i*48,s=mode==='type'?typed(l,P(lt,st,st+1.0))+(lt<st+1.1&&cursorOn(lt)?'▋':''):l,a=mode==='type'?1:eOut(P(lt,st,st+0.15));
+  txt(s,tx+30,y,{size:18.5,font:MONO,weight:i===0?600:400,color:col,align:'left',alpha:a});if(l.startsWith('⏺'))burst(tx+40,y,lt-st,col,8,i*3)});
+ g.restore();
+ const ra=eOut(P(lt,0.35,0.8)),rx=1250,ry=400,rw=580,rh=480;g.save();g.globalAlpha*=ra;g.translate((1-ra)*120,0);
+ appWin({x:rx,y:ry,w:rw,h:rh,sw:0,title:'Specrails · Rails'},m=>{
+  txt('Rails',m.x+20,m.y+30,{size:18,font:APP,weight:600,color:A.fg,align:'left'});const run=lt>5*BEAT;txt(run?'3 running · via MCP':'3 rails',m.x+m.w-20,m.y+30,{size:14,font:APP,weight:500,color:run?A.info:A.muted,align:'right'});
+  ['Google sign-in + system theme','Stream job events over WebSocket','Cost breakdown by command'].forEach((l,i)=>{const y=m.y+64+i*118,prT=10*BEAT+i*0.235,pr=lt>prT,rev=lt>8*BEAT+i*0.15,col=pr?A.success:rev?A.review:run?A.info:A.muted;
+   rr(m.x+16,y,m.w-32,104,12);g.fillStyle=A.card;g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1.3;g.stroke();
+   if(run&&!rev)liveDot(m.x+38,y+28,A.info,lt);else{g.fillStyle=col;g.beginPath();g.arc(m.x+38,y+28,4,0,TAU);g.fill()}
+   txt(`Rail ${i+1}`,m.x+54,y+28,{size:15,font:APP,weight:600,color:A.fg,align:'left'});pill(m.x+m.w-30,y+28,pr?`PR #${214+i} opened`:rev?'Ready for review':run?'Running':'Queued',col,{right:true});
+   txt('#'+(142+i)+'  '+l,m.x+38,y+68,{size:15,font:APP,weight:500,color:A.soft,align:'left'});
+   if(run&&!rev){rr(m.x+38,y+88,m.w-100,3,1.5);g.fillStyle='rgba(255,255,255,0.1)';g.fill();const ph=((lt-5*BEAT)*0.8+i*0.3)%1;rr(m.x+38+(m.w-136)*eIO(ph),y+86.5,36,6,3);g.fillStyle=gradX(m.x,m.x+m.w,[A.primary,A.violet]);g.fill()}
+   burst(m.x+m.w-80,y+28,lt-prT,A.success,12,i*9)})});
+ g.restore();
+ [4,6,9].forEach((b,k)=>{const p=P(lt,b*BEAT,b*BEAT+0.45);if(p<=0||p>=1)return;const x0=tx+tw-30,y0=150+160+[1,3,5][k]*48,x1=rx+40,y1=ry+47+64+k*118+28;
+  g.save();g.strokeStyle='rgba(28,203,226,0.35)';g.setLineDash([6,8]);g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
+  g.fillStyle=B.cyan;g.shadowColor=B.cyan;g.shadowBlur=25;g.beginPath();g.arc(lerp(x0,x1,eIO(p)),lerp(y0,y1,eIO(p)),8,0,TAU);g.fill();g.restore()})}
+
+/* ---------- scene: montage ---------- */
+const MONT=[['puzzle','Plugins',T('Extend Specrails your way','Amplía Specrails a tu medida'),B.cyan],['phone','Companion',T('Follow and steer missions from your phone','Sigue y guía tus misiones desde el móvil'),B.violet],['branch','Multi-repo',T('One change, many repos, one PR each','Un cambio, varios repos, un PR por repo'),A.intent],['layers','Worktrees',T('Every change isolated in its own worktree','Cada cambio, aislado en su propio worktree'),A.info],['eye',T('Review','Revisión'),T('Review packet, PR or local merge: you decide','Review packet, PR o merge local: tú decides'),A.success],['globe',T('Browser','Navegador'),T('Turn any website into context','Convierte cualquier web en contexto'),A.warning],['search',T('Explorer','Explorador'),T('Browse the code and its history','Navega el código y su historia'),A.review],['terminal','Terminal',T('Built-in processes and logs','Procesos y logs integrados'),A.highlight]];
+function sMontage(lt){
+ const D=2*BEAT,k=Math.min(7,Math.floor(lt/D)),q=lt-k*D,[ic,ti,sub,col]=MONT[k];
+ g.save();eglow(W/2,470,900,700,col,0.18+0.22*Math.exp(-q*5));
+ g.translate(W/2,430);g.rotate(lt*0.3);g.fillStyle=hexA(col,0.05);for(let i=0;i<16;i++){g.rotate(TAU/16);g.beginPath();g.moveTo(0,0);g.lineTo(1500,-110);g.lineTo(1500,110);g.closePath();g.fill()}g.restore();
+ eyebrow(lt,T('08 · AND MUCH MORE','08 · Y MUCHO MÁS'));
+ txt(`0${k+1} / 08`,W-120,262,{size:20,font:MONO,weight:600,color:col,align:'right'});
+ const ex=P(q,D-0.12,D),s=eBack(P(q,0,0.28))*(1+ex*0.3);
+ g.save();g.globalAlpha*=1-ex;g.translate(W/2,410);g.scale(s,s);g.rotate(Math.sin(q*9)*0.05*(1-P(q,0,0.6)));
+ rr(-110,-110,220,220,48);g.fillStyle=B.s2;g.shadowColor=hexA(col,0.7);g.shadowBlur=60;g.fill();g.shadowBlur=0;g.strokeStyle=hexA(col,0.6);g.lineWidth=2;g.stroke();
+ g.shadowColor=col;g.shadowBlur=20;ico(ic,-64,-64,128,col,2);g.restore();
+ const ts=lerp(1.3,1,eOut(P(q,0.04,0.3))),tw=measure(ti,140,800);g.save();g.globalAlpha*=clamp((q-0.04)*8)*(1-ex);g.translate(W/2,650);g.scale(ts,ts);
+ g.font=`800 140px ${FONT}`;if(g.letterSpacing!==undefined)g.letterSpacing='-3px';g.textAlign='center';g.textBaseline='middle';g.fillStyle=gradX(-tw/2,tw/2,[col,B.fg]);g.shadowColor=hexA(col,0.6);g.shadowBlur=40;g.fillText(ti,0,0);g.restore();
+ fade(sub,W/2,755,q,0.16,{size:40,weight:500,color:B.muted,alpha:1-ex,maxW:1500});
+ flare(W/2,410,Math.exp(-q*5)*0.55,col);
+ const wp=P(q,0,0.2);if(wp<1&&lt>0.05){const bx=lerp(-600,W+600,eIO(wp));g.save();g.fillStyle=gradX(bx-360,bx+60,[hexA(col,0),hexA(col,0.85),hexA(B.violet,0.85)]);g.beginPath();g.moveTo(bx-160,0);g.lineTo(bx+60,0);g.lineTo(bx-140,H);g.lineTo(bx-360,H);g.closePath();g.fill();g.restore()}}
+
+/* ---------- scene: pillars (the user experience message) ---------- */
+function sPillars(lt){
+ const L=[[T('Observable.','Observable.'),0,[]],[T('Multi-provider.','Multi-proveedor.'),2*BEAT,[]],[T('Built for you.','Pensado para ti.'),4*BEAT,'all']];
+ L.forEach(([s,st,acc],i)=>{words(s,W/2,H/2-95+i*130,lt,{size:116,delay:st,align:'center',accent:acc,stagger:0.06});if(lt>st)flare(W/2,H/2-135+i*130,Math.exp(-(lt-st)*3.5)*0.7,i===2?B.violet:B.cyan)});
+ fade(T('AI you can see, steer and enjoy using.','Una IA que ves, controlas y disfrutas usando.'),W/2,H/2+250,lt,5*BEAT,{size:34,weight:500,color:B.muted})}
+
+/* ---------- scene: finale ---------- */
+function sFinale(lt,t){
+ const WS=['Spec.','Rail.','Ship.'];
+ for(let k=0;k<3;k++){const st=k*2*BEAT;if(lt>=st&&lt<st+2*BEAT){const q=lt-st,s=lerp(1.6,1,eOut(P(q,0,0.2))),ex=P(q,2*BEAT-0.12,2*BEAT),w=measure(WS[k],270,800);
+  g.save();g.globalAlpha*=1-ex;g.translate(W/2,H/2-40);g.scale(s*(1+ex*0.4),s*(1+ex*0.4));g.font=`800 270px ${FONT}`;if(g.letterSpacing!==undefined)g.letterSpacing='-8px';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle=gradX(-w/2,w/2,BTEXT);g.shadowColor='rgba(28,203,226,0.55)';g.shadowBlur=60;g.fillText(WS[k],0,0);g.restore();flare(W/2,H/2-40,Math.exp(-q*4)*0.6)}}
+ const lp=lt-6*BEAT;if(lp<0)return;
+ const fh=LAST-FIN,hp=lt>fh?Math.exp(-(lt-fh)*6)*0.08:0;wordmark(W/2,H/2-110,5.2*(1+hp),lp*1.6,{glow:24+hp*300,shine:lt>fh?P(lt,fh,fh+0.5):undefined});
+ const up=P(lt,3.6,4.2);if(up>0)txt(typed('specrails.dev',up)+(up<1&&cursorOn(lt)?'▋':''),W/2,H/2+130,{size:66,font:MONO,weight:600,color:B.tc,glow:24,glowColor:'rgba(28,203,226,0.6)'});
+ fade(T('Works with Claude and Codex','Compatible con Claude y Codex'),W/2,H/2+212,lt,4.3,{size:36,weight:600,color:B.fg});
+ fade(T('Free · Open source · macOS and Windows','Gratis · Open source · macOS y Windows'),W/2,H/2+262,lt,4.55,{size:28,weight:500,color:B.muted});
+ const sp=P(lt,fh,fh+0.7);if(sp>0&&sp<1){g.save();g.strokeStyle=B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=B.cyan;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-110,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+
+/* ---------- compositor + cinematic post ---------- */
+const SC=[[0,7.5,sIntro,1],[7.5,15,sIntent,.45],[15,22.5,sDelegate,.45],[22.5,30,sRails,.45],[30,37.5,sLoop,.45],[37.5,45,sProviders,.45],[45,52.5,sObserve,.45],[52.5,60,sMCP,.45],[60,67.5,sMontage,.8],[67.5,FIN,sPillars,1],[FIN,DUR+0.01,sFinale,1]];
+function bgAmt(t){for(let i=0;i<SC.length;i++){const [a,b,,v]=SC[i];if(t>=a&&t<b){const prev=i?SC[i-1][3]:v;return lerp(prev,v,eOut(P(t,a,a+0.6)))}}return 1}
+const bl1=mk(480,270),bl1c=bl1.getContext('2d'),bl2=mk(240,135),bl2c=bl2.getContext('2d'),prevC=mk(W,H),prevX=prevC.getContext('2d');
+const vign=mk(W,H);{const v=vign.getContext('2d');const rg=v.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*1.05);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,0.72)');v.fillStyle=rg;v.fillRect(0,0,W,H)}
+const GRAIN=[0,1,2].map(()=>{const c=mk(256,256),x=c.getContext('2d'),im=x.createImageData(256,256);for(let p=0;p<im.data.length;p+=4){const v=128+(Math.random()-0.5)*110;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}x.putImageData(im,0,0);return g.createPattern(c,'repeat')});
+const FPOS={3.75:[W/2,H/2-90],67.5:[W/2,H/2-135],[LAST]:[W/2,H/2-110]};
+function barH(t){return t<1.4?lerp(H/2,64,eOut(P(t,0,1.4))):t>79.2?lerp(64,H/2,eIn(P(t,79.2,DUR))):64}
+function draw(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowOffsetY=0;g.setLineDash([]);
+ const ha=hitAmt(t),bi=Math.floor(t*30),sh=ha*12;
+ g.save();g.translate((rnd(bi*3+1)-.5)*sh,(rnd(bi*7+2)-.5)*sh);
+ background(t,bgAmt(t));
+ for(const [a,b,fn] of SC){if(t>=a&&t<b){const lt=t-a,d=b-a,ex=fn===sFinale?0:P(lt,d-0.25,d),en=a===0?1:eOut(P(lt,0,0.3)),s=(1+eIn(ex)*0.45)*lerp(1.05,1,en)*(1+0.035*P(lt,0,d));
+  g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2-lt*1.5,-H/2);g.globalAlpha=(1-ex)*en;fn(lt,t);g.restore();break}}
+ g.restore();
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation='source-over';
+ if(ha>0.05){g.globalAlpha=0.5*ha;g.drawImage(prevC,0,0);g.globalAlpha=1}
+ bl1c.globalCompositeOperation='copy';bl1c.drawImage(cv,0,0,480,270);bl2c.globalCompositeOperation='copy';bl2c.drawImage(bl1,0,0,240,135);
+ g.globalCompositeOperation='screen';g.globalAlpha=0.32;g.drawImage(bl2,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const h of HITS){const age=t-h;if(age>=0&&age<1.4){const [fx,fy]=FPOS[h]||[W/2,H*0.42];flare(fx,fy,Math.exp(-age*3)*0.85,h===67.5?B.violet:B.cyan);
+  g.save();g.globalCompositeOperation='screen';eglow(lerp(-300,W+300,age/1.4),H*0.32,760,520,(HITS.indexOf(h)%2)?B.violet:B.cyan,0.16*(1-age/1.4));g.restore()}}
+ if(ha>0.01){g.fillStyle=`rgba(220,248,255,${ha*0.22})`;g.fillRect(0,0,W,H)}
+ if(t>TEASE){g.fillStyle=`rgba(5,6,12,${eOut(P(t,TEASE,TEASE+0.4))*0.95})`;g.fillRect(0,0,W,H);const ta=P(t,TEASE+0.3,TEASE+0.55)*(rnd(Math.floor(t*20))>0.12?1:0.35);
+  txt(T('NEXT EPISODE','PRÓXIMO EPISODIO'),W/2,H/2-56,{size:22,font:MONO,weight:600,color:B.cyan,alpha:ta,ls:4});txt(T('Add a project ▸','Añade un proyecto ▸'),W/2,H/2+16,{size:58,weight:700,alpha:ta,glow:20,glowColor:'rgba(163,116,219,0.6)'});
+  if(ta>0)flare(W/2,H/2-20,Math.exp(-(t-TEASE-0.3)*2.5)*0.6,B.violet)}
+ prevX.globalCompositeOperation='copy';prevX.drawImage(cv,0,0);
+ g.save();g.globalCompositeOperation='soft-light';const gg=g.createLinearGradient(0,0,W,H);gg.addColorStop(0,'rgba(28,203,226,0.35)');gg.addColorStop(0.5,'rgba(5,6,12,0)');gg.addColorStop(1,'rgba(163,116,219,0.35)');g.fillStyle=gg;g.fillRect(0,0,W,H);g.restore();
+ g.drawImage(vign,0,0);
+ g.save();g.globalCompositeOperation='overlay';g.globalAlpha=0.16;const fi=Math.floor(t*24);g.fillStyle=GRAIN[fi%3];g.translate(-Math.floor(rnd(fi)*256),-Math.floor(rnd(fi+1)*256));g.fillRect(0,0,W+256,H+256);g.restore();
+ const bh=barH(t);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+
+/* ---------- music: synthwave at 128 BPM, synthesized live ---------- */
+let ac=null,t0=0,started=false,ended=false,timer=null,step=0,nextT=0,rec=null,chunks=[];
+let bus,drums,verb,nbuf,recDest;
+const mtof=m=>440*2**((m-69)/12);
+function setupAudio(){if(ac){try{ac.close()}catch(e){}}ac=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.2;
+ const out=ac.createGain();out.gain.value=0.9;comp.connect(out);out.connect(ac.destination);
+ recDest=ac.createMediaStreamDestination?ac.createMediaStreamDestination():null;if(recDest)out.connect(recDest);
+ drums=ac.createGain();drums.gain.value=0.85;drums.connect(comp);bus=ac.createGain();bus.connect(comp);
+ verb=ac.createConvolver();const len=Math.floor(ac.sampleRate*2.4),ib=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+ verb.buffer=ib;const vg=ac.createGain();vg.gain.value=0.5;verb.connect(vg);vg.connect(comp);
+ nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
+function env(gn,t,v,a,dur){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+a);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function kick(t,v=1){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(44,t+0.12);env(gn,t,v,0.003,0.42);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+0.45);
+ bus.gain.setValueAtTime(0.35,t);bus.gain.linearRampToValueAtTime(1,t+0.22)}
+function nz(t,dur,o={}){const s=ac.createBufferSource();s.buffer=nbuf;s.loop=true;const fl=ac.createBiquadFilter();fl.type=o.type||'highpass';fl.frequency.setValueAtTime(o.f||8000,t);if(o.fEnd)fl.frequency.exponentialRampToValueAtTime(o.fEnd,t+dur);fl.Q.value=o.q||0.7;
+ const gn=ac.createGain(),v=o.v||0.2;if(o.rise){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+dur);gn.gain.linearRampToValueAtTime(0,t+dur+0.03)}else env(gn,t,v,o.a||0.002,dur);
+ s.connect(fl);fl.connect(gn);gn.connect(o.dest||drums);s.start(t,Math.random()*1.5);s.stop(t+dur+0.05)}
+const clap=(t,v=0.5)=>{nz(t,0.18,{type:'bandpass',f:1600,q:0.9,v});nz(t+0.012,0.12,{type:'bandpass',f:1200,q:1,v:v*0.6})};
+const hat=(t,v=0.12,d=0.05)=>nz(t,d,{f:7500,v});
+const crash=t=>nz(t,1.8,{f:4500,v:0.22});
+const riser=(t,d,v)=>nz(t,d,{type:'bandpass',f:300,fEnd:7000,q:2,v,rise:true,dest:bus});
+function impact(t){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+1.2);env(gn,t,0.9,0.005,1.6);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+1.7);nz(t,1.0,{type:'lowpass',f:900,v:0.5});crash(t)}
+function tone(t,m,dur,o={}){const os=ac.createOscillator();os.type=o.type||'sawtooth';os.frequency.value=mtof(m);if(o.det)os.detune.value=o.det;
+ const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.cut||2000,t);if(o.cutEnd)fl.frequency.exponentialRampToValueAtTime(o.cutEnd,t+dur);fl.Q.value=o.q||1;
+ const gn=ac.createGain(),a=o.a||0.005,r=Math.min(o.r||0.08,dur*0.8),v=o.v||0.1;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+a);gn.gain.setValueAtTime(v,t+Math.max(a,dur-r));gn.gain.linearRampToValueAtTime(0,t+dur);
+ os.connect(fl);fl.connect(gn);gn.connect(o.dest||bus);if(o.send){const sg=ac.createGain();sg.gain.value=o.send;gn.connect(sg);sg.connect(verb)}os.start(t);os.stop(t+dur+0.05)}
+const CH=[[57,60,64],[53,57,60],[55,60,64],[55,59,62]],ROOT=[45,41,48,43];
+/* 42 bars: intro 0-1 · drop 2 · groove 4-31 · montage 32-35 · break 36-37 · finale 38-40 · final hit 41 */
+function scheduleStep(s,t){
+ const bar=s>>4,st=s&15,ci=bar===41?0:bar%4,ch=CH[ci],root=ROOT[ci];
+ const fill=bar%4===3&&st>=12&&bar>=3&&bar<=35,drumsOn=bar>=2&&bar<=35,brk=bar===36||bar===37,fin=bar>=38&&bar<=40;
+ if(st===0){if([2,32,36,38,41].includes(bar))impact(t);else if(bar%4===0&&bar>=4&&bar<=28)crash(t);
+  if(bar===0)riser(t,BAR*2,0.22);if(bar>=3&&bar<=27&&bar%4===3)riser(t,BAR,0.15);if(bar===30)riser(t,BAR*2,0.25);if(bar===35||bar===37||bar===40)riser(t,BAR,0.2)}
+ if(bar===1){const on=st<8?st%4===0:st<12?st%2===0:true;if(on)clap(t,0.12+0.4*(st/16))}
+ if(st===0&&bar<=41){const dur=bar===41?BAR*1.6:BAR,v=bar<2?0.05:fin||brk||bar===41?0.05:0.028;
+  for(const n of ch){tone(t,n,dur,{v,cut:bar<2?lerp(300,1800,bar/2):1400,cutEnd:bar<2?lerp(800,2600,bar/2):0,a:0.1,r:0.35,send:0.5,det:-9});tone(t,n+12,dur,{v:v*0.6,cut:1600,a:0.1,r:0.35,send:0.5,det:9})}
+  if(bar===41)tone(t,33,BAR*1.6,{type:'sine',v:0.3,cut:400,a:0.01,r:1.2})}
+ if(drumsOn){if(st%4===0&&!fill)kick(t);if((st===4||st===12)&&!fill)clap(t,0.5);if(fill)clap(t,0.25+(st-12)*0.12);
+  if(st%4===2)hat(t,bar>=28?0.2:0.12,bar>=28?0.2:0.05);else if(bar>=12&&st%2===1)hat(t,0.05,0.03)}
+ if(brk||fin){if(st===0||st===8)kick(t);if(st===8)clap(t,0.45);if(st%4===2)hat(t,0.08,0.05);if(bar===37&&st>=8)clap(t,0.15+0.4*(st-8)/8);
+  if(st===0){tone(t,root,BAR,{v:0.12,cut:600,q:3,a:0.01,r:0.3});tone(t,root-12,BAR,{type:'sine',v:0.25,cut:300,a:0.01,r:0.3})}
+  if(st%2===0){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[(st/2)%4]+24,STEP*1.5,{type:'triangle',v:0.04,cut:5000,send:0.6})}}
+ if(drumsOn&&(st%4===2||st%4===3)){const n=st%4===3?root+12:root;tone(t,n,STEP*0.9,{v:0.16,cut:900,cutEnd:250,q:6,a:0.003,r:0.05});tone(t,n-12,STEP*0.9,{type:'sine',v:0.22,cut:300,a:0.003,r:0.05})}
+ if(bar>=4&&bar<=35){const seq=[0,1,2,3,2,1,0,1,2,3,2,1,0,2,1,3],tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[seq[st]]+12,STEP*0.8,{type:'square',v:bar<32?0.035:0.045,cut:bar<12?1600:bar<28?2800:4500,q:2,a:0.003,r:0.04,send:0.35})}
+ if(bar>=20&&bar<=35){const hk=[0,3,6,10,12].indexOf(st);if(hk>=0)tone(t,ch[[2,1,0,1,2][hk]]+24,STEP*2,{v:0.045,cut:3200,q:2,send:0.45,det:6})}
+ if(((bar>=32&&bar<=35)&&(st===0||st===8))||((brk||fin)&&(st===0||st===8)))for(const n of ch)tone(t,n+12,0.24,{v:0.06,cut:4500,cutEnd:900,a:0.002,r:0.12,send:0.4})}
+/* the picture runs on the wall clock; audio follows it, so a muted or blocked AudioContext never freezes the video */
+let w0=0,pausedAt=null,pausedTot=0;const wall=()=>performance.now()/1000;
+const rawClock=()=>(pausedAt??wall())-w0-pausedTot;
+function sched(){if(pausedAt!==null)return;const t=rawClock();while(step<BARS*16){const st=step*STEP;if(st>t+0.25)break;if(st>=t-0.03)scheduleStep(step,ac.currentTime+Math.max(0,st-t)+0.02);step++}}
+
+/* ---------- transport & recording ---------- */
+const params=new URLSearchParams(location.search);let seekT=parseFloat(params.get('t'))||6.2;if(params.get('ui')==='0')ui.classList.add('hide');
+/* ?embed=1 (specrails.dev/videos): no start card, autoplay, and a small "sound on" button if the browser blocks audio */
+const EMBED=params.get('embed')==='1',unmute=document.getElementById('unmute');
+unmute.textContent='🔊 '+{en:'Turn sound on',es:'Activar sonido',fr:'Activer le son',de:'Ton einschalten',pt:'Ativar som',it:'Attiva audio',zh:'开启声音',ja:'音声をオン'}[LANG];
+unmute.addEventListener('click',()=>{if(ac)ac.resume().then(()=>{unmute.style.display='none'}).catch(()=>{})});
+if(EMBED){document.body.classList.add('embed');ui.classList.add('hide')}
+/* Opened as a page of specrails.dev (not embedded): a way back to the site */
+const back=document.getElementById('back');if(!EMBED&&/^\/videos\//.test(location.pathname)){back.style.display='inline-flex';back.textContent='← '+{en:'Back to specrails.dev',es:'Volver a specrails.dev',fr:'Retour à specrails.dev',de:'Zurück zu specrails.dev',pt:'Voltar para specrails.dev',it:'Torna a specrails.dev',zh:'返回 specrails.dev',ja:'specrails.dev に戻る'}[LANG]}
+function startEmbed(){start(false);setTimeout(()=>{if(ac&&ac.state!=='running')unmute.style.display='inline-flex'},500)}
+window.__seek=x=>{seekT=x;started=false};
+function start(record){setupAudio();ac.resume().catch(()=>{});t0=ac.currentTime+0.3;w0=wall()+0.3;pausedAt=null;pausedTot=0;step=0;nextT=t0;clearInterval(timer);timer=setInterval(sched,20);sched();started=true;ended=false;ui.classList.add('hide');dl.style.display='none';msg.textContent=T('The end. Again?','Fin. ¿Otra vez?');
+ if(!record)return;
+ try{const vs=cv.captureStream(60),ms=new MediaStream([...vs.getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])]);
+  const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt=types.find(x=>MediaRecorder.isTypeSupported(x))||'';
+  rec=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:16e6,audioBitsPerSecond:192e3}:{});chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const type=rec.mimeType||mt||'video/webm',blob=new Blob(chunks,{type});dl.href=URL.createObjectURL(blob);dl.download='specrails-ep0.'+(type.includes('mp4')?'mp4':'webm');dl.style.display='inline-flex';
+   msg.textContent=T('Video recorded (','Vídeo grabado (')+(blob.size/1048576).toFixed(1)+' MB).';recdot.style.display='none';rec=null};
+  rec.start(500);recdot.style.display='block'}catch(e){msg.textContent=T('This browser cannot record: ','Este navegador no permite grabar: ')+e.message}}
+function finish(){ended=true;clearInterval(timer);if(rec&&rec.state!=='inactive')rec.stop();playB.textContent=T('↺ Watch again','↺ Ver otra vez');ui.classList.remove('hide');
+ /* Tell specrails.dev/learn the episode ended so it can offer the next one */
+ if(EMBED&&window.parent!==window){try{window.parent.postMessage({type:'specrails:video-ended',episode:0},location.origin)}catch(e){}}}
+playB.addEventListener('click',()=>start(false));
+recB.addEventListener('click',()=>start(true));
+addEventListener('keydown',e=>{if(e.code==='Space'&&started&&!ended){e.preventDefault();if(pausedAt===null){pausedAt=wall();ac.suspend()}else{pausedTot+=wall()-pausedAt;pausedAt=null;ac.resume()}}
+ if(e.key==='f'||e.key==='F'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}});
+function loop(){let t=seekT;if(started){t=Math.max(0,rawClock());if(!ended&&t>=DUR+0.3)finish()}try{draw(Math.min(t,DUR-0.001))}catch(err){console.error(err)}requestAnimationFrame(loop)}
+window.__draw=t=>draw(t);
+const fontsReady=document.fonts?Promise.race([Promise.all(['400 16px Inter','600 16px Inter','800 16px Inter','500 16px "JetBrains Mono"','700 16px "JetBrains Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+fontsReady.then(()=>{loop();if(EMBED)startEmbed()});
+}
+</script>
+</body>
+</html>

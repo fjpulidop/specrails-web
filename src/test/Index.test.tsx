@@ -29,14 +29,14 @@ describe("Index page", () => {
     expect(logo).toBeInTheDocument();
   });
 
-  it("leads with missions and shows real recording controls", () => {
+  it("leads with missions and shows the interactive product demos", () => {
     renderIndex();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Start with a mission.",
     );
-    expect(
-      screen.getAllByRole("button", { name: /play/i }).length,
-    ).toBeGreaterThanOrEqual(3);
+    /* Live replicas of the app replace the old screen recordings. */
+    expect(screen.getAllByRole("tab").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByRole("tab", { name: /projects/i })).toHaveAttribute("aria-selected", "true");
     expect(document.querySelector("video")).toBeNull();
     expect(document.querySelector("#main-content")).toBeInTheDocument();
   });

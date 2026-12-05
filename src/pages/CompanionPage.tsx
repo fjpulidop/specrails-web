@@ -1,6 +1,6 @@
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
-import { CompanionShowcase } from "@/components/ProductLanding";
+import CompanionSection from "@/components/CompanionSection";
 import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 import { useSeo } from "@/hooks/useSeo";
@@ -17,7 +17,7 @@ export default function CompanionPage() {
     <>
       <Navbar />
       <main>
-        <CompanionShowcase standalone />
+        <CompanionSection standalone />
       </main>
       <FooterSection />
     </>

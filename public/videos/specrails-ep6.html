@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specrails Ep. 1 — Add a project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic product episode, synthwave tempo, on-brand and premium
+   IDEA: how to add a project to Specrails Desktop, step by step: talk it through in a mission, existing project, new project
+   PICTURE: full-bleed 1920x1080 canvas with letterbox, grain and bloom; recreated Specrails Desktop window, Add project dialogs, mission cards and Project Builder
+   COLOUR and TYPE: specrails.dev tokens (#05060c, cyan #1ccbe2 → violet #a374db), Desktop "specrails" theme; Inter + JetBrains Mono
+   LAYOUT: letterboxed stage, caption column left, Desktop window right, overlay to play / record */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eeeef5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:#000}
+#ui{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .3s}
+#ui.hide{opacity:0;pointer-events:none}
+.card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 38px;border-radius:24px;background:#0c0e18;border:1px solid hsl(228 20% 16%);box-shadow:0 24px 60px -20px rgba(28,203,226,.4);text-align:center;max-width:min(520px,90vw)}
+.card h1{margin:0;font-size:28px;font-weight:700;color:#eeeef5}
+.card p{margin:0;color:#9b9bab;font-size:14px;line-height:1.5}
+button,.btn{font:600 16px/1 Inter,-apple-system,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+#play{background:linear-gradient(120deg,hsl(188 80% 52%),hsl(212 70% 60%) 45%,hsl(268 56% 66%));color:#05060c}
+#rec{background:transparent;color:#eeeef5;border:1px solid hsl(228 20% 22%)}
+#dl{background:hsl(150 64% 45%);color:#05060c}
+button:focus-visible,.btn:focus-visible{outline:3px solid #1ccbe2;outline-offset:3px}
+.embed #rec,.embed #langs,.embed #keys,.embed #dl{display:none!important}
+#unmute{position:fixed;right:18px;bottom:18px;display:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(28,203,226,.5);background:rgba(12,14,24,.85);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;backdrop-filter:blur(6px);cursor:pointer}
+#back{position:fixed;left:16px;top:14px;display:none;min-height:40px;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,24,.75);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;text-decoration:none;backdrop-filter:blur(6px);z-index:5}#back:hover{border-color:rgba(28,203,226,.6)}
+#recdot{position:fixed;top:14px;right:16px;font:600 13px/1 ui-monospace,Menlo,monospace;color:#e85530;display:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div id="ui"><div class="card">
+ <h1>Specrails · Ep. 1</h1>
+ <p id="msg">An 80-second episode. Turn the sound up.</p>
+ <button id="play">▶ Play with music</button>
+ <button id="rec">⏺ Record video (MP4/WebM)</button>
+ <a id="dl" class="btn" style="display:none">⬇ Download video</a>
+ <p id="keys">Space: pause · F: fullscreen</p>
+ <p id="langs" style="font-size:13px;line-height:1.9"></p>
+</div></div>
+<div id="recdot">● REC</div>
+<a id="back" href="/learn">←</a>
+<button id="unmute" type="button">🔊</button>
+<script>
+{
+/* language: ?lang=xx picks one of the eight languages specrails.dev supports (en, es, fr, de, pt, it, zh, ja) */
+const LANGS={en:'English',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',zh:'中文',ja:'日本語'};
+const LANG=(q=>LANGS[q]?q:'en')((new URLSearchParams(location.search).get('lang')||'en').toLowerCase());
+/* translations keyed by the English text (Spanish is passed inline to T). The app UI inside the Desktop window
+   stays in English, like the app's default catalog. */
+const I18N={
+fr:{"An 80-second episode. Turn the sound up.":"Un épisode de 80 secondes. Montez le son.","▶ Play with music":"▶ Lire avec la musique","⏺ Record video (MP4/WebM)":"⏺ Enregistrer la vidéo (MP4/WebM)","⬇ Download video":"⬇ Télécharger la vidéo","Space: pause · F: fullscreen":"Espace : pause · F : plein écran",
+ "setting up workspace…":"préparation de l’espace de travail…","Your project,":"Votre projet,","ready to work.":"prêt à travailler.","Three ways to add a project to Specrails":"Trois façons d’ajouter un projet à Specrails",
+ "01 · ADD PROJECT":"01 · AJOUTER UN PROJET","One button,":"Un bouton,","three ways.":"trois chemins.","Sidebar ▸ Add project, or the welcome screen.":"Barre latérale ▸ Add project, ou l’écran d’accueil.","A mission, an existing repo or a new idea.":"Une mission, un dépôt existant ou une idée.",
+ "02 · TALK IT THROUGH":"02 · EN DISCUTER","Not sure where":"Vous ne savez pas","the code is?":"où est le code ?","Pick Talk it through in a mission.":"Choisissez Talk it through in a mission.","Tell the agent what you want to achieve.":"Dites à l’agent ce que vous voulez accomplir.",
+ "It finds the repos.":"Il trouve les dépôts.","You approve.":"Vous validez.","In your projects, your GitHub, or where you say.":"Dans vos projets, votre GitHub ou là où vous dites.","Cloned or reused, then Explore or Delegate.":"Clonés ou réutilisés, puis Explore ou Delegate.",
+ "03 · EXISTING PROJECT":"03 · PROJET EXISTANT","Already have":"Vous avez déjà","the code?":"le code ?","Browse to the folder, or paste its path.":"Choisissez le dossier ou collez son chemin.","Several repos? Multi-repository setup.":"Plusieurs dépôts ? Multi-repository setup.",
+ "Or clone it":"Ou clonez-le","from GitHub.":"depuis GitHub.","Add project: setup runs in the background.":"Add project : la configuration tourne en arrière-plan.","Your repo stays clean.":"Votre dépôt reste propre.",
+ "04 · NEW PROJECT":"04 · NOUVEAU PROJET","Start from":"Partez","an idea.":"d’une idée.","Describe it; the Builder asks a few questions.":"Décrivez-la ; le Builder pose quelques questions.","The Blueprint fills in as you talk.":"Le Blueprint se remplit pendant la discussion.",
+ "Approve it,":"Validez,","get the specs.":"recevez les specs.","Milestone-1 specs, written and audited.":"Les specs du Milestone 1, rédigées et auditées.","Nothing touches disk until you confirm.":"Rien n’est écrit sur le disque avant votre accord.",
+ "On the board,":"Sur le tableau,","The backlog lands on the board, labeled M1.":"Le backlog arrive sur le tableau, étiqueté M1.","Launch Milestone 1, or open the project.":"Lancez le Milestone 1 ou ouvrez le projet.",
+ "RECAP":"RÉCAP","Three ways in,":"Trois chemins,","one result.":"un seul résultat.","Mission: the agent finds the repos":"Mission : l’agent trouve les dépôts","You approve the workspace":"Vous validez l’espace de travail","Existing: a folder or a GitHub clone":"Existant : un dossier ou un clone GitHub","Setup runs in the background":"La configuration tourne en arrière-plan","New: from idea to Blueprint":"Nouveau : de l’idée au Blueprint","Milestone 1 ready on the board":"Milestone 1 prêt sur le tableau","Either way, Specrails artifacts live outside your repo.":"Dans tous les cas, les artefacts Specrails vivent hors de votre dépôt.",
+ "NEXT EPISODE":"PROCHAIN ÉPISODE","Intent → Delegate, in depth ▸":"Intent → Delegate, en profondeur ▸","Free · Open source · macOS and Windows":"Gratuit · Open source · macOS et Windows",
+ "The end. Again?":"Fin. On recommence ?","Video recorded (":"Vidéo enregistrée (","This browser cannot record: ":"Ce navigateur ne peut pas enregistrer : ","↺ Watch again":"↺ Revoir"},
+de:{"An 80-second episode. Turn the sound up.":"Eine 80-Sekunden-Episode. Ton an!","▶ Play with music":"▶ Mit Musik abspielen","⏺ Record video (MP4/WebM)":"⏺ Video aufnehmen (MP4/WebM)","⬇ Download video":"⬇ Video herunterladen","Space: pause · F: fullscreen":"Leertaste: Pause · F: Vollbild",
+ "setting up workspace…":"Workspace wird eingerichtet…","Your project,":"Dein Projekt,","ready to work.":"startklar.","Three ways to add a project to Specrails":"Drei Wege, ein Projekt zu Specrails hinzuzufügen",
+ "01 · ADD PROJECT":"01 · PROJEKT HINZUFÜGEN","One button,":"Ein Button,","three ways.":"drei Wege.","Sidebar ▸ Add project, or the welcome screen.":"Seitenleiste ▸ Add project oder der Startbildschirm.","A mission, an existing repo or a new idea.":"Eine Mission, ein bestehendes Repo oder eine neue Idee.",
+ "02 · TALK IT THROUGH":"02 · DURCHSPRECHEN","Not sure where":"Unsicher, wo","the code is?":"der Code liegt?","Pick Talk it through in a mission.":"Wähle Talk it through in a mission.","Tell the agent what you want to achieve.":"Sag dem Agenten, was du erreichen willst.",
+ "It finds the repos.":"Er findet die Repos.","You approve.":"Du gibst frei.","In your projects, your GitHub, or where you say.":"In deinen Projekten, deinem GitHub oder wo du sagst.","Cloned or reused, then Explore or Delegate.":"Geklont oder wiederverwendet, dann Explore oder Delegate.",
+ "03 · EXISTING PROJECT":"03 · BESTEHENDES PROJEKT","Already have":"Code schon","the code?":"vorhanden?","Browse to the folder, or paste its path.":"Ordner auswählen oder Pfad einfügen.","Several repos? Multi-repository setup.":"Mehrere Repos? Multi-repository setup.",
+ "Or clone it":"Oder klone es","from GitHub.":"von GitHub.","Add project: setup runs in the background.":"Add project: Die Einrichtung läuft im Hintergrund.","Your repo stays clean.":"Dein Repo bleibt sauber.",
+ "04 · NEW PROJECT":"04 · NEUES PROJEKT","Start from":"Starte mit","an idea.":"einer Idee.","Describe it; the Builder asks a few questions.":"Beschreib sie; der Builder stellt ein paar Fragen.","The Blueprint fills in as you talk.":"Der Blueprint füllt sich im Gespräch.",
+ "Approve it,":"Freigeben,","get the specs.":"Specs erhalten.","Milestone-1 specs, written and audited.":"Milestone-1-Specs, geschrieben und geprüft.","Nothing touches disk until you confirm.":"Nichts landet auf der Platte, bevor du bestätigst.",
+ "On the board,":"Auf dem Board,","The backlog lands on the board, labeled M1.":"Der Backlog landet auf dem Board, markiert mit M1.","Launch Milestone 1, or open the project.":"Starte Milestone 1 oder öffne das Projekt.",
+ "RECAP":"ZUSAMMENFASSUNG","Three ways in,":"Drei Wege,","one result.":"ein Ergebnis.","Mission: the agent finds the repos":"Mission: Der Agent findet die Repos","You approve the workspace":"Du gibst den Workspace frei","Existing: a folder or a GitHub clone":"Bestehend: ein Ordner oder ein GitHub-Klon","Setup runs in the background":"Die Einrichtung läuft im Hintergrund","New: from idea to Blueprint":"Neu: von der Idee zum Blueprint","Milestone 1 ready on the board":"Milestone 1 startklar auf dem Board","Either way, Specrails artifacts live outside your repo.":"So oder so: Specrails-Artefakte liegen außerhalb deines Repos.",
+ "NEXT EPISODE":"NÄCHSTE EPISODE","Intent → Delegate, in depth ▸":"Intent → Delegate, im Detail ▸","Free · Open source · macOS and Windows":"Kostenlos · Open Source · macOS und Windows",
+ "The end. Again?":"Ende. Nochmal?","Video recorded (":"Video aufgenommen (","This browser cannot record: ":"Dieser Browser kann nicht aufnehmen: ","↺ Watch again":"↺ Nochmal ansehen"},
+pt:{"An 80-second episode. Turn the sound up.":"Um episódio de 80 segundos. Aumente o som.","▶ Play with music":"▶ Reproduzir com música","⏺ Record video (MP4/WebM)":"⏺ Gravar vídeo (MP4/WebM)","⬇ Download video":"⬇ Baixar vídeo","Space: pause · F: fullscreen":"Espaço: pausa · F: tela cheia",
+ "setting up workspace…":"preparando o espaço de trabalho…","Your project,":"Seu projeto,","ready to work.":"pronto para trabalhar.","Three ways to add a project to Specrails":"Três formas de adicionar um projeto ao Specrails",
+ "01 · ADD PROJECT":"01 · ADICIONAR PROJETO","One button,":"Um botão,","three ways.":"três caminhos.","Sidebar ▸ Add project, or the welcome screen.":"Barra lateral ▸ Add project, ou a tela de boas-vindas.","A mission, an existing repo or a new idea.":"Uma missão, um repo existente ou uma ideia nova.",
+ "02 · TALK IT THROUGH":"02 · CONVERSE","Not sure where":"Não sabe onde","the code is?":"está o código?","Pick Talk it through in a mission.":"Escolha Talk it through in a mission.","Tell the agent what you want to achieve.":"Diga ao agente o que você quer alcançar.",
+ "It finds the repos.":"Ele encontra os repos.","You approve.":"Você aprova.","In your projects, your GitHub, or where you say.":"Nos seus projetos, no seu GitHub ou onde você disser.","Cloned or reused, then Explore or Delegate.":"Clonados ou reutilizados; depois Explore ou Delegate.",
+ "03 · EXISTING PROJECT":"03 · PROJETO EXISTENTE","Already have":"Já tem","the code?":"o código?","Browse to the folder, or paste its path.":"Procure a pasta ou cole o caminho.","Several repos? Multi-repository setup.":"Vários repos? Multi-repository setup.",
+ "Or clone it":"Ou clone","from GitHub.":"do GitHub.","Add project: setup runs in the background.":"Add project: a preparação roda em segundo plano.","Your repo stays clean.":"Seu repo continua limpo.",
+ "04 · NEW PROJECT":"04 · PROJETO NOVO","Start from":"Comece por","an idea.":"uma ideia.","Describe it; the Builder asks a few questions.":"Descreva; o Builder faz algumas perguntas.","The Blueprint fills in as you talk.":"O Blueprint se preenche durante a conversa.",
+ "Approve it,":"Aprove,","get the specs.":"receba as specs.","Milestone-1 specs, written and audited.":"Specs do Milestone 1, escritas e auditadas.","Nothing touches disk until you confirm.":"Nada vai para o disco até você confirmar.",
+ "On the board,":"No quadro,","The backlog lands on the board, labeled M1.":"O backlog chega ao quadro com a etiqueta M1.","Launch Milestone 1, or open the project.":"Lance o Milestone 1 ou abra o projeto.",
+ "RECAP":"RESUMO","Three ways in,":"Três caminhos,","one result.":"um resultado.","Mission: the agent finds the repos":"Missão: o agente encontra os repos","You approve the workspace":"Você aprova o espaço de trabalho","Existing: a folder or a GitHub clone":"Existente: uma pasta ou um clone do GitHub","Setup runs in the background":"A preparação roda em segundo plano","New: from idea to Blueprint":"Novo: da ideia ao Blueprint","Milestone 1 ready on the board":"Milestone 1 pronto no quadro","Either way, Specrails artifacts live outside your repo.":"Em todos os casos, os artefatos do Specrails ficam fora do seu repo.",
+ "NEXT EPISODE":"PRÓXIMO EPISÓDIO","Intent → Delegate, in depth ▸":"Intent → Delegate, em profundidade ▸","Free · Open source · macOS and Windows":"Grátis · Open source · macOS e Windows",
+ "The end. Again?":"Fim. De novo?","Video recorded (":"Vídeo gravado (","This browser cannot record: ":"Este navegador não consegue gravar: ","↺ Watch again":"↺ Ver de novo"},
+it:{"An 80-second episode. Turn the sound up.":"Un episodio di 80 secondi. Alza il volume.","▶ Play with music":"▶ Riproduci con musica","⏺ Record video (MP4/WebM)":"⏺ Registra video (MP4/WebM)","⬇ Download video":"⬇ Scarica video","Space: pause · F: fullscreen":"Spazio: pausa · F: schermo intero",
+ "setting up workspace…":"preparazione dello spazio di lavoro…","Your project,":"Il tuo progetto,","ready to work.":"pronto al lavoro.","Three ways to add a project to Specrails":"Tre modi per aggiungere un progetto a Specrails",
+ "01 · ADD PROJECT":"01 · AGGIUNGI PROGETTO","One button,":"Un pulsante,","three ways.":"tre strade.","Sidebar ▸ Add project, or the welcome screen.":"Barra laterale ▸ Add project, o la schermata di benvenuto.","A mission, an existing repo or a new idea.":"Una missione, un repo esistente o un’idea nuova.",
+ "02 · TALK IT THROUGH":"02 · PARLANE","Not sure where":"Non sai dove","the code is?":"sia il codice?","Pick Talk it through in a mission.":"Scegli Talk it through in a mission.","Tell the agent what you want to achieve.":"Di’ all’agente cosa vuoi ottenere.",
+ "It finds the repos.":"Trova i repo.","You approve.":"Tu approvi.","In your projects, your GitHub, or where you say.":"Nei tuoi progetti, nel tuo GitHub o dove dici tu.","Cloned or reused, then Explore or Delegate.":"Clonati o riusati, poi Explore o Delegate.",
+ "03 · EXISTING PROJECT":"03 · PROGETTO ESISTENTE","Already have":"Hai già","the code?":"il codice?","Browse to the folder, or paste its path.":"Scegli la cartella o incolla il percorso.","Several repos? Multi-repository setup.":"Più repo? Multi-repository setup.",
+ "Or clone it":"Oppure clonalo","from GitHub.":"da GitHub.","Add project: setup runs in the background.":"Add project: la preparazione gira in background.","Your repo stays clean.":"Il tuo repo resta pulito.",
+ "04 · NEW PROJECT":"04 · NUOVO PROGETTO","Start from":"Parti da","an idea.":"un’idea.","Describe it; the Builder asks a few questions.":"Descrivila; il Builder fa qualche domanda.","The Blueprint fills in as you talk.":"Il Blueprint si riempie mentre parlate.",
+ "Approve it,":"Approva,","get the specs.":"arrivano le spec.","Milestone-1 specs, written and audited.":"Le spec del Milestone 1, scritte e verificate.","Nothing touches disk until you confirm.":"Niente va su disco finché non confermi.",
+ "On the board,":"Sulla board,","The backlog lands on the board, labeled M1.":"Il backlog arriva sulla board con l’etichetta M1.","Launch Milestone 1, or open the project.":"Lancia il Milestone 1 o apri il progetto.",
+ "RECAP":"RIEPILOGO","Three ways in,":"Tre strade,","one result.":"un risultato.","Mission: the agent finds the repos":"Missione: l’agente trova i repo","You approve the workspace":"Tu approvi lo spazio di lavoro","Existing: a folder or a GitHub clone":"Esistente: una cartella o un clone GitHub","Setup runs in the background":"La preparazione gira in background","New: from idea to Blueprint":"Nuovo: dall’idea al Blueprint","Milestone 1 ready on the board":"Milestone 1 pronto sulla board","Either way, Specrails artifacts live outside your repo.":"In ogni caso, gli artefatti di Specrails stanno fuori dal tuo repo.",
+ "NEXT EPISODE":"PROSSIMO EPISODIO","Intent → Delegate, in depth ▸":"Intent → Delegate, in dettaglio ▸","Free · Open source · macOS and Windows":"Gratis · Open source · macOS e Windows",
+ "The end. Again?":"Fine. Ancora?","Video recorded (":"Video registrato (","This browser cannot record: ":"Questo browser non può registrare: ","↺ Watch again":"↺ Rivedi"},
+zh:{"An 80-second episode. Turn the sound up.":"80 秒短片，请打开声音。","▶ Play with music":"▶ 播放（含音乐）","⏺ Record video (MP4/WebM)":"⏺ 录制视频 (MP4/WebM)","⬇ Download video":"⬇ 下载视频","Space: pause · F: fullscreen":"空格：暂停 · F：全屏",
+ "setting up workspace…":"正在准备工作区…","Your project,":"你的项目，","ready to work.":"随时开工。","Three ways to add a project to Specrails":"向 Specrails 添加项目的三种方式",
+ "01 · ADD PROJECT":"01 · 添加项目","One button,":"一个按钮，","three ways.":"三种方式。","Sidebar ▸ Add project, or the welcome screen.":"侧边栏 ▸ Add project，或欢迎界面。","A mission, an existing repo or a new idea.":"一次任务、已有仓库，或一个新想法。",
+ "02 · TALK IT THROUGH":"02 · 聊清楚","Not sure where":"不确定代码","the code is?":"在哪里？","Pick Talk it through in a mission.":"选择 Talk it through in a mission。","Tell the agent what you want to achieve.":"告诉智能体你想实现什么。",
+ "It finds the repos.":"它找到仓库，","You approve.":"你来批准。","In your projects, your GitHub, or where you say.":"在你的项目、你的 GitHub 或你指定的位置查找。","Cloned or reused, then Explore or Delegate.":"克隆或复用，然后 Explore 或 Delegate。",
+ "03 · EXISTING PROJECT":"03 · 已有项目","Already have":"已经有","the code?":"代码了？","Browse to the folder, or paste its path.":"浏览选择文件夹，或粘贴路径。","Several repos? Multi-repository setup.":"多个仓库？用 Multi-repository setup。",
+ "Or clone it":"或者从 GitHub","from GitHub.":"克隆。","Add project: setup runs in the background.":"点 Add project：准备工作在后台进行。","Your repo stays clean.":"你的仓库保持干净。",
+ "04 · NEW PROJECT":"04 · 新项目","Start from":"从一个","an idea.":"想法开始。","Describe it; the Builder asks a few questions.":"描述它，Builder 会问几个问题。","The Blueprint fills in as you talk.":"Blueprint 随对话逐步填好。",
+ "Approve it,":"批准后，","get the specs.":"规格就来了。","Milestone-1 specs, written and audited.":"Milestone 1 的规格：写好并经过审核。","Nothing touches disk until you confirm.":"在你确认之前，不会写入磁盘。",
+ "On the board,":"上了看板，","The backlog lands on the board, labeled M1.":"待办进入看板，标记为 M1。","Launch Milestone 1, or open the project.":"启动 Milestone 1，或打开项目。",
+ "RECAP":"回顾","Three ways in,":"三种方式，","one result.":"同一个结果。","Mission: the agent finds the repos":"任务：智能体找到仓库","You approve the workspace":"由你批准工作区","Existing: a folder or a GitHub clone":"已有：本地文件夹或 GitHub 克隆","Setup runs in the background":"准备工作在后台进行","New: from idea to Blueprint":"新建：从想法到 Blueprint","Milestone 1 ready on the board":"Milestone 1 已在看板就绪","Either way, Specrails artifacts live outside your repo.":"无论哪种方式，Specrails 的文件都放在你的仓库之外。",
+ "NEXT EPISODE":"下一集","Intent → Delegate, in depth ▸":"Intent → Delegate 深度解析 ▸","Free · Open source · macOS and Windows":"免费 · 开源 · macOS 和 Windows",
+ "The end. Again?":"结束。再看一遍？","Video recorded (":"视频已录制 (","This browser cannot record: ":"此浏览器无法录制：","↺ Watch again":"↺ 再看一遍"},
+ja:{"An 80-second episode. Turn the sound up.":"80秒のエピソード。音を出してどうぞ。","▶ Play with music":"▶ 音楽付きで再生","⏺ Record video (MP4/WebM)":"⏺ 動画を録画 (MP4/WebM)","⬇ Download video":"⬇ 動画をダウンロード","Space: pause · F: fullscreen":"スペース：一時停止 · F：全画面",
+ "setting up workspace…":"ワークスペースを準備中…","Your project,":"プロジェクトを、","ready to work.":"すぐ作業できる状態に。","Three ways to add a project to Specrails":"Specrails にプロジェクトを追加する3つの方法",
+ "01 · ADD PROJECT":"01 · プロジェクトを追加","One button,":"ボタンはひとつ、","three ways.":"方法は3つ。","Sidebar ▸ Add project, or the welcome screen.":"サイドバー ▸ Add project、またはウェルカム画面から。","A mission, an existing repo or a new idea.":"ミッション、既存のリポジトリ、新しいアイデア。",
+ "02 · TALK IT THROUGH":"02 · 相談する","Not sure where":"コードの場所が","the code is?":"わからない？","Pick Talk it through in a mission.":"Talk it through in a mission を選択。","Tell the agent what you want to achieve.":"やりたいことをエージェントに伝えるだけ。",
+ "It finds the repos.":"リポジトリを見つけ、","You approve.":"あなたが承認。","In your projects, your GitHub, or where you say.":"あなたのプロジェクト、GitHub、指定した場所から探します。","Cloned or reused, then Explore or Delegate.":"クローンまたは再利用し、Explore か Delegate へ。",
+ "03 · EXISTING PROJECT":"03 · 既存のプロジェクト","Already have":"コードは","the code?":"もうある？","Browse to the folder, or paste its path.":"フォルダーを選ぶか、パスを貼り付け。","Several repos? Multi-repository setup.":"複数のリポジトリなら Multi-repository setup。",
+ "Or clone it":"GitHub から","from GitHub.":"クローンも。","Add project: setup runs in the background.":"Add project を押せば、準備はバックグラウンドで。","Your repo stays clean.":"リポジトリはクリーンなまま。",
+ "04 · NEW PROJECT":"04 · 新規プロジェクト","Start from":"アイデアから","an idea.":"始める。","Describe it; the Builder asks a few questions.":"説明すると、Builder がいくつか質問します。","The Blueprint fills in as you talk.":"会話しながら Blueprint が埋まっていく。",
+ "Approve it,":"承認すれば、","get the specs.":"スペックが届く。","Milestone-1 specs, written and audited.":"Milestone 1 のスペックを作成・監査。","Nothing touches disk until you confirm.":"確認するまでディスクには何も書きません。",
+ "On the board,":"ボードに並び、","The backlog lands on the board, labeled M1.":"バックログが M1 ラベル付きでボードへ。","Launch Milestone 1, or open the project.":"Milestone 1 を起動、またはプロジェクトを開く。",
+ "RECAP":"おさらい","Three ways in,":"入り口は3つ、","one result.":"結果はひとつ。","Mission: the agent finds the repos":"ミッション：エージェントがリポジトリを発見","You approve the workspace":"ワークスペースはあなたが承認","Existing: a folder or a GitHub clone":"既存：フォルダーか GitHub のクローン","Setup runs in the background":"準備はバックグラウンドで実行","New: from idea to Blueprint":"新規：アイデアから Blueprint へ","Milestone 1 ready on the board":"Milestone 1 がボードで準備完了","Either way, Specrails artifacts live outside your repo.":"どの方法でも、Specrails の成果物はリポジトリの外に置かれます。",
+ "NEXT EPISODE":"次回予告","Intent → Delegate, in depth ▸":"Intent → Delegate を深掘り ▸","Free · Open source · macOS and Windows":"無料 · オープンソース · macOS と Windows",
+ "The end. Again?":"終了。もう一度？","Video recorded (":"動画を録画しました (","This browser cannot record: ":"このブラウザは録画できません：","↺ Watch again":"↺ もう一度見る"}};
+const T=(en,es)=>LANG==='en'?en:LANG==='es'?es:((I18N[LANG]||{})[en]??en);
+document.documentElement.lang=LANG;
+{const ids={msg:T('An 80-second episode. Turn the sound up.','Episodio de 80 segundos. Sube el volumen.'),play:T('▶ Play with music','▶ Reproducir con música'),rec:T('⏺ Record video (MP4/WebM)','⏺ Grabar vídeo (MP4/WebM)'),dl:T('⬇ Download video','⬇ Descargar vídeo'),keys:T('Space: pause · F: fullscreen','Espacio: pausa · F: pantalla completa')};for(const k in ids)document.getElementById(k).textContent=ids[k];
+ const box=document.getElementById('langs');for(const [k,v] of Object.entries(LANGS)){const a=document.createElement(k===LANG?'strong':'a');a.textContent=v;if(k!==LANG)a.href='?lang='+k;a.style.cssText='margin:0 6px;color:'+(k===LANG?'#eeeef5':'#47def5');box.appendChild(a)}}
+const W=1920,H=1080,cv=document.getElementById('cv'),g=cv.getContext('2d');
+const ui=document.getElementById('ui'),msg=document.getElementById('msg'),playB=document.getElementById('play'),recB=document.getElementById('rec'),dl=document.getElementById('dl'),recdot=document.getElementById('recdot');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+addEventListener('resize',fit);fit();
+
+const BPM=128,BEAT=60/BPM,BAR=BEAT*4,STEP=BEAT/4,DUR=82.5,BARS=44;
+const FIN=75,LAST=80.625,TEASE=80.325;
+window.DUR=DUR;
+/* specrails.dev brand tokens */
+const B={bg:'#05060c',s1:'#0c0e18',s2:'#141828',cyan:'#1ccbe2',violet:'#a374db',mid:'#5294e0',tc:'#47def5',tv:'#ba91e8',rail:'#7a7f96',fg:'#eeeef5',muted:'#9b9bab',border:'#212638'};
+/* Specrails Desktop "specrails" theme tokens */
+const A={bg:'#06060c',card:'#0e0e1a',surface:'#141424',fg:'#f0f0f5',muted:'#9191aa',soft:'#c9c9d6',border:'rgba(255,255,255,0.12)',primary:'#00c4dc',intent:'#1ce3c2',success:'#1bda81',info:'#8995fa',warning:'#f6bb31',danger:'#e85530',review:'#df90c2',violet:'#ad73ca',highlight:'#8879ec',high:'#e8634a',claude:'#d97757'};
+const CJK='"PingFang SC","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK SC","Noto Sans JP","Microsoft YaHei","Yu Gothic"';
+const FONT='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",'+CJK+',sans-serif';
+const APP='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,'+CJK+',sans-serif';
+const MONO='"JetBrains Mono","SF Mono",Menlo,Consolas,monospace';
+const TAU=Math.PI*2;
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, P=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=t=>1-(1-t)**3, eIn=t=>t*t*t, eIO=t=>t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+const eBack=t=>{const c=1.70158;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const chars=s=>Array.from(s);
+const typed=(s,p)=>{const a=chars(s);return a.slice(0,Math.floor(a.length*clamp(p)+1e-6)).join('')};
+const cursorOn=t=>Math.floor(t*4)%2===0;
+const K=k=>k*BEAT;
+function pulse(t){if(t<3.75||t>LAST+0.05)return 0;return Math.exp(-((t-3.75)%BEAT)/BEAT*6)}
+const HITS=[3.75,7.5,15,22.5,30,37.5,45,52.5,60,67.5,FIN,LAST];
+function hitAmt(t){let m=0;for(const h of HITS)if(t>=h)m=Math.max(m,Math.exp(-(t-h)*9));return m}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function txt(s,x,y,o={}){g.save();g.globalAlpha*=o.alpha??1;g.font=`${o.weight||600} ${o.size||48}px ${o.font||FONT}`;if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.weight||600} ${(o.size||48)*o.maxW/w}px ${o.font||FONT}`}g.textAlign=o.align||'center';g.textBaseline=o.base||'middle';if(o.ls)g.letterSpacing=o.ls+'px';if(o.glow){g.shadowColor=o.glowColor||o.color||B.fg;g.shadowBlur=o.glow}g.fillStyle=o.color||B.fg;g.fillText(s,x,y);g.restore()}
+function gradX(x0,x1,cols){const gr=g.createLinearGradient(x0,0,x1,0);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));return gr}
+const BRAND=[B.cyan,B.mid,B.violet],BTEXT=[B.tc,B.tv];
+function measure(s,size,weight=600,font=FONT){g.save();g.font=`${weight} ${size}px ${font}`;const w=g.measureText(s).width;g.restore();return w}
+function wrap(s,size,weight,maxW,font){g.save();g.font=`${weight} ${size}px ${font}`;const out=[];let line='';for(const w of s.split(' ')){const t2=line?line+' '+w:w;if(g.measureText(t2).width>maxW&&line){out.push(line);line=w}else line=t2}if(line)out.push(line);g.restore();return out}
+function fade(s,x,y,lt,st,o={}){const a=eOut(P(lt,st,st+0.4));if(a<=0)return;txt(s,x,y+(1-a)*20,{...o,alpha:(o.alpha??1)*a})}
+function words(s,x,y,lt,o={}){
+ let size=o.size||96;const delay=o.delay||0,stg=o.stagger??0.07,acc=o.accent||[];
+ g.save();g.font=`800 ${size}px ${FONT}`;let ws=s.split(' '),sp=size*0.26,wd=ws.map(w=>g.measureText(w).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+ if(o.maxW&&tot>o.maxW){size*=o.maxW/tot;g.font=`800 ${size}px ${FONT}`;sp=size*0.26;wd=ws.map(w=>g.measureText(w).width);tot=o.maxW}
+ g.textAlign='left';g.textBaseline='alphabetic';if(g.letterSpacing!==undefined)g.letterSpacing='-1px';
+ let cx=o.align==='center'?x-tot/2:x;
+ ws.forEach((w,i)=>{const p=eOut(P(lt,delay+i*stg,delay+i*stg+0.5));
+  if(p>0){g.save();g.beginPath();g.rect(cx-20,y-size*1.1,wd[i]+40,size*1.45);g.clip();
+   if(acc==='all'||acc.includes(i)){g.fillStyle=gradX(cx,cx+wd[i],BTEXT);g.shadowColor='rgba(28,203,226,0.45)';g.shadowBlur=30}else g.fillStyle=o.color||B.fg;
+   g.fillText(w,cx,y+(1-p)*size*1.15);g.restore()}
+  cx+=wd[i]+sp});
+ g.restore()}
+function eyebrow(lt,eb){const a=eOut(P(lt,0.05,0.45));if(a<=0)return;g.save();g.globalAlpha*=a;const x=110,y=262,w=measure(eb,16,600,MONO)+eb.length*2.8+56;
+ rr(x,y-20,w,40,20);g.fillStyle='rgba(20,24,40,0.85)';g.fill();g.strokeStyle='rgba(28,203,226,0.35)';g.lineWidth=1.5;g.stroke();
+ g.fillStyle=B.cyan;g.beginPath();g.arc(x+21,y,4.5,0,TAU);g.fill();txt(eb,x+38,y+1,{size:16,font:MONO,weight:600,color:B.cyan,align:'left',ls:2.8});g.restore()}
+function caption(lt,eb,l1,l2,s1,s2){eyebrow(lt,eb);
+ words(l1,110,385,lt,{size:80,delay:0.1,maxW:540});
+ words(l2,110,478,lt,{size:80,delay:0.28,accent:'all',maxW:540});
+ fade(s1,110,556,lt,0.6,{size:26,weight:500,color:B.muted,align:'left',maxW:540});
+ fade(s2,110,594,lt,0.72,{size:26,weight:500,color:B.muted,align:'left',maxW:540})}
+function pill(x,y,label,col,o={}){const w=measure(label,13,600,APP)+(o.dot===false?20:32);const x0=o.right?x-w:x;rr(x0,y-13,w,26,13);g.fillStyle=hexA(col,0.09);g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1;g.stroke();
+ if(o.dot!==false){g.fillStyle=col;g.beginPath();g.arc(x0+13,y,3.5,0,TAU);g.fill()}txt(label,x0+(o.dot===false?10:22),y+1,{size:13,font:APP,weight:600,color:col,align:'left'});return w}
+function liveDot(x,y,col,t){g.save();const p=(t*1.4)%1;g.globalAlpha*=1-p;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(x,y,4+p*8,0,TAU);g.stroke();g.restore();g.fillStyle=col;g.beginPath();g.arc(x,y,4.5,0,TAU);g.fill()}
+function checkBox(x,y,s,p,col=A.success){g.save();rr(x,y,s,s,5);g.lineWidth=2;g.strokeStyle=p>0?col:'rgba(255,255,255,0.25)';g.stroke();
+ if(p>0){g.globalAlpha*=clamp(p*4);rr(x,y,s,s,5);g.fillStyle=col;g.fill();g.globalAlpha=1;g.strokeStyle=A.bg;g.lineWidth=2.5;g.lineCap='round';g.lineJoin='round';const q=clamp(p*2.2),a=[x+s*.24,y+s*.52],b=[x+s*.43,y+s*.7],c=[x+s*.77,y+s*.32];
+  g.beginPath();g.moveTo(a[0],a[1]);if(q<.4)g.lineTo(lerp(a[0],b[0],q/.4),lerp(a[1],b[1],q/.4));else{g.lineTo(b[0],b[1]);const r=(q-.4)/.6;g.lineTo(lerp(b[0],c[0],r),lerp(b[1],c[1],r))}g.stroke()}g.restore()}
+function burst(x,y,lp,col,n=12,seed=0){if(lp<0||lp>0.6)return;const p=eOut(lp/0.6);g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const a=i/n*TAU+rnd(i+seed)*0.5,r=16+p*(50+rnd(i+seed+5)*60);g.globalAlpha=1-p;g.fillStyle=col;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3.5*(1-p)+1,0,TAU);g.fill()}g.restore()}
+function ripple(x,y,lp,col,R=300){const p=P(lp,0,0.6);if(p<=0||p>=1)return;g.save();g.strokeStyle=col;g.globalAlpha*=1-p;g.lineWidth=5*(1-p)+1;g.beginPath();g.arc(x,y,20+p*R,0,TAU);g.stroke();g.restore()}
+function cursorArrow(x,y,down){g.save();g.translate(x,y);const s=down?0.85:1;g.scale(s,s);g.beginPath();g.moveTo(0,0);g.lineTo(0,40);g.lineTo(11,30);g.lineTo(19,47);g.lineTo(26,44);g.lineTo(18,27);g.lineTo(32,27);g.closePath();
+ g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fill();g.shadowBlur=0;g.lineWidth=2;g.strokeStyle='#111';g.stroke();g.restore()}
+/* cursor path: [time, x, y, click?]; a click leaves a small ring */
+function cursorPath(lt,pts){let x=pts[0][1],y=pts[0][2],down=false;for(let i=0;i<pts.length-1;i++){const [t0,x0,y0]=pts[i],[t1,x1,y1]=pts[i+1];if(lt>=t0){const e=eIO(P(lt,t0,t1));x=lerp(x0,x1,e);y=lerp(y0,y1,e)}}
+ for(const p of pts)if(p[3]){if(lt>=p[0]&&lt<p[0]+0.14)down=true;ripple(p[1],p[2],lt-p[0],'#ffffff',46)}cursorArrow(x,y,down)}
+function eglow(cx,cy,rx,ry,col,a,end=1){g.save();g.translate(cx,cy);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,hexA(col,a));gr.addColorStop(end,hexA(col,0));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}
+/* anamorphic lens flare */
+function flare(x,y,a,col=B.cyan){if(a<=0.01)return;g.save();g.globalCompositeOperation='lighter';const w=W*1.15;
+ let gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,hexA(col,0));gr.addColorStop(0.5,hexA(col,0.5*a));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(x-w/2,y-3,w,6);
+ gr=g.createLinearGradient(x-w/4,0,x+w/4,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,`rgba(255,255,255,${0.7*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-w/4,y-1,w/2,2);
+ const rg=g.createRadialGradient(x,y,0,x,y,170);rg.addColorStop(0,`rgba(255,255,255,${0.42*a})`);rg.addColorStop(0.25,hexA(col,0.22*a));rg.addColorStop(1,hexA(col,0));g.fillStyle=rg;g.fillRect(x-170,y-170,340,340);
+ [[-0.6,46,B.violet],[-1.15,24,B.cyan],[0.45,70,B.violet]].forEach(([k,r,c])=>{const gx=W/2+(x-W/2)*k+(k*90),gy=H/2+(y-H/2)*k;const r2=g.createRadialGradient(gx,gy,0,gx,gy,r);r2.addColorStop(0,hexA(c,0.1*a));r2.addColorStop(0.8,hexA(c,0.06*a));r2.addColorStop(1,hexA(c,0));g.fillStyle=r2;g.beginPath();g.arc(gx,gy,r,0,TAU);g.fill()});
+ g.restore()}
+
+/* ---------- lucide-style line icons ---------- */
+const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM21 21l-4.3-4.3',chev:'M9 18l6-6-6-6',chevd:'M6 9l6 6 6-6',
+ folder:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z',
+ folderOpen:'M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2',
+ folderGit:'M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.7.9l.8 1.2a2 2 0 0 0 1.7.9H20a2 2 0 0 1 2 2v3M13 14a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM18 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM15 16v6M15 18c0 1.5 1.5 2 3 2',
+ msgs:'M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2zM18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1',
+ sparkles:'M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2zM19 2v4M21 4h-4M5 17v4M7 19H3',
+ rocket:'M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5',
+ file:'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+ branch:'M6 3v12M18 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+ check:'M20 6L9 17l-5-5',x:'M18 6L6 18M6 6l12 12',arrowUp:'M12 19V5M5 12l7-7 7 7',arrowDown:'M12 5v14M19 12l-7 7-7-7',
+ checkCircle:'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0zM9 12l2 2 4-4',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
+ lock:'M5 11h14v11H5zM7 11V7a5 5 0 0 1 10 0v4',
+ hammer:'M15 12l-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9M17.64 15L22 10.64M20.91 11.7l-1.25-1.25a2.4 2.4 0 0 1-.7-1.7V7.86L16.7 5.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 9.43v1.56l2 2h2.47l2.26 1.91',
+ bot:'M12 8V4H8M4 8h16v12H4zM2 14h2M20 14h2M15 13v2M9 13v2',layers:'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+ listChecks:'M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8',code2:'M18 16l4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16',gauge:'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0',
+ wand:'M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M15 9h.01M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',
+ kanban:'M3 3h18v18H3zM8 7v7M12 7v4M16 7v9'};
+const P2={};
+function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
+
+/* ---------- the real logo: rails + gradient pill (SpecrailsLogo.tsx) ---------- */
+function wordmark(cx,cy,s,k,o={}){
+ const rails=eOut(P(k,0,0.35)),travel=P(k,0.3,0.85),expand=eOut(P(k,0.85,1.15)),txtP=P(k,1.05,1.5),sh=o.shine??P(k,1.6,2.1);
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ g.fillStyle=hexA(B.rail,0.6);rr(4,6,Math.max(0.01,180*rails),6,3);g.fill();rr(184-180*rails,52,Math.max(0.01,180*rails),6,3);g.fill();
+ if(k>0.3){let px,pw;if(expand<=0){pw=46;px=lerp(4,184-46,eIO(travel))}else{pw=lerp(46,180,expand);px=lerp(184-46,4,expand)}
+  g.save();g.globalAlpha*=clamp((k-0.3)*6);rr(px,18,pw,28,14);g.shadowColor='rgba(28,203,226,0.75)';g.shadowBlur=(o.glow??16);g.fillStyle=gradX(4,184,[B.cyan,B.violet]);g.fill();g.restore();
+  if(expand>=1){rr(14,21,160,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill()}
+  if(txtP>0){g.save();g.beginPath();g.rect(4,18,lerp(0,180,eOut(txtP)),28);g.clip();g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle='#0a0e1a';g.fillText('specrails',94,33);g.restore()}
+  if(sh>0&&sh<1){g.save();rr(4,18,180,28,14);g.clip();const sx=lerp(-40,224,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}}
+ g.restore()}
+
+/* ---------- background: hero glow, volumetric haze, dust (no rays, no rails) ---------- */
+const DUST=Array.from({length:90},(_,i)=>({x:rnd(i)*W,y:rnd(i+300)*H,r:rnd(i+600)<0.85?0.8+rnd(i+7)*2.2:12+rnd(i+8)*28,vy:6+rnd(i+9)*22,vx:(rnd(i+10)-.5)*10,ph:rnd(i+11)*TAU,c:rnd(i+12)<0.6?B.cyan:B.violet}));
+function background(t,amt){
+ const pu=pulse(t);g.fillStyle=B.bg;g.fillRect(0,0,W,H);
+ eglow(W*0.5,-H*0.05,W*0.9,H*0.6,B.cyan,0.2*(1+pu*0.5),0.65);eglow(W*0.72,H*0.22,W*0.5,H*0.4,B.violet,0.12*(1+pu*0.4),0.58);eglow(W*0.26,H*0.3,W*0.42,H*0.32,B.cyan,0.06,0.52);
+ for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.09+i*2.1)*220,y=H*(0.66+0.08*Math.sin(t*0.06+i));eglow(x,y,W*0.42,H*0.24,i===1?B.violet:B.cyan,0.07*(0.4+amt*0.6))}
+ g.save();g.globalCompositeOperation='lighter';
+ for(const d of DUST){const x=((d.x+t*d.vx)%W+W)%W,y=((d.y-t*d.vy)%H+H)%H,tw=0.5+0.5*Math.sin(t*1.3+d.ph);
+  if(d.r>5){const gr=g.createRadialGradient(x,y,0,x,y,d.r);gr.addColorStop(0,hexA(d.c,0.07*amt*tw));gr.addColorStop(1,hexA(d.c,0));g.fillStyle=gr;g.fillRect(x-d.r,y-d.r,d.r*2,d.r*2)}
+  else{g.globalAlpha=(0.12+0.4*tw)*amt;g.fillStyle=d.c;g.beginPath();g.arc(x,y,d.r,0,TAU);g.fill();g.globalAlpha=1}}
+ g.restore()}
+
+/* ---------- Specrails Desktop window (recreated from the real app) ---------- */
+function appWin(o,fn){const x=o.x,y=o.y,w=o.w,h=o.h;
+ g.save();rr(x,y,w,h,16);g.shadowColor='rgba(28,203,226,0.30)';g.shadowBlur=90;g.shadowOffsetY=30;g.fillStyle=A.bg;g.fill();g.restore();
+ g.save();rr(x,y,w,h,16);g.clip();g.fillStyle=A.bg;g.fillRect(x,y,w,h);
+ g.fillStyle='#020205';g.fillRect(x,y,w,46);['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+24+i*22,y+23,6.5,0,TAU);g.fill()});
+ if(o.title)txt(o.title,x+w/2,y+23,{size:15,font:APP,weight:500,color:A.muted});
+ g.fillStyle=A.border;g.fillRect(x,y+46,w,1);
+ fn({x,y:y+47,w,h:h-47});
+ g.restore();
+ g.save();rr(x+0.75,y+0.75,w-1.5,h-1.5,16);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ const sg=g.createLinearGradient(x,y,x+w*0.6,y+h*0.6);sg.addColorStop(0,'rgba(255,255,255,0.05)');sg.addColorStop(0.3,'rgba(255,255,255,0)');rr(x,y,w,h,16);g.fillStyle=sg;g.fill();g.restore()}
+function winInAt(lt,x,y,w,h,st=0){const wa=eOut(P(lt,st,st+0.6));g.globalAlpha*=wa;g.translate(x+w/2,y+h/2);g.scale(lerp(0.94,1,wa),lerp(0.94,1,wa));g.rotate((1-wa)*-0.02);g.translate(-(x+w/2)-(1-wa)*100,-(y+h/2))}
+function btnD(x,y,w,h,l,o={}){const s=o.press?0.94:1;g.save();g.translate(x+w/2,y+h/2);g.scale(s,s);g.translate(-x-w/2,-y-h/2);rr(x,y,w,h,8);
+ if(o.primary){g.fillStyle=A.primary;g.shadowColor='rgba(0,196,220,0.5)';g.shadowBlur=o.glow||0;g.fill();g.shadowBlur=0}else if(!o.ghost){g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();if(o.dis){g.fillStyle='rgba(255,255,255,0.03)';g.fill()}}
+ const fc=o.primary?A.bg:o.dis?A.muted:A.fg,lw=(l?measure(l,14,600,APP):0)+(o.icon?(l?24:16):0);let lx=x+w/2-lw/2;if(o.icon){ico(o.icon,lx,y+h/2-8,16,fc);lx+=24}if(l)txt(l,lx,y+h/2+0.5,{size:14,font:APP,weight:600,color:fc,align:'left'});g.restore()}
+function spin(x,y,r,col,t){g.save();g.strokeStyle=col;g.lineWidth=Math.max(2,r*0.28);g.lineCap='round';g.beginPath();g.arc(x,y,r,t*6,t*6+4.2);g.stroke();g.restore()}
+
+/* ---------- Ep. 6 surfaces: sidebar, Add project dialogs, mission cards, Project Builder, board ---------- */
+const WX=700,WY=168,WW=1110,WH=744,SBW=228,MY=WY+47,MH=WH-47,MX0=WX+SBW,MW=WW-SBW,CX=MX0+MW/2-40,CY=MY+MH/2;
+const HOT={add:[WX+84,MY+200],send:[CX,MY+MH-48],create:[1500,700],explore:[1500,760],approve:[1200,700],cspecs:[1640,860],bsend:[1400,560],launch:[CX,620]};
+let FX=MX0+60,FW=MW-120;
+const PCOL={'my-saas-app':'#00c4dc','docs-site':'#ad73ca','shop':'#1bda81','blog-engine':'#f6bb31','splitly':'#8879ec'};
+function sidebar(lt,o){const x=WX,y=MY;g.fillStyle='#08080f';g.fillRect(x,y,SBW,MH);g.fillStyle=A.border;g.fillRect(x+SBW-1,y,1,MH);
+ rr(x+20,y+22,104,24,12);g.fillStyle=gradX(x+20,x+124,[B.cyan,B.violet]);g.fill();txt('specrails',x+72,y+34.5,{size:13,font:MONO,weight:700,color:'#0a0e1a'});
+ txt('PROJECTS',x+22,y+82,{size:11.5,font:APP,weight:700,color:A.muted,align:'left',ls:1.2});
+ let yy=y+114,tipY=null;
+ for(const p of o.projects||[]){const a=eOut(clamp(p.a??1));if(a<=0)continue;g.save();g.globalAlpha*=a;g.translate((1-a)*-20,0);
+  if(p.active){rr(x+10,yy-16,SBW-20,32,7);g.fillStyle=A.surface;g.fill();g.fillStyle=A.primary;g.fillRect(x+10,yy-10,3,20)}
+  const c=PCOL[p.name]||A.info;rr(x+24,yy-10,20,20,5);g.fillStyle=hexA(c,0.18);g.fill();txt(p.name[0].toUpperCase(),x+34,yy+0.5,{size:11.5,font:APP,weight:700,color:c});
+  txt(p.name,x+54,yy,{size:14.5,font:APP,weight:500,color:p.active?A.fg:A.soft,align:'left',maxW:SBW-100});
+  if((p.setup??0)>0){g.globalAlpha*=clamp(p.setup);liveDot(x+SBW-30,yy,A.primary,lt);tipY=yy}
+  g.restore();yy+=38*a}
+ const ay=yy+4;HOT.add=[x+84,ay];
+ if(o.hotAdd){rr(x+10,ay-16,SBW-20,32,7);g.fillStyle='rgba(255,255,255,0.07)';g.fill()}
+ ico('plus',x+25,ay-9,18,o.hotAdd?A.fg:A.muted,2);txt('Add project',x+54,ay,{size:14.5,font:APP,weight:500,color:o.hotAdd?A.fg:A.muted,align:'left'});
+ return tipY}
+function desktop(lt,o){appWin({x:WX,y:WY,w:WW,h:WH,title:'Specrails'},m=>{
+ g.save();g.beginPath();g.rect(MX0,MY,MW,MH);g.clip();g.fillStyle=A.bg;g.fillRect(MX0,MY,MW,MH);if(o.main)o.main({x:MX0,y:MY,w:MW,h:MH});g.restore();
+ const tipY=sidebar(lt,o);
+ if(o.tip>0&&tipY!==null){const s='Setting up workspace…',tw=measure(s,13,500,APP)+24,tx=WX+SBW-40,ty=tipY+16;g.save();g.globalAlpha*=o.tip;rr(tx,ty,tw,32,7);g.fillStyle='#1c1c30';g.shadowColor='rgba(0,0,0,0.5)';g.shadowBlur=16;g.fill();g.shadowBlur=0;g.strokeStyle=A.border;g.lineWidth=1;g.stroke();txt(s,tx+12,ty+16.5,{size:13,font:APP,weight:500,color:A.fg,align:'left'});g.restore()}
+ if(o.modal)o.modal(m);
+ if(o.toast>0){const s=o.toastText,tw=measure(s,14.5,600,APP)+66,tx=WX+WW-tw-24,ty=WY+WH-74+(1-o.toast)*20;g.save();g.globalAlpha*=clamp(o.toast);rr(tx,ty,tw,50,10);g.fillStyle='#16162a';g.fill();g.strokeStyle=hexA(A.success,0.5);g.lineWidth=1.2;g.stroke();ico('check',tx+16,ty+15,20,A.success,2.4);txt(s,tx+46,ty+25.5,{size:14.5,font:APP,weight:600,color:A.fg,align:'left'});g.restore()}})}
+function dim(m,a){g.fillStyle=`rgba(2,2,6,${0.62*a})`;g.fillRect(m.x,m.y,m.w,m.h)}
+/* modal standard: header icon tile, title, description, close; body drawn by the caller */
+function modalBox(x,y,w,h,a,o){if(a<=0)return;g.save();g.globalAlpha*=clamp(a);g.translate(0,(1-a)*18);
+ g.save();rr(x,y,w,h,14);g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=50;g.fillStyle=A.card;g.fill();g.restore();rr(x,y,w,h,14);g.strokeStyle='rgba(255,255,255,0.12)';g.lineWidth=1.2;g.stroke();
+ let tx=x+24;if(o.icon){const ic=o.ic||A.primary;rr(x+24,y+22,36,36,10);g.fillStyle=hexA(ic,0.12);g.fill();ico(o.icon,x+32,y+30,20,ic,1.8);tx=x+74}
+ if(o.title)txt(o.title,tx,y+(o.desc?33:40),{size:19,font:APP,weight:600,color:A.fg,align:'left',maxW:w-(tx-x)-60});
+ if(o.desc)txt(o.desc,tx,y+57,{size:13.5,font:APP,weight:400,color:A.muted,align:'left',maxW:w-(tx-x)-50});
+ if(o.close!==false)ico('x',x+w-40,y+24,18,A.muted);
+ if(o.body)o.body();g.restore()}
+function label(s,x,y){txt(s,x,y,{size:13,font:APP,weight:600,color:A.soft,align:'left'})}
+function input(x,y,w,h,val,o={}){rr(x,y,w,h,8);g.fillStyle='#0a0a14';g.fill();g.strokeStyle=o.focus?hexA(A.primary,0.8):A.border;g.lineWidth=o.focus?1.6:1.2;g.stroke();
+ const f=o.mono?MONO:APP,s=o.size||14,car=o.caret&&cursorOn(o.lt||0);
+ if(val)txt(val+(car?'|':''),x+12,y+h/2+0.5,{size:s,font:f,weight:o.mono?500:400,color:A.fg,align:'left',maxW:w-24});
+ else{txt(o.ph||'',x+12,y+h/2+0.5,{size:s,font:f,weight:400,color:hexA(A.muted,0.7),align:'left',maxW:w-24});if(car){g.fillStyle=A.primary;g.fillRect(x+11,y+h/2-9,2,18)}}}
+function hint(s,x,y,w){wrap(s,12.5,400,w,APP).forEach((l,i)=>txt(l,x,y+i*17,{size:12.5,font:APP,weight:400,color:A.muted,align:'left'}))}
+
+/* "Add project" chooser (AddProjectDialog.tsx) */
+const CHW=620,CHH=404;
+const chHot=(cx,cy)=>{const x=cx-CHW/2,y=cy-CHH/2,hw=(CHW-62)/2;return [[x+24+(CHW-48)/2,y+156],[x+24+hw/2,y+303],[x+24+hw*1.5+14,y+303]]};
+function chooserBox(cx,cy,a,o={}){const x=cx-CHW/2,y=cy-CHH/2,hw=(CHW-62)/2;
+ modalBox(x,y,CHW,CHH,a,{icon:'folderOpen',title:'Add project',desc:'Bring an existing repository, or build a brand-new project from an idea.',body:()=>{
+  [[x+24,y+100,CHW-48,112,'msgs',A.primary,'Talk it through in a mission','Tell the agent what you want to achieve: it finds the repositories that fit (or creates a new one) and sets the project up for you.',true],
+   [x+24,y+226,hw,154,'folderGit',A.info,'Existing project','Use a local repository or clone one from GitHub.',false],
+   [x+38+hw,y+226,hw,154,'sparkles',A.highlight,'New project','Describe an idea and get a bootstrapped repo with a Milestone-1 backlog.',false]].forEach(([x0,y0,w,h,ic,col,t,d,hl],i)=>{
+   const hot=o.hot===i;g.save();if(o.press===i){g.translate(x0+w/2,y0+h/2);g.scale(0.97,0.97);g.translate(-x0-w/2,-y0-h/2)}
+   if(hot){g.save();rr(x0,y0,w,h,10);g.shadowColor=hexA(col,0.55);g.shadowBlur=28;g.fillStyle=A.card;g.fill();g.restore()}
+   rr(x0,y0,w,h,10);g.fillStyle=hl?hexA(A.primary,hot?0.12:0.05):hot?hexA(col,0.06):'rgba(255,255,255,0.01)';g.fill();
+   g.strokeStyle=hl?hexA(A.primary,hot?0.85:0.4):hot?hexA(col,0.7):'rgba(255,255,255,0.1)';g.lineWidth=hot?1.6:1.2;g.stroke();
+   ico(ic,x0+18,y0+18,22,col,1.8);txt(t,x0+50,y0+30,{size:15.5,font:APP,weight:600,color:A.fg,align:'left',maxW:w-66});
+   wrap(d,13,400,w-36,APP).slice(0,3).forEach((l,j)=>txt(l,x0+18,y0+62+j*19,{size:13,font:APP,weight:400,color:A.muted,align:'left'}));g.restore()})}})}
+
+/* Existing project form */
+function exGeom(ext){const w=720,h=534+ext*150,x=CX-w/2,y=CY-h/2;return {x,y,w,h,browse:[x+w-45,y+199],clone:[x+24+95,y+269],multi:[x+24+110,y+412],add:[x+w-94,y+h-38]}}
+function existingForm(lt,G,a,o){const {x,y,w,h}=G;modalBox(x,y,w,h,a,{icon:'folderOpen',title:'Add project',desc:'Add a local folder or clone a GitHub repository to manage it from Specrails.',body:()=>{
+ rr(x+24,y+92,w-48,46,8);g.fillStyle=hexA(A.success,0.08);g.fill();g.strokeStyle=hexA(A.success,0.3);g.lineWidth=1;g.stroke();
+ ico('checkCircle',x+40,y+106,18,A.success,1.8);txt('All required tools detected',x+68,y+115.5,{size:14,font:APP,weight:500,color:A.fg,align:'left'});
+ ico('refresh',x+w-112,y+108,15,A.muted,1.8);txt('Refresh',x+w-90,y+115.5,{size:13,font:APP,weight:600,color:A.muted,align:'left'});
+ label('Project path *',x+24,y+164);input(x+24,y+178,w-48-52,42,o.path,{ph:'/Users/me/my-project',mono:true,focus:o.pathFocus});
+ btnD(x+w-24-42,y+178,42,42,'',{icon:'folderOpen',press:o.pressBrowse});
+ hint('Absolute path to the project root',x+24,y+238,w-48);
+ btnD(x+24,y+252,190,34,'Clone from GitHub',{icon:'folderGit',press:o.pressClone});
+ label('Display name (optional)',x+24,y+310);input(x+24,y+324,w-48,42,o.name,{ph:'My project'});hint('Defaults to the directory name',x+24,y+384,w-48);
+ const e=o.ext||0;ico(e>0.5?'chevd':'chev',x+24,y+403,18,A.soft,2);txt('Multi-repository setup',x+48,y+412.5,{size:14,font:APP,weight:600,color:A.soft,align:'left'});
+ if(e>0){g.save();g.beginPath();g.rect(x,y+430,w,150*e);g.clip();g.globalAlpha*=e;
+  label('Additional folders',x+24,y+452);hint('A project has one shared backlog and one or more code workspaces. A workspace may be the project folder or a folder inside a repository.',x+24,y+474,w-48);
+  txt('Folder 2',x+24,y+530,{size:13,font:APP,weight:500,color:A.muted,align:'left'});input(x+96,y+512,w-96-24-40,36,o.f2||'',{mono:true,ph:'/Users/me/another-repo',size:13});ico('x',x+w-24-26,y+521,18,A.muted);
+  txt('＋ Add folder',x+24,y+568,{size:13.5,font:APP,weight:600,color:A.primary,align:'left'});g.restore()}
+ g.fillStyle=A.border;g.fillRect(x,y+h-74,w,1);
+ btnD(x+w-24-140-110,y+h-58,100,40,'Cancel',{ghost:true});btnD(x+w-24-140,y+h-58,140,40,o.adding?'Adding...':'Add project',{primary:!!o.path,dis:!o.path,press:o.pressAdd,glow:o.path?16:0})}})}
+
+/* Clone from GitHub (CloneRepositoryDialog.tsx) */
+function clGeom(){const w=620,h=492,x=CX-w/2,y=CY-h/2;return {x,y,w,h,url:[x+w/2,y+139],clone:[x+w-24-85,y+h-38]}}
+function cloneDlg(lt,G,a,o){const {x,y,w,h}=G;modalBox(x,y,w,h,a,{icon:'folderGit',ic:A.info,title:'Clone from GitHub',desc:'Create a local copy, then add it to your project.',body:()=>{
+ label('GitHub repository',x+24,y+104);input(x+24,y+118,w-48,42,o.url,{mono:true,ph:'https://github.com/owner/repo',focus:o.focus,caret:o.focus,lt});
+ label('Destination (new folder)',x+24,y+180);input(x+24,y+194,w-48,42,o.dest,{mono:true,ph:'/Users/me/projects/repo'});
+ btnD(x+24,y+246,200,34,'Choose parent folder',{icon:'folderOpen'});
+ hint('The parent folder must exist; the new folder must not. Uses Git credentials configured on this computer. A completed clone stays on disk even if you cancel adding it.',x+24,y+302,w-48);
+ if(o.dest)txt('Clone into: '+o.dest,x+24,y+364,{size:13,font:MONO,weight:500,color:A.soft,align:'left',maxW:w-48});
+ if(o.cloning){spin(x+32,y+394,7,A.info,lt);txt('Cloning… This may take a few minutes.',x+48,y+394.5,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'})}
+ g.fillStyle=A.border;g.fillRect(x,y+h-74,w,1);
+ btnD(x+w-24-170-110,y+h-58,100,40,'Cancel',{ghost:true});btnD(x+w-24-170,y+h-58,170,40,'Clone repository',{primary:!!o.url&&!o.cloning,dis:!o.url||o.cloning,press:o.press,glow:16})}})}
+
+/* board */
+const TABS=['Missions','Board','Analytics'];
+function boardHead(mm,name,tab=1){txt(name,mm.x+32,mm.y+38,{size:21,font:APP,weight:700,color:A.fg,align:'left'});
+ let tx=mm.x+32;TABS.forEach((t,i)=>{const w=measure(t,14,600,APP);txt(t,tx,mm.y+84,{size:14,font:APP,weight:600,color:i===tab?A.fg:A.muted,align:'left'});if(i===tab){g.fillStyle=A.primary;g.fillRect(tx,mm.y+101,w,2)}tx+=w+28});
+ g.fillStyle=A.border;g.fillRect(mm.x,mm.y+103,mm.w,1)}
+function specCard(x,y,w,h,c,o={},lt=0){rr(x,y,w,h,10);g.fillStyle=A.card;g.fill();g.strokeStyle=o.run?hexA(A.info,0.6):'rgba(255,255,255,0.08)';g.lineWidth=1.2;g.stroke();
+ txt(c[0],x+16,y+24,{size:12.5,font:MONO,weight:600,color:A.muted,align:'left'});
+ wrap(c[1],14.5,600,w-32,APP).slice(0,2).forEach((l,i)=>txt(l,x+16,y+50+i*19,{size:14.5,font:APP,weight:600,color:A.fg,align:'left'}));
+ const pc=c[2]==='high'?A.high:c[2]==='medium'?A.warning:A.muted;let px=x+16;px+=pill(px,y+h-22,c[2],pc)+6;if(o.m1)pill(px,y+h-22,'M1',A.highlight,{dot:false});
+ if(o.run){liveDot(x+w-92,y+24,A.info,lt);txt('Running',x+w-80,y+24.5,{size:13,font:APP,weight:600,color:A.info,align:'left'});txt('M1 · '+c[0],x+w-16,y+h-22,{size:12,font:MONO,weight:500,color:A.info,align:'right'});
+  const ph=(lt*0.75)%1;rr(x+16,y+h-5,w-32,3,1.5);g.fillStyle='rgba(255,255,255,0.08)';g.fill();rr(x+16+(w-68)*eIO(ph),y+h-6,36,5,2.5);g.fillStyle=gradX(x,x+w,[A.primary,A.violet]);g.fill()}}
+function boardMain(lt,mm,o){boardHead(mm,o.name);const cw=(mm.w-64-32)/3,ch=112;(o.cards||[]).forEach((c,i)=>{const a=o.appear?o.appear(i):1;if(a<=0)return;
+ const x=mm.x+32+(i%3)*(cw+16),y=mm.y+130+Math.floor(i/3)*(ch+16);g.save();g.globalAlpha*=a;g.translate(0,(1-a)*16);specCard(x,y,cw,ch,c,{m1:o.m1,run:o.run===i},lt);g.restore()});if(o.extra)o.extra(mm)}
+const SAAS=[['#142','Google sign-in + system theme','high'],['#144','Cost breakdown by command','medium'],['#146','Export job reports','medium'],['#147','Stream job events over WebSocket','low'],['#148','Audit log page','medium'],['#149','Dark mode polish','low']];
+const M1S=[['#1','Project scaffold','high'],['#2','Trips and members','high'],['#3','Add an expense','high'],['#4','Split rules','medium'],['#5','Balances per person','medium'],['#6','Settle up','medium']];
+/* a freshly added project: the board header and where things live on disk */
+function setupMain(lt,mm,o){boardHead(mm,o.name);const ta=o.tree||0;if(ta<=0)return;g.save();g.globalAlpha*=ta;const w=660,h=236,x=mm.x+(mm.w-w)/2,y=mm.y+200+(1-ta)*16;
+ rr(x,y,w,h,14);g.fillStyle=A.card;g.fill();g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();
+ txt(T('Your repo stays clean.','Tu repo queda limpio.'),x+24,y+34,{size:17,font:FONT,weight:700,color:A.fg,align:'left',maxW:w-48});
+ const cols=[[x+24,'folderGit','~/projects/blog-engine',['src/','package.json','README.md','openspec/'],A.soft],[x+352,'folder','~/.specrails/',['framework/<version>/','projects/blog-engine/','  workspace/'],A.primary]];
+ cols.forEach(([cx,ic,head,items,col],k)=>{ico(ic,cx,y+62,18,k?A.primary:A.info,1.8);txt(head,cx+28,y+71,{size:13.5,font:MONO,weight:600,color:A.fg,align:'left',maxW:290});
+  items.forEach((it,i)=>txt(it,cx+28,y+104+i*26,{size:13,font:MONO,weight:500,color:col,align:'left'}))});
+ g.fillStyle=A.border;g.fillRect(x+336,y+56,1,h-76);g.restore()}
+
+/* mission conversation (desktop) */
+function dfeed(items,top,bot,cx=MX0,cw=MW){let total=16;for(const it of items)total+=it.h*eOut(clamp(it.p??1));const avail=bot-top,over=Math.max(0,total-avail);let y=top+8-over;
+ g.save();g.beginPath();g.rect(cx,top,cw,avail);g.clip();
+ for(const it of items){const e=eOut(clamp(it.p??1));if(e<=0)continue;if(y<bot+20&&y+it.h>top-20){g.save();g.globalAlpha*=e;it.draw(y+(1-e)*12);g.restore()}y+=it.h*e}
+ g.restore()}
+function dUser(text,o={}){const mw=Math.min(480,FW*0.8),L=wrap(text,15,400,mw-28,APP),bw=Math.max(...L.map(l=>measure(l,15,400,APP)))+28,h=L.length*21+22;
+ return {p:o.p,h:h+14,draw(y){const x=FX+FW-bw;rr(x,y,bw,h,14);g.fillStyle=hexA(A.primary,0.12);g.fill();g.strokeStyle=hexA(A.primary,0.25);g.lineWidth=1;g.stroke();L.forEach((l,i)=>txt(l,x+14,y+21+i*21,{size:15,font:APP,weight:400,color:A.fg,align:'left'}))}}}
+function dAgent(text,o={}){const L=wrap(text,15,400,FW-90,APP),h=L.length*22+14,col=o.col||A.primary;
+ return {p:o.p,h:h+14,draw(y){const x=FX;g.fillStyle=hexA(col,0.14);g.beginPath();g.arc(x+15,y+15,15,0,TAU);g.fill();ico('sparkles',x+6,y+6,18,col,1.7);
+  L.forEach((l,i)=>txt(l,x+44,y+16+i*22,{size:15,font:APP,weight:400,color:A.soft,align:'left'}));
+  if(o.live)spin(x+44+measure(L[L.length-1],15,400,APP)+18,y+16+(L.length-1)*22,6,col,o.lt||0)}}}
+/* MissionOpeningCard.tsx */
+function openCard(lt,o={}){const h=384;return {p:o.p,h:h+16,draw(y){const x=FX,w=FW;
+ g.save();if(!o.started){const br=0.5+0.5*Math.sin(lt*2.4);g.shadowColor=hexA(A.primary,0.2+0.2*br);g.shadowBlur=34}rr(x,y,w,h,16);g.fillStyle=A.card;g.fill();g.restore();rr(x,y,w,h,16);g.strokeStyle=hexA(A.primary,0.3);g.lineWidth=1.2;g.stroke();
+ const ax=x+44,ay=y+44;g.fillStyle=hexA(A.primary,0.14);g.beginPath();g.arc(ax,ay,20,0,TAU);g.fill();ico('sparkles',ax-11,ay-11,22,A.primary,1.8);
+ if(!o.started){g.save();g.strokeStyle=hexA(A.primary,0.5);g.lineWidth=1.5;g.setLineDash([3,5]);g.lineDashOffset=-lt*20;g.beginPath();g.arc(ax,ay,28,0,TAU);g.stroke();g.restore();liveDot(ax+46,ay,A.success,lt)}
+ else{g.fillStyle=A.muted;g.beginPath();g.arc(ax+46,ay,4,0,TAU);g.fill()}
+ txt(o.started?'Mission started':'Listening',ax+58,ay+1,{size:13,font:APP,weight:600,color:o.started?A.muted:A.success,align:'left'});
+ txt("What's your mission today?",x+28,y+108,{size:27,font:APP,weight:700,color:A.fg,align:'left'});
+ wrap("Tell me the idea or the goal you want to reach. I'll find the repositories that fit and set the project up for you.",15,400,w-56,APP).forEach((l,i)=>txt(l,x+28,y+144+i*21,{size:15,font:APP,weight:400,color:A.muted,align:'left'}));
+ txt('What happens next',x+28,y+202,{size:12,font:APP,weight:700,color:A.muted,align:'left',ls:0.6});
+ const tw=(w-56-24)/3;[['search','I look for the code','In your Specrails projects, your GitHub, or wherever you tell me.'],['folderGit','I prepare the repositories','Cloned, reused, or created from scratch.'],['rocket','We get to work','Your project ready in Specrails, and we keep going here.']].forEach(([ic,t,d],i)=>{
+  const tx=x+28+i*(tw+12),ty=y+218;rr(tx,ty,tw,104,10);g.fillStyle=A.surface;g.fill();ico(ic,tx+14,ty+14,18,A.primary,1.8);txt(t,tx+40,ty+23,{size:13.5,font:APP,weight:600,color:A.fg,align:'left',maxW:tw-52});
+  wrap(d,12.5,400,tw-28,APP).slice(0,3).forEach((l,j)=>txt(l,tx+14,ty+52+j*17,{size:12.5,font:APP,weight:400,color:A.muted,align:'left'}))});
+ ico('sparkles',x+28,y+336,16,A.highlight,1.7);txt("Want a brand-new project? Just ask: I'll create it and add it to Specrails for you.",x+52,y+344,{size:13,font:APP,weight:400,color:A.soft,align:'left',maxW:w-80});
+ if(!o.started){const bo=Math.abs(Math.sin(lt*3.2))*4;txt('Write your idea below',x+w/2-10,y+370,{size:12.5,font:APP,weight:600,color:A.muted});ico('arrowDown',x+w/2+70,y+362+bo,14,A.muted,2)}}}}
+/* AgentWorkspacePlanCard.tsx */
+function planCard(lt,o){const col=o.col||0,h=lerp(430,58,eIO(col));return {p:o.p,h:h+14,draw(y){const x=FX,w=FW;
+ if(col<1){g.save();g.globalAlpha*=1-P(col,0.4,0.9);rr(x,y,w,h,14);g.clip();g.fillStyle='rgba(14,14,26,0.92)';g.fillRect(x,y,w,430);
+  g.fillStyle='rgba(20,20,36,0.5)';g.fillRect(x,y,w,50);g.fillStyle=A.border;g.fillRect(x,y+50,w,1);
+  ico('folderGit',x+20,y+14,20,A.primary,1.8);txt('Workspace for this work',x+50,y+25,{size:15,font:APP,weight:600,color:A.fg,align:'left'});
+  if(o.st==='apply'){const s='Setting up the workspace…',sw=measure(s,13,500,APP);txt(s,x+w-20,y+25.5,{size:13,font:APP,weight:500,color:A.muted,align:'right'});spin(x+w-36-sw,y+25,7,A.primary,lt)}
+  txt('A wishlist touches the storefront and its API.',x+20,y+76,{size:14,font:APP,weight:400,color:A.soft,align:'left'});
+  txt('New project',x+20,y+114,{size:13,font:APP,weight:600,color:A.muted,align:'left'});input(x+118,y+98,220,32,'shop',{size:14});
+  const rows=[['shop-web','~/repos/shop-web','Storefront: the wishlist button and page.','folderOpen','Already cloned at ~/repos/shop-web',null],['shop-api','https://github.com/acme/shop-api','API: wishlist endpoints and storage.','branch','Will be cloned here:','~/repos/shop-api']];
+  rows.forEach(([n,src,why,ic,act,dest],i)=>{const ry=y+146+i*108;g.fillStyle='rgba(255,255,255,0.05)';g.fillRect(x+20,ry-8,w-40,1);checkBox(x+20,ry+4,18,1,A.primary);
+   txt(n,x+50,ry+13,{size:15,font:APP,weight:700,color:A.fg,align:'left'});txt(src,x+50+measure(n,15,700,APP)+12,ry+13.5,{size:12.5,font:MONO,weight:500,color:A.muted,align:'left'});
+   txt(why,x+50,ry+40,{size:13,font:APP,weight:400,color:A.soft,align:'left'});
+   if(dest&&o.st!=='review'){const pc=o.pct||0;ico('branch',x+50,ry+60,15,A.info,1.8);txt(pc>=1?'Cloned':`Cloning… ${Math.round(pc*100)}%`,x+74,ry+68,{size:13,font:APP,weight:600,color:A.info,align:'left'});
+    rr(x+200,ry+65,300,5,2.5);g.fillStyle='rgba(255,255,255,0.08)';g.fill();rr(x+200,ry+65,Math.max(5,300*pc),5,2.5);g.fillStyle=gradX(x+200,x+500,[A.primary,A.info]);g.fill()}
+   else{ico(ic,x+50,ry+60,15,dest?A.info:A.success,1.8);txt(act,x+74,ry+68,{size:13,font:APP,weight:500,color:A.soft,align:'left'});if(dest)input(x+74+measure(act,13,500,APP)+10,ry+54,230,28,dest,{mono:true,size:12.5})}});
+  g.fillStyle=A.border;g.fillRect(x,y+366,w,1);
+  const bx=x+w-20-150,by=y+378;btnD(bx-112,by,100,38,'Not now',{ghost:true,dis:o.st!=='review'});btnD(bx,by,150,38,'Create project',{primary:o.st==='review',dis:o.st!=='review',press:o.press,glow:18});HOT.create=[bx+75,by+19];
+  g.restore();g.save();g.globalAlpha*=1-P(col,0.4,0.9);rr(x,y,w,h,14);g.strokeStyle=hexA(A.primary,0.35);g.lineWidth=1.2;g.stroke();g.restore()}
+ if(col>0.5){g.save();g.globalAlpha*=P(col,0.5,1);rr(x,y,w,58,12);g.fillStyle=hexA(A.success,0.08);g.fill();g.strokeStyle=hexA(A.success,0.45);g.lineWidth=1.2;g.stroke();
+  ico('checkCircle',x+18,y+18,22,A.success,2);txt('Workspace ready: created project "shop" with 2 repositories.',x+52,y+29.5,{size:14.5,font:APP,weight:600,color:A.fg,align:'left',maxW:w-70});g.restore();
+  if(o.burst!==undefined)burst(x+29,y+29,o.burst,A.success,12,4)}}}}
+function intentCard(lt,o={}){const h=118;return {p:o.p,h:h+14,draw(y){const x=FX,w=FW;rr(x,y,w,h,14);g.fillStyle=A.card;g.fill();g.strokeStyle=hexA(A.intent,0.45);g.lineWidth=1.2;g.stroke();
+ txt('INTENT',x+20,y+26,{size:11.5,font:APP,weight:700,color:A.intent,align:'left',ls:1.2});txt('Add a wishlist across shop-web and shop-api',x+20,y+56,{size:16,font:APP,weight:600,color:A.fg,align:'left',maxW:w-300});
+ txt('2 repositories · project shop',x+20,y+86,{size:13,font:APP,weight:400,color:A.muted,align:'left'});
+ const bx=x+w-260,by=y+h-52;btnD(bx,by,110,36,'Explore',{icon:'search'});btnD(bx+122,by,118,36,'Delegate',{primary:true,icon:'rocket'});HOT.explore=[bx+55,by+18];
+ if(o.hot){rr(bx,by,110,36,8);g.strokeStyle=hexA(A.primary,0.85);g.lineWidth=1.6;g.stroke()}}}}
+function composer(lt,x,y,w,h,o){rr(x,y,w,h,12);g.fillStyle=A.card;g.fill();g.strokeStyle=o.focus?hexA(A.primary,0.7):A.border;g.lineWidth=o.focus?1.6:1.2;g.stroke();
+ const d=o.draft||'';if(d)txt(d+(o.focus&&cursorOn(lt)?'|':''),x+18,y+h/2,{size:15,font:APP,weight:400,color:A.fg,align:'left',maxW:w-90});
+ else{txt(o.ph||'Message the agent…',x+18,y+h/2,{size:15,font:APP,weight:400,color:hexA(A.muted,0.8),align:'left'});if(o.focus&&cursorOn(lt)){g.fillStyle=A.primary;g.fillRect(x+17,y+h/2-10,2,20)}}
+ const sx=x+w-30,sy=y+h/2,s=o.press?0.88:1;g.save();g.translate(sx,sy);g.scale(s,s);g.beginPath();g.arc(0,0,18,0,TAU);g.fillStyle=d?A.primary:'rgba(255,255,255,0.08)';g.fill();ico('arrowUp',-9,-9,18,d?A.bg:A.muted,2.2);g.restore();HOT.send=[sx,sy]}
+function missionMain(lt,mm,o){ico('msgs',mm.x+24,mm.y+16,20,A.primary,1.8);txt(o.title||'New mission',mm.x+54,mm.y+27,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});
+ txt(o.sub||'Home',mm.x+66+measure(o.title||'New mission',15.5,600,APP),mm.y+27.5,{size:13,font:APP,weight:500,color:A.muted,align:'left'});
+ g.fillStyle=A.border;g.fillRect(mm.x,mm.y+52,mm.w,1);
+ dfeed(o.items,mm.y+53,mm.y+mm.h-92);composer(lt,mm.x+40,mm.y+mm.h-76,mm.w-80,56,o)}
+
+/* Project Builder: chat + Blueprint panel */
+const PANW=340,CHAT=MW-PANW,BFX=MX0+28,BFW=CHAT-56,HCX=MX0+CHAT/2,HBX=HCX-235,HBY=MY+330;
+const BPR=[['Product','Splitly: split trip costs with friends'],['Core flow','Add an expense → split it → settle up'],['Platform','Web, mobile-first'],['Stack','TypeScript · React · SQLite'],['Milestones','3 planned'],['Assumptions','No real payments in Milestone 1']];
+function bpPanel(lt,x,y,w,h,o){g.fillStyle='#08080f';g.fillRect(x,y,w,h);g.fillStyle=A.border;g.fillRect(x,y,1,h);
+ ico('layers',x+20,y+18,18,A.highlight,1.8);txt('Blueprint',x+46,y+28,{size:15,font:APP,weight:600,color:A.fg,align:'left'});
+ const fill=o.fill||[],any=fill.some(v=>v>0);let yy=y+58;const rh=o.compact?36:60;
+ if(!any)txt('The blueprint fills in as you talk.',x+20,yy+12,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'});
+ else BPR.forEach(([l,v],i)=>{const f=eOut(clamp(fill[i]??0));
+  if(o.compact){txt(l,x+20,yy+12,{size:12.5,font:APP,weight:600,color:A.muted,align:'left'});txt(v,x+116,yy+12,{size:13,font:APP,weight:500,color:A.fg,align:'left',maxW:w-136})}
+  else{txt(l,x+20,yy+10,{size:12,font:APP,weight:600,color:A.muted,align:'left'});
+   if(f>0){if(f<1){g.save();g.globalAlpha*=1-f;rr(x+12,yy-4,w-24,rh-6,8);g.fillStyle=hexA(A.highlight,0.18);g.fill();g.restore()}txt(v,x+20,yy+34+(1-f)*8,{size:14.5,font:APP,weight:500,color:A.fg,align:'left',maxW:w-40,alpha:f})}
+   else txt('…',x+20,yy+32,{size:14.5,font:APP,weight:500,color:A.muted,align:'left'})}
+  g.fillStyle='rgba(255,255,255,0.05)';g.fillRect(x+20,yy+rh-8,w-40,1);yy+=rh});
+ if(o.specs!==undefined){yy+=12;ico('listChecks',x+20,yy,16,A.highlight,1.8);txt(`Milestone 1 specs (${o.specs})`,x+44,yy+8.5,{size:13.5,font:APP,weight:600,color:A.fg,align:'left'});if(o.complete)pill(x+w-20,yy+8,'Complete',A.success,{right:true});yy+=26;
+  M1S.slice(0,o.specs).forEach(s=>{rr(x+20,yy,w-40,30,7);g.fillStyle=A.surface;g.fill();txt(s[0],x+32,yy+15.5,{size:12,font:MONO,weight:600,color:A.muted,align:'left'});txt(s[1],x+62,yy+15.5,{size:13,font:APP,weight:500,color:A.fg,align:'left',maxW:w-150});txt(s[2],x+w-32,yy+15.5,{size:11.5,font:APP,weight:500,color:A.muted,align:'right'});yy+=35})}
+ const by=y+h-80;btnD(x+20,by,w-40,40,'Create specs',{primary:!!o.ready,dis:!o.ready,press:o.pressC,icon:'file',glow:o.ready?18:0});HOT.cspecs=[x+w/2,by+20];
+ txt('Available once the Milestone-1 specs pass the audit',x+w/2,by+58,{size:11.5,font:APP,weight:400,color:A.muted,maxW:w-40})}
+function builderHero(lt,o){const cx=HCX;txt('Describe your app idea',cx,MY+196,{size:26,font:APP,weight:700,color:A.fg});
+ wrap('One or two sentences are enough — the Builder will interview you briefly and propose a full blueprint. You can also ask it to decide everything for you.',14,400,440,APP).forEach((l,i)=>txt(l,cx,MY+236+i*20,{size:14,font:APP,weight:400,color:A.muted}));
+ const x=HBX,y=HBY,w=470,h=118;
+ g.save();rr(x-2,y-2,w+4,h+4,16);if(g.createConicGradient){const cg=g.createConicGradient(lt*1.6,x+w/2,y+h/2);cg.addColorStop(0,hexA(A.primary,0.95));cg.addColorStop(0.3,hexA(A.highlight,0.95));cg.addColorStop(0.55,'rgba(255,255,255,0.04)');cg.addColorStop(0.85,'rgba(255,255,255,0.04)');cg.addColorStop(1,hexA(A.primary,0.95));g.strokeStyle=cg}else g.strokeStyle=A.highlight;
+ g.lineWidth=2;g.shadowColor=hexA(A.highlight,0.4);g.shadowBlur=18;g.stroke();g.restore();
+ rr(x,y,w,h,14);g.fillStyle=A.card;g.fill();
+ const d=o.draft||'';if(d)wrap(d,15,400,w-40,APP).forEach((l,i,arr)=>txt(l+(i===arr.length-1&&o.focus&&cursorOn(lt)?'|':''),x+18,y+28+i*21,{size:15,font:APP,weight:400,color:A.fg,align:'left'}));
+ else{txt('An app that…',x+18,y+28,{size:15,font:APP,weight:400,color:hexA(A.muted,0.8),align:'left'});if(o.focus&&cursorOn(lt)){g.fillStyle=A.primary;g.fillRect(x+17,y+18,2,20)}}
+ ico('bot',x+16,y+h-35,16,A.muted,1.8);txt('Claude',x+38,y+h-26.5,{size:12.5,font:APP,weight:500,color:A.muted,align:'left'});ico('gauge',x+96,y+h-35,16,A.muted,1.8);ico('hammer',x+124,y+h-35,16,A.highlight,1.8);
+ const sw=measure('Surprise me',12.5,600,APP)+40,sx=x+w-58-sw;rr(sx,y+h-41,sw,28,14);g.strokeStyle=hexA(A.highlight,0.5);g.lineWidth=1.2;g.stroke();ico('sparkles',sx+10,y+h-34,14,A.highlight,1.8);txt('Surprise me',sx+30,y+h-26.5,{size:12.5,font:APP,weight:600,color:A.highlight,align:'left'});
+ const s=o.press?0.88:1;g.save();g.translate(x+w-26,y+h-27);g.scale(s,s);g.beginPath();g.arc(0,0,16,0,TAU);g.fillStyle=d?A.primary:'rgba(255,255,255,0.08)';g.fill();ico('send',-8,-8,16,d?A.bg:A.muted,2);g.restore();HOT.bsend=[x+w-26,y+h-27]}
+function builderMain(lt,mm,o){
+ g.fillStyle=hexA(A.highlight,0.06);g.fillRect(mm.x,mm.y,mm.w,56);g.fillStyle=A.border;g.fillRect(mm.x,mm.y+56,mm.w,1);
+ ico('hammer',mm.x+22,mm.y+17,20,A.highlight,1.8);txt('Project Builder',mm.x+54,mm.y+21,{size:15,font:APP,weight:600,color:A.fg,align:'left'});txt('The agent is building a new project',mm.x+54,mm.y+40,{size:12.5,font:APP,weight:400,color:A.muted,align:'left'});
+ btnD(mm.x+mm.w-24-74,mm.y+11,74,34,'Exit');
+ bpPanel(lt,mm.x+CHAT,mm.y+57,PANW,mm.h-57,o);
+ const hero=o.hero??0;
+ if(hero>0){g.save();g.globalAlpha*=hero;builderHero(lt,o);g.restore()}
+ if(hero<1){g.save();g.globalAlpha*=1-hero;dfeed(o.items||[],mm.y+57,mm.y+mm.h-92,mm.x,CHAT);composer(lt,mm.x+28,mm.y+mm.h-76,CHAT-56,56,{ph:'Or type what you want to change…'});g.restore()}}
+function decisionCard(lt,o){const taken=o.taken,h=taken?96:186;return {p:o.p,h:h+14,draw(y){const x=FX,w=FW;
+ rr(x,y,w,h,14);g.fillStyle=A.card;g.fill();g.strokeStyle=hexA(A.highlight,taken?0.25:0.55);g.lineWidth=1.2;g.stroke();
+ if(taken){ico('check',x+18,y+16,16,A.success,2.2);txt('Decision taken · now',x+42,y+25,{size:12.5,font:APP,weight:600,color:A.muted,align:'left'});
+  wrap('Blueprint approved — The Builder is generating the Milestone-1 backlog from this blueprint.',14,400,w-40,APP).forEach((l,i)=>txt(l,x+20,y+54+i*20,{size:14,font:APP,weight:400,color:A.soft,align:'left'}));if(o.burst!==undefined)burst(x+26,y+24,o.burst,A.success,10,7);return}
+ txt('BLUEPRINT READY',x+20,y+24,{size:11.5,font:APP,weight:700,color:A.highlight,align:'left',ls:1});txt('Or type what you want to change',x+w-20,y+24,{size:12,font:APP,weight:400,color:A.muted,align:'right'});
+ ico('wand',x+20,y+44,18,A.highlight,1.8);txt('Approve the blueprint',x+46,y+54,{size:16,font:APP,weight:600,color:A.fg,align:'left'});
+ wrap('Every dimension is decided. Approve it and the Builder writes the Milestone-1 specs in full, two at a time, then audits the batch.',13.5,400,w-40,APP).forEach((l,i)=>txt(l,x+20,y+82+i*19,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'}));
+ const bw=236,bx=x+20,by=y+h-52;btnD(bx,by,bw,38,'Approve & generate specs',{primary:true,icon:'rocket',press:o.press,glow:18});HOT.approve=[bx+bw/2,by+19]}}}
+function progChip(lt,o){return {p:o.p,h:84,draw(y){const x=FX,w=FW;rr(x,y,w,70,12);g.fillStyle=A.surface;g.fill();g.strokeStyle=hexA(A.highlight,0.35);g.lineWidth=1;g.stroke();
+ spin(x+24,y+26,7,A.highlight,lt);txt(o.text,x+42,y+26.5,{size:14,font:APP,weight:500,color:A.fg,align:'left',maxW:w-160});pill(x+w-16,y+26,o.turn,A.highlight,{right:true,dot:false});
+ rr(x+20,y+50,w-40,5,2.5);g.fillStyle='rgba(255,255,255,0.08)';g.fill();rr(x+20,y+50,Math.max(6,(w-40)*o.prog),5,2.5);g.fillStyle=gradX(x,x+w,[A.primary,A.highlight]);g.fill()}}}
+function readyBox(o){const h=150;return {p:o.p,h:h+14,draw(y){const x=FX,w=FW;rr(x,y,w,h,12);g.fillStyle=hexA(A.success,0.06);g.fill();g.strokeStyle=hexA(A.success,0.35);g.lineWidth=1.2;g.stroke();
+ txt('Ready to create specs?',x+20,y+26,{size:15,font:APP,weight:600,color:A.fg,align:'left'});
+ [['Blueprint approved','5/5 dimensions'],['Milestone-1 specs generated','6 specs · complete'],['Quality audit','no issues']].forEach(([a,b],i)=>{const yy=y+62+i*30;ico('checkCircle',x+20,yy-9,18,A.success,1.8);txt(a,x+48,yy,{size:14,font:APP,weight:500,color:A.fg,align:'left'});txt(b,x+w-20,yy,{size:13,font:APP,weight:400,color:A.muted,align:'right'})})}}}
+/* BlueprintCommitForm.tsx */
+function cmGeom(){const w=560,h=466,x=CX-w/2,y=CY-h/2;return {x,y,w,h,create:[x+w-24-85,y+h-36]}}
+function chip(x,y,l,ic,on){const w=measure(l,14,600,APP)+48;rr(x,y,w,34,8);if(on){g.fillStyle=hexA(A.primary,0.1);g.fill()}g.strokeStyle=on?hexA(A.primary,0.6):A.border;g.lineWidth=1.2;g.stroke();ico(ic,x+12,y+8,18,on?A.primary:A.muted,1.8);txt(l,x+36,y+17.5,{size:14,font:APP,weight:600,color:on?A.fg:A.soft,align:'left'});return w}
+function commitForm(lt,G,a,o){const {x,y,w,h}=G;modalBox(x,y,w,h,a,{title:'Create the project',body:()=>{
+ wrap('Nothing touches disk until you confirm. The repo stays pristine — Specrails artifacts live outside it.',14,400,w-48,APP).forEach((l,i)=>txt(l,x+24,y+78+i*20,{size:14,font:APP,weight:400,color:A.muted,align:'left'}));
+ label('Project name *',x+24,y+134);input(x+24,y+148,w-48,40,'splitly');
+ label('Location *',x+24,y+208);input(x+24,y+222,w-48,40,'~/projects/splitly',{mono:true});hint('A new folder will be created here (must be empty or absent).',x+24,y+278,w-48);
+ label('AI providers',x+24,y+312);const cw=chip(x+24,y+326,'Claude','bot',true);chip(x+34+cw,y+326,'Codex','code2',false);
+ rr(x+24,y+374,18,18,4);g.strokeStyle='rgba(255,255,255,0.3)';g.lineWidth=1.4;g.stroke();txt('Create private GitHub repository',x+52,y+383.5,{size:14,font:APP,weight:400,color:A.soft,align:'left'});
+ g.fillStyle=A.border;g.fillRect(x,y+h-72,w,1);
+ btnD(x+w-24-170-100,y+h-56,90,40,'Back');btnD(x+w-24-170,y+h-56,170,40,o.busy?'Creating…':'Create project',{primary:true,icon:'rocket',press:o.press,glow:18})}})}
+/* "Creating your project…" → "Project created" */
+const STEPS=['Create project folder','Initialize git repository + README','Assemble the Specrails workspace (offline)','Write the blueprint','Insert Milestone-1 specs','Register the project'];
+function createModal(lt,a,o){const d=o.done||0,h=lerp(340,486,d),w=560,x=CX-w/2,y=CY-h/2;
+ modalBox(x,y,w,h,a,{title:d<0.5?'Creating your project…':'',close:false,body:()=>{
+  if(d<1){g.save();g.globalAlpha*=1-d;STEPS.forEach((s,i)=>{const yy=y+96+i*40,t0=0.3+i*0.4,run=lt>t0,dn=lt>t0+0.36;
+    if(dn)ico('check',x+28,yy-9,18,A.success,2.4);else if(run)liveDot(x+37,yy,A.info,lt);else{g.save();g.strokeStyle=A.muted;g.lineWidth=1.6;g.setLineDash([2.5,3]);g.beginPath();g.arc(x+37,yy,8,0,TAU);g.stroke();g.restore()}
+    txt(s,x+60,yy+0.5,{size:14.5,font:APP,weight:dn||run?500:400,color:dn||run?A.fg:A.muted,align:'left'});if(dn)burst(x+37,yy,lt-t0-0.36,A.success,8,i*3)});g.restore()}
+  if(d>0){g.save();g.globalAlpha*=d;const cy0=y+84,pa=eBack(clamp((o.doneT||0)*2.5));g.save();g.translate(CX,cy0);g.scale(pa,pa);g.fillStyle=hexA(A.success,0.14);g.beginPath();g.arc(0,0,34,0,TAU);g.fill();g.strokeStyle=A.success;g.lineWidth=3;g.stroke();ico('check',-17,-17,34,A.success,3);g.restore();burst(CX,cy0,o.doneT||0,A.success,16,2);
+   txt('Project created',CX,y+152,{size:22,font:APP,weight:700,color:A.fg});txt('Your Milestone-1 backlog is on the board, labeled M1.',CX,y+184,{size:14,font:APP,weight:400,color:A.muted,maxW:w-48});
+   g.fillStyle=A.border;g.fillRect(x,y+212,w,1);label('AI for executing M1',x+24,y+242);
+   rr(x+24,y+258,w-48,40,8);g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();ico('bot',x+38,y+270,16,A.claude,1.8);txt('Claude · Default model',x+62,y+278.5,{size:14,font:APP,weight:500,color:A.fg,align:'left'});ico('chevd',x+w-52,y+268,18,A.muted,2);
+   btnD(x+24,y+314,w-48,46,'Launch Milestone 1',{primary:true,icon:'rocket',glow:22,press:o.press});HOT.launch=[CX,y+337];
+   rr(x+24,y+384,36,20,10);g.fillStyle=A.primary;g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+50,y+394,7,0,TAU);g.fill();txt('Continue automatically',x+72,y+394.5,{size:14,font:APP,weight:500,color:A.soft,align:'left'});
+   btnD(x+24,y+422,w-48,40,'Open the project',{icon:'folderOpen'});g.restore()}}})}
+
+/* ---------- scene 0: cold open ---------- */
+function sIntro(lt,t){
+ if(lt<4){const e=eIn(P(lt,0,3.7)),fo=1-P(lt,3.7,3.9);g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<220;i++){const a0=rnd(i)*TAU,r0=480+rnd(i+3)*1100,ang=a0+e*4+lt*0.25,r=r0*(1-e),x=W/2+Math.cos(ang)*r,y=H/2+Math.sin(ang)*r*0.6,col=[B.cyan,B.violet,B.mid][i%3],s=1.4+rnd(i+4)*3;
+   g.globalAlpha=clamp(lt/0.8)*(0.3+0.7*rnd(i+9))*fo;g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
+   if(e>0.25){const a2=ang-0.1,r2=r*1.1;g.strokeStyle=col;g.lineWidth=s*0.7;g.beginPath();g.moveTo(x,y);g.lineTo(W/2+Math.cos(a2)*r2,H/2+Math.sin(a2)*r2*0.6);g.stroke()}}
+  const cr=8+e*80,cg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,cr*3);cg.addColorStop(0,'rgba(255,255,255,0.95)');cg.addColorStop(0.3,'rgba(28,203,226,0.6)');cg.addColorStop(1,'rgba(163,116,219,0)');
+  g.globalAlpha=clamp(lt)*fo;g.fillStyle=cg;g.beginPath();g.arc(W/2,H/2,cr*3,0,TAU);g.fill();g.restore();
+  const a=1-P(lt,3.4,3.75);
+  txt(typed('+ Add project',P(lt,0.5,1.4))+(lt<1.8&&cursorOn(lt)?'▋':''),W/2,H-250,{size:30,font:MONO,weight:500,color:B.tc,alpha:a*clamp(lt*2)});
+  if(lt>1.6){const bp=eIO(P(lt,1.7,3.5)),bw=520,bx=W/2-bw/2,by=H-202;g.save();g.globalAlpha*=a;rr(bx,by,bw,6,3);g.fillStyle='rgba(255,255,255,0.08)';g.fill();
+   if(bp>0.01){rr(bx,by,bw*bp,6,3);g.fillStyle=gradX(bx,bx+bw,BRAND);g.shadowColor=B.cyan;g.shadowBlur=18;g.fill()}g.restore();
+   txt(`${T('setting up workspace…','preparando el espacio de trabajo…')} ${Math.round(bp*100)}%`,W/2,H-164,{size:20,font:MONO,weight:500,color:B.muted,alpha:a})}}
+ if(lt>=3.75){const lp=lt-3.75;
+  for(let k=0;k<2;k++){const sp=P(lp,k*0.08,0.8+k*0.1);if(sp>0&&sp<1){g.save();g.strokeStyle=k?B.violet:B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=g.strokeStyle;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-80,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+  logoIntro(W/2,H/2-90,lerp(5.6,5.85,P(lp,0,3.75)),lp);
+  const LIT=2*BEAT;if(lp>LIT)flare(W/2,H/2-90,Math.exp(-(lp-LIT)*3)*0.9);
+  g.save();g.globalAlpha*=1-P(lp,2.85,3.25);
+  fade(T('Your project,','Tu proyecto,'),W/2-10,H/2+150,lp,1.3,{size:50,weight:700,align:'right',color:B.fg});
+  fade(T('ready to work.','listo para trabajar.'),W/2+10,H/2+150,lp,1.55,{size:50,weight:700,align:'left',color:B.tc});
+  fade(T('Three ways to add a project to Specrails','Tres formas de añadir un proyecto a Specrails'),W/2,H/2+225,lp,2.0,{size:28,weight:500,color:B.muted});g.restore()}}
+/* intro logo: rails draw in, the pill rolls in from the left, "specrails" lights up, then the pill rolls off to the right */
+function logoIntro(cx,cy,s,lp){
+ const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=eOut(P(lp,0.3,2*BEAT)),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ const rx0=4+180*rOut,rw=Math.max(0.01,180*rIn-180*rOut);g.fillStyle=hexA(B.rail,0.6);rr(rx0,6,rw,6,3);g.fill();rr(rx0,52,rw,6,3);g.fill();
+ const px=lerp(-182,4,enter)+lerp(0,186,leave);
+ if(lp>0.3&&px<184){g.save();g.beginPath();g.rect(4,0,180,64);g.clip();
+  const mv=(1-enter)+leave;if(mv>0.02){const sl=Math.min(150,mv*260),sg=g.createLinearGradient(px-sl,0,px,0);sg.addColorStop(0,'rgba(28,203,226,0)');sg.addColorStop(1,`rgba(28,203,226,${0.5*Math.min(1,mv*2)})`);g.fillStyle=sg;g.fillRect(px-sl,24,sl,16)}
+  g.save();g.globalAlpha*=0.5+0.5*lit;rr(px,18,180,28,14);g.shadowColor='rgba(28,203,226,0.8)';g.shadowBlur=6+lit*26;g.fillStyle=gradX(px,px+180,[B.cyan,B.violet]);g.fill();g.restore();
+  rr(px+10,21,160,9,4.5);g.fillStyle=`rgba(255,255,255,${0.06+0.12*lit})`;g.fill();
+  g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle=`rgba(10,14,26,${0.2+0.8*lit})`;g.fillText('specrails',px+90,33);
+  const sh=P(lp,2*BEAT+0.05,2*BEAT+0.6);if(sh>0&&sh<1){g.save();rr(px,18,180,28,14);g.clip();const sx=px+lerp(-40,220,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.8)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}
+  g.restore()}
+ g.restore()}
+
+/* ---------- scene 1: where to click — sidebar ▸ Add project → the chooser ---------- */
+function sEntry(lt){
+ caption(lt,T('01 · ADD PROJECT','01 · AÑADIR PROYECTO'),T('One button,','Un botón,'),T('three ways.','tres caminos.'),T('Sidebar ▸ Add project, or the welcome screen.','Barra lateral ▸ Add project, o la pantalla de bienvenida.'),T('A mission, an existing repo or a new idea.','Una misión, un repo existente o una idea nueva.'));
+ const ma=eOut(P(lt,1.3,1.65)),ch=chHot(CX,CY),hot=lt>=2.2&&lt<3.4?0:lt>=3.4&&lt<4.6?1:lt>=4.6&&lt<5.8?2:-1;
+ g.save();winInAt(lt,WX,WY,WW,WH,0);
+ desktop(lt,{projects:[{name:'my-saas-app',active:true},{name:'docs-site'}],hotAdd:lt>0.75&&lt<1.45,main:mm=>boardMain(lt,mm,{name:'my-saas-app',cards:SAAS}),
+  modal:m=>{if(ma>0){dim(m,ma);chooserBox(CX,CY,ma,{hot})}}});
+ g.restore();
+ cursorPath(lt,[[0,1500,1000],[0.8,HOT.add[0],HOT.add[1]],[1.1,HOT.add[0],HOT.add[1],1],[1.5,HOT.add[0]+40,HOT.add[1]+10],[2.2,ch[0][0]+150,ch[0][1]+10],[3.4,ch[1][0],ch[1][1]+20],[4.6,ch[2][0],ch[2][1]+20],[6.4,ch[2][0]+80,ch[2][1]+160]])}
+
+/* ---------- scene 2: Talk it through in a mission — the opening card ---------- */
+const IDEA='Add a wishlist to our shop, on the web and in the API.';
+function sMissionA(lt){
+ caption(lt,T('02 · TALK IT THROUGH','02 · HÁBLALO'),T('Not sure where','¿No sabes dónde'),T('the code is?','está el código?'),T('Pick Talk it through in a mission.','Elige Talk it through in a mission.'),T('Tell the agent what you want to achieve.','Cuéntale al agente qué quieres conseguir.'));
+ FX=MX0+60;FW=MW-120;
+ const ch=chHot(CX,CY),ma=1-eIn(P(lt,0.85,1.15)),mission=lt>0.95,sent=lt>4.25,draft=sent?'':typed(IDEA,P(lt,1.9,3.9));
+ const items=[openCard(lt,{p:P(lt,1.0,1.45),started:sent})];
+ if(sent)items.push(dUser(IDEA,{p:P(lt,4.3,4.6)}));
+ if(lt>5.0)items.push(dAgent("I'll look for the code: your Specrails projects first, then your GitHub.",{p:P(lt,5.0,5.35),live:true,lt}));
+ desktop(lt,{projects:[{name:'my-saas-app',active:!mission},{name:'docs-site'}],
+  main:mm=>{if(!mission)boardMain(lt,mm,{name:'my-saas-app',cards:SAAS});else missionMain(lt,mm,{items,draft,focus:lt>1.65&&!sent,press:lt>4.1&&lt<4.24})},
+  modal:m=>{if(ma>0){dim(m,ma);chooserBox(CX,CY,ma,{hot:0,press:lt>0.6&&lt<0.75?0:-1})}}});
+ cursorPath(lt,[[0,ch[0][0]+140,ch[0][1]+30],[0.55,ch[0][0],ch[0][1]],[0.65,ch[0][0],ch[0][1],1],[1.5,CX,MY+MH-48],[1.65,CX,MY+MH-48,1],[3.9,HOT.send[0]-50,HOT.send[1]+26],[4.1,HOT.send[0],HOT.send[1],1],[5.6,HOT.send[0]+30,HOT.send[1]+70]])}
+
+/* ---------- scene 3: the workspace card — approve, clone, project ready, keep going ---------- */
+function sMissionB(lt){
+ caption(lt,T('02 · TALK IT THROUGH','02 · HÁBLALO'),T('It finds the repos.','Encuentra los repos.'),T('You approve.','Tú apruebas.'),T('In your projects, your GitHub, or where you say.','En tus proyectos, tu GitHub o donde le digas.'),T('Cloned or reused, then Explore or Delegate.','Clona o reutiliza; luego Explore o Delegate.'));
+ FX=MX0+60;FW=MW-120;
+ const st=lt<2.6?'review':lt<4.7?'apply':'done',added=lt>4.8;
+ const items=[dUser(IDEA),dAgent('Found them: shop-web is already on this computer, shop-api is on your GitHub. Here is the workspace I propose.',{p:P(lt,0.15,0.5)}),
+  planCard(lt,{p:P(lt,0.55,1.0),st,pct:P(lt,2.8,4.5),col:P(lt,4.7,5.1),press:lt>2.45&&lt<2.6,burst:lt-5.0})];
+ if(lt>5.3)items.push(dAgent('Workspace ready. Explore the change with me, or Delegate it once the intent is clear.',{p:P(lt,5.3,5.6)}));
+ if(lt>5.6)items.push(intentCard(lt,{p:P(lt,5.6,6.0),hot:lt>6.35}));
+ desktop(lt,{projects:[{name:'my-saas-app'},{name:'docs-site'},...(added?[{name:'shop',active:true,a:P(lt,4.8,5.2),setup:1-P(lt,6.9,7.2)}]:[])],
+  main:mm=>missionMain(lt,mm,{items,title:'Wishlist for the shop',sub:added?'shop':'Home'})});
+ if(lt>4.7)flare(MX0+80,MY+300,Math.exp(-(lt-4.7)*3)*0.5,A.success);
+ cursorPath(lt,[[0,1650,1000],[1.2,1650,1000],[2.2,HOT.create[0],HOT.create[1]],[2.45,HOT.create[0],HOT.create[1],1],[3.2,HOT.create[0]+80,HOT.create[1]+90],[5.9,HOT.create[0]+80,HOT.create[1]+90],[6.35,HOT.explore[0],HOT.explore[1]],[7.5,HOT.explore[0]+6,HOT.explore[1]+4]])}
+
+/* ---------- scene 4: Existing project — the form ---------- */
+const P3=[{name:'my-saas-app',active:true},{name:'docs-site'},{name:'shop'}];
+function sExisting(lt){
+ caption(lt,T('03 · EXISTING PROJECT','03 · PROYECTO EXISTENTE'),T('Already have','¿Ya tienes'),T('the code?','el código?'),T('Browse to the folder, or paste its path.','Busca la carpeta o pega su ruta.'),T('Several repos? Multi-repository setup.','¿Varios repos? Multi-repository setup.'));
+ const ch=chHot(CX,CY),ca=eOut(P(lt,0.55,0.85))*(1-P(lt,1.5,1.7)),fa=eOut(P(lt,1.6,1.9)),ext=eIO(P(lt,4.6,5.1));
+ const path=lt>2.75?typed('/Users/me/projects/shop-admin',P(lt,2.75,3.2)):'',name=lt>3.25?'shop-admin':'',G=exGeom(ext);
+ desktop(lt,{projects:P3,hotAdd:lt>0.2&&lt<0.6,main:mm=>boardMain(lt,mm,{name:'my-saas-app',cards:SAAS}),
+  modal:m=>{const a=Math.max(ca,fa);if(a>0)dim(m,a);if(ca>0)chooserBox(CX,CY,ca,{hot:lt>1.0?1:-1,press:lt>1.3&&lt<1.45?1:-1});
+   if(fa>0)existingForm(lt,G,fa,{path,name,ext,pathFocus:lt>2.6&&lt<3.4,pressBrowse:lt>2.5&&lt<2.65,f2:typed('/Users/me/projects/shop-admin-api',P(lt,5.3,6.0))})}});
+ cursorPath(lt,[[0,HOT.add[0]+260,HOT.add[1]+160],[0.3,HOT.add[0],HOT.add[1]],[0.45,HOT.add[0],HOT.add[1],1],[1.15,ch[1][0],ch[1][1]],[1.3,ch[1][0],ch[1][1],1],[2.3,G.browse[0],G.browse[1]],[2.5,G.browse[0],G.browse[1],1],[4.2,G.multi[0],G.multi[1]],[4.45,G.multi[0],G.multi[1],1],[6.6,G.clone[0]+60,G.clone[1]+14],[7.5,G.clone[0]+60,G.clone[1]+14]])}
+
+/* ---------- scene 5: Clone from GitHub → Add project → silent setup ---------- */
+function sClone(lt){
+ caption(lt,T('03 · EXISTING PROJECT','03 · PROYECTO EXISTENTE'),T('Or clone it','O clónalo'),T('from GitHub.','desde GitHub.'),T('Add project: setup runs in the background.','Add project: la preparación corre en segundo plano.'),T('Your repo stays clean.','Tu repo queda limpio.'));
+ const G=exGeom(0),C=clGeom(),cla=eOut(P(lt,0.7,1.0))*(1-P(lt,4.0,4.25));
+ const url=typed('https://github.com/acme/blog-engine',P(lt,1.2,2.1)),dest=lt>2.25?'/Users/me/projects/blog-engine':'',cloning=lt>2.95&&lt<4.0,filled=lt>4.05;
+ const fa=1-eIn(P(lt,5.3,5.6)),added=lt>5.45;
+ desktop(lt,{projects:[{name:'my-saas-app',active:!added},{name:'docs-site'},{name:'shop'},...(added?[{name:'blog-engine',active:true,a:P(lt,5.45,5.8),setup:1-P(lt,7.0,7.3)}]:[])],
+  tip:eOut(P(lt,5.95,6.25))*(1-P(lt,7.0,7.2)),toast:eOut(P(lt,5.5,5.8)),toastText:'Project "blog-engine" registered',
+  main:mm=>{if(!added)boardMain(lt,mm,{name:'my-saas-app',cards:SAAS});else setupMain(lt,mm,{name:'blog-engine',tree:eOut(P(lt,6.0,6.5))})},
+  modal:m=>{if(fa>0){dim(m,fa);existingForm(lt,G,fa,{path:filled?'/Users/me/projects/blog-engine':'',name:filled?'blog-engine':'',pressClone:lt>0.5&&lt<0.65,adding:lt>4.95&&lt<5.35,pressAdd:lt>4.85&&lt<5.0})}
+   if(cla>0){dim(m,cla*0.6);cloneDlg(lt,C,cla,{url,dest,cloning,focus:lt>1.1&&lt<2.2,press:lt>2.8&&lt<2.95})}}});
+ cursorPath(lt,[[0,G.clone[0]+60,G.clone[1]+14],[0.4,G.clone[0],G.clone[1]],[0.5,G.clone[0],G.clone[1],1],[1.0,C.url[0],C.url[1]],[1.1,C.url[0],C.url[1],1],[2.6,C.clone[0],C.clone[1]],[2.8,C.clone[0],C.clone[1],1],[3.6,C.clone[0]+40,C.clone[1]+60],[4.7,G.add[0],G.add[1]],[4.85,G.add[0],G.add[1],1],[5.7,G.add[0]-160,G.add[1]+70],[7.5,G.add[0]-220,G.add[1]+110]])}
+
+/* ---------- scene 6: New project — the Project Builder interview ---------- */
+const APPIDEA='An app that splits trip expenses between friends.';
+const P5=[{name:'my-saas-app'},{name:'docs-site'},{name:'shop'},{name:'blog-engine'}];
+function sBuilderA(lt){
+ caption(lt,T('04 · NEW PROJECT','04 · PROYECTO NUEVO'),T('Start from','Empieza por'),T('an idea.','una idea.'),T('Describe it; the Builder asks a few questions.','Descríbela; el Builder te hace unas preguntas.'),T('The Blueprint fills in as you talk.','El Blueprint se completa mientras habláis.'));
+ FX=BFX;FW=BFW;
+ const ch=chHot(CX,CY),ma=1-eIn(P(lt,0.6,0.9)),bld=lt>0.7,sent=lt>2.85,hero=1-eIn(P(lt,2.85,3.15));
+ const fill=[P(lt,3.5,3.9),P(lt,4.3,4.7),P(lt,5.5,5.9),P(lt,5.9,6.3),P(lt,6.3,6.7),P(lt,6.7,7.1)];
+ const items=[];if(sent)items.push(dUser(APPIDEA,{p:P(lt,2.95,3.25)}));
+ if(lt>3.4)items.push(dAgent('Nice idea. Who will use it, and where? I would suggest a mobile-first web app.',{p:P(lt,3.4,3.7),col:A.highlight}));
+ if(lt>4.6)items.push(dUser('Friends sharing trips. Mobile web is perfect.',{p:P(lt,4.6,4.9)}));
+ if(lt>5.4)items.push(dAgent('Here is my proposal: product, core flow, platform, stack and milestones are in the Blueprint.',{p:P(lt,5.4,5.7),col:A.highlight}));
+ desktop(lt,{projects:P5.map((p,i)=>({...p,active:!bld&&i===0})),
+  main:mm=>{if(!bld)boardMain(lt,mm,{name:'my-saas-app',cards:SAAS});else builderMain(lt,mm,{hero,draft:sent?'':typed(APPIDEA,P(lt,1.2,2.5)),focus:lt>1.05,press:lt>2.7&&lt<2.85,items,fill})},
+  modal:m=>{if(ma>0){dim(m,ma);chooserBox(CX,CY,ma,{hot:2,press:lt>0.4&&lt<0.55?2:-1})}}});
+ cursorPath(lt,[[0,ch[2][0]-90,ch[2][1]+70],[0.35,ch[2][0],ch[2][1]],[0.45,ch[2][0],ch[2][1],1],[0.9,HCX,HBY+40],[1.05,HCX,HBY+40,1],[2.5,HOT.bsend[0],HOT.bsend[1]],[2.7,HOT.bsend[0],HOT.bsend[1],1],[3.6,HOT.bsend[0]+60,HOT.bsend[1]+180],[7.5,HOT.bsend[0]+90,HOT.bsend[1]+220]])}
+
+/* ---------- scene 7: approve → Milestone-1 specs → Create the project ---------- */
+function sBuilderB(lt){
+ caption(lt,T('04 · NEW PROJECT','04 · PROYECTO NUEVO'),T('Approve it,','Apruébalo,'),T('get the specs.','y llegan las specs.'),T('Milestone-1 specs, written and audited.','Specs del Milestone 1, escritas y auditadas.'),T('Nothing touches disk until you confirm.','Nada toca el disco hasta que confirmas.'));
+ FX=BFX;FW=BFW;
+ const approved=lt>1.25,complete=lt>4.4,CM=cmGeom(),ca=eOut(P(lt,4.95,5.3));
+ const ph=lt<2.0?['Outlining the Milestone-1 specs…','turn 1/8',P(lt,1.4,2.0)*0.15]:lt<2.7?['Writing specs 1–2 of 6 in full…','turn 2/8',0.15+P(lt,2.0,2.7)*0.25]:lt<3.4?['Writing specs 3–4 of 6 in full…','turn 3/8',0.4+P(lt,2.7,3.4)*0.25]:lt<4.0?['Writing specs 5–6 of 6 in full…','turn 4/8',0.65+P(lt,3.4,4.0)*0.2]:['Auditing all 6 specs…','turn 5/8',0.85+P(lt,4.0,4.4)*0.15];
+ const nspecs=lt<1.9?0:lt<2.7?2:lt<3.4?4:6;
+ const items=[dAgent('Here is my proposal: product, core flow, platform, stack and milestones are in the Blueprint.',{col:A.highlight}),decisionCard(lt,{p:P(lt,0.1,0.45),taken:approved,press:lt>1.1&&lt<1.25,burst:lt-1.3})];
+ if(lt>1.4&&!complete)items.push(progChip(lt,{p:P(lt,1.4,1.7),text:ph[0],turn:ph[1],prog:ph[2]}));
+ if(complete)items.push(readyBox({p:P(lt,4.4,4.75)}));
+ desktop(lt,{projects:P5,
+  main:mm=>builderMain(lt,mm,{hero:0,items,fill:[1,1,1,1,1,1],compact:true,specs:lt>1.9?nspecs:undefined,complete,ready:complete,pressC:lt>4.75&&lt<4.9}),
+  modal:m=>{if(ca>0){dim(m,ca);commitForm(lt,CM,ca,{press:lt>6.85&&lt<7.0,busy:lt>7.0})}}});
+ cursorPath(lt,[[0,1300,890],[0.45,1300,890],[1.0,HOT.approve[0],HOT.approve[1]],[1.1,HOT.approve[0],HOT.approve[1],1],[1.9,HOT.approve[0]+180,HOT.approve[1]+120],[3.9,HOT.approve[0]+180,HOT.approve[1]+120],[4.6,HOT.cspecs[0],HOT.cspecs[1]],[4.75,HOT.cspecs[0],HOT.cspecs[1],1],[5.5,CM.create[0]-140,CM.create[1]-90],[6.7,CM.create[0],CM.create[1]],[6.85,CM.create[0],CM.create[1],1],[7.5,CM.create[0]+20,CM.create[1]+30]])}
+
+/* ---------- scene 8: Creating your project… → Project created → Launch Milestone 1 → the board ---------- */
+function sCreate(lt){
+ caption(lt,T('04 · NEW PROJECT','04 · PROYECTO NUEVO'),T('On the board,','En el tablero,'),T('ready to work.','listo para trabajar.'),T('The backlog lands on the board, labeled M1.','El backlog llega al tablero con la etiqueta M1.'),T('Launch Milestone 1, or open the project.','Lanza el Milestone 1 o abre el proyecto.'));
+ FX=BFX;FW=BFW;
+ const done=eIO(P(lt,2.9,3.3)),ma=1-eIn(P(lt,4.85,5.15)),board=lt>4.95,reg=lt>2.66;
+ desktop(lt,{projects:[...P5,...(reg?[{name:'splitly',active:board,a:P(lt,2.66,3.0),setup:board?1-P(lt,6.6,6.9):0}]:[])],
+  main:mm=>{if(!board)builderMain(lt,mm,{hero:0,items:[readyBox({})],fill:[1,1,1,1,1,1],compact:true,specs:6,complete:true,ready:true});
+   else boardMain(lt,mm,{name:'splitly',cards:M1S,m1:true,run:lt>5.9?0:-1,appear:i=>eOut(P(lt,5.15+i*0.1,5.55+i*0.1))})},
+  modal:m=>{if(ma>0){dim(m,ma);createModal(lt,ma,{done,doneT:lt-3.0,press:lt>4.6&&lt<4.75})}}});
+ if(lt>3.0)flare(CX,CY-160,Math.exp(-(lt-3.0)*3)*0.6,A.success);
+ cursorPath(lt,[[0,1560,960],[3.6,1560,960],[4.4,HOT.launch[0],HOT.launch[1]],[4.6,HOT.launch[0],HOT.launch[1],1],[5.4,HOT.launch[0]+200,HOT.launch[1]+250],[7.5,HOT.launch[0]+220,HOT.launch[1]+270]])}
+
+/* ---------- scene 9: recap ---------- */
+function sRecap(lt){
+ eyebrow(lt,T('RECAP','RESUMEN'));
+ words(T('Three ways in,','Tres caminos,'),110,370,lt,{size:76,delay:0.1,maxW:600});
+ words(T('one result.','un resultado.'),110,452,lt,{size:76,delay:0.25,accent:'all',maxW:600});
+ const L=[['msgs',T('Mission: the agent finds the repos','Misión: el agente encuentra los repos')],['checkCircle',T('You approve the workspace','Tú apruebas el espacio de trabajo')],['folderGit',T('Existing: a folder or a GitHub clone','Existente: una carpeta o un clon de GitHub')],['refresh',T('Setup runs in the background','La preparación corre en segundo plano')],['sparkles',T('New: from idea to Blueprint','Nuevo: de la idea al Blueprint')],['kanban',T('Milestone 1 ready on the board','Milestone 1 listo en el tablero')]];
+ let last=-1;
+ L.forEach(([ic,l],i)=>{const st=0.7+i*K(1.2),a=eOut(P(lt,st,st+0.35));if(a<=0)return;last=i;const y=530+i*58;g.save();g.globalAlpha*=a;g.translate((1-a)*-30,0);
+  rr(110,y-22,44,44,12);g.fillStyle=B.s2;g.fill();g.strokeStyle=hexA(B.cyan,0.4);g.lineWidth=1.5;g.stroke();ico(ic,120,y-10,24,B.cyan,2);
+  txt(l,172,y,{size:28,weight:600,align:'left',maxW:560});g.restore();burst(132,y,lt-st,B.cyan,8,i*3)});
+ fade(T('Either way, Specrails artifacts live outside your repo.','En todos los casos, los artefactos de Specrails viven fuera de tu repo.'),110,900,lt,4.6,{size:22,weight:500,color:B.muted,align:'left',maxW:800});
+ const ca=eOut(P(lt,0.3,0.9));if(ca>0){g.save();g.translate((1-ca)*60,0);chooserBox(1370,560,ca,{hot:last<0?-1:[0,0,1,1,2,2][last]});g.restore()}}
+
+/* ---------- scene 10: final card ---------- */
+function sFinale(lt,t){
+ const fh=LAST-FIN,hp=lt>fh?Math.exp(-(lt-fh)*6)*0.08:0;
+ wordmark(W/2,H/2-200,4.2*(1+hp),lt*1.6,{glow:24+hp*300,shine:lt>fh?P(lt,fh,fh+0.5):undefined});
+ const up=P(lt,1.6,2.2);if(up>0)txt(typed('specrails.dev',up)+(up<1&&cursorOn(lt)?'▋':''),W/2,H/2+4,{size:56,font:MONO,weight:600,color:B.tc,glow:24,glowColor:'rgba(28,203,226,0.6)'});
+ fade('specrails.dev/learn',W/2,H/2+104,lt,2.6,{size:30,font:MONO,weight:600,color:B.tv});
+ fade(T('Free · Open source · macOS and Windows','Gratis · Open source · macOS y Windows'),W/2,H/2+174,lt,2.85,{size:24,weight:500,color:B.muted});
+ if(lt>2.6)flare(W/2,H/2+104,Math.exp(-(lt-2.6)*3)*0.5,B.violet);
+ const sp=P(lt,fh,fh+0.7);if(sp>0&&sp<1){g.save();g.strokeStyle=B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=B.cyan;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-200,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+
+/* ---------- compositor + cinematic post ---------- */
+const SC=[[0,7.5,sIntro,1],[7.5,15,sEntry,.45],[15,22.5,sMissionA,.45],[22.5,30,sMissionB,.45],[30,37.5,sExisting,.45],[37.5,45,sClone,.45],[45,52.5,sBuilderA,.45],[52.5,60,sBuilderB,.45],[60,67.5,sCreate,.45],[67.5,FIN,sRecap,.8],[FIN,DUR+0.01,sFinale,1]];
+function bgAmt(t){for(let i=0;i<SC.length;i++){const [a,b,,v]=SC[i];if(t>=a&&t<b){const prev=i?SC[i-1][3]:v;return lerp(prev,v,eOut(P(t,a,a+0.6)))}}return 1}
+const bl1=mk(480,270),bl1c=bl1.getContext('2d'),bl2=mk(240,135),bl2c=bl2.getContext('2d'),prevC=mk(W,H),prevX=prevC.getContext('2d');
+const vign=mk(W,H);{const v=vign.getContext('2d');const rg=v.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*1.05);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,0.72)');v.fillStyle=rg;v.fillRect(0,0,W,H)}
+const GRAIN=[0,1,2].map(()=>{const c=mk(256,256),x=c.getContext('2d'),im=x.createImageData(256,256);for(let p=0;p<im.data.length;p+=4){const v=128+(Math.random()-0.5)*110;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}x.putImageData(im,0,0);return g.createPattern(c,'repeat')});
+const FPOS={3.75:[W/2,H/2-90],67.5:[W/2,H*0.4],[FIN]:[W/2,H/2-200],[LAST]:[W/2,H/2-200]};
+function barH(t){return t<1.4?lerp(H/2,64,eOut(P(t,0,1.4))):t>DUR-0.8?lerp(64,H/2,eIn(P(t,DUR-0.8,DUR))):64}
+function draw(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowOffsetY=0;g.setLineDash([]);
+ const ha=hitAmt(t),bi=Math.floor(t*30),sh=ha*12;
+ g.save();g.translate((rnd(bi*3+1)-.5)*sh,(rnd(bi*7+2)-.5)*sh);
+ background(t,bgAmt(t));
+ for(const [a,b,fn] of SC){if(t>=a&&t<b){const lt=t-a,d=b-a,ex=fn===sFinale?0:P(lt,d-0.25,d),en=a===0?1:eOut(P(lt,0,0.3)),s=(1+eIn(ex)*0.45)*lerp(1.05,1,en)*(1+0.03*P(lt,0,d));
+  g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2-lt*1.5,-H/2);g.globalAlpha=(1-ex)*en;fn(lt,t);g.restore();break}}
+ g.restore();
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation='source-over';g.setLineDash([]);
+ if(ha>0.05){g.globalAlpha=0.5*ha;g.drawImage(prevC,0,0);g.globalAlpha=1}
+ bl1c.globalCompositeOperation='copy';bl1c.drawImage(cv,0,0,480,270);bl2c.globalCompositeOperation='copy';bl2c.drawImage(bl1,0,0,240,135);
+ g.globalCompositeOperation='screen';g.globalAlpha=0.3;g.drawImage(bl2,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const h of HITS){const age=t-h;if(age>=0&&age<1.4){const [fx,fy]=FPOS[h]||[W/2,H*0.42];flare(fx,fy,Math.exp(-age*3)*0.85,h===67.5||h===FIN?B.violet:B.cyan);
+  g.save();g.globalCompositeOperation='screen';eglow(lerp(-300,W+300,age/1.4),H*0.32,760,520,(HITS.indexOf(h)%2)?B.violet:B.cyan,0.16*(1-age/1.4));g.restore()}}
+ if(ha>0.01){g.fillStyle=`rgba(220,248,255,${ha*0.22})`;g.fillRect(0,0,W,H)}
+ if(t>TEASE){g.fillStyle=`rgba(5,6,12,${eOut(P(t,TEASE,TEASE+0.4))*0.95})`;g.fillRect(0,0,W,H);const ta=P(t,TEASE+0.3,TEASE+0.55)*(rnd(Math.floor(t*20))>0.12?1:0.35);
+  txt(T('NEXT EPISODE','PRÓXIMO EPISODIO'),W/2,H/2-56,{size:22,font:MONO,weight:600,color:B.cyan,alpha:ta,ls:4});txt(T('Intent → Delegate, in depth ▸','Intent → Delegate, en profundidad ▸'),W/2,H/2+16,{size:58,weight:700,alpha:ta,glow:20,glowColor:'rgba(163,116,219,0.6)'});
+  if(ta>0)flare(W/2,H/2-20,Math.exp(-(t-TEASE-0.3)*2.5)*0.6,B.violet)}
+ prevX.globalCompositeOperation='copy';prevX.drawImage(cv,0,0);
+ g.save();g.globalCompositeOperation='soft-light';const gg=g.createLinearGradient(0,0,W,H);gg.addColorStop(0,'rgba(28,203,226,0.35)');gg.addColorStop(0.5,'rgba(5,6,12,0)');gg.addColorStop(1,'rgba(163,116,219,0.35)');g.fillStyle=gg;g.fillRect(0,0,W,H);g.restore();
+ g.drawImage(vign,0,0);
+ g.save();g.globalCompositeOperation='overlay';g.globalAlpha=0.16;const fi=Math.floor(t*24);g.fillStyle=GRAIN[fi%3];g.translate(-Math.floor(rnd(fi)*256),-Math.floor(rnd(fi+1)*256));g.fillRect(0,0,W+256,H+256);g.restore();
+ const bh=barH(t);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+
+/* ---------- music: synthwave at 128 BPM, synthesized live (Am – F – C – G) ---------- */
+let ac=null,t0=0,started=false,ended=false,timer=null,step=0,nextT=0,rec=null,chunks=[];
+let bus,drums,verb,nbuf,recDest;
+const mtof=m=>440*2**((m-69)/12);
+function setupAudio(){if(ac){try{ac.close()}catch(e){}}ac=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.2;
+ const out=ac.createGain();out.gain.value=0.9;comp.connect(out);out.connect(ac.destination);
+ recDest=ac.createMediaStreamDestination?ac.createMediaStreamDestination():null;if(recDest)out.connect(recDest);
+ drums=ac.createGain();drums.gain.value=0.85;drums.connect(comp);bus=ac.createGain();bus.connect(comp);
+ verb=ac.createConvolver();const len=Math.floor(ac.sampleRate*2.4),ib=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+ verb.buffer=ib;const vg=ac.createGain();vg.gain.value=0.5;verb.connect(vg);vg.connect(comp);
+ nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
+function env(gn,t,v,a,dur){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+a);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function kick(t,v=1){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(44,t+0.12);env(gn,t,v,0.003,0.42);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+0.45);
+ bus.gain.setValueAtTime(0.35,t);bus.gain.linearRampToValueAtTime(1,t+0.22)}
+function nz(t,dur,o={}){const s=ac.createBufferSource();s.buffer=nbuf;s.loop=true;const fl=ac.createBiquadFilter();fl.type=o.type||'highpass';fl.frequency.setValueAtTime(o.f||8000,t);if(o.fEnd)fl.frequency.exponentialRampToValueAtTime(o.fEnd,t+dur);fl.Q.value=o.q||0.7;
+ const gn=ac.createGain(),v=o.v||0.2;if(o.rise){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+dur);gn.gain.linearRampToValueAtTime(0,t+dur+0.03)}else env(gn,t,v,o.a||0.002,dur);
+ s.connect(fl);fl.connect(gn);gn.connect(o.dest||drums);s.start(t,Math.random()*1.5);s.stop(t+dur+0.05)}
+const clap=(t,v=0.5)=>{nz(t,0.18,{type:'bandpass',f:1600,q:0.9,v});nz(t+0.012,0.12,{type:'bandpass',f:1200,q:1,v:v*0.6})};
+const hat=(t,v=0.12,d=0.05)=>nz(t,d,{f:7500,v});
+const crash=t=>nz(t,1.8,{f:4500,v:0.22});
+const riser=(t,d,v)=>nz(t,d,{type:'bandpass',f:300,fEnd:7000,q:2,v,rise:true,dest:bus});
+function impact(t){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+1.2);env(gn,t,0.9,0.005,1.6);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+1.7);nz(t,1.0,{type:'lowpass',f:900,v:0.5});crash(t)}
+function tone(t,m,dur,o={}){const os=ac.createOscillator();os.type=o.type||'sawtooth';os.frequency.value=mtof(m);if(o.det)os.detune.value=o.det;
+ const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.cut||2000,t);if(o.cutEnd)fl.frequency.exponentialRampToValueAtTime(o.cutEnd,t+dur);fl.Q.value=o.q||1;
+ const gn=ac.createGain(),a=o.a||0.005,r=Math.min(o.r||0.08,dur*0.8),v=o.v||0.1;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+a);gn.gain.setValueAtTime(v,t+Math.max(a,dur-r));gn.gain.linearRampToValueAtTime(0,t+dur);
+ os.connect(fl);fl.connect(gn);gn.connect(o.dest||bus);if(o.send){const sg=ac.createGain();sg.gain.value=o.send;gn.connect(sg);sg.connect(verb)}os.start(t);os.stop(t+dur+0.05)}
+/* Ep. 6's own progression and hook: Am – F – C – G, syncopated bass, a six-note hook from bar 20 */
+const CH=[[57,60,64],[57,60,65],[55,60,64],[55,59,62]],ROOT=[45,41,48,43];
+const BASS={0:0,3:12,6:0,8:0,10:12,11:7,14:0},ARP=[0,1,2,3,2,1,0,2,0,1,2,3,1,2,3,2],HOOK={0:2,4:1,6:2,10:0,12:1,14:2};
+/* 44 bars: intro 0-1 · drop 2 · groove 4-35 · recap lift 36-39 · finale 40-42 · final hit 43 */
+function scheduleStep(s,t){
+ const bar=s>>4,st=s&15,ci=bar===43?0:bar%4,ch=CH[ci],root=ROOT[ci];
+ const fill=bar%4===3&&st>=12&&bar>=3&&bar<=39,drumsOn=bar>=2&&bar<=39,fin=bar>=40&&bar<=42,lift=bar>=36&&bar<=39;
+ if(st===0){if([2,36,40,43].includes(bar))impact(t);else if(bar%4===0&&bar>=4&&bar<=32)crash(t);
+  if(bar===0)riser(t,BAR*2,0.22);if(bar>=3&&bar<=31&&bar%4===3)riser(t,BAR,0.15);if(bar===34)riser(t,BAR*2,0.25);if(bar===39||bar===42)riser(t,BAR,0.2)}
+ if(bar===1){const on=st<8?st%4===0:st<12?st%2===0:true;if(on)clap(t,0.12+0.4*(st/16))}
+ if(st===0&&bar<=43){const dur=bar===43?BAR*1.6:BAR,v=bar<2?0.05:fin||bar===43?0.05:0.028;
+  for(const n of ch){tone(t,n,dur,{v,cut:bar<2?lerp(300,1800,bar/2):1400,cutEnd:bar<2?lerp(800,2600,bar/2):0,a:0.1,r:0.35,send:0.5,det:-9});tone(t,n+12,dur,{v:v*0.6,cut:1600,a:0.1,r:0.35,send:0.5,det:9})}
+  if(bar===43)tone(t,33,BAR*1.6,{type:'sine',v:0.3,cut:400,a:0.01,r:1.2})}
+ if(drumsOn){if(st%4===0&&!fill)kick(t);if((st===4||st===12)&&!fill)clap(t,0.5);if(fill)clap(t,0.25+(st-12)*0.12);
+  if(st%4===2)hat(t,bar>=28?0.2:0.12,bar>=28?0.2:0.05);else if(bar>=12&&st%2===1)hat(t,0.05,0.03)}
+ if(fin){if(st===0||st===8)kick(t);if(st===8)clap(t,0.45);if(st%4===2)hat(t,0.08,0.05);if(bar===42&&st>=8)clap(t,0.15+0.4*(st-8)/8);
+  if(st===0){tone(t,root-12,BAR,{v:0.12,cut:600,q:3,a:0.01,r:0.3});tone(t,root-24,BAR,{type:'sine',v:0.25,cut:300,a:0.01,r:0.3})}
+  if(st%2===0){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[ARP[st]]+24,STEP*1.5,{type:'triangle',v:0.04,cut:5000,send:0.6})}}
+ if(drumsOn&&BASS[st]!==undefined){const n=root-12+BASS[st];tone(t,n,STEP*0.9,{v:0.16,cut:900,cutEnd:250,q:6,a:0.003,r:0.05});tone(t,n-12,STEP*0.9,{type:'sine',v:0.22,cut:300,a:0.003,r:0.05})}
+ if(bar>=4&&bar<=39){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[ARP[st]]+12,STEP*0.8,{type:'square',v:bar<36?0.035:0.045,cut:bar<12?1600:bar<28?2800:4500,q:2,a:0.003,r:0.04,send:0.35})}
+ if(bar>=20&&bar<=39&&HOOK[st]!==undefined)tone(t,ch[HOOK[st]]+24,STEP*2,{v:0.045,cut:3200,q:2,send:0.45,det:6});
+ if((lift||fin)&&(st===0||st===8))for(const n of ch)tone(t,n+12,0.24,{v:0.06,cut:4500,cutEnd:900,a:0.002,r:0.12,send:0.4})}
+/* the picture runs on the wall clock; audio follows it, so a muted or blocked AudioContext never freezes the video */
+let w0=0,pausedAt=null,pausedTot=0;const wall=()=>performance.now()/1000;
+const rawClock=()=>(pausedAt??wall())-w0-pausedTot;
+function sched(){if(pausedAt!==null)return;const t=rawClock();while(step<BARS*16){const st=step*STEP;if(st>t+0.25)break;if(st>=t-0.03)scheduleStep(step,ac.currentTime+Math.max(0,st-t)+0.02);step++}}
+
+/* ---------- transport & recording ---------- */
+const params=new URLSearchParams(location.search);let seekT=parseFloat(params.get('t'))||26.5;if(params.get('ui')==='0')ui.classList.add('hide');
+/* ?embed=1 (specrails.dev/videos): no start card, autoplay, and a small "sound on" button if the browser blocks audio */
+const EMBED=params.get('embed')==='1',unmute=document.getElementById('unmute');
+unmute.textContent='🔊 '+{en:'Turn sound on',es:'Activar sonido',fr:'Activer le son',de:'Ton einschalten',pt:'Ativar som',it:'Attiva audio',zh:'开启声音',ja:'音声をオン'}[LANG];
+unmute.addEventListener('click',()=>{if(ac)ac.resume().then(()=>{unmute.style.display='none'}).catch(()=>{})});
+if(EMBED){document.body.classList.add('embed');ui.classList.add('hide')}
+/* Opened as a page of specrails.dev (not embedded): a way back to the site */
+const back=document.getElementById('back');if(!EMBED&&/^\/videos\//.test(location.pathname)){back.style.display='inline-flex';back.textContent='← '+{en:'Back to specrails.dev',es:'Volver a specrails.dev',fr:'Retour à specrails.dev',de:'Zurück zu specrails.dev',pt:'Voltar para specrails.dev',it:'Torna a specrails.dev',zh:'返回 specrails.dev',ja:'specrails.dev に戻る'}[LANG]}
+function startEmbed(){start(false);setTimeout(()=>{if(ac&&ac.state!=='running')unmute.style.display='inline-flex'},500)}
+window.__seek=x=>{seekT=x;started=false};
+function start(record){setupAudio();ac.resume().catch(()=>{});t0=ac.currentTime+0.3;w0=wall()+0.3;pausedAt=null;pausedTot=0;step=0;nextT=t0;clearInterval(timer);timer=setInterval(sched,20);sched();started=true;ended=false;ui.classList.add('hide');dl.style.display='none';msg.textContent=T('The end. Again?','Fin. ¿Otra vez?');
+ if(!record)return;
+ try{const vs=cv.captureStream(60),ms=new MediaStream([...vs.getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])]);
+  const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt=types.find(x=>MediaRecorder.isTypeSupported(x))||'';
+  rec=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:16e6,audioBitsPerSecond:192e3}:{});chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const type=rec.mimeType||mt||'video/webm',blob=new Blob(chunks,{type});dl.href=URL.createObjectURL(blob);dl.download='specrails-ep6.'+(type.includes('mp4')?'mp4':'webm');dl.style.display='inline-flex';
+   msg.textContent=T('Video recorded (','Vídeo grabado (')+(blob.size/1048576).toFixed(1)+' MB).';recdot.style.display='none';rec=null};
+  rec.start(500);recdot.style.display='block'}catch(e){msg.textContent=T('This browser cannot record: ','Este navegador no permite grabar: ')+e.message}}
+function finish(){ended=true;clearInterval(timer);if(rec&&rec.state!=='inactive')rec.stop();playB.textContent=T('↺ Watch again','↺ Ver otra vez');ui.classList.remove('hide');
+ /* Tell specrails.dev/learn the episode ended so it can offer the next one */
+ if(EMBED&&window.parent!==window){try{window.parent.postMessage({type:'specrails:video-ended',episode:1},location.origin)}catch(e){}}}
+playB.addEventListener('click',()=>start(false));
+recB.addEventListener('click',()=>start(true));
+addEventListener('keydown',e=>{if(e.code==='Space'&&started&&!ended){e.preventDefault();if(pausedAt===null){pausedAt=wall();ac.suspend()}else{pausedTot+=wall()-pausedAt;pausedAt=null;ac.resume()}}
+ if(e.key==='f'||e.key==='F'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}});
+function loop(){let t=seekT;if(started){t=Math.max(0,rawClock());if(!ended&&t>=DUR+0.3)finish()}try{draw(Math.min(t,DUR-0.001))}catch(err){console.error(err)}requestAnimationFrame(loop)}
+window.__draw=t=>draw(t);
+const fontsReady=document.fonts?Promise.race([Promise.all(['400 16px Inter','600 16px Inter','800 16px Inter','500 16px "JetBrains Mono"','700 16px "JetBrains Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+fontsReady.then(()=>{loop();if(EMBED)startEmbed()});
+}
+</script>
+</body>
+</html>
