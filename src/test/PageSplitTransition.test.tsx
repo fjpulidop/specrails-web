@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { MemoryRouter, Link, Route, Routes } from "react-router-dom";
-import { PageSplitTransition, isOtherSitePage } from "@/components/PageSplitTransition";
+import { PageSplitTransition, isOtherSitePage, splitsOnTheWayTo } from "@/components/PageSplitTransition";
 
 function mockReducedMotion(reduce: boolean) {
   window.matchMedia = ((query: string) => ({
@@ -87,5 +87,19 @@ describe("isOtherSitePage", () => {
     expect(isOtherSitePage(url("/videos/specrails-ep0.html"), here)).toBe(false);
     expect(isOtherSitePage(url("/companion-app/"), here)).toBe(false);
     expect(isOtherSitePage(new URL("https://github.com/fjpulidop/specrails-desktop"), here)).toBe(false);
+  });
+});
+
+describe("splitsOnTheWayTo", () => {
+  const url = (path: string) => new URL(path, "https://specrails.dev/");
+  const at = (path: string) => url(path) as unknown as Location;
+  it("plays between pages, and into or out of the documentation", () => {
+    expect(splitsOnTheWayTo(url("/download"), at("/"))).toBe(true);
+    expect(splitsOnTheWayTo(url("/docs"), at("/"))).toBe(true);
+    expect(splitsOnTheWayTo(url("/download"), at("/docs/getting-started"))).toBe(true);
+  });
+  it("stays out of the way while reading the documentation", () => {
+    expect(splitsOnTheWayTo(url("/docs/getting-started"), at("/docs"))).toBe(false);
+    expect(splitsOnTheWayTo(url("/docs/pipeline-rails-and-jobs"), at("/docs/getting-started"))).toBe(false);
   });
 });

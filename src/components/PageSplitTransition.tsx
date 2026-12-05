@@ -224,6 +224,17 @@ export function isOtherSitePage(url: URL, current: Location) {
   return true;
 }
 
+const inDocs = (pathname: string) => pathname === "/docs" || pathname.startsWith("/docs/");
+
+/**
+ * Whether moving to a URL plays the split. Every page change does, except
+ * moving within the documentation: people read it calmly, page after page.
+ */
+export function splitsOnTheWayTo(url: URL, current: Location) {
+  if (!isOtherSitePage(url, current)) return false;
+  return !(inDocs(current.pathname) && inDocs(url.pathname));
+}
+
 /**
  * Splits the page in view down the middle: two still copies of it, cut at the
  * centre line, slide apart while the next page comes forward behind them.
@@ -291,7 +302,7 @@ export function PageSplitTransition({ preload }: { preload?: (pathname: string) 
       const anchor = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!anchor || (anchor.target && anchor.target !== "_self") || anchor.hasAttribute("download")) return;
       const url = new URL(anchor.href, window.location.href);
-      if (!isOtherSitePage(url, window.location)) return;
+      if (!splitsOnTheWayTo(url, window.location)) return;
       event.preventDefault();
       void splitInto(() => navigate(`${url.pathname}${url.search}${url.hash}`), preload ? () => preload(url.pathname) : undefined);
     };
