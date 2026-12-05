@@ -234,7 +234,7 @@ const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14
 const P2={};
 function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
 
-/* ---------- the real logo: the gradient pill with an arrow cut through it (SpecrailsLogo.tsx) ---------- */
+/* ---------- the real logo: the flat white pill with an arrow cut through it (SpecrailsLogo.tsx) ---------- */
 /* The arrow is a negative-space chevron; `tip` is its left edge's tip as a fraction of the pill
    width (rest: MARK_REST). The pill is drawn on an offscreen layer so the cut is a real hole. */
 const MARK_REST=0.574,MARK_OFF=document.createElement('canvas'),MARK_G=MARK_OFF.getContext('2d');
@@ -244,16 +244,15 @@ function markPill(x,y,w,h,tip,o={}){
  const c=MARK_G;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,cw,ch);
  c.setTransform(sc,0,0,sc,0,0);c.translate(pad,pad);
  const r=h/2,pill=()=>{c.beginPath();if(c.roundRect)c.roundRect(0,0,w,h,r);else c.rect(0,0,w,h)};
- const gr=c.createLinearGradient(0,0,w,0);(o.cols||[B.cyan,B.violet]).forEach((col,i,a)=>gr.addColorStop(i/(a.length-1),col));
+ const gr=c.createLinearGradient(0,0,w,0);(o.cols||['#ffffff','#ffffff']).forEach((col,i,a)=>gr.addColorStop(i/(a.length-1),col));
  pill();c.fillStyle=gr;c.fill();
- const gl=o.gloss??0.32;if(gl>0){const gg=c.createLinearGradient(0,h*0.08,0,h*0.45);gg.addColorStop(0,`rgba(255,255,255,${gl})`);gg.addColorStop(1,'rgba(255,255,255,0)');c.beginPath();if(c.roundRect)c.roundRect(h*0.2,h*0.08,w-h*0.4,h*0.36,h*0.18);else c.rect(h*0.2,h*0.08,w-h*0.4,h*0.36);c.fillStyle=gg;c.fill()}
+ const gl=o.gloss??0;if(gl>0){const gg=c.createLinearGradient(0,h*0.08,0,h*0.45);gg.addColorStop(0,`rgba(255,255,255,${gl})`);gg.addColorStop(1,'rgba(255,255,255,0)');c.beginPath();if(c.roundRect)c.roundRect(h*0.2,h*0.08,w-h*0.4,h*0.36,h*0.18);else c.rect(h*0.2,h*0.08,w-h*0.4,h*0.36);c.fillStyle=gg;c.fill()}
  if(o.shine>0&&o.shine<1){const sx=lerp(-0.25*w,1.25*w,o.shine),sg=c.createLinearGradient(sx-h*0.8,0,sx+h*0.8,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');c.save();pill();c.clip();c.fillStyle=sg;c.fillRect(sx-h*0.8,0,h*1.6,h);c.restore()}
  const ax=tip*w,cy=h/2,hw=0.495*h,ext=h*1.2;
  c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.beginPath();
  c.moveTo(ax-(cy+ext),-ext);c.lineTo(ax,cy);c.lineTo(ax-(cy+ext),h+ext);c.lineTo(ax-(cy+ext)+hw,h+ext);c.lineTo(ax+hw,cy);c.lineTo(ax-(cy+ext)+hw,-ext);c.closePath();c.fill();
  c.globalCompositeOperation='source-over';
  g.save();if(o.alpha!==undefined)g.globalAlpha*=o.alpha;
- if(o.glow){g.shadowColor=o.glowColor||'rgba(28,203,226,0.8)';g.shadowBlur=o.glow}
  g.drawImage(MARK_OFF,0,0,cw,ch,x-pad,y-pad,w+2*pad,h+2*pad);g.restore()}
 /* The arrow's travel loop (same keyframes as the app's RailMark `travel`): it leaves past the right
    end, re-enters from the left and decelerates into its rest. Returns the tip fraction. */
@@ -270,7 +269,7 @@ function wordmark(cx,cy,s,k,o={}){
  markPill(-w/2,-h/2,w,h,tip,{alpha:grow,glow:o.glow??16,shine:sh});
  g.restore()}
 function railMark(cx,cy,w,t){const h=w*80/384,pw=w*352/384;
- markPill(cx-pw/2,cy-h/2,pw,h,markTravel(t),{cols:[A.primary,A.violet],gloss:0})}
+ markPill(cx-pw/2,cy-h/2,pw,h,markTravel(t),{gloss:0})}
 
 /* ---------- background: hero glow, volumetric haze, dust (no rays, no rails) ---------- */
 const DUST=Array.from({length:90},(_,i)=>({x:rnd(i)*W,y:rnd(i+300)*H,r:rnd(i+600)<0.85?0.8+rnd(i+7)*2.2:12+rnd(i+8)*28,vy:6+rnd(i+9)*22,vx:(rnd(i+10)-.5)*10,ph:rnd(i+11)*TAU,c:rnd(i+12)<0.6?B.cyan:B.violet}));

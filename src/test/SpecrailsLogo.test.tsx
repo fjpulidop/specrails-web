@@ -40,17 +40,19 @@ describe("SpecrailsLogo", () => {
     expect(svg).toHaveClass("brand-mark");
   });
 
-  it("cuts the arrow out of the gradient pill through a mask", () => {
+  it("cuts the arrow out of a flat white pill through a mask", () => {
     const { container } = render(<SpecrailsLogo />);
 
     const mask = container.querySelector("mask");
-    const group = container.querySelector("g[mask]");
+    const pill = container.querySelector("rect[mask]");
     expect(mask).not.toBeNull();
-    expect(group?.getAttribute("mask")).toBe(`url(#${mask?.id})`);
+    expect(pill?.getAttribute("mask")).toBe(`url(#${mask?.id})`);
+    expect(pill?.getAttribute("fill")).toBe("hsl(var(--foreground))");
+    expect(container.querySelector("linearGradient")).toBeNull();
     expect(container.querySelector("[data-testid='specrails-logo-cut']")).not.toBeNull();
   });
 
-  it("gives every instance its own gradient and mask ids", () => {
+  it("gives every instance its own mask id", () => {
     const { container } = render(
       <>
         <SpecrailsLogo />

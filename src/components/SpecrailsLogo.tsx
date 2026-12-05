@@ -7,8 +7,8 @@ const VIEW_W = 372;
 const VIEW_H = 84;
 
 /**
- * The canonical Specrails mark: a glossy cyan→violet pill with a negative-space
- * arrow cut. No wordmark — the mark stands alone. The single source of truth
+ * The canonical Specrails mark: a flat white pill with a negative-space arrow
+ * cut (a real hole). No wordmark — the mark stands alone. The single source of truth
  * for the in-page logo (navbar, footer, video posters). Decorative: pair it
  * with an accessible label ("Specrails") on the wrapping link.
  *
@@ -26,8 +26,6 @@ export function SpecrailsLogo({
 }) {
   // Unique ids so several instances on one page don't collide.
   const id = useId();
-  const pillId = `${id}pill`;
-  const glossId = `${id}gloss`;
   const cutId = `${id}cut`;
   const reducedMotion = useReducedMotion();
   const animate = animated && !reducedMotion;
@@ -43,14 +41,6 @@ export function SpecrailsLogo({
       data-animated={animate ? "true" : undefined}
     >
       <defs>
-        <linearGradient id={pillId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#1ccbe2" />
-          <stop offset="100%" stopColor="#a374db" />
-        </linearGradient>
-        <linearGradient id={glossId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
         <mask id={cutId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H}>
           <rect width={VIEW_W} height={VIEW_H} fill="#fff" />
           <polyline
@@ -75,10 +65,7 @@ export function SpecrailsLogo({
           </polyline>
         </mask>
       </defs>
-      <g mask={`url(#${cutId})`}>
-        <rect width={VIEW_W} height={VIEW_H} rx={VIEW_H / 2} fill={`url(#${pillId})`} />
-        <rect x="16" y="8" width="340" height="28" rx="14" fill={`url(#${glossId})`} />
-      </g>
+      <rect width={VIEW_W} height={VIEW_H} rx={VIEW_H / 2} fill="hsl(var(--foreground))" mask={`url(#${cutId})`} />
     </svg>
   );
 }
