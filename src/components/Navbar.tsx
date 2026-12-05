@@ -60,14 +60,22 @@ const Navbar = () => {
     >
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8 xl:px-0">
         {/* Logo — the Specrails mark (always visible). */}
-        <a
-          href="/"
+        <Link
+          to="/"
           data-logo="nav"
           className="flex items-center"
           aria-label="Specrails"
+          onClick={(event) => {
+            // Already on the landing page (maybe at a section, /#companion):
+            // glide back to the top instead of reloading it.
+            if (location.pathname !== "/") return;
+            event.preventDefault();
+            if (location.hash) history.replaceState(history.state, "", "/");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
         >
           <SpecrailsLogo height={28} animated />
-        </a>
+        </Link>
 
         {/* Desktop nav — tidy groups + single gradient CTA */}
         <div className="hidden lg:flex items-center gap-1 lg:gap-2">
