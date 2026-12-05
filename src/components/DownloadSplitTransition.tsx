@@ -3,6 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const DURATION_MS = 900;
+/** The disintegration masks (index.css `.page-split__half--*`). An unloaded
+ *  mask would hide a half outright, so they are fetched ahead of any click. */
+const MASKS = ["/fx/split-left.png", "/fx/split-right.png"];
+let masksReady: Promise<unknown> | null = null;
+function loadMasks() {
+  masksReady ??= Promise.all(MASKS.map((src) => {
+    const image = new Image();
+    image.src = src;
+    return image.decode().catch(() => undefined);
+  }));
+  return masksReady;
+}
 
 /** Copies what canvases show (cloneNode leaves them blank). */
 function copyCanvases(from: HTMLElement, to: HTMLElement) {
@@ -28,6 +40,7 @@ function copyCanvases(from: HTMLElement, to: HTMLElement) {
 async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
   const root = document.getElementById("root");
   if (!root) return go();
+  await loadMasks();
   const layer = document.createElement("div");
   layer.className = "page-split";
   layer.setAttribute("aria-hidden", "true");
@@ -74,6 +87,7 @@ export function DownloadSplitTransition({ preload }: { preload?: () => Promise<u
 
   useEffect(() => {
     if (reducedMotion) return;
+    void loadMasks();
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
