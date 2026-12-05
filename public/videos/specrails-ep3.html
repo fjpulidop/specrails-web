@@ -234,20 +234,43 @@ const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14
 const P2={};
 function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
 
-/* ---------- the real logo: rails + gradient pill (SpecrailsLogo.tsx) ---------- */
+/* ---------- the real logo: the gradient pill with an arrow cut through it (SpecrailsLogo.tsx) ---------- */
+/* The arrow is a negative-space chevron; `tip` is its left edge's tip as a fraction of the pill
+   width (rest: MARK_REST). The pill is drawn on an offscreen layer so the cut is a real hole. */
+const MARK_REST=0.574,MARK_OFF=document.createElement('canvas'),MARK_G=MARK_OFF.getContext('2d');
+function markPill(x,y,w,h,tip,o={}){
+ const m=g.getTransform(),sc=Math.max(0.01,Math.hypot(m.a,m.b)),pad=4,cw=Math.ceil((w+2*pad)*sc),ch=Math.ceil((h+2*pad)*sc);
+ if(MARK_OFF.width<cw)MARK_OFF.width=cw;if(MARK_OFF.height<ch)MARK_OFF.height=ch;
+ const c=MARK_G;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,cw,ch);
+ c.setTransform(sc,0,0,sc,0,0);c.translate(pad,pad);
+ const r=h/2,pill=()=>{c.beginPath();if(c.roundRect)c.roundRect(0,0,w,h,r);else c.rect(0,0,w,h)};
+ const gr=c.createLinearGradient(0,0,w,0);(o.cols||[B.cyan,B.violet]).forEach((col,i,a)=>gr.addColorStop(i/(a.length-1),col));
+ pill();c.fillStyle=gr;c.fill();
+ const gl=o.gloss??0.32;if(gl>0){const gg=c.createLinearGradient(0,h*0.08,0,h*0.45);gg.addColorStop(0,`rgba(255,255,255,${gl})`);gg.addColorStop(1,'rgba(255,255,255,0)');c.beginPath();if(c.roundRect)c.roundRect(h*0.2,h*0.08,w-h*0.4,h*0.36,h*0.18);else c.rect(h*0.2,h*0.08,w-h*0.4,h*0.36);c.fillStyle=gg;c.fill()}
+ if(o.shine>0&&o.shine<1){const sx=lerp(-0.25*w,1.25*w,o.shine),sg=c.createLinearGradient(sx-h*0.8,0,sx+h*0.8,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');c.save();pill();c.clip();c.fillStyle=sg;c.fillRect(sx-h*0.8,0,h*1.6,h);c.restore()}
+ const ax=tip*w,cy=h/2,hw=0.495*h,ext=h*1.2;
+ c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.beginPath();
+ c.moveTo(ax-(cy+ext),-ext);c.lineTo(ax,cy);c.lineTo(ax-(cy+ext),h+ext);c.lineTo(ax-(cy+ext)+hw,h+ext);c.lineTo(ax+hw,cy);c.lineTo(ax-(cy+ext)+hw,-ext);c.closePath();c.fill();
+ c.globalCompositeOperation='source-over';
+ g.save();if(o.alpha!==undefined)g.globalAlpha*=o.alpha;
+ if(o.glow){g.shadowColor=o.glowColor||'rgba(28,203,226,0.8)';g.shadowBlur=o.glow}
+ g.drawImage(MARK_OFF,0,0,cw,ch,x-pad,y-pad,w+2*pad,h+2*pad);g.restore()}
+/* The arrow's travel loop (same keyframes as the app's RailMark `travel`): it leaves past the right
+   end, re-enters from the left and decelerates into its rest. Returns the tip fraction. */
+function markTravel(t,period=2.4){const ph=((t%period)+period)%period/period,out=1.16,inn=-0.32;
+ if(ph<0.3){const e=P(ph,0,0.3);return lerp(MARK_REST,out,e*e*e)}
+ if(ph<0.62){const e=P(ph,0.3,0.62);return lerp(inn,MARK_REST,1-(1-e)**3)}
+ return MARK_REST}
+/* End card: the pill grows in, the arrow runs through it and settles, then the shine sweeps. */
 function wordmark(cx,cy,s,k,o={}){
- const rails=eOut(P(k,0,0.35)),travel=P(k,0.3,0.85),expand=eOut(P(k,0.85,1.15)),txtP=P(k,1.05,1.5),sh=o.shine??P(k,1.6,2.1);
- g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
- g.fillStyle=hexA(B.rail,0.6);rr(4,6,Math.max(0.01,180*rails),6,3);g.fill();rr(184-180*rails,52,Math.max(0.01,180*rails),6,3);g.fill();
- if(k>0.3){let px,pw;if(expand<=0){pw=46;px=lerp(4,184-46,eIO(travel))}else{pw=lerp(46,180,expand);px=lerp(184-46,4,expand)}
-  g.save();g.globalAlpha*=clamp((k-0.3)*6);rr(px,18,pw,28,14);g.shadowColor='rgba(28,203,226,0.75)';g.shadowBlur=(o.glow??16);g.fillStyle=gradX(4,184,[B.cyan,B.violet]);g.fill();g.restore();
-  if(expand>=1){rr(14,21,160,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill()}
-  if(txtP>0){g.save();g.beginPath();g.rect(4,18,lerp(0,180,eOut(txtP)),28);g.clip();g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle='#0a0e1a';g.fillText('specrails',94,33);g.restore()}
-  if(sh>0&&sh<1){g.save();rr(4,18,180,28,14);g.clip();const sx=lerp(-40,224,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}}
+ const grow=eOut(P(k,0,0.35)),run=P(k,0.3,0.9),sh=o.shine??P(k,1.05,1.6);
+ const tip=run<=0?-0.32:lerp(-0.32,MARK_REST,1-(1-run)**3);
+ g.save();g.translate(cx,cy);g.scale(s,s);
+ const w=180*lerp(0.72,1,grow),h=40;
+ markPill(-w/2,-h/2,w,h,tip,{alpha:grow,glow:o.glow??16,shine:sh});
  g.restore()}
-function railMark(cx,cy,w,t){const s=w/384;g.save();g.translate(cx-w/2,cy-91*s);g.scale(s,s);g.translate(-64,-166);
- g.fillStyle='rgba(255,255,255,0.16)';rr(80,182,352,18,9);g.fill();rr(80,314,352,18,9);g.fill();
- const ph=(t%1.6)/1.6,e=1-(1-ph)**3;g.globalAlpha*=clamp(ph/0.12);rr(80+224*e,220,128,72,36);g.fillStyle=gradX(80,432,[A.primary,A.violet]);g.fill();g.restore()}
+function railMark(cx,cy,w,t){const h=w*80/384,pw=w*352/384;
+ markPill(cx-pw/2,cy-h/2,pw,h,markTravel(t),{cols:[A.primary,A.violet],gloss:0})}
 
 /* ---------- background: hero glow, volumetric haze, dust (no rays, no rails) ---------- */
 const DUST=Array.from({length:90},(_,i)=>({x:rnd(i)*W,y:rnd(i+300)*H,r:rnd(i+600)<0.85?0.8+rnd(i+7)*2.2:12+rnd(i+8)*28,vy:6+rnd(i+9)*22,vx:(rnd(i+10)-.5)*10,ph:rnd(i+11)*TAU,c:rnd(i+12)<0.6?B.cyan:B.violet}));
@@ -478,17 +501,14 @@ function sIntro(lt,t){
   fade(T('Specrails without opening the app.','Specrails sin abrir la app.'),W/2,H/2+230,lp,1.75,{size:30,weight:500,color:B.muted,maxW:1400});g.restore()}}
 /* intro logo: rails draw in, the pill rolls in from the left, "specrails" lights up, then the pill rolls off to the right */
 function logoIntro(cx,cy,s,lp){
- const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=eOut(P(lp,0.3,2*BEAT)),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
- g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
- const rx0=4+180*rOut,rw=Math.max(0.01,180*rIn-180*rOut);g.fillStyle=hexA(B.rail,0.6);rr(rx0,6,rw,6,3);g.fill();rr(rx0,52,rw,6,3);g.fill();
- const px=lerp(-182,4,enter)+lerp(0,186,leave);
- if(lp>0.3&&px<184){g.save();g.beginPath();g.rect(4,0,180,64);g.clip();
-  const mv=(1-enter)+leave;if(mv>0.02){const sl=Math.min(150,mv*260),sg=g.createLinearGradient(px-sl,0,px,0);sg.addColorStop(0,'rgba(28,203,226,0)');sg.addColorStop(1,`rgba(28,203,226,${0.5*Math.min(1,mv*2)})`);g.fillStyle=sg;g.fillRect(px-sl,24,sl,16)}
-  g.save();g.globalAlpha*=0.5+0.5*lit;rr(px,18,180,28,14);g.shadowColor='rgba(28,203,226,0.8)';g.shadowBlur=6+lit*26;g.fillStyle=gradX(px,px+180,[B.cyan,B.violet]);g.fill();g.restore();
-  rr(px+10,21,160,9,4.5);g.fillStyle=`rgba(255,255,255,${0.06+0.12*lit})`;g.fill();
-  g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle=`rgba(10,14,26,${0.2+0.8*lit})`;g.fillText('specrails',px+90,33);
-  const sh=P(lp,2*BEAT+0.05,2*BEAT+0.6);if(sh>0&&sh<1){g.save();rr(px,18,180,28,14);g.clip();const sx=px+lerp(-40,220,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.8)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}
-  g.restore()}
+ const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=P(lp,0.3,2*BEAT),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
+ /* The pill lights up in place; the arrow enters from the left, settles at its rest on the beat,
+    then leaves through the right before the pill fades out. */
+ const tip=leave>0?lerp(MARK_REST,1.16,leave):lerp(-0.32,MARK_REST,1-(1-enter)**3);
+ const sh=P(lp,2*BEAT+0.05,2*BEAT+0.6);
+ g.save();g.translate(cx,cy);g.scale(s,s);
+ const w=180*lerp(0.9,1,rIn),h=40;
+ markPill(-w/2,-h/2,w,h,tip,{alpha:rIn*(1-rOut)*(0.55+0.45*lit),glow:6+lit*26,shine:sh});
  g.restore()}
 
 /* ---------- scene 2: connect (Settings ▸ MCP + the one-command connect) ---------- */
