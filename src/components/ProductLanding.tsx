@@ -172,7 +172,8 @@ export function ProductWorkflow() {
             className="mr-1 h-4 w-4 text-brand-violet"
             aria-hidden="true"
           />
-          {["Implement", "Loop gallery", "Your own loops"].map(
+          {/* Built-in loops shipped by Specrails Desktop (loop-factory.ts). */}
+          {["Implement", "Fix PR CI", "Test in Mobile Device"].map(
             (name) => (
               <span
                 key={name}

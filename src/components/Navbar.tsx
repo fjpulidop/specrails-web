@@ -23,6 +23,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import SpecrailsLogo from "@/components/SpecrailsLogo";
 import { PRODUCT_COPY } from "@/lib/product-copy";
+import { VIDEOS_COPY } from "@/lib/videos-copy";
 
 // openspec: hero-redesign-hub-primary
 
@@ -64,11 +65,12 @@ const Navbar = () => {
   const navLinkClass =
     "text-sm text-muted-foreground hover:text-foreground transition-colors";
 
-  const sectionLinks = [
+  const sectionLinks: { label: string; href: string; route?: boolean }[] = [
     { label: nav.product, href: "/#product" },
     { label: copy.workflow, href: "/#specs" },
-    { label: "Companion", href: "/companion-app/" },
-  ] as const;
+    { label: VIDEOS_COPY[languageId].nav, href: "/learn", route: true },
+    { label: "Companion", href: "/#companion" },
+  ];
 
   return (
     <nav
@@ -94,11 +96,17 @@ const Navbar = () => {
         {/* Desktop nav — tidy groups + single gradient CTA */}
         <div className="hidden lg:flex items-center gap-1 lg:gap-2">
           {/* Product story */}
-          {sectionLinks.map((l) => (
-            <a key={l.href} href={l.href} className={cn(navLinkClass, "px-2")}>
-              {l.label}
-            </a>
-          ))}
+          {sectionLinks.map((l) =>
+            l.route ? (
+              <Link key={l.href} to={l.href} className={cn(navLinkClass, "px-2")}>
+                {l.label}
+              </Link>
+            ) : (
+              <a key={l.href} href={l.href} className={cn(navLinkClass, "px-2")}>
+                {l.label}
+              </a>
+            ),
+          )}
 
           {/* Group 3: docs */}
           <span className="px-2">
@@ -175,12 +183,21 @@ const Navbar = () => {
                 </div>
                 {sectionLinks.map((l) => (
                   <SheetClose asChild key={l.href}>
-                    <a
-                      href={l.href}
-                      className="flex items-center rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-surface-2 transition-colors"
-                    >
-                      {l.label}
-                    </a>
+                    {l.route ? (
+                      <Link
+                        to={l.href}
+                        className="flex items-center rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-surface-2 transition-colors"
+                      >
+                        {l.label}
+                      </Link>
+                    ) : (
+                      <a
+                        href={l.href}
+                        className="flex items-center rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-surface-2 transition-colors"
+                      >
+                        {l.label}
+                      </a>
+                    )}
                   </SheetClose>
                 ))}
 

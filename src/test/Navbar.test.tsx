@@ -42,9 +42,10 @@ describe("Navbar", () => {
       "href",
       "/#specs",
     );
+    /* Companion scrolls to the landing section; the app itself lives at /companion-app/. */
     expect(screen.getByRole("link", { name: /^companion$/i })).toHaveAttribute(
       "href",
-      "/companion-app/",
+      "/#companion",
     );
   });
 

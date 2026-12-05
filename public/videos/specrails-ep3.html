@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specrails Ep. 4 — Specrails over MCP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic how-to, same stadium-synth tempo as the series, premium and precise
+   IDEA: Specrails driven from Claude Code and Codex over MCP while the Desktop window reacts live
+   PICTURE: 1920x1080 canvas with letterbox, grain and bloom; agent terminals beside the recreated app (Settings ▸ MCP, Rails, Mission, Review)
+   COLOUR and TYPE: specrails.dev tokens (#05060c, cyan #1ccbe2 → violet #a374db); Inter + JetBrains Mono
+   SOURCE: specrails-desktop docs/agents/mcp.md, docs/mcp.md, server/mcp/v2 (tools, envelope, confirm, i18n/en), client/src/locales/en/mcp.json */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eeeef5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:#000}
+#ui{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .3s}
+#ui.hide{opacity:0;pointer-events:none}
+.card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 38px;border-radius:24px;background:#0c0e18;border:1px solid hsl(228 20% 16%);box-shadow:0 24px 60px -20px rgba(28,203,226,.4);text-align:center;max-width:min(520px,90vw)}
+.card h1{margin:0;font-size:28px;font-weight:700;color:#eeeef5}
+.card p{margin:0;color:#9b9bab;font-size:14px;line-height:1.5}
+button,.btn{font:600 16px/1 Inter,-apple-system,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+#play{background:linear-gradient(120deg,hsl(188 80% 52%),hsl(212 70% 60%) 45%,hsl(268 56% 66%));color:#05060c}
+#rec{background:transparent;color:#eeeef5;border:1px solid hsl(228 20% 22%)}
+#dl{background:hsl(150 64% 45%);color:#05060c}
+button:focus-visible,.btn:focus-visible{outline:3px solid #1ccbe2;outline-offset:3px}
+.embed #rec,.embed #langs,.embed #keys,.embed #dl{display:none!important}
+#unmute{position:fixed;right:18px;bottom:18px;display:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(28,203,226,.5);background:rgba(12,14,24,.85);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;backdrop-filter:blur(6px);cursor:pointer}
+#back{position:fixed;left:16px;top:14px;display:none;min-height:40px;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,24,.75);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;text-decoration:none;backdrop-filter:blur(6px);z-index:5}#back:hover{border-color:rgba(28,203,226,.6)}
+#recdot{position:fixed;top:14px;right:16px;font:600 13px/1 ui-monospace,Menlo,monospace;color:#e85530;display:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div id="ui"><div class="card">
+ <h1>Specrails · Ep. 4</h1>
+ <p id="msg">An 84-second episode. Turn the sound up.</p>
+ <button id="play">▶ Play with music</button>
+ <button id="rec">⏺ Record video (MP4/WebM)</button>
+ <a id="dl" class="btn" style="display:none">⬇ Download video</a>
+ <p id="keys">Space: pause · F: fullscreen</p>
+ <p id="langs" style="font-size:13px;line-height:1.9"></p>
+</div></div>
+<div id="recdot">● REC</div>
+<a id="back" href="/learn">←</a>
+<button id="unmute" type="button">🔊</button>
+<script>
+{
+/* language: ?lang=xx picks one of the eight languages specrails.dev supports (en, es, fr, de, pt, it, zh, ja) */
+const LANGS={en:'English',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',zh:'中文',ja:'日本語'};
+const LANG=(q=>LANGS[q]?q:'en')((new URLSearchParams(location.search).get('lang')||'en').toLowerCase());
+/* translations keyed by the English text (Spanish is passed inline to T). Terminal and app UI stay English: it is the real tool output. */
+const I18N={
+fr:{"An 84-second episode. Turn the sound up.":"Un épisode de 84 secondes. Montez le son.","▶ Play with music":"▶ Lire avec la musique","⏺ Record video (MP4/WebM)":"⏺ Enregistrer la vidéo (MP4/WebM)","⬇ Download video":"⬇ Télécharger la vidéo","Space: pause · F: fullscreen":"Espace : pause · F : plein écran",
+ "connecting your agent…":"connexion de votre agent…","EP. 4":"ÉP. 4","Specrails over MCP":"Specrails via MCP","Specrails without opening the app.":"Specrails sans ouvrir l’app.",
+ "01 · CONNECT":"01 · CONNEXION","One command.":"Une commande.","Or one click.":"Ou un clic.","Settings ▸ MCP ▸ Connect, for Claude Code or Codex.":"Settings ▸ MCP ▸ Connect, pour Claude Code ou Codex.","Backed up first. No token in the config.":"Sauvegarde d’abord. Aucun token dans la config.",
+ "02 · START MY DAY":"02 · DÉBUT DE JOURNÉE","Ask what":"Demandez ce qui","needs you.":"vous attend.","Overview and inbox, most urgent first.":"Vue d’ensemble et inbox, le plus urgent d’abord.",
+ "03 · ANSWER":"03 · RÉPONDRE","Answer from":"Répondez","the keyboard.":"au clavier.","Every decision arrives as a menu.":"Chaque décision arrive sous forme de menu.","Recommended first. Your own words work too.":"La recommandée d’abord. Vos propres mots marchent aussi.",
+ "04 · START WORK":"04 · LANCER","Start an Intent":"Lancez un Intent","from your agent.":"depuis votre agent.","It builds in an isolated worktree.":"Il construit dans un worktree isolé.",
+ "05 · HAND OFF":"05 · PASSER LA MAIN","Hand off.":"Passez la main.","A rail delivers.":"Un rail livre.","The built diff becomes a spec,":"Le diff construit devient une spec,","verified, reviewed, ready to ship.":"vérifiée, relue, prête à livrer.",
+ "06 · WAIT":"06 · ATTENDRE","Just wait.":"Patientez.","Never poll.":"Sans jamais sonder.","specrails_wait blocks up to 45 s,":"specrails_wait bloque jusqu’à 45 s,","and the app stays in sync.":"et l’app reste synchronisée.",
+ "07 · DECIDE":"07 · DÉCIDER","Decide":"Décidez","the delivery.":"de la livraison.","Offers come from the app’s own rules,":"Les options viennent des règles de l’app,","the recommended one first.":"la recommandée d’abord.",
+ "08 · CONFIRM":"08 · CONFIRMER","Nothing ships":"Rien ne part","without your yes.":"sans votre oui.","PRs, merges and deletions always ask.":"PR, merges et suppressions demandent toujours.","The token only works for what you saw.":"Le token ne vaut que pour ce que vous avez vu.",
+ "RECAP":"RÉCAP","Your agent drives.":"Votre agent pilote.","You decide.":"Vous décidez.","Connect":"Connecter","Brief":"Briefing","Triage":"Trier","Start":"Lancer","Wait":"Attendre","Decide":"Décider","In Claude Code or Codex · answers in your language":"Dans Claude Code ou Codex · réponses dans votre langue",
+ "Ask.":"Demandez.","Wait.":"Attendez.","Ship.":"Livrez.","Works with Claude and Codex":"Compatible avec Claude et Codex","Free · Open source · macOS and Windows":"Gratuit · Open source · macOS et Windows","NEXT EPISODE":"PROCHAIN ÉPISODE","Plugins ▸":"Plugins ▸",
+ "The end. Again?":"Fin. On recommence ?","Video recorded (":"Vidéo enregistrée (","This browser cannot record: ":"Ce navigateur ne peut pas enregistrer : ","↺ Watch again":"↺ Revoir"},
+de:{"An 84-second episode. Turn the sound up.":"Eine 84-Sekunden-Episode. Ton an!","▶ Play with music":"▶ Mit Musik abspielen","⏺ Record video (MP4/WebM)":"⏺ Video aufnehmen (MP4/WebM)","⬇ Download video":"⬇ Video herunterladen","Space: pause · F: fullscreen":"Leertaste: Pause · F: Vollbild",
+ "connecting your agent…":"dein Agent wird verbunden…","EP. 4":"EP. 4","Specrails over MCP":"Specrails über MCP","Specrails without opening the app.":"Specrails, ohne die App zu öffnen.",
+ "01 · CONNECT":"01 · VERBINDEN","One command.":"Ein Befehl.","Or one click.":"Oder ein Klick.","Settings ▸ MCP ▸ Connect, for Claude Code or Codex.":"Settings ▸ MCP ▸ Connect, für Claude Code oder Codex.","Backed up first. No token in the config.":"Erst ein Backup. Kein Token in der Config.",
+ "02 · START MY DAY":"02 · TAGESSTART","Ask what":"Frag, was","needs you.":"auf dich wartet.","Overview and inbox, most urgent first.":"Überblick und Inbox, das Dringendste zuerst.",
+ "03 · ANSWER":"03 · ANTWORTEN","Answer from":"Antworte","the keyboard.":"per Tastatur.","Every decision arrives as a menu.":"Jede Entscheidung kommt als Menü.","Recommended first. Your own words work too.":"Die Empfehlung zuerst. Eigene Worte gehen auch.",
+ "04 · START WORK":"04 · ARBEIT STARTEN","Start an Intent":"Starte einen Intent","from your agent.":"aus deinem Agenten.","It builds in an isolated worktree.":"Er baut in einem isolierten Worktree.",
+ "05 · HAND OFF":"05 · ÜBERGEBEN","Hand off.":"Übergib.","A rail delivers.":"Eine Rail liefert.","The built diff becomes a spec,":"Der gebaute Diff wird zur Spec,","verified, reviewed, ready to ship.":"geprüft, reviewt, bereit zum Ausliefern.",
+ "06 · WAIT":"06 · WARTEN","Just wait.":"Einfach warten.","Never poll.":"Kein Polling.","specrails_wait blocks up to 45 s,":"specrails_wait blockiert bis zu 45 s,","and the app stays in sync.":"und die App bleibt synchron.",
+ "07 · DECIDE":"07 · ENTSCHEIDEN","Decide":"Entscheide","the delivery.":"über die Lieferung.","Offers come from the app’s own rules,":"Die Optionen kommen aus den Regeln der App,","the recommended one first.":"die empfohlene zuerst.",
+ "08 · CONFIRM":"08 · BESTÄTIGEN","Nothing ships":"Nichts geht raus","without your yes.":"ohne dein Ja.","PRs, merges and deletions always ask.":"PRs, Merges und Löschungen fragen immer.","The token only works for what you saw.":"Das Token gilt nur für das, was du gesehen hast.",
+ "RECAP":"RÜCKBLICK","Your agent drives.":"Dein Agent steuert.","You decide.":"Du entscheidest.","Connect":"Verbinden","Brief":"Überblick","Triage":"Sichten","Start":"Starten","Wait":"Warten","Decide":"Entscheiden","In Claude Code or Codex · answers in your language":"In Claude Code oder Codex · Antworten in deiner Sprache",
+ "Ask.":"Frag.","Wait.":"Warte.","Ship.":"Liefere.","Works with Claude and Codex":"Funktioniert mit Claude und Codex","Free · Open source · macOS and Windows":"Kostenlos · Open Source · macOS und Windows","NEXT EPISODE":"NÄCHSTE EPISODE","Plugins ▸":"Plugins ▸",
+ "The end. Again?":"Ende. Nochmal?","Video recorded (":"Video aufgenommen (","This browser cannot record: ":"Dieser Browser kann nicht aufnehmen: ","↺ Watch again":"↺ Nochmal ansehen"},
+pt:{"An 84-second episode. Turn the sound up.":"Um episódio de 84 segundos. Aumente o som.","▶ Play with music":"▶ Reproduzir com música","⏺ Record video (MP4/WebM)":"⏺ Gravar vídeo (MP4/WebM)","⬇ Download video":"⬇ Baixar vídeo","Space: pause · F: fullscreen":"Espaço: pausa · F: tela cheia",
+ "connecting your agent…":"conectando seu agente…","EP. 4":"EP. 4","Specrails over MCP":"Specrails via MCP","Specrails without opening the app.":"Specrails sem abrir o app.",
+ "01 · CONNECT":"01 · CONECTAR","One command.":"Um comando.","Or one click.":"Ou um clique.","Settings ▸ MCP ▸ Connect, for Claude Code or Codex.":"Settings ▸ MCP ▸ Connect, para Claude Code ou Codex.","Backed up first. No token in the config.":"Backup primeiro. Nenhum token na config.",
+ "02 · START MY DAY":"02 · COMEÇAR O DIA","Ask what":"Pergunte o que","needs you.":"precisa de você.","Overview and inbox, most urgent first.":"Visão geral e inbox, o mais urgente primeiro.",
+ "03 · ANSWER":"03 · RESPONDER","Answer from":"Responda","the keyboard.":"pelo teclado.","Every decision arrives as a menu.":"Cada decisão chega como um menu.","Recommended first. Your own words work too.":"A recomendada primeiro. Suas palavras também valem.",
+ "04 · START WORK":"04 · COMEÇAR","Start an Intent":"Inicie um Intent","from your agent.":"pelo seu agente.","It builds in an isolated worktree.":"Ele constrói em um worktree isolado.",
+ "05 · HAND OFF":"05 · PASSAR ADIANTE","Hand off.":"Passe adiante.","A rail delivers.":"Um trilho entrega.","The built diff becomes a spec,":"O diff construído vira uma spec,","verified, reviewed, ready to ship.":"verificada, revisada, pronta para entregar.",
+ "06 · WAIT":"06 · ESPERAR","Just wait.":"Só espere.","Never poll.":"Sem polling.","specrails_wait blocks up to 45 s,":"specrails_wait bloqueia até 45 s,","and the app stays in sync.":"e o app fica em sincronia.",
+ "07 · DECIDE":"07 · DECIDIR","Decide":"Decida","the delivery.":"a entrega.","Offers come from the app’s own rules,":"As opções vêm das regras do próprio app,","the recommended one first.":"a recomendada primeiro.",
+ "08 · CONFIRM":"08 · CONFIRMAR","Nothing ships":"Nada é entregue","without your yes.":"sem o seu sim.","PRs, merges and deletions always ask.":"PRs, merges e exclusões sempre perguntam.","The token only works for what you saw.":"O token só vale para o que você viu.",
+ "RECAP":"RESUMO","Your agent drives.":"Seu agente conduz.","You decide.":"Você decide.","Connect":"Conectar","Brief":"Panorama","Triage":"Triar","Start":"Iniciar","Wait":"Esperar","Decide":"Decidir","In Claude Code or Codex · answers in your language":"No Claude Code ou Codex · respostas no seu idioma",
+ "Ask.":"Pergunte.","Wait.":"Espere.","Ship.":"Entregue.","Works with Claude and Codex":"Compatível com Claude e Codex","Free · Open source · macOS and Windows":"Grátis · Open source · macOS e Windows","NEXT EPISODE":"PRÓXIMO EPISÓDIO","Plugins ▸":"Plugins ▸",
+ "The end. Again?":"Fim. De novo?","Video recorded (":"Vídeo gravado (","This browser cannot record: ":"Este navegador não consegue gravar: ","↺ Watch again":"↺ Ver de novo"},
+it:{"An 84-second episode. Turn the sound up.":"Un episodio di 84 secondi. Alza il volume.","▶ Play with music":"▶ Riproduci con musica","⏺ Record video (MP4/WebM)":"⏺ Registra video (MP4/WebM)","⬇ Download video":"⬇ Scarica video","Space: pause · F: fullscreen":"Spazio: pausa · F: schermo intero",
+ "connecting your agent…":"collegamento del tuo agente…","EP. 4":"EP. 4","Specrails over MCP":"Specrails via MCP","Specrails without opening the app.":"Specrails senza aprire l’app.",
+ "01 · CONNECT":"01 · COLLEGA","One command.":"Un comando.","Or one click.":"O un clic.","Settings ▸ MCP ▸ Connect, for Claude Code or Codex.":"Settings ▸ MCP ▸ Connect, per Claude Code o Codex.","Backed up first. No token in the config.":"Prima un backup. Nessun token nella config.",
+ "02 · START MY DAY":"02 · INIZIA LA GIORNATA","Ask what":"Chiedi cosa","needs you.":"ti aspetta.","Overview and inbox, most urgent first.":"Panoramica e inbox, prima il più urgente.",
+ "03 · ANSWER":"03 · RISPONDI","Answer from":"Rispondi","the keyboard.":"da tastiera.","Every decision arrives as a menu.":"Ogni decisione arriva come menu.","Recommended first. Your own words work too.":"Prima la consigliata. Vanno bene anche parole tue.",
+ "04 · START WORK":"04 · AVVIA","Start an Intent":"Avvia un Intent","from your agent.":"dal tuo agente.","It builds in an isolated worktree.":"Costruisce in un worktree isolato.",
+ "05 · HAND OFF":"05 · PASSA LA MANO","Hand off.":"Passa la mano.","A rail delivers.":"Un binario consegna.","The built diff becomes a spec,":"Il diff costruito diventa una spec,","verified, reviewed, ready to ship.":"verificata, revisionata, pronta da consegnare.",
+ "06 · WAIT":"06 · ATTENDI","Just wait.":"Aspetta e basta.","Never poll.":"Senza polling.","specrails_wait blocks up to 45 s,":"specrails_wait blocca fino a 45 s,","and the app stays in sync.":"e l’app resta sincronizzata.",
+ "07 · DECIDE":"07 · DECIDI","Decide":"Decidi","the delivery.":"la consegna.","Offers come from the app’s own rules,":"Le opzioni vengono dalle regole dell’app,","the recommended one first.":"prima la consigliata.",
+ "08 · CONFIRM":"08 · CONFERMA","Nothing ships":"Non parte nulla","without your yes.":"senza il tuo sì.","PRs, merges and deletions always ask.":"PR, merge ed eliminazioni chiedono sempre.","The token only works for what you saw.":"Il token vale solo per ciò che hai visto.",
+ "RECAP":"RIEPILOGO","Your agent drives.":"Il tuo agente guida.","You decide.":"Tu decidi.","Connect":"Collega","Brief":"Panoramica","Triage":"Smista","Start":"Avvia","Wait":"Attendi","Decide":"Decidi","In Claude Code or Codex · answers in your language":"In Claude Code o Codex · risposte nella tua lingua",
+ "Ask.":"Chiedi.","Wait.":"Attendi.","Ship.":"Consegna.","Works with Claude and Codex":"Compatibile con Claude e Codex","Free · Open source · macOS and Windows":"Gratis · Open source · macOS e Windows","NEXT EPISODE":"PROSSIMO EPISODIO","Plugins ▸":"Plugin ▸",
+ "The end. Again?":"Fine. Ancora?","Video recorded (":"Video registrato (","This browser cannot record: ":"Questo browser non può registrare: ","↺ Watch again":"↺ Rivedi"},
+zh:{"An 84-second episode. Turn the sound up.":"84 秒一集，请打开声音。","▶ Play with music":"▶ 播放（含音乐）","⏺ Record video (MP4/WebM)":"⏺ 录制视频 (MP4/WebM)","⬇ Download video":"⬇ 下载视频","Space: pause · F: fullscreen":"空格：暂停 · F：全屏",
+ "connecting your agent…":"正在连接你的智能体…","EP. 4":"第 4 集","Specrails over MCP":"通过 MCP 使用 Specrails","Specrails without opening the app.":"无需打开应用，也能使用 Specrails。",
+ "01 · CONNECT":"01 · 连接","One command.":"一条命令，","Or one click.":"或点一下。","Settings ▸ MCP ▸ Connect, for Claude Code or Codex.":"Settings ▸ MCP ▸ Connect，适用于 Claude Code 或 Codex。","Backed up first. No token in the config.":"先备份，配置中不写入令牌。",
+ "02 · START MY DAY":"02 · 开始一天","Ask what":"问问有什么","needs you.":"在等你。","Overview and inbox, most urgent first.":"总览和收件箱，最紧急的排在前面。",
+ "03 · ANSWER":"03 · 回答","Answer from":"用键盘","the keyboard.":"直接回答。","Every decision arrives as a menu.":"每个决定都以菜单呈现。","Recommended first. Your own words work too.":"推荐项在前，也可以用自己的话回答。",
+ "04 · START WORK":"04 · 开始工作","Start an Intent":"在智能体中","from your agent.":"启动 Intent。","It builds in an isolated worktree.":"它在隔离的 worktree 中构建。",
+ "05 · HAND OFF":"05 · 移交","Hand off.":"移交出去，","A rail delivers.":"由轨道交付。","The built diff becomes a spec,":"构建出的 diff 变成规格，","verified, reviewed, ready to ship.":"经过验证和审查，随时可交付。",
+ "06 · WAIT":"06 · 等待","Just wait.":"只管等待，","Never poll.":"无需轮询。","specrails_wait blocks up to 45 s,":"specrails_wait 最多阻塞 45 秒，","and the app stays in sync.":"应用界面同步更新。",
+ "07 · DECIDE":"07 · 决定","Decide":"决定","the delivery.":"如何交付。","Offers come from the app’s own rules,":"选项来自应用自身的规则，","the recommended one first.":"推荐项排在最前。",
+ "08 · CONFIRM":"08 · 确认","Nothing ships":"没有你的同意，","without your yes.":"什么都不会发出。","PRs, merges and deletions always ask.":"PR、合并和删除总会先问你。","The token only works for what you saw.":"令牌只对你看到的操作有效。",
+ "RECAP":"回顾","Your agent drives.":"智能体执行，","You decide.":"你来决定。","Connect":"连接","Brief":"概览","Triage":"分拣","Start":"启动","Wait":"等待","Decide":"决定","In Claude Code or Codex · answers in your language":"在 Claude Code 或 Codex 中 · 用你的语言回答",
+ "Ask.":"提问。","Wait.":"等待。","Ship.":"交付。","Works with Claude and Codex":"支持 Claude 和 Codex","Free · Open source · macOS and Windows":"免费 · 开源 · macOS 和 Windows","NEXT EPISODE":"下一集","Plugins ▸":"插件 ▸",
+ "The end. Again?":"结束。再看一遍？","Video recorded (":"视频已录制 (","This browser cannot record: ":"此浏览器无法录制：","↺ Watch again":"↺ 再看一遍"},
+ja:{"An 84-second episode. Turn the sound up.":"84秒のエピソード。音を出してどうぞ。","▶ Play with music":"▶ 音楽付きで再生","⏺ Record video (MP4/WebM)":"⏺ 動画を録画 (MP4/WebM)","⬇ Download video":"⬇ 動画をダウンロード","Space: pause · F: fullscreen":"スペース：一時停止 · F：全画面",
+ "connecting your agent…":"エージェントを接続中…","EP. 4":"第4話","Specrails over MCP":"MCP で使う Specrails","Specrails without opening the app.":"アプリを開かずに Specrails を。",
+ "01 · CONNECT":"01 · 接続","One command.":"コマンド一つ。","Or one click.":"クリック一つでも。","Settings ▸ MCP ▸ Connect, for Claude Code or Codex.":"Settings ▸ MCP ▸ Connect で Claude Code や Codex に。","Backed up first. No token in the config.":"まずバックアップ。設定にトークンは書きません。",
+ "02 · START MY DAY":"02 · 一日の始まり","Ask what":"待っていることを","needs you.":"聞いてみる。","Overview and inbox, most urgent first.":"概要と受信箱、緊急なものから。",
+ "03 · ANSWER":"03 · 回答","Answer from":"キーボードで","the keyboard.":"答える。","Every decision arrives as a menu.":"すべての判断はメニューで届く。","Recommended first. Your own words work too.":"おすすめが先頭。自分の言葉でも OK。",
+ "04 · START WORK":"04 · 作業開始","Start an Intent":"エージェントから","from your agent.":"Intent を開始。","It builds in an isolated worktree.":"隔離された worktree で構築。",
+ "05 · HAND OFF":"05 · 引き渡し","Hand off.":"引き渡せば、","A rail delivers.":"レールが届ける。","The built diff becomes a spec,":"作った diff がスペックになり、","verified, reviewed, ready to ship.":"検証・レビュー済みで出荷可能に。",
+ "06 · WAIT":"06 · 待機","Just wait.":"ただ待つ。","Never poll.":"ポーリング不要。","specrails_wait blocks up to 45 s,":"specrails_wait は最大 45 秒ブロック、","and the app stays in sync.":"アプリも同時に更新。",
+ "07 · DECIDE":"07 · 判断","Decide":"デリバリーを","the delivery.":"決める。","Offers come from the app’s own rules,":"選択肢はアプリ自身のルールから、","the recommended one first.":"おすすめが先頭に。",
+ "08 · CONFIRM":"08 · 確認","Nothing ships":"あなたの OK なしに","without your yes.":"何も出荷されない。","PRs, merges and deletions always ask.":"PR・マージ・削除は必ず確認。","The token only works for what you saw.":"トークンは見た内容にだけ有効。",
+ "RECAP":"まとめ","Your agent drives.":"エージェントが動かし、","You decide.":"あなたが決める。","Connect":"接続","Brief":"概要","Triage":"仕分け","Start":"開始","Wait":"待機","Decide":"判断","In Claude Code or Codex · answers in your language":"Claude Code でも Codex でも · あなたの言語で回答",
+ "Ask.":"聞く。","Wait.":"待つ。","Ship.":"届ける。","Works with Claude and Codex":"Claude と Codex に対応","Free · Open source · macOS and Windows":"無料 · オープンソース · macOS と Windows","NEXT EPISODE":"次回予告","Plugins ▸":"プラグイン ▸",
+ "The end. Again?":"終了。もう一度？","Video recorded (":"動画を録画しました (","This browser cannot record: ":"このブラウザは録画できません：","↺ Watch again":"↺ もう一度見る"}};
+const T=(en,es)=>LANG==='en'?en:LANG==='es'?es:((I18N[LANG]||{})[en]??en);
+document.documentElement.lang=LANG;
+{const ids={msg:T('An 84-second episode. Turn the sound up.','Un episodio de 84 segundos. Sube el volumen.'),play:T('▶ Play with music','▶ Reproducir con música'),rec:T('⏺ Record video (MP4/WebM)','⏺ Grabar vídeo (MP4/WebM)'),dl:T('⬇ Download video','⬇ Descargar vídeo'),keys:T('Space: pause · F: fullscreen','Espacio: pausa · F: pantalla completa')};for(const k in ids)document.getElementById(k).textContent=ids[k];
+ const box=document.getElementById('langs');for(const [k,v] of Object.entries(LANGS)){const a=document.createElement(k===LANG?'strong':'a');a.textContent=v;if(k!==LANG)a.href='?lang='+k;a.style.cssText='margin:0 6px;color:'+(k===LANG?'#eeeef5':'#47def5');box.appendChild(a)}}
+const W=1920,H=1080,cv=document.getElementById('cv'),g=cv.getContext('2d');
+const ui=document.getElementById('ui'),msg=document.getElementById('msg'),playB=document.getElementById('play'),recB=document.getElementById('rec'),dl=document.getElementById('dl'),recdot=document.getElementById('recdot');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+addEventListener('resize',fit);fit();
+
+/* 128 BPM · scenes of 4 bars (7.5 s) · 45 bars of music */
+const BPM=128,BEAT=60/BPM,BAR=BEAT*4,STEP=BEAT/4,DUR=83.75,BARS=45;
+const FIN=75,LAST=80.625,TEASE=81.1;
+/* specrails.dev brand tokens */
+const B={bg:'#05060c',s1:'#0c0e18',s2:'#141828',cyan:'#1ccbe2',violet:'#a374db',mid:'#5294e0',tc:'#47def5',tv:'#ba91e8',rail:'#7a7f96',fg:'#eeeef5',muted:'#9b9bab',border:'#212638'};
+/* Specrails Desktop "specrails" theme tokens */
+const A={bg:'#06060c',card:'#0e0e1a',surface:'#141424',fg:'#f0f0f5',muted:'#9191aa',soft:'#c9c9d6',border:'rgba(255,255,255,0.12)',primary:'#00c4dc',intent:'#1ce3c2',success:'#1bda81',info:'#8995fa',warning:'#f6bb31',danger:'#e85530',review:'#df90c2',violet:'#ad73ca',highlight:'#8879ec',high:'#e8634a',claude:'#d97757'};
+const CJK='"PingFang SC","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK SC","Noto Sans JP","Microsoft YaHei","Yu Gothic"';
+const FONT='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",'+CJK+',sans-serif';
+const APP='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,'+CJK+',sans-serif';
+const MONO='"JetBrains Mono","SF Mono",Menlo,Consolas,monospace';
+const TAU=Math.PI*2;
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, P=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=t=>1-(1-t)**3, eIn=t=>t*t*t, eIO=t=>t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+const eBack=t=>{const c=1.70158;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const chars=s=>Array.from(s);
+const typed=(s,p)=>{const a=chars(s);return a.slice(0,Math.floor(a.length*clamp(p)+1e-6)).join('')};
+const cursorOn=t=>Math.floor(t*4)%2===0;
+function pulse(t){if(t<3.75||t>LAST+0.05)return 0;return Math.exp(-((t-3.75)%BEAT)/BEAT*6)}
+const HITS=[3.75,7.5,15,22.5,30,37.5,45,52.5,60,67.5,FIN,LAST];
+function hitAmt(t){let m=0;for(const h of HITS)if(t>=h)m=Math.max(m,Math.exp(-(t-h)*9));return m}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function txt(s,x,y,o={}){g.save();g.globalAlpha*=o.alpha??1;g.font=`${o.weight||600} ${o.size||48}px ${o.font||FONT}`;if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.weight||600} ${(o.size||48)*o.maxW/w}px ${o.font||FONT}`}g.textAlign=o.align||'center';g.textBaseline=o.base||'middle';if(o.ls)g.letterSpacing=o.ls+'px';if(o.glow){g.shadowColor=o.glowColor||o.color||B.fg;g.shadowBlur=o.glow}g.fillStyle=o.color||B.fg;g.fillText(s,x,y);g.restore()}
+function gradX(x0,x1,cols){const gr=g.createLinearGradient(x0,0,x1,0);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));return gr}
+const BRAND=[B.cyan,B.mid,B.violet],BTEXT=[B.tc,B.tv];
+function measure(s,size,weight=600,font=FONT){g.save();g.font=`${weight} ${size}px ${font}`;const w=g.measureText(s).width;g.restore();return w}
+function wrap(s,size,weight,maxW,font){g.save();g.font=`${weight} ${size}px ${font}`;const out=[];let line='';for(const w of s.split(' ')){const t2=line?line+' '+w:w;if(g.measureText(t2).width>maxW&&line){out.push(line);line=w}else line=t2}if(line)out.push(line);g.restore();return out}
+function fade(s,x,y,lt,st,o={}){const a=eOut(P(lt,st,st+0.4));if(a<=0)return;txt(s,x,y+(1-a)*20,{...o,alpha:(o.alpha??1)*a})}
+function words(s,x,y,lt,o={}){
+ let size=o.size||96;const delay=o.delay||0,stg=o.stagger??0.07,acc=o.accent||[];
+ g.save();g.font=`800 ${size}px ${FONT}`;let ws=s.split(' '),sp=size*0.26,wd=ws.map(w=>g.measureText(w).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+ if(o.maxW&&tot>o.maxW){size*=o.maxW/tot;g.font=`800 ${size}px ${FONT}`;sp=size*0.26;wd=ws.map(w=>g.measureText(w).width);tot=o.maxW}
+ g.textAlign='left';g.textBaseline='alphabetic';if(g.letterSpacing!==undefined)g.letterSpacing='-1px';
+ let cx=o.align==='center'?x-tot/2:x;
+ ws.forEach((w,i)=>{const p=eOut(P(lt,delay+i*stg,delay+i*stg+0.5));
+  if(p>0){g.save();g.beginPath();g.rect(cx-20,y-size*1.1,wd[i]+40,size*1.45);g.clip();
+   if(acc==='all'||acc.includes(i)){g.fillStyle=gradX(cx,cx+wd[i],BTEXT);g.shadowColor='rgba(28,203,226,0.45)';g.shadowBlur=30}else g.fillStyle=o.color||B.fg;
+   g.fillText(w,cx,y+(1-p)*size*1.15);g.restore()}
+  cx+=wd[i]+sp});
+ g.restore()}
+function eyebrow(lt,eb){const a=eOut(P(lt,0.05,0.45));if(a<=0)return;g.save();g.globalAlpha*=a;const x=110,y=262,w=measure(eb,16,600,MONO)+eb.length*2.8+56;
+ rr(x,y-20,w,40,20);g.fillStyle='rgba(20,24,40,0.85)';g.fill();g.strokeStyle='rgba(28,203,226,0.35)';g.lineWidth=1.5;g.stroke();
+ g.fillStyle=B.cyan;g.beginPath();g.arc(x+21,y,4.5,0,TAU);g.fill();txt(eb,x+38,y+1,{size:16,font:MONO,weight:600,color:B.cyan,align:'left',ls:2.8});g.restore()}
+function caption(lt,eb,l1,l2,s1,s2){eyebrow(lt,eb);
+ words(l1,110,385,lt,{size:80,delay:0.1,maxW:560});
+ words(l2,110,478,lt,{size:80,delay:0.28,accent:'all',maxW:560});
+ fade(s1,110,556,lt,0.6,{size:27,weight:500,color:B.muted,align:'left',maxW:570});
+ fade(s2,110,594,lt,0.72,{size:27,weight:500,color:B.muted,align:'left',maxW:570})}
+function pill(x,y,label,col,o={}){const w=measure(label,13,600,APP)+(o.dot===false?20:32);const x0=o.right?x-w:x;rr(x0,y-13,w,26,13);g.fillStyle=hexA(col,0.09);g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1;g.stroke();
+ if(o.dot!==false){g.fillStyle=col;g.beginPath();g.arc(x0+13,y,3.5,0,TAU);g.fill()}txt(label,x0+(o.dot===false?10:22),y+1,{size:13,font:APP,weight:600,color:col,align:'left'});return w}
+function liveDot(x,y,col,t){g.save();const p=(t*1.4)%1;g.globalAlpha*=1-p;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(x,y,4+p*8,0,TAU);g.stroke();g.restore();g.fillStyle=col;g.beginPath();g.arc(x,y,4.5,0,TAU);g.fill()}
+function checkBox(x,y,s,p,col=A.success){g.save();rr(x,y,s,s,6);g.lineWidth=2;g.strokeStyle=p>0?col:'rgba(255,255,255,0.25)';g.stroke();
+ if(p>0){g.globalAlpha*=clamp(p*4);rr(x,y,s,s,6);g.fillStyle=col;g.fill();g.globalAlpha=1;g.strokeStyle=A.bg;g.lineWidth=3;g.lineCap='round';g.lineJoin='round';const q=clamp(p*2.2),a=[x+s*.24,y+s*.52],b=[x+s*.43,y+s*.7],c=[x+s*.77,y+s*.32];
+  g.beginPath();g.moveTo(a[0],a[1]);if(q<.4)g.lineTo(lerp(a[0],b[0],q/.4),lerp(a[1],b[1],q/.4));else{g.lineTo(b[0],b[1]);const r=(q-.4)/.6;g.lineTo(lerp(b[0],c[0],r),lerp(b[1],c[1],r))}g.stroke()}g.restore()}
+function burst(x,y,lp,col,n=12,seed=0){if(lp<0||lp>0.6)return;const p=eOut(lp/0.6);g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const a=i/n*TAU+rnd(i+seed)*0.5,r=16+p*(50+rnd(i+seed+5)*60);g.globalAlpha=1-p;g.fillStyle=col;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3.5*(1-p)+1,0,TAU);g.fill()}g.restore()}
+function ripple(x,y,lp,col,R=300){const p=P(lp,0,0.6);if(p<=0||p>=1)return;g.save();g.strokeStyle=col;g.globalAlpha*=1-p;g.lineWidth=5*(1-p)+1;g.beginPath();g.arc(x,y,20+p*R,0,TAU);g.stroke();g.restore()}
+function cursorArrow(x,y,down){g.save();g.translate(x,y);const s=down?0.85:1;g.scale(s,s);g.beginPath();g.moveTo(0,0);g.lineTo(0,40);g.lineTo(11,30);g.lineTo(19,47);g.lineTo(26,44);g.lineTo(18,27);g.lineTo(32,27);g.closePath();
+ g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fill();g.shadowBlur=0;g.lineWidth=2;g.strokeStyle='#111';g.stroke();g.restore()}
+function cursorPath(lt,pts){let x=pts[0][1],y=pts[0][2],down=false;for(let i=0;i<pts.length-1;i++){const [t0,x0,y0]=pts[i],[t1,x1,y1]=pts[i+1];if(lt>=t0){const e=eIO(P(lt,t0,t1));x=lerp(x0,x1,e);y=lerp(y0,y1,e)}}
+ for(const p of pts)if(p[3]&&lt>=p[0]&&lt<p[0]+0.14)down=true;cursorArrow(x,y,down)}
+function eglow(cx,cy,rx,ry,col,a,end=1){g.save();g.translate(cx,cy);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,hexA(col,a));gr.addColorStop(end,hexA(col,0));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}
+/* anamorphic lens flare */
+function flare(x,y,a,col=B.cyan){if(a<=0.01)return;g.save();g.globalCompositeOperation='lighter';const w=W*1.15;
+ let gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,hexA(col,0));gr.addColorStop(0.5,hexA(col,0.5*a));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(x-w/2,y-3,w,6);
+ gr=g.createLinearGradient(x-w/4,0,x+w/4,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,`rgba(255,255,255,${0.7*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-w/4,y-1,w/2,2);
+ const rg=g.createRadialGradient(x,y,0,x,y,170);rg.addColorStop(0,`rgba(255,255,255,${0.42*a})`);rg.addColorStop(0.25,hexA(col,0.22*a));rg.addColorStop(1,hexA(col,0));g.fillStyle=rg;g.fillRect(x-170,y-170,340,340);
+ [[-0.6,46,B.violet],[-1.15,24,B.cyan],[0.45,70,B.violet]].forEach(([k,r,c])=>{const gx=W/2+(x-W/2)*k+(k*90),gy=H/2+(y-H/2)*k;const r2=g.createRadialGradient(gx,gy,0,gx,gy,r);r2.addColorStop(0,hexA(c,0.1*a));r2.addColorStop(0.8,hexA(c,0.06*a));r2.addColorStop(1,hexA(c,0));g.fillStyle=r2;g.beginPath();g.arc(gx,gy,r,0,TAU);g.fill()});
+ g.restore()}
+
+/* ---------- lucide-style line icons ---------- */
+const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM21 21l-4.3-4.3',chev:'M9 18l6-6-6-6',chevd:'M6 9l6 6 6-6',
+ folder:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z',
+ send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',compass:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z',
+ waves:'M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
+ file:'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+ branch:'M6 3v12M18 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+ terminal:'M4 17l6-6-6-6M12 19h8',chart:'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
+ loop:'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
+ chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',pencil:'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z',
+ gear:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+ check:'M20 6L9 17l-5-5',play:'M6 3l14 9-14 9V3z',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',
+ x:'M18 6L6 18M6 6l12 12',alert:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 8v4M12 16h.01',
+ plug:'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4',
+ inbox:'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+ clock:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 6v6l4 2'};
+const P2={};
+function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
+
+/* ---------- the real logo: rails + gradient pill (SpecrailsLogo.tsx) ---------- */
+function wordmark(cx,cy,s,k,o={}){
+ const rails=eOut(P(k,0,0.35)),travel=P(k,0.3,0.85),expand=eOut(P(k,0.85,1.15)),txtP=P(k,1.05,1.5),sh=o.shine??P(k,1.6,2.1);
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ g.fillStyle=hexA(B.rail,0.6);rr(4,6,Math.max(0.01,180*rails),6,3);g.fill();rr(184-180*rails,52,Math.max(0.01,180*rails),6,3);g.fill();
+ if(k>0.3){let px,pw;if(expand<=0){pw=46;px=lerp(4,184-46,eIO(travel))}else{pw=lerp(46,180,expand);px=lerp(184-46,4,expand)}
+  g.save();g.globalAlpha*=clamp((k-0.3)*6);rr(px,18,pw,28,14);g.shadowColor='rgba(28,203,226,0.75)';g.shadowBlur=(o.glow??16);g.fillStyle=gradX(4,184,[B.cyan,B.violet]);g.fill();g.restore();
+  if(expand>=1){rr(14,21,160,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill()}
+  if(txtP>0){g.save();g.beginPath();g.rect(4,18,lerp(0,180,eOut(txtP)),28);g.clip();g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle='#0a0e1a';g.fillText('specrails',94,33);g.restore()}
+  if(sh>0&&sh<1){g.save();rr(4,18,180,28,14);g.clip();const sx=lerp(-40,224,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}}
+ g.restore()}
+function railMark(cx,cy,w,t){const s=w/384;g.save();g.translate(cx-w/2,cy-91*s);g.scale(s,s);g.translate(-64,-166);
+ g.fillStyle='rgba(255,255,255,0.16)';rr(80,182,352,18,9);g.fill();rr(80,314,352,18,9);g.fill();
+ const ph=(t%1.6)/1.6,e=1-(1-ph)**3;g.globalAlpha*=clamp(ph/0.12);rr(80+224*e,220,128,72,36);g.fillStyle=gradX(80,432,[A.primary,A.violet]);g.fill();g.restore()}
+
+/* ---------- background: hero glow, volumetric haze, dust (no rays, no rails) ---------- */
+const DUST=Array.from({length:90},(_,i)=>({x:rnd(i)*W,y:rnd(i+300)*H,r:rnd(i+600)<0.85?0.8+rnd(i+7)*2.2:12+rnd(i+8)*28,vy:6+rnd(i+9)*22,vx:(rnd(i+10)-.5)*10,ph:rnd(i+11)*TAU,c:rnd(i+12)<0.6?B.cyan:B.violet}));
+function background(t,amt){
+ const pu=pulse(t);g.fillStyle=B.bg;g.fillRect(0,0,W,H);
+ eglow(W*0.5,-H*0.05,W*0.9,H*0.6,B.cyan,0.2*(1+pu*0.5),0.65);eglow(W*0.72,H*0.22,W*0.5,H*0.4,B.violet,0.12*(1+pu*0.4),0.58);eglow(W*0.26,H*0.3,W*0.42,H*0.32,B.cyan,0.06,0.52);
+ for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.09+i*2.1)*220,y=H*(0.66+0.08*Math.sin(t*0.06+i));eglow(x,y,W*0.42,H*0.24,i===1?B.violet:B.cyan,0.07*(0.4+amt*0.6))}
+ g.save();g.globalCompositeOperation='lighter';
+ for(const d of DUST){const x=((d.x+t*d.vx)%W+W)%W,y=((d.y-t*d.vy)%H+H)%H,tw=0.5+0.5*Math.sin(t*1.3+d.ph);
+  if(d.r>5){const gr=g.createRadialGradient(x,y,0,x,y,d.r);gr.addColorStop(0,hexA(d.c,0.07*amt*tw));gr.addColorStop(1,hexA(d.c,0));g.fillStyle=gr;g.fillRect(x-d.r,y-d.r,d.r*2,d.r*2)}
+  else{g.globalAlpha=(0.12+0.4*tw)*amt;g.fillStyle=d.c;g.beginPath();g.arc(x,y,d.r,0,TAU);g.fill();g.globalAlpha=1}}
+ g.restore()}
+
+/* ---------- Specrails Desktop window (recreated from the real app) ---------- */
+const WX=720,WY=140,WW=1110,WH=800;
+function appWin(o,fn){const x=o.x??WX,y=o.y??WY,w=o.w??WW,h=o.h??WH;
+ g.save();rr(x,y,w,h,16);g.shadowColor='rgba(28,203,226,0.30)';g.shadowBlur=90;g.shadowOffsetY=30;g.fillStyle=A.bg;g.fill();g.restore();
+ g.save();rr(x,y,w,h,16);g.clip();g.fillStyle=A.bg;g.fillRect(x,y,w,h);
+ g.fillStyle='#020205';g.fillRect(x,y,w,46);['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+24+i*22,y+23,6.5,0,TAU);g.fill()});
+ if(o.title)txt(o.title,x+w/2,y+23,{size:15,font:APP,weight:500,color:A.muted});
+ else if(o.view==='board'){const sx=x+w/2-170;rr(sx,y+10,340,26,7);g.fillStyle='#0c0c16';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();ico('search',sx+112,y+16,14,A.muted);txt('my-saas-app',sx+134,y+23,{size:15,font:APP,weight:500,color:A.fg,align:'left'});txt('⌘K',sx+238,y+23,{size:13,font:APP,weight:500,color:A.muted,align:'left'})}
+ g.fillStyle=A.border;g.fillRect(x,y+46,w,1);
+ const sw=o.sw??230;if(sw>0)sidebar(x,y+47,sw,h-47,o);
+ fn({x:x+sw,y:y+47,w:w-sw,h:h-47});
+ g.restore();
+ g.save();rr(x+0.75,y+0.75,w-1.5,h-1.5,16);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ const sg=g.createLinearGradient(x,y,x+w*0.6,y+h*0.6);sg.addColorStop(0,'rgba(255,255,255,0.05)');sg.addColorStop(0.3,'rgba(255,255,255,0)');rr(x,y,w,h,16);g.fillStyle=sg;g.fill();g.restore()}
+function sidebar(x,y,w,h,o){g.fillStyle='#08080f';g.fillRect(x,y,w,h);g.fillStyle=A.border;g.fillRect(x+w-1,y,1,h);
+ let yy=y+14;
+ rr(x+12,yy,w-24,40,9);g.fillStyle='rgba(0,196,220,0.12)';g.fill();g.strokeStyle='rgba(0,196,220,0.35)';g.lineWidth=1;g.stroke();ico('plus',x+24,yy+11,18,A.primary);txt('New Mission',x+52,yy+21,{size:16,font:APP,weight:500,color:A.primary,align:'left'});
+ yy+=52;rr(x+12,yy,w-24,40,9);g.strokeStyle=A.border;g.stroke();const half=(w-24)/2,act=o.view==='board'?1:0;rr(x+15+act*half,yy+3,half-6,34,7);g.fillStyle=A.surface;g.fill();
+ ['Mission','Board'].forEach((l,i)=>{const cx=x+12+i*half+half/2;ico(i?'grid':'chat',cx-40,yy+12,15,i===act?A.fg:A.muted);txt(l,cx-18,yy+20,{size:15,font:APP,weight:500,color:i===act?A.fg:A.muted,align:'left'})});
+ yy+=60;ico('search',x+20,yy-8,16,A.muted);txt('Search',x+48,yy+1,{size:15,font:APP,weight:500,color:A.muted,align:'left'});
+ yy+=24;g.fillStyle=A.border;g.fillRect(x,yy,w,1);yy+=28;txt('Projects',x+20,yy,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+ yy+=18;rr(x+10,yy,w-20,34,7);g.fillStyle=A.surface;g.fill();g.fillStyle=A.primary;g.fillRect(x+10,yy+6,3,22);ico('folder',x+22,yy+9,16,A.primary);txt('my-saas-app',x+48,yy+17,{size:15,font:APP,weight:500,align:'left',color:A.fg});
+ if(o.mission){yy+=40;rr(x+10,yy,w-20,32,7);g.fillStyle='rgba(255,255,255,0.04)';g.fill();ico('chat',x+28,yy+8,15,A.primary);txt(o.mission,x+52,yy+16,{size:14,font:APP,weight:500,align:'left',color:A.fg})}
+ [['chart','All-projects analytics'],['gear','App settings']].forEach(([ic,l],i)=>{const yi=y+h-66+i*34;ico(ic,x+20,yi-8,16,A.muted);txt(l,x+48,yi,{size:15,font:APP,weight:500,color:A.soft,align:'left'})})}
+function chatHeader(m,title){g.fillStyle=A.bg;g.fillRect(m.x,m.y,m.w,56);g.fillStyle=A.border;g.fillRect(m.x,m.y+56,m.w,1);
+ const w1=measure('my-saas-app',15,500,APP);txt('my-saas-app',m.x+24,m.y+28,{size:15,font:APP,weight:500,color:A.muted,align:'left'});ico('chev',m.x+30+w1,m.y+21,14,A.muted);
+ txt(title,m.x+52+w1,m.y+28,{size:16,font:APP,weight:600,color:A.fg,align:'left'});[0,1,2].forEach(i=>{g.fillStyle=A.muted;g.beginPath();g.arc(m.x+m.w-30,m.y+20+i*8,1.8,0,TAU);g.fill()})}
+function winIn(lt){const wa=eOut(P(lt,0,0.6));g.globalAlpha*=wa;g.translate(WX+WW/2,WY+WH/2);g.scale(lerp(0.94,1,wa),lerp(0.94,1,wa));g.rotate((1-wa)*-0.025);g.translate(-(WX+WW/2)+(1-wa)*140,-(WY+WH/2))}
+
+/* ---------- agent terminals: Claude Code and Codex (stylised from the real CLIs) ---------- */
+const TS=16,TLH=27;let CWD=9.6;
+function segLine(ln,x,y){g.textAlign='left';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0px';let cx=x;for(const [s,c,w] of ln){if(!s)continue;g.font=`${w||400} ${TS}px ${MONO}`;g.fillStyle=c||B.fg;g.fillText(s,cx,y);cx+=g.measureText(s).width}}
+/* word-wrap coloured segments to a column count; pre1/pre2 prefix the first/continuation lines */
+function monoWrap(segs,cols,pre1,pre2){
+ const plen=p=>p.reduce((a,s)=>a+s[0].length,0),out=[];let cur,len,base;
+ const nl=p=>{cur=p.map(s=>[...s]);len=base=plen(p)};nl(pre1);
+ for(const [s,c,w] of segs)for(let tok of s.split(/(\s+)/)){
+  if(!tok)continue;
+  if(/^\s/.test(tok)){if(len===base&&out.length)continue;if(len+tok.length>cols){out.push(cur);nl(pre2);continue}cur.push([tok,c,w]);len+=tok.length;continue}
+  if(len+tok.length>cols&&len>base){out.push(cur);nl(pre2)}
+  while(len+tok.length>cols){const k=Math.max(1,cols-len);cur.push([tok.slice(0,k),c,w]);out.push(cur);nl(pre2);tok=tok.slice(k)}
+  if(tok){cur.push([tok,c,w]);len+=tok.length}}
+ out.push(cur);return out}
+function plain(lines,extra){return{h:lines.length*TLH+8,draw:(x,y,a)=>{g.save();g.globalAlpha*=a;if(extra)extra(x,y,lines.length*TLH);lines.forEach((ln,i)=>segLine(ln,x,y+i*TLH+TLH/2));g.restore()}}}
+/* one transcript entry: [time, kind, text, options]. u = person, c = tool call, r = result, s = agent says, w = working, m = menu, b = confirmation box */
+function layoutEntry(e,kind,cols,t){const [et,k,s,o={}]=e,cl=kind==='claude',acc=cl?A.claude:B.tc;
+ if(k==='u'){const p=P(t,et,et+(o.d||0.9)),full=typed(s,p)+(p<1&&cursorOn(t)?'▋':'');
+  return plain(monoWrap([[full,B.fg,600]],cols,[[cl?'> ':'› ',cl?A.muted:B.tc,700]],[['  ','',400]]),(x,y,hh)=>{rr(x-12,y-3,cols*CWD+24,hh+6,6);g.fillStyle='rgba(255,255,255,0.06)';g.fill()})}
+ if(k==='c'){const [tool,args]=s,live=o.live&&t<o.live,bc=live&&!cursorOn(t)?'rgba(27,218,129,0.25)':A.success;
+  const segs=cl?[['specrails - '+tool+' (MCP)',B.fg,700],['('+args+')',A.muted,400]]:[['Called ',A.muted,400],['specrails.'+tool,B.fg,700],['('+args+')',A.muted,400]];
+  return plain(monoWrap(segs,cols,[[cl?'⏺ ':'• ',bc,700]],[['  ','',400]]))}
+ if(k==='r')return plain(monoWrap([[s,o.c||A.soft,o.w||400]],cols,[[cl?'  ⎿  ':'  └ ',A.muted,400]],[[cl?'     ':'    ','',400]]));
+ if(k==='s')return plain(monoWrap([[s,o.c||B.fg,500]],cols,cl?[['⏺ ',B.fg,700]]:[],cl?[['  ','',400]]:[]));
+ if(k==='w'){if(t>=o.e+0.2)return null;const n=Math.floor(lerp(o.n0||0,o.n1||10,P(t,et,o.e))),sp='·✢✳✶✻✽'[Math.floor(t*8)%6];
+  const segs=cl?[[sp+' ',A.claude,700],[s+'… ',A.claude,600],[`(${n}s · esc to interrupt)`,A.muted,400]]:[['• ',A.muted,700],[s+' ',B.fg,600],[`(${n}s • esc to interrupt)`,A.muted,400]];
+  const L=plain([segs]);L.h*=1-P(t,o.e,o.e+0.2);return L}
+ if(k==='m'){let cur=o.sel??0;for(const [mt,mi] of o.moves||[])if(t>=mt)cur=mi;const picked=o.pick!==undefined&&t>=o.pick,rows=[];
+  if(o.title)monoWrap([[o.title,B.fg,600]],cols-2,[],[]).forEach(l=>rows.push([l,-1]));
+  s.forEach(([lab,eff,rec],i)=>{const on=i===cur;
+   rows.push([[[on?(picked?'✔ ':'❯ '):'  ',on?(picked?A.success:acc):A.muted,700],[`${i+1}. `,on?acc:A.muted,600],[lab,on?acc:B.fg,600],...(rec?[[' (recommended)',A.muted,400]]:[])],i]);
+   if(eff)rows.push([[['     '+eff,A.muted,400]],i])});
+  const hh=rows.length*TLH+16;
+  return{h:hh+10,draw:(x,y,a)=>{g.save();g.globalAlpha*=a;rr(x-10,y,cols*CWD+20,hh,8);g.strokeStyle=hexA(acc,0.45);g.lineWidth=1.4;g.stroke();
+   rows.forEach(([ln,i],r)=>{const ia=i<0?1:eOut(P(t,et+0.1+i*0.12,et+0.3+i*0.12)),dim=picked&&i>=0&&i!==cur?0.4:1;if(ia<=0)return;g.save();g.globalAlpha*=ia*dim;segLine(ln,x+4,y+8+r*TLH+TLH/2);g.restore()});g.restore()}}}
+ if(k==='b'){const inner=cols-2,rows=[[['confirmation_required',A.warning,700]],...monoWrap([[s,B.fg,500]],inner,[],[]),...monoWrap([['confirmToken: ',A.muted,400],[o.tok,B.tv,600]],inner,[],[['  ','',400]])];
+  const hh=rows.length*TLH+16;
+  return{h:hh+10,draw:(x,y,a)=>{g.save();g.globalAlpha*=a;rr(x-10,y,cols*CWD+20,hh,8);g.fillStyle='rgba(246,187,49,0.06)';g.fill();g.strokeStyle=hexA(A.warning,0.55);g.lineWidth=1.4;g.stroke();rows.forEach((ln,r)=>segLine(ln,x+4,y+8+r*TLH+TLH/2));g.restore()}}}
+ return null}
+function terminal(x,y,w,h,kind,list,t){const cl=kind==='claude',pos={};
+ rr(x,y,w,h,14);g.save();g.shadowColor=cl?'rgba(217,119,87,0.28)':'rgba(71,222,245,0.2)';g.shadowBlur=70;g.shadowOffsetY=24;g.fillStyle='#07070c';g.fill();g.restore();
+ rr(x,y,w,h,14);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ g.save();rr(x,y,w,h,14);g.clip();g.fillStyle='#020205';g.fillRect(x,y,w,44);g.restore();['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+24+i*22,y+22,6.5,0,TAU);g.fill()});
+ txt(cl?'claude — ~/my-saas-app':'codex — ~/my-saas-app',x+w/2,y+22,{size:15,font:MONO,weight:500,color:A.muted});
+ rr(x+24,y+62,w-48,50,10);g.strokeStyle=cl?'rgba(217,119,87,0.6)':'rgba(71,222,245,0.45)';g.lineWidth=1.5;g.stroke();
+ if(cl){txt('✻',x+46,y+87,{size:22,font:APP,weight:700,color:A.claude});txt('Claude Code',x+68,y+87,{size:18,font:APP,weight:700,color:B.fg,align:'left'})}
+ else{txt('>_',x+44,y+87,{size:17,font:MONO,weight:700,color:B.tc,align:'left'});txt('OpenAI Codex',x+76,y+87,{size:18,font:APP,weight:700,color:B.fg,align:'left'})}
+ txt('mcp: specrails ●',x+w-40,y+87,{size:14,font:MONO,weight:500,color:A.success,align:'right'});
+ CWD=measure('M',TS,500,MONO);const cols=Math.floor((w-64)/CWD),cx=x+32,cy=y+134,viewH=h-134-22;
+ const items=[];let tot=0;
+ for(const e of list){if(t<e[0])break;const L=layoutEntry(e,kind,cols,t);if(!L)continue;const ap=eOut(P(t,e[0],e[0]+0.2));items.push([e,L,ap]);tot+=L.h*ap}
+ const off=Math.max(0,tot-viewH);
+ g.save();g.beginPath();g.rect(x+2,cy-8,w-4,viewH+16);g.clip();
+ let yy=cy-off;for(const [e,L,ap] of items){if(e[3]&&e[3].id)pos[e[3].id]=yy+TLH/2;if(yy+L.h>cy-40&&yy<cy+viewH+10)L.draw(cx,yy,ap);yy+=L.h*ap}
+ g.restore();return pos}
+
+/* Claude Code transcript (global times): start my day → answer → wait → decide → confirm */
+const CL=[
+ [15.35,'u','/mcp__specrails__start-my-day',{d:0.9}],
+ [16.7,'c',['specrails_overview','action: "app"'],{live:17.4,id:'ov'}],
+ [17.4,'r','1 running, 3 waiting for you; 4.12 USD spent today.'],
+ [18.0,'c',['specrails_inbox','action: "list"'],{live:18.6,id:'in'}],
+ [18.6,'r','3 things need the person: 1 question(s), 2 review(s). Most urgent: “Stream job events over WebSocket” in my-saas-app.'],
+ [19.5,'s','1 rail running · 4.12 USD today. 3 things need you:'],
+ [19.9,'m',[['Question · #143 Stream job events','The run asks which transport to use.',1],['Review · #144 Cost breakdown','Ready for review · 3/3 verified'],['Review · #146 Export job reports','Ready for review · 5/5 verified'],['Something else — write it','']],{pick:22.6}],
+ [22.8,'u','1',{d:0.15}],
+ [23.3,'c',['specrails_inbox','action: "open", ref: "inbox:q-143"'],{live:23.9}],
+ [23.9,'r','Question in my-saas-app: “Stream job events over WebSocket”. The run asked you a question.'],
+ [24.6,'m',[['WebSocket','Reuses the app’s socket bus.',1],['Server-Sent Events','One-way and simpler.'],['Something else — write it','']],{title:'Which transport should job events use?',moves:[[25.35,1],[25.75,0]],pick:26.15}],
+ [26.5,'c',['specrails_inbox','action: "answer", ref: "inbox:q-143", optionId: "websocket"'],{live:27.3,id:'ans'}],
+ [27.3,'r','Answer delivered; the run continues. Call specrails_wait(until, refs) to follow it.',{c:A.success}],
+ [28.1,'s','Sent “WebSocket”. Rail 2 is running again.'],
+ [45.3,'u','Follow the runs and tell me when one is ready.',{d:0.8}],
+ [46.4,'c',['specrails_wait','action: "until", refs: ["run:my-saas-app/9b1e", "run:my-saas-app/a7c4"]'],{live:48.9}],
+ [46.8,'w','Waiting',{e:48.85,n0:0,n1:45}],
+ [48.9,'r','Nothing changed in 45 s. Call specrails_wait again with the cursor; this is not a failure.'],
+ [49.4,'c',['specrails_wait','action: "until", refs: […], since: "c_7f31"'],{live:50.9,id:'w2'}],
+ [49.7,'w','Waiting',{e:50.85,n0:0,n1:19}],
+ [50.9,'r','run:my-saas-app/9b1e is Ready for review.',{c:A.review,w:600}],
+ [51.5,'s','#142 Google sign-in + system theme is ready for your review.'],
+ [52.8,'u','Review it.',{d:0.4}],
+ [53.4,'c',['specrails_deliveries','action: "get", ref: "delivery:my-saas-app/d-214"'],{live:54.0,id:'get'}],
+ [54.0,'r','Google sign-in + system theme: Ready for review. Recommended: Create the pull request.'],
+ [54.7,'s','4/4 criteria verified, checks passed, +214 −31 in 9 files. What should happen?'],
+ [55.3,'m',[['Create the pull request','Opens a PR on the remote for review.',1],['Integrate locally','Merges into your branch here; cannot be undone.'],['Ask for changes','A revision run applies your note (AI work).'],['Something else — write it','']],{pick:58.4}],
+ [58.8,'u','1',{d:0.15}],
+ [60.2,'c',['specrails_deliveries','action: "decide", ref: "delivery:my-saas-app/d-214", decision: "create_pr"'],{live:60.8,id:'dec'}],
+ [60.8,'b','Pushes feat/google-login and opens a draft pull request into main on GitHub. It changes an external system.',{tok:'ct1.mfx2k9.Q7hP3w.v3a91f.9c0dE4…'}],
+ [61.9,'s','This opens a draft PR on GitHub. Go ahead?'],
+ [62.3,'m',[['Yes, go ahead',''],['No',''],['Something else — write it','']],{pick:63.3}],
+ [63.6,'u','1',{d:0.15}],
+ [64.0,'c',['specrails_deliveries','action: "decide", …, decision: "create_pr", confirm: "ct1.mfx2k9…"'],{live:64.8,id:'pr'}],
+ [64.8,'r','create_pr: done for Google sign-in + system theme. Now Ready for review.',{c:A.success}],
+ [65.5,'s','Draft PR #214 is open on GitHub: feat/google-login → main.']];
+/* Codex transcript: start an Intent → hand it off */
+const CX=[
+ [30.35,'u','Add CSV export to the job reports. Start an Intent in my-saas-app.',{d:1.1}],
+ [31.8,'c',['specrails_missions','{"action":"intent_start","project":"my-saas-app","message":"Add CSV export to the job reports"}'],{live:33.6,id:'is'}],
+ [32.1,'w','Working',{e:33.5,n0:0,n1:14}],
+ [33.6,'r','Started intent:my-saas-app/7d2e. The mission says: I’ll read how reports render, then build it on feat/csv-export.'],
+ [34.5,'s','The Intent is exploring in its own worktree (feat/csv-export). Tell me when to hand it off.'],
+ [37.7,'u','Looks right. Hand it off.',{d:0.6}],
+ [38.6,'c',['specrails_missions','{"action":"intent_hand_off","ref":"intent:my-saas-app/7d2e"}'],{live:39.4,id:'ho'}],
+ [39.4,'r','Handed intent:my-saas-app/7d2e to a rail; follow the run with specrails_wait.',{c:A.success}],
+ [40.2,'s','Rail 3 turns the diff into a spec, verifies it and reviews it.'],
+ [41.2,'c',['specrails_wait','{"action":"until","refs":["run:my-saas-app/a7c4"]}'],{live:46}],
+ [41.5,'w','Working',{e:46,n0:0,n1:26}]];
+
+/* ---------- the Desktop window reacting live ---------- */
+const TX=700,TY=140,TW=640,TH=780,AX=1365,AY=250,AW=470,AH=560;
+const RSPEC=['#142  Google sign-in + system theme','#143  Stream job events over WebSocket','#148  CSV export for job reports'],RCHANGE=[[50.9,64.8],[27.3],[39.4]];
+function railState(i,t){if(i===0)return t<50.9?['run','Running']:t<64.8?['rev','Ready for review']:['pr','PR #214 opened'];if(i===1)return t<27.3?['ask','Needs input']:['run','Running'];return t<39.4?['idle','Idle']:['run','Running']}
+const RCH=(AH-47-62-14)/3,railPt=i=>[AX+16,AY+47+62+i*RCH+(RCH-12)/2];
+function railsWin(t){appWin({x:AX,y:AY,w:AW,h:AH,sw:0,title:'Specrails · Rails'},m=>{
+ txt('Rails',m.x+20,m.y+30,{size:18,font:APP,weight:600,color:A.fg,align:'left'});
+ const st=[0,1,2].map(i=>railState(i,t)),nr=st.filter(s=>s[0]==='run').length,nw=st.filter(s=>s[0]==='ask'||s[0]==='rev').length;
+ txt(`${nr} running`+(nw?` · ${nw} need${nw>1?'':'s'} you`:''),m.x+m.w-20,m.y+30,{size:14,font:APP,weight:500,color:nw?A.warning:A.info,align:'right'});
+ for(let i=0;i<3;i++){const [k,lab]=st[i],cy=m.y+62+i*RCH,ch=RCH-12,col=k==='run'?A.info:k==='ask'?A.warning:k==='rev'?A.review:k==='pr'?A.success:A.muted;
+  rr(m.x+16,cy,m.w-32,ch,12);g.fillStyle=A.card;g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1.3;g.stroke();
+  if(k==='run')liveDot(m.x+38,cy+26,A.info,t);else{g.fillStyle=col;g.beginPath();g.arc(m.x+38,cy+26,4.5,0,TAU);g.fill()}
+  txt(`Rail ${i+1}`,m.x+54,cy+26,{size:15,font:APP,weight:600,color:A.fg,align:'left'});pill(m.x+m.w-30,cy+26,lab,col,{right:true});
+  for(const ct of RCHANGE[i])burst(m.x+m.w-80,cy+26,t-ct,ct>60?A.success:k==='rev'?A.review:A.info,12,i*5);
+  if(k==='idle'){rr(m.x+32,cy+50,m.w-64,44,8);g.setLineDash([5,5]);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.2;g.stroke();g.setLineDash([]);txt('Drop a spec onto this rail',m.x+m.w/2,cy+72,{size:13,font:APP,weight:500,color:A.muted});continue}
+  txt(RSPEC[i],m.x+38,cy+62,{size:14.5,font:APP,weight:500,color:A.soft,align:'left',maxW:m.w-76});
+  const by=cy+ch-30;
+  if(k==='run'){txt(['Planning','Building','Verifying'][Math.floor(t*0.45+i)%3]+'…',m.x+38,by-6,{size:12.5,font:APP,weight:500,color:A.info,align:'left'});
+   rr(m.x+38,by+12,m.w-76,3,1.5);g.fillStyle='rgba(255,255,255,0.1)';g.fill();const pp=(t*0.6+i*0.33)%1;rr(m.x+38+(m.w-112)*eIO(pp),by+10.5,36,6,3);g.fillStyle=gradX(m.x,m.x+m.w,[A.primary,A.violet]);g.fill()}
+  else if(k==='ask'){ico('alert',m.x+38,by-2,15,A.warning);txt('Which transport should job events use?',m.x+60,by+6,{size:13.5,font:APP,weight:500,color:A.warning,align:'left',maxW:m.w-100})}
+  else if(k==='rev'){ico('eye',m.x+38,by-2,16,A.review);txt('Review packet ready · 4/4 verified',m.x+62,by+6,{size:13.5,font:APP,weight:500,color:A.review,align:'left',maxW:m.w-100})}
+  else{ico('branch',m.x+38,by-2,15,A.success);txt('Draft PR #214 · feat/google-login → main',m.x+60,by+6,{size:13.5,font:APP,weight:500,color:A.success,align:'left',maxW:m.w-100})}}})}
+const MACT=[['file','Reading src/reports/',A.info],['pencil','Editing export-csv.ts',A.info],['play','Running tests · 18 passed',A.success],['branch','+126 −8 · 4 files changed',A.primary]];
+function missionWin(t){appWin({x:AX,y:AY,w:AW,h:AH,sw:0,title:'Specrails · Mission'},m=>{
+ chatHeader(m,'CSV export');let yy=m.y+78;
+ const ua=eOut(P(t,32.2,32.5));if(ua>0){const U='Add CSV export to the job reports',bw=measure(U,15,400,APP)+30,bx=m.x+m.w-20-bw;g.save();g.globalAlpha*=ua;rr(bx,yy,bw,42,[16,16,4,16]);g.fillStyle='rgba(255,255,255,0.06)';g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1;g.stroke();txt(U,bx+15,yy+21,{size:15,font:APP,weight:400,color:A.fg,align:'left'});g.restore()}
+ yy+=66;
+ if(t>32.5&&t<33.6){railMark(m.x+44,yy+6,48,t);txt('Thinking…',m.x+76,yy+6,{size:14.5,font:APP,weight:500,color:A.muted,align:'left'})}
+ const ap=eOut(P(t,33.6,34.0));if(ap>0)wrap('I’ll read how reports render, then build it on feat/csv-export.',15,400,m.w-44,APP).forEach((l,i)=>txt(l,m.x+22,yy+6+i*22,{size:15,font:APP,weight:400,color:A.fg,align:'left',alpha:ap}));
+ yy+=60;const ca=eOut(P(t,34.2,34.6));if(ca<=0)return;
+ g.save();g.globalAlpha*=ca;g.translate(0,(1-ca)*20);const x=m.x+18,w=m.w-36,h=244;
+ rr(x,yy,w,h,10);g.fillStyle=A.card;g.fill();g.strokeStyle='rgba(28,227,194,0.3)';g.lineWidth=1.5;g.stroke();g.save();rr(x,yy,w,h,10);g.clip();g.fillStyle='rgba(28,227,194,0.07)';g.fillRect(x,yy,w,46);g.restore();
+ ico('waves',x+14,yy+13,18,A.intent);txt('Intent session · Explore',x+40,yy+23,{size:15,font:APP,weight:600,color:A.fg,align:'left'});pill(x+w-12,yy+23,'feat/csv-export',A.intent,{right:true});
+ MACT.forEach(([ic,l,c],i)=>{const st=34.7+i*0.5,ra=eOut(P(t,st,st+0.2));if(ra<=0)return;const ry=yy+76+i*42,done=t>st+0.5||i===3;g.save();g.globalAlpha*=ra;g.translate((1-ra)*30,0);
+  if(done&&i<3)ico('check',x+16,ry-9,18,A.success,2.4);else if(i<3)liveDot(x+25,ry,A.info,t);else ico(ic,x+16,ry-9,18,c);
+  txt(l,x+48,ry,{size:15,font:MONO,weight:500,color:i===3?c:A.fg,align:'left',maxW:w-60});g.restore()});
+ g.restore()})}
+const CRIT=['“Continue with Google” button signs in','Session persists after reload','Theme follows the OS setting','e2e tests pass'];
+function reviewWin(t){appWin({x:AX,y:AY,w:AW,h:AH,sw:0,title:'Specrails · Review'},m=>{
+ const pr=t>=64.8;txt('#142',m.x+22,m.y+30,{size:14,font:MONO,weight:500,color:A.muted,align:'left'});pill(m.x+m.w-22,m.y+30,pr?'PR #214 opened':'Ready for review',pr?A.success:A.review,{right:true});burst(m.x+m.w-70,m.y+30,t-64.8,A.success,14,3);
+ txt('Google sign-in + system theme',m.x+22,m.y+68,{size:21,font:APP,weight:700,color:A.fg,align:'left',maxW:m.w-44});
+ txt('feat/google-login → main · +214 −31 · 9 files',m.x+22,m.y+98,{size:13.5,font:APP,weight:400,color:A.muted,align:'left',maxW:m.w-44});
+ g.fillStyle=A.border;g.fillRect(m.x+22,m.y+120,m.w-44,1);
+ txt('Acceptance criteria',m.x+22,m.y+146,{size:14,font:APP,weight:600,color:A.muted,align:'left'});
+ CRIT.forEach((c,i)=>{const yy=m.y+184+i*46;rr(m.x+22,yy-19,m.w-44,38,8);g.fillStyle='rgba(27,218,129,0.06)';g.fill();checkBox(m.x+34,yy-10,20,1);txt(c,m.x+66,yy+1,{size:14.5,font:APP,weight:500,color:A.fg,align:'left',maxW:m.w-96})});
+ const cy=m.y+184+4*46+6;txt('Checks',m.x+22,cy,{size:14,font:APP,weight:600,color:A.muted,align:'left'});let px=m.x+90;['tests','lint','types'].forEach(l=>{px+=pill(px,cy,l+' ✓',A.success,{dot:false})+8});
+ if(pr){const a=eOut(P(t,64.8,65.2)),by=m.y+m.h-74;g.save();g.globalAlpha*=a;rr(m.x+18,by,m.w-36,52,10);g.fillStyle='rgba(27,218,129,0.1)';g.fill();g.strokeStyle=hexA(A.success,0.5);g.lineWidth=1.4;g.stroke();ico('branch',m.x+34,by+16,18,A.success);txt('Draft pull request #214 opened on GitHub',m.x+62,by+27,{size:14.5,font:APP,weight:600,color:A.fg,align:'left',maxW:m.w-90});g.restore()}
+ else{const by=m.y+m.h-48;g.fillStyle=A.review;g.beginPath();g.arc(m.x+30,by,4,0,TAU);g.fill();txt('The delivery waits for your decision.',m.x+44,by,{size:14,font:APP,weight:500,color:A.soft,align:'left'})}})}
+
+/* a pulse along a dashed wire from a tool call to the app element it changes (rev: the app answers back) */
+function wire(x0,y0,x1,y1,p,col=B.cyan){if(p<=0||p>=1)return;g.save();g.strokeStyle=hexA(col,0.35);g.setLineDash([6,8]);g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);const e=eIO(p);g.fillStyle=col;g.shadowColor=col;g.shadowBlur=25;g.beginPath();g.arc(lerp(x0,x1,e),lerp(y0,y1,e),8,0,TAU);g.fill();g.restore()}
+function agentScene(lt,t,kind,list,app,wl){
+ const ta=eOut(P(lt,0.05,0.5));g.save();g.globalAlpha*=ta;g.translate((1-ta)*120,0);const pos=terminal(TX,TY,TW,TH,kind,list,t);g.restore();
+ const aa=eOut(P(lt,0.3,0.75));g.save();g.globalAlpha*=aa;g.translate((1-aa)*120,0);app(t);g.restore();
+ for(const [ts,id,[x,y],rev] of wl||[]){const p=P(t,ts-0.42,ts);if(p<=0||p>=1)continue;const yy=clamp(pos[id]??TY+TH-80,TY+130,TY+TH-30),a=[TX+TW-18,yy];rev?wire(x,y,a[0],a[1],p,A.review):wire(a[0],a[1],x,y,p)}
+ for(const [ts,,[x,y]] of wl||[])ripple(x,y,t-ts,A.primary,120)}
+
+/* ---------- scene 1: cold open ---------- */
+function sIntro(lt,t){
+ if(lt<4){const e=eIn(P(lt,0,3.7)),fo=1-P(lt,3.7,3.9);g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<220;i++){const a0=rnd(i)*TAU,r0=480+rnd(i+3)*1100,ang=a0+e*4+lt*0.25,r=r0*(1-e),x=W/2+Math.cos(ang)*r,y=H/2+Math.sin(ang)*r*0.6,col=[B.cyan,B.violet,B.mid][i%3],s=1.4+rnd(i+4)*3;
+   g.globalAlpha=clamp(lt/0.8)*(0.3+0.7*rnd(i+9))*fo;g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
+   if(e>0.25){const a2=ang-0.1,r2=r*1.1;g.strokeStyle=col;g.lineWidth=s*0.7;g.beginPath();g.moveTo(x,y);g.lineTo(W/2+Math.cos(a2)*r2,H/2+Math.sin(a2)*r2*0.6);g.stroke()}}
+  const cr=8+e*80,cg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,cr*3);cg.addColorStop(0,'rgba(255,255,255,0.95)');cg.addColorStop(0.3,'rgba(28,203,226,0.6)');cg.addColorStop(1,'rgba(163,116,219,0)');
+  g.globalAlpha=clamp(lt)*fo;g.fillStyle=cg;g.beginPath();g.arc(W/2,H/2,cr*3,0,TAU);g.fill();g.restore();
+  const a=1-P(lt,3.4,3.75);
+  txt(typed('$ specrails-desktop mcp connect --client claude',P(lt,0.4,1.5))+(lt<1.8&&cursorOn(lt)?'▋':''),W/2,H-250,{size:30,font:MONO,weight:500,color:B.tc,alpha:a*clamp(lt*2)});
+  if(lt>1.6){const bp=eIO(P(lt,1.7,3.5)),bw=520,bx=W/2-bw/2,by=H-202;g.save();g.globalAlpha*=a;rr(bx,by,bw,6,3);g.fillStyle='rgba(255,255,255,0.08)';g.fill();
+   if(bp>0.01){rr(bx,by,bw*bp,6,3);g.fillStyle=gradX(bx,bx+bw,BRAND);g.shadowColor=B.cyan;g.shadowBlur=18;g.fill()}g.restore();
+   txt(`${T('connecting your agent…','conectando tu agente…')} ${Math.round(bp*100)}%`,W/2,H-164,{size:20,font:MONO,weight:500,color:B.muted,alpha:a})}}
+ if(lt>=3.75){const lp=lt-3.75;
+  for(let k=0;k<2;k++){const sp=P(lp,k*0.08,0.8+k*0.1);if(sp>0&&sp<1){g.save();g.strokeStyle=k?B.violet:B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=g.strokeStyle;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-80,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+  logoIntro(W/2,H/2-90,lerp(5.6,5.85,P(lp,0,3.75)),lp);
+  const LIT=2*BEAT;if(lp>LIT)flare(W/2,H/2-90,Math.exp(-(lp-LIT)*3)*0.9);
+  g.save();g.globalAlpha*=1-P(lp,2.85,3.25);
+  fade(T('EP. 4','EP. 4'),W/2,H/2-330,lp,1.0,{size:26,font:MONO,weight:700,color:B.cyan,ls:6});
+  fade(T('Specrails over MCP','Specrails por MCP'),W/2,H/2+150,lp,1.3,{size:66,weight:800,color:B.fg,glow:24,glowColor:'rgba(28,203,226,0.45)',maxW:1500});
+  fade(T('Specrails without opening the app.','Specrails sin abrir la app.'),W/2,H/2+230,lp,1.75,{size:30,weight:500,color:B.muted,maxW:1400});g.restore()}}
+/* intro logo: rails draw in, the pill rolls in from the left, "specrails" lights up, then the pill rolls off to the right */
+function logoIntro(cx,cy,s,lp){
+ const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=eOut(P(lp,0.3,2*BEAT)),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ const rx0=4+180*rOut,rw=Math.max(0.01,180*rIn-180*rOut);g.fillStyle=hexA(B.rail,0.6);rr(rx0,6,rw,6,3);g.fill();rr(rx0,52,rw,6,3);g.fill();
+ const px=lerp(-182,4,enter)+lerp(0,186,leave);
+ if(lp>0.3&&px<184){g.save();g.beginPath();g.rect(4,0,180,64);g.clip();
+  const mv=(1-enter)+leave;if(mv>0.02){const sl=Math.min(150,mv*260),sg=g.createLinearGradient(px-sl,0,px,0);sg.addColorStop(0,'rgba(28,203,226,0)');sg.addColorStop(1,`rgba(28,203,226,${0.5*Math.min(1,mv*2)})`);g.fillStyle=sg;g.fillRect(px-sl,24,sl,16)}
+  g.save();g.globalAlpha*=0.5+0.5*lit;rr(px,18,180,28,14);g.shadowColor='rgba(28,203,226,0.8)';g.shadowBlur=6+lit*26;g.fillStyle=gradX(px,px+180,[B.cyan,B.violet]);g.fill();g.restore();
+  rr(px+10,21,160,9,4.5);g.fillStyle=`rgba(255,255,255,${0.06+0.12*lit})`;g.fill();
+  g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle=`rgba(10,14,26,${0.2+0.8*lit})`;g.fillText('specrails',px+90,33);
+  const sh=P(lp,2*BEAT+0.05,2*BEAT+0.6);if(sh>0&&sh<1){g.save();rr(px,18,180,28,14);g.clip();const sx=px+lerp(-40,220,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.8)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}
+  g.restore()}
+ g.restore()}
+
+/* ---------- scene 2: connect (Settings ▸ MCP + the one-command connect) ---------- */
+function sConnect(lt,t){
+ caption(lt,T('01 · CONNECT','01 · CONECTAR'),T('One command.','Un comando.'),T('Or one click.','O un clic.'),T('Settings ▸ MCP ▸ Connect, for Claude Code or Codex.','Settings ▸ MCP ▸ Connect, para Claude Code o Codex.'),T('Backed up first. No token in the config.','Primero, una copia de seguridad. Ningún token en la config.'));
+ const click=1.6,cc=lt>=click+0.8,cdx=lt>=6.0;let btn=[1675,571];
+ g.save();winIn(lt);
+ appWin({sw:0,title:'Settings'},m=>{
+  const L=m.x+40,R=m.x+m.w-40;let y=m.y+44;
+  txt('MCP server',L,y,{size:24,font:APP,weight:700,color:A.fg,align:'left'});pill(L+measure('MCP server',24,700,APP)+18,y,'Running · 15 tools',A.success);
+  rr(R-46,y-13,46,26,13);g.fillStyle=A.success;g.fill();g.fillStyle='#fff';g.beginPath();g.arc(R-13,y,10,0,TAU);g.fill();txt('MCP server on',R-60,y,{size:15,font:APP,weight:600,color:A.fg,align:'right'});
+  txt('Specrails listens only on your own machine; nothing is exposed to the internet.',L,y+38,{size:15,font:APP,weight:400,color:A.muted,align:'left',maxW:R-L});
+  y+=96;txt('Permission tiers',L,y,{size:17,font:APP,weight:600,color:A.fg,align:'left'});
+  const tw=(R-L-36)/4;[['Read','Always allowed'],['Write','Create and edit specs'],['AI spawn','Launch rails and runs'],['Destructive','Delete project data']].forEach(([n,hp],i)=>{const x=L+i*(tw+12),yy=y+22;rr(x,yy,tw,60,10);g.fillStyle=A.card;g.fill();g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();checkBox(x+14,yy+19,22,1);txt(n,x+48,yy+21,{size:15,font:APP,weight:600,color:A.fg,align:'left'});txt(hp,x+48,yy+42,{size:12.5,font:APP,weight:400,color:A.muted,align:'left',maxW:tw-60})});
+  y+=120;const cy=y;rr(L,cy,R-L,266,12);g.fillStyle=A.card;g.fill();g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();
+  txt('Connect Claude Code or Codex',L+22,cy+32,{size:17,font:APP,weight:700,color:A.fg,align:'left'});
+  txt('One click registers Specrails in the client’s own config (backed up first, no token written) and checks the connection.',L+22,cy+60,{size:14,font:APP,weight:400,color:A.muted,align:'left',maxW:R-L-44});
+  const row=(i,name,on,busy,label)=>{const ry=cy+92+i*76;rr(L+16,ry,R-L-32,64,10);g.fillStyle=on?'rgba(27,218,129,0.05)':'rgba(255,255,255,0.03)';g.fill();g.strokeStyle=on?hexA(A.success,0.35):A.border;g.lineWidth=1.2;g.stroke();
+   if(i===0)txt('✻',L+46,ry+32,{size:24,font:APP,weight:700,color:A.claude});else txt('>_',L+34,ry+32,{size:16,font:MONO,weight:700,color:B.tc,align:'left'});
+   txt(name,L+72,ry+22,{size:16,font:APP,weight:600,color:A.fg,align:'left'});const nw=measure(name,16,600,APP);pill(L+84+nw,ry+22,on?'Connected':'Not connected',on?A.success:A.muted);
+   txt(on?'Verified · 15 tools · ≈6k tokens':i===0?'~/.claude.json':'~/.codex/config.toml',L+72,ry+46,{size:13,font:on?APP:MONO,weight:500,color:on?A.success:A.muted,align:'left'});
+   if(on){let bx=R-32;['Disconnect','Copy command'].forEach(l=>{const w=measure(l,14,600,APP)+28;bx-=w;rr(bx,ry+16,w,32,8);g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();txt(l,bx+w/2,ry+32,{size:14,font:APP,weight:600,color:A.fg});bx-=8})}
+   else{const w=measure(label,14,600,APP)+36,bx=R-32-w;rr(bx,ry+16,w,32,8);g.fillStyle=busy?hexA(A.primary,0.35):A.primary;g.fill();txt(busy?'Connecting…':label,bx+w/2,ry+32,{size:14,font:APP,weight:600,color:A.bg});if(i===0)btn=[bx+w/2,ry+32]}
+   burst(R-120,ry+32,lt-(i===0?click+0.8:6.0),A.success,14,i*4)};
+  row(0,'Claude Code',cc,lt>=click&&!cc,'Connect Claude Code');row(1,'Codex',cdx,lt>=5.4&&!cdx,'Connect Codex');
+  if(cc){const a=eOut(P(lt,click+1,click+1.4));g.save();g.globalAlpha*=a;ico('check',L+18,cy+234,16,A.success,2.4);txt('Start a new Claude Code session (or run /mcp) to load Specrails.',L+42,cy+242,{size:13.5,font:APP,weight:500,color:A.soft,align:'left'});g.restore()}
+  y=cy+300;txt('Ask before spending',L,y,{size:16,font:APP,weight:600,color:A.fg,align:'left'});rr(L+190,y-16,100,32,8);g.fillStyle=A.surface;g.fill();g.strokeStyle=A.border;g.stroke();txt('$ 0.50',L+206,y,{size:15,font:MONO,weight:600,color:A.fg,align:'left'});
+  txt('A connected AI asks you first when work it starts could cost more than this, or starts more than one run. PRs, merges and deletions always ask.',L,y+32,{size:13.5,font:APP,weight:400,color:A.muted,align:'left',maxW:R-L});
+  y+=82;txt('Simplified MCP tools',L,y,{size:16,font:APP,weight:600,color:A.fg,align:'left'});rr(L+190,y-11,40,22,11);g.fillStyle=A.success;g.fill();g.fillStyle='#fff';g.beginPath();g.arc(L+219,y,8,0,TAU);g.fill();
+  txt('15 tools with ready-made next steps, waiting without polling and answers in your language.',L+248,y,{size:13.5,font:APP,weight:400,color:A.muted,align:'left',maxW:R-L-250})});
+ g.restore();
+ ripple(btn[0],btn[1],lt-click,A.primary,140);
+ /* the same, from a terminal: specrails-desktop mcp connect --client codex */
+ const sa=eOut(P(lt,3.9,4.3));if(sa>0){const sx=1030,sy=700+(1-sa)*90,sw=800,sh=262;g.save();g.globalAlpha*=sa;
+  rr(sx,sy,sw,sh,12);g.save();g.shadowColor='rgba(0,0,0,0.7)';g.shadowBlur=50;g.fillStyle='#07070c';g.fill();g.restore();rr(sx,sy,sw,sh,12);g.strokeStyle='rgba(255,255,255,0.16)';g.lineWidth=1.5;g.stroke();
+  g.save();rr(sx,sy,sw,sh,12);g.clip();g.fillStyle='#020205';g.fillRect(sx,sy,sw,38);g.restore();['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(sx+20+i*20,sy+19,5.5,0,TAU);g.fill()});txt('zsh — ~',sx+sw/2,sy+19,{size:13.5,font:MONO,weight:500,color:A.muted});
+  const SH=[[4.1,'$ specrails-desktop mcp connect --client codex',B.fg,'type'],[5.15,'✓ Codex · user scope · ~/.codex/config.toml',A.success],[5.4,'  [mcp_servers.specrails] · tool_timeout_sec = 90',A.soft],[5.65,'  backup ~/.codex/config.toml.bak-specrails-20261204-0912',A.muted],[5.95,'✓ Verified · 15 tools · specrails_overview(app) answered',A.success],[6.3,'  No token written. Start a new Codex session.',A.muted]];
+  SH.forEach(([st,l,c,mode],i)=>{if(lt<st)return;const s=mode?typed(l,P(lt,st,st+0.9))+(lt<st+1&&cursorOn(lt)?'▋':''):l;txt(s,sx+24,sy+70+i*30,{size:16,font:MONO,weight:i?400:600,color:c,align:'left',alpha:mode?1:eOut(P(lt,st,st+0.15))})});
+  g.restore()}
+ if(lt<4.2)cursorPath(lt,[[0.4,1560,1010],[1.4,btn[0]+6,btn[1]+4],[click,btn[0]+6,btn[1]+4,1],[click+0.7,btn[0]-60,btn[1]+150]])}
+
+/* ---------- scenes 3–9: the agent drives, the app follows ---------- */
+function sDay(lt,t){
+ caption(lt,T('02 · START MY DAY','02 · EMPIEZA EL DÍA'),T('Ask what','Pregunta qué'),T('needs you.','te espera.'),'/mcp__specrails__start-my-day',T('Overview and inbox, most urgent first.','Resumen e inbox, lo más urgente primero.'));
+ agentScene(lt,t,'claude',CL,railsWin,[[17.4,'ov',[AX+AW/2,AY+77]],[18.6,'in',railPt(1)]])}
+function sAnswer(lt,t){
+ caption(lt,T('03 · ANSWER','03 · RESPONDER'),T('Answer from','Responde'),T('the keyboard.','desde el teclado.'),T('Every decision arrives as a menu.','Cada decisión llega como un menú.'),T('Recommended first. Your own words work too.','La recomendada primero. También valen tus palabras.'));
+ agentScene(lt,t,'claude',CL,railsWin,[[27.3,'ans',railPt(1)]])}
+function sStart(lt,t){
+ caption(lt,T('04 · START WORK','04 · EMPEZAR'),T('Start an Intent','Empieza un Intent'),T('from your agent.','desde tu agente.'),'specrails_missions · intent_start',T('It builds in an isolated worktree.','Construye en un worktree aislado.'));
+ agentScene(lt,t,'codex',CX,missionWin,[[33.6,'is',[AX+24,AY+47+150]]])}
+function sHandoff(lt,t){
+ caption(lt,T('05 · HAND OFF','05 · TRASPASO'),T('Hand off.','Traspásalo.'),T('A rail delivers.','Un raíl lo entrega.'),T('The built diff becomes a spec,','Lo construido se vuelve una spec,'),T('verified, reviewed, ready to ship.','verificada, revisada, lista para entregar.'));
+ agentScene(lt,t,'codex',CX,railsWin,[[39.4,'ho',railPt(2)]])}
+function sWait(lt,t){
+ caption(lt,T('06 · WAIT','06 · ESPERAR'),T('Just wait.','Solo espera.'),T('Never poll.','Sin sondear.'),T('specrails_wait blocks up to 45 s,','specrails_wait bloquea hasta 45 s,'),T('and the app stays in sync.','y la app se mantiene al día.'));
+ agentScene(lt,t,'claude',CL,railsWin,[[50.9,'w2',railPt(0),1]])}
+function sDecide(lt,t){
+ caption(lt,T('07 · DECIDE','07 · DECIDIR'),T('Decide','Decide'),T('the delivery.','la entrega.'),T('Offers come from the app’s own rules,','Las opciones salen de las reglas de la app,'),T('the recommended one first.','la recomendada primero.'));
+ agentScene(lt,t,'claude',CL,reviewWin,[[54.0,'get',[AX+24,AY+47+68],1]])}
+function sConfirm(lt,t){
+ caption(lt,T('08 · CONFIRM','08 · CONFIRMAR'),T('Nothing ships','Nada sale'),T('without your yes.','sin tu sí.'),T('PRs, merges and deletions always ask.','PRs, merges y borrados siempre preguntan.'),T('The token only works for what you saw.','El token solo vale para lo que viste.'));
+ agentScene(lt,t,'claude',CL,reviewWin,[[64.8,'pr',[AX+AW-90,AY+77]]]);
+ if(t>64.8)flare(AX+AW-90,AY+77,Math.exp(-(t-64.8)*3)*0.8,A.success)}
+
+/* ---------- scene 10: recap ---------- */
+const STEPS=[['plug',T('Connect','Conectar'),'mcp connect','--client claude|codex',B.cyan],['chart',T('Brief','Panorama'),'specrails_overview(app)','running · spend · quotas',A.info],['inbox',T('Triage','Priorizar'),'specrails_inbox(list)','most urgent first',A.warning],['compass',T('Start','Empezar'),'specrails_missions(intent_start)','isolated worktree',A.intent],['clock',T('Wait','Esperar'),'specrails_wait(until)','≤ 45 s · no polling',A.violet],['branch',T('Decide','Decidir'),'specrails_deliveries(decide)','+ confirmToken',A.success]];
+function sRecap(lt,t){
+ eyebrow(lt,T('RECAP','RESUMEN'));
+ words(T('Your agent drives.','Tu agente conduce.'),W/2,400,lt,{size:92,align:'center',maxW:1600,delay:0.1});
+ words(T('You decide.','Tú decides.'),W/2,505,lt,{size:92,align:'center',accent:'all',maxW:1600,delay:0.35});
+ const x0=110,cw=(W-220-5*20)/6,y0=590,ch=230,last=(2+5*1.5)*BEAT;
+ const lp=eIO(P(lt,2*BEAT,last+0.3));if(lp>0){g.save();g.strokeStyle='rgba(28,203,226,0.35)';g.lineWidth=2;g.setLineDash([6,8]);g.beginPath();g.moveTo(x0+cw/2,y0+ch/2);g.lineTo(lerp(x0+cw/2,x0+5*(cw+20)+cw/2,lp),y0+ch/2);g.stroke();g.restore()}
+ STEPS.forEach(([ic,lab,call,sub,col],k)=>{const st=(2+k*1.5)*BEAT,a=P(lt,st,st+0.35);if(a<=0)return;const x=x0+k*(cw+20),s=eBack(a),hot=Math.exp(-(lt-st)*3);
+  g.save();g.translate(x+cw/2,y0+ch/2);g.scale(s,s);g.translate(-(x+cw/2),-(y0+ch/2));g.globalAlpha*=clamp(a*3);
+  rr(x,y0,cw,ch,16);g.fillStyle=B.s2;g.shadowColor=hexA(col,0.5+0.4*hot);g.shadowBlur=30+40*hot;g.fill();g.shadowBlur=0;g.strokeStyle=hexA(col,0.45+0.4*hot);g.lineWidth=1.6;g.stroke();
+  g.fillStyle=hexA(col,0.18);g.beginPath();g.arc(x+34,y0+36,17,0,TAU);g.fill();txt(String(k+1),x+34,y0+37,{size:17,font:MONO,weight:700,color:col});ico(ic,x+cw-58,y0+18,34,col,2);
+  txt(lab,x+22,y0+110,{size:34,weight:800,color:B.fg,align:'left',maxW:cw-44});
+  txt(call,x+22,y0+158,{size:15.5,font:MONO,weight:600,color:B.tc,align:'left',maxW:cw-40});
+  txt(sub,x+22,y0+190,{size:14,font:MONO,weight:500,color:B.muted,align:'left',maxW:cw-40});
+  g.restore();burst(x+cw/2,y0,lt-st,col,12,k*3)});
+ fade(T('In Claude Code or Codex · answers in your language','En Claude Code o Codex · respuestas en tu idioma'),W/2,885,lt,12*BEAT,{size:30,weight:500,color:B.muted,maxW:1600})}
+
+/* ---------- scene 11: finale ---------- */
+function sFinale(lt,t){
+ const WS=[T('Ask.','Pregunta.'),T('Wait.','Espera.'),T('Ship.','Entrega.')];
+ for(let k=0;k<3;k++){const st=k*2*BEAT;if(lt>=st&&lt<st+2*BEAT){const q=lt-st,ex=P(q,2*BEAT-0.12,2*BEAT),w0=measure(WS[k],270,800),fit=Math.min(1,1700/w0),s=lerp(1.6,1,eOut(P(q,0,0.2)))*fit,w=w0;
+  g.save();g.globalAlpha*=1-ex;g.translate(W/2,H/2-40);g.scale(s*(1+ex*0.4),s*(1+ex*0.4));g.font=`800 270px ${FONT}`;if(g.letterSpacing!==undefined)g.letterSpacing='-8px';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle=gradX(-w/2,w/2,BTEXT);g.shadowColor='rgba(28,203,226,0.55)';g.shadowBlur=60;g.fillText(WS[k],0,0);g.restore();flare(W/2,H/2-40,Math.exp(-q*4)*0.6)}}
+ const lp=lt-6*BEAT;if(lp<0)return;
+ const fh=LAST-FIN,hp=lt>fh?Math.exp(-(lt-fh)*6)*0.08:0;wordmark(W/2,H/2-110,5.2*(1+hp),lp*1.6,{glow:24+hp*300,shine:lt>fh?P(lt,fh,fh+0.5):undefined});
+ const up=P(lt,3.6,4.2);if(up>0)txt(typed('specrails.dev',up)+(up<1&&cursorOn(lt)?'▋':''),W/2,H/2+130,{size:66,font:MONO,weight:600,color:B.tc,glow:24,glowColor:'rgba(28,203,226,0.6)'});
+ fade(T('Works with Claude and Codex','Compatible con Claude y Codex'),W/2,H/2+212,lt,4.3,{size:36,weight:600,color:B.fg});
+ fade(T('Free · Open source · macOS and Windows','Gratis · Open source · macOS y Windows'),W/2,H/2+262,lt,4.55,{size:28,weight:500,color:B.muted});
+ const sp=P(lt,fh,fh+0.7);if(sp>0&&sp<1){g.save();g.strokeStyle=B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=B.cyan;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-110,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+
+/* ---------- compositor + cinematic post ---------- */
+const SC=[[0,7.5,sIntro,1],[7.5,15,sConnect,.45],[15,22.5,sDay,.45],[22.5,30,sAnswer,.45],[30,37.5,sStart,.45],[37.5,45,sHandoff,.45],[45,52.5,sWait,.45],[52.5,60,sDecide,.45],[60,67.5,sConfirm,.45],[67.5,FIN,sRecap,.8],[FIN,DUR+0.01,sFinale,1]];
+function bgAmt(t){for(let i=0;i<SC.length;i++){const [a,b,,v]=SC[i];if(t>=a&&t<b){const prev=i?SC[i-1][3]:v;return lerp(prev,v,eOut(P(t,a,a+0.6)))}}return 1}
+const bl1=mk(480,270),bl1c=bl1.getContext('2d'),bl2=mk(240,135),bl2c=bl2.getContext('2d'),prevC=mk(W,H),prevX=prevC.getContext('2d');
+const vign=mk(W,H);{const v=vign.getContext('2d');const rg=v.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*1.05);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,0.72)');v.fillStyle=rg;v.fillRect(0,0,W,H)}
+const GRAIN=[0,1,2].map(()=>{const c=mk(256,256),x=c.getContext('2d'),im=x.createImageData(256,256);for(let p=0;p<im.data.length;p+=4){const v=128+(Math.random()-0.5)*110;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}x.putImageData(im,0,0);return g.createPattern(c,'repeat')});
+const FPOS={3.75:[W/2,H/2-90],[FIN]:[W/2,H/2-40],[LAST]:[W/2,H/2-110]};
+function barH(t){return t<1.4?lerp(H/2,64,eOut(P(t,0,1.4))):t>DUR-0.8?lerp(64,H/2,eIn(P(t,DUR-0.8,DUR))):64}
+function draw(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowOffsetY=0;g.setLineDash([]);
+ const ha=hitAmt(t),bi=Math.floor(t*30),sh=ha*12;
+ g.save();g.translate((rnd(bi*3+1)-.5)*sh,(rnd(bi*7+2)-.5)*sh);
+ background(t,bgAmt(t));
+ for(const [a,b,fn] of SC){if(t>=a&&t<b){const lt=t-a,d=b-a,ex=fn===sFinale?0:P(lt,d-0.25,d),en=a===0?1:eOut(P(lt,0,0.3)),s=(1+eIn(ex)*0.45)*lerp(1.05,1,en)*(1+0.035*P(lt,0,d));
+  g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2-lt*1.5,-H/2);g.globalAlpha=(1-ex)*en;fn(lt,t);g.restore();break}}
+ g.restore();
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation='source-over';
+ if(ha>0.05){g.globalAlpha=0.5*ha;g.drawImage(prevC,0,0);g.globalAlpha=1}
+ bl1c.globalCompositeOperation='copy';bl1c.drawImage(cv,0,0,480,270);bl2c.globalCompositeOperation='copy';bl2c.drawImage(bl1,0,0,240,135);
+ g.globalCompositeOperation='screen';g.globalAlpha=0.32;g.drawImage(bl2,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const h of HITS){const age=t-h;if(age>=0&&age<1.4){const [fx,fy]=FPOS[h]||[W/2,H*0.42];flare(fx,fy,Math.exp(-age*3)*0.85,h===67.5?B.violet:B.cyan);
+  g.save();g.globalCompositeOperation='screen';eglow(lerp(-300,W+300,age/1.4),H*0.32,760,520,(HITS.indexOf(h)%2)?B.violet:B.cyan,0.16*(1-age/1.4));g.restore()}}
+ if(ha>0.01){g.fillStyle=`rgba(220,248,255,${ha*0.22})`;g.fillRect(0,0,W,H)}
+ if(t>TEASE){g.fillStyle=`rgba(5,6,12,${eOut(P(t,TEASE,TEASE+0.4))*0.95})`;g.fillRect(0,0,W,H);const ta=P(t,TEASE+0.3,TEASE+0.55)*(rnd(Math.floor(t*20))>0.12?1:0.35);
+  txt(T('NEXT EPISODE','PRÓXIMO EPISODIO'),W/2,H/2-56,{size:22,font:MONO,weight:600,color:B.cyan,alpha:ta,ls:4});txt(T('Plugins ▸','Plugins ▸'),W/2,H/2+16,{size:58,weight:700,alpha:ta,glow:20,glowColor:'rgba(163,116,219,0.6)'});
+  if(ta>0)flare(W/2,H/2-20,Math.exp(-(t-TEASE-0.3)*2.5)*0.6,B.violet)}
+ prevX.globalCompositeOperation='copy';prevX.drawImage(cv,0,0);
+ g.save();g.globalCompositeOperation='soft-light';const gg=g.createLinearGradient(0,0,W,H);gg.addColorStop(0,'rgba(28,203,226,0.35)');gg.addColorStop(0.5,'rgba(5,6,12,0)');gg.addColorStop(1,'rgba(163,116,219,0.35)');g.fillStyle=gg;g.fillRect(0,0,W,H);g.restore();
+ g.drawImage(vign,0,0);
+ g.save();g.globalCompositeOperation='overlay';g.globalAlpha=0.16;const fi=Math.floor(t*24);g.fillStyle=GRAIN[fi%3];g.translate(-Math.floor(rnd(fi)*256),-Math.floor(rnd(fi+1)*256));g.fillRect(0,0,W+256,H+256);g.restore();
+ const bh=barH(t);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+
+/* ---------- music: synthwave at 128 BPM, synthesized live (same instruments as the series, its own progression Dm–B♭–F–C) ---------- */
+let ac=null,t0=0,started=false,ended=false,timer=null,step=0,nextT=0,rec=null,chunks=[];
+let bus,drums,verb,nbuf,recDest;
+const mtof=m=>440*2**((m-69)/12);
+function setupAudio(){if(ac){try{ac.close()}catch(e){}}ac=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.2;
+ const out=ac.createGain();out.gain.value=0.9;comp.connect(out);out.connect(ac.destination);
+ recDest=ac.createMediaStreamDestination?ac.createMediaStreamDestination():null;if(recDest)out.connect(recDest);
+ drums=ac.createGain();drums.gain.value=0.85;drums.connect(comp);bus=ac.createGain();bus.connect(comp);
+ verb=ac.createConvolver();const len=Math.floor(ac.sampleRate*2.4),ib=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+ verb.buffer=ib;const vg=ac.createGain();vg.gain.value=0.5;verb.connect(vg);vg.connect(comp);
+ nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
+function env(gn,t,v,a,dur){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+a);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function kick(t,v=1){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(44,t+0.12);env(gn,t,v,0.003,0.42);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+0.45);
+ bus.gain.setValueAtTime(0.35,t);bus.gain.linearRampToValueAtTime(1,t+0.22)}
+function nz(t,dur,o={}){const s=ac.createBufferSource();s.buffer=nbuf;s.loop=true;const fl=ac.createBiquadFilter();fl.type=o.type||'highpass';fl.frequency.setValueAtTime(o.f||8000,t);if(o.fEnd)fl.frequency.exponentialRampToValueAtTime(o.fEnd,t+dur);fl.Q.value=o.q||0.7;
+ const gn=ac.createGain(),v=o.v||0.2;if(o.rise){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+dur);gn.gain.linearRampToValueAtTime(0,t+dur+0.03)}else env(gn,t,v,o.a||0.002,dur);
+ s.connect(fl);fl.connect(gn);gn.connect(o.dest||drums);s.start(t,Math.random()*1.5);s.stop(t+dur+0.05)}
+const clap=(t,v=0.5)=>{nz(t,0.18,{type:'bandpass',f:1600,q:0.9,v});nz(t+0.012,0.12,{type:'bandpass',f:1200,q:1,v:v*0.6})};
+const hat=(t,v=0.12,d=0.05)=>nz(t,d,{f:7500,v});
+const crash=t=>nz(t,1.8,{f:4500,v:0.22});
+const riser=(t,d,v)=>nz(t,d,{type:'bandpass',f:300,fEnd:7000,q:2,v,rise:true,dest:bus});
+function impact(t){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+1.2);env(gn,t,0.9,0.005,1.6);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+1.7);nz(t,1.0,{type:'lowpass',f:900,v:0.5});crash(t)}
+function tone(t,m,dur,o={}){const os=ac.createOscillator();os.type=o.type||'sawtooth';os.frequency.value=mtof(m);if(o.det)os.detune.value=o.det;
+ const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.cut||2000,t);if(o.cutEnd)fl.frequency.exponentialRampToValueAtTime(o.cutEnd,t+dur);fl.Q.value=o.q||1;
+ const gn=ac.createGain(),a=o.a||0.005,r=Math.min(o.r||0.08,dur*0.8),v=o.v||0.1;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+a);gn.gain.setValueAtTime(v,t+Math.max(a,dur-r));gn.gain.linearRampToValueAtTime(0,t+dur);
+ os.connect(fl);fl.connect(gn);gn.connect(o.dest||bus);if(o.send){const sg=ac.createGain();sg.gain.value=o.send;gn.connect(sg);sg.connect(verb)}os.start(t);os.stop(t+dur+0.05)}
+const CH=[[57,62,65],[58,62,65],[57,60,65],[55,60,64]],ROOT=[38,46,41,48];
+/* 45 bars: intro 0-1 · drop 2 · groove 4-35 · recap 36-39 · finale 40-42 · final hit 43 · tail 44 */
+function scheduleStep(s,t){
+ const bar=s>>4,st=s&15,ci=bar>=43?0:bar%4,ch=CH[ci],root=ROOT[ci];
+ const fill=bar%4===3&&st>=12&&bar>=3&&bar<=39,drumsOn=bar>=2&&bar<=39,fin=bar>=40&&bar<=42;
+ if(st===0){if([2,36,40,43].includes(bar))impact(t);else if(bar%4===0&&bar>=4&&bar<=32)crash(t);
+  if(bar===0)riser(t,BAR*2,0.22);if(bar>=3&&bar<=31&&bar%4===3)riser(t,BAR,0.15);if(bar===34)riser(t,BAR*2,0.25);if(bar===39||bar===42)riser(t,BAR,0.2)}
+ if(bar===1){const on=st<8?st%4===0:st<12?st%2===0:true;if(on)clap(t,0.12+0.4*(st/16))}
+ if(st===0&&bar<=43){const dur=bar===43?BAR*1.6:BAR,v=bar<2?0.05:fin||bar===43?0.05:0.028;
+  for(const n of ch){tone(t,n,dur,{v,cut:bar<2?lerp(300,1800,bar/2):1400,cutEnd:bar<2?lerp(800,2600,bar/2):0,a:0.1,r:0.35,send:0.5,det:-9});tone(t,n+12,dur,{v:v*0.6,cut:1600,a:0.1,r:0.35,send:0.5,det:9})}
+  if(bar===43)tone(t,38,BAR*1.6,{type:'sine',v:0.3,cut:400,a:0.01,r:1.2})}
+ if(drumsOn){if(st%4===0&&!fill)kick(t);if((st===4||st===12)&&!fill)clap(t,0.5);if(fill)clap(t,0.25+(st-12)*0.12);
+  if(st%4===2)hat(t,bar>=32?0.2:0.12,bar>=32?0.2:0.05);else if(bar>=12&&st%2===1)hat(t,0.05,0.03);
+  if(bar>=8&&st===7&&bar%2===1)clap(t,0.12)}
+ if(fin){if(st===0||st===8)kick(t);if(st===8)clap(t,0.45);if(st%4===2)hat(t,0.08,0.05);if(bar===42&&st>=8)clap(t,0.15+0.4*(st-8)/8);
+  if(st===0){tone(t,root,BAR,{v:0.12,cut:600,q:3,a:0.01,r:0.3});tone(t,root-12,BAR,{type:'sine',v:0.25,cut:300,a:0.01,r:0.3})}
+  if(st%2===0){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[(st/2)%4]+24,STEP*1.5,{type:'triangle',v:0.04,cut:5000,send:0.6})}}
+ if(drumsOn&&[2,3,6,7,10,11,13,15].includes(st)){const n=st===13?root+7:st%4===3||st===15?root+12:root;tone(t,n,STEP*0.9,{v:0.16,cut:900,cutEnd:250,q:6,a:0.003,r:0.05});tone(t,n-12,STEP*0.9,{type:'sine',v:0.22,cut:300,a:0.003,r:0.05})}
+ if(bar>=4&&bar<=39){const seq=[0,2,1,3,0,2,1,3,0,2,3,1,2,0,3,1],tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[seq[st]]+12,STEP*0.8,{type:'square',v:bar<36?0.035:0.045,cut:bar<12?1600:bar<28?2800:4500,q:2,a:0.003,r:0.04,send:0.35})}
+ if(bar>=20&&bar<=39){const hk=[0,2,6,8,11,14].indexOf(st);if(hk>=0)tone(t,ch[[2,1,0,2,1,0][hk]]+24,STEP*(hk===2||hk===5?3:2),{v:0.045,cut:3200,q:2,send:0.45,det:6})}
+ if(((bar>=36&&bar<=39)||fin)&&(st===0||st===8))for(const n of ch)tone(t,n+12,0.24,{v:0.06,cut:4500,cutEnd:900,a:0.002,r:0.12,send:0.4})}
+/* the picture runs on the wall clock; audio follows it, so a muted or blocked AudioContext never freezes the video */
+let w0=0,pausedAt=null,pausedTot=0;const wall=()=>performance.now()/1000;
+const rawClock=()=>(pausedAt??wall())-w0-pausedTot;
+function sched(){if(pausedAt!==null)return;const t=rawClock();while(step<BARS*16){const st=step*STEP;if(st>t+0.25)break;if(st>=t-0.03)scheduleStep(step,ac.currentTime+Math.max(0,st-t)+0.02);step++}}
+
+/* ---------- transport & recording ---------- */
+const params=new URLSearchParams(location.search);let seekT=parseFloat(params.get('t'))||20.4;if(params.get('ui')==='0')ui.classList.add('hide');
+/* ?embed=1 (specrails.dev/videos): no start card, autoplay, and a small "sound on" button if the browser blocks audio */
+const EMBED=params.get('embed')==='1',unmute=document.getElementById('unmute');
+unmute.textContent='🔊 '+{en:'Turn sound on',es:'Activar sonido',fr:'Activer le son',de:'Ton einschalten',pt:'Ativar som',it:'Attiva audio',zh:'开启声音',ja:'音声をオン'}[LANG];
+unmute.addEventListener('click',()=>{if(ac)ac.resume().then(()=>{unmute.style.display='none'}).catch(()=>{})});
+if(EMBED){document.body.classList.add('embed');ui.classList.add('hide')}
+/* Opened as a page of specrails.dev (not embedded): a way back to the site */
+const back=document.getElementById('back');if(!EMBED&&/^\/videos\//.test(location.pathname)){back.style.display='inline-flex';back.textContent='← '+{en:'Back to specrails.dev',es:'Volver a specrails.dev',fr:'Retour à specrails.dev',de:'Zurück zu specrails.dev',pt:'Voltar para specrails.dev',it:'Torna a specrails.dev',zh:'返回 specrails.dev',ja:'specrails.dev に戻る'}[LANG]}
+function startEmbed(){start(false);setTimeout(()=>{if(ac&&ac.state!=='running')unmute.style.display='inline-flex'},500)}
+window.__seek=x=>{seekT=x;started=false};
+function start(record){setupAudio();ac.resume().catch(()=>{});t0=ac.currentTime+0.3;w0=wall()+0.3;pausedAt=null;pausedTot=0;step=0;nextT=t0;clearInterval(timer);timer=setInterval(sched,20);sched();started=true;ended=false;ui.classList.add('hide');dl.style.display='none';msg.textContent=T('The end. Again?','Fin. ¿Otra vez?');
+ if(!record)return;
+ try{const vs=cv.captureStream(60),ms=new MediaStream([...vs.getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])]);
+  const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt=types.find(x=>MediaRecorder.isTypeSupported(x))||'';
+  rec=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:16e6,audioBitsPerSecond:192e3}:{});chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const type=rec.mimeType||mt||'video/webm',blob=new Blob(chunks,{type});dl.href=URL.createObjectURL(blob);dl.download='specrails-ep3.'+(type.includes('mp4')?'mp4':'webm');dl.style.display='inline-flex';
+   msg.textContent=T('Video recorded (','Vídeo grabado (')+(blob.size/1048576).toFixed(1)+' MB).';recdot.style.display='none';rec=null};
+  rec.start(500);recdot.style.display='block'}catch(e){msg.textContent=T('This browser cannot record: ','Este navegador no permite grabar: ')+e.message}}
+function finish(){ended=true;clearInterval(timer);if(rec&&rec.state!=='inactive')rec.stop();playB.textContent=T('↺ Watch again','↺ Ver otra vez');ui.classList.remove('hide');
+ /* Tell specrails.dev/learn the episode ended so it can offer the next one */
+ if(EMBED&&window.parent!==window){try{window.parent.postMessage({type:'specrails:video-ended',episode:4},location.origin)}catch(e){}}}
+playB.addEventListener('click',()=>start(false));
+recB.addEventListener('click',()=>start(true));
+addEventListener('keydown',e=>{if(e.code==='Space'&&started&&!ended){e.preventDefault();if(pausedAt===null){pausedAt=wall();ac.suspend()}else{pausedTot+=wall()-pausedAt;pausedAt=null;ac.resume()}}
+ if(e.key==='f'||e.key==='F'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}});
+function loop(){let t=seekT;if(started){t=Math.max(0,rawClock());if(!ended&&t>=DUR+0.3)finish()}try{draw(Math.min(t,DUR-0.001))}catch(err){console.error(err)}requestAnimationFrame(loop)}
+window.__draw=t=>draw(t);window.DUR=DUR;
+const fontsReady=document.fonts?Promise.race([Promise.all(['400 16px Inter','600 16px Inter','800 16px Inter','500 16px "JetBrains Mono"','700 16px "JetBrains Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+fontsReady.then(()=>{loop();if(EMBED)startEmbed()});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specrails Ep. 5 — Plugins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic how-to episode, same synthwave engine as Ep. 0
+   IDEA: operate plugins for real: open the Plugins window, browse, install Tapflow, turn it on, test the app on a device, add Serena per project, manage
+   PICTURE: full-bleed 1920x1080 canvas with letterbox, grain and bloom; recreated Plugins window, Tapflow panel, mission card, mobile-test loop, Serena wizard
+   COLOUR and TYPE: specrails.dev tokens (#05060c, cyan #1ccbe2 → violet #a374db); Inter + JetBrains Mono
+   LAYOUT: letterboxed stage, caption column left, app window right, overlay to play / record */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eeeef5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:#000}
+#ui{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .3s}
+#ui.hide{opacity:0;pointer-events:none}
+.card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 38px;border-radius:24px;background:#0c0e18;border:1px solid hsl(228 20% 16%);box-shadow:0 24px 60px -20px rgba(28,203,226,.4);text-align:center;max-width:min(520px,90vw)}
+.card h1{margin:0;font-size:28px;font-weight:700;color:#eeeef5}
+.card p{margin:0;color:#9b9bab;font-size:14px;line-height:1.5}
+button,.btn{font:600 16px/1 Inter,-apple-system,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+#play{background:linear-gradient(120deg,hsl(188 80% 52%),hsl(212 70% 60%) 45%,hsl(268 56% 66%));color:#05060c}
+#rec{background:transparent;color:#eeeef5;border:1px solid hsl(228 20% 22%)}
+#dl{background:hsl(150 64% 45%);color:#05060c}
+button:focus-visible,.btn:focus-visible{outline:3px solid #1ccbe2;outline-offset:3px}
+.embed #rec,.embed #langs,.embed #keys,.embed #dl{display:none!important}
+#unmute{position:fixed;right:18px;bottom:18px;display:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(28,203,226,.5);background:rgba(12,14,24,.85);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;backdrop-filter:blur(6px);cursor:pointer}
+#back{position:fixed;left:16px;top:14px;display:none;min-height:40px;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,24,.75);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;text-decoration:none;backdrop-filter:blur(6px);z-index:5}#back:hover{border-color:rgba(28,203,226,.6)}
+#recdot{position:fixed;top:14px;right:16px;font:600 13px/1 ui-monospace,Menlo,monospace;color:#e85530;display:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div id="ui"><div class="card">
+ <h1>Specrails · Ep. 5</h1>
+ <p id="msg">Episode 5: Plugins. Turn the sound up.</p>
+ <button id="play">▶ Play with music</button>
+ <button id="rec">⏺ Record video (MP4/WebM)</button>
+ <a id="dl" class="btn" style="display:none">⬇ Download video</a>
+ <p id="keys">Space: pause · F: fullscreen</p>
+ <p id="langs" style="font-size:13px;line-height:1.9"></p>
+</div></div>
+<div id="recdot">● REC</div>
+<a id="back" href="/learn">←</a>
+<button id="unmute" type="button">🔊</button>
+<script>
+{
+/* language: ?lang=xx picks one of the eight languages specrails.dev supports (en, es, fr, de, pt, it, zh, ja) */
+const LANGS={en:'English',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',zh:'中文',ja:'日本語'};
+const LANG=(q=>LANGS[q]?q:'en')((new URLSearchParams(location.search).get('lang')||'en').toLowerCase());
+/* translations keyed by the English text (Spanish is passed inline to T) */
+const I18N={
+fr:{"Episode 5: Plugins. Turn the sound up.":"Épisode 5 : Plugins. Montez le son.","▶ Play with music":"▶ Lire avec la musique","⏺ Record video (MP4/WebM)":"⏺ Enregistrer la vidéo (MP4/WebM)","⬇ Download video":"⬇ Télécharger la vidéo","Space: pause · F: fullscreen":"Espace : pause · F : plein écran",
+ "EPISODE 5 · PLUGINS":"ÉPISODE 5 · PLUGINS","loading plugins…":"chargement des plugins…","Make Specrails":"Faites de Specrails","yours.":"le vôtre.","Global tools and project integrations, in one place.":"Outils globaux et intégrations de projet, au même endroit.",
+ "01 · OPEN":"01 · OUVRIR","Open":"Ouvrez","Plugins.":"les Plugins.","Sidebar ▸ Workspace ▸ Plugins.":"Barre latérale ▸ Workspace ▸ Plugins.","It opens in its own window.":"Une fenêtre dédiée s'ouvre.",
+ "02 · CATALOG":"02 · CATALOGUE","Browse the":"Parcourez le","catalog.":"catalogue.","Global tools apply across Specrails.":"Les outils globaux valent pour tout Specrails.","Project plugins live in each repo.":"Les plugins de projet vivent dans chaque repo.",
+ "03 · INSTALL":"03 · INSTALLER","Install":"Installez","Tapflow.":"Tapflow.","Check the requirements first.":"Vérifiez d'abord les prérequis.","Its setup runs right in the panel.":"Son installation se déroule dans le panneau.",
+ "04 · TURN ON":"04 · ACTIVER","Turn it on":"Activez-le","when you test.":"pour tester.","Devices start only when needed.":"Les appareils ne démarrent qu'au besoin.","Every mission agent gets its tools.":"Chaque agent de mission reçoit ses outils.",
+ "05 · AFTER A DELIVERY":"05 · APRÈS UNE LIVRAISON","Test it on":"Testez-le sur","a device.":"un appareil.","Offered after each delivery.":"Proposé après chaque livraison.","Pick iOS, Android or both.":"Choisissez iOS, Android ou les deux.",
+ "06 · HOW IT RUNS":"06 · COMMENT ÇA TOURNE","Build, install,":"Build, installation,","launch.":"lancement.","Two host tasks. No AI turn.":"Deux tâches hôte. Aucun tour d'IA.","Deterministic, with a full run log.":"Déterministe, avec le log complet.",
+ "07 · ON THE DEVICE":"07 · SUR L'APPAREIL","Your app,":"Votre app,","running.":"en marche.","Open the device, app logs and controls.":"Ouvrez l'appareil, les logs et les contrôles.","Or start it from Loops ▸ Run on a device…":"Ou lancez-le depuis Loops ▸ Run on a device…",
+ "08 · PER PROJECT":"08 · PAR PROJET","Serena,":"Serena,","per project.":"par projet.","Semantic code navigation for agents.":"Navigation sémantique du code pour les agents.","See every file it changes first.":"Voyez d'abord chaque fichier modifié.",
+ "09 · MANAGE":"09 · GÉRER","Manage,":"Gérez,","turn off, remove.":"coupez, retirez.","Manage opens each plugin’s controls.":"Manage ouvre les réglages de chaque plugin.","Or do it all from your agent over MCP.":"Ou faites tout depuis votre agent via MCP.",
+ "Open.":"Ouvrez.","Install.":"Installez.","Test.":"Testez.",
+ "Works with Claude and Codex":"Compatible avec Claude et Codex","Free · Open source · macOS and Windows":"Gratuit · Open source · macOS et Windows","NEXT EPISODE":"PROCHAIN ÉPISODE",
+ "The end. Again?":"Fin. On recommence ?","Video recorded (":"Vidéo enregistrée (","This browser cannot record: ":"Ce navigateur ne peut pas enregistrer : ","↺ Watch again":"↺ Revoir"},
+de:{"Episode 5: Plugins. Turn the sound up.":"Episode 5: Plugins. Ton an!","▶ Play with music":"▶ Mit Musik abspielen","⏺ Record video (MP4/WebM)":"⏺ Video aufnehmen (MP4/WebM)","⬇ Download video":"⬇ Video herunterladen","Space: pause · F: fullscreen":"Leertaste: Pause · F: Vollbild",
+ "EPISODE 5 · PLUGINS":"EPISODE 5 · PLUGINS","loading plugins…":"Plugins werden geladen…","Make Specrails":"Mach Specrails","yours.":"zu deinem.","Global tools and project integrations, in one place.":"Globale Tools und Projektintegrationen an einem Ort.",
+ "01 · OPEN":"01 · ÖFFNEN","Open":"Öffne","Plugins.":"Plugins.","Sidebar ▸ Workspace ▸ Plugins.":"Seitenleiste ▸ Workspace ▸ Plugins.","It opens in its own window.":"Es öffnet sich ein eigenes Fenster.",
+ "02 · CATALOG":"02 · KATALOG","Browse the":"Durchstöbere","catalog.":"den Katalog.","Global tools apply across Specrails.":"Globale Tools gelten in ganz Specrails.","Project plugins live in each repo.":"Projekt-Plugins leben im jeweiligen Repo.",
+ "03 · INSTALL":"03 · INSTALLIEREN","Install":"Installiere","Tapflow.":"Tapflow.","Check the requirements first.":"Prüfe zuerst die Voraussetzungen.","Its setup runs right in the panel.":"Das Setup läuft direkt im Panel.",
+ "04 · TURN ON":"04 · EINSCHALTEN","Turn it on":"Schalte es ein,","when you test.":"wenn du testest.","Devices start only when needed.":"Geräte starten nur bei Bedarf.","Every mission agent gets its tools.":"Jeder Missions-Agent bekommt seine Tools.",
+ "05 · AFTER A DELIVERY":"05 · NACH EINER LIEFERUNG","Test it on":"Teste es auf","a device.":"einem Gerät.","Offered after each delivery.":"Nach jeder Lieferung angeboten.","Pick iOS, Android or both.":"Wähle iOS, Android oder beides.",
+ "06 · HOW IT RUNS":"06 · SO LÄUFT ES","Build, install,":"Bauen, installieren,","launch.":"starten.","Two host tasks. No AI turn.":"Zwei Host-Tasks. Kein KI-Zug.","Deterministic, with a full run log.":"Deterministisch, mit vollständigem Log.",
+ "07 · ON THE DEVICE":"07 · AUF DEM GERÄT","Your app,":"Deine App","running.":"läuft.","Open the device, app logs and controls.":"Öffne Gerät, App-Logs und Steuerung.","Or start it from Loops ▸ Run on a device…":"Oder starte es unter Loops ▸ Run on a device…",
+ "08 · PER PROJECT":"08 · PRO PROJEKT","Serena,":"Serena,","per project.":"pro Projekt.","Semantic code navigation for agents.":"Semantische Code-Navigation für Agenten.","See every file it changes first.":"Sieh vorher jede Datei, die es ändert.",
+ "09 · MANAGE":"09 · VERWALTEN","Manage,":"Verwalten,","turn off, remove.":"ausschalten, entfernen.","Manage opens each plugin’s controls.":"Manage öffnet die Steuerung jedes Plugins.","Or do it all from your agent over MCP.":"Oder alles aus deinem Agenten per MCP.",
+ "Open.":"Öffnen.","Install.":"Installieren.","Test.":"Testen.",
+ "Works with Claude and Codex":"Funktioniert mit Claude und Codex","Free · Open source · macOS and Windows":"Kostenlos · Open Source · macOS und Windows","NEXT EPISODE":"NÄCHSTE EPISODE",
+ "The end. Again?":"Ende. Nochmal?","Video recorded (":"Video aufgenommen (","This browser cannot record: ":"Dieser Browser kann nicht aufnehmen: ","↺ Watch again":"↺ Nochmal ansehen"},
+pt:{"Episode 5: Plugins. Turn the sound up.":"Episódio 5: Plugins. Aumente o som.","▶ Play with music":"▶ Reproduzir com música","⏺ Record video (MP4/WebM)":"⏺ Gravar vídeo (MP4/WebM)","⬇ Download video":"⬇ Baixar vídeo","Space: pause · F: fullscreen":"Espaço: pausa · F: tela cheia",
+ "EPISODE 5 · PLUGINS":"EPISÓDIO 5 · PLUGINS","loading plugins…":"carregando plugins…","Make Specrails":"Deixe o Specrails","yours.":"do seu jeito.","Global tools and project integrations, in one place.":"Ferramentas globais e integrações de projeto, num só lugar.",
+ "01 · OPEN":"01 · ABRIR","Open":"Abra","Plugins.":"os Plugins.","Sidebar ▸ Workspace ▸ Plugins.":"Barra lateral ▸ Workspace ▸ Plugins.","It opens in its own window.":"Abre em uma janela própria.",
+ "02 · CATALOG":"02 · CATÁLOGO","Browse the":"Explore o","catalog.":"catálogo.","Global tools apply across Specrails.":"Ferramentas globais valem em todo o Specrails.","Project plugins live in each repo.":"Plugins de projeto vivem em cada repo.",
+ "03 · INSTALL":"03 · INSTALAR","Install":"Instale","Tapflow.":"o Tapflow.","Check the requirements first.":"Confira antes os requisitos.","Its setup runs right in the panel.":"A instalação roda no próprio painel.",
+ "04 · TURN ON":"04 · ATIVAR","Turn it on":"Ative-o","when you test.":"quando for testar.","Devices start only when needed.":"Os dispositivos só iniciam quando preciso.","Every mission agent gets its tools.":"Todo agente de missão recebe suas ferramentas.",
+ "05 · AFTER A DELIVERY":"05 · APÓS UMA ENTREGA","Test it on":"Teste em","a device.":"um dispositivo.","Offered after each delivery.":"Oferecido após cada entrega.","Pick iOS, Android or both.":"Escolha iOS, Android ou ambos.",
+ "06 · HOW IT RUNS":"06 · COMO FUNCIONA","Build, install,":"Compila, instala,","launch.":"abre.","Two host tasks. No AI turn.":"Duas tarefas do host. Nenhum turno de IA.","Deterministic, with a full run log.":"Determinístico, com log completo.",
+ "07 · ON THE DEVICE":"07 · NO DISPOSITIVO","Your app,":"Seu app,","running.":"rodando.","Open the device, app logs and controls.":"Abra o dispositivo, os logs e os controles.","Or start it from Loops ▸ Run on a device…":"Ou inicie em Loops ▸ Run on a device…",
+ "08 · PER PROJECT":"08 · POR PROJETO","Serena,":"Serena,","per project.":"por projeto.","Semantic code navigation for agents.":"Navegação semântica de código para agentes.","See every file it changes first.":"Veja antes cada arquivo que ele altera.",
+ "09 · MANAGE":"09 · GERENCIAR","Manage,":"Gerencie,","turn off, remove.":"desative, remova.","Manage opens each plugin’s controls.":"Manage abre os controles de cada plugin.","Or do it all from your agent over MCP.":"Ou faça tudo pelo seu agente via MCP.",
+ "Open.":"Abra.","Install.":"Instale.","Test.":"Teste.",
+ "Works with Claude and Codex":"Compatível com Claude e Codex","Free · Open source · macOS and Windows":"Grátis · Open source · macOS e Windows","NEXT EPISODE":"PRÓXIMO EPISÓDIO",
+ "The end. Again?":"Fim. De novo?","Video recorded (":"Vídeo gravado (","This browser cannot record: ":"Este navegador não consegue gravar: ","↺ Watch again":"↺ Ver de novo"},
+it:{"Episode 5: Plugins. Turn the sound up.":"Episodio 5: Plugin. Alza il volume.","▶ Play with music":"▶ Riproduci con musica","⏺ Record video (MP4/WebM)":"⏺ Registra video (MP4/WebM)","⬇ Download video":"⬇ Scarica video","Space: pause · F: fullscreen":"Spazio: pausa · F: schermo intero",
+ "EPISODE 5 · PLUGINS":"EPISODIO 5 · PLUGIN","loading plugins…":"caricamento plugin…","Make Specrails":"Fai tuo","yours.":"Specrails.","Global tools and project integrations, in one place.":"Strumenti globali e integrazioni di progetto, in un unico posto.",
+ "01 · OPEN":"01 · APRI","Open":"Apri","Plugins.":"i Plugin.","Sidebar ▸ Workspace ▸ Plugins.":"Barra laterale ▸ Workspace ▸ Plugins.","It opens in its own window.":"Si apre in una finestra dedicata.",
+ "02 · CATALOG":"02 · CATALOGO","Browse the":"Sfoglia il","catalog.":"catalogo.","Global tools apply across Specrails.":"Gli strumenti globali valgono in tutto Specrails.","Project plugins live in each repo.":"I plugin di progetto vivono in ogni repo.",
+ "03 · INSTALL":"03 · INSTALLA","Install":"Installa","Tapflow.":"Tapflow.","Check the requirements first.":"Controlla prima i requisiti.","Its setup runs right in the panel.":"Il setup gira direttamente nel pannello.",
+ "04 · TURN ON":"04 · ATTIVA","Turn it on":"Attivalo","when you test.":"quando testi.","Devices start only when needed.":"I dispositivi partono solo quando servono.","Every mission agent gets its tools.":"Ogni agente di missione riceve i suoi strumenti.",
+ "05 · AFTER A DELIVERY":"05 · DOPO UNA CONSEGNA","Test it on":"Provalo su","a device.":"un dispositivo.","Offered after each delivery.":"Proposto dopo ogni consegna.","Pick iOS, Android or both.":"Scegli iOS, Android o entrambi.",
+ "06 · HOW IT RUNS":"06 · COME FUNZIONA","Build, install,":"Build, installa,","launch.":"avvia.","Two host tasks. No AI turn.":"Due task host. Nessun turno di IA.","Deterministic, with a full run log.":"Deterministico, con log completo.",
+ "07 · ON THE DEVICE":"07 · SUL DISPOSITIVO","Your app,":"La tua app,","running.":"in esecuzione.","Open the device, app logs and controls.":"Apri dispositivo, log e controlli.","Or start it from Loops ▸ Run on a device…":"Oppure avvialo da Loops ▸ Run on a device…",
+ "08 · PER PROJECT":"08 · PER PROGETTO","Serena,":"Serena,","per project.":"per progetto.","Semantic code navigation for agents.":"Navigazione semantica del codice per gli agenti.","See every file it changes first.":"Vedi prima ogni file che modifica.",
+ "09 · MANAGE":"09 · GESTISCI","Manage,":"Gestisci,","turn off, remove.":"spegni, rimuovi.","Manage opens each plugin’s controls.":"Manage apre i controlli di ogni plugin.","Or do it all from your agent over MCP.":"Oppure fai tutto dal tuo agente via MCP.",
+ "Open.":"Apri.","Install.":"Installa.","Test.":"Testa.",
+ "Works with Claude and Codex":"Compatibile con Claude e Codex","Free · Open source · macOS and Windows":"Gratis · Open source · macOS e Windows","NEXT EPISODE":"PROSSIMO EPISODIO",
+ "The end. Again?":"Fine. Ancora?","Video recorded (":"Video registrato (","This browser cannot record: ":"Questo browser non può registrare: ","↺ Watch again":"↺ Rivedi"},
+zh:{"Episode 5: Plugins. Turn the sound up.":"第 5 集：插件。请打开声音。","▶ Play with music":"▶ 播放（含音乐）","⏺ Record video (MP4/WebM)":"⏺ 录制视频 (MP4/WebM)","⬇ Download video":"⬇ 下载视频","Space: pause · F: fullscreen":"空格：暂停 · F：全屏",
+ "EPISODE 5 · PLUGINS":"第 5 集 · 插件","loading plugins…":"正在加载插件…","Make Specrails":"让 Specrails","yours.":"为你所用。","Global tools and project integrations, in one place.":"全局工具与项目集成，集中管理。",
+ "01 · OPEN":"01 · 打开","Open":"打开","Plugins.":"插件。","Sidebar ▸ Workspace ▸ Plugins.":"侧边栏 ▸ Workspace ▸ Plugins。","It opens in its own window.":"在独立窗口中打开。",
+ "02 · CATALOG":"02 · 目录","Browse the":"浏览","catalog.":"插件目录。","Global tools apply across Specrails.":"全局工具作用于整个 Specrails。","Project plugins live in each repo.":"项目插件按仓库配置。",
+ "03 · INSTALL":"03 · 安装","Install":"安装","Tapflow.":"Tapflow。","Check the requirements first.":"先确认运行要求。","Its setup runs right in the panel.":"安装过程直接在面板中运行。",
+ "04 · TURN ON":"04 · 开启","Turn it on":"测试时","when you test.":"再开启。","Devices start only when needed.":"设备仅在需要时启动。","Every mission agent gets its tools.":"每个任务智能体都能使用它的工具。",
+ "05 · AFTER A DELIVERY":"05 · 交付之后","Test it on":"在设备上","a device.":"测试。","Offered after each delivery.":"每次交付后都会提供。","Pick iOS, Android or both.":"可选 iOS、Android 或两者。",
+ "06 · HOW IT RUNS":"06 · 运行方式","Build, install,":"构建、安装、","launch.":"启动。","Two host tasks. No AI turn.":"两个宿主任务，无 AI 回合。","Deterministic, with a full run log.":"确定性执行，附完整运行日志。",
+ "07 · ON THE DEVICE":"07 · 在设备上","Your app,":"你的应用","running.":"已运行。","Open the device, app logs and controls.":"打开设备、应用日志和控制。","Or start it from Loops ▸ Run on a device…":"也可从 Loops ▸ Run on a device… 启动。",
+ "08 · PER PROJECT":"08 · 按项目","Serena,":"Serena，","per project.":"按项目启用。","Semantic code navigation for agents.":"为智能体提供语义级代码导航。","See every file it changes first.":"事先查看它会改动的每个文件。",
+ "09 · MANAGE":"09 · 管理","Manage,":"管理、","turn off, remove.":"关闭、卸载。","Manage opens each plugin’s controls.":"Manage 打开每个插件的控制面板。","Or do it all from your agent over MCP.":"也可通过 MCP 在智能体中完成。",
+ "Open.":"打开。","Install.":"安装。","Test.":"测试。",
+ "Works with Claude and Codex":"支持 Claude 和 Codex","Free · Open source · macOS and Windows":"免费 · 开源 · macOS 和 Windows","NEXT EPISODE":"下一集",
+ "The end. Again?":"结束。再看一遍？","Video recorded (":"视频已录制 (","This browser cannot record: ":"此浏览器无法录制：","↺ Watch again":"↺ 再看一遍"},
+ja:{"Episode 5: Plugins. Turn the sound up.":"第5話：プラグイン。音を出してどうぞ。","▶ Play with music":"▶ 音楽付きで再生","⏺ Record video (MP4/WebM)":"⏺ 動画を録画 (MP4/WebM)","⬇ Download video":"⬇ 動画をダウンロード","Space: pause · F: fullscreen":"スペース：一時停止 · F：全画面",
+ "EPISODE 5 · PLUGINS":"第5話 · プラグイン","loading plugins…":"プラグインを読み込み中…","Make Specrails":"Specrails を","yours.":"自分仕様に。","Global tools and project integrations, in one place.":"グローバルツールとプロジェクト連携を一か所で。",
+ "01 · OPEN":"01 · 開く","Open":"プラグインを","Plugins.":"開こう。","Sidebar ▸ Workspace ▸ Plugins.":"サイドバー ▸ Workspace ▸ Plugins。","It opens in its own window.":"専用ウィンドウで開きます。",
+ "02 · CATALOG":"02 · カタログ","Browse the":"カタログを","catalog.":"見てみよう。","Global tools apply across Specrails.":"グローバルは Specrails 全体に適用。","Project plugins live in each repo.":"プロジェクト用はリポジトリごとに。",
+ "03 · INSTALL":"03 · インストール","Install":"Tapflow を","Tapflow.":"インストール。","Check the requirements first.":"まず要件を確認。","Its setup runs right in the panel.":"セットアップはパネル内で実行。",
+ "04 · TURN ON":"04 · オンにする","Turn it on":"テストの時だけ","when you test.":"オンに。","Devices start only when needed.":"デバイスは必要な時だけ起動。","Every mission agent gets its tools.":"すべてのミッションのエージェントがそのツールを使える。",
+ "05 · AFTER A DELIVERY":"05 · デリバリーの後","Test it on":"デバイスで","a device.":"試そう。","Offered after each delivery.":"デリバリーのたびに提案。","Pick iOS, Android or both.":"iOS、Android、または両方を選択。",
+ "06 · HOW IT RUNS":"06 · 実行のしくみ","Build, install,":"ビルド、インストール、","launch.":"起動。","Two host tasks. No AI turn.":"ホストタスク2つ。AI ターンなし。","Deterministic, with a full run log.":"決定的に動き、実行ログも完備。",
+ "07 · ON THE DEVICE":"07 · デバイス上で","Your app,":"あなたのアプリが","running.":"動いている。","Open the device, app logs and controls.":"デバイス、ログ、操作パネルを開ける。","Or start it from Loops ▸ Run on a device…":"Loops ▸ Run on a device… からも起動可能。",
+ "08 · PER PROJECT":"08 · プロジェクト単位","Serena,":"Serena を","per project.":"プロジェクトごとに。","Semantic code navigation for agents.":"エージェントにセマンティックなコード探索を。","See every file it changes first.":"変更されるファイルを事前に確認。",
+ "09 · MANAGE":"09 · 管理","Manage,":"管理、","turn off, remove.":"オフ、削除。","Manage opens each plugin’s controls.":"Manage で各プラグインの設定を開く。","Or do it all from your agent over MCP.":"MCP でエージェントからも操作可能。",
+ "Open.":"開く。","Install.":"入れる。","Test.":"試す。",
+ "Works with Claude and Codex":"Claude と Codex に対応","Free · Open source · macOS and Windows":"無料 · オープンソース · macOS と Windows","NEXT EPISODE":"次回予告",
+ "The end. Again?":"終了。もう一度？","Video recorded (":"動画を録画しました (","This browser cannot record: ":"このブラウザは録画できません：","↺ Watch again":"↺ もう一度見る"}};
+const T=(en,es)=>LANG==='en'?en:LANG==='es'?es:((I18N[LANG]||{})[en]??en);
+document.documentElement.lang=LANG;
+{const ids={msg:T('Episode 5: Plugins. Turn the sound up.','Episodio 5: Plugins. Sube el volumen.'),play:T('▶ Play with music','▶ Reproducir con música'),rec:T('⏺ Record video (MP4/WebM)','⏺ Grabar vídeo (MP4/WebM)'),dl:T('⬇ Download video','⬇ Descargar vídeo'),keys:T('Space: pause · F: fullscreen','Espacio: pausa · F: pantalla completa')};for(const k in ids)document.getElementById(k).textContent=ids[k];
+ const box=document.getElementById('langs');for(const [k,v] of Object.entries(LANGS)){const a=document.createElement(k===LANG?'strong':'a');a.textContent=v;if(k!==LANG)a.href='?lang='+k;a.style.cssText='margin:0 6px;color:'+(k===LANG?'#eeeef5':'#47def5');box.appendChild(a)}}
+const W=1920,H=1080,cv=document.getElementById('cv'),g=cv.getContext('2d');
+const ui=document.getElementById('ui'),msg=document.getElementById('msg'),playB=document.getElementById('play'),recB=document.getElementById('rec'),dl=document.getElementById('dl'),recdot=document.getElementById('recdot');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+addEventListener('resize',fit);fit();
+
+const BPM=128,BEAT=60/BPM,BAR=BEAT*4,STEP=BEAT/4,BARS=44;
+/* scenes 0-75 s (10 × 4 bars) · finale from bar 40 · final hit bar 43 · cliffhanger after it */
+const FIN=75,LAST=FIN+3*BAR,TEASE=LAST+0.475,DUR=LAST+3.125;
+/* specrails.dev brand tokens */
+const B={bg:'#05060c',s1:'#0c0e18',s2:'#141828',cyan:'#1ccbe2',violet:'#a374db',mid:'#5294e0',tc:'#47def5',tv:'#ba91e8',rail:'#7a7f96',fg:'#eeeef5',muted:'#9b9bab',border:'#212638'};
+/* Specrails Desktop "specrails" theme tokens */
+const A={bg:'#06060c',card:'#0e0e1a',surface:'#141424',fg:'#f0f0f5',muted:'#9191aa',soft:'#c9c9d6',border:'rgba(255,255,255,0.12)',primary:'#00c4dc',intent:'#1ce3c2',success:'#1bda81',info:'#8995fa',warning:'#f6bb31',danger:'#e85530',review:'#df90c2',violet:'#ad73ca',highlight:'#8879ec',high:'#e8634a',claude:'#d97757'};
+const CJK='"PingFang SC","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK SC","Noto Sans JP","Microsoft YaHei","Yu Gothic"';
+const FONT='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",'+CJK+',sans-serif';
+const APP='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,'+CJK+',sans-serif';
+const MONO='"JetBrains Mono","SF Mono",Menlo,Consolas,monospace';
+const TAU=Math.PI*2;
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, P=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=t=>1-(1-t)**3, eIn=t=>t*t*t, eIO=t=>t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+const eBack=t=>{const c=1.70158;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const chars=s=>Array.from(s);
+const typed=(s,p)=>{const a=chars(s);return a.slice(0,Math.floor(a.length*clamp(p)+1e-6)).join('')};
+const cursorOn=t=>Math.floor(t*4)%2===0;
+function pulse(t){if(t<3.75||t>LAST+0.05)return 0;return Math.exp(-((t-3.75)%BEAT)/BEAT*6)}
+const HITS=[3.75,7.5,15,22.5,30,37.5,45,52.5,60,67.5,FIN,LAST];
+function hitAmt(t){let m=0;for(const h of HITS)if(t>=h)m=Math.max(m,Math.exp(-(t-h)*9));return m}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function txt(s,x,y,o={}){g.save();g.globalAlpha*=o.alpha??1;g.font=`${o.weight||600} ${o.size||48}px ${o.font||FONT}`;if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.weight||600} ${(o.size||48)*o.maxW/w}px ${o.font||FONT}`}g.textAlign=o.align||'center';g.textBaseline=o.base||'middle';if(o.ls)g.letterSpacing=o.ls+'px';if(o.glow){g.shadowColor=o.glowColor||o.color||B.fg;g.shadowBlur=o.glow}g.fillStyle=o.color||B.fg;g.fillText(s,x,y);g.restore()}
+function gradX(x0,x1,cols){const gr=g.createLinearGradient(x0,0,x1,0);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));return gr}
+const BRAND=[B.cyan,B.mid,B.violet],BTEXT=[B.tc,B.tv];
+function measure(s,size,weight=600,font=FONT){g.save();g.font=`${weight} ${size}px ${font}`;const w=g.measureText(s).width;g.restore();return w}
+function wrap(s,size,weight,maxW,font){g.save();g.font=`${weight} ${size}px ${font}`;const out=[];let line='';for(const w of s.split(' ')){const t2=line?line+' '+w:w;if(g.measureText(t2).width>maxW&&line){out.push(line);line=w}else line=t2}if(line)out.push(line);g.restore();return out}
+function fade(s,x,y,lt,st,o={}){const a=eOut(P(lt,st,st+0.4));if(a<=0)return;txt(s,x,y+(1-a)*20,{...o,alpha:(o.alpha??1)*a})}
+function words(s,x,y,lt,o={}){
+ let size=o.size||96;const delay=o.delay||0,stg=o.stagger??0.07,acc=o.accent||[];
+ g.save();g.font=`800 ${size}px ${FONT}`;let ws=s.split(' '),sp=size*0.26,wd=ws.map(w=>g.measureText(w).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+ if(o.maxW&&tot>o.maxW){size*=o.maxW/tot;g.font=`800 ${size}px ${FONT}`;sp=size*0.26;wd=ws.map(w=>g.measureText(w).width);tot=o.maxW}
+ g.textAlign='left';g.textBaseline='alphabetic';if(g.letterSpacing!==undefined)g.letterSpacing='-1px';
+ let cx=o.align==='center'?x-tot/2:x;
+ ws.forEach((w,i)=>{const p=eOut(P(lt,delay+i*stg,delay+i*stg+0.5));
+  if(p>0){g.save();g.beginPath();g.rect(cx-20,y-size*1.1,wd[i]+40,size*1.45);g.clip();
+   if(acc==='all'||acc.includes(i)){g.fillStyle=gradX(cx,cx+wd[i],BTEXT);g.shadowColor='rgba(28,203,226,0.45)';g.shadowBlur=30}else g.fillStyle=o.color||B.fg;
+   g.fillText(w,cx,y+(1-p)*size*1.15);g.restore()}
+  cx+=wd[i]+sp});
+ g.restore()}
+function eyebrow(lt,eb){const a=eOut(P(lt,0.05,0.45));if(a<=0)return;g.save();g.globalAlpha*=a;const x=110,y=262,w=measure(eb,16,600,MONO)+eb.length*2.8+56;
+ rr(x,y-20,w,40,20);g.fillStyle='rgba(20,24,40,0.85)';g.fill();g.strokeStyle='rgba(28,203,226,0.35)';g.lineWidth=1.5;g.stroke();
+ g.fillStyle=B.cyan;g.beginPath();g.arc(x+21,y,4.5,0,TAU);g.fill();txt(eb,x+38,y+1,{size:16,font:MONO,weight:600,color:B.cyan,align:'left',ls:2.8});g.restore()}
+function caption(lt,eb,l1,l2,s1,s2){eyebrow(lt,eb);
+ words(l1,110,385,lt,{size:80,delay:0.1,maxW:560});
+ words(l2,110,478,lt,{size:80,delay:0.28,accent:'all',maxW:560});
+ fade(s1,110,556,lt,0.6,{size:27,weight:500,color:B.muted,align:'left',maxW:570});
+ fade(s2,110,594,lt,0.72,{size:27,weight:500,color:B.muted,align:'left',maxW:570})}
+function pill(x,y,label,col,o={}){const w=measure(label,13,600,APP)+(o.dot===false?20:32);const x0=o.right?x-w:x;rr(x0,y-13,w,26,13);g.fillStyle=hexA(col,0.09);g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1;g.stroke();
+ if(o.dot!==false){g.fillStyle=col;g.beginPath();g.arc(x0+13,y,3.5,0,TAU);g.fill()}txt(label,x0+(o.dot===false?10:22),y+1,{size:13,font:APP,weight:600,color:col,align:'left'});return w}
+function liveDot(x,y,col,t){g.save();const p=(t*1.4)%1;g.globalAlpha*=1-p;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(x,y,4+p*8,0,TAU);g.stroke();g.restore();g.fillStyle=col;g.beginPath();g.arc(x,y,4.5,0,TAU);g.fill()}
+function burst(x,y,lp,col,n=12,seed=0){if(lp<0||lp>0.6)return;const p=eOut(lp/0.6);g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const a=i/n*TAU+rnd(i+seed)*0.5,r=16+p*(50+rnd(i+seed+5)*60);g.globalAlpha=1-p;g.fillStyle=col;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3.5*(1-p)+1,0,TAU);g.fill()}g.restore()}
+function ripple(x,y,lp,col,R=300){const p=P(lp,0,0.6);if(p<=0||p>=1)return;g.save();g.strokeStyle=col;g.globalAlpha*=1-p;g.lineWidth=5*(1-p)+1;g.beginPath();g.arc(x,y,20+p*R,0,TAU);g.stroke();g.restore()}
+function cursorArrow(x,y,down){g.save();g.translate(x,y);const s=down?0.85:1;g.scale(s,s);g.beginPath();g.moveTo(0,0);g.lineTo(0,40);g.lineTo(11,30);g.lineTo(19,47);g.lineTo(26,44);g.lineTo(18,27);g.lineTo(32,27);g.closePath();
+ g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fill();g.shadowBlur=0;g.lineWidth=2;g.strokeStyle='#111';g.stroke();g.restore()}
+function cursorPath(lt,pts){let x=pts[0][1],y=pts[0][2],down=false;for(let i=0;i<pts.length-1;i++){const [t0,x0,y0]=pts[i],[t1,x1,y1]=pts[i+1];if(lt>=t0){const e=eIO(P(lt,t0,t1));x=lerp(x0,x1,e);y=lerp(y0,y1,e)}}
+ for(const p of pts)if(p[3]&&lt>=p[0]&&lt<p[0]+0.14)down=true;cursorArrow(x,y,down)}
+function eglow(cx,cy,rx,ry,col,a,end=1){g.save();g.translate(cx,cy);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,hexA(col,a));gr.addColorStop(end,hexA(col,0));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}
+/* anamorphic lens flare */
+function flare(x,y,a,col=B.cyan){if(a<=0.01)return;g.save();g.globalCompositeOperation='lighter';const w=W*1.15;
+ let gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,hexA(col,0));gr.addColorStop(0.5,hexA(col,0.5*a));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(x-w/2,y-3,w,6);
+ gr=g.createLinearGradient(x-w/4,0,x+w/4,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,`rgba(255,255,255,${0.7*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-w/4,y-1,w/2,2);
+ const rg=g.createRadialGradient(x,y,0,x,y,170);rg.addColorStop(0,`rgba(255,255,255,${0.42*a})`);rg.addColorStop(0.25,hexA(col,0.22*a));rg.addColorStop(1,hexA(col,0));g.fillStyle=rg;g.fillRect(x-170,y-170,340,340);
+ [[-0.6,46,B.violet],[-1.15,24,B.cyan],[0.45,70,B.violet]].forEach(([k,r,c])=>{const gx=W/2+(x-W/2)*k+(k*90),gy=H/2+(y-H/2)*k;const r2=g.createRadialGradient(gx,gy,0,gx,gy,r);r2.addColorStop(0,hexA(c,0.1*a));r2.addColorStop(0.8,hexA(c,0.06*a));r2.addColorStop(1,hexA(c,0));g.fillStyle=r2;g.beginPath();g.arc(gx,gy,r,0,TAU);g.fill()});
+ g.restore()}
+function spinner(x,y,r,col,t){g.save();g.strokeStyle=col;g.lineWidth=2;g.lineCap='round';g.beginPath();g.arc(x,y,r,t*7,t*7+4.3);g.stroke();g.restore()}
+
+/* ---------- lucide-style line icons ---------- */
+const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM21 21l-4.3-4.3',chev:'M9 18l6-6-6-6',chevd:'M6 9l6 6 6-6',back:'M19 12H5M12 19l-7-7 7-7',
+ folder:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z',
+ send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',
+ file:'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+ branch:'M6 3v12M18 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+ spark:'M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z',flag:'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+ terminal:'M4 17l6-6-6-6M12 19h8',phone:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01',
+ chart:'M3 3v18h18M18 17V9M13 17V5M8 17v-3',puzzle:'M19.4 14.6a2.5 2.5 0 0 0 0-5H18V6a2 2 0 0 0-2-2h-3.5v1.5a2.5 2.5 0 0 1-5 0V4H4a2 2 0 0 0-2 2v3.5h1.5a2.5 2.5 0 0 1 0 5H2V18a2 2 0 0 0 2 2h3.5v-1.5a2.5 2.5 0 0 1 5 0V20H16a2 2 0 0 0 2-2v-3.4z',
+ loop:'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
+ chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',pencil:'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z',
+ gear:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+ check:'M20 6L9 17l-5-5',play:'M6 3l14 9-14 9V3z',x:'M18 6L6 18M6 6l12 12',
+ checkc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM8 12l3 3 5-6',
+ plugzap:'M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4zM2 22l3-3M7.5 13.5L10 11M10.5 16.5L13 14M12 6l6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0zM18 2l-3 3M22 6l-3 3',
+ kanban:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2zM8 10v4M12 10v2M16 10v6',
+ tsquare:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 11l2-2-2-2M11 13h4',
+ download:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
+ gear2:'M20 7h-9M14 17H5M17 14a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM7 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',
+ shield:'M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4',
+ trash:'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+ sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+ activity:'M22 12h-4l-3 9L9 3l-3 9H2'};
+const P2={};
+function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
+
+/* ---------- the real logo: rails + gradient pill (SpecrailsLogo.tsx) ---------- */
+function wordmark(cx,cy,s,k,o={}){
+ const rails=eOut(P(k,0,0.35)),travel=P(k,0.3,0.85),expand=eOut(P(k,0.85,1.15)),txtP=P(k,1.05,1.5),sh=o.shine??P(k,1.6,2.1);
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ g.fillStyle=hexA(B.rail,0.6);rr(4,6,Math.max(0.01,180*rails),6,3);g.fill();rr(184-180*rails,52,Math.max(0.01,180*rails),6,3);g.fill();
+ if(k>0.3){let px,pw;if(expand<=0){pw=46;px=lerp(4,184-46,eIO(travel))}else{pw=lerp(46,180,expand);px=lerp(184-46,4,expand)}
+  g.save();g.globalAlpha*=clamp((k-0.3)*6);rr(px,18,pw,28,14);g.shadowColor='rgba(28,203,226,0.75)';g.shadowBlur=(o.glow??16);g.fillStyle=gradX(4,184,[B.cyan,B.violet]);g.fill();g.restore();
+  if(expand>=1){rr(14,21,160,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill()}
+  if(txtP>0){g.save();g.beginPath();g.rect(4,18,lerp(0,180,eOut(txtP)),28);g.clip();g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle='#0a0e1a';g.fillText('specrails',94,33);g.restore()}
+  if(sh>0&&sh<1){g.save();rr(4,18,180,28,14);g.clip();const sx=lerp(-40,224,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}}
+ g.restore()}
+function railMark(cx,cy,w,t){const s=w/384;g.save();g.translate(cx-w/2,cy-91*s);g.scale(s,s);g.translate(-64,-166);
+ g.fillStyle='rgba(255,255,255,0.16)';rr(80,182,352,18,9);g.fill();rr(80,314,352,18,9);g.fill();
+ const ph=(t%1.6)/1.6,e=1-(1-ph)**3;g.globalAlpha*=clamp(ph/0.12);rr(80+224*e,220,128,72,36);g.fillStyle=gradX(80,432,[A.primary,A.violet]);g.fill();g.restore()}
+
+/* ---------- background: hero glow, volumetric haze, dust (no rays, no rails) ---------- */
+const DUST=Array.from({length:90},(_,i)=>({x:rnd(i)*W,y:rnd(i+300)*H,r:rnd(i+600)<0.85?0.8+rnd(i+7)*2.2:12+rnd(i+8)*28,vy:6+rnd(i+9)*22,vx:(rnd(i+10)-.5)*10,ph:rnd(i+11)*TAU,c:rnd(i+12)<0.6?B.cyan:B.violet}));
+function background(t,amt){
+ const pu=pulse(t);g.fillStyle=B.bg;g.fillRect(0,0,W,H);
+ eglow(W*0.5,-H*0.05,W*0.9,H*0.6,B.cyan,0.2*(1+pu*0.5),0.65);eglow(W*0.72,H*0.22,W*0.5,H*0.4,B.violet,0.12*(1+pu*0.4),0.58);eglow(W*0.26,H*0.3,W*0.42,H*0.32,B.cyan,0.06,0.52);
+ for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.09+i*2.1)*220,y=H*(0.66+0.08*Math.sin(t*0.06+i));eglow(x,y,W*0.42,H*0.24,i===1?B.violet:B.cyan,0.07*(0.4+amt*0.6))}
+ g.save();g.globalCompositeOperation='lighter';
+ for(const d of DUST){const x=((d.x+t*d.vx)%W+W)%W,y=((d.y-t*d.vy)%H+H)%H,tw=0.5+0.5*Math.sin(t*1.3+d.ph);
+  if(d.r>5){const gr=g.createRadialGradient(x,y,0,x,y,d.r);gr.addColorStop(0,hexA(d.c,0.07*amt*tw));gr.addColorStop(1,hexA(d.c,0));g.fillStyle=gr;g.fillRect(x-d.r,y-d.r,d.r*2,d.r*2)}
+  else{g.globalAlpha=(0.12+0.4*tw)*amt;g.fillStyle=d.c;g.beginPath();g.arc(x,y,d.r,0,TAU);g.fill();g.globalAlpha=1}}
+ g.restore()}
+
+/* ---------- Specrails Desktop window (recreated from the real app) ---------- */
+const WX=720,WY=140,WW=1110,WH=800;
+function appWin(o,fn){const x=o.x??WX,y=o.y??WY,w=o.w??WW,h=o.h??WH;
+ g.save();rr(x,y,w,h,16);g.shadowColor='rgba(28,203,226,0.30)';g.shadowBlur=90;g.shadowOffsetY=30;g.fillStyle=A.bg;g.fill();g.restore();
+ g.save();rr(x,y,w,h,16);g.clip();g.fillStyle=A.bg;g.fillRect(x,y,w,h);
+ g.fillStyle='#020205';g.fillRect(x,y,w,46);['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+24+i*22,y+23,6.5,0,TAU);g.fill()});
+ if(o.title)txt(o.title,x+w/2,y+23,{size:15,font:APP,weight:500,color:A.muted});
+ else if(o.view==='board'){const sx=x+w/2-170;rr(sx,y+10,340,26,7);g.fillStyle='#0c0c16';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();ico('search',sx+112,y+16,14,A.muted);txt('my-saas-app',sx+134,y+23,{size:15,font:APP,weight:500,color:A.fg,align:'left'});txt('⌘K',sx+238,y+23,{size:13,font:APP,weight:500,color:A.muted,align:'left'})}
+ g.fillStyle=A.border;g.fillRect(x,y+46,w,1);
+ const sw=o.sw??230;if(sw>0)sidebar(x,y+47,sw,h-47,o);
+ fn({x:x+sw,y:y+47,w:w-sw,h:h-47});
+ g.restore();
+ g.save();rr(x+0.75,y+0.75,w-1.5,h-1.5,16);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ const sg=g.createLinearGradient(x,y,x+w*0.6,y+h*0.6);sg.addColorStop(0,'rgba(255,255,255,0.05)');sg.addColorStop(0.3,'rgba(255,255,255,0)');rr(x,y,w,h,16);g.fillStyle=sg;g.fill();g.restore()}
+function sidebar(x,y,w,h,o){g.fillStyle='#08080f';g.fillRect(x,y,w,h);g.fillStyle=A.border;g.fillRect(x+w-1,y,1,h);
+ let yy=y+14;
+ rr(x+12,yy,w-24,40,9);g.fillStyle='rgba(0,196,220,0.12)';g.fill();g.strokeStyle='rgba(0,196,220,0.35)';g.lineWidth=1;g.stroke();ico('plus',x+24,yy+11,18,A.primary);txt('New Mission',x+52,yy+21,{size:16,font:APP,weight:500,color:A.primary,align:'left'});
+ yy+=52;rr(x+12,yy,w-24,40,9);g.strokeStyle=A.border;g.stroke();const half=(w-24)/2,act=o.view==='board'?1:0;rr(x+15+act*half,yy+3,half-6,34,7);g.fillStyle=A.surface;g.fill();
+ ['Mission','Board'].forEach((l,i)=>{const cx=x+12+i*half+half/2;ico(i?'grid':'chat',cx-40,yy+12,15,i===act?A.fg:A.muted);txt(l,cx-18,yy+20,{size:15,font:APP,weight:500,color:i===act?A.fg:A.muted,align:'left'})});
+ yy+=60;ico('search',x+20,yy-8,16,A.muted);txt('Search',x+48,yy+1,{size:15,font:APP,weight:500,color:A.muted,align:'left'});
+ yy+=24;g.fillStyle=A.border;g.fillRect(x,yy,w,1);yy+=28;txt('Workspace',x+20,yy,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+ [['loop','Loops'],['puzzle','Plugins']].forEach(([ic,l],i)=>{const yi=yy+32+i*36,on=o.ws===l;if(on){rr(x+10,yi-16,w-20,32,7);g.fillStyle=A.surface;g.fill()}ico(ic,x+20,yi-8,16,on?A.primary:A.muted);txt(l,x+48,yi,{size:15,font:APP,weight:500,color:on?A.fg:A.soft,align:'left'})});
+ yy+=96;g.fillStyle=A.border;g.fillRect(x,yy,w,1);yy+=28;txt('Projects',x+20,yy,{size:14,font:APP,weight:500,color:A.muted,align:'left'});
+ yy+=18;rr(x+10,yy,w-20,34,7);g.fillStyle=A.surface;g.fill();g.fillStyle=A.primary;g.fillRect(x+10,yy+6,3,22);ico('folder',x+22,yy+9,16,A.primary);txt('my-saas-app',x+48,yy+17,{size:15,font:APP,weight:500,align:'left',color:A.fg});
+ if(o.mission){yy+=40;rr(x+10,yy,w-20,32,7);g.fillStyle='rgba(255,255,255,0.04)';g.fill();ico('chat',x+28,yy+8,15,A.primary);txt(o.mission,x+52,yy+16,{size:14,font:APP,weight:500,align:'left',color:A.fg})}
+ [['chart','All-projects analytics',o.ws==='Analytics'],['phone','Companion'],['gear','App settings']].forEach(([ic,l,on],i)=>{const yi=y+h-100+i*34;if(on){rr(x+10,yi-16,w-20,32,7);g.fillStyle=A.surface;g.fill()}ico(ic,x+20,yi-8,16,on?A.primary:A.muted);txt(l,x+48,yi,{size:15,font:APP,weight:500,color:on?A.fg:A.soft,align:'left'})})}
+function chatHeader(m,title){g.fillStyle=A.bg;g.fillRect(m.x,m.y,m.w,56);g.fillStyle=A.border;g.fillRect(m.x,m.y+56,m.w,1);
+ const w1=measure('my-saas-app',15,500,APP);txt('my-saas-app',m.x+24,m.y+28,{size:15,font:APP,weight:500,color:A.muted,align:'left'});ico('chev',m.x+30+w1,m.y+21,14,A.muted);
+ txt(title,m.x+52+w1,m.y+28,{size:16,font:APP,weight:600,color:A.fg,align:'left'});[0,1,2].forEach(i=>{g.fillStyle=A.muted;g.beginPath();g.arc(m.x+m.w-30,m.y+20+i*8,1.8,0,TAU);g.fill()})}
+function composer(m){const x=m.x+24,w=m.w-48,y=m.y+m.h-128,h=100;rr(x,y,w,h,14);g.fillStyle=A.surface;g.fill();g.strokeStyle=A.border;g.lineWidth=1.5;g.stroke();
+ txt("Reply, or @ to reference…",x+16,y+26,{size:16,font:APP,weight:400,color:A.muted,align:'left'});
+ ico('plus',x+16,y+61,18,A.muted);ico('pencil',x+52,y+62,15,A.info);txt('Edit',x+74,y+70,{size:15,font:APP,weight:500,color:A.info,align:'left'});ico('terminal',x+126,y+62,15,A.muted);txt('Processes',x+148,y+70,{size:15,font:APP,weight:500,color:A.muted,align:'left'});
+ txt('High',x+w-62,y+70,{size:15,font:APP,weight:500,color:A.muted,align:'right'});txt('Sonnet 5.5',x+w-100,y+70,{size:15,font:APP,weight:500,color:A.fg,align:'right'});
+ g.beginPath();g.arc(x+w-30,y+70,17,0,TAU);g.fillStyle='rgba(0,196,220,0.22)';g.fill();ico('send',x+w-39,y+61,17,A.primary)}
+function winIn(lt){const wa=eOut(P(lt,0,0.6));g.globalAlpha*=wa;g.translate(WX+WW/2,WY+WH/2);g.scale(lerp(0.94,1,wa),lerp(0.94,1,wa));g.rotate((1-wa)*-0.025);g.translate(-(WX+WW/2)+(1-wa)*140,-(WY+WH/2))}
+
+/* ---------- small controls (button, switch, dialog) ---------- */
+const btnW=(label,ic)=>measure(label,13.5,500,APP)+(ic?44:24);
+function btn(x,y,label,o={}){const w=btnW(label,o.ic||o.spin),h=o.h||30,s=o.press?0.93:1;g.save();g.translate(x+w/2,y+h/2);g.scale(s,s);g.translate(-(x+w/2),-(y+h/2));
+ if(o.dim)g.globalAlpha*=0.5;rr(x,y,w,h,7);
+ if(o.primary){g.fillStyle=A.primary;if(o.glow){g.shadowColor='rgba(0,196,220,0.6)';g.shadowBlur=o.glow}g.fill();g.shadowBlur=0}
+ else{g.fillStyle=o.fill||A.bg;g.fill();g.strokeStyle=o.danger?hexA(A.danger,0.7):o.hot?hexA(A.primary,0.6):A.border;g.lineWidth=1.2;g.stroke()}
+ const c=o.primary?A.bg:o.danger?A.danger:(o.muted?A.muted:A.fg);let tx=x+12;
+ if(o.spin){spinner(x+20,y+h/2,6,c,o.t||0);tx=x+34}else if(o.ic){ico(o.ic,x+12,y+h/2-8,16,c);tx=x+34}
+ txt(label,tx,y+h/2+1,{size:13.5,font:APP,weight:o.primary?600:500,color:c,align:'left'});g.restore();return w}
+function toggle(x,y,p,press){g.save();if(press){g.translate(x+23,y+13);g.scale(0.94,0.94);g.translate(-x-23,-y-13)}
+ rr(x,y,46,26,13);g.fillStyle='rgba(255,255,255,0.14)';g.fill();if(p>0){g.globalAlpha*=p;rr(x,y,46,26,13);g.fillStyle=A.primary;g.shadowColor='rgba(0,196,220,0.6)';g.shadowBlur=16;g.fill();g.shadowBlur=0;g.globalAlpha/=p}
+ g.fillStyle='#fff';g.beginPath();g.arc(x+13+20*p,y+13,10,0,TAU);g.fill();g.restore()}
+function dialogBox(m,G,a,title,desc,closePress,fn){const {x,y,w,h}=G;g.save();g.globalAlpha*=a;g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(m.x,m.y,m.w,m.h);g.translate(0,(1-a)*24);
+ rr(x,y,w,h,14);g.fillStyle=A.card;g.shadowColor='rgba(0,0,0,0.7)';g.shadowBlur=50;g.fill();g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ txt(title,x+28,y+34,{size:20,font:APP,weight:700,color:A.fg,align:'left'});txt(desc,x+28,y+60,{size:14,font:APP,weight:400,color:A.muted,align:'left',maxW:w-90});
+ if(closePress){rr(x+w-46,y+18,26,26,6);g.fillStyle=A.surface;g.fill()}ico('x',x+w-42,y+22,18,A.muted);g.fillStyle=A.border;g.fillRect(x,y+84,w,1);
+ fn(x,y,w,h);g.restore()}
+
+/* ---------- the Plugins window (PluginsPage.tsx) ---------- */
+const PLUG=[
+ {id:'headroom',name:'Headroom AI',ic:'plugzap',sc:'g',d:'Optimize Codex and Claude launches through Headroom AI.'},
+ {id:'tapflow',name:'Tapflow',ic:'phone',sc:'g',d:'Run the iOS Simulator and Android emulators from Specrails and let agents test the apps they build.'},
+ {id:'jira',name:'Jira',ic:'kanban',sc:'p',d:'Sync project specs with a Jira board, status mapping, and completion comments.'},
+ {id:'serena',name:'Serena',ic:'tsquare',sc:'p',d:'Project-local semantic code navigation through Serena MCP.'}];
+const S0={headroom:'active',tapflow:'available',jira:'available',serena:'available',ready:1,scope:'All'};
+const PW={x:WX,y:WY,w:WW,h:WH},mOf=b=>({x:b.x,y:b.y+47,w:b.w,h:b.h-47});
+const cardBtn=(id,S)=>S.busy===id?'Installing…':S[id]==='available'?'Install':'Manage';
+function plugLayout(m,S){const L={},colW=(m.w-80)/2,inst=id=>S[id]!=='available';let y=m.y+168;L.secs=[];L.colW=colW;
+ for(const want of [true,false]){const sec={y,want,cols:[]};let maxN=0;
+  ['g','p'].forEach((sc,ci)=>{const list=PLUG.filter(p=>p.sc===sc&&inst(p.id)===want);maxN=Math.max(maxN,list.length);const cx=m.x+28+ci*(colW+24);sec.cols.push({sc,cx,n:list.length});
+   list.forEach((p,i)=>{const cy=y+58+i*112,bw=btnW(cardBtn(p.id,S),true);L[p.id]={x:cx,y:cy,w:colW,h:100,bx:cx+colW-14-bw,by:cy+35,bw}})});
+  L.secs.push(sec);y+=58+Math.max(1,maxN)*112+18}
+ return L}
+function btnC(b,S,id){const c=plugLayout(mOf(b),S)[id];return [c.bx+c.bw/2,c.by+15]}
+function segC(b,i){const m=mOf(b);return [m.x+m.w-28-246+43+i*80,m.y+111]}
+function groupHead(x,y,w,col,ti,de){const tw=measure(ti,13,600,APP),pw=tw+measure(de,12,400,APP)+30,px=x+(w-pw)/2;
+ g.fillStyle=hexA(col,0.3);g.fillRect(x,y,px-x-8,1);g.fillRect(px+pw+8,y,x+w-px-pw-8,1);
+ rr(px,y-13,pw,26,6);g.fillStyle='rgba(14,14,26,0.7)';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();
+ txt(ti,px+10,y+1,{size:13,font:APP,weight:600,color:A.fg,align:'left'});txt(de,px+20+tw,y+1,{size:12,font:APP,weight:400,color:A.muted,align:'left'})}
+function plugCard(c,p,S){const {x,y,w,h}=c,st=S[p.id],hot=S.hover===p.id,gl=S.glow&&S.glow[0]===p.id?S.glow[1]:0;
+ g.save();rr(x,y,w,h,10);g.fillStyle=hot?A.card:'rgba(14,14,26,0.7)';if(gl>0){g.shadowColor=A.success;g.shadowBlur=40*gl}g.fill();g.shadowBlur=0;g.strokeStyle=gl>0.02?hexA(A.success,0.3+0.5*gl):hot?'rgba(0,196,220,0.35)':A.border;g.lineWidth=1.2;g.stroke();g.restore();
+ const col=p.sc==='g'?A.primary:A.info;rr(x+14,y+16,40,40,9);g.fillStyle=hexA(col,0.1);g.fill();g.strokeStyle=hexA(col,0.25);g.lineWidth=1;g.stroke();ico(p.ic,x+24,y+26,20,col);
+ const dw=w-68-c.bw-28;txt(p.name,x+68,y+22,{size:16,font:APP,weight:600,color:A.fg,align:'left'});
+ let ls=wrap(p.d,13,400,dw,APP);if(ls.length>2){ls=ls.slice(0,2);ls[1]=ls[1].replace(/\s*\S*$/,'')+'…'}ls.forEach((l,i)=>txt(l,x+68,y+44+i*17,{size:13,font:APP,weight:400,color:A.muted,align:'left'}));
+ const inst=st!=='available',cw=measure(st,12,500,APP)+14;rr(x+68,y+72,cw,20,4);g.fillStyle=inst?hexA(A.success,0.1):'rgba(255,255,255,0.05)';g.fill();g.strokeStyle=inst?hexA(A.success,0.25):A.border;g.lineWidth=1;g.stroke();
+ txt(st,x+75,y+82.5,{size:12,font:APP,weight:500,color:inst?A.success:A.muted,align:'left'});
+ const busy=S.busy===p.id;btn(c.bx,c.by,cardBtn(p.id,S),{ic:busy?null:inst?'gear2':'download',spin:busy,t:S.t||0,press:S.press===p.id,hot:S.hover===p.id})}
+function plugHeader(m,S){txt('Plugins',m.x+28,m.y+36,{size:25,font:APP,weight:700,color:A.fg,align:'left'});
+ txt('Global tools and project integrations, managed from one place.',m.x+28,m.y+66,{size:14.5,font:APP,weight:400,color:A.muted,align:'left'});
+ const lab=`${S.ready} ready`,cw=measure(lab,13.5,500,APP)+46,cx=m.x+m.w-28-cw;rr(cx,m.y+20,cw,36,9);g.fillStyle='rgba(14,14,26,0.6)';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();
+ ico('shield',cx+12,m.y+30,16,A.success);txt(lab,cx+34,m.y+39,{size:13.5,font:APP,weight:500,color:A.fg,align:'left'});
+ const sy=m.y+92,segW=246,gx=m.x+m.w-28-segW,sw2=gx-12-(m.x+28);rr(m.x+28,sy,sw2,38,9);g.fillStyle='#0c0c16';g.fill();g.strokeStyle=A.border;g.stroke();ico('search',m.x+40,sy+11,16,A.muted);txt('Search plugins',m.x+66,sy+20,{size:14.5,font:APP,weight:400,color:A.muted,align:'left'});
+ rr(gx,sy,segW,38,9);g.fillStyle=A.card;g.fill();g.strokeStyle=A.border;g.stroke();
+ ['All','Global','Project'].forEach((l,i)=>{const ox=gx+4+i*80;if(S.scope===l){rr(ox,sy+4,78,30,7);g.fillStyle=A.surface;g.fill()}txt(l,ox+39,sy+20,{size:14,font:APP,weight:500,color:S.scope===l?A.fg:A.muted})});
+ g.fillStyle=A.border;g.fillRect(m.x,m.y+146,m.w,1)}
+function plugBody(m,S){const L=plugLayout(m,S);
+ L.secs.forEach(sec=>{const y=sec.y;ico(sec.want?'sliders':'puzzle',m.x+28,y-7,15,A.muted);txt(sec.want?'Installed':'Available',m.x+52,y+1,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});
+  sec.cols.forEach(c=>{if(!c.n)return;const al=c.sc==='g'?(S.gA??1):(S.pA??1);if(al<=0.01)return;g.save();g.globalAlpha*=al;const col=c.sc==='g'?A.primary:A.info;
+   groupHead(c.cx,y+32,L.colW,col,c.sc==='g'?'Global':'Project-local',c.sc==='g'?'Applies across Specrails':'Configured per repository');
+   PLUG.filter(p=>p.sc===c.sc&&(S[p.id]!=='available')===sec.want).forEach(p=>plugCard(L[p.id],p,S));g.restore()});
+  if(!sec.cols.some(c=>c.n))txt(sec.want?'No installed plugins yet.':'All plugins are installed.',m.x+28,y+60,{size:14,font:APP,weight:400,color:A.muted,align:'left'})});return L}
+function pluginsWin(b,S,extra){appWin({...b,sw:0,title:'Specrails — Plugins'},m=>{plugHeader(m,S);const L=plugBody(m,S);if(extra)extra(m,L)})}
+
+/* ---------- Tapflow panel (TapflowPanel.tsx) ---------- */
+const TAP_SUM='Specrails installs, runs and measures Tapflow. Turn it on only while you test: devices start when needed.';
+const TAP_HINT="Tapflow's setup runs here: answer its questions (it may ask for your password, install the Android SDK and open System Settings).";
+const TERML=[['$ tapflow setup',A.fg],['✓ Apple Silicon · macOS',A.success],['✓ Xcode 26 · iOS Simulator runtime',A.success],['… Android SDK and emulator image',A.muted],['✓ Android emulator ready',A.success],['Setup complete.',A.primary]];
+function tapGeo(m,term){const w=700,h=term?566:340,x=m.x+(m.w-w)/2,y=m.y+(m.h-h)/2;
+ return {x,y,w,h,sw:{x:x+w-74,y:y+98},close:{x:x+w-33,y:y+31},btn:(i,bs)=>{let bx=x+28;for(let k=0;k<i;k++)bx+=btnW(bs[k][0],bs[k][1]||bs[k][3])+10;return {x:bx,y:y+h-54,w:btnW(bs[i][0],bs[i][1]||bs[i][3])}}}}
+function tapflowPanel(m,a,st){const G=tapGeo(m,st.term);
+ dialogBox(m,G,a,'Tapflow','iOS Simulator and Android emulators, streamed into Specrails and available to agents.',st.closePress,(x,y,w,h)=>{
+  ico('phone',x+28,y+101,18,A.fg);txt(st.phase,x+54,y+111,{size:15.5,font:APP,weight:600,color:st.phaseCol||A.fg,align:'left'});const pw=measure(st.phase,15.5,600,APP);txt('v0.33.0',x+64+pw,y+112,{size:12.5,font:APP,weight:500,color:A.muted,align:'left'});
+  wrap(TAP_SUM,13.5,400,520,APP).forEach((l,i)=>txt(l,x+28,y+139+i*19,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'}));
+  if(st.swShow)toggle(G.sw.x,G.sw.y,st.swP,st.swPress);
+  const ry=y+184,rg=st.reqGlow||0;rr(x+28,ry,w-56,86,8);g.fillStyle='rgba(255,255,255,0.03)';g.fill();if(rg>0.02){g.shadowColor=A.primary;g.shadowBlur=24*rg}g.strokeStyle=rg>0.02?hexA(A.primary,0.25+0.6*rg):A.border;g.lineWidth=1.2;g.stroke();g.shadowBlur=0;
+  txt('Requirements',x+44,ry+22,{size:12.5,font:APP,weight:600,color:A.muted,align:'left'});
+  txt('iOS Simulator: macOS on Apple Silicon with Xcode 26 or 27.',x+44,ry+46,{size:13,font:APP,weight:400,color:A.fg,align:'left'});
+  txt('Android emulators: Apple Silicon too in this Tapflow version (Windows is not supported yet).',x+44,ry+68,{size:13,font:APP,weight:400,color:A.fg,align:'left',maxW:w-88});
+  if(st.term){const hy=y+294;
+   if(st.done){ico('check',x+28,hy-8,16,A.success,2.4);txt('Setup finished. Turn Tapflow on when you want to test.',x+52,hy+1,{size:13.5,font:APP,weight:500,color:A.success,align:'left'})}
+   else wrap(TAP_HINT,12.5,400,w-56,APP).forEach((l,i)=>txt(l,x+28,hy-7+i*18,{size:12.5,font:APP,weight:400,color:A.muted,align:'left'}));
+   const ty=y+326;rr(x+28,ty,w-56,170,8);g.fillStyle='#000';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();
+   const n=st.lines??TERML.length;TERML.slice(0,n).forEach(([s,c],i)=>txt(s,x+44,ty+24+i*24,{size:13,font:MONO,weight:500,color:c,align:'left'}));
+   if(!st.done&&cursorOn(st.t||0)){g.fillStyle=A.fg;g.fillRect(x+44,ty+14+n*24,8,16)}}
+  st.btns.forEach((b,i)=>{const p=G.btn(i,st.btns);btn(p.x,p.y,b[0],{ic:b[1],primary:b[2],spin:b[3],danger:b[4]==='danger',t:st.t,press:b[4]==='press'})})})}
+
+/* ---------- Serena project wizard (PluginsPage.tsx) ---------- */
+const PROJ=[['my-saas-app','Claude',true],['mobile-companion','Codex',true],['notes-local','Local engine',false]];
+function serGeo(m){const w=840,h=500,x=m.x+(m.w-w)/2,y=m.y+(m.h-h)/2,wI=btnW('Install',false);return {x,y,w,h,row:i=>({x:x+28,y:y+132+i*52,w:240,h:44}),inst:{x:x+w-28-wI,y:y+h-52,w:wI}}}
+function serenaWizard(m,a,st){const G=serGeo(m);
+ dialogBox(m,G,a,'Install Serena','Select the project where this project-scoped plugin should be configured.',false,(x,y,w,h)=>{
+  txt('Choose project',x+28,y+112,{size:13,font:APP,weight:600,color:A.muted,align:'left'});
+  PROJ.forEach(([n,prov,ok],i)=>{const r=G.row(i),on=st.sel&&i===0;rr(r.x,r.y,r.w,r.h,8);g.fillStyle=on?'rgba(0,196,220,0.12)':'rgba(255,255,255,0.03)';g.fill();g.strokeStyle=on?hexA(A.primary,0.5):A.border;g.lineWidth=1.2;g.stroke();
+   g.save();if(!ok)g.globalAlpha*=0.55;ico('folder',r.x+12,r.y+14,16,on?A.primary:A.muted);txt(n,r.x+38,r.y+16,{size:14,font:APP,weight:500,color:A.fg,align:'left'});txt(ok?prov:'Requires Claude or Codex',r.x+38,r.y+33,{size:12,font:APP,weight:500,color:ok?A.muted:A.warning,align:'left'});g.restore()});
+  g.fillStyle=A.border;g.fillRect(x+290,y+100,1,h-180);const rx=x+314;
+  if(!st.sel)txt('Select a project to continue.',rx,y+124,{size:14,font:APP,weight:400,color:A.muted,align:'left'});
+  else{const ap=eOut(clamp(st.selP??1));g.save();g.globalAlpha*=ap;
+   txt('Serena for my-saas-app',rx,y+118,{size:16,font:APP,weight:700,color:A.fg,align:'left'});
+   wrap('Installs project-local MCP configuration and plugin state. Other projects are untouched.',13,400,w-314-28,APP).forEach((l,i)=>txt(l,rx,y+144+i*18,{size:13,font:APP,weight:400,color:A.muted,align:'left'}));
+   txt('AI provider',rx,y+194,{size:12.5,font:APP,weight:600,color:A.muted,align:'left'});rr(rx,y+206,220,34,8);g.fillStyle=A.bg;g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();g.fillStyle=A.claude;g.beginPath();g.arc(rx+16,y+223,4.5,0,TAU);g.fill();txt('Claude',rx+30,y+224,{size:14,font:APP,weight:500,color:A.fg,align:'left'});ico('chevd',rx+192,y+215,15,A.muted);
+   txt('Status: not installed',rx+244,y+224,{size:13,font:APP,weight:500,color:A.muted,align:'left'});
+   txt('Files',rx,y+274,{size:12.5,font:APP,weight:600,color:A.muted,align:'left'});
+   [['~ .mcp.json',A.info],['+ .claude/agents/custom-serena.md',A.success],['~ CLAUDE.md',A.info]].forEach(([f,c],i)=>{const fa=eOut(P(st.filesP??1,i/3,i/3+0.4));if(fa<=0)return;txt(f,rx+(1-fa)*20,y+300+i*24,{size:13.5,font:MONO,weight:500,color:c,align:'left',alpha:fa})});
+   txt('Prerequisites',rx,y+384,{size:12.5,font:APP,weight:600,color:A.muted,align:'left'});
+   const pp=st.preP??1;if(pp>0){ico('checkc',rx,y+400,17,A.success);burst(rx+8,y+408,(pp-0.01)*0.6,A.success,8,4)}else spinner(rx+8,y+408,6,A.muted,st.t||0);txt('uv >= 0.1.0 (0.8.3)',rx+26,y+409,{size:13.5,font:MONO,weight:500,color:A.fg,align:'left'});g.restore()}
+  g.fillStyle=A.border;g.fillRect(x,y+h-70,w,1);
+  const I=G.inst,wc=btnW('Cancel',false);btn(I.x-10-wc,I.y,'Cancel',{});
+  if(st.busy)btn(x+w-28-btnW('Installing…',true),I.y,'Installing…',{primary:true,spin:true,t:st.t});else btn(I.x,I.y,'Install',{primary:true,dim:!st.sel,press:st.press,glow:st.sel?14:0})})}
+
+/* ---------- mission + "Test in Mobile Device" card (AgentMobileTestOfferCard.tsx) ---------- */
+const DEV='iPhone 17 Pro';
+function mobileLayout(x,y,w,st){const title=st==='offered'?'Test in Mobile Device':st==='started'?'Building and installing on the device…':`Running iOS on ${DEV}`;
+ const body=st==='offered'?'Build the app for the simulator and run it on a Tapflow device. Choose the platform:':st==='started'?"The build runs in this delivery's working copy; the run log shows each step.":'The app is installed and open on the device.';
+ const lines=wrap(body,14,400,w-72,APP);const defs=st==='offered'?[['iOS',null,true],['Android'],['Both'],['Not now']]:st==='started'?[['Open log']]:[[`Open ${DEV}`,'phone',true],['App logs','file'],['Device controls','sliders'],['Debug','activity'],['Open log']];
+ let bx=x+48,by=y+52+lines.length*20+8;const btns=[];for(const [l,ic,pr] of defs){const bw=btnW(l,ic);if(bx+bw>x+w-18){bx=x+48;by+=38}btns.push({l,ic,pr,x:bx,y:by,w:bw});bx+=bw+8}
+ return {title,lines,btns,h:by+30+18-y}}
+function mobileCard(x,y,w,st,o={}){const L=mobileLayout(x,y,w,st),ok=st==='launched',col=ok?A.success:A.info;
+ rr(x,y,w,L.h,14);g.fillStyle='rgba(20,20,36,0.6)';g.fill();g.strokeStyle=ok?hexA(A.success,0.3):'rgba(255,255,255,0.12)';g.lineWidth=1.3;g.stroke();
+ ico(ok?'checkc':'phone',x+18,y+17,19,col);txt(L.title,x+48,y+27,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});
+ L.lines.forEach((l,i)=>txt(l,x+48,y+52+i*20,{size:14,font:APP,weight:400,color:A.muted,align:'left'}));
+ L.btns.forEach(b=>btn(b.x,b.y,b.l,{ic:b.ic,primary:b.pr,press:o.press===b.l,hot:o.hot===b.l,muted:!b.pr}));return L}
+const MCARD={x:WX+230+24,y:WY+47+57+28+76+34+80};
+function missionWin(lt,o){appWin({mission:'Onboarding flow',ws:o.ws},m=>{const top=m.y+57,bot=m.y+m.h-140;g.save();g.beginPath();g.rect(m.x,top,m.w,bot-top);g.clip();
+ let y=top+28;const hx=m.x+24,U='Add a three-screen onboarding to the iOS app.',bw=measure(U,17,400,APP)+34,bx=m.x+m.w-24-bw;
+ rr(bx,y,bw,48,[18,18,4,18]);g.fillStyle='rgba(255,255,255,0.06)';g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1;g.stroke();txt(U,bx+17,y+24,{size:17,font:APP,weight:400,color:A.fg,align:'left'});
+ y+=76;
+ if(o.stage===0){railMark(hx+26,y+6,52,lt);txt('Building it in an isolated worktree…',hx+62,y+6,{size:15,font:APP,weight:500,color:A.muted,align:'left'})}
+ else{txt('Built and verified. The delivery is ready for your review.',hx,y+6,{size:17,font:APP,weight:400,color:A.fg,align:'left'});y+=34;
+  rr(hx,y,m.w-48,58,12);g.fillStyle=A.card;g.fill();g.strokeStyle=hexA(A.review,0.35);g.lineWidth=1.3;g.stroke();ico('branch',hx+16,y+19,18,A.review);
+  txt('Delivery · feat/onboarding',hx+46,y+21,{size:15,font:APP,weight:600,color:A.fg,align:'left'});txt('+412 −18 · 9 files · tests passed',hx+46,y+41,{size:13,font:APP,weight:400,color:A.muted,align:'left'});
+  pill(hx+m.w-48-16,y+29,'Ready for review',A.review,{right:true});y+=80;if(o.card)o.card(m,hx,y)}
+ g.restore();chatHeader(m,'Onboarding flow');composer(m)})}
+
+/* ---------- device window (Tapflow device streamed into Specrails; the app is the user's own) ---------- */
+const SLIDES=[['Welcome','Your projects, in your pocket.','Next'],['Stay in sync','Changes appear as they land.','Next'],["You're all set",'Start your first project.','Get started']];
+function deviceWin(x,y,lt){const w=320,h=700;g.save();rr(x,y,w,h,16);g.shadowColor='rgba(0,0,0,0.7)';g.shadowBlur=60;g.fillStyle='#0b0b14';g.fill();g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,0.16)';g.lineWidth=1.5;g.stroke();
+ ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+20+i*18,y+20,5.5,0,TAU);g.fill()});txt(DEV,x+w/2+20,y+20,{size:13,font:APP,weight:500,color:A.muted});
+ const px=x+22,py=y+46,pw=w-44,ph=h-62;rr(px,py,pw,ph,44);g.fillStyle='#1c1c26';g.fill();g.strokeStyle='rgba(255,255,255,0.2)';g.stroke();
+ const sx=px+8,sy=py+8,sw=pw-16,sh=ph-16;g.save();rr(sx,sy,sw,sh,37);g.clip();const bg=g.createLinearGradient(sx,sy,sx,sy+sh);bg.addColorStop(0,'#10162a');bg.addColorStop(1,'#1d1236');g.fillStyle=bg;g.fillRect(sx,sy,sw,sh);
+ txt('9:41',sx+34,sy+24,{size:13,font:APP,weight:600,color:'#fff'});rr(sx+sw/2-44,sy+11,88,26,13);g.fillStyle='#000';g.fill();
+ const loc=Math.max(0,lt-1.2),k=Math.min(2,Math.floor(loc/1.9)),q=loc-k*1.9,ea=k===0&&lt<1.2?1:eOut(P(q,0,0.4)),[ti,su,bt]=SLIDES[k],cx=sx+sw/2+(1-ea)*70;
+ g.save();g.globalAlpha*=ea;const cg=g.createLinearGradient(cx-60,0,cx+60,0);cg.addColorStop(0,A.primary);cg.addColorStop(1,A.violet);g.beginPath();g.arc(cx,sy+200,62,0,TAU);g.fillStyle=cg;g.shadowColor='rgba(0,196,220,0.5)';g.shadowBlur=40;g.fill();g.shadowBlur=0;ico(['spark','loop','check'][k],cx-26,sy+174,52,'#fff',2.2);
+ txt(ti,cx,sy+320,{size:26,font:APP,weight:700,color:'#fff'});txt(su,cx,sy+354,{size:14,font:APP,weight:400,color:'rgba(255,255,255,0.65)'});g.restore();
+ [0,1,2].forEach(i=>{g.fillStyle=i===k?'#fff':'rgba(255,255,255,0.3)';rr(sx+sw/2-26+i*20-(i===k?4:0),sy+sh-122,i===k?16:8,8,4);g.fill()});
+ rr(sx+24,sy+sh-90,sw-48,48,14);g.fillStyle='#fff';g.fill();txt(bt,sx+sw/2,sy+sh-66,{size:16,font:APP,weight:600,color:'#10162a'});
+ rr(sx+sw/2-60,sy+sh-16,120,5,2.5);g.fillStyle='rgba(255,255,255,0.6)';g.fill();g.restore();g.restore()}
+
+/* ---------- loop graph nodes (Loop Builder) ---------- */
+function lnode(x,y,w,h,col,ic,title,sub,ports,st,lt){g.save();const act=st==='active',fail=st==='fail',ok=st==='ok';const bc=fail?A.danger:ok?A.success:col;
+ rr(x,y,w,h,8);g.fillStyle=A.card;if(act||fail||ok){g.shadowColor=bc;g.shadowBlur=act?30+pulse(lt)*20:22}g.fill();g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=hexA(bc,act||fail||ok?1:0.55);g.stroke();
+ ico(ic,x+12,y+11,15,A.fg);txt(title,x+34,y+19,{size:14.5,font:APP,weight:700,color:A.fg,align:'left'});
+ if(sub)txt(sub,x+12,y+42,{size:12.5,font:MONO,weight:400,color:A.muted,align:'left'});
+ if(ports){let px=x+12;ports.forEach(([p,on])=>{txt(p,px,y+h-13,{size:12.5,font:APP,weight:500,color:on?(on==='g'?A.success:A.primary):(p==='error'?hexA(A.danger,0.7):hexA(A.primary,0.55)),align:'left'});px+=measure(p,12.5,500,APP)+10})}
+ if(act)liveDot(x+w-14,y+16,A.info,lt);if(ok)ico('check',x+w-26,y+8,16,A.success,2.6);if(fail)ico('x',x+w-26,y+8,16,A.danger,2.6);g.restore()}
+function polyAt(pts,p){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}let d=p*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const f=seg[i]?d/seg[i]:0;return[lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)]}d-=seg[i]}return pts[pts.length-1]}
+function edge(pts,label,lit,col=A.primary,faint){g.save();g.strokeStyle=lit?col:faint?'rgba(255,255,255,0.14)':'rgba(255,255,255,0.28)';g.lineWidth=lit?2.5:1.5;if(faint)g.setLineDash([5,5]);if(lit){g.shadowColor=col;g.shadowBlur=12}g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))g.lineTo(p[0],p[1]);g.stroke();g.setLineDash([]);g.shadowBlur=0;
+ const [ex,ey]=pts[pts.length-1],[px,py]=pts[pts.length-2],a=Math.atan2(ey-py,ex-px);g.fillStyle=g.strokeStyle;g.beginPath();g.moveTo(ex,ey);g.lineTo(ex-9*Math.cos(a-0.45),ey-9*Math.sin(a-0.45));g.lineTo(ex-9*Math.cos(a+0.45),ey-9*Math.sin(a+0.45));g.closePath();g.fill();
+ if(label){const [lx,ly]=polyAt(pts,faint?0.35:0.5),w=measure(label,12,500,APP)+12;rr(lx-w/2,ly-10,w,20,5);g.fillStyle='#0a0a12';g.fill();txt(label,lx,ly+1,{size:12,font:APP,weight:500,color:lit?col:A.muted})}g.restore()}
+
+/* ---------- scene 0: cold open ---------- */
+function sIntro(lt,t){
+ if(lt<4){const e=eIn(P(lt,0,3.7)),fo=1-P(lt,3.7,3.9);g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<220;i++){const a0=rnd(i)*TAU,r0=480+rnd(i+3)*1100,ang=a0+e*4+lt*0.25,r=r0*(1-e),x=W/2+Math.cos(ang)*r,y=H/2+Math.sin(ang)*r*0.6,col=[B.cyan,B.violet,B.mid][i%3],s=1.4+rnd(i+4)*3;
+   g.globalAlpha=clamp(lt/0.8)*(0.3+0.7*rnd(i+9))*fo;g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
+   if(e>0.25){const a2=ang-0.1,r2=r*1.1;g.strokeStyle=col;g.lineWidth=s*0.7;g.beginPath();g.moveTo(x,y);g.lineTo(W/2+Math.cos(a2)*r2,H/2+Math.sin(a2)*r2*0.6);g.stroke()}}
+  const cr=8+e*80,cg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,cr*3);cg.addColorStop(0,'rgba(255,255,255,0.95)');cg.addColorStop(0.3,'rgba(28,203,226,0.6)');cg.addColorStop(1,'rgba(163,116,219,0)');
+  g.globalAlpha=clamp(lt)*fo;g.fillStyle=cg;g.beginPath();g.arc(W/2,H/2,cr*3,0,TAU);g.fill();g.restore();
+  const a=1-P(lt,3.4,3.75);
+  txt(typed(T('EPISODE 5 · PLUGINS','EPISODIO 5 · PLUGINS'),P(lt,0.5,1.4))+(lt<1.8&&cursorOn(lt)?'▋':''),W/2,H-250,{size:30,font:MONO,weight:500,color:B.tc,alpha:a*clamp(lt*2),ls:4});
+  if(lt>1.6){const bp=eIO(P(lt,1.7,3.5)),bw=520,bx=W/2-bw/2,by=H-202;g.save();g.globalAlpha*=a;rr(bx,by,bw,6,3);g.fillStyle='rgba(255,255,255,0.08)';g.fill();
+   if(bp>0.01){rr(bx,by,bw*bp,6,3);g.fillStyle=gradX(bx,bx+bw,BRAND);g.shadowColor=B.cyan;g.shadowBlur=18;g.fill()}g.restore();
+   txt(`${T('loading plugins…','cargando plugins…')} ${Math.round(bp*100)}%`,W/2,H-164,{size:20,font:MONO,weight:500,color:B.muted,alpha:a})}}
+ if(lt>=3.75){const lp=lt-3.75;
+  for(let k=0;k<2;k++){const sp=P(lp,k*0.08,0.8+k*0.1);if(sp>0&&sp<1){g.save();g.strokeStyle=k?B.violet:B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=g.strokeStyle;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-80,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+  logoIntro(W/2,H/2-90,lerp(5.6,5.85,P(lp,0,3.75)),lp);
+  const LIT=2*BEAT;if(lp>LIT)flare(W/2,H/2-90,Math.exp(-(lp-LIT)*3)*0.9);
+  g.save();g.globalAlpha*=1-P(lp,2.85,3.25);
+  fade(T('Make Specrails','Haz tuyo'),W/2-10,H/2+150,lp,1.3,{size:54,weight:700,align:'right',color:B.fg,maxW:820});
+  fade(T('yours.','Specrails.'),W/2+10,H/2+150,lp,1.55,{size:54,weight:700,align:'left',color:B.tc,maxW:820});
+  fade(T('Global tools and project integrations, in one place.','Herramientas globales e integraciones de proyecto, en un solo sitio.'),W/2,H/2+225,lp,2.0,{size:28,weight:500,color:B.muted,maxW:1500});g.restore()}}
+/* intro logo: rails draw in, the pill rolls in from the left, "specrails" lights up, then the pill rolls off to the right */
+function logoIntro(cx,cy,s,lp){
+ const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=eOut(P(lp,0.3,2*BEAT)),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ const rx0=4+180*rOut,rw=Math.max(0.01,180*rIn-180*rOut);g.fillStyle=hexA(B.rail,0.6);rr(rx0,6,rw,6,3);g.fill();rr(rx0,52,rw,6,3);g.fill();
+ const px=lerp(-182,4,enter)+lerp(0,186,leave);
+ if(lp>0.3&&px<184){g.save();g.beginPath();g.rect(4,0,180,64);g.clip();
+  const mv=(1-enter)+leave;if(mv>0.02){const sl=Math.min(150,mv*260),sg=g.createLinearGradient(px-sl,0,px,0);sg.addColorStop(0,'rgba(28,203,226,0)');sg.addColorStop(1,`rgba(28,203,226,${0.5*Math.min(1,mv*2)})`);g.fillStyle=sg;g.fillRect(px-sl,24,sl,16)}
+  g.save();g.globalAlpha*=0.5+0.5*lit;rr(px,18,180,28,14);g.shadowColor='rgba(28,203,226,0.8)';g.shadowBlur=6+lit*26;g.fillStyle=gradX(px,px+180,[B.cyan,B.violet]);g.fill();g.restore();
+  rr(px+10,21,160,9,4.5);g.fillStyle=`rgba(255,255,255,${0.06+0.12*lit})`;g.fill();
+  g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle=`rgba(10,14,26,${0.2+0.8*lit})`;g.fillText('specrails',px+90,33);
+  const sh=P(lp,2*BEAT+0.05,2*BEAT+0.6);if(sh>0&&sh<1){g.save();rr(px,18,180,28,14);g.clip();const sx=px+lerp(-40,220,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.8)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}
+  g.restore()}
+ g.restore()}
+
+/* ---------- scene 1: open Plugins from the sidebar ---------- */
+const PWR={x:WX+40,y:WY+24,w:WW-10,h:WH-6};
+function sOpen(lt,t){
+ caption(lt,T('01 · OPEN','01 · ABRIR'),T('Open','Abre'),T('Plugins.','Plugins.'),T('Sidebar ▸ Workspace ▸ Plugins.','Barra lateral ▸ Workspace ▸ Plugins.'),T('It opens in its own window.','Se abre en su propia ventana.'));
+ const CL=2.2,px=800,py=433;g.save();winIn(lt);missionWin(lt,{stage:0,ws:lt>1.75?'Plugins':undefined});g.restore();
+ const a=eOut(P(lt,CL+0.1,CL+0.7));
+ if(a>0){const b=PWR,s=lerp(0.12,1,a),cx=lerp(px,b.x+b.w/2,a),cy=lerp(py,b.y+b.h/2,a);g.save();g.globalAlpha*=clamp(a*1.5);g.translate(cx,cy);g.scale(s,s);g.translate(-(b.x+b.w/2),-(b.y+b.h/2));pluginsWin(b,{...S0,t:lt});g.restore()}
+ ripple(px,py,lt-CL,A.primary,160);if(lt>CL)flare(px,py,Math.exp(-(lt-CL)*4)*0.5);
+ cursorPath(lt,[[0,1450,900],[1.7,px-10,py+3],[CL,px-10,py+3,1],[CL+0.9,1320,780]])}
+
+/* ---------- scene 2: browse the catalog ---------- */
+function sCatalog(lt,t){
+ caption(lt,T('02 · CATALOG','02 · CATÁLOGO'),T('Browse the','Explora el'),T('catalog.','catálogo.'),T('Global tools apply across Specrails.','Las globales aplican a todo Specrails.'),T('Project plugins live in each repo.','Las de proyecto viven en cada repo.'));
+ const c1=1.3,c2=3.1,c3=4.9,scope=lt<c1?'All':lt<c2?'Global':lt<c3?'Project':'All';
+ const gA=lt<c2?1:lt<c3?1-eOut(P(lt,c2,c2+0.25)):eOut(P(lt,c3,c3+0.25)),pA=lt<c1?1:lt<c2?1-eOut(P(lt,c1,c1+0.25)):eOut(P(lt,c2,c2+0.25));
+ const hov=lt>5.9?'tapflow':null;pluginsWin(PW,{...S0,scope,gA,pA,hover:hov,t:lt});
+ const s0=segC(PW,0),s1=segC(PW,1),s2=segC(PW,2),L=plugLayout(mOf(PW),S0),tc=L.tapflow;
+ [[c1,s1],[c2,s2],[c3,s0]].forEach(([c,p])=>ripple(p[0],p[1],lt-c,A.primary,70));
+ cursorPath(lt,[[0,1320,780],[c1-0.45,s1[0],s1[1]],[c1,s1[0],s1[1],1],[c2-0.45,s2[0],s2[1]],[c2,s2[0],s2[1],1],[c3-0.45,s0[0],s0[1]],[c3,s0[0],s0[1],1],[6.4,tc.x+tc.w*0.45,tc.y+60]])}
+
+/* ---------- scene 3: install Tapflow (requirements + setup in the panel) ---------- */
+function sInstall(lt,t){
+ caption(lt,T('03 · INSTALL','03 · INSTALAR'),T('Install','Instala'),T('Tapflow.','Tapflow.'),T('Check the requirements first.','Revisa antes los requisitos.'),T('Its setup runs right in the panel.','Su instalación corre en el propio panel.'));
+ const CL=0.9,OP=1.15,DONE=5.6,[bx,by]=btnC(PW,S0,'tapflow'),done=lt>=DONE;
+ pluginsWin(PW,{...S0,t:lt,hover:lt<OP?'tapflow':null,press:lt>=CL&&lt<CL+0.14?'tapflow':null,busy:lt>=CL?'tapflow':null},m=>{const a=eOut(P(lt,OP,OP+0.35));if(a<=0)return;
+  tapflowPanel(m,a,{phase:done?'Installed · off':'Installing…',term:true,lines:Math.min(TERML.length,Math.floor(P(lt,1.5,5.3)*TERML.length+1e-6)),done,swShow:done,swP:0,reqGlow:lt>1.6?Math.exp(-(lt-1.6)*1.1):0,
+   btns:done?[['Run setup again','download'],['Uninstall','trash']]:[['Installing…',null,true,true]],t:lt})});
+ if(done){const G=tapGeo(mOf(PW),true);burst(G.x+40,G.y+294,lt-DONE,A.success,12,5)}
+ cursorPath(lt,[[0,tc0()[0],tc0()[1]],[CL-0.1,bx,by],[CL,bx,by,1],[CL+0.9,1560,990]])}
+function tc0(){const c=plugLayout(mOf(PW),S0).tapflow;return [c.x+c.w*0.45,c.y+60]}
+
+/* ---------- scene 4: turn it on ---------- */
+function sTurnOn(lt,t){
+ caption(lt,T('04 · TURN ON','04 · ACTIVAR'),T('Turn it on','Actívalo'),T('when you test.','cuando pruebes.'),T('Devices start only when needed.','Los dispositivos arrancan solo si hacen falta.'),T('Every mission agent gets its tools.','Cada agente de misión recibe sus herramientas.'));
+ const CL=1.3,ON=2.5,CX=3.9,closed=lt>=CX+0.3,G=tapGeo(mOf(PW),true),ph=lt<CL?'Installed · off':lt<ON?'Starting…':'On';
+ const S={...S0,tapflow:lt<ON?'installed':'active',ready:lt<ON?1:2,t:lt,glow:closed?['tapflow',Math.exp(-(lt-CX-0.3)*0.7)]:null};
+ pluginsWin(PW,S,m=>{const a=1-eOut(P(lt,CX,CX+0.3));if(a<=0)return;
+  tapflowPanel(m,a,{phase:ph,phaseCol:ph==='On'?A.success:null,term:true,done:true,swShow:true,swP:eOut(P(lt,CL,CL+0.2)),swPress:lt>=CL&&lt<CL+0.14,closePress:lt>=CX&&lt<CX+0.14,btns:[['Run setup again','download'],['Uninstall','trash']],t:lt});
+  if(ph==='Starting…')spinner(G.x+64+measure(ph,15.5,600,APP)+70,G.y+111,7,A.info,lt)});
+ if(lt>=ON&&!closed)burst(G.sw.x+33,G.sw.y+13,lt-ON,A.success,12,2);
+ if(closed){const c=plugLayout(mOf(PW),S).tapflow;burst(c.x+90,c.y+82,lt-CX-0.3,A.success,14,3);flare(c.x+c.w/2,c.y+50,Math.exp(-(lt-CX-0.3)*3)*0.5,A.success)}
+ cursorPath(lt,[[0,1560,990],[CL-0.1,G.sw.x+23,G.sw.y+15],[CL,G.sw.x+23,G.sw.y+15,1],[CX-0.5,G.close.x,G.close.y],[CX,G.close.x,G.close.y,1],[CX+1.1,1420,860]])}
+
+/* ---------- scene 5: after a delivery, the mission offers Test in Mobile Device ---------- */
+function sDelivery(lt,t){
+ caption(lt,T('05 · AFTER A DELIVERY','05 · TRAS UNA ENTREGA'),T('Test it on','Pruébalo en'),T('a device.','un dispositivo.'),T('Offered after each delivery.','Se ofrece tras cada entrega.'),T('Pick iOS, Android or both.','Elige iOS, Android o ambos.'));
+ const CL=3.4,st=lt<CL+0.1?'offered':'started';g.save();winIn(lt);
+ missionWin(lt,{stage:1,card:(m,x,y)=>{const a=eOut(P(lt,1.0,1.4));if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(0,(1-a)*30);
+  const L=mobileCard(x,y,m.w-48,st,{press:lt>=CL&&lt<CL+0.14?'iOS':null,hot:lt>2.6&&lt<CL?'iOS':null});if(st==='started')spinner(x+m.w-48-30,y+27,8,A.info,lt);g.restore()}});
+ g.restore();
+ const ib=mobileLayout(MCARD.x,MCARD.y,WW-230-48,'offered').btns[0],ix=ib.x+ib.w/2,iy=ib.y+15;ripple(ix,iy,lt-CL,A.primary,120);
+ if(lt>1.0)cursorPath(lt,[[1.0,1500,980],[2.6,ix+4,iy+4],[CL,ix+4,iy+4,1],[CL+0.9,1450,900]])}
+
+/* ---------- scene 6: the built-in loop that runs it (two host tasks, no AI turn) ---------- */
+const RUNLOG=[[0.6,'▸ Build for the simulator',A.fg],[1.0,'  iOS · Debug · simulator',A.muted],[1.8,'  Building my-saas-app…',A.muted],[3.4,'Host task mobile.build: built',A.success],[3.9,'▸ Install and launch on the device',A.fg],[4.3,`  Booting ${DEV}…`,A.muted],[4.9,'  Installing and launching…',A.muted],[5.4,'Host task tapflow.deliver: launched',A.success],[5.8,'The app is running:',A.primary],[5.8,`iOS on ${DEV}`,A.primary]];
+function sRun(lt,t){
+ caption(lt,T('06 · HOW IT RUNS','06 · CÓMO SE EJECUTA'),T('Build, install,','Compila, instala,'),T('launch.','lanza.'),T('Two host tasks. No AI turn.','Dos tareas del host. Sin turno de IA.'),T('Deterministic, with a full run log.','Determinista, con el log completo.'));
+ g.save();winIn(lt);let endPt=null;
+ appWin({ws:'Loops'},m=>{
+  ico('back',m.x+18,m.y+17,20,A.fg);txt('Test in Mobile Device',m.x+48,m.y+28,{size:18,font:APP,weight:600,color:A.fg,align:'left'});const tw=measure('Test in Mobile Device',18,600,APP);pill(m.x+60+tw,m.y+28,'Built-in',A.muted,{dot:false});
+  const done=lt>=5.8,sw=pill(m.x+m.w-20,m.y+28,done?'Completed':'Running',done?A.success:A.info,{right:true});pill(m.x+m.w-30-sw,m.y+28,'No AI turn',A.intent,{right:true,dot:false});
+  g.fillStyle=A.border;g.fillRect(m.x,m.y+56,m.w,1);
+  const py=m.y+57,cw=m.w-310;g.fillStyle='#09090f';g.fillRect(m.x,py,cw,m.h-57);g.fillStyle='rgba(255,255,255,0.07)';for(let x=m.x+11;x<m.x+cw;x+=22)for(let y=py+11;y<py+m.h-57;y+=22)g.fillRect(x,y,1.6,1.6);
+  const nx=m.x+30,nw=290,ax=nx+nw/2,Y={s:py+40,b:py+130,d:py+300,e:py+470},fx=m.x+380,fw=168;
+  const st=lt>=0.6?'ok':'active',bSt=lt>=3.4?'ok':lt>=1.0?'active':'idle',dSt=lt>=5.4?'ok':lt>=3.9?'active':'idle',eSt=done?'ok':'idle';
+  const F=[['no-app',Y.b+4,'none'],['build-failed',Y.b+44,'error'],['tapflow-unavailable',Y.d+4,'unavailable'],['delivery-failed',Y.d+44,'error']];
+  F.forEach(([n,fy,lab])=>{const ny=fy<Y.d?Y.b:Y.d;edge([[nx+nw,ny+37],[fx-24,ny+37],[fx-24,fy+16],[fx,fy+16]],null,false,A.danger,true);rr(fx,fy,fw,32,7);g.fillStyle=A.card;g.fill();g.strokeStyle='rgba(255,255,255,0.12)';g.lineWidth=1;g.stroke();ico('flag',fx+10,fy+9,14,A.muted);txt(n,fx+32,fy+17,{size:12.5,font:MONO,weight:500,color:A.muted,align:'left'})});
+  const E={e0:[[ax,Y.s+40],[ax,Y.b]],e1:[[ax,Y.b+74],[ax,Y.d]],e2:[[ax,Y.d+74],[ax,Y.e]]},RUN=[['e0',0.5,1.0],['e1',3.4,3.9],['e2',5.4,5.8]];
+  const litE=k=>RUN.some(([e,a,b])=>e===k&&lt>=a&&lt<b+0.35);
+  edge(E.e0,null,litE('e0'));edge(E.e1,'built',litE('e1'),A.success);edge(E.e2,'launched',litE('e2'),A.success);
+  lnode(ax-60,Y.s,120,40,A.success,'play','Start',null,null,st,lt);
+  lnode(nx,Y.b,nw,74,A.info,'phone','Build for the simulator','mobile.build · host task',[['built',lt>=3.4?'g':false],['none'],['error']],bSt,lt);
+  lnode(nx,Y.d,nw,74,A.info,'play','Install and launch on the device','tapflow.deliver · host task',[['launched',lt>=5.4?'g':false],['unavailable'],['error']],dSt,lt);
+  lnode(ax-100,Y.e,200,58,A.violet,'flag','End','done · success',null,eSt,lt);
+  if(bSt==='active'){const bp=P(lt,1.0,3.4);rr(nx+12,Y.b+56,nw-24,3,1.5);g.fillStyle='rgba(255,255,255,0.1)';g.fill();rr(nx+12,Y.b+56,(nw-24)*bp,3,1.5);g.fillStyle=gradX(nx,nx+nw,[A.info,A.primary]);g.fill()}
+  burst(ax,Y.b+37,lt-3.4,A.success,12,2);burst(ax,Y.d+37,lt-5.4,A.success,12,3);burst(ax,Y.e+29,lt-5.8,A.success,20,5);endPt=[ax,Y.e+29];
+  for(const [k,a,b] of RUN){if(lt>=a&&lt<b){const [x,y]=polyAt(E[k],eIO(P(lt,a,b)));g.save();g.globalCompositeOperation='lighter';g.fillStyle='#fff';g.shadowColor=A.primary;g.shadowBlur=26;g.beginPath();g.arc(x,y,7,0,TAU);g.fill();g.restore()}}
+  const lx=m.x+cw;g.fillStyle='#07070d';g.fillRect(lx,py,310,m.h-57);g.fillStyle=A.border;g.fillRect(lx,py,1,m.h-57);
+  ico('file',lx+18,py+16,16,A.fg);txt('Run log',lx+42,py+25,{size:14.5,font:APP,weight:600,color:A.fg,align:'left'});txt('factory:mobile-test',lx+292,py+25,{size:11.5,font:MONO,weight:500,color:A.muted,align:'right'});
+  g.fillStyle=A.border;g.fillRect(lx,py+48,310,1);let ly=py+76;
+  RUNLOG.forEach(([st0,s,c])=>{if(lt<st0)return;const la=eOut(P(lt,st0,st0+0.15));txt(s,lx+18,ly,{size:12.5,font:MONO,weight:500,color:c,align:'left',alpha:la,maxW:280});ly+=28})});
+ g.restore();
+ if(endPt&&lt>5.8)flare(endPt[0],endPt[1],Math.exp(-(lt-5.8)*3)*0.7,A.success)}
+
+/* ---------- scene 7: the app runs on the device ---------- */
+function sDevice(lt,t){
+ caption(lt,T('07 · ON THE DEVICE','07 · EN EL DISPOSITIVO'),T('Your app,','Tu app,'),T('running.','en marcha.'),T('Open the device, app logs and controls.','Abre el dispositivo, logs y controles.'),T('Or start it from Loops ▸ Run on a device…','O lánzalo desde Loops ▸ Run on a device…'));
+ const CL=4.6,CW=500;let L=null;g.save();winIn(lt);
+ missionWin(lt,{stage:1,card:(m,x,y)=>{L=mobileCard(x,y,CW,'launched',{press:lt>=CL&&lt<CL+0.14?`Open ${DEV}`:null,hot:lt>3.8&&lt<CL+0.4?`Open ${DEV}`:null});burst(x+27,y+26,lt-0.3,A.success,12,1)}});
+ g.restore();
+ const a=eOut(P(lt,0.7,1.2)),dx=1490,dy=170;
+ if(a>0){g.save();g.globalAlpha*=a;g.translate(dx+160,dy+350);const s=lerp(0.85,1,a)*(lt>=CL&&lt<CL+0.5?1+0.02*Math.sin(P(lt,CL,CL+0.5)*Math.PI):1);g.scale(s,s);g.translate(-(dx+160),-(dy+350));deviceWin(dx,dy,lt);g.restore()}
+ if(lt>0.7)flare(dx+160,dy+260,Math.exp(-(lt-0.7)*3)*0.5,B.violet);
+ const ob=mobileLayout(MCARD.x,MCARD.y,CW,'launched').btns[0],ox=ob.x+ob.w/2,oy=ob.y+15;ripple(ox,oy,lt-CL,A.primary,110);
+ if(lt>1.5)cursorPath(lt,[[1.5,1300,1000],[3.8,ox+4,oy+4],[CL,ox+4,oy+4,1],[CL+1,1360,880]])}
+
+/* ---------- scene 8: a project plugin, Serena ---------- */
+function sSerena(lt,t){
+ caption(lt,T('08 · PER PROJECT','08 · POR PROYECTO'),T('Serena,','Serena,'),T('per project.','por proyecto.'),T('Semantic code navigation for agents.','Navegación semántica de código para agentes.'),T('See every file it changes first.','Ves antes cada archivo que cambia.'));
+ const CL=1.0,OP=1.25,SEL=2.3,INS=5.0,CLOSE=5.9,after=lt>=CLOSE+0.25,SA={...S0,tapflow:'active',ready:2};
+ const S={...SA,serena:after?'1 installed':'available',ready:after?3:2,t:lt,hover:lt<OP?'serena':null,press:lt>=CL&&lt<CL+0.14?'serena':null,glow:after?['serena',Math.exp(-(lt-CLOSE-0.25)*0.8)]:null};
+ pluginsWin(PW,S,m=>{const a=eOut(P(lt,OP,OP+0.3))*(1-eOut(P(lt,CLOSE,CLOSE+0.25)));if(a<=0)return;
+  serenaWizard(m,a,{sel:lt>=SEL,selP:P(lt,SEL,SEL+0.3),filesP:P(lt,SEL+0.2,SEL+1.1),preP:lt>=SEL+1.4?P(lt,SEL+1.4,SEL+2.4):0,busy:lt>=INS+0.12,press:lt>=INS&&lt<INS+0.12,t:lt})});
+ const [sx,sy]=btnC(PW,SA,'serena'),G=serGeo(mOf(PW)),r=G.row(0),rx=r.x+r.w/2,ry=r.y+r.h/2,ix=G.inst.x+G.inst.w/2,iy=G.inst.y+15;
+ ripple(rx,ry,lt-SEL,A.primary,90);ripple(ix,iy,lt-INS,A.primary,90);
+ if(after){const c=plugLayout(mOf(PW),S).serena;burst(c.x+95,c.y+82,lt-CLOSE-0.25,A.success,14,6);flare(c.x+c.w/2,c.y+50,Math.exp(-(lt-CLOSE-0.25)*3)*0.5,A.success)}
+ cursorPath(lt,[[0,1420,860],[CL-0.1,sx,sy],[CL,sx,sy,1],[SEL-0.5,rx,ry],[SEL,rx,ry,1],[INS-0.6,ix,iy],[INS,ix,iy,1],[INS+1.2,1500,960]])}
+
+/* ---------- scene 9: manage (turn off, uninstall) ---------- */
+function sManage(lt,t){
+ caption(lt,T('09 · MANAGE','09 · GESTIONAR'),T('Manage,','Gestiona,'),T('turn off, remove.','apaga, desinstala.'),T('Manage opens each plugin’s controls.','Manage abre los controles de cada plugin.'),T('Or do it all from your agent over MCP.','O hazlo todo desde tu agente por MCP.'));
+ const CL=1.0,OP=1.25,SW=3.0,HV=4.6,S3={...S0,tapflow:'active',serena:'1 installed',ready:3},off=lt>=SW;
+ const BT=[['Run setup again','download'],['Uninstall','trash',false,false,lt>=HV?'danger':null]];
+ pluginsWin(PW,{...S3,tapflow:off?'installed':'active',t:lt,hover:lt<OP?'tapflow':null,press:lt>=CL&&lt<CL+0.14?'tapflow':null},m=>{const a=eOut(P(lt,OP,OP+0.3));if(a<=0)return;
+  tapflowPanel(m,a,{phase:off?'Installed · off':'On',phaseCol:off?null:A.success,term:false,swShow:true,swP:off?1-eOut(P(lt,SW,SW+0.2)):1,swPress:lt>=SW&&lt<SW+0.14,btns:BT,t:lt})});
+ const [mx,my]=btnC(PW,S3,'tapflow'),G=tapGeo(mOf(PW),false),ub=G.btn(1,BT),ux=ub.x+ub.w/2,uy=ub.y+15;
+ ripple(G.sw.x+23,G.sw.y+13,lt-SW,A.warning,80);
+ cursorPath(lt,[[0,1420,860],[CL-0.1,mx,my],[CL,mx,my,1],[SW-0.6,G.sw.x+23,G.sw.y+15],[SW,G.sw.x+23,G.sw.y+15,1],[HV,ux+6,uy+6],[7.5,ux+6,uy+6]])}
+
+/* ---------- finale: recap, wordmark, next episode ---------- */
+function sFinale(lt,t){
+ const WS=[T('Open.','Abre.'),T('Install.','Instala.'),T('Test.','Prueba.')];
+ for(let k=0;k<3;k++){const st=k*2*BEAT;if(lt>=st&&lt<st+2*BEAT){const q=lt-st,w=measure(WS[k],270,800),fs=Math.min(1,1650/w),s=lerp(1.6,1,eOut(P(q,0,0.2)))*fs,ex=P(q,2*BEAT-0.12,2*BEAT);
+  g.save();g.globalAlpha*=1-ex;g.translate(W/2,H/2-40);g.scale(s*(1+ex*0.4),s*(1+ex*0.4));g.font=`800 270px ${FONT}`;if(g.letterSpacing!==undefined)g.letterSpacing='-8px';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle=gradX(-w/2,w/2,BTEXT);g.shadowColor='rgba(28,203,226,0.55)';g.shadowBlur=60;g.fillText(WS[k],0,0);g.restore();flare(W/2,H/2-40,Math.exp(-q*4)*0.6,k===2?B.violet:B.cyan)}}
+ const lp=lt-6*BEAT;if(lp<0)return;
+ const fh=LAST-FIN,hp=lt>fh?Math.exp(-(lt-fh)*6)*0.08:0;wordmark(W/2,H/2-110,5.2*(1+hp),lp*1.6,{glow:24+hp*300,shine:lt>fh?P(lt,fh,fh+0.5):undefined});
+ const up=P(lt,3.6,4.2);if(up>0)txt(typed('specrails.dev',up)+(up<1&&cursorOn(lt)?'▋':''),W/2,H/2+130,{size:66,font:MONO,weight:600,color:B.tc,glow:24,glowColor:'rgba(28,203,226,0.6)'});
+ fade(T('Works with Claude and Codex','Compatible con Claude y Codex'),W/2,H/2+212,lt,4.3,{size:36,weight:600,color:B.fg});
+ fade(T('Free · Open source · macOS and Windows','Gratis · Open source · macOS y Windows'),W/2,H/2+262,lt,4.55,{size:28,weight:500,color:B.muted});
+ const sp=P(lt,fh,fh+0.7);if(sp>0&&sp<1){g.save();g.strokeStyle=B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=B.cyan;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-110,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+
+/* ---------- compositor + cinematic post ---------- */
+const SC=[[0,7.5,sIntro,1],[7.5,15,sOpen,.45],[15,22.5,sCatalog,.45],[22.5,30,sInstall,.45],[30,37.5,sTurnOn,.45],[37.5,45,sDelivery,.45],[45,52.5,sRun,.45],[52.5,60,sDevice,.45],[60,67.5,sSerena,.45],[67.5,FIN,sManage,.45],[FIN,DUR+0.01,sFinale,1]];
+function bgAmt(t){for(let i=0;i<SC.length;i++){const [a,b,,v]=SC[i];if(t>=a&&t<b){const prev=i?SC[i-1][3]:v;return lerp(prev,v,eOut(P(t,a,a+0.6)))}}return 1}
+const bl1=mk(480,270),bl1c=bl1.getContext('2d'),bl2=mk(240,135),bl2c=bl2.getContext('2d'),prevC=mk(W,H),prevX=prevC.getContext('2d');
+const vign=mk(W,H);{const v=vign.getContext('2d');const rg=v.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*1.05);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,0.72)');v.fillStyle=rg;v.fillRect(0,0,W,H)}
+const GRAIN=[0,1,2].map(()=>{const c=mk(256,256),x=c.getContext('2d'),im=x.createImageData(256,256);for(let p=0;p<im.data.length;p+=4){const v=128+(Math.random()-0.5)*110;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}x.putImageData(im,0,0);return g.createPattern(c,'repeat')});
+const FPOS={3.75:[W/2,H/2-90],[FIN]:[W/2,H/2-40],[LAST]:[W/2,H/2-110]};
+function barH(t){return t<1.4?lerp(H/2,64,eOut(P(t,0,1.4))):t>DUR-0.8?lerp(64,H/2,eIn(P(t,DUR-0.8,DUR))):64}
+function draw(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowOffsetY=0;g.setLineDash([]);
+ const ha=hitAmt(t),bi=Math.floor(t*30),sh=ha*12;
+ g.save();g.translate((rnd(bi*3+1)-.5)*sh,(rnd(bi*7+2)-.5)*sh);
+ background(t,bgAmt(t));
+ for(const [a,b,fn] of SC){if(t>=a&&t<b){const lt=t-a,d=b-a,ex=fn===sFinale?0:P(lt,d-0.25,d),en=a===0?1:eOut(P(lt,0,0.3)),s=(1+eIn(ex)*0.45)*lerp(1.05,1,en)*(1+0.035*P(lt,0,d));
+  g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2-lt*1.5,-H/2);g.globalAlpha=(1-ex)*en;fn(lt,t);g.restore();break}}
+ g.restore();
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation='source-over';
+ if(ha>0.05){g.globalAlpha=0.5*ha;g.drawImage(prevC,0,0);g.globalAlpha=1}
+ bl1c.globalCompositeOperation='copy';bl1c.drawImage(cv,0,0,480,270);bl2c.globalCompositeOperation='copy';bl2c.drawImage(bl1,0,0,240,135);
+ g.globalCompositeOperation='screen';g.globalAlpha=0.32;g.drawImage(bl2,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const h of HITS){const age=t-h;if(age>=0&&age<1.4){const [fx,fy]=FPOS[h]||[W/2,H*0.42];flare(fx,fy,Math.exp(-age*3)*0.85,h===FIN?B.violet:B.cyan);
+  g.save();g.globalCompositeOperation='screen';eglow(lerp(-300,W+300,age/1.4),H*0.32,760,520,(HITS.indexOf(h)%2)?B.violet:B.cyan,0.16*(1-age/1.4));g.restore()}}
+ if(ha>0.01){g.fillStyle=`rgba(220,248,255,${ha*0.22})`;g.fillRect(0,0,W,H)}
+ if(t>TEASE){g.fillStyle=`rgba(5,6,12,${eOut(P(t,TEASE,TEASE+0.4))*0.95})`;g.fillRect(0,0,W,H);const ta=P(t,TEASE+0.3,TEASE+0.55)*(rnd(Math.floor(t*20))>0.12?1:0.35);
+  txt(T('NEXT EPISODE','PRÓXIMO EPISODIO'),W/2,H/2-56,{size:22,font:MONO,weight:600,color:B.cyan,alpha:ta,ls:4});txt(T('Companion ▸','Companion ▸'),W/2,H/2+16,{size:58,weight:700,alpha:ta,glow:20,glowColor:'rgba(163,116,219,0.6)'});
+  if(ta>0)flare(W/2,H/2-20,Math.exp(-(t-TEASE-0.3)*2.5)*0.6,B.violet)}
+ prevX.globalCompositeOperation='copy';prevX.drawImage(cv,0,0);
+ g.save();g.globalCompositeOperation='soft-light';const gg=g.createLinearGradient(0,0,W,H);gg.addColorStop(0,'rgba(28,203,226,0.35)');gg.addColorStop(0.5,'rgba(5,6,12,0)');gg.addColorStop(1,'rgba(163,116,219,0.35)');g.fillStyle=gg;g.fillRect(0,0,W,H);g.restore();
+ g.drawImage(vign,0,0);
+ g.save();g.globalCompositeOperation='overlay';g.globalAlpha=0.16;const fi=Math.floor(t*24);g.fillStyle=GRAIN[fi%3];g.translate(-Math.floor(rnd(fi)*256),-Math.floor(rnd(fi+1)*256));g.fillRect(0,0,W+256,H+256);g.restore();
+ const bh=barH(t);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+
+/* ---------- music: synthwave at 128 BPM, synthesized live (Ep. 5: Dm – B♭ – F – C) ---------- */
+let ac=null,t0=0,started=false,ended=false,timer=null,step=0,nextT=0,rec=null,chunks=[];
+let bus,drums,verb,nbuf,recDest;
+const mtof=m=>440*2**((m-69)/12);
+function setupAudio(){if(ac){try{ac.close()}catch(e){}}ac=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.2;
+ const out=ac.createGain();out.gain.value=0.9;comp.connect(out);out.connect(ac.destination);
+ recDest=ac.createMediaStreamDestination?ac.createMediaStreamDestination():null;if(recDest)out.connect(recDest);
+ drums=ac.createGain();drums.gain.value=0.85;drums.connect(comp);bus=ac.createGain();bus.connect(comp);
+ verb=ac.createConvolver();const len=Math.floor(ac.sampleRate*2.4),ib=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+ verb.buffer=ib;const vg=ac.createGain();vg.gain.value=0.5;verb.connect(vg);vg.connect(comp);
+ nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
+function env(gn,t,v,a,dur){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+a);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function kick(t,v=1){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(44,t+0.12);env(gn,t,v,0.003,0.42);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+0.45);
+ bus.gain.setValueAtTime(0.35,t);bus.gain.linearRampToValueAtTime(1,t+0.22)}
+function nz(t,dur,o={}){const s=ac.createBufferSource();s.buffer=nbuf;s.loop=true;const fl=ac.createBiquadFilter();fl.type=o.type||'highpass';fl.frequency.setValueAtTime(o.f||8000,t);if(o.fEnd)fl.frequency.exponentialRampToValueAtTime(o.fEnd,t+dur);fl.Q.value=o.q||0.7;
+ const gn=ac.createGain(),v=o.v||0.2;if(o.rise){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+dur);gn.gain.linearRampToValueAtTime(0,t+dur+0.03)}else env(gn,t,v,o.a||0.002,dur);
+ s.connect(fl);fl.connect(gn);gn.connect(o.dest||drums);s.start(t,Math.random()*1.5);s.stop(t+dur+0.05)}
+const clap=(t,v=0.5)=>{nz(t,0.18,{type:'bandpass',f:1600,q:0.9,v});nz(t+0.012,0.12,{type:'bandpass',f:1200,q:1,v:v*0.6})};
+const hat=(t,v=0.12,d=0.05)=>nz(t,d,{f:7500,v});
+const crash=t=>nz(t,1.8,{f:4500,v:0.22});
+const riser=(t,d,v)=>nz(t,d,{type:'bandpass',f:300,fEnd:7000,q:2,v,rise:true,dest:bus});
+function impact(t){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+1.2);env(gn,t,0.9,0.005,1.6);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+1.7);nz(t,1.0,{type:'lowpass',f:900,v:0.5});crash(t)}
+function tone(t,m,dur,o={}){const os=ac.createOscillator();os.type=o.type||'sawtooth';os.frequency.value=mtof(m);if(o.det)os.detune.value=o.det;
+ const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.cut||2000,t);if(o.cutEnd)fl.frequency.exponentialRampToValueAtTime(o.cutEnd,t+dur);fl.Q.value=o.q||1;
+ const gn=ac.createGain(),a=o.a||0.005,r=Math.min(o.r||0.08,dur*0.8),v=o.v||0.1;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+a);gn.gain.setValueAtTime(v,t+Math.max(a,dur-r));gn.gain.linearRampToValueAtTime(0,t+dur);
+ os.connect(fl);fl.connect(gn);gn.connect(o.dest||bus);if(o.send){const sg=ac.createGain();sg.gain.value=o.send;gn.connect(sg);sg.connect(verb)}os.start(t);os.stop(t+dur+0.05)}
+const CH=[[57,62,65],[58,62,65],[57,60,65],[55,60,64]],ROOT=[50,46,41,48];
+/* 44 bars: intro 0-1 · drop 2 · groove 4-31 · lift 32-39 · finale 40-42 · final hit 43 */
+function scheduleStep(s,t){
+ const bar=s>>4,st=s&15,ci=bar===43?0:bar%4,ch=CH[ci],root=ROOT[ci];
+ const fill=bar%4===3&&st>=12&&bar>=3&&bar<=38,drumsOn=bar>=2&&bar<=39,fin=bar>=40&&bar<=42,lift=bar>=32&&bar<=39;
+ if(st===0){if([2,32,40,43].includes(bar))impact(t);else if(bar%4===0&&bar>=4&&bar<=36)crash(t);
+  if(bar===0)riser(t,BAR*2,0.22);if(bar>=3&&bar<=35&&bar%4===3)riser(t,BAR,0.15);if(bar===39||bar===42)riser(t,BAR,0.22)}
+ if(bar===1){const on=st<8?st%4===0:st<12?st%2===0:true;if(on)clap(t,0.12+0.4*(st/16))}
+ if(st===0&&bar<=43){const dur=bar===43?BAR*1.6:BAR,v=bar<2?0.05:fin||bar===43?0.05:0.028;
+  for(const n of ch){tone(t,n,dur,{v,cut:bar<2?lerp(300,1800,bar/2):1400,cutEnd:bar<2?lerp(800,2600,bar/2):0,a:0.1,r:0.35,send:0.5,det:-9});tone(t,n+12,dur,{v:v*0.6,cut:1600,a:0.1,r:0.35,send:0.5,det:9})}
+  if(bar===43)tone(t,38,BAR*1.6,{type:'sine',v:0.3,cut:400,a:0.01,r:1.2})}
+ if(drumsOn){if(st%4===0&&!fill)kick(t);if((st===4||st===12)&&!fill)clap(t,0.5);if(fill)clap(t,0.25+(st-12)*0.12);
+  if(st%4===2)hat(t,lift?0.2:0.12,lift?0.2:0.05);else if(bar>=12&&st%2===1)hat(t,0.05,0.03);if(lift&&st===14)hat(t,0.1,0.12)}
+ if(fin){if(st===0||st===8)kick(t);if(st===8)clap(t,0.45);if(st%4===2)hat(t,0.08,0.05);if(bar===42&&st>=8)clap(t,0.15+0.4*(st-8)/8);
+  if(st===0){tone(t,root,BAR,{v:0.12,cut:600,q:3,a:0.01,r:0.3});tone(t,root-12,BAR,{type:'sine',v:0.25,cut:300,a:0.01,r:0.3})}
+  if(st%2===0){const tn=[ch[0],ch[1],ch[2],ch[1]+12];tone(t,tn[(st/2)%4]+12,STEP*1.5,{type:'triangle',v:0.04,cut:5000,send:0.6})}}
+ if(drumsOn&&(st%4===2||st===7||st===15)){const n=st===7||st===15?root+12:root;tone(t,n-12,STEP*0.9,{v:0.16,cut:900,cutEnd:250,q:6,a:0.003,r:0.05});tone(t,n-24,STEP*0.9,{type:'sine',v:0.22,cut:300,a:0.003,r:0.05})}
+ if(bar>=4&&bar<=39){const seq=[0,2,1,3,0,2,1,3,2,0,3,1,2,0,3,2],tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[seq[st]]+12,STEP*0.8,{type:'square',v:lift?0.045:0.035,cut:bar<12?1600:bar<28?2800:4500,q:2,a:0.003,r:0.04,send:0.35})}
+ if(bar>=16&&bar<=39){const hk=[0,3,6,8,10,14].indexOf(st);if(hk>=0)tone(t,ch[[2,1,0,1,2,0][hk]]+24,STEP*(hk===5?2:1.6),{v:0.045,cut:3200,q:2,send:0.45,det:6})}
+ if((lift||fin)&&(st===0||st===8))for(const n of ch)tone(t,n+12,0.24,{v:0.06,cut:4500,cutEnd:900,a:0.002,r:0.12,send:0.4})}
+/* the picture runs on the wall clock; audio follows it, so a muted or blocked AudioContext never freezes the video */
+let w0=0,pausedAt=null,pausedTot=0;const wall=()=>performance.now()/1000;
+const rawClock=()=>(pausedAt??wall())-w0-pausedTot;
+function sched(){if(pausedAt!==null)return;const t=rawClock();while(step<BARS*16){const st=step*STEP;if(st>t+0.25)break;if(st>=t-0.03)scheduleStep(step,ac.currentTime+Math.max(0,st-t)+0.02);step++}}
+
+/* ---------- transport & recording ---------- */
+const params=new URLSearchParams(location.search);let seekT=parseFloat(params.get('t'))||6.2;if(params.get('ui')==='0')ui.classList.add('hide');
+/* ?embed=1 (specrails.dev/videos): no start card, autoplay, and a small "sound on" button if the browser blocks audio */
+const EMBED=params.get('embed')==='1',unmute=document.getElementById('unmute');
+unmute.textContent='🔊 '+{en:'Turn sound on',es:'Activar sonido',fr:'Activer le son',de:'Ton einschalten',pt:'Ativar som',it:'Attiva audio',zh:'开启声音',ja:'音声をオン'}[LANG];
+unmute.addEventListener('click',()=>{if(ac)ac.resume().then(()=>{unmute.style.display='none'}).catch(()=>{})});
+if(EMBED){document.body.classList.add('embed');ui.classList.add('hide')}
+/* Opened as a page of specrails.dev (not embedded): a way back to the site */
+const back=document.getElementById('back');if(!EMBED&&/^\/videos\//.test(location.pathname)){back.style.display='inline-flex';back.textContent='← '+{en:'Back to specrails.dev',es:'Volver a specrails.dev',fr:'Retour à specrails.dev',de:'Zurück zu specrails.dev',pt:'Voltar para specrails.dev',it:'Torna a specrails.dev',zh:'返回 specrails.dev',ja:'specrails.dev に戻る'}[LANG]}
+function startEmbed(){start(false);setTimeout(()=>{if(ac&&ac.state!=='running')unmute.style.display='inline-flex'},500)}
+window.__seek=x=>{seekT=x;started=false};
+function start(record){setupAudio();ac.resume().catch(()=>{});t0=ac.currentTime+0.3;w0=wall()+0.3;pausedAt=null;pausedTot=0;step=0;nextT=t0;clearInterval(timer);timer=setInterval(sched,20);sched();started=true;ended=false;ui.classList.add('hide');dl.style.display='none';msg.textContent=T('The end. Again?','Fin. ¿Otra vez?');
+ if(!record)return;
+ try{const vs=cv.captureStream(60),ms=new MediaStream([...vs.getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])]);
+  const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt=types.find(x=>MediaRecorder.isTypeSupported(x))||'';
+  rec=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:16e6,audioBitsPerSecond:192e3}:{});chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const type=rec.mimeType||mt||'video/webm',blob=new Blob(chunks,{type});dl.href=URL.createObjectURL(blob);dl.download='specrails-ep4.'+(type.includes('mp4')?'mp4':'webm');dl.style.display='inline-flex';
+   msg.textContent=T('Video recorded (','Vídeo grabado (')+(blob.size/1048576).toFixed(1)+' MB).';recdot.style.display='none';rec=null};
+  rec.start(500);recdot.style.display='block'}catch(e){msg.textContent=T('This browser cannot record: ','Este navegador no permite grabar: ')+e.message}}
+function finish(){ended=true;clearInterval(timer);if(rec&&rec.state!=='inactive')rec.stop();playB.textContent=T('↺ Watch again','↺ Ver otra vez');ui.classList.remove('hide');
+ /* Tell specrails.dev/learn the episode ended so it can offer the next one */
+ if(EMBED&&window.parent!==window){try{window.parent.postMessage({type:'specrails:video-ended',episode:5},location.origin)}catch(e){}}}
+playB.addEventListener('click',()=>start(false));
+recB.addEventListener('click',()=>start(true));
+addEventListener('keydown',e=>{if(e.code==='Space'&&started&&!ended){e.preventDefault();if(pausedAt===null){pausedAt=wall();ac.suspend()}else{pausedTot+=wall()-pausedAt;pausedAt=null;ac.resume()}}
+ if(e.key==='f'||e.key==='F'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}});
+function loop(){let t=seekT;if(started){t=Math.max(0,rawClock());if(!ended&&t>=DUR+0.3)finish()}try{draw(Math.min(t,DUR-0.001))}catch(err){console.error(err)}requestAnimationFrame(loop)}
+window.__draw=t=>draw(t);window.DUR=DUR;
+const fontsReady=document.fonts?Promise.race([Promise.all(['400 16px Inter','600 16px Inter','800 16px Inter','500 16px "JetBrains Mono"','700 16px "JetBrains Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+fontsReady.then(()=>{loop();if(EMBED)startEmbed()});
+}
+</script>
+</body>
+</html>

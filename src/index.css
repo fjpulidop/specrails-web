@@ -22,6 +22,51 @@
     --surface-3: 228 24% 16%;    /* hover / active elevated surface */
     --rail:      229 12% 53%;    /* #7a7f96  neutral graphic rails  */
 
+    /* ── Specrails Desktop replica (interactive demos) ─────────────────────
+     * Mirrors specrails-desktop client `[data-theme="specrails"]` tokens.
+     * Deliberately NOT overridden by the light theme: the demos are framed
+     * replicas of the app window, which ships in this dark theme. */
+    --app-bg:        240 33% 4%;
+    --app-chrome:    240 43% 2%;
+    --app-sidebar:   240 31% 5%;
+    --app-card:      240 30% 8%;
+    --app-surface:   238 28% 11%;
+    --app-fg:        240 20% 95%;
+    --app-muted:     240 13% 62%;
+    --app-soft:      240 14% 82%;
+    --app-line:      0 0% 100%;
+    --app-primary:   187 100% 44%;
+    --app-intent:    170 78% 50%;
+    --app-success:   152 78% 48%;
+    --app-info:      234 92% 76%;
+    --app-warning:   42 92% 58%;
+    --app-danger:    12 80% 55%;
+    --app-review:    322 55% 72%;
+    --app-violet:    280 45% 62%;
+    --app-highlight: 248 75% 70%;
+    --app-claude:    15 63% 60%;
+    --app-high:      10 78% 60%;
+
+    /* ── Specrails Companion replica (phone demo) ──────────────────────────
+     * Mirrors specrails-companion `lib/core/theme.dart` AppPalette (dark).
+     * The replica's own Light toggle swaps them via
+     * `[data-companion-theme="light"]` below; the site theme never does. */
+    --companion-bg:          232 40% 4%;   /* #06070E background     */
+    --companion-surface:     230 33% 7%;   /* #0C0E18 surface        */
+    --companion-surface-alt: 228 32% 12%;  /* #151929 surfaceAlt     */
+    --companion-primary:     188 78% 52%;  /* #25CAE4 primary        */
+    --companion-on-primary:  232 40% 4%;
+    --companion-secondary:   268 56% 66%;  /* #A578D9 secondary      */
+    --companion-success:     150 64% 45%;  /* #29BC73 success        */
+    --companion-warning:     38 92% 55%;   /* #F6AA23 warning        */
+    --companion-danger:      0 72% 58%;    /* #E14747 danger         */
+    --companion-fg:          240 28% 95%;  /* #EFEFF6 textPrimary    */
+    --companion-muted:       240 9% 64%;   /* #9B9BAC textMuted      */
+    --companion-border:      229 20% 16%;  /* #212432 border         */
+    --companion-bezel:       240 6% 9%;    /* device frame            */
+    --companion-bezel-edge:  240 5% 26%;   /* device frame highlight  */
+    --companion-island:      0 0% 0%;      /* dynamic island          */
+
     --background:        230 40% 4%;
     --background-darker: 228 33% 7%;
     --foreground:        240 26% 95%;   /* #eeeef5 cool white */
@@ -184,6 +229,23 @@
 
     --sidebar-primary: 190 95% 27%;
     --sidebar-ring: 190 95% 27%;
+  }
+
+  /* Companion replica, Light appearance (AppPalette light). Scoped to the
+   * replica's screen so the site theme and the device frame are unaffected. */
+  [data-companion-theme="light"] {
+    --companion-bg:          240 33% 99%;  /* #FCFCFD */
+    --companion-surface:     0 0% 100%;    /* #FFFFFF */
+    --companion-surface-alt: 216 24% 96%;  /* #F2F4F7 */
+    --companion-primary:     190 95% 30%;  /* #047D95 */
+    --companion-on-primary:  0 0% 100%;
+    --companion-secondary:   267 58% 47%;  /* #7132BC */
+    --companion-success:     148 70% 30%;  /* #178249 */
+    --companion-warning:     35 92% 38%;   /* #BA7008 */
+    --companion-danger:      0 72% 44%;    /* #C11F1F */
+    --companion-fg:          226 21% 12%;  /* #181B25 */
+    --companion-muted:       228 10% 38%;  /* #575B6B */
+    --companion-border:      229 15% 86%;  /* #D6D8E1 */
   }
 }
 

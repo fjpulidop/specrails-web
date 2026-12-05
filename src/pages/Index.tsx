@@ -3,9 +3,9 @@ import { useLocation } from "react-router-dom";
 import { useSeo } from "@/hooks/useSeo";
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
-import ProductRecordings from "@/components/ProductRecordings";
+import ProductDemos from "@/components/ProductDemos";
+import CompanionSection from "@/components/CompanionSection";
 import {
-  CompanionShowcase,
   DocumentationShowcase,
   ProductFeatures,
   ProductHero,
@@ -24,14 +24,15 @@ export default function Index() {
     canonical: "https://specrails.dev/",
   });
   useEffect(() => {
-    if (/^#[a-zA-Z][\w-]*$/.test(hash)) {
-      const element = document.getElementById(hash.slice(1));
-      element?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
-    }
+    if (!/^#[a-zA-Z][\w-]*$/.test(hash)) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const go = (behavior: ScrollBehavior) =>
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior });
+    go(reduce ? "instant" : "smooth");
+    // Sections above the target (e.g. the lazy-loaded demos) can grow after the
+    // first paint; settle on the anchor again once the layout has caught up.
+    const settle = window.setTimeout(() => go("instant"), 700);
+    return () => window.clearTimeout(settle);
   }, [hash]);
   return (
     <div className="min-h-screen bg-background">
@@ -49,9 +50,9 @@ export default function Index() {
       >
         <ProductHero />
         <div id="product" className="scroll-mt-24">
-          <ProductRecordings showHeading={false} />
+          <ProductDemos />
         </div>
-        <CompanionShowcase />
+        <CompanionSection />
         <ProductWorkflow />
         <ProductFeatures />
         <DocumentationShowcase />

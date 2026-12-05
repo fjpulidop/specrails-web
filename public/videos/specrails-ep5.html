@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specrails Ep. 6 — Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic product episode, stadium-rock tempo, on-brand and premium
+   IDEA: how to operate Specrails from the phone, step by step, with the real Companion screens
+   PICTURE: full-bleed 1920x1080 canvas with letterbox, grain and bloom; recreated Specrails Desktop windows and a phone running Companion
+   COLOUR and TYPE: specrails.dev tokens (#05060c, cyan #1ccbe2 → violet #a374db), Companion theme (#06070E, #25CAE4); Inter + JetBrains Mono
+   LAYOUT: letterboxed stage, caption column left, Desktop window and/or phone right, overlay to play / record */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eeeef5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:#000}
+#ui{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .3s}
+#ui.hide{opacity:0;pointer-events:none}
+.card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 38px;border-radius:24px;background:#0c0e18;border:1px solid hsl(228 20% 16%);box-shadow:0 24px 60px -20px rgba(28,203,226,.4);text-align:center;max-width:min(520px,90vw)}
+.card h1{margin:0;font-size:28px;font-weight:700;color:#eeeef5}
+.card p{margin:0;color:#9b9bab;font-size:14px;line-height:1.5}
+button,.btn{font:600 16px/1 Inter,-apple-system,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+#play{background:linear-gradient(120deg,hsl(188 80% 52%),hsl(212 70% 60%) 45%,hsl(268 56% 66%));color:#05060c}
+#rec{background:transparent;color:#eeeef5;border:1px solid hsl(228 20% 22%)}
+#dl{background:hsl(150 64% 45%);color:#05060c}
+button:focus-visible,.btn:focus-visible{outline:3px solid #1ccbe2;outline-offset:3px}
+.embed #rec,.embed #langs,.embed #keys,.embed #dl{display:none!important}
+#unmute{position:fixed;right:18px;bottom:18px;display:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(28,203,226,.5);background:rgba(12,14,24,.85);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;backdrop-filter:blur(6px);cursor:pointer}
+#back{position:fixed;left:16px;top:14px;display:none;min-height:40px;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,24,.75);color:#eeeef5;font:600 14px/1 Inter,-apple-system,sans-serif;text-decoration:none;backdrop-filter:blur(6px);z-index:5}#back:hover{border-color:rgba(28,203,226,.6)}
+#recdot{position:fixed;top:14px;right:16px;font:600 13px/1 ui-monospace,Menlo,monospace;color:#e85530;display:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div id="ui"><div class="card">
+ <h1>Specrails · Ep. 6</h1>
+ <p id="msg">An 80-second episode. Turn the sound up.</p>
+ <button id="play">▶ Play with music</button>
+ <button id="rec">⏺ Record video (MP4/WebM)</button>
+ <a id="dl" class="btn" style="display:none">⬇ Download video</a>
+ <p id="keys">Space: pause · F: fullscreen</p>
+ <p id="langs" style="font-size:13px;line-height:1.9"></p>
+</div></div>
+<div id="recdot">● REC</div>
+<a id="back" href="/learn">←</a>
+<button id="unmute" type="button">🔊</button>
+<script>
+{
+/* language: ?lang=xx picks one of the eight languages specrails.dev supports (en, es, fr, de, pt, it, zh, ja) */
+const LANGS={en:'English',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',zh:'中文',ja:'日本語'};
+const LANG=(q=>LANGS[q]?q:'en')((new URLSearchParams(location.search).get('lang')||'en').toLowerCase());
+/* translations keyed by the English text (Spanish is passed inline to T). The app UI inside the phone and the
+   Desktop windows stays in English, like the apps' default catalog. */
+const I18N={
+fr:{"An 80-second episode. Turn the sound up.":"Un épisode de 80 secondes. Montez le son.","▶ Play with music":"▶ Lire avec la musique","⏺ Record video (MP4/WebM)":"⏺ Enregistrer la vidéo (MP4/WebM)","⬇ Download video":"⬇ Télécharger la vidéo","Space: pause · F: fullscreen":"Espace : pause · F : plein écran",
+ "connecting…":"connexion…","Your missions,":"Vos missions,","within reach.":"à portée de main.","Follow and steer Specrails from your phone":"Suivez et pilotez Specrails depuis votre mobile","Your phone":"Votre mobile",
+ "01 · PAIR":"01 · APPAIRER","Pair it":"Appairez-le","with Desktop.":"avec Desktop.","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"Sur Desktop : Settings ▸ Mobile ▸ Pair web companion.","Phone: Connect to Desktop, then scan its QR.":"Sur le mobile : Connect to Desktop, puis scannez son QR.",
+ "Show yours.":"Montrez le vôtre.","Desktop scans it.":"Desktop le scanne.","The phone answers with its own QR.":"Le mobile répond avec son propre QR.","No account: a direct, encrypted link.":"Sans compte : un lien direct et chiffré.",
+ "02 · MISSIONS":"02 · MISSIONS","Your projects,":"Vos projets,","live.":"en direct.","Missions, Board and Analytics per project.":"Missions, Board et Analytics par projet.","Open a mission to watch it work.":"Ouvrez une mission pour la voir travailler.",
+ "03 · LAUNCH":"03 · LANCER","Launch a rail":"Lancez un rail","from the phone.":"depuis le mobile.","A mission proposes an implementation:":"Une mission propose une implémentation :","tap Launch rail. Desktop runs it.":"touchez Launch rail. Desktop l’exécute.",
+ "04 · NEEDS YOU":"04 · ON A BESOIN DE VOUS","Away from":"Loin de","your desk?":"votre bureau ?","A question arrives as a notification.":"Une question arrive en notification.","Tap it: the Inbox opens on that row.":"Touchez-la : l’Inbox s’ouvre sur cette ligne.",
+ "05 · ANSWER":"05 · RÉPONDRE","Answer":"Répondez","in a tap.":"d’un geste.","Your answer goes straight to the run.":"Votre réponse va directement à l’exécution.","It resumes on Desktop, in sync.":"Elle reprend sur Desktop, synchronisée.",
+ "06 · STEER":"06 · GUIDER","Steer now":"Guidez maintenant","or queue it.":"ou mettez en file.","Steer current work: it reaches the agent now.":"Steer current work : l’agent le reçoit tout de suite.","Queue next turn: it waits for the next turn.":"Queue next turn : il attend le tour suivant.",
+ "reaches the agent mid-turn":"arrive à l’agent en plein tour","waits until this turn ends":"attend la fin de ce tour","Delivery receipts":"Accusés de réception","✓ received · ✓✓ read":"✓ reçu · ✓✓ lu",
+ "07 · REVIEW":"07 · REVUE","Review ready?":"Prêt pour la revue ?","Draft PR.":"PR brouillon.","Create a draft PR from the Inbox.":"Créez une PR brouillon depuis l’Inbox.","Nothing is merged: that stays on Desktop.":"Rien n’est fusionné : cela reste sur Desktop.",
+ "RECAP":"RÉCAP","Pair with a QR":"Appairez avec un QR","Follow missions live":"Suivez les missions en direct","Launch rails":"Lancez des rails","Answer questions":"Répondez aux questions","Steer or queue":"Guidez ou mettez en file","Create draft PRs":"Créez des PR brouillon","Merge, discard and settings stay on your Desktop.":"Fusion, abandon et réglages restent sur votre Desktop.",
+ "MORE EPISODES COMING":"D’AUTRES ÉPISODES ARRIVENT","Watch the series ▸":"Voir la série ▸","Free · Open source · macOS and Windows":"Gratuit · Open source · macOS et Windows",
+ "The end. Again?":"Fin. On recommence ?","Video recorded (":"Vidéo enregistrée (","This browser cannot record: ":"Ce navigateur ne peut pas enregistrer : ","↺ Watch again":"↺ Revoir"},
+de:{"An 80-second episode. Turn the sound up.":"Eine 80-Sekunden-Episode. Ton an!","▶ Play with music":"▶ Mit Musik abspielen","⏺ Record video (MP4/WebM)":"⏺ Video aufnehmen (MP4/WebM)","⬇ Download video":"⬇ Video herunterladen","Space: pause · F: fullscreen":"Leertaste: Pause · F: Vollbild",
+ "connecting…":"verbinde…","Your missions,":"Deine Missionen,","within reach.":"immer griffbereit.","Follow and steer Specrails from your phone":"Verfolge und steuere Specrails vom Handy","Your phone":"Dein Handy",
+ "01 · PAIR":"01 · KOPPELN","Pair it":"Koppel es","with Desktop.":"mit Desktop.","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"Auf Desktop: Settings ▸ Mobile ▸ Pair web companion.","Phone: Connect to Desktop, then scan its QR.":"Am Handy: Connect to Desktop, dann den QR scannen.",
+ "Show yours.":"Zeig deinen.","Desktop scans it.":"Desktop scannt ihn.","The phone answers with its own QR.":"Das Handy antwortet mit eigenem QR.","No account: a direct, encrypted link.":"Kein Konto: eine direkte, verschlüsselte Verbindung.",
+ "02 · MISSIONS":"02 · MISSIONEN","Your projects,":"Deine Projekte,","live.":"live.","Missions, Board and Analytics per project.":"Missions, Board und Analytics pro Projekt.","Open a mission to watch it work.":"Öffne eine Mission und sieh ihr zu.",
+ "03 · LAUNCH":"03 · STARTEN","Launch a rail":"Starte eine Rail","from the phone.":"vom Handy.","A mission proposes an implementation:":"Eine Mission schlägt eine Umsetzung vor:","tap Launch rail. Desktop runs it.":"tippe auf Launch rail. Desktop führt sie aus.",
+ "04 · NEEDS YOU":"04 · BRAUCHT DICH","Away from":"Nicht am","your desk?":"Schreibtisch?","A question arrives as a notification.":"Eine Frage kommt als Benachrichtigung.","Tap it: the Inbox opens on that row.":"Antippen: die Inbox öffnet genau diese Zeile.",
+ "05 · ANSWER":"05 · ANTWORTEN","Answer":"Antworte","in a tap.":"mit einem Tipp.","Your answer goes straight to the run.":"Deine Antwort geht direkt an den Lauf.","It resumes on Desktop, in sync.":"Er läuft auf Desktop synchron weiter.",
+ "06 · STEER":"06 · STEUERN","Steer now":"Jetzt steuern","or queue it.":"oder einreihen.","Steer current work: it reaches the agent now.":"Steer current work: erreicht den Agenten sofort.","Queue next turn: it waits for the next turn.":"Queue next turn: wartet auf den nächsten Zug.",
+ "reaches the agent mid-turn":"erreicht den Agenten mitten im Zug","waits until this turn ends":"wartet, bis dieser Zug endet","Delivery receipts":"Zustellbestätigungen","✓ received · ✓✓ read":"✓ empfangen · ✓✓ gelesen",
+ "07 · REVIEW":"07 · REVIEW","Review ready?":"Bereit zum Review?","Draft PR.":"Draft-PR.","Create a draft PR from the Inbox.":"Erstelle einen Draft-PR aus der Inbox.","Nothing is merged: that stays on Desktop.":"Nichts wird gemergt: das bleibt auf Desktop.",
+ "RECAP":"ZUSAMMENFASSUNG","Pair with a QR":"Per QR koppeln","Follow missions live":"Missionen live verfolgen","Launch rails":"Rails starten","Answer questions":"Fragen beantworten","Steer or queue":"Steuern oder einreihen","Create draft PRs":"Draft-PRs erstellen","Merge, discard and settings stay on your Desktop.":"Mergen, Verwerfen und Einstellungen bleiben auf deinem Desktop.",
+ "MORE EPISODES COMING":"WEITERE EPISODEN FOLGEN","Watch the series ▸":"Zur Serie ▸","Free · Open source · macOS and Windows":"Kostenlos · Open Source · macOS und Windows",
+ "The end. Again?":"Ende. Nochmal?","Video recorded (":"Video aufgenommen (","This browser cannot record: ":"Dieser Browser kann nicht aufnehmen: ","↺ Watch again":"↺ Nochmal ansehen"},
+pt:{"An 80-second episode. Turn the sound up.":"Um episódio de 80 segundos. Aumente o som.","▶ Play with music":"▶ Reproduzir com música","⏺ Record video (MP4/WebM)":"⏺ Gravar vídeo (MP4/WebM)","⬇ Download video":"⬇ Baixar vídeo","Space: pause · F: fullscreen":"Espaço: pausa · F: tela cheia",
+ "connecting…":"conectando…","Your missions,":"Suas missões,","within reach.":"ao alcance da mão.","Follow and steer Specrails from your phone":"Acompanhe e guie o Specrails pelo celular","Your phone":"Seu celular",
+ "01 · PAIR":"01 · PAREAR","Pair it":"Pareie","with Desktop.":"com o Desktop.","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"No Desktop: Settings ▸ Mobile ▸ Pair web companion.","Phone: Connect to Desktop, then scan its QR.":"No celular: Connect to Desktop e escaneie o QR.",
+ "Show yours.":"Mostre o seu.","Desktop scans it.":"O Desktop escaneia.","The phone answers with its own QR.":"O celular responde com o próprio QR.","No account: a direct, encrypted link.":"Sem conta: um link direto e criptografado.",
+ "02 · MISSIONS":"02 · MISSÕES","Your projects,":"Seus projetos,","live.":"ao vivo.","Missions, Board and Analytics per project.":"Missions, Board e Analytics por projeto.","Open a mission to watch it work.":"Abra uma missão e veja-a trabalhar.",
+ "03 · LAUNCH":"03 · LANÇAR","Launch a rail":"Lance um trilho","from the phone.":"pelo celular.","A mission proposes an implementation:":"Uma missão propõe uma implementação:","tap Launch rail. Desktop runs it.":"toque em Launch rail. O Desktop executa.",
+ "04 · NEEDS YOU":"04 · PRECISA DE VOCÊ","Away from":"Longe da","your desk?":"sua mesa?","A question arrives as a notification.":"Uma pergunta chega como notificação.","Tap it: the Inbox opens on that row.":"Toque nela: o Inbox abre naquela linha.",
+ "05 · ANSWER":"05 · RESPONDER","Answer":"Responda","in a tap.":"com um toque.","Your answer goes straight to the run.":"Sua resposta vai direto para a execução.","It resumes on Desktop, in sync.":"Ela retoma no Desktop, em sincronia.",
+ "06 · STEER":"06 · GUIAR","Steer now":"Guie agora","or queue it.":"ou deixe na fila.","Steer current work: it reaches the agent now.":"Steer current work: chega ao agente agora.","Queue next turn: it waits for the next turn.":"Queue next turn: espera o próximo turno.",
+ "reaches the agent mid-turn":"chega ao agente no meio do turno","waits until this turn ends":"espera este turno terminar","Delivery receipts":"Confirmações de entrega","✓ received · ✓✓ read":"✓ recebida · ✓✓ lida",
+ "07 · REVIEW":"07 · REVISÃO","Review ready?":"Pronto para revisão?","Draft PR.":"PR em rascunho.","Create a draft PR from the Inbox.":"Crie um PR em rascunho pelo Inbox.","Nothing is merged: that stays on Desktop.":"Nada é mesclado: isso fica no Desktop.",
+ "RECAP":"RESUMO","Pair with a QR":"Pareie com um QR","Follow missions live":"Acompanhe missões ao vivo","Launch rails":"Lance trilhos","Answer questions":"Responda perguntas","Steer or queue":"Guie ou enfileire","Create draft PRs":"Crie PRs em rascunho","Merge, discard and settings stay on your Desktop.":"Mesclar, descartar e configurações ficam no seu Desktop.",
+ "MORE EPISODES COMING":"MAIS EPISÓDIOS EM BREVE","Watch the series ▸":"Veja a série ▸","Free · Open source · macOS and Windows":"Grátis · Open source · macOS e Windows",
+ "The end. Again?":"Fim. De novo?","Video recorded (":"Vídeo gravado (","This browser cannot record: ":"Este navegador não consegue gravar: ","↺ Watch again":"↺ Ver de novo"},
+it:{"An 80-second episode. Turn the sound up.":"Un episodio di 80 secondi. Alza il volume.","▶ Play with music":"▶ Riproduci con musica","⏺ Record video (MP4/WebM)":"⏺ Registra video (MP4/WebM)","⬇ Download video":"⬇ Scarica video","Space: pause · F: fullscreen":"Spazio: pausa · F: schermo intero",
+ "connecting…":"connessione…","Your missions,":"Le tue missioni,","within reach.":"a portata di mano.","Follow and steer Specrails from your phone":"Segui e guida Specrails dal telefono","Your phone":"Il tuo telefono",
+ "01 · PAIR":"01 · ABBINA","Pair it":"Abbinalo","with Desktop.":"a Desktop.","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"Su Desktop: Settings ▸ Mobile ▸ Pair web companion.","Phone: Connect to Desktop, then scan its QR.":"Sul telefono: Connect to Desktop, poi scansiona il QR.",
+ "Show yours.":"Mostra il tuo.","Desktop scans it.":"Desktop lo scansiona.","The phone answers with its own QR.":"Il telefono risponde con il suo QR.","No account: a direct, encrypted link.":"Nessun account: un collegamento diretto e cifrato.",
+ "02 · MISSIONS":"02 · MISSIONI","Your projects,":"I tuoi progetti,","live.":"in diretta.","Missions, Board and Analytics per project.":"Missions, Board e Analytics per progetto.","Open a mission to watch it work.":"Apri una missione e guardala lavorare.",
+ "03 · LAUNCH":"03 · LANCIA","Launch a rail":"Lancia un binario","from the phone.":"dal telefono.","A mission proposes an implementation:":"Una missione propone un’implementazione:","tap Launch rail. Desktop runs it.":"tocca Launch rail. Desktop la esegue.",
+ "04 · NEEDS YOU":"04 · SERVI TU","Away from":"Lontano dalla","your desk?":"scrivania?","A question arrives as a notification.":"Una domanda arriva come notifica.","Tap it: the Inbox opens on that row.":"Toccala: l’Inbox si apre su quella riga.",
+ "05 · ANSWER":"05 · RISPONDI","Answer":"Rispondi","in a tap.":"con un tocco.","Your answer goes straight to the run.":"La risposta arriva dritta all’esecuzione.","It resumes on Desktop, in sync.":"Riprende su Desktop, in sincrono.",
+ "06 · STEER":"06 · GUIDA","Steer now":"Guida ora","or queue it.":"o mettilo in coda.","Steer current work: it reaches the agent now.":"Steer current work: arriva subito all’agente.","Queue next turn: it waits for the next turn.":"Queue next turn: aspetta il turno successivo.",
+ "reaches the agent mid-turn":"arriva all’agente a metà turno","waits until this turn ends":"aspetta la fine di questo turno","Delivery receipts":"Conferme di consegna","✓ received · ✓✓ read":"✓ ricevuto · ✓✓ letto",
+ "07 · REVIEW":"07 · REVISIONE","Review ready?":"Pronto per la revisione?","Draft PR.":"PR in bozza.","Create a draft PR from the Inbox.":"Crea una PR in bozza dall’Inbox.","Nothing is merged: that stays on Desktop.":"Nessun merge: quello resta su Desktop.",
+ "RECAP":"RIEPILOGO","Pair with a QR":"Abbina con un QR","Follow missions live":"Segui le missioni in diretta","Launch rails":"Lancia binari","Answer questions":"Rispondi alle domande","Steer or queue":"Guida o metti in coda","Create draft PRs":"Crea PR in bozza","Merge, discard and settings stay on your Desktop.":"Merge, scarto e impostazioni restano sul tuo Desktop.",
+ "MORE EPISODES COMING":"ALTRI EPISODI IN ARRIVO","Watch the series ▸":"Guarda la serie ▸","Free · Open source · macOS and Windows":"Gratis · Open source · macOS e Windows",
+ "The end. Again?":"Fine. Ancora?","Video recorded (":"Video registrato (","This browser cannot record: ":"Questo browser non può registrare: ","↺ Watch again":"↺ Rivedi"},
+zh:{"An 80-second episode. Turn the sound up.":"80 秒短片，请打开声音。","▶ Play with music":"▶ 播放（含音乐）","⏺ Record video (MP4/WebM)":"⏺ 录制视频 (MP4/WebM)","⬇ Download video":"⬇ 下载视频","Space: pause · F: fullscreen":"空格：暂停 · F：全屏",
+ "connecting…":"正在连接…","Your missions,":"你的任务，","within reach.":"触手可及。","Follow and steer Specrails from your phone":"在手机上跟进和引导 Specrails","Your phone":"你的手机",
+ "01 · PAIR":"01 · 配对","Pair it":"与 Desktop","with Desktop.":"配对。","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"在 Desktop 上：Settings ▸ Mobile ▸ Pair web companion。","Phone: Connect to Desktop, then scan its QR.":"在手机上：点 Connect to Desktop，扫描它的二维码。",
+ "Show yours.":"亮出你的码，","Desktop scans it.":"Desktop 来扫。","The phone answers with its own QR.":"手机用自己的二维码回应。","No account: a direct, encrypted link.":"无需账号：直连且加密。",
+ "02 · MISSIONS":"02 · 任务","Your projects,":"你的项目，","live.":"实时呈现。","Missions, Board and Analytics per project.":"每个项目都有 Missions、Board 和 Analytics。","Open a mission to watch it work.":"打开任务，看它实时工作。",
+ "03 · LAUNCH":"03 · 启动","Launch a rail":"用手机","from the phone.":"启动轨道。","A mission proposes an implementation:":"任务提出实现方案时，","tap Launch rail. Desktop runs it.":"点 Launch rail，由 Desktop 执行。",
+ "04 · NEEDS YOU":"04 · 需要你","Away from":"不在","your desk?":"电脑前？","A question arrives as a notification.":"问题会以通知送达。","Tap it: the Inbox opens on that row.":"点开它，Inbox 直接定位到那一行。",
+ "05 · ANSWER":"05 · 回答","Answer":"一点","in a tap.":"即答。","Your answer goes straight to the run.":"你的回答直达正在运行的任务。","It resumes on Desktop, in sync.":"Desktop 上同步恢复运行。",
+ "06 · STEER":"06 · 引导","Steer now":"立即引导，","or queue it.":"或排队。","Steer current work: it reaches the agent now.":"Steer current work：立即送达智能体。","Queue next turn: it waits for the next turn.":"Queue next turn：等待下一轮。",
+ "reaches the agent mid-turn":"在本轮中途送达智能体","waits until this turn ends":"等本轮结束后再发送","Delivery receipts":"送达回执","✓ received · ✓✓ read":"✓ 已送达 · ✓✓ 已读",
+ "07 · REVIEW":"07 · 审查","Review ready?":"可以审查了？","Draft PR.":"草稿 PR。","Create a draft PR from the Inbox.":"在 Inbox 中创建草稿 PR。","Nothing is merged: that stays on Desktop.":"不会合并任何内容：合并留在 Desktop 上。",
+ "RECAP":"回顾","Pair with a QR":"扫码配对","Follow missions live":"实时跟进任务","Launch rails":"启动轨道","Answer questions":"回答问题","Steer or queue":"引导或排队","Create draft PRs":"创建草稿 PR","Merge, discard and settings stay on your Desktop.":"合并、丢弃和设置都留在你的 Desktop 上。",
+ "MORE EPISODES COMING":"更多剧集即将推出","Watch the series ▸":"观看系列 ▸","Free · Open source · macOS and Windows":"免费 · 开源 · macOS 和 Windows",
+ "The end. Again?":"结束。再看一遍？","Video recorded (":"视频已录制 (","This browser cannot record: ":"此浏览器无法录制：","↺ Watch again":"↺ 再看一遍"},
+ja:{"An 80-second episode. Turn the sound up.":"80秒のエピソード。音を出してどうぞ。","▶ Play with music":"▶ 音楽付きで再生","⏺ Record video (MP4/WebM)":"⏺ 動画を録画 (MP4/WebM)","⬇ Download video":"⬇ 動画をダウンロード","Space: pause · F: fullscreen":"スペース：一時停止 · F：全画面",
+ "connecting…":"接続中…","Your missions,":"ミッションを、","within reach.":"いつも手元に。","Follow and steer Specrails from your phone":"スマホから Specrails を確認・指示","Your phone":"あなたのスマホ",
+ "01 · PAIR":"01 · ペアリング","Pair it":"Desktop と","with Desktop.":"ペアリング。","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"Desktop：Settings ▸ Mobile ▸ Pair web companion。","Phone: Connect to Desktop, then scan its QR.":"スマホ：Connect to Desktop で QR をスキャン。",
+ "Show yours.":"今度は見せる。","Desktop scans it.":"Desktop が読み取る。","The phone answers with its own QR.":"スマホが自分の QR で応答。","No account: a direct, encrypted link.":"アカウント不要：暗号化された直接接続。",
+ "02 · MISSIONS":"02 · ミッション","Your projects,":"プロジェクトを、","live.":"ライブで。","Missions, Board and Analytics per project.":"プロジェクトごとに Missions・Board・Analytics。","Open a mission to watch it work.":"ミッションを開けば作業が見える。",
+ "03 · LAUNCH":"03 · 起動","Launch a rail":"スマホから","from the phone.":"レールを起動。","A mission proposes an implementation:":"ミッションが実装を提案したら、","tap Launch rail. Desktop runs it.":"Launch rail をタップ。実行は Desktop。",
+ "04 · NEEDS YOU":"04 · あなたの判断","Away from":"デスクを","your desk?":"離れていても？","A question arrives as a notification.":"質問は通知で届く。","Tap it: the Inbox opens on that row.":"タップすると Inbox のその行が開く。",
+ "05 · ANSWER":"05 · 回答","Answer":"ワンタップで","in a tap.":"回答。","Your answer goes straight to the run.":"回答は実行中のランへ直接届く。","It resumes on Desktop, in sync.":"Desktop で同期して再開。",
+ "06 · STEER":"06 · 指示","Steer now":"今すぐ指示、","or queue it.":"またはキューへ。","Steer current work: it reaches the agent now.":"Steer current work：すぐにエージェントへ。","Queue next turn: it waits for the next turn.":"Queue next turn：次のターンまで待機。",
+ "reaches the agent mid-turn":"ターンの途中でエージェントへ","waits until this turn ends":"このターンの終了を待つ","Delivery receipts":"配信確認","✓ received · ✓✓ read":"✓ 受信 · ✓✓ 既読",
+ "07 · REVIEW":"07 · レビュー","Review ready?":"レビュー準備完了？","Draft PR.":"ドラフト PR へ。","Create a draft PR from the Inbox.":"Inbox からドラフト PR を作成。","Nothing is merged: that stays on Desktop.":"マージはしない：それは Desktop で。",
+ "RECAP":"おさらい","Pair with a QR":"QR でペアリング","Follow missions live":"ミッションをライブで確認","Launch rails":"レールを起動","Answer questions":"質問に回答","Steer or queue":"指示またはキュー","Create draft PRs":"ドラフト PR を作成","Merge, discard and settings stay on your Desktop.":"マージ・破棄・設定は Desktop に残ります。",
+ "MORE EPISODES COMING":"次のエピソードも制作中","Watch the series ▸":"シリーズを見る ▸","Free · Open source · macOS and Windows":"無料 · オープンソース · macOS と Windows",
+ "The end. Again?":"終了。もう一度？","Video recorded (":"動画を録画しました (","This browser cannot record: ":"このブラウザは録画できません：","↺ Watch again":"↺ もう一度見る"}};
+const T=(en,es)=>LANG==='en'?en:LANG==='es'?es:((I18N[LANG]||{})[en]??en);
+document.documentElement.lang=LANG;
+{const ids={msg:T('An 80-second episode. Turn the sound up.','Episodio de 80 segundos. Sube el volumen.'),play:T('▶ Play with music','▶ Reproducir con música'),rec:T('⏺ Record video (MP4/WebM)','⏺ Grabar vídeo (MP4/WebM)'),dl:T('⬇ Download video','⬇ Descargar vídeo'),keys:T('Space: pause · F: fullscreen','Espacio: pausa · F: pantalla completa')};for(const k in ids)document.getElementById(k).textContent=ids[k];
+ const box=document.getElementById('langs');for(const [k,v] of Object.entries(LANGS)){const a=document.createElement(k===LANG?'strong':'a');a.textContent=v;if(k!==LANG)a.href='?lang='+k;a.style.cssText='margin:0 6px;color:'+(k===LANG?'#eeeef5':'#47def5');box.appendChild(a)}}
+const W=1920,H=1080,cv=document.getElementById('cv'),g=cv.getContext('2d');
+const ui=document.getElementById('ui'),msg=document.getElementById('msg'),playB=document.getElementById('play'),recB=document.getElementById('rec'),dl=document.getElementById('dl'),recdot=document.getElementById('recdot');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+addEventListener('resize',fit);fit();
+
+const BPM=128,BEAT=60/BPM,BAR=BEAT*4,STEP=BEAT/4,DUR=82.5,BARS=44;
+const FIN=75,LAST=80.625;
+window.DUR=DUR;
+/* specrails.dev brand tokens */
+const B={bg:'#05060c',s1:'#0c0e18',s2:'#141828',cyan:'#1ccbe2',violet:'#a374db',mid:'#5294e0',tc:'#47def5',tv:'#ba91e8',rail:'#7a7f96',fg:'#eeeef5',muted:'#9b9bab',border:'#212638'};
+/* Specrails Desktop "specrails" theme tokens */
+const A={bg:'#06060c',card:'#0e0e1a',surface:'#141424',fg:'#f0f0f5',muted:'#9191aa',soft:'#c9c9d6',border:'rgba(255,255,255,0.12)',primary:'#00c4dc',intent:'#1ce3c2',success:'#1bda81',info:'#8995fa',warning:'#f6bb31',danger:'#e85530',review:'#df90c2',violet:'#ad73ca',highlight:'#8879ec',high:'#e8634a',claude:'#d97757'};
+/* Specrails Companion dark palette (specrails-companion/lib/core/theme.dart) */
+const C={bg:'#06070E',surface:'#0C0E18',alt:'#151929',primary:'#25CAE4',secondary:'#A578D9',success:'#29BC73',warning:'#F6AA23',danger:'#E14747',fg:'#EFEFF6',muted:'#9B9BAC',border:'#212432'};
+const CJK='"PingFang SC","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK SC","Noto Sans JP","Microsoft YaHei","Yu Gothic"';
+const FONT='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",'+CJK+',sans-serif';
+const APP='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,'+CJK+',sans-serif';
+const MONO='"JetBrains Mono","SF Mono",Menlo,Consolas,monospace';
+const TAU=Math.PI*2;
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, P=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=t=>1-(1-t)**3, eIn=t=>t*t*t, eIO=t=>t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+const eBack=t=>{const c=1.70158;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const chars=s=>Array.from(s);
+const typed=(s,p)=>{const a=chars(s);return a.slice(0,Math.floor(a.length*clamp(p)+1e-6)).join('')};
+const cursorOn=t=>Math.floor(t*4)%2===0;
+const K=k=>k*BEAT;
+function pulse(t){if(t<3.75||t>LAST+0.05)return 0;return Math.exp(-((t-3.75)%BEAT)/BEAT*6)}
+const HITS=[3.75,7.5,15,22.5,30,37.5,45,52.5,60,67.5,FIN,LAST];
+function hitAmt(t){let m=0;for(const h of HITS)if(t>=h)m=Math.max(m,Math.exp(-(t-h)*9));return m}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function txt(s,x,y,o={}){g.save();g.globalAlpha*=o.alpha??1;g.font=`${o.weight||600} ${o.size||48}px ${o.font||FONT}`;if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.weight||600} ${(o.size||48)*o.maxW/w}px ${o.font||FONT}`}g.textAlign=o.align||'center';g.textBaseline=o.base||'middle';if(o.ls)g.letterSpacing=o.ls+'px';if(o.glow){g.shadowColor=o.glowColor||o.color||B.fg;g.shadowBlur=o.glow}g.fillStyle=o.color||B.fg;g.fillText(s,x,y);g.restore()}
+function gradX(x0,x1,cols){const gr=g.createLinearGradient(x0,0,x1,0);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));return gr}
+const BRAND=[B.cyan,B.mid,B.violet],BTEXT=[B.tc,B.tv];
+function measure(s,size,weight=600,font=FONT){g.save();g.font=`${weight} ${size}px ${font}`;const w=g.measureText(s).width;g.restore();return w}
+function wrap(s,size,weight,maxW,font){g.save();g.font=`${weight} ${size}px ${font}`;const out=[];let line='';for(const w of s.split(' ')){const t2=line?line+' '+w:w;if(g.measureText(t2).width>maxW&&line){out.push(line);line=w}else line=t2}if(line)out.push(line);g.restore();return out}
+function fade(s,x,y,lt,st,o={}){const a=eOut(P(lt,st,st+0.4));if(a<=0)return;txt(s,x,y+(1-a)*20,{...o,alpha:(o.alpha??1)*a})}
+function words(s,x,y,lt,o={}){
+ let size=o.size||96;const delay=o.delay||0,stg=o.stagger??0.07,acc=o.accent||[];
+ g.save();g.font=`800 ${size}px ${FONT}`;let ws=s.split(' '),sp=size*0.26,wd=ws.map(w=>g.measureText(w).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+ if(o.maxW&&tot>o.maxW){size*=o.maxW/tot;g.font=`800 ${size}px ${FONT}`;sp=size*0.26;wd=ws.map(w=>g.measureText(w).width);tot=o.maxW}
+ g.textAlign='left';g.textBaseline='alphabetic';if(g.letterSpacing!==undefined)g.letterSpacing='-1px';
+ let cx=o.align==='center'?x-tot/2:x;
+ ws.forEach((w,i)=>{const p=eOut(P(lt,delay+i*stg,delay+i*stg+0.5));
+  if(p>0){g.save();g.beginPath();g.rect(cx-20,y-size*1.1,wd[i]+40,size*1.45);g.clip();
+   if(acc==='all'||acc.includes(i)){g.fillStyle=gradX(cx,cx+wd[i],BTEXT);g.shadowColor='rgba(28,203,226,0.45)';g.shadowBlur=30}else g.fillStyle=o.color||B.fg;
+   g.fillText(w,cx,y+(1-p)*size*1.15);g.restore()}
+  cx+=wd[i]+sp});
+ g.restore()}
+function eyebrow(lt,eb){const a=eOut(P(lt,0.05,0.45));if(a<=0)return;g.save();g.globalAlpha*=a;const x=110,y=262,w=measure(eb,16,600,MONO)+eb.length*2.8+56;
+ rr(x,y-20,w,40,20);g.fillStyle='rgba(20,24,40,0.85)';g.fill();g.strokeStyle='rgba(28,203,226,0.35)';g.lineWidth=1.5;g.stroke();
+ g.fillStyle=B.cyan;g.beginPath();g.arc(x+21,y,4.5,0,TAU);g.fill();txt(eb,x+38,y+1,{size:16,font:MONO,weight:600,color:B.cyan,align:'left',ls:2.8});g.restore()}
+function caption(lt,eb,l1,l2,s1,s2){eyebrow(lt,eb);
+ words(l1,110,385,lt,{size:80,delay:0.1,maxW:540});
+ words(l2,110,478,lt,{size:80,delay:0.28,accent:'all',maxW:540});
+ fade(s1,110,556,lt,0.6,{size:26,weight:500,color:B.muted,align:'left',maxW:540});
+ fade(s2,110,594,lt,0.72,{size:26,weight:500,color:B.muted,align:'left',maxW:540})}
+function pill(x,y,label,col,o={}){const w=measure(label,13,600,APP)+(o.dot===false?20:32);const x0=o.right?x-w:x;rr(x0,y-13,w,26,13);g.fillStyle=hexA(col,0.09);g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1;g.stroke();
+ if(o.dot!==false){g.fillStyle=col;g.beginPath();g.arc(x0+13,y,3.5,0,TAU);g.fill()}txt(label,x0+(o.dot===false?10:22),y+1,{size:13,font:APP,weight:600,color:col,align:'left'});return w}
+function liveDot(x,y,col,t){g.save();const p=(t*1.4)%1;g.globalAlpha*=1-p;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(x,y,4+p*8,0,TAU);g.stroke();g.restore();g.fillStyle=col;g.beginPath();g.arc(x,y,4.5,0,TAU);g.fill()}
+function checkBox(x,y,s,p,col=A.success){g.save();rr(x,y,s,s,6);g.lineWidth=2;g.strokeStyle=p>0?col:'rgba(255,255,255,0.25)';g.stroke();
+ if(p>0){g.globalAlpha*=clamp(p*4);rr(x,y,s,s,6);g.fillStyle=col;g.fill();g.globalAlpha=1;g.strokeStyle=A.bg;g.lineWidth=3;g.lineCap='round';g.lineJoin='round';const q=clamp(p*2.2),a=[x+s*.24,y+s*.52],b=[x+s*.43,y+s*.7],c=[x+s*.77,y+s*.32];
+  g.beginPath();g.moveTo(a[0],a[1]);if(q<.4)g.lineTo(lerp(a[0],b[0],q/.4),lerp(a[1],b[1],q/.4));else{g.lineTo(b[0],b[1]);const r=(q-.4)/.6;g.lineTo(lerp(b[0],c[0],r),lerp(b[1],c[1],r))}g.stroke()}g.restore()}
+function burst(x,y,lp,col,n=12,seed=0){if(lp<0||lp>0.6)return;const p=eOut(lp/0.6);g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const a=i/n*TAU+rnd(i+seed)*0.5,r=16+p*(50+rnd(i+seed+5)*60);g.globalAlpha=1-p;g.fillStyle=col;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3.5*(1-p)+1,0,TAU);g.fill()}g.restore()}
+function ripple(x,y,lp,col,R=300){const p=P(lp,0,0.6);if(p<=0||p>=1)return;g.save();g.strokeStyle=col;g.globalAlpha*=1-p;g.lineWidth=5*(1-p)+1;g.beginPath();g.arc(x,y,20+p*R,0,TAU);g.stroke();g.restore()}
+function cursorArrow(x,y,down){g.save();g.translate(x,y);const s=down?0.85:1;g.scale(s,s);g.beginPath();g.moveTo(0,0);g.lineTo(0,40);g.lineTo(11,30);g.lineTo(19,47);g.lineTo(26,44);g.lineTo(18,27);g.lineTo(32,27);g.closePath();
+ g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fill();g.shadowBlur=0;g.lineWidth=2;g.strokeStyle='#111';g.stroke();g.restore()}
+function cursorPath(lt,pts){let x=pts[0][1],y=pts[0][2],down=false;for(let i=0;i<pts.length-1;i++){const [t0,x0,y0]=pts[i],[t1,x1,y1]=pts[i+1];if(lt>=t0){const e=eIO(P(lt,t0,t1));x=lerp(x0,x1,e);y=lerp(y0,y1,e)}}
+ for(const p of pts)if(p[3]&&lt>=p[0]&&lt<p[0]+0.14)down=true;cursorArrow(x,y,down)}
+function eglow(cx,cy,rx,ry,col,a,end=1){g.save();g.translate(cx,cy);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,hexA(col,a));gr.addColorStop(end,hexA(col,0));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}
+/* anamorphic lens flare */
+function flare(x,y,a,col=B.cyan){if(a<=0.01)return;g.save();g.globalCompositeOperation='lighter';const w=W*1.15;
+ let gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,hexA(col,0));gr.addColorStop(0.5,hexA(col,0.5*a));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(x-w/2,y-3,w,6);
+ gr=g.createLinearGradient(x-w/4,0,x+w/4,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,`rgba(255,255,255,${0.7*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-w/4,y-1,w/2,2);
+ const rg=g.createRadialGradient(x,y,0,x,y,170);rg.addColorStop(0,`rgba(255,255,255,${0.42*a})`);rg.addColorStop(0.25,hexA(col,0.22*a));rg.addColorStop(1,hexA(col,0));g.fillStyle=rg;g.fillRect(x-170,y-170,340,340);
+ [[-0.6,46,B.violet],[-1.15,24,B.cyan],[0.45,70,B.violet]].forEach(([k,r,c])=>{const gx=W/2+(x-W/2)*k+(k*90),gy=H/2+(y-H/2)*k;const r2=g.createRadialGradient(gx,gy,0,gx,gy,r);r2.addColorStop(0,hexA(c,0.1*a));r2.addColorStop(0.8,hexA(c,0.06*a));r2.addColorStop(1,hexA(c,0));g.fillStyle=r2;g.beginPath();g.arc(gx,gy,r,0,TAU);g.fill()});
+ g.restore()}
+
+/* ---------- lucide-style line icons ---------- */
+const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM21 21l-4.3-4.3',chev:'M9 18l6-6-6-6',chevd:'M6 9l6 6 6-6',back:'M19 12H5M12 19l-7-7 7-7',
+ folder:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z',
+ send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',rocket:'M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5',
+ waves:'M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
+ file:'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+ branch:'M6 3v12M18 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+ spark:'M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z',
+ terminal:'M4 17l6-6-6-6M12 19h8',phone:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01',
+ chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+ gear:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+ check:'M20 6L9 17l-5-5',checks:'M18 6L7 17l-5-5M22 10l-7.5 7.5L13 16',play:'M6 3l14 9-14 9V3z',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',
+ x:'M18 6L6 18M6 6l12 12',globe:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z',
+ alert:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 8v4M12 16h.01',
+ trend:'M22 7l-8.5 8.5-5-5L2 17M16 7h6v6',inbox:'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+ help:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',reply:'M9 17l-5-5 5-5M20 18v-2a4 4 0 0 0-4-4H4',
+ qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3',kanban:'M3 3h18v18H3zM8 7v7M12 7v4M16 7v9',
+ sun:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+ menu:'M3 6h18M3 12h12M3 18h18M21 9l-3 3 3 3',prdraft:'M6 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM18 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM6 9v12M18 5v2M18 10v2',
+ stopc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM9 9h6v6H9z',copy:'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',arrowR:'M5 12h14M12 5l7 7-7 7',arrowUp:'M12 19V5M5 12l7-7 7 7',
+ keyboard:'M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10',tree:'M4 3h6v6H4zM14 15h6v6h-6zM7 9v4a2 2 0 0 0 2 2h5',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
+ hourglass:'M6 2h12M6 22h12M7 2v4l5 6-5 6v4M17 2v4l-5 6 5 6v4',monitor:'M2 3h20v14H2zM8 21h8M12 17v4'};
+const P2={};
+function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
+
+/* ---------- the real logo: rails + gradient pill (SpecrailsLogo.tsx) ---------- */
+function wordmark(cx,cy,s,k,o={}){
+ const rails=eOut(P(k,0,0.35)),travel=P(k,0.3,0.85),expand=eOut(P(k,0.85,1.15)),txtP=P(k,1.05,1.5),sh=o.shine??P(k,1.6,2.1);
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ g.fillStyle=hexA(B.rail,0.6);rr(4,6,Math.max(0.01,180*rails),6,3);g.fill();rr(184-180*rails,52,Math.max(0.01,180*rails),6,3);g.fill();
+ if(k>0.3){let px,pw;if(expand<=0){pw=46;px=lerp(4,184-46,eIO(travel))}else{pw=lerp(46,180,expand);px=lerp(184-46,4,expand)}
+  g.save();g.globalAlpha*=clamp((k-0.3)*6);rr(px,18,pw,28,14);g.shadowColor='rgba(28,203,226,0.75)';g.shadowBlur=(o.glow??16);g.fillStyle=gradX(4,184,[B.cyan,B.violet]);g.fill();g.restore();
+  if(expand>=1){rr(14,21,160,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill()}
+  if(txtP>0){g.save();g.beginPath();g.rect(4,18,lerp(0,180,eOut(txtP)),28);g.clip();g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle='#0a0e1a';g.fillText('specrails',94,33);g.restore()}
+  if(sh>0&&sh<1){g.save();rr(4,18,180,28,14);g.clip();const sx=lerp(-40,224,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.75)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}}
+ g.restore()}
+
+/* ---------- background: hero glow, volumetric haze, dust (no rays, no rails) ---------- */
+const DUST=Array.from({length:90},(_,i)=>({x:rnd(i)*W,y:rnd(i+300)*H,r:rnd(i+600)<0.85?0.8+rnd(i+7)*2.2:12+rnd(i+8)*28,vy:6+rnd(i+9)*22,vx:(rnd(i+10)-.5)*10,ph:rnd(i+11)*TAU,c:rnd(i+12)<0.6?B.cyan:B.violet}));
+function background(t,amt){
+ const pu=pulse(t);g.fillStyle=B.bg;g.fillRect(0,0,W,H);
+ eglow(W*0.5,-H*0.05,W*0.9,H*0.6,B.cyan,0.2*(1+pu*0.5),0.65);eglow(W*0.72,H*0.22,W*0.5,H*0.4,B.violet,0.12*(1+pu*0.4),0.58);eglow(W*0.26,H*0.3,W*0.42,H*0.32,B.cyan,0.06,0.52);
+ for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.09+i*2.1)*220,y=H*(0.66+0.08*Math.sin(t*0.06+i));eglow(x,y,W*0.42,H*0.24,i===1?B.violet:B.cyan,0.07*(0.4+amt*0.6))}
+ g.save();g.globalCompositeOperation='lighter';
+ for(const d of DUST){const x=((d.x+t*d.vx)%W+W)%W,y=((d.y-t*d.vy)%H+H)%H,tw=0.5+0.5*Math.sin(t*1.3+d.ph);
+  if(d.r>5){const gr=g.createRadialGradient(x,y,0,x,y,d.r);gr.addColorStop(0,hexA(d.c,0.07*amt*tw));gr.addColorStop(1,hexA(d.c,0));g.fillStyle=gr;g.fillRect(x-d.r,y-d.r,d.r*2,d.r*2)}
+  else{g.globalAlpha=(0.12+0.4*tw)*amt;g.fillStyle=d.c;g.beginPath();g.arc(x,y,d.r,0,TAU);g.fill();g.globalAlpha=1}}
+ g.restore()}
+
+/* ---------- Specrails Desktop window (recreated from the real app) ---------- */
+function appWin(o,fn){const x=o.x,y=o.y,w=o.w,h=o.h;
+ g.save();rr(x,y,w,h,16);g.shadowColor='rgba(28,203,226,0.30)';g.shadowBlur=90;g.shadowOffsetY=30;g.fillStyle=A.bg;g.fill();g.restore();
+ g.save();rr(x,y,w,h,16);g.clip();g.fillStyle=A.bg;g.fillRect(x,y,w,h);
+ g.fillStyle='#020205';g.fillRect(x,y,w,46);['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+24+i*22,y+23,6.5,0,TAU);g.fill()});
+ if(o.title)txt(o.title,x+w/2,y+23,{size:15,font:APP,weight:500,color:A.muted});
+ else if(o.view==='board'){const sx=x+w/2-170;rr(sx,y+10,340,26,7);g.fillStyle='#0c0c16';g.fill();g.strokeStyle=A.border;g.lineWidth=1;g.stroke();ico('search',sx+112,y+16,14,A.muted);txt('my-saas-app',sx+134,y+23,{size:15,font:APP,weight:500,color:A.fg,align:'left'});txt('⌘K',sx+238,y+23,{size:13,font:APP,weight:500,color:A.muted,align:'left'})}
+ g.fillStyle=A.border;g.fillRect(x,y+46,w,1);
+ fn({x,y:y+47,w,h:h-47});
+ g.restore();
+ g.save();rr(x+0.75,y+0.75,w-1.5,h-1.5,16);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1.5;g.stroke();
+ const sg=g.createLinearGradient(x,y,x+w*0.6,y+h*0.6);sg.addColorStop(0,'rgba(255,255,255,0.05)');sg.addColorStop(0.3,'rgba(255,255,255,0)');rr(x,y,w,h,16);g.fillStyle=sg;g.fill();g.restore()}
+function winInAt(lt,x,y,w,h,st=0){const wa=eOut(P(lt,st,st+0.6));g.globalAlpha*=wa;g.translate(x+w/2,y+h/2);g.scale(lerp(0.94,1,wa),lerp(0.94,1,wa));g.rotate((1-wa)*-0.02);g.translate(-(x+w/2)-(1-wa)*100,-(y+h/2))}
+function btnD(x,y,w,h,l,o={}){const s=o.press?0.94:1;g.save();g.translate(x+w/2,y+h/2);g.scale(s,s);g.translate(-x-w/2,-y-h/2);rr(x,y,w,h,8);
+ if(o.primary){g.fillStyle=A.primary;g.shadowColor='rgba(0,196,220,0.5)';g.shadowBlur=o.glow||0;g.fill();g.shadowBlur=0}else{g.strokeStyle=A.border;g.lineWidth=1.2;g.stroke();if(o.dis){g.fillStyle='rgba(255,255,255,0.03)';g.fill()}}
+ const fc=o.primary?A.bg:o.dis?A.muted:A.fg,lw=measure(l,14,600,APP)+(o.icon?24:0);let lx=x+w/2-lw/2;if(o.icon){ico(o.icon,lx,y+h/2-8,16,fc);lx+=24}txt(l,lx,y+h/2+0.5,{size:14,font:APP,weight:600,color:fc,align:'left'});g.restore()}
+function spin(x,y,r,col,t){g.save();g.strokeStyle=col;g.lineWidth=Math.max(2,r*0.28);g.lineCap='round';g.beginPath();g.arc(x,y,r,t*6,t*6+4.2);g.stroke();g.restore()}
+
+/* deterministic QR-like code (finder patterns, timing lines, alignment square) */
+const QRC={};
+function qrMods(seed){if(QRC[seed])return QRC[seed];const N=25,m=[];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=rnd(seed*977+x*31+y*17+x*y*0.37)<0.47;
+  for(const [fx,fy] of [[0,0],[N-7,0],[0,N-7]]){const dx=x-fx,dy=y-fy;if(dx>=-1&&dy>=-1&&dx<=7&&dy<=7)v=dx>=0&&dy>=0&&dx<=6&&dy<=6&&(dx===0||dy===0||dx===6||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4))}
+  if(x>=N-9&&x<=N-5&&y>=N-9&&y<=N-5){const dx=x-(N-9),dy=y-(N-9);v=dx===0||dy===0||dx===4||dy===4||(dx===2&&dy===2)}
+  if(y===6&&x>7&&x<N-8)v=x%2===0;if(x===6&&y>7&&y<N-8)v=y%2===0;m.push(v)}
+ return QRC[seed]={N,m}}
+function drawQR(x,y,size,seed,pad=0.08){const {N,m}=qrMods(seed);rr(x,y,size,size,size*0.05);g.fillStyle='#fff';g.fill();const p=size*pad,c=(size-2*p)/N;g.fillStyle='#06070E';for(let i=0;i<m.length;i++)if(m[i])g.fillRect(x+p+(i%N)*c,y+p+Math.floor(i/N)*c,c+0.4,c+0.4)}
+
+/* ---------- the phone: rounded device, dynamic island, status bar; app drawn in 390×844 pt ---------- */
+const PW=390,PH=844,PBW=PW+28,PBH=PH+28;
+function statusBar(){txt('9:41',58,31,{size:17,font:APP,weight:600,color:C.fg});
+ g.fillStyle=C.fg;for(let i=0;i<4;i++){rr(PW-106+i*6,35-(4+i*3),4,4+i*3,1);g.fill()}
+ g.save();g.strokeStyle=C.fg;g.lineWidth=2;g.lineCap='round';for(let i=0;i<3;i++){g.beginPath();g.arc(PW-70,37,2+i*4,-Math.PI*0.75,-Math.PI*0.25);g.stroke()}g.restore();
+ rr(PW-54,24,26,13,4);g.strokeStyle='rgba(239,239,246,0.5)';g.lineWidth=1.2;g.stroke();rr(PW-52,26,19,9,2);g.fillStyle=C.fg;g.fill();rr(PW-27,28,2,5,1);g.fillStyle='rgba(239,239,246,0.5)';g.fill()}
+function phone(cx,cy,s,fn){
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-PBW/2,-PBH/2);
+ g.save();rr(0,0,PBW,PBH,66);g.shadowColor='rgba(28,203,226,0.28)';g.shadowBlur=90;g.shadowOffsetY=34;g.fillStyle='#0d0f16';g.fill();g.restore();
+ g.fillStyle='#2b2f3b';[[-3,150,5,34],[-3,206,5,62],[-3,280,5,62],[PBW-2,226,5,96]].forEach(([x,y,w,h])=>{rr(x,y,w,h,2.5);g.fill()});
+ const fr=g.createLinearGradient(0,0,PBW,PBH);fr.addColorStop(0,'#6b7183');fr.addColorStop(0.35,'#262a35');fr.addColorStop(0.7,'#3a3f4d');fr.addColorStop(1,'#70768a');
+ rr(1.5,1.5,PBW-3,PBH-3,64.5);g.lineWidth=3;g.strokeStyle=fr;g.stroke();
+ rr(6,6,PBW-12,PBH-12,60);g.fillStyle='#000';g.fill();
+ g.save();g.translate(14,14);rr(0,0,PW,PH,52);g.clip();g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);
+ g.save();fn();g.restore();
+ statusBar();
+ rr(PW/2-62,11,124,36,18);g.fillStyle='#000';g.fill();g.fillStyle='#161925';g.beginPath();g.arc(PW/2+40,29,6,0,TAU);g.fill();
+ rr(PW/2-70,PH-9,140,5,2.5);g.fillStyle='rgba(239,239,246,0.8)';g.fill();
+ const sg=g.createLinearGradient(0,0,PW,PH*0.6);sg.addColorStop(0,'rgba(255,255,255,0.06)');sg.addColorStop(0.35,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(0,0,PW,PH);
+ g.restore();g.restore()}
+const pXY=(cx,cy,s,x,y)=>[cx+(x+14-PBW/2)*s,cy+(y+14-PBH/2)*s];
+const pt=(s,x,y,o={})=>txt(s,x,y,{font:APP,size:o.size||15,weight:o.weight||400,color:o.color||C.fg,align:o.align||'left',maxW:o.maxW,alpha:o.alpha,ls:o.ls});
+const hot={launch:[195,700],send:[290,520],confirm:[290,460],answer:[110,300],retry:[110,460],pr:[110,300]};
+/* screen transition inside the phone: the new screen slides in from the right */
+function swap(lt,t0,a,b,dur=0.35){const p=eIO(P(lt,t0,t0+dur));if(p<=0){a();return}if(p>=1){b();return}
+ g.save();g.translate(-p*PW*0.25,0);a();g.restore();g.save();g.fillStyle=`rgba(0,0,0,${0.4*p})`;g.fillRect(0,0,PW,PH);g.restore();
+ g.save();g.translate((1-p)*PW,0);g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=30;g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);g.shadowBlur=0;b();g.restore()}
+/* a finger tap: the touch dot arrives, presses, and a ring ripples out */
+function touch(x,y,lt,t){const a=P(lt,t-0.45,t-0.15)*(1-P(lt,t+0.3,t+0.55));if(a>0){g.save();g.globalAlpha*=a;const down=lt>=t&&lt<t+0.18;g.fillStyle='rgba(255,255,255,0.26)';g.beginPath();g.arc(x,y,down?16:21,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,0.8)';g.lineWidth=2;g.stroke();g.restore()}ripple(x,y,lt-t,'#ffffff',60)}
+function mAppBar(title,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,112);let x=20;
+ if(o.back){ico('back',16,71,24,C.fg,2);x=58}
+ if(o.actions!==false){let rx=PW-14;for(const a of (o.acts||['gear','sun'])){rx-=24;ico(a,rx,71,22,C.fg,1.8);rx-=16}
+  const lw=measure('Live',12,400,APP);rx-=lw+2;pt('Live',rx,83,{size:12,color:C.success});g.fillStyle=C.success;g.beginPath();g.arc(rx-10,83,4,0,TAU);g.fill();if(o.liveBurst!==undefined)burst(rx-10,83,o.liveBurst,C.success,10,6);
+  pt(title,x,83,{size:o.size||21,maxW:rx-x-24})}
+ else pt(title,x,83,{size:o.size||21,maxW:PW-x-16})}
+function mNav(items,sel,badge={}){const y=PH-86;g.fillStyle=C.surface;g.fillRect(0,y,PW,86);const w=PW/items.length;
+ items.forEach(([ic,l],i)=>{const cx=w*i+w/2,on=i===sel;if(on){rr(cx-32,y+10,64,32,16);g.fillStyle=hexA(C.primary,0.15);g.fill()}
+  ico(ic,cx-11,y+15,22,on?C.fg:C.muted,1.8);const b=badge[i];if(b){const bw=Math.max(16,measure(String(b),10,700,APP)+8);rr(cx+6,y+9,bw,16,8);g.fillStyle=C.danger;g.fill();pt(String(b),cx+6+bw/2,y+17.5,{size:10,weight:700,align:'center',color:'#fff'})}
+  pt(l,cx,y+56,{size:12,weight:500,align:'center',color:on?C.fg:C.muted})})}
+const HNAV=[['folder','Projects'],['inbox','Inbox']],PNAV=[['chat','Missions'],['kanban','Board'],['trend','Analytics']];
+function mBtn(x,y,w,h,label,o={}){const s=o.press?0.94:1;g.save();g.translate(x+w/2,y+h/2);g.scale(s,s);g.translate(-(x+w/2),-(y+h/2));
+ rr(x,y,w,h,h/2);if(o.outline){g.strokeStyle=C.border;g.lineWidth=1.2;g.stroke()}else if(!o.text){g.fillStyle=o.disabled?'rgba(239,239,246,0.12)':(o.col||C.primary);g.fill()}
+ const fc=o.outline||o.text?(o.fc||C.primary):(o.disabled?'rgba(239,239,246,0.45)':C.bg),sz=o.size||14;
+ const lw=measure(label,sz,600,APP)+(o.icon?24:0);let lx=x+w/2-lw/2;
+ if(o.icon){ico(o.icon,lx,y+h/2-9,18,fc,2);lx+=24}
+ pt(label,lx,y+h/2+0.5,{size:sz,weight:600,color:fc});g.restore()}
+function snack(text,a){if(!(a>0))return;g.save();g.globalAlpha*=clamp(a);const y=PH-86-62+(1-a)*16;rr(16,y,PW-32,48,6);g.fillStyle='#E3E3EC';g.fill();pt(text,32,y+24,{size:14,color:'#1b1c22'});g.restore()}
+function splash(cx,cy,w,t){g.fillStyle=hexA(C.muted,0.4);rr(cx-w/2,cy-24,w,5,2.5);g.fill();rr(cx-w/2,cy+19,w,5,2.5);g.fill();
+ const ph=(t%2.4)/2.4,pw=w*0.4,px=cx-w/2+(w-pw)*eIO(ph<0.5?ph*2:2-ph*2);g.save();rr(px,cy-7,pw,14,7);g.shadowColor='rgba(28,203,226,0.7)';g.shadowBlur=16;g.fillStyle=gradX(px,px+pw,[B.cyan,B.violet]);g.fill();g.restore()}
+function appIcon(x,y,s){rr(x,y,s,s,s*0.23);g.fillStyle='#0c0e18';g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1;g.stroke();const k=s/40;g.fillStyle=hexA(C.muted,0.55);rr(x+8*k,y+11*k,24*k,2.5*k,1.25*k);g.fill();rr(x+8*k,y+26.5*k,24*k,2.5*k,1.25*k);g.fill();rr(x+10*k,y+16.5*k,17*k,7*k,3.5*k);g.fillStyle=gradX(x+10*k,x+27*k,[B.cyan,B.violet]);g.fill()}
+function runIcon(x,y,t){g.save();g.translate(x,y);g.rotate(t*2.2);g.strokeStyle=C.primary;g.lineWidth=2.2;g.setLineDash([4.5,3.2]);g.beginPath();g.arc(0,0,10,0,TAU);g.stroke();g.setLineDash([]);g.fillStyle=C.primary;g.beginPath();g.arc(0,0,4,0,TAU);g.fill();g.restore()}
+/* iOS-style banner: title = project name, body = the inbox row title (lib/data/inbox_providers.dart) */
+function notif(p,body){if(!(p>0))return;const y=lerp(-100,58,eOut(clamp(p)));g.save();rr(10,y,PW-20,84,24);g.fillStyle='rgba(38,40,54,0.97)';g.shadowColor='rgba(0,0,0,0.55)';g.shadowBlur=24;g.fill();g.restore();
+ appIcon(24,y+21,40);pt('my-saas-app',76,y+31,{size:15,weight:600});pt('now',PW-28,y+31,{size:13,color:C.muted,align:'right'});pt(body,76,y+56,{size:14,maxW:PW-110})}
+
+/* ---------- Companion screens ---------- */
+function choice(x,y,ic,title,sub,acc,hot){const w=PW-48,h=98;rr(x,y,w,h,18);g.fillStyle=hot?hexA(acc,0.12):'rgba(12,14,24,0.85)';g.fill();g.strokeStyle=hexA(acc,hot?0.85:0.45);g.lineWidth=1.2;g.stroke();
+ rr(x+20,y+23,52,52,14);g.fillStyle=hexA(acc,0.14);g.fill();ico(ic,x+32,y+35,28,acc,2);
+ pt(title,x+88,y+33,{size:18,weight:700});wrap(sub,12.5,400,w-140,APP).slice(0,2).forEach((l,i)=>pt(l,x+88,y+57+i*17,{size:12.5,color:C.muted}));ico('chev',x+w-34,y+h/2-10,20,acc,2)}
+function welcome(lt,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);
+ eglow(PW/2,250,260,220,C.primary,0.14);eglow(PW-40,PH-120,220,180,C.secondary,0.10);
+ ico('globe',PW-96,62,22,C.fg,1.8);ico('sun',PW-54,62,22,C.fg,1.8);
+ splash(PW/2,292,120,lt);
+ pt('Specrails',PW/2,368,{size:30,weight:800,align:'center'});
+ pt('Your missions, within reach.',PW/2,404,{size:14,color:C.muted,align:'center'});
+ pt('Works with your Desktop · no Companion account.',PW/2,424,{size:14,color:C.muted,align:'center',maxW:PW-36});
+ choice(24,520,'qr','Connect to Desktop','Scan the QR shown by Specrails Desktop',C.primary,o.hot);
+ choice(24,632,'play','Demo','Explore the app with sample data — no desktop needed',C.secondary,false);
+ pt('Privacy Policy',PW/2,PH-44,{size:12,color:C.muted,align:'center'})}
+function pairScan(lt,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);mAppBar('Pair with Specrails Desktop',{back:true,actions:false,size:19});
+ const top=112,bot=590,cx=PW/2,cy=(top+bot)/2,S=100,d=o.det||0;
+ g.save();g.beginPath();g.rect(0,top,PW,bot-top);g.clip();
+ const bg=g.createLinearGradient(0,top,0,bot);bg.addColorStop(0,'#12151f');bg.addColorStop(1,'#07080d');g.fillStyle=bg;g.fillRect(0,top,PW,bot-top);
+ g.save();g.translate(cx+Math.sin(lt*1.3)*4,cy+Math.cos(lt*1.1)*3);g.rotate(-0.05);rr(-176,-160,352,320,14);g.fillStyle='rgba(16,18,30,0.95)';g.fill();g.strokeStyle='rgba(255,255,255,0.08)';g.lineWidth=1;g.stroke();
+ rr(-156,-142,150,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill();drawQR(-80,-86,160,1);rr(-20,100,170,30,8);g.fillStyle=hexA(A.primary,0.6);g.fill();g.restore();
+ g.save();g.strokeStyle=d>0?C.success:C.primary;g.lineWidth=3.5;g.lineCap='round';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{g.beginPath();g.moveTo(cx+sx*S,cy+sy*(S-26));g.lineTo(cx+sx*S,cy+sy*S);g.lineTo(cx+sx*(S-26),cy+sy*S);g.stroke()});g.restore();
+ if(d<=0){const ly=cy-S+((lt*0.9)%1)*2*S;g.save();g.fillStyle=hexA(C.primary,0.85);g.shadowColor=C.primary;g.shadowBlur=14;g.fillRect(cx-S+12,ly,2*S-24,2);g.restore()}
+ else{g.fillStyle=hexA(C.success,0.22*(1-clamp(d*1.5)));g.fillRect(cx-S,cy-S,2*S,2*S)}
+ g.restore();
+ wrap('On Specrails Desktop: Settings → Mobile companion → Pair device, then scan the QR it shows.',13,400,PW-48,APP).forEach((l,i)=>pt(l,PW/2,622+i*19,{size:13,color:C.muted,align:'center'}));
+ mBtn(PW/2-110,684,220,40,'Enter code manually',{text:true,icon:'keyboard'})}
+function pairAnswer(lt){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);mAppBar('Pair with Specrails Desktop',{back:true,actions:false,size:19});
+ pt('Show this QR to Specrails Desktop',PW/2,190,{size:18,weight:600,align:'center',maxW:PW-36});
+ wrap('On the desktop, point its camera at this code to finish pairing.',13,400,PW-60,APP).forEach((l,i)=>pt(l,PW/2,222+i*19,{size:13,color:C.muted,align:'center'}));
+ drawQR(PW/2-136,272,272,2,0.06);
+ const tw=measure('Waiting for the desktop to scan…',15,400,APP),sx=PW/2-(tw+24)/2;spin(sx+7,592,7,C.primary,lt);pt('Waiting for the desktop to scan…',sx+24,592,{size:15,color:C.muted});
+ mBtn(PW/2-50,628,100,40,'Cancel',{text:true})}
+function connecting(lt){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);mAppBar('Pair with Specrails Desktop',{back:true,actions:false,size:19});spin(PW/2,400,18,C.primary,lt);pt('Connecting to Specrails Desktop…',PW/2,450,{size:15,color:C.muted,align:'center'})}
+function projCard(y,name,sub,running,hotOn){const x=12,w=PW-24;rr(x,y,w,78,16);g.fillStyle=hotOn?C.alt:C.surface;g.fill();g.strokeStyle=C.border;g.lineWidth=1;g.stroke();
+ pt(name,x+16,y+28,{size:16,weight:600});g.fillStyle=running?C.primary:C.muted;g.beginPath();g.arc(x+20,y+53,4,0,TAU);g.fill();pt(sub,x+32,y+53,{size:12,color:C.muted});ico('chev',x+w-34,y+28,22,C.muted,2)}
+function inRow(y,it){const x=12,w=PW-24,TL=wrap(it.title,15,600,w-70,APP).slice(0,2),HL=wrap(it.head,13,400,w-70,APP).slice(0,2),h=40+TL.length*20+HL.length*18+52;
+ rr(x,y,w,h,16);g.fillStyle=it.flash?hexA(C.primary,0.10):C.surface;g.fill();g.strokeStyle=it.flash?C.primary:C.border;g.lineWidth=1;g.stroke();
+ ico(it.icon,x+14,y+14,18,it.col,2);pt(it.kind,x+42,y+23,{size:11,weight:700,color:it.col});pt(' · '+it.age,x+42+measure(it.kind,11,700,APP),y+23,{size:11,color:C.muted});
+ let yy=y+46;TL.forEach(l=>{pt(l,x+42,yy,{size:15,weight:600});yy+=20});HL.forEach(l=>{pt(l,x+42,yy,{size:13,color:C.muted});yy+=18});
+ const bw=measure(it.action,13,600,APP)+52,by=y+h-44;hot[it.id]=[x+42+bw/2,by+16];mBtn(x+42,by,bw,32,it.action,{icon:it.aicon,size:13,press:it.press,disabled:it.busy});
+ [0,1,2].forEach(k=>{g.fillStyle=C.muted;g.beginPath();g.arc(x+w-20,y+18+k*6,1.8,0,TAU);g.fill()});return h}
+function homeScreen(lt,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);const inbox=o.tab==='inbox';
+ mAppBar(inbox?'Inbox':'Specrails Desktop',{acts:['gear','sun'],liveBurst:o.liveBurst});
+ if(!inbox){projCard(124,'my-saas-app',`${o.run??1} running · 0 queued`,(o.run??1)>0,o.hot===0);projCard(214,'docs-site','0 running · 0 queued',false,false)}
+ else{const rows=(o.rows||[]).filter(r=>(r.a??1)>0);
+  if(!rows.length){const a=o.empty??1;g.save();g.globalAlpha*=a;g.strokeStyle=C.success;g.lineWidth=3;g.beginPath();g.arc(PW/2,300,22,0,TAU);g.stroke();ico('check',PW/2-12,288,24,C.success,3);pt('Nothing needs you',PW/2,354,{size:18,weight:600,align:'center'});
+   wrap('Runs and reviews that need a decision will show up here.',14,400,PW-80,APP).forEach((l,i)=>pt(l,PW/2,384+i*20,{size:14,color:C.muted,align:'center'}));g.restore()}
+  else{pt('my-saas-app',18,134,{size:12,weight:700,color:C.muted,ls:0.4});pt(String(rows.length),PW-18,134,{size:12,color:C.muted,align:'right'});let y=150;
+   rows.forEach(r=>{const a=r.a??1;g.save();g.globalAlpha*=a;g.translate((1-a)*-40,0);const h=inRow(y,r);g.restore();y+=(h+10)*eOut(a)})}}
+ mNav(HNAV,inbox?1:0,{1:o.badge||0});
+ if(o.snack)snack(o.snack[0],o.snack[1])}
+const MISSIONS=[['Google sign-in + system theme','claude',1],['Cost breakdown by command','codex',0],['Stream job events over WebSocket','claude',0]];
+function missionsList(lt,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);mAppBar('my-saas-app',{back:true,acts:['menu','sun']});
+ pt('MISSIONS',16,140,{size:13,weight:600,color:C.primary,ls:1.8});pt('What shall we work on?',16,176,{size:24,weight:700});pt('2 repositories · one shared backlog',16,208,{size:14,color:C.muted});
+ mBtn(16,232,152,40,'New mission',{icon:'plus'});
+ let y=292;(o.ms||MISSIONS).forEach((m,i)=>{if(o.hot===i){g.fillStyle=hexA(C.primary,0.08);g.fillRect(0,y,PW,72)}
+  if(m[2])runIcon(28,y+36,lt);else ico('chat',17,y+25,22,C.muted,1.8);
+  pt(m[0],60,y+28,{size:16,maxW:PW-110});pt(`${m[1]} · ${m[2]?'Working':'Conversation'}`,60,y+50,{size:13,color:C.muted});ico('chev',PW-34,y+27,18,C.muted,2);y+=72});
+ mNav(PNAV,0)}
+/* conversation feed: items {h, p, draw(y)}; anchored to the latest unless frac < 1 */
+function feed(items,top,bot,frac){let total=16;for(const it of items)total+=it.h*eOut(clamp(it.p??1));const avail=bot-top,over=Math.max(0,total-avail);let y=top+8-over*(frac??1);
+ g.save();g.beginPath();g.rect(0,top,PW,avail);g.clip();
+ for(const it of items){const e=eOut(clamp(it.p??1));if(e<=0)continue;if(y<bot+20&&y+it.h>top-20){g.save();g.globalAlpha*=e;it.draw(y+(1-e)*12);g.restore()}y+=it.h*e}
+ g.restore()}
+function uBub(text,o={}){const L=wrap(text,15,400,262,APP),bw=Math.max(...L.map(l=>measure(l,15,400,APP)))+28,h=L.length*21+24;
+ return {p:o.p,h:h+(o.receipt?30:12),draw(y){const x=PW-16-bw;rr(x,y,bw,h,14);g.fillStyle=hexA(C.primary,0.1);g.fill();L.forEach((l,i)=>pt(l,x+14,y+22+i*21,{size:15}));
+  if(o.receipt){const r=o.receipt;ico(r==='sent'?'check':'checks',PW-34,y+h+5,15,r==='read'?C.success:C.muted,2.2)}}}}
+function aBub(text,o={}){const L=wrap(text,15,400,PW-64,APP),h=L.length*22+26+(o.live?0:30);
+ return {p:o.p,h:h+10,draw(y){rr(16,y,PW-32,h,14);g.fillStyle=C.surface;g.fill();if(o.live){g.strokeStyle=hexA(C.primary,0.35);g.lineWidth=1.2;g.stroke()}
+  L.forEach((l,i)=>pt(l,30,y+24+i*22,{size:15}));if(!o.live)ico('copy',PW-52,y+h-30,18,C.muted,1.8)}}}
+function pendCard(mode,text,o={}){const L=wrap(text,15,400,PW-56,APP),h=46+L.length*21+44;return {p:o.p,h:h+12,draw(y){rr(12,y,PW-24,h,16);g.fillStyle=C.surface;g.fill();g.strokeStyle=C.border;g.lineWidth=1;g.stroke();
+ pt(mode==='steer'?'Pending steering':'Queued for the next turn',26,y+22,{size:11,color:C.warning,weight:500});L.forEach((l,i)=>pt(l,26,y+46+i*21,{size:15}));
+ const by=y+h-22;ico('x',PW-52,by-9,18,C.fg,2);const sw=measure('Steer now',14,600,APP);pt('Steer now',PW-72,by,{size:14,weight:600,color:C.primary,align:'right'});pt('Edit',PW-72-sw-26,by,{size:14,weight:600,color:C.primary,align:'right'})}}}
+const DLAB={building:'In progress',on_review:'Ready for review',pr_draft:'Draft PR'};
+function cardHead(x,y,w,h,ic,title){rr(x,y,w,h,20);g.fillStyle=C.surface;g.fill();g.strokeStyle=hexA(C.primary,0.24);g.lineWidth=1.2;g.stroke();
+ g.save();rr(x,y,w,h,20);g.clip();const hg=g.createLinearGradient(x,0,x+w,0);hg.addColorStop(0,hexA(C.primary,0.12));hg.addColorStop(1,hexA(C.primary,0.025));g.fillStyle=hg;g.fillRect(x,y,w,64);g.restore();
+ rr(x+16,y+13,38,38,12);g.fillStyle=C.surface;g.fill();ico(ic,x+25,y+22,20,C.primary,1.8);pt(title,x+66,y+32,{size:15,weight:700})}
+function tags(x,y,list){let tx=x;list.forEach(tg=>{const tw=measure(tg,12,400,APP)+18;rr(tx,y,tw,26,8);g.fillStyle=C.alt;g.fill();pt(tg,tx+9,y+13.5,{size:12,color:C.muted});tx+=tw+6})}
+function delCard(st,o={}){const dec=st.decision,building=dec==='building',lab=DLAB[dec],w=PW-32,x=16,note=wrap('Delivery state reported by Desktop. Review and integration remain on Desktop.',12,400,w-32,APP);
+ const h=150+(building?60:0)+56+14+note.length*17+12;
+ return {p:o.p,h:h+14,draw(y){cardHead(x,y,w,h,'tree','Implementation');
+  let yy=y+88;if(building){g.save();g.translate(x+25,yy);g.rotate(st.t||0);g.strokeStyle=C.primary;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.arc(0,0,8,0,TAU);g.stroke();g.restore()}
+  else{g.strokeStyle=C.primary;g.lineWidth=2;g.beginPath();g.arc(x+25,yy,8,0,TAU);g.stroke();g.fillStyle=C.primary;g.beginPath();g.arc(x+25,yy,3.5,0,TAU);g.fill()}
+  pt(lab,x+42,yy+1,{size:15,weight:700,color:C.primary});if(o.burst!==undefined)burst(x+42+measure(lab,15,700,APP)/2,yy,o.burst,C.success,12,3);
+  yy+=24;tags(x+16,yy,['Rail 1','#142',...(st.pr?['PR #215']:[])]);yy+=38;
+  if(building){pt('Current step',x+16,yy+10,{size:12,weight:700,color:C.muted});pt(st.step,x+16,yy+36,{size:15,maxW:w-32});yy+=60}
+  ['web','api'].forEach(n=>{yy+=6;ico('folder',x+16,yy,17,C.muted,1.8);pt(n,x+42,yy+9,{size:15});pt(lab,x+w-16,yy+9,{size:12,align:'right'});yy+=22});
+  yy+=14;note.forEach((l,i)=>pt(l,x+16,yy+8+i*17,{size:12,color:C.muted}))}}}
+const RFIELDS=[['Rail','New rail'],['Mode','implement'],['Loop','Default'],['Provider','codex'],['Model','Default'],['Reasoning effort','Default']];
+function railCard(st,o={}){const w=PW-32,x=16,launched=st.launched,rat=wrap('Small and isolated: one endpoint and its chart.',15,400,w-32,APP);
+ const body=launched?104:(16+RFIELDS.length*62+64+52),h=64+14+26+12+rat.length*22+body+16;
+ return {p:o.p,h:h+14,draw(y){cardHead(x,y,w,h,'rocket','Implementation proposal');
+  let yy=y+78;tags(x+16,yy,launched?['Rail 2','#144']:['#144']);yy+=38;rat.forEach((l,i)=>pt(l,x+16,yy+11+i*22,{size:15}));yy+=rat.length*22;
+  if(!launched){yy+=16;RFIELDS.forEach(([l,v])=>{rr(x+16,yy,w-32,50,4);g.strokeStyle=hexA(C.fg,0.3);g.lineWidth=1;g.stroke();const lw=measure(l,12,400,APP)+8;g.fillStyle=C.surface;g.fillRect(x+26,yy-6,lw,12);pt(l,x+30,yy,{size:12,color:C.muted});pt(v,x+30,yy+26,{size:15});ico('chevd',x+w-46,yy+15,20,C.muted,2);yy+=62});
+   pt('Advanced options',x+16,yy+18,{size:15});ico('chevd',x+w-42,yy+8,20,C.muted,2);yy+=64;
+   hot.launch=[x+w/2,yy+26];mBtn(x+16,yy,w-32,52,'Launch rail',{icon:st.busy?'hourglass':'play',press:st.press,disabled:st.busy})}
+  else{yy+=16;mBtn(x+16,yy,w-32,40,'View log',{outline:true,icon:'terminal'});yy+=48;mBtn(x+16,yy,w-32,40,'Stop',{outline:true,icon:'stopc'})}}}}
+function missionScreen(lt,o){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);
+ mAppBar('my-saas-app',{back:true,acts:['menu','sun']});
+ ico('back',16,119,22,C.fg,2);pt(o.title,58,130,{size:15,weight:700,maxW:o.running?260:300});pt(o.sub,58,150,{size:11,color:C.muted});
+ if(o.running)ico('stopc',PW-46,119,24,C.danger,2);
+ let cx=16;['web','api'].forEach(n=>{const w=measure(n,11,400,APP)+44;rr(cx,168,w,30,8);g.strokeStyle=C.border;g.lineWidth=1;g.stroke();ico('tree',cx+10,176,14,C.primary,1.8);pt(n,cx+30,183,{size:11});cx+=w+8});
+ const ct=PH-86-(o.running?112:70);
+ feed(o.items,206,ct,o.frac);
+ g.fillStyle=C.bg;g.fillRect(0,ct,PW,PH-86-ct);g.fillStyle=C.alt;g.fillRect(0,ct,PW,1);
+ let fy=ct+10;
+ if(o.running){pt('Follow-up',12,ct+26,{size:12,color:C.muted});pt(o.follow==='steer'?'Steer current work':'Queue next turn',90,ct+26,{size:15});ico('chevd',PW-38,ct+15,20,C.muted,2);g.fillStyle=hexA(C.fg,0.3);g.fillRect(90,ct+42,PW-102,1);fy=ct+52}
+ rr(12,fy,PW-76,48,4);g.strokeStyle=o.cursor?C.primary:hexA(C.fg,0.35);g.lineWidth=o.cursor?2:1;g.stroke();
+ const dt=o.draft||'';if(dt){const ln=wrap(dt,15,400,PW-110,APP);pt(ln[ln.length-1]+(o.cursor&&cursorOn(lt)?'|':''),26,fy+24,{size:15,maxW:PW-110})}
+ else{pt('Message the mission…',26,fy+24,{size:15,color:C.muted});if(o.cursor&&cursorOn(lt)){g.fillStyle=C.primary;g.fillRect(25,fy+14,2,20)}}
+ g.save();const sp=o.sendPress?0.88:1;g.translate(PW-36,fy+24);g.scale(sp,sp);g.beginPath();g.arc(0,0,22,0,TAU);g.fillStyle=dt?C.primary:hexA(C.fg,0.12);g.fill();ico('arrowUp',-11,-11,22,dt?C.bg:hexA(C.fg,0.4),2.2);g.restore();
+ mNav(PNAV,0);
+ if(o.menu>0){const top=ct-100+(1-o.menu)*10;g.save();g.globalAlpha*=o.menu;rr(80,top,PW-92,104,6);g.fillStyle='#1b2033';g.shadowColor='rgba(0,0,0,0.5)';g.shadowBlur=20;g.fill();g.shadowBlur=0;
+  [['Queue next turn',0],['Steer current work',1]].forEach(([l,i])=>{const yy=top+8+i*48;if((o.follow==='steer')===(i===1)){g.fillStyle=hexA(C.fg,0.08);g.fillRect(80,yy,PW-92,48)}pt(l,96,yy+24,{size:15})});g.restore()}}
+const Q_TEXT='Should the theme follow the OS by default, or start in dark mode?';
+const ANSWER='Follow the OS by default, with a manual override in settings.';
+const STEER='Keep the Google button above the email form.';
+const Q_ROW={id:'answer',kind:'Agent question',col:C.primary,icon:'help',age:'just now',title:'Google sign-in + system theme · #142',head:Q_TEXT,action:'Answer',aicon:'reply'};
+const F_ROW={id:'retry',kind:'Run failed',col:C.danger,icon:'alert',age:'2 h ago',title:'Export job reports · #146',head:'Tests failed',action:'Retry',aicon:'refresh'};
+const R_ROW={id:'pr',kind:'Review ready',col:C.success,icon:'eye',age:'just now',title:'Google sign-in + system theme · #142',head:'web and api are ready for review',action:'Create draft PR',aicon:'prdraft'};
+function answerSheet(lt,o){const p=eOut(clamp(o.p));if(p<=0)return;g.save();g.fillStyle=`rgba(0,0,0,${0.5*p})`;g.fillRect(0,0,PW,PH);
+ const sh=400,y0=PH-sh*p;rr(0,y0,PW,sh+40,[28,28,0,0]);g.fillStyle=C.surface;g.fill();
+ rr(PW/2-16,y0+12,32,4,2);g.fillStyle=hexA(C.muted,0.5);g.fill();
+ ico('help',20,y0+36,18,C.primary,2);pt('Agent question',46,y0+45,{size:12,weight:600,color:C.muted});
+ pt('Google sign-in + system theme · #142',20,y0+74,{size:16,weight:600,maxW:PW-40});
+ const qy=y0+98;
+ if(!o.loaded)spin(PW/2,qy+60,14,C.primary,lt);
+ else{const QL=wrap(Q_TEXT,14,400,PW-64,APP),qh=QL.length*20+24;rr(20,qy,PW-40,qh,12);g.fillStyle=C.alt;g.fill();QL.forEach((l,i)=>pt(l,32,qy+22+i*20,{size:14}));
+  const fy=qy+qh+12;rr(20,fy,PW-40,96,12);g.fillStyle=C.alt;g.fill();g.strokeStyle=o.cursor?C.primary:C.border;g.lineWidth=o.cursor?2:1;g.stroke();
+  const tx=o.typed||'';if(tx){const L=wrap(tx,15,400,PW-72,APP);L.forEach((l,i)=>pt(l+(i===L.length-1&&o.cursor&&cursorOn(lt)?'|':''),34,fy+24+i*21,{size:15}))}else pt('Your answer',34,fy+24,{size:15,color:C.muted});
+  const bw=156,bx=PW-20-bw,by=fy+110;hot.send=[bx+bw/2,by+20];mBtn(bx,by,bw,40,'Send answer',{icon:'send',disabled:!tx,press:o.press})}
+ g.restore()}
+function prDialog(p,o={}){g.save();g.fillStyle=`rgba(0,0,0,${0.55*p})`;g.fillRect(0,0,PW,PH);g.globalAlpha*=p;const x=24,w=PW-48,y=262+(1-p)*20,h=226;
+ rr(x,y,w,h,28);g.fillStyle='#161a2a';g.fill();
+ pt('Create a draft PR?',x+24,y+46,{size:24});
+ wrap('Desktop will push the branch and open a draft pull request. Nothing is merged.',14,400,w-48,APP).forEach((l,i)=>pt(l,x+24,y+86+i*20,{size:14,color:C.muted}));
+ const bw=156,bx=x+w-24-bw,by=y+h-62;hot.confirm=[bx+bw/2,by+20];mBtn(bx,by,bw,40,'Create draft PR',{press:o.press});mBtn(bx-92,by,84,40,'Cancel',{text:true});g.restore()}
+
+/* ---------- Desktop surfaces ---------- */
+const DX=690,DY=178,DW=800,DH=700,PX2=1690,PS2=0.84,PY=548,PX1=1220;
+const TURNON=[DX+706,DY+239],PAIRB=[DX+337,DY+315],SCANB=[DX+DW/2+235-120,DY+62+580-38];
+let QRPOS=[DX+DW/2,DY+314],DESKCAM=[DX+DW/2,DY+314];
+const SET_DESC='Control Specrails from the Specrails Companion app on your phone, 100% over your local network. Off by default.';
+function devLabel(x,y,s,a){if(a>0)txt(s,x,y,{size:15,font:MONO,weight:600,color:B.muted,ls:2.5,alpha:a})}
+function camBox(qx,qy,lt,det){rr(qx-170,qy-118,340,236,10);g.fillStyle='#05060a';g.fill();g.save();rr(qx-170,qy-118,340,236,10);g.clip();
+ const gr=g.createRadialGradient(qx,qy,10,qx,qy,220);gr.addColorStop(0,'rgba(40,44,60,0.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(qx-170,qy-118,340,236);
+ g.save();g.translate(qx+Math.sin(lt*1.7)*5,qy+6+Math.cos(lt*1.3)*3);g.rotate(0.07);rr(-66,-108,132,216,18);g.fillStyle='#16181f';g.fill();rr(-60,-102,120,204,13);g.fillStyle=C.bg;g.fill();drawQR(-48,-52,96,2);g.restore();
+ g.strokeStyle=det>0?A.success:A.primary;g.lineWidth=3;g.lineCap='round';const S=70;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{g.beginPath();g.moveTo(qx+sx*S,qy+sy*(S-18));g.lineTo(qx+sx*S,qy+sy*S);g.lineTo(qx+sx*(S-18),qy+sy*S);g.stroke()});
+ g.restore();g.fillStyle=det>0?A.success:A.danger;g.beginPath();g.arc(qx+150,qy-100,4,0,TAU);g.fill()}
+function pairDialog(lt,m,o){const a=o.dlg;g.save();g.globalAlpha*=a;g.fillStyle='rgba(2,2,6,0.62)';g.fillRect(m.x,m.y,m.w,m.h);
+ const dw=470,dh=580,dx=DX+DW/2-dw/2,dy=DY+62+(1-a)*24;g.save();rr(dx,dy,dw,dh,14);g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=50;g.fillStyle=A.card;g.fill();g.restore();rr(dx,dy,dw,dh,14);g.strokeStyle='rgba(255,255,255,0.12)';g.lineWidth=1.2;g.stroke();
+ txt('Pair web companion',dx+24,dy+36,{size:19,font:APP,weight:600,color:A.fg,align:'left'});ico('x',dx+dw-42,dy+27,18,A.muted);
+ g.fillStyle=A.border;g.fillRect(dx,dy+64,dw,1);
+ wrap('Open specrails.dev/companion-app on your phone, then scan this code with it.',14.5,400,dw-48,APP).forEach((l,i)=>txt(l,dx+24,dy+92+i*22,{size:14.5,font:APP,weight:400,color:A.soft,align:'left'}));
+ const st=o.stage,qx=dx+dw/2,qy=dy+252;
+ if(st==='qr'){drawQR(qx-115,qy-115,230,1);QRPOS=[qx,qy];wrap("After your phone scans this, tap “Scan phone's code” and point the camera at your phone.",13.5,400,dw-48,APP).forEach((l,i)=>txt(l,dx+24,dy+400+i*20,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'}))}
+ else if(st==='scan'){camBox(qx,qy,lt,o.det);DESKCAM=[qx,qy];txt('Point the camera at the code on your phone…',dx+24,dy+400,{size:13.5,font:APP,weight:400,color:A.muted,align:'left'})}
+ else if(st==='connecting'){spin(qx,qy,22,A.primary,lt);txt('Connecting…',qx,qy+54,{size:16,font:APP,weight:500,color:A.soft})}
+ else{const pa=eBack(clamp(o.pairedAt*3));g.save();g.translate(qx,qy);g.scale(pa,pa);g.fillStyle=hexA(A.success,0.14);g.beginPath();g.arc(0,0,46,0,TAU);g.fill();g.strokeStyle=A.success;g.lineWidth=3;g.stroke();ico('check',-20,-20,40,A.success,3);g.restore();
+  txt('✓ Paired',qx,qy+80,{size:24,font:APP,weight:700,color:A.success});burst(qx,qy,o.pairedAt,A.success,16,8)}
+ g.fillStyle=A.border;g.fillRect(dx,dy+dh-76,dw,1);
+ btnD(dx+20,dy+dh-58,120,40,'Copy code');btnD(dx+dw-20-200-108,dy+dh-58,100,40,'Cancel');btnD(dx+dw-20-200,dy+dh-58,200,40,"Scan phone's code",{primary:true,press:o.pressScan,icon:'eye'});
+ g.restore()}
+function settingsWin(lt,o){appWin({x:DX,y:DY,w:DW,h:DH,title:'Settings'},m=>{
+ const nw=200;g.fillStyle='#08080f';g.fillRect(m.x,m.y,nw,m.h);g.fillStyle=A.border;g.fillRect(m.x+nw-1,m.y,1,m.h);
+ let yy=m.y+34;[['Personal',['Appearance','Notifications']],['Agents',['AI providers','Code','Terminal']],['System',['Updates','Mobile','MCP','About']]].forEach(([gr,its])=>{txt(gr,m.x+20,yy,{size:12.5,font:APP,weight:600,color:A.muted,align:'left'});yy+=30;
+  its.forEach(it=>{const on=it==='Mobile';if(on){rr(m.x+10,yy-16,nw-20,32,7);g.fillStyle=A.surface;g.fill();g.fillStyle=A.primary;g.fillRect(m.x+10,yy-10,3,20)}txt(it,m.x+26,yy,{size:14.5,font:APP,weight:500,color:on?A.fg:A.soft,align:'left'});yy+=34});yy+=14});
+ const cx=m.x+nw+32,cw=m.w-nw-64;
+ ico('phone',cx,m.y+34,20,A.primary);txt('Mobile companion',cx+30,m.y+45,{size:20,font:APP,weight:600,color:A.fg,align:'left'});
+ wrap(SET_DESC,14.5,400,cw,APP).forEach((l,i)=>txt(l,cx,m.y+86+i*22,{size:14.5,font:APP,weight:400,color:A.muted,align:'left'}));
+ const sy=m.y+160;rr(cx,sy,cw,64,10);g.fillStyle=A.card;g.fill();g.strokeStyle=o.on?hexA(A.success,0.4):A.border;g.lineWidth=1.2;g.stroke();
+ g.fillStyle=o.on?A.success:A.muted;g.beginPath();g.arc(cx+22,sy+32,5,0,TAU);g.fill();txt(o.on?'Mobile access on':'Mobile access off',cx+38,sy+32,{size:15.5,font:APP,weight:600,color:A.fg,align:'left'});
+ if(o.on&&o.onBurst!==undefined)burst(cx+22,sy+32,o.onBurst,A.success,10,2);
+ btnD(cx+cw-112,sy+16,100,32,o.on?'Turn off':'Turn on',{press:o.pressOn});
+ btnD(cx,sy+88,210,40,'Pair web companion',{primary:o.on,dis:!o.on,press:o.pressPair,icon:'qr',glow:o.on?18:0});
+ txt('Paired devices',cx,sy+174,{size:15,font:APP,weight:600,color:A.fg,align:'left'});
+ const da=eOut(clamp(o.devices||0));
+ if(da<=0)txt('No devices paired yet.',cx,sy+208,{size:14.5,font:APP,weight:400,color:A.muted,align:'left'});
+ else{g.save();g.globalAlpha*=da;rr(cx,sy+190,cw,52,10);g.fillStyle=A.surface;g.fill();ico('phone',cx+14,sy+206,20,A.primary);txt('iPhone',cx+44,sy+216,{size:15,font:APP,weight:600,color:A.fg,align:'left'});txt('ios',cx+54+measure('iPhone',15,600,APP),sy+217,{size:13.5,font:MONO,weight:500,color:A.muted,align:'left'});ico('x',cx+cw-34,sy+207,18,A.muted);g.restore()}
+ if(o.dlg>0)pairDialog(lt,m,o);
+ if(o.toast>0){g.save();g.globalAlpha*=o.toast;const tx=m.x+m.w-296,ty=m.y+m.h-72+(1-o.toast)*20;rr(tx,ty,276,50,10);g.fillStyle='#16162a';g.fill();g.strokeStyle=hexA(A.success,0.5);g.lineWidth=1.2;g.stroke();ico('check',tx+16,ty+15,20,A.success,2.4);txt('Web companion paired',tx+46,ty+25,{size:14.5,font:APP,weight:600,color:A.fg,align:'left'});g.restore()}})}
+const RLAB={needs:'Needs you',running:'Running',review:'Ready for review',idle:'Idle'};
+function railsWin(x,y,w,h,lt,o){appWin({x,y,w,h,title:o.title||'Specrails · my-saas-app'},m=>{
+ txt('Rails',m.x+20,m.y+30,{size:18,font:APP,weight:600,color:A.fg,align:'left'});
+ let yy=m.y+58;o.rails.forEach((r,i)=>{const col=r.st==='needs'?A.warning:r.st==='running'?A.info:r.st==='review'?A.review:A.muted,compact=o.compact;
+  const ch=compact?84:(r.answer?248:r.st==='needs'?176:104);
+  rr(m.x+14,yy,m.w-28,ch,12);g.fillStyle=A.card;g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1.3;g.stroke();
+  if(r.st==='running')liveDot(m.x+34,yy+24,A.info,lt);else{g.fillStyle=col;g.beginPath();g.arc(m.x+34,yy+24,4.5,0,TAU);g.fill()}
+  txt(`Rail ${i+1}`,m.x+50,yy+24,{size:15,font:APP,weight:600,color:A.fg,align:'left'});pill(m.x+m.w-28,yy+24,RLAB[r.st],col,{right:true});if(r.burst!==undefined)burst(m.x+m.w-80,yy+24,r.burst,col,12,i*5);
+  txt(r.spec,m.x+34,yy+54,{size:compact?13.5:15,font:APP,weight:500,color:r.st==='idle'?A.muted:A.soft,align:'left',maxW:m.w-70});
+  if(r.st==='running'){const by=yy+ch-14;rr(m.x+34,by,m.w-90,3,1.5);g.fillStyle='rgba(255,255,255,0.1)';g.fill();const ph=(lt*0.75+i*0.37)%1;rr(m.x+34+(m.w-126)*eIO(ph),by-1.5,36,6,3);g.fillStyle=gradX(m.x,m.x+m.w,[A.primary,A.violet]);g.shadowColor=A.primary;g.shadowBlur=12;g.fill();g.shadowBlur=0}
+  if(!compact&&(r.st==='needs'||r.answer)){const bx=m.x+30,bw=m.w-60,by=yy+74;rr(bx,by,bw,82,10);g.fillStyle=A.surface;g.fill();ico('help',bx+14,by+12,16,A.primary);txt('Agent question',bx+38,by+20,{size:13,font:APP,weight:600,color:A.muted,align:'left'});txt(r.q,bx+14,by+54,{size:15,font:APP,weight:400,color:A.fg,align:'left',maxW:bw-28});
+   if(r.answer){const ap=eOut(clamp(r.ansP??1));g.save();g.globalAlpha*=ap;const aw=Math.min(bw-40,measure(r.answer,15,400,APP)+60),ax=bx+bw-aw,ay=by+94+(1-ap)*14;rr(ax,ay,aw,44,[14,14,4,14]);g.fillStyle='rgba(0,196,220,0.12)';g.fill();g.strokeStyle='rgba(0,196,220,0.35)';g.lineWidth=1;g.stroke();ico('phone',ax+14,ay+13,18,A.primary);txt(r.answer,ax+40,ay+22,{size:15,font:APP,weight:400,color:A.fg,align:'left',maxW:aw-54});g.restore()}}
+  yy+=ch+12})})}
+function cone(x0,y0,x1,y1,a){if(!(a>0))return;const ang=Math.atan2(y1-y0,x1-x0)+Math.PI/2,ax=Math.cos(ang)*95,ay=Math.sin(ang)*95;g.save();g.globalCompositeOperation='lighter';
+ const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,hexA(B.cyan,0.18*a));gr.addColorStop(1,hexA(B.cyan,0.03*a));g.fillStyle=gr;g.beginPath();g.moveTo(x0+ax,y0+ay);g.lineTo(x0-ax,y0-ay);g.lineTo(x1-ax*0.4,y1-ay*0.4);g.lineTo(x1+ax*0.4,y1+ay*0.4);g.closePath();g.fill();g.restore()}
+function beam(x0,y0,x1,y1,p,col=B.cyan){if(p<=0||p>=1)return;g.save();g.globalCompositeOperation='lighter';g.strokeStyle=hexA(col,0.4*Math.sin(p*Math.PI));g.setLineDash([6,10]);g.lineDashOffset=-p*80;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
+ const e=eIO(p);g.fillStyle=col;g.shadowColor=col;g.shadowBlur=24;g.beginPath();g.arc(lerp(x0,x1,e),lerp(y0,y1,e),7,0,TAU);g.fill();g.restore()}
+function callout(x,y,w,title,sub,a,hl,ic){if(a<=0)return;g.save();g.globalAlpha*=a;g.translate((1-a)*40,0);rr(x,y,w,104,16);g.fillStyle=hl?'rgba(20,24,40,0.95)':'rgba(12,14,24,0.85)';if(hl){g.shadowColor='rgba(28,203,226,0.45)';g.shadowBlur=30}g.fill();g.shadowBlur=0;g.strokeStyle=hl?hexA(B.cyan,0.7):B.border;g.lineWidth=1.5;g.stroke();
+ ico(ic,x+20,y+22,22,hl?B.cyan:B.muted,2);txt(title,x+56,y+34,{size:19,font:APP,weight:600,color:B.fg,align:'left',maxW:w-76});txt(sub,x+20,y+74,{size:17,weight:500,color:hl?B.tc:B.muted,align:'left',maxW:w-40});g.restore()}
+
+/* ---------- scene 0: cold open ---------- */
+function sIntro(lt,t){
+ if(lt<4){const e=eIn(P(lt,0,3.7)),fo=1-P(lt,3.7,3.9);g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<220;i++){const a0=rnd(i)*TAU,r0=480+rnd(i+3)*1100,ang=a0+e*4+lt*0.25,r=r0*(1-e),x=W/2+Math.cos(ang)*r,y=H/2+Math.sin(ang)*r*0.6,col=[B.cyan,B.violet,B.mid][i%3],s=1.4+rnd(i+4)*3;
+   g.globalAlpha=clamp(lt/0.8)*(0.3+0.7*rnd(i+9))*fo;g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
+   if(e>0.25){const a2=ang-0.1,r2=r*1.1;g.strokeStyle=col;g.lineWidth=s*0.7;g.beginPath();g.moveTo(x,y);g.lineTo(W/2+Math.cos(a2)*r2,H/2+Math.sin(a2)*r2*0.6);g.stroke()}}
+  const cr=8+e*80,cg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,cr*3);cg.addColorStop(0,'rgba(255,255,255,0.95)');cg.addColorStop(0.3,'rgba(28,203,226,0.6)');cg.addColorStop(1,'rgba(163,116,219,0)');
+  g.globalAlpha=clamp(lt)*fo;g.fillStyle=cg;g.beginPath();g.arc(W/2,H/2,cr*3,0,TAU);g.fill();g.restore();
+  const a=1-P(lt,3.4,3.75);
+  txt(typed('specrails.dev/companion-app',P(lt,0.5,1.5))+(lt<1.8&&cursorOn(lt)?'▋':''),W/2,H-250,{size:30,font:MONO,weight:500,color:B.tc,alpha:a*clamp(lt*2)});
+  if(lt>1.6){const bp=eIO(P(lt,1.7,3.5)),bw=520,bx=W/2-bw/2,by=H-202;g.save();g.globalAlpha*=a;rr(bx,by,bw,6,3);g.fillStyle='rgba(255,255,255,0.08)';g.fill();
+   if(bp>0.01){rr(bx,by,bw*bp,6,3);g.fillStyle=gradX(bx,bx+bw,BRAND);g.shadowColor=B.cyan;g.shadowBlur=18;g.fill()}g.restore();
+   txt(`${T('connecting…','conectando…')} ${Math.round(bp*100)}%`,W/2,H-164,{size:20,font:MONO,weight:500,color:B.muted,alpha:a})}}
+ if(lt>=3.75){const lp=lt-3.75;
+  for(let k=0;k<2;k++){const sp=P(lp,k*0.08,0.8+k*0.1);if(sp>0&&sp<1){g.save();g.strokeStyle=k?B.violet:B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=g.strokeStyle;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-80,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+  logoIntro(W/2,H/2-90,lerp(5.6,5.85,P(lp,0,3.75)),lp);
+  const LIT=2*BEAT;if(lp>LIT)flare(W/2,H/2-90,Math.exp(-(lp-LIT)*3)*0.9);
+  g.save();g.globalAlpha*=1-P(lp,2.85,3.25);
+  fade(T('Your missions,','Tus misiones,'),W/2-10,H/2+150,lp,1.3,{size:50,weight:700,align:'right',color:B.fg});
+  fade(T('within reach.','a tu alcance.'),W/2+10,H/2+150,lp,1.55,{size:50,weight:700,align:'left',color:B.tc});
+  fade(T('Follow and steer Specrails from your phone','Sigue y guía Specrails desde el móvil'),W/2,H/2+225,lp,2.0,{size:28,weight:500,color:B.muted});g.restore()}}
+/* intro logo: rails draw in, the pill rolls in from the left, "specrails" lights up, then the pill rolls off to the right */
+function logoIntro(cx,cy,s,lp){
+ const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=eOut(P(lp,0.3,2*BEAT)),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
+ g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-94,-32);
+ const rx0=4+180*rOut,rw=Math.max(0.01,180*rIn-180*rOut);g.fillStyle=hexA(B.rail,0.6);rr(rx0,6,rw,6,3);g.fill();rr(rx0,52,rw,6,3);g.fill();
+ const px=lerp(-182,4,enter)+lerp(0,186,leave);
+ if(lp>0.3&&px<184){g.save();g.beginPath();g.rect(4,0,180,64);g.clip();
+  const mv=(1-enter)+leave;if(mv>0.02){const sl=Math.min(150,mv*260),sg=g.createLinearGradient(px-sl,0,px,0);sg.addColorStop(0,'rgba(28,203,226,0)');sg.addColorStop(1,`rgba(28,203,226,${0.5*Math.min(1,mv*2)})`);g.fillStyle=sg;g.fillRect(px-sl,24,sl,16)}
+  g.save();g.globalAlpha*=0.5+0.5*lit;rr(px,18,180,28,14);g.shadowColor='rgba(28,203,226,0.8)';g.shadowBlur=6+lit*26;g.fillStyle=gradX(px,px+180,[B.cyan,B.violet]);g.fill();g.restore();
+  rr(px+10,21,160,9,4.5);g.fillStyle=`rgba(255,255,255,${0.06+0.12*lit})`;g.fill();
+  g.font=`700 20px ${MONO}`;g.textAlign='center';g.textBaseline='middle';if(g.letterSpacing!==undefined)g.letterSpacing='0.5px';g.fillStyle=`rgba(10,14,26,${0.2+0.8*lit})`;g.fillText('specrails',px+90,33);
+  const sh=P(lp,2*BEAT+0.05,2*BEAT+0.6);if(sh>0&&sh<1){g.save();rr(px,18,180,28,14);g.clip();const sx=px+lerp(-40,220,sh),sg=g.createLinearGradient(sx-30,0,sx+30,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.8)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(sx-30,18,60,28);g.restore()}
+  g.restore()}
+ g.restore()}
+
+/* ---------- scene 1: pairing, part 1 — Desktop shows its QR, the phone scans it ---------- */
+function sPairA(lt){
+ caption(lt,T('01 · PAIR','01 · EMPAREJA'),T('Pair it','Empareja'),T('with Desktop.','con Desktop.'),T('Desktop: Settings ▸ Mobile ▸ Pair web companion.','En Desktop: Settings ▸ Mobile ▸ Pair web companion.'),T('Phone: Connect to Desktop, then scan its QR.','En el móvil: Connect to Desktop y escanea su QR.'));
+ g.save();winInAt(lt,DX,DY,DW,DH,0);
+ settingsWin(lt,{on:lt>1.12,onBurst:lt-1.12,pressOn:lt>1.0&&lt<1.14,pressPair:lt>2.0&&lt<2.14,dlg:eOut(P(lt,2.15,2.5)),stage:'qr'});
+ g.restore();
+ devLabel(DX+DW/2,DY-34,'SPECRAILS DESKTOP',eOut(P(lt,0.3,0.8)));
+ const pa=eOut(P(lt,0.35,0.95));
+ if(pa>0){g.save();g.globalAlpha*=pa;g.translate(0,(1-pa)*90);
+  phone(PX2,PY,PS2,()=>{swap(lt,3.25,()=>welcome(lt,{hot:lt>2.95&&lt<3.3}),()=>pairScan(lt,{det:lt>5.5?lt-5.5:0}));touch(195,569,lt,3.0);if(lt>5.5)burst(195,351,lt-5.5,C.success,14,4)});
+  g.restore()}
+ devLabel(PX2,PY-PBH*PS2/2-34,T('Your phone','Tu móvil').toUpperCase(),eOut(P(lt,0.6,1.1)));
+ const cp=P(lt,3.7,5.6);if(cp>0&&cp<1){const [px,py]=pXY(PX2,PY,PS2,195,351);cone(QRPOS[0],QRPOS[1],px,py,Math.sin(cp*Math.PI));beam(QRPOS[0],QRPOS[1],px,py,P(lt,4.6,5.5))}
+ cursorPath(lt,[[0,1420,980],[0.8,TURNON[0],TURNON[1]],[1.0,TURNON[0],TURNON[1],1],[1.25,TURNON[0],TURNON[1]],[1.85,PAIRB[0],PAIRB[1]],[2.0,PAIRB[0],PAIRB[1],1],[2.7,1180,960]])}
+
+/* ---------- scene 2: pairing, part 2 — the phone shows its answer QR, Desktop scans it ---------- */
+function sPairB(lt){
+ caption(lt,T('01 · PAIR','01 · EMPAREJA'),T('Show yours.','Enseña el tuyo.'),T('Desktop scans it.','Desktop lo escanea.'),T('The phone answers with its own QR.','El móvil responde con su propio QR.'),T('No account: a direct, encrypted link.','Sin cuenta: un enlace directo y cifrado.'));
+ const stage=lt<1.75?'qr':lt<3.6?'scan':lt<4.2?'connecting':'paired';
+ settingsWin(lt,{on:true,dlg:1-eIn(P(lt,5.15,5.45)),stage,pressScan:lt>1.6&&lt<1.74,det:lt>3.3?lt-3.3:0,pairedAt:lt-4.2,devices:P(lt,5.35,5.75),toast:eOut(P(lt,5.45,5.75))});
+ devLabel(DX+DW/2,DY-34,'SPECRAILS DESKTOP',1);
+ phone(PX2,PY,PS2,()=>{swap(lt,4.5,()=>swap(lt,3.75,()=>pairAnswer(lt),()=>connecting(lt)),()=>homeScreen(lt,{tab:'projects',run:1,liveBurst:lt-4.9}))});
+ devLabel(PX2,PY-PBH*PS2/2-34,T('Your phone','Tu móvil').toUpperCase(),1);
+ const cp=P(lt,1.95,3.35);if(cp>0&&cp<1){const [px,py]=pXY(PX2,PY,PS2,195,408);cone(px,py,DESKCAM[0],DESKCAM[1],Math.sin(cp*Math.PI));beam(px,py,DESKCAM[0],DESKCAM[1],P(lt,2.4,3.3),B.violet)}
+ if(lt>4.2)flare(DX+DW/2,DY+314,Math.exp(-(lt-4.2)*3)*0.7,A.success);
+ cursorPath(lt,[[0,1180,960],[1.4,SCANB[0],SCANB[1]],[1.6,SCANB[0],SCANB[1],1],[2.3,1300,980]])}
+
+/* ---------- scene 3: projects & missions, live ---------- */
+function liveConv(lt,extra=[]){return [uBub('Implement #142 across web and api.',{receipt:'read'}),aBub("On it. I'm wiring the Google provider first, then the system theme."),delCard({decision:'building',step:'Adding the Google sign-in button',t:lt*2}),...extra,aBub('Using Edit…',{live:true})]}
+function sLive(lt){
+ caption(lt,T('02 · MISSIONS','02 · MISIONES'),T('Your projects,','Tus proyectos,'),T('live.','en directo.'),T('Missions, Board and Analytics per project.','Misiones, Board y Analytics por proyecto.'),T('Open a mission to watch it work.','Abre una misión y mírala trabajar.'));
+ phone(PX1,PY,1,()=>{swap(lt,4.55,()=>swap(lt,1.55,()=>homeScreen(lt,{tab:'projects',run:1,hot:lt>1.3&&lt<1.6?0:-1}),()=>missionsList(lt,{hot:lt>4.3?0:-1})),
+   ()=>missionScreen(lt,{title:'Google sign-in + system theme',sub:'claude · Sonnet · Working',running:true,items:liveConv(lt)}));
+  touch(195,163,lt,1.3);touch(195,328,lt,4.3)})}
+
+/* ---------- scene 4: launch a rail from the phone ---------- */
+function sLaunch(lt){
+ caption(lt,T('03 · LAUNCH','03 · LANZA'),T('Launch a rail','Lanza un raíl'),T('from the phone.','desde el móvil.'),T('A mission proposes an implementation:','Una misión propone una implementación:'),T('tap Launch rail. Desktop runs it.','pulsa Launch rail. Desktop la ejecuta.'));
+ const launched=lt>4.25,busy=lt>3.62&&!launched;
+ phone(PX1,PY,1,()=>{missionScreen(lt,{title:'Cost breakdown by command',sub:'codex · Default model · Ready for a message',running:false,frac:eIO(P(lt,0.7,2.6)),
+   items:[uBub('Can we ship #144 today?',{receipt:'read'}),aBub("Yes: #144 is small and ready. I'd put it on a new rail with Implement."),railCard({launched,busy,press:lt>3.5&&lt<3.64})]});
+  touch(hot.launch[0],hot.launch[1],lt,3.5)});
+ const wx=1470,wy=600,ww=360,wh=306;
+ g.save();winInAt(lt,wx,wy,ww,wh,0.4);railsWin(wx,wy,ww,wh,lt,{compact:true,title:'Specrails · Rails',rails:[{st:'running',spec:'#142  Google sign-in + system theme'},{st:launched?'running':'idle',spec:launched?'#144  Cost breakdown by command':'Drop a spec onto this rail',burst:lt-4.6}]});g.restore();
+ devLabel(wx+ww/2,wy-28,'SPECRAILS DESKTOP',eOut(P(lt,0.6,1.1)));
+ if(lt>4.2&&lt<4.8){const [px,py]=pXY(PX1,PY,1,hot.launch[0],hot.launch[1]);beam(px,py,wx+40,wy+47+58+96+24,P(lt,4.2,4.65))}}
+
+/* ---------- scene 5: a notification while away → the Inbox ---------- */
+function sNotify(lt){
+ caption(lt,T('04 · NEEDS YOU','04 · TE NECESITA'),T('Away from','¿Lejos de'),T('your desk?','tu mesa?'),T('A question arrives as a notification.','Una pregunta llega como notificación.'),T('Tap it: the Inbox opens on that row.','Tócala: el Inbox se abre en esa fila.'));
+ phone(PX1,PY,1,()=>{
+  swap(lt,2.65,()=>missionsList(lt,{ms:[MISSIONS[0],['Cost breakdown by command','codex',1],MISSIONS[2]]}),()=>homeScreen(lt,{tab:'inbox',badge:2,rows:[{...Q_ROW,flash:lt<4.5,press:lt>4.6&&lt<4.74},F_ROW]}));
+  notif(P(lt,0.7,1.1)*(1-P(lt,2.55,2.75)),'Google sign-in + system theme · #142');touch(195,100,lt,2.45);
+  touch(hot.answer[0],hot.answer[1],lt,4.6);if(lt>4.75)answerSheet(lt,{p:P(lt,4.75,5.2),loaded:lt>5.55})})}
+
+/* ---------- scene 6: answer in a tap; the run resumes on Desktop ---------- */
+function sAnswer(lt){
+ caption(lt,T('05 · ANSWER','05 · RESPONDE'),T('Answer','Responde'),T('in a tap.','en un toque.'),T('Your answer goes straight to the run.','Tu respuesta va directa a la ejecución.'),T('It resumes on Desktop, in sync.','Se reanuda en Desktop, sincronizada.'));
+ const resumed=lt>3.55,RY=DY+80,RH=540;
+ g.save();winInAt(lt,DX,RY,DW,RH,0);
+ railsWin(DX,RY,DW,RH,lt,{rails:[{st:resumed?'running':'needs',spec:'#142  Google sign-in + system theme',q:Q_TEXT,answer:resumed?ANSWER:null,ansP:P(lt,3.55,3.95),burst:lt-3.55},{st:'running',spec:'#144  Cost breakdown by command'}]});
+ g.restore();
+ devLabel(DX+DW/2,RY-34,'SPECRAILS DESKTOP',eOut(P(lt,0.2,0.7)));
+ phone(PX2,PY,PS2,()=>{const qa=1-P(lt,3.35,3.6);
+  homeScreen(lt,{tab:'inbox',badge:qa>0.5?2:1,rows:[{...Q_ROW,a:qa},F_ROW],snack:['Answer sent',eOut(P(lt,3.35,3.6))*(1-P(lt,6.0,6.3))]});
+  const sp=1-P(lt,3.0,3.35);if(sp>0)answerSheet(lt,{p:sp,loaded:true,typed:typed(ANSWER,P(lt,0.4,2.2)),cursor:lt<2.6,press:lt>2.85&&lt<2.99});touch(hot.send[0],hot.send[1],lt,2.85)});
+ devLabel(PX2,PY-PBH*PS2/2-34,T('Your phone','Tu móvil').toUpperCase(),1);
+ if(lt>2.95&&lt<3.7){const [px,py]=pXY(PX2,PY,PS2,hot.send[0],hot.send[1]);beam(px,py,DX+DW-120,RY+47+58+24,P(lt,3.0,3.55))}
+ if(resumed)flare(DX+DW-120,RY+47+58+24,Math.exp(-(lt-3.55)*3)*0.6,A.info)}
+
+/* ---------- scene 7: steer current work vs queue next turn ---------- */
+function sSteer(lt){
+ caption(lt,T('06 · STEER','06 · GUÍA'),T('Steer now','Guía ya'),T('or queue it.','o déjalo en cola.'),T('Steer current work: it reaches the agent now.','Steer current work: llega al agente ya.'),T('Queue next turn: it waits for the next turn.','Queue next turn: espera al siguiente turno.'));
+ const steer=lt>1.85,menu=eOut(P(lt,0.95,1.15))*(1-P(lt,1.85,2.0)),ct=PH-86-112;
+ const items=[uBub('Implement #142 across web and api.',{receipt:'read'}),aBub('Got it: the OS decides by default, with a manual override.'),delCard({decision:'building',step:'Adding the theme override to settings',t:lt*2})];
+ const pp=P(lt,4.2,4.5)*(1-P(lt,5.3,5.55));if(pp>0)items.push(pendCard('steer',STEER,{p:pp}));
+ if(lt>5.35)items.push(uBub(STEER,{p:P(lt,5.35,5.7),receipt:lt>6.4?'read':lt>5.9?'received':'sent'}));
+ items.push(aBub(lt>5.7?'Moving the Google button above the email form…':'Using Edit…',{live:true}));
+ phone(PX1,PY,1,()=>{missionScreen(lt,{title:'Google sign-in + system theme',sub:'claude · Sonnet · Working',running:true,follow:steer?'steer':'queue',menu,draft:lt>4.15?'':typed(STEER,P(lt,2.3,3.7)),cursor:lt>2.15&&lt<4.15,sendPress:lt>4.0&&lt<4.14,items});
+  touch(220,ct+26,lt,0.9);touch(200,ct-20,lt,1.75);touch(150,ct+76,lt,2.1);touch(PW-36,ct+76,lt,4.0)});
+ const cx=1470,cw=360;
+ callout(cx,330,cw,'Steer current work',T('reaches the agent mid-turn','llega al agente a mitad de turno'),eOut(P(lt,0.3,0.7)),lt>1.85&&lt<5.8,'spark');
+ callout(cx,456,cw,'Queue next turn',T('waits until this turn ends','espera a que acabe este turno'),eOut(P(lt,0.45,0.85)),lt<1.85,'refresh');
+ callout(cx,582,cw,T('Delivery receipts','Acuses de entrega'),T('✓ received · ✓✓ read','✓ recibido · ✓✓ leído'),eOut(P(lt,0.6,1.0)),lt>5.85,'checks')}
+
+/* ---------- scene 8: review ready → draft PR from the Inbox ---------- */
+function sReview(lt){
+ caption(lt,T('07 · REVIEW','07 · REVISA'),T('Review ready?','¿Lista para revisar?'),T('Draft PR.','PR en borrador.'),T('Create a draft PR from the Inbox.','Crea un PR en borrador desde el Inbox.'),T('Nothing is merged: that stays on Desktop.','No se fusiona nada: eso se queda en Desktop.'));
+ const ready=lt>1.0;
+ phone(PX1,PY,1,()=>{swap(lt,2.5,()=>{
+   missionScreen(lt,{title:'Google sign-in + system theme',sub:ready?'claude · Sonnet · Ready for a message':'claude · Sonnet · Working',running:!ready,
+    items:[uBub(STEER,{receipt:'read'}),aBub('Done: the Google button now sits above the email form.'),delCard({decision:ready?'on_review':'building',step:'Running e2e tests',t:lt*2},{burst:lt-1.0}),ready?aBub('web and api are ready for review.',{p:P(lt,1.1,1.4)}):aBub('Using Bash…',{live:true})]});
+   notif(P(lt,1.5,1.85)*(1-P(lt,2.45,2.6)),'Google sign-in + system theme · #142');touch(195,100,lt,2.3)},
+  ()=>{const ra=1-P(lt,4.95,5.2),fa=1-P(lt,6.05,6.3);
+   homeScreen(lt,{tab:'inbox',badge:(ra>0.5?1:0)+(fa>0.5?1:0),empty:P(lt,6.2,6.5),rows:[{...R_ROW,a:ra,flash:lt<4.0,press:lt>3.45&&lt<3.59,busy:lt>4.7&&lt<4.95},{...F_ROW,a:fa,press:lt>5.7&&lt<5.84,busy:lt>5.84&&lt<6.05}],
+    snack:lt<5.8?['Draft PR created',eOut(P(lt,5.0,5.25))]:['Retry started',eOut(P(lt,5.9,6.15))]});
+   const dp=eOut(P(lt,3.62,3.9))*(1-P(lt,4.62,4.8));if(dp>0)prDialog(dp,{press:lt>4.5&&lt<4.64});
+   touch(hot.pr[0],hot.pr[1],lt,3.45);touch(hot.confirm[0],hot.confirm[1],lt,4.5);touch(hot.retry[0],hot.retry[1],lt,5.7)})})}
+
+/* ---------- scene 9: recap ---------- */
+function sRecap(lt){
+ eyebrow(lt,T('RECAP','RESUMEN'));
+ words(T('Your missions,','Tus misiones,'),110,370,lt,{size:76,delay:0.1,maxW:600});
+ words(T('within reach.','a tu alcance.'),110,452,lt,{size:76,delay:0.25,accent:'all',maxW:600});
+ const L=[['qr',T('Pair with a QR','Empareja con un QR')],['chat',T('Follow missions live','Sigue las misiones en directo')],['rocket',T('Launch rails','Lanza raíles')],['help',T('Answer questions','Responde preguntas')],['spark',T('Steer or queue','Guía o encola')],['prdraft',T('Create draft PRs','Crea PRs en borrador')]];
+ L.forEach(([ic,l],i)=>{const st=0.7+i*K(1.2),a=eOut(P(lt,st,st+0.35));if(a<=0)return;const y=530+i*58;g.save();g.globalAlpha*=a;g.translate((1-a)*-30,0);
+  rr(110,y-22,44,44,12);g.fillStyle=B.s2;g.fill();g.strokeStyle=hexA(B.cyan,0.4);g.lineWidth=1.5;g.stroke();ico(ic,120,y-10,24,B.cyan,2);
+  txt(l,172,y,{size:28,weight:600,align:'left',maxW:520});g.restore();burst(132,y,lt-st,B.cyan,8,i*3)});
+ fade(T('Merge, discard and settings stay on your Desktop.','Fusionar, descartar y los ajustes se quedan en tu Desktop.'),110,900,lt,4.6,{size:22,weight:500,color:B.muted,align:'left',maxW:860});
+ phone(PX1,PY,1,()=>missionScreen(lt,{title:'Google sign-in + system theme',sub:'claude · Sonnet · Ready for a message',running:false,items:[uBub(STEER,{receipt:'read'}),aBub('web and api are ready for review.'),delCard({decision:'pr_draft',pr:true})]}))}
+
+/* ---------- scene 10: final card ---------- */
+function sFinale(lt,t){
+ const fh=LAST-FIN,hp=lt>fh?Math.exp(-(lt-fh)*6)*0.08:0;
+ wordmark(W/2,H/2-200,4.2*(1+hp),lt*1.6,{glow:24+hp*300,shine:lt>fh?P(lt,fh,fh+0.5):undefined});
+ const up=P(lt,1.6,2.2);if(up>0)txt(typed('specrails.dev',up)+(up<1&&cursorOn(lt)?'▋':''),W/2,H/2+4,{size:56,font:MONO,weight:600,color:B.tc,glow:24,glowColor:'rgba(28,203,226,0.6)'});
+ fade(T('MORE EPISODES COMING','PRÓXIMAMENTE, MÁS EPISODIOS'),W/2,H/2+104,lt,2.6,{size:22,font:MONO,weight:600,color:B.cyan,ls:4});
+ fade(T('Watch the series ▸','Mira la serie ▸'),W/2,H/2+166,lt,2.85,{size:46,weight:700,glow:20,glowColor:'rgba(163,116,219,0.6)'});
+ fade('specrails.dev/learn',W/2,H/2+228,lt,3.05,{size:30,font:MONO,weight:600,color:B.tv});
+ fade(T('Free · Open source · macOS and Windows','Gratis · Open source · macOS y Windows'),W/2,H/2+298,lt,3.4,{size:24,weight:500,color:B.muted});
+ if(lt>2.6)flare(W/2,H/2+104,Math.exp(-(lt-2.6)*3)*0.5,B.violet);
+ const sp=P(lt,fh,fh+0.7);if(sp>0&&sp<1){g.save();g.strokeStyle=B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=B.cyan;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-200,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
+
+/* ---------- compositor + cinematic post ---------- */
+const SC=[[0,7.5,sIntro,1],[7.5,15,sPairA,.45],[15,22.5,sPairB,.45],[22.5,30,sLive,.45],[30,37.5,sLaunch,.45],[37.5,45,sNotify,.45],[45,52.5,sAnswer,.45],[52.5,60,sSteer,.45],[60,67.5,sReview,.45],[67.5,FIN,sRecap,.8],[FIN,DUR+0.01,sFinale,1]];
+function bgAmt(t){for(let i=0;i<SC.length;i++){const [a,b,,v]=SC[i];if(t>=a&&t<b){const prev=i?SC[i-1][3]:v;return lerp(prev,v,eOut(P(t,a,a+0.6)))}}return 1}
+const bl1=mk(480,270),bl1c=bl1.getContext('2d'),bl2=mk(240,135),bl2c=bl2.getContext('2d'),prevC=mk(W,H),prevX=prevC.getContext('2d');
+const vign=mk(W,H);{const v=vign.getContext('2d');const rg=v.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*1.05);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,0.72)');v.fillStyle=rg;v.fillRect(0,0,W,H)}
+const GRAIN=[0,1,2].map(()=>{const c=mk(256,256),x=c.getContext('2d'),im=x.createImageData(256,256);for(let p=0;p<im.data.length;p+=4){const v=128+(Math.random()-0.5)*110;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}x.putImageData(im,0,0);return g.createPattern(c,'repeat')});
+const FPOS={3.75:[W/2,H/2-90],67.5:[W/2,H*0.4],[FIN]:[W/2,H/2-200],[LAST]:[W/2,H/2-200]};
+function barH(t){return t<1.4?lerp(H/2,64,eOut(P(t,0,1.4))):t>DUR-0.8?lerp(64,H/2,eIn(P(t,DUR-0.8,DUR))):64}
+function draw(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowOffsetY=0;g.setLineDash([]);
+ const ha=hitAmt(t),bi=Math.floor(t*30),sh=ha*12;
+ g.save();g.translate((rnd(bi*3+1)-.5)*sh,(rnd(bi*7+2)-.5)*sh);
+ background(t,bgAmt(t));
+ for(const [a,b,fn] of SC){if(t>=a&&t<b){const lt=t-a,d=b-a,ex=fn===sFinale?0:P(lt,d-0.25,d),en=a===0?1:eOut(P(lt,0,0.3)),s=(1+eIn(ex)*0.45)*lerp(1.05,1,en)*(1+0.03*P(lt,0,d));
+  g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2-lt*1.5,-H/2);g.globalAlpha=(1-ex)*en;fn(lt,t);g.restore();break}}
+ g.restore();
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation='source-over';g.setLineDash([]);
+ if(ha>0.05){g.globalAlpha=0.5*ha;g.drawImage(prevC,0,0);g.globalAlpha=1}
+ bl1c.globalCompositeOperation='copy';bl1c.drawImage(cv,0,0,480,270);bl2c.globalCompositeOperation='copy';bl2c.drawImage(bl1,0,0,240,135);
+ g.globalCompositeOperation='screen';g.globalAlpha=0.3;g.drawImage(bl2,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const h of HITS){const age=t-h;if(age>=0&&age<1.4){const [fx,fy]=FPOS[h]||[W/2,H*0.42];flare(fx,fy,Math.exp(-age*3)*0.85,h===67.5||h===FIN?B.violet:B.cyan);
+  g.save();g.globalCompositeOperation='screen';eglow(lerp(-300,W+300,age/1.4),H*0.32,760,520,(HITS.indexOf(h)%2)?B.violet:B.cyan,0.16*(1-age/1.4));g.restore()}}
+ if(ha>0.01){g.fillStyle=`rgba(220,248,255,${ha*0.22})`;g.fillRect(0,0,W,H)}
+ prevX.globalCompositeOperation='copy';prevX.drawImage(cv,0,0);
+ g.save();g.globalCompositeOperation='soft-light';const gg=g.createLinearGradient(0,0,W,H);gg.addColorStop(0,'rgba(28,203,226,0.35)');gg.addColorStop(0.5,'rgba(5,6,12,0)');gg.addColorStop(1,'rgba(163,116,219,0.35)');g.fillStyle=gg;g.fillRect(0,0,W,H);g.restore();
+ g.drawImage(vign,0,0);
+ g.save();g.globalCompositeOperation='overlay';g.globalAlpha=0.16;const fi=Math.floor(t*24);g.fillStyle=GRAIN[fi%3];g.translate(-Math.floor(rnd(fi)*256),-Math.floor(rnd(fi+1)*256));g.fillRect(0,0,W+256,H+256);g.restore();
+ const bh=barH(t);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+
+/* ---------- music: synthwave at 128 BPM, synthesized live (Dm – B♭ – F – C) ---------- */
+let ac=null,t0=0,started=false,ended=false,timer=null,step=0,nextT=0,rec=null,chunks=[];
+let bus,drums,verb,nbuf,recDest;
+const mtof=m=>440*2**((m-69)/12);
+function setupAudio(){if(ac){try{ac.close()}catch(e){}}ac=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.2;
+ const out=ac.createGain();out.gain.value=0.9;comp.connect(out);out.connect(ac.destination);
+ recDest=ac.createMediaStreamDestination?ac.createMediaStreamDestination():null;if(recDest)out.connect(recDest);
+ drums=ac.createGain();drums.gain.value=0.85;drums.connect(comp);bus=ac.createGain();bus.connect(comp);
+ verb=ac.createConvolver();const len=Math.floor(ac.sampleRate*2.4),ib=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+ verb.buffer=ib;const vg=ac.createGain();vg.gain.value=0.5;verb.connect(vg);vg.connect(comp);
+ nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
+function env(gn,t,v,a,dur){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+a);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function kick(t,v=1){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(44,t+0.12);env(gn,t,v,0.003,0.42);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+0.45);
+ bus.gain.setValueAtTime(0.35,t);bus.gain.linearRampToValueAtTime(1,t+0.22)}
+function nz(t,dur,o={}){const s=ac.createBufferSource();s.buffer=nbuf;s.loop=true;const fl=ac.createBiquadFilter();fl.type=o.type||'highpass';fl.frequency.setValueAtTime(o.f||8000,t);if(o.fEnd)fl.frequency.exponentialRampToValueAtTime(o.fEnd,t+dur);fl.Q.value=o.q||0.7;
+ const gn=ac.createGain(),v=o.v||0.2;if(o.rise){gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+dur);gn.gain.linearRampToValueAtTime(0,t+dur+0.03)}else env(gn,t,v,o.a||0.002,dur);
+ s.connect(fl);fl.connect(gn);gn.connect(o.dest||drums);s.start(t,Math.random()*1.5);s.stop(t+dur+0.05)}
+const clap=(t,v=0.5)=>{nz(t,0.18,{type:'bandpass',f:1600,q:0.9,v});nz(t+0.012,0.12,{type:'bandpass',f:1200,q:1,v:v*0.6})};
+const hat=(t,v=0.12,d=0.05)=>nz(t,d,{f:7500,v});
+const crash=t=>nz(t,1.8,{f:4500,v:0.22});
+const riser=(t,d,v)=>nz(t,d,{type:'bandpass',f:300,fEnd:7000,q:2,v,rise:true,dest:bus});
+function impact(t){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+1.2);env(gn,t,0.9,0.005,1.6);o.connect(gn);gn.connect(drums);o.start(t);o.stop(t+1.7);nz(t,1.0,{type:'lowpass',f:900,v:0.5});crash(t)}
+function tone(t,m,dur,o={}){const os=ac.createOscillator();os.type=o.type||'sawtooth';os.frequency.value=mtof(m);if(o.det)os.detune.value=o.det;
+ const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.cut||2000,t);if(o.cutEnd)fl.frequency.exponentialRampToValueAtTime(o.cutEnd,t+dur);fl.Q.value=o.q||1;
+ const gn=ac.createGain(),a=o.a||0.005,r=Math.min(o.r||0.08,dur*0.8),v=o.v||0.1;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+a);gn.gain.setValueAtTime(v,t+Math.max(a,dur-r));gn.gain.linearRampToValueAtTime(0,t+dur);
+ os.connect(fl);fl.connect(gn);gn.connect(o.dest||bus);if(o.send){const sg=ac.createGain();sg.gain.value=o.send;gn.connect(sg);sg.connect(verb)}os.start(t);os.stop(t+dur+0.05)}
+/* Ep. 6's own progression and hook: Dm – B♭ – F – C, syncopated octave bass, a six-note hook from bar 20 */
+const CH=[[57,62,65],[58,62,65],[57,60,65],[55,60,64]],ROOT=[50,46,41,48];
+const BASS={2:0,3:12,6:0,7:12,10:0,11:7,14:12,15:0},ARP=[0,2,1,3,0,2,1,3,2,0,3,1,2,0,3,2],HOOK={0:2,3:2,6:1,8:0,11:1,14:2};
+/* 44 bars: intro 0-1 · drop 2 · groove 4-35 · recap lift 36-39 · finale 40-42 · final hit 43 */
+function scheduleStep(s,t){
+ const bar=s>>4,st=s&15,ci=bar===43?0:bar%4,ch=CH[ci],root=ROOT[ci];
+ const fill=bar%4===3&&st>=12&&bar>=3&&bar<=39,drumsOn=bar>=2&&bar<=39,fin=bar>=40&&bar<=42,lift=bar>=36&&bar<=39;
+ if(st===0){if([2,36,40,43].includes(bar))impact(t);else if(bar%4===0&&bar>=4&&bar<=32)crash(t);
+  if(bar===0)riser(t,BAR*2,0.22);if(bar>=3&&bar<=31&&bar%4===3)riser(t,BAR,0.15);if(bar===34)riser(t,BAR*2,0.25);if(bar===39||bar===42)riser(t,BAR,0.2)}
+ if(bar===1){const on=st<8?st%4===0:st<12?st%2===0:true;if(on)clap(t,0.12+0.4*(st/16))}
+ if(st===0&&bar<=43){const dur=bar===43?BAR*1.6:BAR,v=bar<2?0.05:fin||bar===43?0.05:0.028;
+  for(const n of ch){tone(t,n,dur,{v,cut:bar<2?lerp(300,1800,bar/2):1400,cutEnd:bar<2?lerp(800,2600,bar/2):0,a:0.1,r:0.35,send:0.5,det:-9});tone(t,n+12,dur,{v:v*0.6,cut:1600,a:0.1,r:0.35,send:0.5,det:9})}
+  if(bar===43)tone(t,38,BAR*1.6,{type:'sine',v:0.3,cut:400,a:0.01,r:1.2})}
+ if(drumsOn){if(st%4===0&&!fill)kick(t);if((st===4||st===12)&&!fill)clap(t,0.5);if(fill)clap(t,0.25+(st-12)*0.12);
+  if(st%4===2)hat(t,bar>=28?0.2:0.12,bar>=28?0.2:0.05);else if(bar>=12&&st%2===1)hat(t,0.05,0.03)}
+ if(fin){if(st===0||st===8)kick(t);if(st===8)clap(t,0.45);if(st%4===2)hat(t,0.08,0.05);if(bar===42&&st>=8)clap(t,0.15+0.4*(st-8)/8);
+  if(st===0){tone(t,root-12,BAR,{v:0.12,cut:600,q:3,a:0.01,r:0.3});tone(t,root-24,BAR,{type:'sine',v:0.25,cut:300,a:0.01,r:0.3})}
+  if(st%2===0){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[ARP[st]]+24,STEP*1.5,{type:'triangle',v:0.04,cut:5000,send:0.6})}}
+ if(drumsOn&&BASS[st]!==undefined){const n=root-12+BASS[st];tone(t,n,STEP*0.9,{v:0.16,cut:900,cutEnd:250,q:6,a:0.003,r:0.05});tone(t,n-12,STEP*0.9,{type:'sine',v:0.22,cut:300,a:0.003,r:0.05})}
+ if(bar>=4&&bar<=39){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[ARP[st]]+12,STEP*0.8,{type:'square',v:bar<36?0.035:0.045,cut:bar<12?1600:bar<28?2800:4500,q:2,a:0.003,r:0.04,send:0.35})}
+ if(bar>=20&&bar<=39&&HOOK[st]!==undefined)tone(t,ch[HOOK[st]]+24,STEP*2,{v:0.045,cut:3200,q:2,send:0.45,det:6});
+ if((lift||fin)&&(st===0||st===8))for(const n of ch)tone(t,n+12,0.24,{v:0.06,cut:4500,cutEnd:900,a:0.002,r:0.12,send:0.4})}
+/* the picture runs on the wall clock; audio follows it, so a muted or blocked AudioContext never freezes the video */
+let w0=0,pausedAt=null,pausedTot=0;const wall=()=>performance.now()/1000;
+const rawClock=()=>(pausedAt??wall())-w0-pausedTot;
+function sched(){if(pausedAt!==null)return;const t=rawClock();while(step<BARS*16){const st=step*STEP;if(st>t+0.25)break;if(st>=t-0.03)scheduleStep(step,ac.currentTime+Math.max(0,st-t)+0.02);step++}}
+
+/* ---------- transport & recording ---------- */
+const params=new URLSearchParams(location.search);let seekT=parseFloat(params.get('t'))||26.5;if(params.get('ui')==='0')ui.classList.add('hide');
+/* ?embed=1 (specrails.dev/videos): no start card, autoplay, and a small "sound on" button if the browser blocks audio */
+const EMBED=params.get('embed')==='1',unmute=document.getElementById('unmute');
+unmute.textContent='🔊 '+{en:'Turn sound on',es:'Activar sonido',fr:'Activer le son',de:'Ton einschalten',pt:'Ativar som',it:'Attiva audio',zh:'开启声音',ja:'音声をオン'}[LANG];
+unmute.addEventListener('click',()=>{if(ac)ac.resume().then(()=>{unmute.style.display='none'}).catch(()=>{})});
+if(EMBED){document.body.classList.add('embed');ui.classList.add('hide')}
+/* Opened as a page of specrails.dev (not embedded): a way back to the site */
+const back=document.getElementById('back');if(!EMBED&&/^\/videos\//.test(location.pathname)){back.style.display='inline-flex';back.textContent='← '+{en:'Back to specrails.dev',es:'Volver a specrails.dev',fr:'Retour à specrails.dev',de:'Zurück zu specrails.dev',pt:'Voltar para specrails.dev',it:'Torna a specrails.dev',zh:'返回 specrails.dev',ja:'specrails.dev に戻る'}[LANG]}
+function startEmbed(){start(false);setTimeout(()=>{if(ac&&ac.state!=='running')unmute.style.display='inline-flex'},500)}
+window.__seek=x=>{seekT=x;started=false};
+function start(record){setupAudio();ac.resume().catch(()=>{});t0=ac.currentTime+0.3;w0=wall()+0.3;pausedAt=null;pausedTot=0;step=0;nextT=t0;clearInterval(timer);timer=setInterval(sched,20);sched();started=true;ended=false;ui.classList.add('hide');dl.style.display='none';msg.textContent=T('The end. Again?','Fin. ¿Otra vez?');
+ if(!record)return;
+ try{const vs=cv.captureStream(60),ms=new MediaStream([...vs.getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])]);
+  const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt=types.find(x=>MediaRecorder.isTypeSupported(x))||'';
+  rec=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:16e6,audioBitsPerSecond:192e3}:{});chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const type=rec.mimeType||mt||'video/webm',blob=new Blob(chunks,{type});dl.href=URL.createObjectURL(blob);dl.download='specrails-ep5.'+(type.includes('mp4')?'mp4':'webm');dl.style.display='inline-flex';
+   msg.textContent=T('Video recorded (','Vídeo grabado (')+(blob.size/1048576).toFixed(1)+' MB).';recdot.style.display='none';rec=null};
+  rec.start(500);recdot.style.display='block'}catch(e){msg.textContent=T('This browser cannot record: ','Este navegador no permite grabar: ')+e.message}}
+function finish(){ended=true;clearInterval(timer);if(rec&&rec.state!=='inactive')rec.stop();playB.textContent=T('↺ Watch again','↺ Ver otra vez');ui.classList.remove('hide');
+ /* Tell specrails.dev/learn the episode ended so it can offer the next one */
+ if(EMBED&&window.parent!==window){try{window.parent.postMessage({type:'specrails:video-ended',episode:6},location.origin)}catch(e){}}}
+playB.addEventListener('click',()=>start(false));
+recB.addEventListener('click',()=>start(true));
+addEventListener('keydown',e=>{if(e.code==='Space'&&started&&!ended){e.preventDefault();if(pausedAt===null){pausedAt=wall();ac.suspend()}else{pausedTot+=wall()-pausedAt;pausedAt=null;ac.resume()}}
+ if(e.key==='f'||e.key==='F'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}});
+function loop(){let t=seekT;if(started){t=Math.max(0,rawClock());if(!ended&&t>=DUR+0.3)finish()}try{draw(Math.min(t,DUR-0.001))}catch(err){console.error(err)}requestAnimationFrame(loop)}
+window.__draw=t=>draw(t);
+const fontsReady=document.fonts?Promise.race([Promise.all(['400 16px Inter','600 16px Inter','800 16px Inter','500 16px "JetBrains Mono"','700 16px "JetBrains Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+fontsReady.then(()=>{loop();if(EMBED)startEmbed()});
+}
+</script>
+</body>
+</html>

@@ -207,7 +207,7 @@ const en: SiteCopy = {
     title: "Your development process becomes",
     gradient: "a reusable graph.",
     intro:
-      "Specrails ships with Implement, which you can edit in place, and a gallery of ready-made loops you can add (Freestyle and Quick SDD among them), then lets you build your own loops: AI steps, shell commands and loop deciders with iteration, timeout and cost caps.",
+      "Specrails ships with built-in loops (Implement, plus Fix PR CI and Test in Mobile Device) that you can edit in place and a gallery of ready-made loops you can add (Freestyle and Quick SDD among them), then lets you build your own loops: AI steps, shell commands and loop deciders with iteration, timeout and cost caps.",
     loopTitle: "Ship & Green",
     loopSubtitle: "A mission-control loop for reliable vibe coding",
     nodes: [
@@ -381,7 +381,7 @@ const es: SiteCopy = {
     title: "Tu proceso de desarrollo se convierte en",
     gradient: "un grafo reutilizable.",
     intro:
-      "Specrails trae Implement, editable directamente, y una galería de loops listos que puedes añadir (Freestyle y Quick SDD entre ellos), y además permite crear tus propios loops: pasos de IA, comandos shell y loop deciders con límites de iteración, tiempo y coste.",
+      "Specrails trae loops de serie (Implement, además de Fix PR CI y Test in Mobile Device), editables directamente, y una galería de loops listos que puedes añadir (Freestyle y Quick SDD entre ellos), y además permite crear tus propios loops: pasos de IA, comandos shell y loop deciders con límites de iteración, tiempo y coste.",
     loopSubtitle: "Un loop de mission control para vibe coding fiable",
     nodes: [
       { title: "Paso IA", body: "Implementa la spec usando el contexto del proyecto." },
