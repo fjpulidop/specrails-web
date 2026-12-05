@@ -90,7 +90,7 @@ const Navbar = () => {
           className="flex items-center"
           aria-label="Specrails"
         >
-          <SpecrailsLogo height={28} />
+          <SpecrailsLogo height={28} animated />
         </a>
 
         {/* Desktop nav — tidy groups + single gradient CTA */}
