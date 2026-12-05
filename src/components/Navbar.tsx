@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import {
   Github,
   Coffee,
-  Sun,
-  Moon,
   Menu,
   ArrowDown,
 } from "lucide-react";
@@ -18,7 +16,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/hooks/useTheme";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import SpecrailsLogo from "@/components/SpecrailsLogo";
@@ -30,7 +27,6 @@ import { VIDEOS_COPY } from "@/lib/videos-copy";
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { theme, toggle } = useTheme();
   const { content, languageId } = useI18n();
   const copy = PRODUCT_COPY[languageId];
   const { nav } = content;
@@ -41,26 +37,6 @@ const Navbar = () => {
     window.addEventListener("scroll", handler);
     return () => window.removeEventListener("scroll", handler);
   }, []);
-
-  const themeLabel = copy.theme;
-
-  const ThemeToggleBtn = ({ className }: { className?: string }) => (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={themeLabel}
-      className={cn(
-        "flex items-center justify-center w-11 h-11 rounded-lg bg-surface-2 border border-border/70 text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors flex-shrink-0",
-        className,
-      )}
-    >
-      {theme === "dark" ? (
-        <Sun className="w-4 h-4" />
-      ) : (
-        <Moon className="w-4 h-4" />
-      )}
-    </button>
-  );
 
   const navLinkClass =
     "text-sm text-muted-foreground hover:text-foreground transition-colors";
@@ -118,7 +94,6 @@ const Navbar = () => {
 
           {/* Group 4: utilities (icon-only) */}
           <LanguageSwitcher />
-          <ThemeToggleBtn />
           <a
             href="https://ko-fi.com/D1D81Y002C"
             target="_blank"
@@ -149,10 +124,9 @@ const Navbar = () => {
           </Button>
         </div>
 
-        {/* Mobile: theme toggle + hamburger */}
+        {/* Mobile: language + hamburger */}
         <div className="flex lg:hidden items-center gap-2">
           <LanguageSwitcher />
-          <ThemeToggleBtn />
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
@@ -229,21 +203,8 @@ const Navbar = () => {
                 </a>
               </nav>
 
-              {/* Footer: theme toggle + gradient CTA */}
+              {/* Footer: the download CTA */}
               <div className="border-t border-border/30 px-6 py-5 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={toggle}
-                  aria-label={themeLabel}
-                  className="flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-surface-2 border border-border/70 text-sm text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors"
-                >
-                  {theme === "dark" ? (
-                    <Sun className="w-4 h-4" />
-                  ) : (
-                    <Moon className="w-4 h-4" />
-                  )}
-                  {copy.theme}
-                </button>
                 <SheetClose asChild>
                   <Button
                     asChild

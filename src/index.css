@@ -4,7 +4,7 @@
 
 /*
  * specrails.dev design system — derived from the brand icon:
- *   navy panel  #05060c → #0c0e18 → #141828
+ *   graphite    #1a1a1a → #1f1f1f → #262626
  *   signature   cyan #1ccbe2 → violet #a374db
  *   neutral rail #7a7f96
  *
@@ -16,26 +16,25 @@
 @layer base {
   :root {
     /* ── Surface ladder (dark) — cards step UP from the page ───────────── */
-    --surface-0: 230 40% 4%;     /* #05060c  page background        */
-    --surface-1: 228 33% 7%;     /* #0c0e18  section bands          */
-    --surface-2: 228 30% 12%;    /* #141828  elevated cards/frames  */
-    --surface-3: 228 24% 16%;    /* hover / active elevated surface */
-    --rail:      229 12% 53%;    /* #7a7f96  neutral graphic rails  */
+    --surface-0: 0 0% 10%;       /* #1a1a1a  page background (graphite) */
+    --surface-1: 0 0% 12%;       /* #1f1f1f  section bands          */
+    --surface-2: 0 0% 15%;       /* #262626  elevated cards/frames  */
+    --surface-3: 0 0% 18%;       /* hover / active elevated surface */
+    --rail:      0 0% 50%;       /* neutral graphic rails           */
 
     /* ── Specrails Desktop replica (interactive demos) ─────────────────────
-     * Mirrors specrails-desktop client `[data-theme="specrails"]` tokens.
-     * Deliberately NOT overridden by the light theme: the demos are framed
-     * replicas of the app window, which ships in this dark theme. */
-    --app-bg:        240 33% 4%;
-    --app-chrome:    240 43% 2%;
-    --app-sidebar:   240 31% 5%;
-    --app-card:      240 30% 8%;
-    --app-surface:   238 28% 11%;
-    --app-fg:        240 20% 95%;
-    --app-muted:     240 13% 62%;
-    --app-soft:      240 14% 82%;
+     * Mirrors specrails-desktop client `[data-theme="graphite"]` tokens, the
+     * app's default theme: the demos are framed replicas of its window. */
+    --app-bg:        0 0% 10%;
+    --app-chrome:    0 0% 10%;
+    --app-sidebar:   0 0% 8%;
+    --app-card:      0 0% 13%;
+    --app-surface:   0 0% 15%;
+    --app-fg:        0 0% 93%;
+    --app-muted:     0 0% 64%;
+    --app-soft:      0 0% 82%;
     --app-line:      0 0% 100%;
-    --app-primary:   187 100% 44%;
+    --app-primary:   0 0% 93%;     /* graphite: active and selected states are white */
     --app-intent:    170 78% 50%;
     --app-success:   152 78% 48%;
     --app-info:      234 92% 76%;
@@ -67,28 +66,28 @@
     --companion-bezel-edge:  240 5% 26%;   /* device frame highlight  */
     --companion-island:      0 0% 0%;      /* dynamic island          */
 
-    --background:        230 40% 4%;
-    --background-darker: 228 33% 7%;
-    --foreground:        240 26% 95%;   /* #eeeef5 cool white */
+    --background:        0 0% 10%;
+    --background-darker: 0 0% 8%;
+    --foreground:        0 0% 93%;     /* #ededed */
 
-    --card:               228 30% 12%;
-    --card-foreground:    240 26% 95%;
-    --popover:            228 33% 7%;
-    --popover-foreground: 240 26% 95%;
+    --card:               0 0% 13%;
+    --card-foreground:    0 0% 93%;
+    --popover:            0 0% 12%;
+    --popover-foreground: 0 0% 93%;
 
-    --muted:            228 24% 14%;
-    --muted-foreground: 240 9% 64%;     /* AA-headroom bump from 57% */
+    --muted:            0 0% 16%;
+    --muted-foreground: 0 0% 64%;
 
     /* ── Brand pair + signature gradient ───────────────────────────────── */
     --brand-cyan:   188 78% 52%;        /* #1ccbe2 */
     --brand-violet: 268 56% 66%;        /* #a374db */
 
     --primary:            188 78% 52%;
-    --primary-foreground: 230 40% 4%;
+    --primary-foreground: 0 0% 8%;
     --secondary:            268 56% 66%;
-    --secondary-foreground: 230 40% 4%;
+    --secondary-foreground: 0 0% 8%;
     --accent:             188 78% 56%;
-    --accent-foreground:  230 40% 4%;
+    --accent-foreground:  0 0% 8%;
     --accent-cyan:        188 78% 52%;
 
     /* 3-stop sweep so the violet is actually visible (near-equal teals read flat) */
@@ -109,12 +108,12 @@
     --accent-danger:  0 72% 58%;        /* reserved for Security BLOCK */
     --accent-info:    188 78% 52%;
     --destructive:            0 72% 58%;
-    --destructive-foreground: 240 26% 95%;
+    --destructive-foreground: 0 0% 93%;
 
     /* ── Hairline — dark + low opacity (the #1 amateur-dark tell, fixed) ── */
-    --border:    228 20% 16%;
-    --hairline:  228 20% 16%;
-    --input:     228 24% 14%;
+    --border:    0 0% 18%;
+    --hairline:  0 0% 18%;
+    --input:     0 0% 16%;
     --ring:      188 78% 52%;
 
     /* ── Radius scale ──────────────────────────────────────────────────── */
@@ -125,22 +124,22 @@
     /* ── Glow tokens (elevation = surface + hairline; glow used sparingly) ─ */
     --glow-brand:    0 24px 60px -20px hsl(var(--brand-cyan) / 0.40);
     --glow-violet:   0 24px 60px -20px hsl(var(--brand-violet) / 0.35);
-    --glow-elevated: 0 8px 24px -12px hsl(230 44% 2% / 0.6);
+    --glow-elevated: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
 
     /* ── Motion ────────────────────────────────────────────────────────── */
     --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
     --reveal-distance: 12px;
     --reveal-duration: 700ms;
 
-    --glass-bg: 228 30% 12% / 0.5;
-    --glass-border: 228 20% 40% / 0.22;
+    --glass-bg: 0 0% 13% / 0.5;
+    --glass-border: 0 0% 40% / 0.22;
 
     /* ── DEPRECATED aliases → new tokens (keep ~1 release) ─────────────── */
-    --dracula-bg:      230 40% 4%;
-    --dracula-darker:  228 33% 7%;
-    --dracula-current: 228 24% 14%;
-    --dracula-fg:      240 26% 95%;
-    --dracula-comment: 240 9% 60%;
+    --dracula-bg:      0 0% 10%;
+    --dracula-darker:  0 0% 8%;
+    --dracula-current: 0 0% 16%;
+    --dracula-fg:      0 0% 93%;
+    --dracula-comment: 0 0% 60%;
     --dracula-cyan:    188 80% 60%;
     --dracula-green:   150 64% 52%;
     --dracula-orange:  38 92% 60%;
@@ -150,85 +149,14 @@
     --dracula-yellow:  46 90% 62%;
 
     /* ── Sidebar (docs) ────────────────────────────────────────────────── */
-    --sidebar-background: 230 40% 4%;
-    --sidebar-foreground: 240 26% 95%;
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 93%;
     --sidebar-primary: 188 78% 52%;
-    --sidebar-primary-foreground: 230 40% 4%;
-    --sidebar-accent: 228 24% 14%;
-    --sidebar-accent-foreground: 240 26% 95%;
-    --sidebar-border: 228 20% 16%;
+    --sidebar-primary-foreground: 0 0% 8%;
+    --sidebar-accent: 0 0% 16%;
+    --sidebar-accent-foreground: 0 0% 93%;
+    --sidebar-border: 0 0% 18%;
     --sidebar-ring: 188 78% 52%;
-  }
-
-  :root[data-theme="light"] {
-    --surface-0: 220 33% 99%;
-    --surface-1: 220 26% 96%;
-    --surface-2: 0 0% 100%;             /* cards pure white, elevated by hairline */
-    --surface-3: 220 22% 94%;
-    --rail:      229 12% 64%;
-
-    --background:        220 33% 99%;
-    --background-darker: 220 26% 96%;
-    --foreground:        228 22% 12%;
-
-    --card:               0 0% 100%;
-    --card-foreground:    228 22% 12%;
-    --popover:            0 0% 100%;
-    --popover-foreground: 228 22% 12%;
-    --muted:            220 24% 93%;
-    --muted-foreground: 228 10% 38%;
-
-    /* Accents darkened to clear 4.5:1 as inline text on the light canvas */
-    --brand-cyan:   190 95% 27%;
-    --brand-violet: 268 60% 46%;
-
-    --primary:            190 95% 27%;
-    --primary-foreground: 0 0% 100%;
-    --secondary:            220 24% 92%;
-    --secondary-foreground: 228 22% 12%;
-    --accent:             190 95% 27%;
-    --accent-foreground:  0 0% 100%;
-    --accent-cyan:        190 95% 27%;
-
-    --gradient-primary: linear-gradient(120deg, hsl(190 90% 32%), hsl(245 70% 50%), hsl(268 60% 50%));
-    --gradient-primary-hover: linear-gradient(120deg, hsl(190 92% 28%), hsl(245 72% 46%), hsl(268 62% 46%));
-    --gradient-brand-text: linear-gradient(120deg, hsl(190 92% 30%), hsl(268 62% 48%));
-    --gradient-brand-soft: linear-gradient(120deg, hsl(190 80% 40% / 0.12), hsl(268 60% 55% / 0.12));
-
-    --accent-success: 150 70% 30%;
-    --accent-warning: 35 92% 38%;
-    --accent-danger:  0 72% 44%;
-    --accent-info:    190 95% 27%;
-    --destructive:            0 72% 44%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border:    228 16% 86%;
-    --hairline:  228 16% 86%;
-    --input:     220 24% 92%;
-    --ring:      190 95% 27%;
-
-    --glow-brand:    0 24px 60px -24px hsl(var(--brand-cyan) / 0.22);
-    --glow-violet:   0 24px 60px -24px hsl(var(--brand-violet) / 0.20);
-    --glow-elevated: 0 10px 30px -16px hsl(228 30% 40% / 0.22);
-
-    --glass-bg: 220 30% 99% / 0.7;
-    --glass-border: 228 16% 50% / 0.16;
-
-    --dracula-bg:      220 33% 99%;
-    --dracula-darker:  220 26% 96%;
-    --dracula-current: 220 18% 90%;
-    --dracula-fg:      228 22% 12%;
-    --dracula-comment: 228 14% 36%;
-    --dracula-cyan:    190 95% 27%;
-    --dracula-green:   150 70% 28%;
-    --dracula-orange:  30 95% 36%;
-    --dracula-pink:    330 75% 42%;
-    --dracula-purple:  268 62% 48%;
-    --dracula-red:     0 72% 44%;
-    --dracula-yellow:  42 92% 32%;
-
-    --sidebar-primary: 190 95% 27%;
-    --sidebar-ring: 190 95% 27%;
   }
 
   /* Companion replica, Light appearance (AppPalette light). Scoped to the
@@ -361,23 +289,6 @@
   .terminal ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.6); }
 
   /* Keep code blocks dark-on-light readable in light mode */
-  :root[data-theme="light"] .terminal,
-  :root[data-theme="light"] .docs-prose pre {
-    --dracula-darker: 228 30% 8%;
-    --dracula-current: 228 26% 14%;
-    --dracula-fg: 240 26% 95%;
-    --dracula-comment: 240 11% 60%;
-    --dracula-cyan: 188 90% 72%;
-    --dracula-green: 150 64% 60%;
-    --dracula-orange: 38 92% 66%;
-    --dracula-pink: 268 70% 76%;
-    --dracula-purple: 268 70% 78%;
-    --dracula-red: 0 80% 70%;
-    --dracula-yellow: 46 90% 70%;
-    background-color: hsl(228 30% 8%);
-    border-color: hsl(228 20% 30% / 0.5);
-  }
-
   /* ── HTTP method badges (API Reference docs) ── */
   .badge-get    { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-cyan/10 text-dracula-cyan border border-dracula-cyan/30; }
   .badge-post   { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-green/10 text-dracula-green border border-dracula-green/30; }
