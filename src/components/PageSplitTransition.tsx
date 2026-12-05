@@ -1,156 +1,26 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { FRAMES, MASK_H, MASK_W, renderSandFrames, type SandBlobs } from "@/lib/sand-frames";
 
 const DURATION_MS = 1500;
-/** How long the halves take to disintegrate completely. */
-const DISSOLVE_MS = 1300;
-
-// ── Disintegration ───────────────────────────────────────────────────────────
-// The frames (src/lib/sand-frames.ts) are drawn once in a worker, so loading the
-// page never stutters, kept as short blob URLs and decoded up front: an
-// undecoded mask would hide a half outright. A click never waits long for
-// them; until they are ready the halves just part.
-/** Farthest a grain slides (px) before it vanishes. */
-const SLIDE_PX = 150;
-/** On-screen height of one map tile; index.css `mask-size` uses the same. */
-const TILE_PX = 240;
-
-type Frames = { mask: string[]; slide: string[] };
-type SandFrames = { left: Frames; right: Frames; keep: HTMLImageElement[] };
-let framesReady: Promise<SandFrames | null> | null = null;
-let framesNow: SandFrames | null = null;
-
-/** Runs work when the page is idle (Safari has no requestIdleCallback). */
-function idle(run: () => void) {
-  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 2500 });
-  else window.setTimeout(run, 1200);
-}
-
-async function blobsInWorker(slide: boolean): Promise<SandBlobs | null> {
-  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return null;
-  const worker = new Worker(new URL("../lib/sand-frames.worker.ts", import.meta.url), { type: "module" });
-  try {
-    return await new Promise<SandBlobs | null>((resolve) => {
-      worker.onmessage = (event: MessageEvent<{ frames: SandBlobs | null }>) => resolve(event.data.frames);
-      worker.onerror = () => resolve(null);
-      worker.postMessage({ slide });
-    });
-  } finally {
-    worker.terminate();
-  }
-}
-
-async function blobsOnPage(slide: boolean): Promise<SandBlobs | null> {
-  const canvas = document.createElement("canvas");
-  canvas.width = MASK_W;
-  canvas.height = MASK_H;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null; // no canvas (tests, very old engines): the halves just part
-  const toBlob = () => new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/png"));
-  return renderSandFrames(ctx, toBlob, { slide, yieldEvery: () => new Promise((r) => idle(() => r())) });
-}
-
-async function buildFrames(): Promise<SandFrames | null> {
-  if (!canSlideGrains()) return null; // the light version draws no frames
-  const slide = true;
-  const blobs = (await blobsInWorker(slide).catch(() => null)) ?? (await blobsOnPage(slide));
-  if (!blobs) return null;
-  const urls = (list: Blob[]) => list.map((blob) => URL.createObjectURL(blob));
-  const left = { mask: urls(blobs.left.mask), slide: urls(blobs.left.slide) };
-  const right = { mask: urls(blobs.right.mask), slide: urls(blobs.right.slide) };
-  const keep = [...left.mask, ...left.slide, ...right.mask, ...right.slide].map((src) => {
-    const image = new Image();
-    image.src = src;
-    return image;
-  });
-  await Promise.all(keep.map((image) => (typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined)));
-  framesNow = { left, right, keep };
-  return framesNow;
-}
-
-/** Starts drawing the frames once the page is idle (idempotent). */
-function loadMasks() {
-  framesReady ??= new Promise<SandFrames | null>((resolve) => {
-    idle(() => { buildFrames().then(resolve, () => resolve(null)); });
-  });
-  return framesReady;
-}
-
-/** Per half, a filter that slides each grain by its displacement-map frame. */
-function sandFilters(halfWidth: number): SVGSVGElement {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("width", "0");
-  svg.setAttribute("height", "0");
-  svg.setAttribute("aria-hidden", "true");
-  svg.classList.add("page-split__filters");
-  for (const side of ["left", "right"] as const) {
-    const filter = document.createElementNS(ns, "filter");
-    filter.id = `page-split-sand-${side}`;
-    filter.setAttribute("filterUnits", "userSpaceOnUse");
-    filter.setAttribute("primitiveUnits", "userSpaceOnUse");
-    filter.setAttribute("x", "0");
-    filter.setAttribute("y", "0");
-    filter.setAttribute("width", String(halfWidth));
-    filter.setAttribute("height", String(window.innerHeight));
-    filter.setAttribute("color-interpolation-filters", "sRGB");
-    filter.innerHTML =
-      `<feImage x="0" y="0" width="${halfWidth}" height="${TILE_PX}" preserveAspectRatio="none" result="frame"/>` +
-      `<feTile in="frame" result="map"/>` +
-      `<feDisplacementMap in="SourceGraphic" in2="map" scale="${SLIDE_PX * 2}" xChannelSelector="R" yChannelSelector="G"/>`;
-    svg.append(filter);
-  }
-  return svg;
-}
 
 /**
- * The sand runs an SVG filter and a mask over each half on every frame change.
- * Chromium draws them on the GPU; WebKit and Gecko draw them on the CPU, where
- * it costs 100–350 ms frames (measured in WebKit), so they get a light version.
+ * The disintegration: each half carries one fixed mask three halves wide —
+ * [solid | a band of grains thinning out | clear] — that sweeps across it from
+ * the cut outwards while the half drifts away. A mask position and a transform
+ * are all that change, so the engine never repaints the copy of the page under
+ * it (per-frame masks or filters cost 50–80 ms frames on a large screen). The
+ * masks are fetched and decoded up front: an unloaded mask would hide a half.
  */
-function canSlideGrains() {
-  return typeof navigator !== "undefined" && navigator.vendor === "Google Inc.";
-}
-
-/** Plays the disintegration on both halves: grains slide sideways and go. */
-function dissolve(layer: HTMLElement, halves: HTMLElement[], frames: SandFrames | null) {
-  // WebKit and Gecko repaint a masked half on every mask change, on the CPU:
-  // there the halves only part and fade, which the compositor does alone.
-  if (!canSlideGrains()) {
-    layer.classList.add("is-light");
-    return;
-  }
-  if (!frames) return;
-  let images: SVGFEImageElement[] = [];
-  if (canSlideGrains()) {
-    const halfWidth = halves[0]?.getBoundingClientRect().width || window.innerWidth / 2;
-    const filters = sandFilters(halfWidth);
-    layer.append(filters);
-    images = [...filters.querySelectorAll("feImage")];
-    halves.forEach((half, side) => { half.style.filter = `url(#page-split-sand-${side === 0 ? "left" : "right"})`; });
-  }
-  const start = performance.now();
-  let shown = -1;
-  const step = (now: number) => {
-    const progress = Math.min(1, (now - start) / DISSOLVE_MS);
-    const index = Math.min(FRAMES - 1, Math.floor(progress * FRAMES));
-    if (index === shown) {
-      if (progress < 1) requestAnimationFrame(step);
-      return;
-    }
-    shown = index;
-    halves.forEach((half, side) => {
-      const run = side === 0 ? frames.left : frames.right;
-      const mask = `url("${run.mask[index]}")`;
-      half.style.setProperty("-webkit-mask-image", mask);
-      half.style.setProperty("mask-image", mask);
-      images[side]?.setAttribute("href", run.slide[index]);
-    });
-    if (progress < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+const MASKS = ["/fx/sand-left.png", "/fx/sand-right.png"];
+let masksReady: Promise<unknown> | null = null;
+function loadMasks() {
+  masksReady ??= Promise.all(MASKS.map((src) => {
+    const image = new Image();
+    image.src = src;
+    return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
+  }));
+  return masksReady;
 }
 
 /**
@@ -250,9 +120,7 @@ export function splitsOnTheWayTo(url: URL, current: Location) {
 async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
   const root = document.getElementById("root");
   if (!root) return go();
-  // Never hold the click: use the frames if they are ready, else just part.
-  void loadMasks();
-  const frames = framesNow;
+  await loadMasks();
   const layer = document.createElement("div");
   layer.className = "page-split";
   layer.setAttribute("aria-hidden", "true");
@@ -290,7 +158,6 @@ async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
   await settle();
   document.documentElement.dataset.pageSplit = "";
   layer.classList.add("is-open");
-  dissolve(layer, [...layer.querySelectorAll<HTMLElement>(".page-split__half")], frames);
   window.setTimeout(() => {
     layer.remove();
     delete document.documentElement.dataset.pageSplit;
