@@ -47,23 +47,24 @@
     --app-high:      10 78% 60%;
 
     /* ── Specrails Companion replica (phone demo) ──────────────────────────
-     * Mirrors specrails-companion `lib/core/theme.dart` AppPalette (dark).
+     * Mirrors specrails-companion `lib/core/theme.dart` AppPalette (dark =
+     * graphite, like the desktop app).
      * The replica's own Light toggle swaps them via
      * `[data-companion-theme="light"]` below; the site theme never does. */
-    --companion-bg:          232 40% 4%;   /* #06070E background     */
-    --companion-surface:     230 33% 7%;   /* #0C0E18 surface        */
-    --companion-surface-alt: 228 32% 12%;  /* #151929 surfaceAlt     */
-    --companion-primary:     188 78% 52%;  /* #25CAE4 primary        */
-    --companion-on-primary:  232 40% 4%;
-    --companion-secondary:   268 56% 66%;  /* #A578D9 secondary      */
-    --companion-success:     150 64% 45%;  /* #29BC73 success        */
-    --companion-warning:     38 92% 55%;   /* #F6AA23 warning        */
-    --companion-danger:      0 72% 58%;    /* #E14747 danger         */
-    --companion-fg:          240 28% 95%;  /* #EFEFF6 textPrimary    */
-    --companion-muted:       240 9% 64%;   /* #9B9BAC textMuted      */
-    --companion-border:      229 20% 16%;  /* #212432 border         */
-    --companion-bezel:       240 6% 9%;    /* device frame            */
-    --companion-bezel-edge:  240 5% 26%;   /* device frame highlight  */
+    --companion-bg:          0 0% 10%;     /* #1a1a1a background     */
+    --companion-surface:     0 0% 13%;     /* #212121 surface        */
+    --companion-surface-alt: 0 0% 16%;     /* #292929 surfaceAlt     */
+    --companion-primary:     0 0% 93%;     /* #ededed primary (white) */
+    --companion-on-primary:  0 0% 10%;
+    --companion-secondary:   0 0% 70%;     /* #b3b3b3 secondary      */
+    --companion-success:     145 52% 56%;  /* success                */
+    --companion-warning:     36 85% 62%;   /* warning                */
+    --companion-danger:      0 72% 68%;    /* danger                 */
+    --companion-fg:          0 0% 93%;     /* #ededed textPrimary    */
+    --companion-muted:       0 0% 64%;     /* #a3a3a3 textMuted      */
+    --companion-border:      0 0% 18%;     /* #2e2e2e border         */
+    --companion-bezel:       0 0% 9%;      /* device frame            */
+    --companion-bezel-edge:  0 0% 26%;     /* device frame highlight  */
     --companion-island:      0 0% 0%;      /* dynamic island          */
 
     --background:        0 0% 10%;
@@ -161,9 +162,9 @@
     --companion-bg:          240 33% 99%;  /* #FCFCFD */
     --companion-surface:     0 0% 100%;    /* #FFFFFF */
     --companion-surface-alt: 216 24% 96%;  /* #F2F4F7 */
-    --companion-primary:     190 95% 30%;  /* #047D95 */
+    --companion-primary:     0 0% 10%;     /* #1a1a1a (monochrome) */
     --companion-on-primary:  0 0% 100%;
-    --companion-secondary:   267 58% 47%;  /* #7132BC */
+    --companion-secondary:   0 0% 38%;     /* #616161 */
     --companion-success:     148 70% 30%;  /* #178249 */
     --companion-warning:     35 92% 38%;   /* #BA7008 */
     --companion-danger:      0 72% 44%;    /* #C11F1F */
