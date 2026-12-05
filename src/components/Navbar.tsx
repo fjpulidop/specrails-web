@@ -6,7 +6,7 @@ import {
   Sun,
   Moon,
   Menu,
-  Download as DownloadIcon,
+  ArrowDown,
 } from "lucide-react";
 import { DocsDropdown } from "@/components/DocsDropdown";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -142,13 +142,12 @@ const Navbar = () => {
           {/* Group 5: the ONE primary CTA */}
           <Button
             asChild
-            variant="gradient"
-            size="sm"
-            className="ml-1 rounded-full"
+            size="lg"
+            className="ml-1 h-12 rounded-full bg-foreground px-6 text-background hover:bg-foreground/90"
           >
             <Link to="/download">
-              <DownloadIcon className="w-4 h-4" />
               {nav.download}
+              <ArrowDown className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>
         </div>
@@ -251,12 +250,11 @@ const Navbar = () => {
                 <SheetClose asChild>
                   <Button
                     asChild
-                    variant="gradient"
-                    className="flex-1 h-11 cta-sheen"
+                    className="flex-1 h-11 rounded-full bg-foreground text-background hover:bg-foreground/90"
                   >
                     <Link to="/download">
-                      <DownloadIcon className="w-4 h-4" />
                       {nav.download}
+                      <ArrowDown className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </Button>
                 </SheetClose>
