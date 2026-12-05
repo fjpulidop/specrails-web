@@ -574,7 +574,21 @@
     @apply absolute left-0 w-full;
     top: var(--split-y, 0px);
   }
+  /* The copies are stills: nothing inside them may animate (see freeze()). */
+  .page-split__page *,
+  .page-split__page *::before,
+  .page-split__page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
   /* The halves only part a little: the grains themselves run off. */
+  /* Light version (WebKit, Gecko): part and fade, compositor only. */
+  .page-split.is-light .page-split__half {
+    transition:
+      transform 1100ms cubic-bezier(0.5, 0, 0.75, 0.4),
+      opacity 900ms cubic-bezier(0.4, 0, 1, 1) 150ms;
+  }
+  .page-split.is-open.is-light .page-split__half { opacity: 0; }
   .page-split.is-open .page-split__half--left { transform: translateX(-35%); }
   .page-split.is-open .page-split__half--right { transform: translateX(35%); }
   .page-split__filters { @apply absolute; }

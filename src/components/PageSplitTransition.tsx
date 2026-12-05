@@ -53,7 +53,8 @@ async function blobsOnPage(slide: boolean): Promise<SandBlobs | null> {
 }
 
 async function buildFrames(): Promise<SandFrames | null> {
-  const slide = canSlideGrains();
+  if (!canSlideGrains()) return null; // the light version draws no frames
+  const slide = true;
   const blobs = (await blobsInWorker(slide).catch(() => null)) ?? (await blobsOnPage(slide));
   if (!blobs) return null;
   const urls = (list: Blob[]) => list.map((blob) => URL.createObjectURL(blob));
@@ -105,10 +106,9 @@ function sandFilters(halfWidth: number): SVGSVGElement {
 }
 
 /**
- * The sideways slide runs an SVG filter over each half on every frame change.
- * Chromium draws it on the GPU; WebKit and Gecko draw SVG filters on HTML on the
- * CPU, where it costs 100–350 ms frames (measured in WebKit), so they get the
- * disintegration alone.
+ * The sand runs an SVG filter and a mask over each half on every frame change.
+ * Chromium draws them on the GPU; WebKit and Gecko draw them on the CPU, where
+ * it costs 100–350 ms frames (measured in WebKit), so they get a light version.
  */
 function canSlideGrains() {
   return typeof navigator !== "undefined" && navigator.vendor === "Google Inc.";
@@ -116,6 +116,12 @@ function canSlideGrains() {
 
 /** Plays the disintegration on both halves: grains slide sideways and go. */
 function dissolve(layer: HTMLElement, halves: HTMLElement[], frames: SandFrames | null) {
+  // WebKit and Gecko repaint a masked half on every mask change, on the CPU:
+  // there the halves only part and fade, which the compositor does alone.
+  if (!canSlideGrains()) {
+    layer.classList.add("is-light");
+    return;
+  }
   if (!frames) return;
   let images: SVGFEImageElement[] = [];
   if (canSlideGrains()) {
@@ -173,6 +179,27 @@ function pruneOffscreen(original: Element, copy: Element, depth = 0) {
       pruneOffscreen(element, twin, depth + 1);
     }
   }
+}
+
+/**
+ * Makes a copy truly still: its SVG (SMIL) animations stop and its media never
+ * plays (CSS animations and transitions are stopped by index.css). Anything
+ * moving inside a copy repaints the whole half on every tick, which WebKit
+ * pays for with 250–400 ms frames.
+ */
+function freeze(copy: HTMLElement) {
+  copy.querySelectorAll("svg").forEach((svg) => {
+    try { (svg as SVGSVGElement).pauseAnimations(); } catch { /* not an outer svg */ }
+  });
+  copy.querySelectorAll("animate, animateTransform, animateMotion, set").forEach((node) => node.remove());
+  copy.querySelectorAll("video, audio, iframe").forEach((media) => {
+    const still = document.createElement("div");
+    const rect = media.getBoundingClientRect();
+    still.className = (media as HTMLElement).className;
+    still.style.width = `${rect.width || (media as HTMLElement).offsetWidth}px`;
+    still.style.height = `${rect.height || (media as HTMLElement).offsetHeight}px`;
+    media.replaceWith(still);
+  });
 }
 
 /** Copies what canvases show (cloneNode leaves them blank). */
@@ -241,6 +268,7 @@ async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
     page.inert = true;
     copyCanvases(root, page);
     pruneOffscreen(root, page);
+    freeze(page);
     // A viewport-sized frame is the containing block of the copy's fixed
     // elements, so the navbar sits where it did on screen in both halves.
     const viewport = document.createElement("div");
@@ -250,19 +278,40 @@ async function splitInto(go: () => void, preload?: () => Promise<unknown>) {
     layer.append(half);
   }
   document.body.append(layer);
-  // Load the next page before this one opens, so it is there to step into.
+  // All the heavy work happens behind the still copies, before anything moves:
+  // load the next page, render it and let the engine paint it. Only then does
+  // the split open, so its frames carry nothing but the animation itself.
   await preload?.().catch(() => undefined);
-  document.documentElement.dataset.pageSplit = "";
+  await nextFrame();
   go();
   window.scrollTo({ top: 0, behavior: "instant" });
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    layer.classList.add("is-open");
-    dissolve(layer, [...layer.querySelectorAll<HTMLElement>(".page-split__half")], frames);
-  }));
+  await nextFrame();
+  await nextFrame();
+  await settle();
+  document.documentElement.dataset.pageSplit = "";
+  layer.classList.add("is-open");
+  dissolve(layer, [...layer.querySelectorAll<HTMLElement>(".page-split__half")], frames);
   window.setTimeout(() => {
     layer.remove();
     delete document.documentElement.dataset.pageSplit;
   }, DURATION_MS + 50);
+}
+
+/** The next frame, or 50 ms if the engine holds frames back (never hangs). */
+const nextFrame = () => new Promise<void>((resolve) => {
+  const timer = window.setTimeout(resolve, 50);
+  requestAnimationFrame(() => { window.clearTimeout(timer); resolve(); });
+});
+
+/** Waits (briefly) for a frame that arrives on time, i.e. the engine caught up. */
+async function settle(limit = 6) {
+  let last = performance.now();
+  for (let i = 0; i < limit; i++) {
+    await nextFrame();
+    const now = performance.now();
+    if (now - last < 24) return;
+    last = now;
+  }
 }
 
 /**
