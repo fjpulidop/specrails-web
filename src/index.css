@@ -534,3 +534,26 @@
   @keyframes reduced-surface-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes reduced-surface-out { from { opacity: 1; } to { opacity: 0; } }
 }
+
+/* ── Download arrival: the screen opens down the middle (SplitReveal) ───── */
+@layer components {
+  .split-reveal {
+    @apply pointer-events-none fixed inset-0 z-[70];
+  }
+  .split-reveal__half {
+    @apply absolute inset-y-0 w-1/2 overflow-hidden bg-background;
+    animation: split-reveal-left 800ms cubic-bezier(0.76, 0, 0.24, 1) 300ms forwards;
+  }
+  .split-reveal__half--left { @apply left-0; }
+  .split-reveal__half--right {
+    @apply right-0;
+    animation-name: split-reveal-right;
+  }
+  /* The mark sits across the seam, so each half carries one half of it. */
+  .split-reveal__mark { @apply absolute top-1/2; }
+  .split-reveal__mark--left { @apply right-0 -translate-y-1/2 translate-x-1/2; }
+  .split-reveal__mark--right { @apply left-0 -translate-y-1/2 -translate-x-1/2; }
+
+  @keyframes split-reveal-left { to { transform: translateX(-100%); } }
+  @keyframes split-reveal-right { to { transform: translateX(100%); } }
+}
