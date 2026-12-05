@@ -70,7 +70,7 @@ export function ProductHero() {
         <h1 className="text-[clamp(2.6rem,5.3vw,4.7rem)] font-semibold leading-[1.06] tracking-[-0.055em]">
           {c.title}
           <br />
-          <span className="text-brand-cyan">{c.accent}</span>
+          <span className="text-muted-foreground">{c.accent}</span>
         </h1>
         <div className="pb-1">
           <p className="max-w-xl text-pretty text-base leading-relaxed text-muted-foreground lg:text-lg">

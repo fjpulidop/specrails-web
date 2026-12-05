@@ -5,7 +5,7 @@
 /*
  * specrails.dev design system — derived from the brand icon:
  *   graphite    #1a1a1a → #1f1f1f → #262626
- *   signature   cyan #1ccbe2 → violet #a374db
+ *   monochrome  white #ededed, grey #b3b3b3 (no hue outside states)
  *   neutral rail #7a7f96
  *
  * Token layer is role-based (surface ladder + brand pair + semantic).
@@ -78,35 +78,31 @@
     --muted:            0 0% 16%;
     --muted-foreground: 0 0% 64%;
 
-    /* ── Brand pair + signature gradient ───────────────────────────────── */
-    --brand-cyan:   188 78% 52%;        /* #1ccbe2 */
-    --brand-violet: 268 56% 66%;        /* #a374db */
+    /* ── Accent pair — monochrome (graphite): the mark is flat white and the
+     * site carries no hue outside functional states. The token names stay so
+     * components keep resolving. ─────────────────────────────────────── */
+    --brand-cyan:   0 0% 93%;           /* was #1ccbe2: now the white accent */
+    --brand-violet: 0 0% 70%;           /* was #a374db: now the grey accent  */
 
-    --primary:            188 78% 52%;
+    --primary:            0 0% 93%;
     --primary-foreground: 0 0% 8%;
-    --secondary:            268 56% 66%;
+    --secondary:            0 0% 70%;
     --secondary-foreground: 0 0% 8%;
-    --accent:             188 78% 56%;
+    --accent:             0 0% 93%;
     --accent-foreground:  0 0% 8%;
-    --accent-cyan:        188 78% 52%;
+    --accent-cyan:        0 0% 93%;
 
-    /* 3-stop sweep so the violet is actually visible (near-equal teals read flat) */
-    --gradient-primary: linear-gradient(120deg,
-      hsl(188 80% 52%) 0%,
-      hsl(212 70% 60%) 45%,
-      hsl(268 56% 66%) 100%);
-    --gradient-primary-hover: linear-gradient(120deg,
-      hsl(188 84% 47%) 0%,
-      hsl(212 74% 55%) 45%,
-      hsl(268 60% 61%) 100%);
-    --gradient-brand-text: linear-gradient(120deg, hsl(188 90% 62%), hsl(268 66% 74%));
-    --gradient-brand-soft: linear-gradient(120deg, hsl(188 70% 50% / 0.16), hsl(268 50% 60% / 0.16));
+    /* Monochrome: the old cyan→violet sweeps resolve to white → grey. */
+    --gradient-primary: linear-gradient(120deg, hsl(0 0% 95%) 0%, hsl(0 0% 82%) 100%);
+    --gradient-primary-hover: linear-gradient(120deg, hsl(0 0% 100%) 0%, hsl(0 0% 88%) 100%);
+    --gradient-brand-text: linear-gradient(120deg, hsl(0 0% 96%), hsl(0 0% 70%));
+    --gradient-brand-soft: linear-gradient(120deg, hsl(0 0% 100% / 0.08), hsl(0 0% 100% / 0.03));
 
     /* ── Semantic colors (functional roles only — never decorative prose) ─ */
     --accent-success: 150 64% 45%;
     --accent-warning: 38 92% 55%;
     --accent-danger:  0 72% 58%;        /* reserved for Security BLOCK */
-    --accent-info:    188 78% 52%;
+    --accent-info:    0 0% 80%;
     --destructive:            0 72% 58%;
     --destructive-foreground: 0 0% 93%;
 
@@ -114,7 +110,7 @@
     --border:    0 0% 18%;
     --hairline:  0 0% 18%;
     --input:     0 0% 16%;
-    --ring:      188 78% 52%;
+    --ring:      0 0% 70%;
 
     /* ── Radius scale ──────────────────────────────────────────────────── */
     --radius:        0.75rem;   /* inputs / buttons */
@@ -122,8 +118,8 @@
     --radius-frame:  1.5rem;    /* product / window frames */
 
     /* ── Glow tokens (elevation = surface + hairline; glow used sparingly) ─ */
-    --glow-brand:    0 24px 60px -20px hsl(var(--brand-cyan) / 0.40);
-    --glow-violet:   0 24px 60px -20px hsl(var(--brand-violet) / 0.35);
+    --glow-brand:    0 24px 60px -20px hsl(0 0% 0% / 0.55);
+    --glow-violet:   0 24px 60px -20px hsl(0 0% 0% / 0.45);
     --glow-elevated: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
 
     /* ── Motion ────────────────────────────────────────────────────────── */
@@ -151,12 +147,12 @@
     /* ── Sidebar (docs) ────────────────────────────────────────────────── */
     --sidebar-background: 0 0% 10%;
     --sidebar-foreground: 0 0% 93%;
-    --sidebar-primary: 188 78% 52%;
+    --sidebar-primary: 0 0% 93%;
     --sidebar-primary-foreground: 0 0% 8%;
     --sidebar-accent: 0 0% 16%;
     --sidebar-accent-foreground: 0 0% 93%;
     --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 188 78% 52%;
+    --sidebar-ring: 0 0% 70%;
   }
 
   /* Companion replica, Light appearance (AppPalette light). Scoped to the
