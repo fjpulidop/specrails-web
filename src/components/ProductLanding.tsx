@@ -340,7 +340,7 @@ export function DocumentationShowcase() {
   const { languageId, content } = useI18n();
   const c = PRODUCT_COPY[languageId];
   return (
-    <section className="mx-auto mb-20 grid max-w-6xl gap-6 rounded-2xl border border-border bg-surface-1 p-7 sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
+    <section className="mx-auto mb-20 mt-16 grid max-w-6xl gap-6 rounded-2xl border border-border bg-surface-1 p-7 sm:mb-28 sm:mt-24 sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
       <div>
         <BookOpen className="mb-5 h-5 w-5 text-brand-cyan" aria-hidden="true" />
         <h2 className="text-balance text-2xl font-medium tracking-tight">{c.docsTitle}</h2>
