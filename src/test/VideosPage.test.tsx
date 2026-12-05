@@ -56,12 +56,12 @@ describe("VideosPage", () => {
     expect(en.videos[VIDEOS[1].id].title).toBe("Add a project");
   });
 
-  it("features Ep. 1 (Add a project) without loading the player until asked", () => {
+  it("features Ep. 0 (the teaser) without loading the player until asked", () => {
     const { container } = renderPage();
-    expect(FEATURED_EPISODE).toBe(1);
+    expect(FEATURED_EPISODE).toBe(0);
     expect(screen.getByRole("heading", { level: 1, name: en.title })).toBeVisible();
     expect(container.querySelector("iframe")).toBeNull();
-    expect(screen.getByRole("heading", { level: 2, name: en.videos.ep6.title })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 2, name: en.videos.ep0.title })).toBeVisible();
   });
 
   it("loads the episode player in the site language when played, and closes it", () => {
@@ -89,7 +89,7 @@ describe("VideosPage", () => {
     expect(container.querySelector('a[href^="/videos/"]')).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: en.fullscreen }));
     const iframe = container.querySelector("iframe");
-    expect(iframe).toHaveAttribute("src", "/videos/specrails-ep6.html?lang=en&embed=1");
+    expect(iframe).toHaveAttribute("src", "/videos/specrails-ep0.html?lang=en&embed=1");
     expect(request).toHaveBeenCalledTimes(1);
     delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
   });
@@ -158,12 +158,13 @@ describe("VideosPage", () => {
 
   it("links to the previous and next available episodes", () => {
     const { container } = renderPage();
-    /* From the featured Ep. 1, back to the teaser and on to Ep. 2. */
+    /* The featured teaser has no previous episode; on to Ep. 1, then back. */
+    expect(screen.queryByRole("button", { name: new RegExp(`^${en.prevEpisode}:`) })).toBeNull();
+    const next = screen.getByRole("button", { name: `${en.nextEpisode}: ${en.videos.ep6.title}` });
+    fireEvent.click(next);
+    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep6.html?lang=en&embed=1");
+    expect(screen.getByRole("button", { name: `${en.prevEpisode}: ${en.videos.ep0.title}` })).toBeVisible();
     expect(screen.getByRole("button", { name: `${en.nextEpisode}: ${en.videos.ep1.title}` })).toBeVisible();
-    const prev = screen.getByRole("button", { name: `${en.prevEpisode}: ${en.videos.ep0.title}` });
-    fireEvent.click(prev);
-    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep0.html?lang=en&embed=1");
-    expect(screen.getByRole("button", { name: `${en.nextEpisode}: ${en.videos.ep6.title}` })).toBeVisible();
   });
 
   it("lists every episode and marks only the unavailable ones as coming soon", () => {

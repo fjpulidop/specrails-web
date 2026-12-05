@@ -32,8 +32,8 @@ export const VIDEOS: VideoEntry[] = [
   { id: "ep5", episode: 6, src: "/videos/specrails-ep5.html", duration: "1:23" },
 ];
 
-/** The episode the Learn page opens on: the first lesson after the teaser. */
-export const FEATURED_EPISODE = 1;
+/** The episode the Learn page opens on: the teaser, the series' way in. */
+export const FEATURED_EPISODE = 0;
 
 export interface VideosCopy {
   nav: string;
