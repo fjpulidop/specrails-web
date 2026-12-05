@@ -546,34 +546,22 @@
     /* A transform makes each half the containing block of the clone's fixed
        elements (the navbar stays at the top of its half). */
     transform: translateX(0);
-    /* As each half slides out, its edge at the cut disintegrates: a mask two
-       widths wide ([opaque | a grain band one third wide | clear]) slides in
-       until the grain gradient covers the inner third of the half. */
-    -webkit-mask-size: 200% 240px;
-    mask-size: 200% 240px;
+    /* The disintegration masks are drawn and played from script
+       (PageSplitTransition): each frame is tiled down the half. */
+    -webkit-mask-size: 100% 240px;
+    mask-size: 100% 240px;
     -webkit-mask-repeat: repeat-y;
     mask-repeat: repeat-y;
-    /* The halves drift apart slowly, so the crumbling edge stays on screen. */
-    transition:
-      transform 1500ms cubic-bezier(0.45, 0, 0.2, 1),
-      -webkit-mask-position 700ms cubic-bezier(0.2, 0, 0.3, 1),
-      mask-position 700ms cubic-bezier(0.2, 0, 0.3, 1);
+    /* The halves drift apart slowly, so the disintegration stays on screen. */
+    transition: transform 1500ms cubic-bezier(0.5, 0, 0.75, 0.4);
   }
   .page-split__half--left {
     @apply left-0;
     box-shadow: 24px 0 48px -24px hsl(0 0% 0% / 0.7);
-    -webkit-mask-image: url("/fx/split-left.png");
-    mask-image: url("/fx/split-left.png");
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
   }
   .page-split__half--right {
     @apply right-0;
     box-shadow: -24px 0 48px -24px hsl(0 0% 0% / 0.7);
-    -webkit-mask-image: url("/fx/split-right.png");
-    mask-image: url("/fx/split-right.png");
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
   }
   .page-split__viewport {
     @apply absolute left-0 top-0 h-screen w-screen overflow-hidden;
@@ -584,16 +572,10 @@
     @apply absolute left-0 w-full;
     top: var(--split-y, 0px);
   }
-  .page-split.is-open .page-split__half--left {
-    transform: translateX(-100%);
-    -webkit-mask-position: 33.3% 0;
-    mask-position: 33.3% 0;
-  }
-  .page-split.is-open .page-split__half--right {
-    transform: translateX(100%);
-    -webkit-mask-position: 66.7% 0;
-    mask-position: 66.7% 0;
-  }
+  /* The halves only part a little: the grains themselves run off. */
+  .page-split.is-open .page-split__half--left { transform: translateX(-35%); }
+  .page-split.is-open .page-split__half--right { transform: translateX(35%); }
+  .page-split__filters { @apply absolute; }
 
   /* …and the next page comes forward from behind it. */
   html[data-page-split] #root {
