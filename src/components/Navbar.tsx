@@ -83,14 +83,14 @@ const Navbar = () => {
       )}
     >
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8 xl:px-0">
-        {/* Logo — permanent specrails wordmark (always visible). */}
+        {/* Logo — the Specrails mark (always visible). */}
         <a
           href="/"
           data-logo="nav"
           className="flex items-center"
-          aria-label="specrails home"
+          aria-label="Specrails"
         >
-          <SpecrailsLogo height={42} />
+          <SpecrailsLogo height={28} />
         </a>
 
         {/* Desktop nav — tidy groups + single gradient CTA */}

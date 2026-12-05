@@ -51,7 +51,7 @@ export default function FooterSection() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-7 border-y border-border py-6">
           <Link to="/" aria-label="Specrails">
-            <SpecrailsLogo height={36} />
+            <SpecrailsLogo height={24} />
           </Link>
           <nav
             className="flex flex-wrap gap-x-6 gap-y-3"
