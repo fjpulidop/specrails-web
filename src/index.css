@@ -4,8 +4,8 @@
 
 /*
  * specrails.dev design system — derived from the brand icon:
- *   navy panel  #05060c → #0c0e18 → #141828
- *   signature   cyan #1ccbe2 → violet #a374db
+ *   graphite    #1a1a1a → #1f1f1f → #262626
+ *   monochrome  white #ededed, grey #b3b3b3 (no hue outside states)
  *   neutral rail #7a7f96
  *
  * Token layer is role-based (surface ladder + brand pair + semantic).
@@ -16,26 +16,25 @@
 @layer base {
   :root {
     /* ── Surface ladder (dark) — cards step UP from the page ───────────── */
-    --surface-0: 230 40% 4%;     /* #05060c  page background        */
-    --surface-1: 228 33% 7%;     /* #0c0e18  section bands          */
-    --surface-2: 228 30% 12%;    /* #141828  elevated cards/frames  */
-    --surface-3: 228 24% 16%;    /* hover / active elevated surface */
-    --rail:      229 12% 53%;    /* #7a7f96  neutral graphic rails  */
+    --surface-0: 0 0% 10%;       /* #1a1a1a  page background (graphite) */
+    --surface-1: 0 0% 12%;       /* #1f1f1f  section bands          */
+    --surface-2: 0 0% 15%;       /* #262626  elevated cards/frames  */
+    --surface-3: 0 0% 18%;       /* hover / active elevated surface */
+    --rail:      0 0% 50%;       /* neutral graphic rails           */
 
     /* ── Specrails Desktop replica (interactive demos) ─────────────────────
-     * Mirrors specrails-desktop client `[data-theme="specrails"]` tokens.
-     * Deliberately NOT overridden by the light theme: the demos are framed
-     * replicas of the app window, which ships in this dark theme. */
-    --app-bg:        240 33% 4%;
-    --app-chrome:    240 43% 2%;
-    --app-sidebar:   240 31% 5%;
-    --app-card:      240 30% 8%;
-    --app-surface:   238 28% 11%;
-    --app-fg:        240 20% 95%;
-    --app-muted:     240 13% 62%;
-    --app-soft:      240 14% 82%;
+     * Mirrors specrails-desktop client `[data-theme="graphite"]` tokens, the
+     * app's default theme: the demos are framed replicas of its window. */
+    --app-bg:        0 0% 10%;
+    --app-chrome:    0 0% 10%;
+    --app-sidebar:   0 0% 8%;
+    --app-card:      0 0% 13%;
+    --app-surface:   0 0% 15%;
+    --app-fg:        0 0% 93%;
+    --app-muted:     0 0% 64%;
+    --app-soft:      0 0% 82%;
     --app-line:      0 0% 100%;
-    --app-primary:   187 100% 44%;
+    --app-primary:   0 0% 93%;     /* graphite: active and selected states are white */
     --app-intent:    170 78% 50%;
     --app-success:   152 78% 48%;
     --app-info:      234 92% 76%;
@@ -48,74 +47,71 @@
     --app-high:      10 78% 60%;
 
     /* ── Specrails Companion replica (phone demo) ──────────────────────────
-     * Mirrors specrails-companion `lib/core/theme.dart` AppPalette (dark).
+     * Mirrors specrails-companion `lib/core/theme.dart` AppPalette (dark =
+     * graphite, like the desktop app).
      * The replica's own Light toggle swaps them via
      * `[data-companion-theme="light"]` below; the site theme never does. */
-    --companion-bg:          232 40% 4%;   /* #06070E background     */
-    --companion-surface:     230 33% 7%;   /* #0C0E18 surface        */
-    --companion-surface-alt: 228 32% 12%;  /* #151929 surfaceAlt     */
-    --companion-primary:     188 78% 52%;  /* #25CAE4 primary        */
-    --companion-on-primary:  232 40% 4%;
-    --companion-secondary:   268 56% 66%;  /* #A578D9 secondary      */
-    --companion-success:     150 64% 45%;  /* #29BC73 success        */
-    --companion-warning:     38 92% 55%;   /* #F6AA23 warning        */
-    --companion-danger:      0 72% 58%;    /* #E14747 danger         */
-    --companion-fg:          240 28% 95%;  /* #EFEFF6 textPrimary    */
-    --companion-muted:       240 9% 64%;   /* #9B9BAC textMuted      */
-    --companion-border:      229 20% 16%;  /* #212432 border         */
-    --companion-bezel:       240 6% 9%;    /* device frame            */
-    --companion-bezel-edge:  240 5% 26%;   /* device frame highlight  */
+    --companion-bg:          0 0% 10%;     /* #1a1a1a background     */
+    --companion-surface:     0 0% 13%;     /* #212121 surface        */
+    --companion-surface-alt: 0 0% 16%;     /* #292929 surfaceAlt     */
+    --companion-primary:     0 0% 93%;     /* #ededed primary (white) */
+    --companion-on-primary:  0 0% 10%;
+    --companion-secondary:   0 0% 70%;     /* #b3b3b3 secondary      */
+    --companion-success:     145 52% 56%;  /* success                */
+    --companion-warning:     36 85% 62%;   /* warning                */
+    --companion-danger:      0 72% 68%;    /* danger                 */
+    --companion-fg:          0 0% 93%;     /* #ededed textPrimary    */
+    --companion-muted:       0 0% 64%;     /* #a3a3a3 textMuted      */
+    --companion-border:      0 0% 18%;     /* #2e2e2e border         */
+    --companion-bezel:       0 0% 9%;      /* device frame            */
+    --companion-bezel-edge:  0 0% 26%;     /* device frame highlight  */
     --companion-island:      0 0% 0%;      /* dynamic island          */
 
-    --background:        230 40% 4%;
-    --background-darker: 228 33% 7%;
-    --foreground:        240 26% 95%;   /* #eeeef5 cool white */
+    --background:        0 0% 10%;
+    --background-darker: 0 0% 8%;
+    --foreground:        0 0% 93%;     /* #ededed */
 
-    --card:               228 30% 12%;
-    --card-foreground:    240 26% 95%;
-    --popover:            228 33% 7%;
-    --popover-foreground: 240 26% 95%;
+    --card:               0 0% 13%;
+    --card-foreground:    0 0% 93%;
+    --popover:            0 0% 12%;
+    --popover-foreground: 0 0% 93%;
 
-    --muted:            228 24% 14%;
-    --muted-foreground: 240 9% 64%;     /* AA-headroom bump from 57% */
+    --muted:            0 0% 16%;
+    --muted-foreground: 0 0% 64%;
 
-    /* ── Brand pair + signature gradient ───────────────────────────────── */
-    --brand-cyan:   188 78% 52%;        /* #1ccbe2 */
-    --brand-violet: 268 56% 66%;        /* #a374db */
+    /* ── Accent pair — monochrome (graphite): the mark is flat white and the
+     * site carries no hue outside functional states. The token names stay so
+     * components keep resolving. ─────────────────────────────────────── */
+    --brand-cyan:   0 0% 93%;           /* was #1ccbe2: now the white accent */
+    --brand-violet: 0 0% 70%;           /* was #a374db: now the grey accent  */
 
-    --primary:            188 78% 52%;
-    --primary-foreground: 230 40% 4%;
-    --secondary:            268 56% 66%;
-    --secondary-foreground: 230 40% 4%;
-    --accent:             188 78% 56%;
-    --accent-foreground:  230 40% 4%;
-    --accent-cyan:        188 78% 52%;
+    --primary:            0 0% 93%;
+    --primary-foreground: 0 0% 8%;
+    --secondary:            0 0% 70%;
+    --secondary-foreground: 0 0% 8%;
+    --accent:             0 0% 93%;
+    --accent-foreground:  0 0% 8%;
+    --accent-cyan:        0 0% 93%;
 
-    /* 3-stop sweep so the violet is actually visible (near-equal teals read flat) */
-    --gradient-primary: linear-gradient(120deg,
-      hsl(188 80% 52%) 0%,
-      hsl(212 70% 60%) 45%,
-      hsl(268 56% 66%) 100%);
-    --gradient-primary-hover: linear-gradient(120deg,
-      hsl(188 84% 47%) 0%,
-      hsl(212 74% 55%) 45%,
-      hsl(268 60% 61%) 100%);
-    --gradient-brand-text: linear-gradient(120deg, hsl(188 90% 62%), hsl(268 66% 74%));
-    --gradient-brand-soft: linear-gradient(120deg, hsl(188 70% 50% / 0.16), hsl(268 50% 60% / 0.16));
+    /* Monochrome: the old cyan→violet sweeps resolve to white → grey. */
+    --gradient-primary: linear-gradient(120deg, hsl(0 0% 95%) 0%, hsl(0 0% 82%) 100%);
+    --gradient-primary-hover: linear-gradient(120deg, hsl(0 0% 100%) 0%, hsl(0 0% 88%) 100%);
+    --gradient-brand-text: linear-gradient(120deg, hsl(0 0% 96%), hsl(0 0% 70%));
+    --gradient-brand-soft: linear-gradient(120deg, hsl(0 0% 100% / 0.08), hsl(0 0% 100% / 0.03));
 
     /* ── Semantic colors (functional roles only — never decorative prose) ─ */
     --accent-success: 150 64% 45%;
     --accent-warning: 38 92% 55%;
     --accent-danger:  0 72% 58%;        /* reserved for Security BLOCK */
-    --accent-info:    188 78% 52%;
+    --accent-info:    0 0% 80%;
     --destructive:            0 72% 58%;
-    --destructive-foreground: 240 26% 95%;
+    --destructive-foreground: 0 0% 93%;
 
     /* ── Hairline — dark + low opacity (the #1 amateur-dark tell, fixed) ── */
-    --border:    228 20% 16%;
-    --hairline:  228 20% 16%;
-    --input:     228 24% 14%;
-    --ring:      188 78% 52%;
+    --border:    0 0% 18%;
+    --hairline:  0 0% 18%;
+    --input:     0 0% 16%;
+    --ring:      0 0% 70%;
 
     /* ── Radius scale ──────────────────────────────────────────────────── */
     --radius:        0.75rem;   /* inputs / buttons */
@@ -123,24 +119,24 @@
     --radius-frame:  1.5rem;    /* product / window frames */
 
     /* ── Glow tokens (elevation = surface + hairline; glow used sparingly) ─ */
-    --glow-brand:    0 24px 60px -20px hsl(var(--brand-cyan) / 0.40);
-    --glow-violet:   0 24px 60px -20px hsl(var(--brand-violet) / 0.35);
-    --glow-elevated: 0 8px 24px -12px hsl(230 44% 2% / 0.6);
+    --glow-brand:    0 24px 60px -20px hsl(0 0% 0% / 0.55);
+    --glow-violet:   0 24px 60px -20px hsl(0 0% 0% / 0.45);
+    --glow-elevated: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
 
     /* ── Motion ────────────────────────────────────────────────────────── */
     --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
     --reveal-distance: 12px;
     --reveal-duration: 700ms;
 
-    --glass-bg: 228 30% 12% / 0.5;
-    --glass-border: 228 20% 40% / 0.22;
+    --glass-bg: 0 0% 13% / 0.5;
+    --glass-border: 0 0% 40% / 0.22;
 
     /* ── DEPRECATED aliases → new tokens (keep ~1 release) ─────────────── */
-    --dracula-bg:      230 40% 4%;
-    --dracula-darker:  228 33% 7%;
-    --dracula-current: 228 24% 14%;
-    --dracula-fg:      240 26% 95%;
-    --dracula-comment: 240 9% 60%;
+    --dracula-bg:      0 0% 10%;
+    --dracula-darker:  0 0% 8%;
+    --dracula-current: 0 0% 16%;
+    --dracula-fg:      0 0% 93%;
+    --dracula-comment: 0 0% 60%;
     --dracula-cyan:    188 80% 60%;
     --dracula-green:   150 64% 52%;
     --dracula-orange:  38 92% 60%;
@@ -150,85 +146,14 @@
     --dracula-yellow:  46 90% 62%;
 
     /* ── Sidebar (docs) ────────────────────────────────────────────────── */
-    --sidebar-background: 230 40% 4%;
-    --sidebar-foreground: 240 26% 95%;
-    --sidebar-primary: 188 78% 52%;
-    --sidebar-primary-foreground: 230 40% 4%;
-    --sidebar-accent: 228 24% 14%;
-    --sidebar-accent-foreground: 240 26% 95%;
-    --sidebar-border: 228 20% 16%;
-    --sidebar-ring: 188 78% 52%;
-  }
-
-  :root[data-theme="light"] {
-    --surface-0: 220 33% 99%;
-    --surface-1: 220 26% 96%;
-    --surface-2: 0 0% 100%;             /* cards pure white, elevated by hairline */
-    --surface-3: 220 22% 94%;
-    --rail:      229 12% 64%;
-
-    --background:        220 33% 99%;
-    --background-darker: 220 26% 96%;
-    --foreground:        228 22% 12%;
-
-    --card:               0 0% 100%;
-    --card-foreground:    228 22% 12%;
-    --popover:            0 0% 100%;
-    --popover-foreground: 228 22% 12%;
-    --muted:            220 24% 93%;
-    --muted-foreground: 228 10% 38%;
-
-    /* Accents darkened to clear 4.5:1 as inline text on the light canvas */
-    --brand-cyan:   190 95% 27%;
-    --brand-violet: 268 60% 46%;
-
-    --primary:            190 95% 27%;
-    --primary-foreground: 0 0% 100%;
-    --secondary:            220 24% 92%;
-    --secondary-foreground: 228 22% 12%;
-    --accent:             190 95% 27%;
-    --accent-foreground:  0 0% 100%;
-    --accent-cyan:        190 95% 27%;
-
-    --gradient-primary: linear-gradient(120deg, hsl(190 90% 32%), hsl(245 70% 50%), hsl(268 60% 50%));
-    --gradient-primary-hover: linear-gradient(120deg, hsl(190 92% 28%), hsl(245 72% 46%), hsl(268 62% 46%));
-    --gradient-brand-text: linear-gradient(120deg, hsl(190 92% 30%), hsl(268 62% 48%));
-    --gradient-brand-soft: linear-gradient(120deg, hsl(190 80% 40% / 0.12), hsl(268 60% 55% / 0.12));
-
-    --accent-success: 150 70% 30%;
-    --accent-warning: 35 92% 38%;
-    --accent-danger:  0 72% 44%;
-    --accent-info:    190 95% 27%;
-    --destructive:            0 72% 44%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border:    228 16% 86%;
-    --hairline:  228 16% 86%;
-    --input:     220 24% 92%;
-    --ring:      190 95% 27%;
-
-    --glow-brand:    0 24px 60px -24px hsl(var(--brand-cyan) / 0.22);
-    --glow-violet:   0 24px 60px -24px hsl(var(--brand-violet) / 0.20);
-    --glow-elevated: 0 10px 30px -16px hsl(228 30% 40% / 0.22);
-
-    --glass-bg: 220 30% 99% / 0.7;
-    --glass-border: 228 16% 50% / 0.16;
-
-    --dracula-bg:      220 33% 99%;
-    --dracula-darker:  220 26% 96%;
-    --dracula-current: 220 18% 90%;
-    --dracula-fg:      228 22% 12%;
-    --dracula-comment: 228 14% 36%;
-    --dracula-cyan:    190 95% 27%;
-    --dracula-green:   150 70% 28%;
-    --dracula-orange:  30 95% 36%;
-    --dracula-pink:    330 75% 42%;
-    --dracula-purple:  268 62% 48%;
-    --dracula-red:     0 72% 44%;
-    --dracula-yellow:  42 92% 32%;
-
-    --sidebar-primary: 190 95% 27%;
-    --sidebar-ring: 190 95% 27%;
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 93%;
+    --sidebar-primary: 0 0% 93%;
+    --sidebar-primary-foreground: 0 0% 8%;
+    --sidebar-accent: 0 0% 16%;
+    --sidebar-accent-foreground: 0 0% 93%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 0 0% 70%;
   }
 
   /* Companion replica, Light appearance (AppPalette light). Scoped to the
@@ -237,9 +162,9 @@
     --companion-bg:          240 33% 99%;  /* #FCFCFD */
     --companion-surface:     0 0% 100%;    /* #FFFFFF */
     --companion-surface-alt: 216 24% 96%;  /* #F2F4F7 */
-    --companion-primary:     190 95% 30%;  /* #047D95 */
+    --companion-primary:     0 0% 10%;     /* #1a1a1a (monochrome) */
     --companion-on-primary:  0 0% 100%;
-    --companion-secondary:   267 58% 47%;  /* #7132BC */
+    --companion-secondary:   0 0% 38%;     /* #616161 */
     --companion-success:     148 70% 30%;  /* #178249 */
     --companion-warning:     35 92% 38%;   /* #BA7008 */
     --companion-danger:      0 72% 44%;    /* #C11F1F */
@@ -264,13 +189,34 @@
     scroll-behavior: smooth;
   }
 
-  /* Brand focus ring — deliberate, accessible, sitewide */
+  /* Focus ring — one sitewide ring: a 1.5 px light outline, offset from the
+     control so it never touches its edge. */
   :where(a, button, [role="button"], summary, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid hsl(var(--brand-cyan));
-    outline-offset: 2px;
-    box-shadow: 0 0 0 4px hsl(var(--brand-cyan) / 0.25);
+    outline: 1.5px solid hsl(var(--foreground) / 0.85);
+    outline-offset: 3px;
+    box-shadow: none;
     border-radius: inherit;
   }
+
+  /* Browser surfaces carry the graphite theme too. */
+  ::selection {
+    background: hsl(var(--foreground) / 0.22);
+    color: hsl(var(--foreground));
+  }
+  html {
+    caret-color: hsl(var(--foreground));
+    scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
+    scrollbar-width: thin;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--foreground) / 0.16);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--foreground) / 0.3); }
 }
 
 @layer components {
@@ -361,23 +307,6 @@
   .terminal ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.6); }
 
   /* Keep code blocks dark-on-light readable in light mode */
-  :root[data-theme="light"] .terminal,
-  :root[data-theme="light"] .docs-prose pre {
-    --dracula-darker: 228 30% 8%;
-    --dracula-current: 228 26% 14%;
-    --dracula-fg: 240 26% 95%;
-    --dracula-comment: 240 11% 60%;
-    --dracula-cyan: 188 90% 72%;
-    --dracula-green: 150 64% 60%;
-    --dracula-orange: 38 92% 66%;
-    --dracula-pink: 268 70% 76%;
-    --dracula-purple: 268 70% 78%;
-    --dracula-red: 0 80% 70%;
-    --dracula-yellow: 46 90% 70%;
-    background-color: hsl(228 30% 8%);
-    border-color: hsl(228 20% 30% / 0.5);
-  }
-
   /* ── HTTP method badges (API Reference docs) ── */
   .badge-get    { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-cyan/10 text-dracula-cyan border border-dracula-cyan/30; }
   .badge-post   { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-green/10 text-dracula-green border border-dracula-green/30; }
@@ -626,4 +555,77 @@
   [class*="animate-accordion-"] { animation: none !important; }
   @keyframes reduced-surface-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes reduced-surface-out { from { opacity: 1; } to { opacity: 0; } }
+}
+
+/* ── Page change: the current page splits down the middle ──────────────── */
+@layer components {
+  .page-split {
+    @apply pointer-events-none fixed inset-0 z-[80];
+  }
+  .page-split__half {
+    @apply absolute inset-y-0 w-1/2 overflow-hidden bg-background;
+    /* A transform makes each half the containing block of the clone's fixed
+       elements (the navbar stays at the top of its half). */
+    transform: translateX(0);
+    will-change: transform;
+    /* One fixed mask three halves wide — [solid | thinning grains | clear] —
+       sweeps across the half from the cut outwards (PageSplitTransition). */
+    -webkit-mask-size: 300% 240px;
+    mask-size: 300% 240px;
+    -webkit-mask-repeat: repeat-y;
+    mask-repeat: repeat-y;
+    transition:
+      transform 1500ms cubic-bezier(0.5, 0, 0.75, 0.4),
+      -webkit-mask-position 1300ms cubic-bezier(0.35, 0, 0.6, 1),
+      mask-position 1300ms cubic-bezier(0.35, 0, 0.6, 1);
+  }
+  .page-split__half--left {
+    @apply left-0;
+    -webkit-mask-image: url("/fx/sand-left.png");
+    mask-image: url("/fx/sand-left.png");
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+  .page-split__half--right {
+    @apply right-0;
+    -webkit-mask-image: url("/fx/sand-right.png");
+    mask-image: url("/fx/sand-right.png");
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  .page-split__viewport {
+    @apply absolute left-0 top-0 h-screen w-screen overflow-hidden;
+    transform: translateZ(0);
+  }
+  .page-split__half--right .page-split__viewport { left: -50vw; }
+  .page-split__page {
+    @apply absolute left-0 w-full;
+    top: var(--split-y, 0px);
+  }
+  /* The copies are stills: nothing inside them may animate (see freeze()). */
+  .page-split__page *,
+  .page-split__page *::before,
+  .page-split__page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .page-split.is-open .page-split__half--left {
+    transform: translateX(-30%);
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  .page-split.is-open .page-split__half--right {
+    transform: translateX(30%);
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+
+  /* …and the next page comes forward from behind it. */
+  html[data-page-split] #root {
+    animation: page-split-enter 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes page-split-enter {
+    from { transform: scale(0.94); opacity: 0.4; }
+    to { transform: none; opacity: 1; }
+  }
 }

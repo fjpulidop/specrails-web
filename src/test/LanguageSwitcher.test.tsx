@@ -70,7 +70,7 @@ describe("LanguageSwitcher", () => {
     renderSwitcher();
 
     await user.click(screen.getByRole("button", { name: /change language/i }));
-    fireEvent.mouseDown(document.body);
+    fireEvent.pointerDown(document.body);
 
     expect(
       screen.queryByRole("button", { name: /Español/i }),

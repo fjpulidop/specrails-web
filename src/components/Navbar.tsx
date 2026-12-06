@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  BookOpen,
   Github,
   Coffee,
-  Sun,
-  Moon,
   Menu,
-  Download as DownloadIcon,
+  ArrowDown,
 } from "lucide-react";
 import { DocsDropdown } from "@/components/DocsDropdown";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -18,7 +17,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/hooks/useTheme";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import SpecrailsLogo from "@/components/SpecrailsLogo";
@@ -30,7 +28,6 @@ import { VIDEOS_COPY } from "@/lib/videos-copy";
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { theme, toggle } = useTheme();
   const { content, languageId } = useI18n();
   const copy = PRODUCT_COPY[languageId];
   const { nav } = content;
@@ -41,26 +38,6 @@ const Navbar = () => {
     window.addEventListener("scroll", handler);
     return () => window.removeEventListener("scroll", handler);
   }, []);
-
-  const themeLabel = copy.theme;
-
-  const ThemeToggleBtn = ({ className }: { className?: string }) => (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={themeLabel}
-      className={cn(
-        "flex items-center justify-center w-11 h-11 rounded-lg bg-surface-2 border border-border/70 text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors flex-shrink-0",
-        className,
-      )}
-    >
-      {theme === "dark" ? (
-        <Sun className="w-4 h-4" />
-      ) : (
-        <Moon className="w-4 h-4" />
-      )}
-    </button>
-  );
 
   const navLinkClass =
     "text-sm text-muted-foreground hover:text-foreground transition-colors";
@@ -83,15 +60,23 @@ const Navbar = () => {
       )}
     >
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8 xl:px-0">
-        {/* Logo — permanent specrails wordmark (always visible). */}
-        <a
-          href="/"
+        {/* Logo — the Specrails mark (always visible). */}
+        <Link
+          to="/"
           data-logo="nav"
           className="flex items-center"
-          aria-label="specrails home"
+          aria-label="Specrails"
+          onClick={(event) => {
+            // Already on the landing page (maybe at a section, /#companion):
+            // glide back to the top instead of reloading it.
+            if (location.pathname !== "/") return;
+            event.preventDefault();
+            if (location.hash) history.replaceState(history.state, "", "/");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
         >
-          <SpecrailsLogo height={42} />
-        </a>
+          <SpecrailsLogo height={28} animated />
+        </Link>
 
         {/* Desktop nav — tidy groups + single gradient CTA */}
         <div className="hidden lg:flex items-center gap-1 lg:gap-2">
@@ -109,16 +94,13 @@ const Navbar = () => {
           )}
 
           {/* Group 3: docs */}
-          <span className="px-2">
-            <DocsDropdown />
-          </span>
+          <DocsDropdown />
 
           {/* divider */}
           <span className="mx-1 h-4 w-px bg-border/50" aria-hidden="true" />
 
           {/* Group 4: utilities (icon-only) */}
           <LanguageSwitcher />
-          <ThemeToggleBtn />
           <a
             href="https://ko-fi.com/D1D81Y002C"
             target="_blank"
@@ -142,21 +124,16 @@ const Navbar = () => {
           {/* Group 5: the ONE primary CTA */}
           <Button
             asChild
-            variant="gradient"
             size="sm"
-            className="ml-1 rounded-full"
+            className="ml-1 h-10 rounded-lg bg-foreground px-4 text-sm text-background hover:bg-foreground/90"
           >
-            <Link to="/download">
-              <DownloadIcon className="w-4 h-4" />
-              {nav.download}
-            </Link>
+            <Link to="/download">{nav.download}</Link>
           </Button>
         </div>
 
-        {/* Mobile: theme toggle + hamburger */}
+        {/* Mobile: language + hamburger */}
         <div className="flex lg:hidden items-center gap-2">
           <LanguageSwitcher />
-          <ThemeToggleBtn />
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
@@ -208,8 +185,9 @@ const Navbar = () => {
                 <SheetClose asChild>
                   <Link
                     to="/docs"
-                    className="flex items-center rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-surface-2 transition-colors"
+                    className="flex items-center gap-2 rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-surface-2 transition-colors"
                   >
+                    <BookOpen className="w-5 h-5" aria-hidden="true" />
                     {nav.docs}
                   </Link>
                 </SheetClose>
@@ -233,30 +211,16 @@ const Navbar = () => {
                 </a>
               </nav>
 
-              {/* Footer: theme toggle + gradient CTA */}
+              {/* Footer: the download CTA */}
               <div className="border-t border-border/30 px-6 py-5 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={toggle}
-                  aria-label={themeLabel}
-                  className="flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-surface-2 border border-border/70 text-sm text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors"
-                >
-                  {theme === "dark" ? (
-                    <Sun className="w-4 h-4" />
-                  ) : (
-                    <Moon className="w-4 h-4" />
-                  )}
-                  {copy.theme}
-                </button>
                 <SheetClose asChild>
                   <Button
                     asChild
-                    variant="gradient"
-                    className="flex-1 h-11 cta-sheen"
+                    className="flex-1 h-11 rounded-full bg-foreground text-background hover:bg-foreground/90"
                   >
                     <Link to="/download">
-                      <DownloadIcon className="w-4 h-4" />
                       {nav.download}
+                      <ArrowDown className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </Button>
                 </SheetClose>

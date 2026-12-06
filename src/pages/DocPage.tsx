@@ -31,13 +31,13 @@ export default function DocPage() {
       document.getElementById(id)?.scrollIntoView({block:'start'});
     } else window.scrollTo(0,0);
   },[loaded?.content,location.hash]);
-  if (!doc) return <div className="mx-auto max-w-3xl px-6 py-12"><h1 className="mb-4 text-3xl font-bold">{copy.notFound}</h1><p className="mb-6 text-muted-foreground">{copy.notFoundBody}</p><Link to="/docs" className="text-brand-cyan underline underline-offset-4">{copy.overview}</Link></div>;
+  if (!doc) return <div className="mx-auto max-w-3xl px-6 py-12"><h1 className="mb-4 text-3xl font-semibold">{copy.notFound}</h1><p className="mb-6 text-muted-foreground">{copy.notFoundBody}</p><Link to="/docs" className="text-brand-cyan underline underline-offset-4">{copy.overview}</Link></div>;
   const {prev,next} = getAdjacentDocs(slug,languageId);
   return <div className="mx-auto flex w-full max-w-6xl gap-10 px-5 py-8 md:px-10 md:py-12">
     <div className="min-w-0 flex-1">
       <nav aria-label={copy.breadcrumb} className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Link to="/docs" className="hover:text-brand-cyan">{copy.label}</Link><ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /><span>{doc.section}</span></nav>
       {doc.isFallback && <p role="note" className="mb-6 flex items-start gap-3 rounded-xl border border-brand-cyan/30 bg-brand-cyan/5 p-4 text-sm leading-relaxed text-foreground"><Languages className="mt-0.5 h-4 w-4 shrink-0 text-brand-cyan" aria-hidden="true" />{copy.fallback}</p>}
-      {loaded?.error ? <div role="alert" className="rounded-xl border border-border bg-surface-1 p-6"><h1 className="mb-4 text-2xl font-bold" lang={doc.contentLanguage}>{doc.title}</h1><p className="mb-4 text-muted-foreground">{copy.failed}</p><Button onClick={() => setAttempt(v=>v+1)}>{copy.retry}</Button></div>
+      {loaded?.error ? <div role="alert" className="rounded-xl border border-border bg-surface-1 p-6"><h1 className="mb-4 text-2xl font-semibold" lang={doc.contentLanguage}>{doc.title}</h1><p className="mb-4 text-muted-foreground">{copy.failed}</p><Button onClick={() => setAttempt(v=>v+1)}>{copy.retry}</Button></div>
       : loaded?.content === undefined ? <p role="status" className="py-12 text-muted-foreground">{copy.loading}</p>
       : <>
         <div className="mb-8 xl:hidden"><Collapsible key={key}><CollapsibleTrigger className="group flex w-full items-center justify-between rounded-xl border border-border bg-surface-1 px-4 py-3 text-sm font-medium">{copy.contents}<ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></CollapsibleTrigger><CollapsibleContent className="px-2 py-4"><TableOfContents variant="compact" contentKey={key} /></CollapsibleContent></Collapsible></div>

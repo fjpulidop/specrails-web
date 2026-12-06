@@ -96,7 +96,7 @@ export default function DownloadPage() {
       <main id="download-content" className="mx-auto max-w-6xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40">
         <header className="max-w-3xl">
           <p className="eyebrow text-brand-cyan">SPECRAILS DESKTOP · MIT</p>
-          <h1 className="mt-5 text-4xl font-medium leading-tight tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">{copy.title}</h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{copy.intro}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
             {release && <span className="font-mono text-foreground">v{release.version}</span>}
@@ -107,19 +107,19 @@ export default function DownloadPage() {
           {state.status !== "ready" && <p role={state.status === "error" ? "alert" : "status"} className="mt-6 rounded-xl border border-border bg-surface-1 px-4 py-3 text-sm leading-relaxed text-muted-foreground">{state.status === "loading" ? copy.loading : copy.error}</p>}
         </header>
         <section aria-labelledby="download-platforms" className="mt-14">
-          <h2 id="download-platforms" className="text-xl font-medium tracking-tight">{copy.platforms}</h2>
+          <h2 id="download-platforms" className="text-xl font-semibold tracking-tight">{copy.platforms}</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{copy.architecture}</p>
           <div className="mt-6 grid gap-5 md:grid-cols-3">{PLATFORMS.map(platform => <PlatformCard key={platform.key} platform={platform} state={state} copy={copy} />)}</div>
           <p className="mt-6 flex max-w-3xl items-start gap-3 text-sm leading-relaxed text-muted-foreground"><PackageCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-cyan" aria-hidden="true" /><span>{copy.included}</span></p>
         </section>
         <section className="mt-12 grid gap-6 border-t border-border pt-10 md:grid-cols-2">
           <div className="rounded-2xl border border-border bg-surface-1 p-6 sm:p-7">
-            <BookOpen className="mb-5 h-5 w-5 text-brand-cyan" aria-hidden="true" /><h2 className="text-xl font-medium">{copy.learnTitle}</h2>
+            <BookOpen className="mb-5 h-5 w-5 text-brand-cyan" aria-hidden="true" /><h2 className="text-xl font-semibold">{copy.learnTitle}</h2>
             <p className="mb-6 mt-3 text-sm leading-relaxed text-muted-foreground">{copy.learnBody}</p>
             <Button asChild variant="outline" className="rounded-full"><Link to="/docs/getting-started">{content.nav.docs}<ArrowRight aria-hidden="true" /></Link></Button>
           </div>
           <div className="rounded-2xl border border-border bg-surface-1 p-6 sm:p-7">
-            <Github className="mb-5 h-5 w-5 text-brand-cyan" aria-hidden="true" /><h2 className="text-xl font-medium">{copy.source}</h2>
+            <Github className="mb-5 h-5 w-5 text-brand-cyan" aria-hidden="true" /><h2 className="text-xl font-semibold">{copy.source}</h2>
             <p className="mb-6 mt-3 text-sm leading-relaxed text-muted-foreground">{copy.sourceBody}</p>
             <Button asChild variant="outline" className="rounded-full"><a href={SOURCE_URL}>{content.nav.github}<ExternalLink aria-hidden="true" /></a></Button>
           </div>

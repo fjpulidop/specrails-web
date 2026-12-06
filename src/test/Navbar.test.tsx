@@ -17,7 +17,8 @@ describe("Navbar", () => {
     renderNavbar();
     const logo = document.querySelector("[data-logo='nav']");
     expect(logo).toBeInTheDocument();
-    expect(logo?.textContent).toContain("specrails");
+    expect(logo).toHaveAttribute("aria-label", "Specrails");
+    expect(logo?.querySelector("svg")).toBeInTheDocument();
   });
 
   it("renders a GitHub link pointing to specrails-desktop", () => {

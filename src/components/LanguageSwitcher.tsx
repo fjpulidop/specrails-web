@@ -16,12 +16,14 @@ export function LanguageSwitcher({
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (event: MouseEvent) => {
+    // pointerdown, not mousedown: other menus (Radix) cancel the compatibility
+    // mouse events, which left this one open beside them.
+    const onDown = (event: PointerEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setOpen(false);
       }
     };
-    document.addEventListener("mousedown", onDown);
+    document.addEventListener("pointerdown", onDown);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
@@ -30,7 +32,7 @@ export function LanguageSwitcher({
     };
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -51,7 +53,7 @@ export function LanguageSwitcher({
         aria-expanded={open}
         aria-controls={open ? choicesId : undefined}
         title={`${content.language.label}: ${LANGUAGES[languageId].nativeName}`}
-        className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-border/70 bg-surface-2 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground"
+        className={cn("flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground", open && "bg-surface-2 text-foreground")}
       >
         <Languages className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -59,7 +61,7 @@ export function LanguageSwitcher({
       {open && (
         <div
           id={choicesId}
-          className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-xl border border-border/50 bg-popover p-1.5 shadow-xl"
+          className="absolute right-0 top-full z-50 mt-2 flex w-52 flex-col gap-1 overflow-hidden rounded-xl border border-border/50 bg-popover p-1.5 shadow-xl"
         >
           {LANGUAGE_IDS.map((id) => {
             const language = LANGUAGES[id];

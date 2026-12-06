@@ -85,6 +85,8 @@ A full-bleed `<canvas>` behind the hero content showing:
 
 ## Change 3 — Logo & icon system
 
+> **Superseded.** The three-rail logo files were removed from this bundle. The current brand mark (gradient pill with a negative-space arrow, no wordmark) lives in `src/components/SpecrailsLogo.tsx` and `public/favicon.svg`.
+
 ### The mark
 Three stacked "rails": two thin rails top & bottom, one **bold center rail** with the word **`specrails`** knocked out (cut out, showing the background through the letters) in `JetBrains Mono`, weight 500, centered, filling the rail width. At small sizes the text drops and it reduces to three clean bars (middle one accent-colored).
 
