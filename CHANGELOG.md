@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.0](https://github.com/fjpulidop/specrails-web/compare/v1.22.0...v1.23.0) (2026-12-06)
+
+
+### Features
+
+* **brand:** new Specrails mark across the site ([#242](https://github.com/fjpulidop/specrails-web/issues/242)) ([c5fa1d2](https://github.com/fjpulidop/specrails-web/commit/c5fa1d24f22099b1be683f5ed696655f7717be6c))
+
 ## [1.22.0](https://github.com/fjpulidop/specrails-web/compare/v1.21.2...v1.22.0) (2026-12-05)
 
 
