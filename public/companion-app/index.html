@@ -18,8 +18,9 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <!-- An app, not a page: no pinch or double-tap zoom; content may reach the rounded corners (Flutter pads the safe area). -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- An app, not a page: no pinch or double-tap zoom. No viewport-fit=cover: the web engine does not
+       read the safe-area insets, so the page stays clear of the home indicator and the notch. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="description" content="Talk to your Specrails missions from any device. Follow live work, steer your agent, or switch to the Board.">
   <meta name="theme-color" content="#1A1A1A">
 
@@ -73,6 +74,6 @@
   <!-- Dark splash shown while Flutter boots (its canvas covers this once it
        renders) — avoids the white loading flash on iOS standalone. -->
   <div id="loading"><img src="icons/Icon-192.png" alt="Specrails"></div>
-  <script src="flutter_bootstrap.js?v=d90ed0845cd4c4d4" async></script>
+  <script src="flutter_bootstrap.js?v=d768566bf6c04300" async></script>
 </body>
 </html>
