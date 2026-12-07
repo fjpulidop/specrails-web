@@ -18,7 +18,8 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- An app, not a page: no pinch or double-tap zoom; content may reach the rounded corners (Flutter pads the safe area). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Talk to your Specrails missions from any device. Follow live work, steer your agent, or switch to the Board.">
   <meta name="theme-color" content="#1A1A1A">
 
@@ -26,6 +27,12 @@
        Let Safari reserve the status bar; do not draw a translucent bar over Flutter. -->
   <style>
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background-color: var(--companion-background, #1A1A1A); }
+    /* No browser gestures under the app's own: no pull-to-refresh or rubber-band
+       of the page, no double-tap zoom, no text-selection callout or grey tap
+       flash on long-press (the app draws its own menus and highlights). */
+    html, body { position: fixed; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    /* Flutter's hidden text-input elements keep native editing (caret, selection, paste). */
+    input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: manipulation; }
     #loading {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
       background-color: var(--companion-background, #1A1A1A);
@@ -66,6 +73,6 @@
   <!-- Dark splash shown while Flutter boots (its canvas covers this once it
        renders) — avoids the white loading flash on iOS standalone. -->
   <div id="loading"><img src="icons/Icon-192.png" alt="Specrails"></div>
-  <script src="flutter_bootstrap.js?v=56b657c23774d039" async></script>
+  <script src="flutter_bootstrap.js?v=c7ead00b3ca240a3" async></script>
 </body>
 </html>
