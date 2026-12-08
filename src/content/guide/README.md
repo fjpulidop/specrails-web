@@ -4,12 +4,12 @@ The public guide is curated from the Desktop implementation and its internal doc
 
 ## Update an article
 
-1. Verify the behavior against the corresponding Desktop source and current capability contract. Useful starting points are Desktop `README.md` and `docs/multi-repo-projects.md`, `docs/agent-live-steering.md`, and `docs/internals/browser-login-popups.md`, plus the mobile gateway and process-history implementation.
-2. Update the matching English and Spanish files. Preserve existing route keys when changing the title. Put `<!-- guide-revision: mission-first-v1 -->` on the first line only when that article describes the current workflow.
-3. Translate the changed essential journeys in French, German, Portuguese, Italian, Chinese and Japanese. For other articles, remove the current revision marker from a translation that has become stale: the reader will receive the current English article with an explicit notice. Never mark an old translation current just to remove that notice.
+1. Verify the behavior against the corresponding Desktop source and current capability contract. Useful starting points are Desktop's own `docs/guide/<language>/` (often the most detailed, but check it against the code: parts of it lag behind), `docs/agents/mcp.md`, and the client locales in `client/src/locales/<language>/*.json`, which hold the exact UI labels for each language.
+2. Update the English file first, then the same file in every other language. Preserve existing route keys when changing the title. Put `<!-- guide-revision: mission-first-v1 -->` on the first line only when that article describes the current workflow.
+3. Translate the change into Spanish, French, German, Portuguese, Italian, Chinese and Japanese, naturally and with each language's existing terminology. If a translation cannot be updated in the same change, remove its revision marker: the reader then receives the current English article with an explicit notice. Never mark an old translation current just to remove that notice.
 4. Run `npm run docs:sync`, `npm run docs:check`, `npm run test:docs-sync` and the documentation tests. Commit `docs-generated.json`, `docs-loaders.ts` and `public/sitemap.xml` with the articles.
 
-English and Spanish currently cover all 36 articles. The other six languages cover the overview, first mission and delivery review. Older translated files remain preserved in source but are excluded from the current catalog unless their revision marker matches. Interface text is localized independently in `lib/docs-copy.ts`.
+All eight languages currently cover all 42 articles. A translation without the current revision marker stays in source but is excluded from the catalog. New articles also need the expected count and the last route in `src/test/docs-registry.test.ts` updated. Interface text is localized independently in `lib/docs-copy.ts`.
 
 ## Routes and synchronization
 
