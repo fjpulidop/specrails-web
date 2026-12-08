@@ -105,12 +105,12 @@ const en: ProductCopy = {
   ],
   loopNote:
     "Built-in loops to get started. A visual builder to make the process yours.",
-  companionTitle: "Your mission, within reach.",
+  companionTitle: "Keep the work moving from your phone.",
   companionBody:
-    "Pair Companion with Desktop to follow missions, send instructions, browse project files and operate rails from your phone. Implement processes every spec on a rail in one run.",
+    "Specrails Companion is the phone and tablet app for your own Specrails Desktop. Decide deliveries, answer what needs you, steer missions while the agent writes, recover stopped runs and start the next mission, under the same rules and confirmations as Desktop.",
   companionCta: "Open Companion",
   companionNote:
-    "Desktop runs the work and must remain online. Mission controls require a compatible Desktop and a paired device with access to all projects.",
+    "Companion pairs with your Desktop over an encrypted direct connection: no cloud workspace, no Companion account. Desktop does the work, must stay on and needs its latest release. Notifications are local, while the app is open.",
   docsTitle: "Understand the workflow. Make it your own.",
   docsBody:
     "Practical guides for your first mission, multi-repository projects, loops, review and working from your phone.",
@@ -191,12 +191,12 @@ const es: ProductCopy = {
   ],
   loopNote:
     "Loops de serie para empezar. Un constructor visual para adaptarlos a tu proceso.",
-  companionTitle: "Tu misión, al alcance de la mano.",
+  companionTitle: "Que el trabajo siga avanzando desde tu móvil.",
   companionBody:
-    "Vincula Companion con Desktop para seguir misiones, enviar indicaciones, explorar archivos y controlar rails desde el móvil. Implement procesa todas las specs de un rail en una ejecución.",
+    "Specrails Companion es la app de móvil y tablet para tu propio Specrails Desktop. Decide entregas, responde a lo que te necesita, guía misiones mientras el agente escribe, recupera ejecuciones detenidas y lanza la siguiente misión, con las mismas reglas y confirmaciones que en Desktop.",
   companionCta: "Abrir Companion",
   companionNote:
-    "Desktop ejecuta el trabajo y debe seguir conectado. Los controles de misión necesitan un Desktop compatible y un dispositivo vinculado con acceso a todos los proyectos.",
+    "Companion se vincula con tu Desktop mediante una conexión directa cifrada: sin espacio de trabajo en la nube y sin cuenta de Companion. Desktop hace el trabajo, debe seguir encendido y necesita su última versión. Las notificaciones son locales, mientras la app está abierta.",
   docsTitle: "Conoce el flujo. Adáptalo a ti.",
   docsBody:
     "Guías prácticas para tu primera misión, proyectos con varios repositorios, loops, revisión y trabajo desde el móvil.",
@@ -278,12 +278,12 @@ const fr: ProductCopy = {
   ],
   loopNote:
     "Des loops intégrés pour démarrer. Un éditeur visuel pour votre méthode.",
-  companionTitle: "Votre mission à portée de main.",
+  companionTitle: "Faites avancer le travail depuis votre téléphone.",
   companionBody:
-    "Associez Companion à Desktop pour suivre les missions, envoyer des instructions, parcourir les fichiers et piloter les rails. Implement traite toutes les specs d’un rail en une exécution.",
+    "Specrails Companion est l’app mobile et tablette de votre propre Specrails Desktop. Tranchez les livraisons, répondez à ce qui vous attend, orientez les missions pendant que l’agent écrit, relancez les exécutions arrêtées et démarrez la mission suivante, avec les mêmes règles et confirmations que sur Desktop.",
   companionCta: "Ouvrir Companion",
   companionNote:
-    "Desktop exécute le travail et doit rester connecté. Les missions nécessitent une version compatible et un appareil autorisé pour tous les projets.",
+    "Companion s’associe à votre Desktop par une connexion directe chiffrée : pas d’espace de travail dans le cloud, pas de compte Companion. Desktop fait le travail, doit rester allumé et nécessite sa dernière version. Les notifications sont locales, tant que l’app est ouverte.",
   docsTitle: "Comprenez la méthode. Adaptez-la.",
   docsBody:
     "Des guides pour votre première mission, les projets multi-dépôts, les loops, la revue et le mobile.",
@@ -364,12 +364,12 @@ const de: ProductCopy = {
   ],
   loopNote:
     "Integrierte Loops für den Einstieg. Ein visueller Builder für deinen Ablauf.",
-  companionTitle: "Deine Mission in Reichweite.",
+  companionTitle: "Bring die Arbeit vom Handy aus voran.",
   companionBody:
-    "Verbinde Companion mit Desktop, um Missionen zu verfolgen, Anweisungen zu senden, Dateien anzusehen und Rails am Handy zu steuern. Implement bearbeitet alle Specs eines Rails in einem Lauf.",
+    "Specrails Companion ist die Handy- und Tablet-App für dein eigenes Specrails Desktop. Entscheide über Lieferungen, beantworte, was auf dich wartet, lenke Missionen, während der Agent schreibt, rette gestoppte Läufe und starte die nächste Mission – mit denselben Regeln und Bestätigungen wie auf Desktop.",
   companionCta: "Companion öffnen",
   companionNote:
-    "Desktop führt die Arbeit aus und muss online bleiben. Missionssteuerung benötigt eine kompatible Version und Gerätezugriff auf alle Projekte.",
+    "Companion koppelt sich über eine verschlüsselte Direktverbindung mit deinem Desktop: kein Cloud-Workspace, kein Companion-Konto. Desktop erledigt die Arbeit, muss eingeschaltet bleiben und braucht die neueste Version. Benachrichtigungen sind lokal, solange die App geöffnet ist.",
   docsTitle: "Verstehe den Ablauf. Mach ihn zu deinem.",
   docsBody:
     "Anleitungen für Missionen, mehrere Repositories, Loops, Reviews und mobile Arbeit.",
@@ -450,12 +450,12 @@ const pt: ProductCopy = {
   ],
   loopNote:
     "Loops integrados para começar. Um construtor visual para seu processo.",
-  companionTitle: "Sua missão ao alcance da mão.",
+  companionTitle: "Faça o trabalho avançar pelo celular.",
   companionBody:
-    "Ligue Companion ao Desktop para acompanhar missões, enviar instruções, explorar ficheiros e controlar rails. Implement processa todas as specs de um rail numa execução.",
+    "Specrails Companion é o app de celular e tablet para o seu próprio Specrails Desktop. Decida entregas, responda ao que precisa de você, conduza missões enquanto o agente escreve, recupere execuções paradas e inicie a próxima missão, com as mesmas regras e confirmações do Desktop.",
   companionCta: "Abrir Companion",
   companionNote:
-    "O Desktop executa o trabalho e precisa estar conectado. Missões exigem uma versão compatível e um dispositivo com acesso a todos os projetos.",
+    "O Companion se conecta ao seu Desktop por uma ligação direta criptografada: sem espaço de trabalho na nuvem, sem conta do Companion. O Desktop faz o trabalho, precisa ficar ligado e exige a versão mais recente. As notificações são locais, enquanto o app está aberto.",
   docsTitle: "Conheça o fluxo. Adapte ao seu jeito.",
   docsBody:
     "Guias para missões, projetos com vários repositórios, loops, revisão e trabalho pelo celular.",
@@ -536,12 +536,12 @@ const it: ProductCopy = {
   ],
   loopNote:
     "Loop integrati per iniziare. Un costruttore visuale per il tuo processo.",
-  companionTitle: "La tua missione a portata di mano.",
+  companionTitle: "Fai avanzare il lavoro dal telefono.",
   companionBody:
-    "Associa Companion a Desktop per seguire missioni, inviare istruzioni, esplorare file e controllare i rail dal telefono. Implement elabora tutte le spec di un rail in un’esecuzione.",
+    "Specrails Companion è l’app per telefono e tablet del tuo Specrails Desktop. Decidi le consegne, rispondi a ciò che ti aspetta, guida le missioni mentre l’agente scrive, recupera le esecuzioni ferme e avvia la missione successiva, con le stesse regole e conferme di Desktop.",
   companionCta: "Apri Companion",
   companionNote:
-    "Desktop esegue il lavoro e deve restare connesso. Le missioni richiedono una versione compatibile e un dispositivo autorizzato per tutti i progetti.",
+    "Companion si abbina al tuo Desktop tramite una connessione diretta cifrata: nessuno spazio di lavoro nel cloud, nessun account Companion. Desktop fa il lavoro, deve restare acceso e richiede l’ultima versione. Le notifiche sono locali, mentre l’app è aperta.",
   docsTitle: "Comprendi il flusso. Fallo tuo.",
   docsBody:
     "Guide per missioni, progetti con più repository, loop, revisione e lavoro dal telefono.",
@@ -610,12 +610,12 @@ const zh: ProductCopy = {
     { title: "查看代理用量限制", body: "在页脚查看本地 Claude 和 Codex 订阅用量。悬停可查看用量窗口、重置倒计时和最近一次成功更新。" },
   ],
   loopNote: "内置循环帮助你起步，可视化构建器让流程适合你。",
-  companionTitle: "任务，触手可及。",
+  companionTitle: "在手机上，让工作持续推进。",
   companionBody:
-    "将 Companion 与 Desktop 配对，在手机上跟进任务、发送指令、浏览项目文件和操作轨道。Implement 在一次运行中处理轨道上的全部规格。",
+    "Specrails Companion 是你自己的 Specrails Desktop 的手机和平板应用。审定交付、回复待你处理的事项、在 Agent 编写时引导任务、恢复中断的运行并开启下一个任务，规则和确认步骤与 Desktop 完全一致。",
   companionCta: "打开 Companion",
   companionNote:
-    "工作由 Desktop 执行，它必须保持在线。任务控制需要兼容的 Desktop 版本和拥有所有项目访问权限的配对设备。",
+    "Companion 通过加密直连与你的 Desktop 配对：没有云端工作区，也无需 Companion 账号。工作由 Desktop 执行，它必须保持开启并更新到最新版本。通知仅在本地显示，且需应用处于打开状态。",
   docsTitle: "理解流程，让它适合你。",
   docsBody: "查看首个任务、多仓库项目、循环、审查与移动工作的实用指南。",
   closing: "你的下一个任务是什么？",
@@ -696,12 +696,12 @@ const ja: ProductCopy = {
     { title: "エージェントの使用枠を確認", body: "フッターでローカルの Claude と Codex の使用量を確認。カーソルを合わせると使用枠、リセットまでの時間、最終成功更新を表示します。" },
   ],
   loopNote: "組み込み Loop ですぐに開始。ビジュアルビルダーで独自の流れに。",
-  companionTitle: "ミッションを手の届く場所に。",
+  companionTitle: "スマートフォンから、仕事を前へ。",
   companionBody:
-    "Companion を Desktop とペアリングして、スマートフォンからミッションの確認、指示、ファイル閲覧、rail の操作ができます。Implement は rail 上のすべての spec を1回で処理します。",
+    "Specrails Companion は、あなたの Specrails Desktop のためのスマートフォン・タブレット用アプリです。デリバリーの判断、対応待ちへの回答、エージェントが書いている最中のミッションの舵取り、停止した実行の復旧、次のミッションの開始まで、Desktop と同じルールと確認のもとで行えます。",
   companionCta: "Companion を開く",
   companionNote:
-    "作業を実行する Desktop はオンラインである必要があります。ミッション操作には対応版 Desktop と、全プロジェクトへの権限を持つ端末が必要です。",
+    "Companion は暗号化された直接接続であなたの Desktop とペアリングします。クラウドのワークスペースも Companion のアカウントもありません。作業は Desktop が行うため、起動したまま最新版にしておく必要があります。通知はアプリを開いている間のローカル通知です。",
   docsTitle: "流れを理解し、自分のものに。",
   docsBody:
     "最初のミッション、複数リポジトリ、Loop、レビュー、モバイル操作の実用ガイド。",

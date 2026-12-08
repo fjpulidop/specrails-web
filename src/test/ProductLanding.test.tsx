@@ -3,8 +3,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
+import { CompanionSection } from "@/components/CompanionSection";
 import {
-  CompanionShowcase,
   DocumentationShowcase,
   ProductFeatures,
   ProductHero,
@@ -27,7 +27,7 @@ describe("Current product journeys", () => {
             <ProductHero />
             <ProductWorkflow />
             <ProductFeatures />
-            <CompanionShowcase />
+            <CompanionSection />
             <DocumentationShowcase />
           </MemoryRouter>
         </I18nProvider>,
@@ -54,18 +54,4 @@ describe("Current product journeys", () => {
       expect(container.textContent).not.toMatch(/undefined|illustrative data/i);
     });
   }
-
-  it("uses the real Companion screenshot rather than recreating its interface", () => {
-    render(
-      <MemoryRouter>
-        <CompanionShowcase standalone />
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      PRODUCT_COPY.en.companionTitle,
-    );
-    expect(
-      screen.getByRole("img", { name: /Specrails Companion/ }),
-    ).toHaveAttribute("loading", "lazy");
-  });
 });

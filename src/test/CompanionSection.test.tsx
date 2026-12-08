@@ -27,10 +27,7 @@ describe("Companion demo copy", () => {
     for (const id of LANGUAGE_IDS) {
       const copy = COMPANION_DEMO_COPY[id];
       expect(copy, id).toBeDefined();
-      expect(copy.bullets, id).toHaveLength(4);
       const values = [
-        copy.bulletsTitle,
-        ...copy.bullets,
         copy.tryIt,
         copy.auto,
         copy.manual,
@@ -43,9 +40,51 @@ describe("Companion demo copy", () => {
 
   it("is actually translated outside English", () => {
     for (const id of LANGUAGE_IDS.filter((language) => language !== "en")) {
-      expect(COMPANION_DEMO_COPY[id].bullets[0], id).not.toBe(COMPANION_DEMO_COPY.en.bullets[0]);
+      expect(COMPANION_DEMO_COPY[id].tryIt, id).not.toBe(COMPANION_DEMO_COPY.en.tryIt);
       expect(COMPANION_DEMO_COPY[id].replay, id).not.toBe(COMPANION_DEMO_COPY.en.replay);
     }
+  });
+});
+
+describe("Companion copy", () => {
+  it("covers all 8 languages with complete, translated strings", () => {
+    for (const id of LANGUAGE_IDS) {
+      const copy = COMPANION_COPY[id];
+      expect(copy, id).toBeDefined();
+      expect(copy.moments, id).toHaveLength(4);
+      expect(copy.more, id).toHaveLength(3);
+      expect(copy.how, id).toHaveLength(4);
+      const values = [
+        copy.hero,
+        copy.discover,
+        copy.caption,
+        copy.screensTitle,
+        copy.screensNote,
+        copy.moreTitle,
+        copy.tablet,
+        copy.howTitle,
+        copy.demoTitle,
+        ...[...copy.moments, ...copy.more].flatMap((m) => [m.title, m.body, m.alt]),
+        ...copy.how.flatMap((h) => [h.title, h.body]),
+        PRODUCT_COPY[id].companionTitle,
+        PRODUCT_COPY[id].companionBody,
+        PRODUCT_COPY[id].companionNote,
+      ];
+      for (const value of values) expect(value.trim().length, id).toBeGreaterThan(0);
+      if (id !== "en") {
+        expect(copy.moments[0].title, id).not.toBe(COMPANION_COPY.en.moments[0].title);
+        expect(copy.how[1].body, id).not.toBe(COMPANION_COPY.en.how[1].body);
+        expect(PRODUCT_COPY[id].companionTitle, id).not.toBe(PRODUCT_COPY.en.companionTitle);
+      }
+    }
+  });
+
+  it("stays honest about how Companion works", () => {
+    const note = PRODUCT_COPY.en.companionNote;
+    expect(note).toMatch(/encrypted/i);
+    expect(note).toMatch(/no cloud workspace/i);
+    expect(note).toMatch(/local/i);
+    expect(note).toMatch(/latest/i);
   });
 });
 
@@ -58,9 +97,7 @@ describe("CompanionSection", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(PRODUCT_COPY.en.companionBody)).toBeInTheDocument();
     expect(screen.getByText(PRODUCT_COPY.en.companionNote)).toBeInTheDocument();
-    for (const bullet of COMPANION_DEMO_COPY.en.bullets) {
-      expect(screen.getByText(bullet)).toBeInTheDocument();
-    }
+    expect(screen.getByText(COMPANION_COPY.en.caption)).toBeInTheDocument();
 
     const links = hrefs();
     expect(links).toContain("/companion-app/");
@@ -78,6 +115,17 @@ describe("CompanionSection", () => {
     expect(screen.getByRole("button", { name: COMPANION_DEMO_COPY.en.replay })).toBeInTheDocument();
   });
 
+  it("shows the four moments as real app screens", () => {
+    renderSection();
+    for (const moment of COMPANION_COPY.en.moments) {
+      expect(screen.getByText(moment.title)).toBeInTheDocument();
+      expect(screen.getByAltText(moment.alt).getAttribute("src")).toMatch(/^\/companion\/screen-[a-z]+\.webp\?v=/);
+    }
+    // The extra screens and how-it-works live on /companion only.
+    expect(screen.queryByText(COMPANION_COPY.en.howTitle)).toBeNull();
+    expect(screen.queryByText(COMPANION_COPY.en.more[0].title)).toBeNull();
+  });
+
   it("renders as the page heading when standalone", () => {
     renderSection(true);
     expect(
@@ -93,7 +141,7 @@ describe("CompanionSection", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: PRODUCT_COPY.es.companionTitle }),
     ).toBeInTheDocument();
-    expect(screen.getByText(COMPANION_DEMO_COPY.es.bullets[0])).toBeInTheDocument();
+    expect(screen.getByText(COMPANION_COPY.es.moments[0].title)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: COMPANION_DEMO_COPY.es.replay })).toBeInTheDocument();
     expect(screen.getByText(PRODUCT_COPY.es.companionCta)).toBeInTheDocument();
   });

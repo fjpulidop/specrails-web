@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cinematic product episode, stadium-rock tempo, on-brand and premium
-   IDEA: how to operate Specrails from the phone, step by step, with the real Companion screens
+   IDEA: what the Companion app does today, step by step: pair, Needs you, review + PR, steer, branch, recover, board, search, how it connects
    PICTURE: full-bleed 1920x1080 canvas with letterbox, grain and bloom; recreated Specrails Desktop windows and a phone running Companion
-   COLOUR and TYPE: specrails.dev tokens (#141414, cyan #ededed → violet #a8a8a8), Companion theme (#06070E, #25CAE4); Inter + JetBrains Mono
+   COLOUR and TYPE: specrails.dev tokens (#141414, #ededed → #a8a8a8), Companion graphite theme (#1a1a1a surfaces, #141414 sidebar, white primary); Inter + JetBrains Mono
    LAYOUT: letterboxed stage, caption column left, Desktop window and/or phone right, overlay to play / record */
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#ededed;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #stage{position:fixed;inset:0;display:grid;place-items:center}
@@ -36,7 +36,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid #ededed;outline-offset
 <div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
 <div id="ui"><div class="card">
  <h1>Specrails · Ep. 6</h1>
- <p id="msg">An 80-second episode. Turn the sound up.</p>
+ <p id="msg">A 90-second episode. Turn the sound up.</p>
  <button id="play">▶ Play with music</button>
  <button id="rec">⏺ Record video (MP4/WebM)</button>
  <a id="dl" class="btn" style="display:none">⬇ Download video</a>
@@ -54,111 +54,111 @@ const LANG=(q=>LANGS[q]?q:'en')((new URLSearchParams(location.search).get('lang'
 /* translations keyed by the English text (Spanish is passed inline to T). The app UI inside the phone and the
    Desktop windows stays in English, like the apps' default catalog. */
 const I18N={
-fr:{"An 80-second episode. Turn the sound up.":"Un épisode de 80 secondes. Montez le son.","▶ Play with music":"▶ Lire avec la musique","⏺ Record video (MP4/WebM)":"⏺ Enregistrer la vidéo (MP4/WebM)","⬇ Download video":"⬇ Télécharger la vidéo","Space: pause · F: fullscreen":"Espace : pause · F : plein écran",
- "connecting…":"connexion…","Your missions,":"Vos missions,","within reach.":"à portée de main.","Follow and steer Specrails from your phone":"Suivez et pilotez Specrails depuis votre mobile","Your phone":"Votre mobile",
+fr:{"A 90-second episode. Turn the sound up.":"Un épisode de 90 secondes. Montez le son.","▶ Play with music":"▶ Lire avec la musique","⏺ Record video (MP4/WebM)":"⏺ Enregistrer la vidéo (MP4/WebM)","⬇ Download video":"⬇ Télécharger la vidéo","Space: pause · F: fullscreen":"Espace : pause · F : plein écran",
+ "connecting…":"connexion…","Your missions,":"Vos missions,","within reach.":"à portée de main.","Decide, steer and recover your missions from your phone":"Décidez, guidez et relancez vos missions depuis votre mobile","Your phone":"Votre mobile",
  "01 · PAIR":"01 · APPAIRER","Pair it":"Appairez-le","with Desktop.":"avec Desktop.","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"Sur Desktop : Settings ▸ Mobile ▸ Pair web companion.","Phone: Connect to Desktop, then scan its QR.":"Sur le mobile : Connect to Desktop, puis scannez son QR.",
  "Show yours.":"Montrez le vôtre.","Desktop scans it.":"Desktop le scanne.","The phone answers with its own QR.":"Le mobile répond avec son propre QR.","No account: a direct, encrypted link.":"Sans compte : un lien direct et chiffré.",
- "02 · MISSIONS":"02 · MISSIONS","Your projects,":"Vos projets,","live.":"en direct.","Missions, Board and Analytics per project.":"Missions, Board et Analytics par projet.","Open a mission to watch it work.":"Ouvrez une mission pour la voir travailler.",
- "03 · LAUNCH":"03 · LANCER","Launch a rail":"Lancez un rail","from the phone.":"depuis le mobile.","A mission proposes an implementation:":"Une mission propose une implémentation :","tap Launch rail. Desktop runs it.":"touchez Launch rail. Desktop l’exécute.",
- "04 · NEEDS YOU":"04 · ON A BESOIN DE VOUS","Away from":"Loin de","your desk?":"votre bureau ?","A question arrives as a notification.":"Une question arrive en notification.","Tap it: the Inbox opens on that row.":"Touchez-la : l’Inbox s’ouvre sur cette ligne.",
- "05 · ANSWER":"05 · RÉPONDRE","Answer":"Répondez","in a tap.":"d’un geste.","Your answer goes straight to the run.":"Votre réponse va directement à l’exécution.","It resumes on Desktop, in sync.":"Elle reprend sur Desktop, synchronisée.",
- "06 · STEER":"06 · GUIDER","Steer now":"Guidez maintenant","or queue it.":"ou mettez en file.","Steer current work: it reaches the agent now.":"Steer current work : l’agent le reçoit tout de suite.","Queue next turn: it waits for the next turn.":"Queue next turn : il attend le tour suivant.",
- "reaches the agent mid-turn":"arrive à l’agent en plein tour","waits until this turn ends":"attend la fin de ce tour","Delivery receipts":"Accusés de réception","✓ received · ✓✓ read":"✓ reçu · ✓✓ lu",
- "07 · REVIEW":"07 · REVUE","Review ready?":"Prêt pour la revue ?","Draft PR.":"PR brouillon.","Create a draft PR from the Inbox.":"Créez une PR brouillon depuis l’Inbox.","Nothing is merged: that stays on Desktop.":"Rien n’est fusionné : cela reste sur Desktop.",
- "RECAP":"RÉCAP","Pair with a QR":"Appairez avec un QR","Follow missions live":"Suivez les missions en direct","Launch rails":"Lancez des rails","Answer questions":"Répondez aux questions","Steer or queue":"Guidez ou mettez en file","Create draft PRs":"Créez des PR brouillon","Merge, discard and settings stay on your Desktop.":"Fusion, abandon et réglages restent sur votre Desktop.",
+ "02 · NEEDS YOU":"02 · ON A BESOIN DE VOUS","What needs you,":"Ce qui vous attend","comes first.":"passe en premier.","Home opens on the decisions waiting for you.":"L’accueil s’ouvre sur les décisions qui vous attendent.","The menu: Needs you, projects, recent missions.":"Le menu : Needs you, projets, missions récentes.","Answer it right there":"Répondez sur place","Review it, then create the PR":"Relisez, puis créez la PR",
+ "03 · REVIEW":"03 · REVUE","Review it.":"Relisez.","Ship the PR.":"Créez la PR.","What changed, how it was checked, every file.":"Ce qui a changé, comment c’est vérifié, chaque fichier.","Anything you can’t undo waits for your Yes.":"Ce qui est irréversible attend votre Oui.","Waits for your Yes":"Attend votre Oui","Shows exactly what it will do":"Montre exactement ce qui va se passer","Same rules as your Desktop":"Les mêmes règles que votre Desktop","Permissions and confirmations":"Permissions et confirmations",
+ "04 · STEER":"04 · GUIDER","Follow it live.":"Suivez en direct.","Steer it.":"Guidez.","Send while it works: queued for the next turn.":"Écrivez pendant qu’il travaille : c’est mis en file.","Or steer now. Attach a photo or a file.":"Ou guidez tout de suite. Joignez une photo ou un fichier.","Attach":"Joindre","A photo or a file":"Une photo ou un fichier","Queue":"File d’attente","Waits for the next turn":"Attend le tour suivant","Steer now":"Guider maintenant","Reaches the agent right away":"Arrive à l’agent tout de suite",
+ "05 · BRANCH":"05 · DÉRIVER","Branch it.":"Dérivez-la.","Try another way.":"Tentez autre chose.","Branch a mission into a new one, in a tap.":"Dérivez une mission en une nouvelle, d’un geste.","The original stays exactly as it was.":"L’originale reste exactement telle quelle.","Branch":"Dériver","Opens at once, history included":"S’ouvre aussitôt, historique compris","Created from…":"Créée depuis…","Marks where the copy begins":"Marque où commence la copie",
+ "06 · RECOVER":"06 · RELANCER","A run stopped?":"Une exécution s’arrête ?","Recover it.":"Relancez-la.","First what happened and why.":"D’abord ce qui s’est passé, et pourquoi.","Then Desktop’s recommended move, ready to tap.":"Puis l’action conseillée par Desktop, d’un geste.","Recommended":"Recommandé","Continue from the failed step":"Reprendre à l’étape en échec","Tell the agent":"Dites-le à l’agent","It reads it next turn, no stop":"Il le lit au tour suivant, sans arrêt",
+ "07 · BOARD":"07 · BOARD","Specs and rails,":"Specs et rails,","on the go.":"partout.","Browse specs by status, move them to a rail.":"Parcourez les specs par statut, placez-les sur un rail.","Launch with a cost preview. Your Desktop runs it.":"Lancez avec une estimation du coût. Votre Desktop exécute.",
+ "08 · SEARCH":"08 · RECHERCHE","Find anything.":"Trouvez tout.","Open it.":"Ouvrez-le.","Missions, specs, runs, files and projects.":"Missions, specs, exécutions, fichiers et projets.","Grouped by kind, right from the menu.":"Groupés par type, depuis le menu.","Missions":"Missions","Specs":"Specs","Runs":"Exécutions","Files":"Fichiers","Projects":"Projets",
+ "HOW IT CONNECTS":"COMMENT ÇA SE CONNECTE","Your Desktop,":"Votre Desktop,","in your pocket.":"dans votre poche.","The phone talks straight to your Desktop.":"Le mobile parle directement à votre Desktop.","Encrypted and direct. No Companion account.":"Chiffré et direct. Sans compte Companion.","Encrypted direct channel":"Canal direct chiffré","Same Wi-Fi":"Même Wi-Fi","Away from home: a private network such as Tailscale":"Hors de chez vous : un réseau privé comme Tailscale","A short-lived mailbox only swaps connection info":"Une boîte éphémère n’échange que les infos de connexion","Your Desktop does the work":"Votre Desktop fait le travail",
  "MORE EPISODES COMING":"D’AUTRES ÉPISODES ARRIVENT","Watch the series ▸":"Voir la série ▸","Free · Open source · macOS and Windows":"Gratuit · Open source · macOS et Windows",
  "The end. Again?":"Fin. On recommence ?","Video recorded (":"Vidéo enregistrée (","This browser cannot record: ":"Ce navigateur ne peut pas enregistrer : ","↺ Watch again":"↺ Revoir"},
-de:{"An 80-second episode. Turn the sound up.":"Eine 80-Sekunden-Episode. Ton an!","▶ Play with music":"▶ Mit Musik abspielen","⏺ Record video (MP4/WebM)":"⏺ Video aufnehmen (MP4/WebM)","⬇ Download video":"⬇ Video herunterladen","Space: pause · F: fullscreen":"Leertaste: Pause · F: Vollbild",
- "connecting…":"verbinde…","Your missions,":"Deine Missionen,","within reach.":"immer griffbereit.","Follow and steer Specrails from your phone":"Verfolge und steuere Specrails vom Handy","Your phone":"Dein Handy",
+de:{"A 90-second episode. Turn the sound up.":"Eine 90-Sekunden-Episode. Ton an!","▶ Play with music":"▶ Mit Musik abspielen","⏺ Record video (MP4/WebM)":"⏺ Video aufnehmen (MP4/WebM)","⬇ Download video":"⬇ Video herunterladen","Space: pause · F: fullscreen":"Leertaste: Pause · F: Vollbild",
+ "connecting…":"verbinde…","Your missions,":"Deine Missionen,","within reach.":"immer griffbereit.","Decide, steer and recover your missions from your phone":"Entscheide, steuere und rette deine Missionen vom Handy","Your phone":"Dein Handy",
  "01 · PAIR":"01 · KOPPELN","Pair it":"Koppel es","with Desktop.":"mit Desktop.","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"Auf Desktop: Settings ▸ Mobile ▸ Pair web companion.","Phone: Connect to Desktop, then scan its QR.":"Am Handy: Connect to Desktop, dann den QR scannen.",
  "Show yours.":"Zeig deinen.","Desktop scans it.":"Desktop scannt ihn.","The phone answers with its own QR.":"Das Handy antwortet mit eigenem QR.","No account: a direct, encrypted link.":"Kein Konto: eine direkte, verschlüsselte Verbindung.",
- "02 · MISSIONS":"02 · MISSIONEN","Your projects,":"Deine Projekte,","live.":"live.","Missions, Board and Analytics per project.":"Missions, Board und Analytics pro Projekt.","Open a mission to watch it work.":"Öffne eine Mission und sieh ihr zu.",
- "03 · LAUNCH":"03 · STARTEN","Launch a rail":"Starte eine Rail","from the phone.":"vom Handy.","A mission proposes an implementation:":"Eine Mission schlägt eine Umsetzung vor:","tap Launch rail. Desktop runs it.":"tippe auf Launch rail. Desktop führt sie aus.",
- "04 · NEEDS YOU":"04 · BRAUCHT DICH","Away from":"Nicht am","your desk?":"Schreibtisch?","A question arrives as a notification.":"Eine Frage kommt als Benachrichtigung.","Tap it: the Inbox opens on that row.":"Antippen: die Inbox öffnet genau diese Zeile.",
- "05 · ANSWER":"05 · ANTWORTEN","Answer":"Antworte","in a tap.":"mit einem Tipp.","Your answer goes straight to the run.":"Deine Antwort geht direkt an den Lauf.","It resumes on Desktop, in sync.":"Er läuft auf Desktop synchron weiter.",
- "06 · STEER":"06 · STEUERN","Steer now":"Jetzt steuern","or queue it.":"oder einreihen.","Steer current work: it reaches the agent now.":"Steer current work: erreicht den Agenten sofort.","Queue next turn: it waits for the next turn.":"Queue next turn: wartet auf den nächsten Zug.",
- "reaches the agent mid-turn":"erreicht den Agenten mitten im Zug","waits until this turn ends":"wartet, bis dieser Zug endet","Delivery receipts":"Zustellbestätigungen","✓ received · ✓✓ read":"✓ empfangen · ✓✓ gelesen",
- "07 · REVIEW":"07 · REVIEW","Review ready?":"Bereit zum Review?","Draft PR.":"Draft-PR.","Create a draft PR from the Inbox.":"Erstelle einen Draft-PR aus der Inbox.","Nothing is merged: that stays on Desktop.":"Nichts wird gemergt: das bleibt auf Desktop.",
- "RECAP":"ZUSAMMENFASSUNG","Pair with a QR":"Per QR koppeln","Follow missions live":"Missionen live verfolgen","Launch rails":"Rails starten","Answer questions":"Fragen beantworten","Steer or queue":"Steuern oder einreihen","Create draft PRs":"Draft-PRs erstellen","Merge, discard and settings stay on your Desktop.":"Mergen, Verwerfen und Einstellungen bleiben auf deinem Desktop.",
+ "02 · NEEDS YOU":"02 · BRAUCHT DICH","What needs you,":"Was dich braucht,","comes first.":"kommt zuerst.","Home opens on the decisions waiting for you.":"Die Startseite zeigt zuerst, was auf dich wartet.","The menu: Needs you, projects, recent missions.":"Das Menü: Needs you, Projekte, letzte Missionen.","Answer it right there":"Direkt dort antworten","Review it, then create the PR":"Prüfen, dann den PR erstellen",
+ "03 · REVIEW":"03 · REVIEW","Review it.":"Prüf es.","Ship the PR.":"Erstell den PR.","What changed, how it was checked, every file.":"Was sich geändert hat, wie geprüft wurde, jede Datei.","Anything you can’t undo waits for your Yes.":"Was endgültig ist, wartet auf dein Ja.","Waits for your Yes":"Wartet auf dein Ja","Shows exactly what it will do":"Zeigt genau, was passiert","Same rules as your Desktop":"Dieselben Regeln wie dein Desktop","Permissions and confirmations":"Berechtigungen und Bestätigungen",
+ "04 · STEER":"04 · STEUERN","Follow it live.":"Live verfolgen.","Steer it.":"Steuern.","Send while it works: queued for the next turn.":"Schreib während der Arbeit: kommt in die Warteschlange.","Or steer now. Attach a photo or a file.":"Oder steuere sofort. Hänge ein Foto oder eine Datei an.","Attach":"Anhängen","A photo or a file":"Ein Foto oder eine Datei","Queue":"Warteschlange","Waits for the next turn":"Wartet auf den nächsten Zug","Steer now":"Jetzt steuern","Reaches the agent right away":"Erreicht den Agenten sofort",
+ "05 · BRANCH":"05 · ABZWEIGEN","Branch it.":"Zweig ab.","Try another way.":"Probier einen anderen Weg.","Branch a mission into a new one, in a tap.":"Zweig eine Mission mit einem Tipp in eine neue ab.","The original stays exactly as it was.":"Das Original bleibt genau, wie es war.","Branch":"Abzweigen","Opens at once, history included":"Öffnet sofort, mit Verlauf","Created from…":"Erstellt aus…","Marks where the copy begins":"Markiert, wo die Kopie beginnt",
+ "06 · RECOVER":"06 · RETTEN","A run stopped?":"Ein Lauf gestoppt?","Recover it.":"Rette ihn.","First what happened and why.":"Zuerst, was passiert ist und warum.","Then Desktop’s recommended move, ready to tap.":"Dann Desktops Empfehlung, mit einem Tipp.","Recommended":"Empfohlen","Continue from the failed step":"Ab dem fehlgeschlagenen Schritt weiter","Tell the agent":"Sag es dem Agenten","It reads it next turn, no stop":"Er liest es im nächsten Zug, ohne Stopp",
+ "07 · BOARD":"07 · BOARD","Specs and rails,":"Specs und Rails,","on the go.":"unterwegs.","Browse specs by status, move them to a rail.":"Specs nach Status ansehen und auf eine Rail legen.","Launch with a cost preview. Your Desktop runs it.":"Starten mit Kostenvorschau. Dein Desktop führt es aus.",
+ "08 · SEARCH":"08 · SUCHE","Find anything.":"Finde alles.","Open it.":"Öffne es.","Missions, specs, runs, files and projects.":"Missionen, Specs, Läufe, Dateien und Projekte.","Grouped by kind, right from the menu.":"Nach Art gruppiert, direkt im Menü.","Missions":"Missionen","Specs":"Specs","Runs":"Läufe","Files":"Dateien","Projects":"Projekte",
+ "HOW IT CONNECTS":"SO VERBINDET ES SICH","Your Desktop,":"Dein Desktop,","in your pocket.":"in der Tasche.","The phone talks straight to your Desktop.":"Das Handy spricht direkt mit deinem Desktop.","Encrypted and direct. No Companion account.":"Verschlüsselt und direkt. Kein Companion-Konto.","Encrypted direct channel":"Verschlüsselter Direktkanal","Same Wi-Fi":"Gleiches WLAN","Away from home: a private network such as Tailscale":"Unterwegs: ein privates Netz wie Tailscale","A short-lived mailbox only swaps connection info":"Ein kurzlebiges Postfach tauscht nur Verbindungsdaten","Your Desktop does the work":"Dein Desktop macht die Arbeit",
  "MORE EPISODES COMING":"WEITERE EPISODEN FOLGEN","Watch the series ▸":"Zur Serie ▸","Free · Open source · macOS and Windows":"Kostenlos · Open Source · macOS und Windows",
  "The end. Again?":"Ende. Nochmal?","Video recorded (":"Video aufgenommen (","This browser cannot record: ":"Dieser Browser kann nicht aufnehmen: ","↺ Watch again":"↺ Nochmal ansehen"},
-pt:{"An 80-second episode. Turn the sound up.":"Um episódio de 80 segundos. Aumente o som.","▶ Play with music":"▶ Reproduzir com música","⏺ Record video (MP4/WebM)":"⏺ Gravar vídeo (MP4/WebM)","⬇ Download video":"⬇ Baixar vídeo","Space: pause · F: fullscreen":"Espaço: pausa · F: tela cheia",
- "connecting…":"conectando…","Your missions,":"Suas missões,","within reach.":"ao alcance da mão.","Follow and steer Specrails from your phone":"Acompanhe e guie o Specrails pelo celular","Your phone":"Seu celular",
+pt:{"A 90-second episode. Turn the sound up.":"Um episódio de 90 segundos. Aumente o som.","▶ Play with music":"▶ Reproduzir com música","⏺ Record video (MP4/WebM)":"⏺ Gravar vídeo (MP4/WebM)","⬇ Download video":"⬇ Baixar vídeo","Space: pause · F: fullscreen":"Espaço: pausa · F: tela cheia",
+ "connecting…":"conectando…","Your missions,":"Suas missões,","within reach.":"ao alcance da mão.","Decide, steer and recover your missions from your phone":"Decida, guie e recupere suas missões pelo celular","Your phone":"Seu celular",
  "01 · PAIR":"01 · PAREAR","Pair it":"Pareie","with Desktop.":"com o Desktop.","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"No Desktop: Settings ▸ Mobile ▸ Pair web companion.","Phone: Connect to Desktop, then scan its QR.":"No celular: Connect to Desktop e escaneie o QR.",
  "Show yours.":"Mostre o seu.","Desktop scans it.":"O Desktop escaneia.","The phone answers with its own QR.":"O celular responde com o próprio QR.","No account: a direct, encrypted link.":"Sem conta: um link direto e criptografado.",
- "02 · MISSIONS":"02 · MISSÕES","Your projects,":"Seus projetos,","live.":"ao vivo.","Missions, Board and Analytics per project.":"Missions, Board e Analytics por projeto.","Open a mission to watch it work.":"Abra uma missão e veja-a trabalhar.",
- "03 · LAUNCH":"03 · LANÇAR","Launch a rail":"Lance um trilho","from the phone.":"pelo celular.","A mission proposes an implementation:":"Uma missão propõe uma implementação:","tap Launch rail. Desktop runs it.":"toque em Launch rail. O Desktop executa.",
- "04 · NEEDS YOU":"04 · PRECISA DE VOCÊ","Away from":"Longe da","your desk?":"sua mesa?","A question arrives as a notification.":"Uma pergunta chega como notificação.","Tap it: the Inbox opens on that row.":"Toque nela: o Inbox abre naquela linha.",
- "05 · ANSWER":"05 · RESPONDER","Answer":"Responda","in a tap.":"com um toque.","Your answer goes straight to the run.":"Sua resposta vai direto para a execução.","It resumes on Desktop, in sync.":"Ela retoma no Desktop, em sincronia.",
- "06 · STEER":"06 · GUIAR","Steer now":"Guie agora","or queue it.":"ou deixe na fila.","Steer current work: it reaches the agent now.":"Steer current work: chega ao agente agora.","Queue next turn: it waits for the next turn.":"Queue next turn: espera o próximo turno.",
- "reaches the agent mid-turn":"chega ao agente no meio do turno","waits until this turn ends":"espera este turno terminar","Delivery receipts":"Confirmações de entrega","✓ received · ✓✓ read":"✓ recebida · ✓✓ lida",
- "07 · REVIEW":"07 · REVISÃO","Review ready?":"Pronto para revisão?","Draft PR.":"PR em rascunho.","Create a draft PR from the Inbox.":"Crie um PR em rascunho pelo Inbox.","Nothing is merged: that stays on Desktop.":"Nada é mesclado: isso fica no Desktop.",
- "RECAP":"RESUMO","Pair with a QR":"Pareie com um QR","Follow missions live":"Acompanhe missões ao vivo","Launch rails":"Lance trilhos","Answer questions":"Responda perguntas","Steer or queue":"Guie ou enfileire","Create draft PRs":"Crie PRs em rascunho","Merge, discard and settings stay on your Desktop.":"Mesclar, descartar e configurações ficam no seu Desktop.",
+ "02 · NEEDS YOU":"02 · PRECISA DE VOCÊ","What needs you,":"O que precisa de você","comes first.":"vem primeiro.","Home opens on the decisions waiting for you.":"O início abre nas decisões que esperam por você.","The menu: Needs you, projects, recent missions.":"O menu: Needs you, projetos, missões recentes.","Answer it right there":"Responda ali mesmo","Review it, then create the PR":"Revise e crie o PR",
+ "03 · REVIEW":"03 · REVISÃO","Review it.":"Revise.","Ship the PR.":"Crie o PR.","What changed, how it was checked, every file.":"O que mudou, como foi verificado, cada arquivo.","Anything you can’t undo waits for your Yes.":"O que não dá para desfazer espera o seu Sim.","Waits for your Yes":"Espera o seu Sim","Shows exactly what it will do":"Mostra exatamente o que vai fazer","Same rules as your Desktop":"As mesmas regras do seu Desktop","Permissions and confirmations":"Permissões e confirmações",
+ "04 · STEER":"04 · GUIAR","Follow it live.":"Acompanhe ao vivo.","Steer it.":"Guie.","Send while it works: queued for the next turn.":"Escreva enquanto trabalha: vai para a fila.","Or steer now. Attach a photo or a file.":"Ou guie agora. Anexe uma foto ou um arquivo.","Attach":"Anexar","A photo or a file":"Uma foto ou um arquivo","Queue":"Fila","Waits for the next turn":"Espera o próximo turno","Steer now":"Guiar agora","Reaches the agent right away":"Chega ao agente na hora",
+ "05 · BRANCH":"05 · RAMIFICAR","Branch it.":"Ramifique.","Try another way.":"Tente outro caminho.","Branch a mission into a new one, in a tap.":"Ramifique uma missão em outra nova, com um toque.","The original stays exactly as it was.":"A original fica exatamente como estava.","Branch":"Ramificar","Opens at once, history included":"Abre na hora, com o histórico","Created from…":"Criada a partir de…","Marks where the copy begins":"Marca onde a cópia começa",
+ "06 · RECOVER":"06 · RECUPERAR","A run stopped?":"Uma execução parou?","Recover it.":"Recupere.","First what happened and why.":"Primeiro o que aconteceu e por quê.","Then Desktop’s recommended move, ready to tap.":"Depois, a ação que o Desktop recomenda, num toque.","Recommended":"Recomendado","Continue from the failed step":"Continua do passo que falhou","Tell the agent":"Diga ao agente","It reads it next turn, no stop":"Ele lê no próximo turno, sem parar",
+ "07 · BOARD":"07 · BOARD","Specs and rails,":"Specs e trilhos,","on the go.":"onde estiver.","Browse specs by status, move them to a rail.":"Veja specs por status e mova para um trilho.","Launch with a cost preview. Your Desktop runs it.":"Lance com prévia de custo. Seu Desktop executa.",
+ "08 · SEARCH":"08 · BUSCA","Find anything.":"Encontre tudo.","Open it.":"Abra.","Missions, specs, runs, files and projects.":"Missões, specs, execuções, arquivos e projetos.","Grouped by kind, right from the menu.":"Agrupado por tipo, no próprio menu.","Missions":"Missões","Specs":"Specs","Runs":"Execuções","Files":"Arquivos","Projects":"Projetos",
+ "HOW IT CONNECTS":"COMO SE CONECTA","Your Desktop,":"Seu Desktop,","in your pocket.":"no seu bolso.","The phone talks straight to your Desktop.":"O celular fala direto com o seu Desktop.","Encrypted and direct. No Companion account.":"Criptografado e direto. Sem conta Companion.","Encrypted direct channel":"Canal direto criptografado","Same Wi-Fi":"Mesma Wi-Fi","Away from home: a private network such as Tailscale":"Fora de casa: uma rede privada como o Tailscale","A short-lived mailbox only swaps connection info":"Uma caixa temporária só troca os dados de conexão","Your Desktop does the work":"Seu Desktop faz o trabalho",
  "MORE EPISODES COMING":"MAIS EPISÓDIOS EM BREVE","Watch the series ▸":"Veja a série ▸","Free · Open source · macOS and Windows":"Grátis · Open source · macOS e Windows",
  "The end. Again?":"Fim. De novo?","Video recorded (":"Vídeo gravado (","This browser cannot record: ":"Este navegador não consegue gravar: ","↺ Watch again":"↺ Ver de novo"},
-it:{"An 80-second episode. Turn the sound up.":"Un episodio di 80 secondi. Alza il volume.","▶ Play with music":"▶ Riproduci con musica","⏺ Record video (MP4/WebM)":"⏺ Registra video (MP4/WebM)","⬇ Download video":"⬇ Scarica video","Space: pause · F: fullscreen":"Spazio: pausa · F: schermo intero",
- "connecting…":"connessione…","Your missions,":"Le tue missioni,","within reach.":"a portata di mano.","Follow and steer Specrails from your phone":"Segui e guida Specrails dal telefono","Your phone":"Il tuo telefono",
+it:{"A 90-second episode. Turn the sound up.":"Un episodio di 90 secondi. Alza il volume.","▶ Play with music":"▶ Riproduci con musica","⏺ Record video (MP4/WebM)":"⏺ Registra video (MP4/WebM)","⬇ Download video":"⬇ Scarica video","Space: pause · F: fullscreen":"Spazio: pausa · F: schermo intero",
+ "connecting…":"connessione…","Your missions,":"Le tue missioni,","within reach.":"a portata di mano.","Decide, steer and recover your missions from your phone":"Decidi, guida e recupera le tue missioni dal telefono","Your phone":"Il tuo telefono",
  "01 · PAIR":"01 · ABBINA","Pair it":"Abbinalo","with Desktop.":"a Desktop.","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"Su Desktop: Settings ▸ Mobile ▸ Pair web companion.","Phone: Connect to Desktop, then scan its QR.":"Sul telefono: Connect to Desktop, poi scansiona il QR.",
  "Show yours.":"Mostra il tuo.","Desktop scans it.":"Desktop lo scansiona.","The phone answers with its own QR.":"Il telefono risponde con il suo QR.","No account: a direct, encrypted link.":"Nessun account: un collegamento diretto e cifrato.",
- "02 · MISSIONS":"02 · MISSIONI","Your projects,":"I tuoi progetti,","live.":"in diretta.","Missions, Board and Analytics per project.":"Missions, Board e Analytics per progetto.","Open a mission to watch it work.":"Apri una missione e guardala lavorare.",
- "03 · LAUNCH":"03 · LANCIA","Launch a rail":"Lancia un binario","from the phone.":"dal telefono.","A mission proposes an implementation:":"Una missione propone un’implementazione:","tap Launch rail. Desktop runs it.":"tocca Launch rail. Desktop la esegue.",
- "04 · NEEDS YOU":"04 · SERVI TU","Away from":"Lontano dalla","your desk?":"scrivania?","A question arrives as a notification.":"Una domanda arriva come notifica.","Tap it: the Inbox opens on that row.":"Toccala: l’Inbox si apre su quella riga.",
- "05 · ANSWER":"05 · RISPONDI","Answer":"Rispondi","in a tap.":"con un tocco.","Your answer goes straight to the run.":"La risposta arriva dritta all’esecuzione.","It resumes on Desktop, in sync.":"Riprende su Desktop, in sincrono.",
- "06 · STEER":"06 · GUIDA","Steer now":"Guida ora","or queue it.":"o mettilo in coda.","Steer current work: it reaches the agent now.":"Steer current work: arriva subito all’agente.","Queue next turn: it waits for the next turn.":"Queue next turn: aspetta il turno successivo.",
- "reaches the agent mid-turn":"arriva all’agente a metà turno","waits until this turn ends":"aspetta la fine di questo turno","Delivery receipts":"Conferme di consegna","✓ received · ✓✓ read":"✓ ricevuto · ✓✓ letto",
- "07 · REVIEW":"07 · REVISIONE","Review ready?":"Pronto per la revisione?","Draft PR.":"PR in bozza.","Create a draft PR from the Inbox.":"Crea una PR in bozza dall’Inbox.","Nothing is merged: that stays on Desktop.":"Nessun merge: quello resta su Desktop.",
- "RECAP":"RIEPILOGO","Pair with a QR":"Abbina con un QR","Follow missions live":"Segui le missioni in diretta","Launch rails":"Lancia binari","Answer questions":"Rispondi alle domande","Steer or queue":"Guida o metti in coda","Create draft PRs":"Crea PR in bozza","Merge, discard and settings stay on your Desktop.":"Merge, scarto e impostazioni restano sul tuo Desktop.",
+ "02 · NEEDS YOU":"02 · SERVI TU","What needs you,":"Ciò che ti aspetta","comes first.":"viene prima.","Home opens on the decisions waiting for you.":"La Home si apre sulle decisioni che ti aspettano.","The menu: Needs you, projects, recent missions.":"Il menu: Needs you, progetti, missioni recenti.","Answer it right there":"Rispondi lì stesso","Review it, then create the PR":"Rivedila, poi crea la PR",
+ "03 · REVIEW":"03 · REVISIONE","Review it.":"Rivedila.","Ship the PR.":"Crea la PR.","What changed, how it was checked, every file.":"Cosa è cambiato, come è stato verificato, ogni file.","Anything you can’t undo waits for your Yes.":"Ciò che non si può annullare aspetta il tuo Sì.","Waits for your Yes":"Aspetta il tuo Sì","Shows exactly what it will do":"Mostra esattamente cosa farà","Same rules as your Desktop":"Le stesse regole del tuo Desktop","Permissions and confirmations":"Permessi e conferme",
+ "04 · STEER":"04 · GUIDA","Follow it live.":"Seguila in diretta.","Steer it.":"Guidala.","Send while it works: queued for the next turn.":"Scrivi mentre lavora: va in coda.","Or steer now. Attach a photo or a file.":"Oppure guida subito. Allega una foto o un file.","Attach":"Allega","A photo or a file":"Una foto o un file","Queue":"Coda","Waits for the next turn":"Aspetta il turno successivo","Steer now":"Guida ora","Reaches the agent right away":"Arriva subito all’agente",
+ "05 · BRANCH":"05 · DIRAMA","Branch it.":"Diramala.","Try another way.":"Prova un’altra strada.","Branch a mission into a new one, in a tap.":"Dirama una missione in una nuova, con un tocco.","The original stays exactly as it was.":"L’originale resta esattamente com’era.","Branch":"Dirama","Opens at once, history included":"Si apre subito, con la cronologia","Created from…":"Creata da…","Marks where the copy begins":"Segna dove inizia la copia",
+ "06 · RECOVER":"06 · RECUPERA","A run stopped?":"Un’esecuzione si è fermata?","Recover it.":"Recuperala.","First what happened and why.":"Prima cosa è successo e perché.","Then Desktop’s recommended move, ready to tap.":"Poi la mossa consigliata da Desktop, in un tocco.","Recommended":"Consigliato","Continue from the failed step":"Riprende dal passo fallito","Tell the agent":"Dillo all’agente","It reads it next turn, no stop":"Lo legge al turno successivo, senza fermarsi",
+ "07 · BOARD":"07 · BOARD","Specs and rails,":"Spec e binari,","on the go.":"ovunque.","Browse specs by status, move them to a rail.":"Sfoglia le spec per stato, spostale su un binario.","Launch with a cost preview. Your Desktop runs it.":"Lancia con una stima dei costi. Lo esegue il tuo Desktop.",
+ "08 · SEARCH":"08 · CERCA","Find anything.":"Trova tutto.","Open it.":"Aprilo.","Missions, specs, runs, files and projects.":"Missioni, spec, esecuzioni, file e progetti.","Grouped by kind, right from the menu.":"Raggruppati per tipo, direttamente dal menu.","Missions":"Missioni","Specs":"Spec","Runs":"Esecuzioni","Files":"File","Projects":"Progetti",
+ "HOW IT CONNECTS":"COME SI COLLEGA","Your Desktop,":"Il tuo Desktop,","in your pocket.":"in tasca.","The phone talks straight to your Desktop.":"Il telefono parla direttamente con il tuo Desktop.","Encrypted and direct. No Companion account.":"Cifrato e diretto. Nessun account Companion.","Encrypted direct channel":"Canale diretto cifrato","Same Wi-Fi":"Stessa Wi-Fi","Away from home: a private network such as Tailscale":"Fuori casa: una rete privata come Tailscale","A short-lived mailbox only swaps connection info":"Una casella temporanea scambia solo i dati di connessione","Your Desktop does the work":"Il lavoro lo fa il tuo Desktop",
  "MORE EPISODES COMING":"ALTRI EPISODI IN ARRIVO","Watch the series ▸":"Guarda la serie ▸","Free · Open source · macOS and Windows":"Gratis · Open source · macOS e Windows",
  "The end. Again?":"Fine. Ancora?","Video recorded (":"Video registrato (","This browser cannot record: ":"Questo browser non può registrare: ","↺ Watch again":"↺ Rivedi"},
-zh:{"An 80-second episode. Turn the sound up.":"80 秒短片，请打开声音。","▶ Play with music":"▶ 播放（含音乐）","⏺ Record video (MP4/WebM)":"⏺ 录制视频 (MP4/WebM)","⬇ Download video":"⬇ 下载视频","Space: pause · F: fullscreen":"空格：暂停 · F：全屏",
- "connecting…":"正在连接…","Your missions,":"你的任务，","within reach.":"触手可及。","Follow and steer Specrails from your phone":"在手机上跟进和引导 Specrails","Your phone":"你的手机",
+zh:{"A 90-second episode. Turn the sound up.":"90 秒短片，请打开声音。","▶ Play with music":"▶ 播放（含音乐）","⏺ Record video (MP4/WebM)":"⏺ 录制视频 (MP4/WebM)","⬇ Download video":"⬇ 下载视频","Space: pause · F: fullscreen":"空格：暂停 · F：全屏",
+ "connecting…":"正在连接…","Your missions,":"你的任务，","within reach.":"触手可及。","Decide, steer and recover your missions from your phone":"在手机上决策、引导和恢复你的任务","Your phone":"你的手机",
  "01 · PAIR":"01 · 配对","Pair it":"与 Desktop","with Desktop.":"配对。","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"在 Desktop 上：Settings ▸ Mobile ▸ Pair web companion。","Phone: Connect to Desktop, then scan its QR.":"在手机上：点 Connect to Desktop，扫描它的二维码。",
  "Show yours.":"亮出你的码，","Desktop scans it.":"Desktop 来扫。","The phone answers with its own QR.":"手机用自己的二维码回应。","No account: a direct, encrypted link.":"无需账号：直连且加密。",
- "02 · MISSIONS":"02 · 任务","Your projects,":"你的项目，","live.":"实时呈现。","Missions, Board and Analytics per project.":"每个项目都有 Missions、Board 和 Analytics。","Open a mission to watch it work.":"打开任务，看它实时工作。",
- "03 · LAUNCH":"03 · 启动","Launch a rail":"用手机","from the phone.":"启动轨道。","A mission proposes an implementation:":"任务提出实现方案时，","tap Launch rail. Desktop runs it.":"点 Launch rail，由 Desktop 执行。",
- "04 · NEEDS YOU":"04 · 需要你","Away from":"不在","your desk?":"电脑前？","A question arrives as a notification.":"问题会以通知送达。","Tap it: the Inbox opens on that row.":"点开它，Inbox 直接定位到那一行。",
- "05 · ANSWER":"05 · 回答","Answer":"一点","in a tap.":"即答。","Your answer goes straight to the run.":"你的回答直达正在运行的任务。","It resumes on Desktop, in sync.":"Desktop 上同步恢复运行。",
- "06 · STEER":"06 · 引导","Steer now":"立即引导，","or queue it.":"或排队。","Steer current work: it reaches the agent now.":"Steer current work：立即送达智能体。","Queue next turn: it waits for the next turn.":"Queue next turn：等待下一轮。",
- "reaches the agent mid-turn":"在本轮中途送达智能体","waits until this turn ends":"等本轮结束后再发送","Delivery receipts":"送达回执","✓ received · ✓✓ read":"✓ 已送达 · ✓✓ 已读",
- "07 · REVIEW":"07 · 审查","Review ready?":"可以审查了？","Draft PR.":"草稿 PR。","Create a draft PR from the Inbox.":"在 Inbox 中创建草稿 PR。","Nothing is merged: that stays on Desktop.":"不会合并任何内容：合并留在 Desktop 上。",
- "RECAP":"回顾","Pair with a QR":"扫码配对","Follow missions live":"实时跟进任务","Launch rails":"启动轨道","Answer questions":"回答问题","Steer or queue":"引导或排队","Create draft PRs":"创建草稿 PR","Merge, discard and settings stay on your Desktop.":"合并、丢弃和设置都留在你的 Desktop 上。",
+ "02 · NEEDS YOU":"02 · 需要你","What needs you,":"需要你的事，","comes first.":"放在最前。","Home opens on the decisions waiting for you.":"首页先展示等你决定的事项。","The menu: Needs you, projects, recent missions.":"菜单里有 Needs you、项目和最近的任务。","Answer it right there":"就地回答","Review it, then create the PR":"先审查，再创建 PR",
+ "03 · REVIEW":"03 · 审查","Review it.":"审查它，","Ship the PR.":"创建 PR。","What changed, how it was checked, every file.":"改了什么、如何验证、每个文件。","Anything you can’t undo waits for your Yes.":"无法撤销的操作会等你点“是”。","Waits for your Yes":"等你确认","Shows exactly what it will do":"清楚列出将要执行的操作","Same rules as your Desktop":"与 Desktop 规则一致","Permissions and confirmations":"权限与确认",
+ "04 · STEER":"04 · 引导","Follow it live.":"实时跟进，","Steer it.":"随时引导。","Send while it works: queued for the next turn.":"工作中也能发消息：排队到下一轮。","Or steer now. Attach a photo or a file.":"或立即引导。可附上照片或文件。","Attach":"附件","A photo or a file":"照片或文件","Queue":"排队","Waits for the next turn":"等待下一轮","Steer now":"立即引导","Reaches the agent right away":"马上送达智能体",
+ "05 · BRANCH":"05 · 分支","Branch it.":"分出一支，","Try another way.":"换条路试试。","Branch a mission into a new one, in a tap.":"一点即可把任务分支成新任务。","The original stays exactly as it was.":"原任务保持原样。","Branch":"分支","Opens at once, history included":"立即打开，包含历史","Created from…":"创建自…","Marks where the copy begins":"标出副本开始的位置",
+ "06 · RECOVER":"06 · 恢复","A run stopped?":"运行停止了？","Recover it.":"把它救回来。","First what happened and why.":"先说明发生了什么、为什么。","Then Desktop’s recommended move, ready to tap.":"再给出 Desktop 推荐的操作，一点即用。","Recommended":"推荐","Continue from the failed step":"从失败的步骤继续","Tell the agent":"告诉智能体","It reads it next turn, no stop":"下一轮读取，无需停止",
+ "07 · BOARD":"07 · 看板","Specs and rails,":"规格与轨道，","on the go.":"随身掌控。","Browse specs by status, move them to a rail.":"按状态浏览规格，移到轨道上。","Launch with a cost preview. Your Desktop runs it.":"启动前预览成本，由你的 Desktop 执行。",
+ "08 · SEARCH":"08 · 搜索","Find anything.":"找到一切，","Open it.":"一点即开。","Missions, specs, runs, files and projects.":"任务、规格、运行、文件和项目。","Grouped by kind, right from the menu.":"按类型分组，就在菜单里。","Missions":"任务","Specs":"规格","Runs":"运行","Files":"文件","Projects":"项目",
+ "HOW IT CONNECTS":"连接方式","Your Desktop,":"你的 Desktop，","in your pocket.":"装进口袋。","The phone talks straight to your Desktop.":"手机直接与你的 Desktop 通信。","Encrypted and direct. No Companion account.":"加密直连，无需 Companion 账号。","Encrypted direct channel":"加密直连通道","Same Wi-Fi":"同一 Wi-Fi","Away from home: a private network such as Tailscale":"外出时：通过 Tailscale 等私有网络","A short-lived mailbox only swaps connection info":"短暂的信箱只交换连接信息","Your Desktop does the work":"工作由你的 Desktop 完成",
  "MORE EPISODES COMING":"更多剧集即将推出","Watch the series ▸":"观看系列 ▸","Free · Open source · macOS and Windows":"免费 · 开源 · macOS 和 Windows",
  "The end. Again?":"结束。再看一遍？","Video recorded (":"视频已录制 (","This browser cannot record: ":"此浏览器无法录制：","↺ Watch again":"↺ 再看一遍"},
-ja:{"An 80-second episode. Turn the sound up.":"80秒のエピソード。音を出してどうぞ。","▶ Play with music":"▶ 音楽付きで再生","⏺ Record video (MP4/WebM)":"⏺ 動画を録画 (MP4/WebM)","⬇ Download video":"⬇ 動画をダウンロード","Space: pause · F: fullscreen":"スペース：一時停止 · F：全画面",
- "connecting…":"接続中…","Your missions,":"ミッションを、","within reach.":"いつも手元に。","Follow and steer Specrails from your phone":"スマホから Specrails を確認・指示","Your phone":"あなたのスマホ",
+ja:{"A 90-second episode. Turn the sound up.":"90秒のエピソード。音を出してどうぞ。","▶ Play with music":"▶ 音楽付きで再生","⏺ Record video (MP4/WebM)":"⏺ 動画を録画 (MP4/WebM)","⬇ Download video":"⬇ 動画をダウンロード","Space: pause · F: fullscreen":"スペース：一時停止 · F：全画面",
+ "connecting…":"接続中…","Your missions,":"ミッションを、","within reach.":"いつも手元に。","Decide, steer and recover your missions from your phone":"スマホからミッションを判断・指示・復旧","Your phone":"あなたのスマホ",
  "01 · PAIR":"01 · ペアリング","Pair it":"Desktop と","with Desktop.":"ペアリング。","Desktop: Settings ▸ Mobile ▸ Pair web companion.":"Desktop：Settings ▸ Mobile ▸ Pair web companion。","Phone: Connect to Desktop, then scan its QR.":"スマホ：Connect to Desktop で QR をスキャン。",
  "Show yours.":"今度は見せる。","Desktop scans it.":"Desktop が読み取る。","The phone answers with its own QR.":"スマホが自分の QR で応答。","No account: a direct, encrypted link.":"アカウント不要：暗号化された直接接続。",
- "02 · MISSIONS":"02 · ミッション","Your projects,":"プロジェクトを、","live.":"ライブで。","Missions, Board and Analytics per project.":"プロジェクトごとに Missions・Board・Analytics。","Open a mission to watch it work.":"ミッションを開けば作業が見える。",
- "03 · LAUNCH":"03 · 起動","Launch a rail":"スマホから","from the phone.":"レールを起動。","A mission proposes an implementation:":"ミッションが実装を提案したら、","tap Launch rail. Desktop runs it.":"Launch rail をタップ。実行は Desktop。",
- "04 · NEEDS YOU":"04 · あなたの判断","Away from":"デスクを","your desk?":"離れていても？","A question arrives as a notification.":"質問は通知で届く。","Tap it: the Inbox opens on that row.":"タップすると Inbox のその行が開く。",
- "05 · ANSWER":"05 · 回答","Answer":"ワンタップで","in a tap.":"回答。","Your answer goes straight to the run.":"回答は実行中のランへ直接届く。","It resumes on Desktop, in sync.":"Desktop で同期して再開。",
- "06 · STEER":"06 · 指示","Steer now":"今すぐ指示、","or queue it.":"またはキューへ。","Steer current work: it reaches the agent now.":"Steer current work：すぐにエージェントへ。","Queue next turn: it waits for the next turn.":"Queue next turn：次のターンまで待機。",
- "reaches the agent mid-turn":"ターンの途中でエージェントへ","waits until this turn ends":"このターンの終了を待つ","Delivery receipts":"配信確認","✓ received · ✓✓ read":"✓ 受信 · ✓✓ 既読",
- "07 · REVIEW":"07 · レビュー","Review ready?":"レビュー準備完了？","Draft PR.":"ドラフト PR へ。","Create a draft PR from the Inbox.":"Inbox からドラフト PR を作成。","Nothing is merged: that stays on Desktop.":"マージはしない：それは Desktop で。",
- "RECAP":"おさらい","Pair with a QR":"QR でペアリング","Follow missions live":"ミッションをライブで確認","Launch rails":"レールを起動","Answer questions":"質問に回答","Steer or queue":"指示またはキュー","Create draft PRs":"ドラフト PR を作成","Merge, discard and settings stay on your Desktop.":"マージ・破棄・設定は Desktop に残ります。",
+ "02 · NEEDS YOU":"02 · あなたの判断","What needs you,":"あなたを待つものが、","comes first.":"いちばん上に。","Home opens on the decisions waiting for you.":"ホームには判断待ちの項目が最初に並ぶ。","The menu: Needs you, projects, recent missions.":"メニューには Needs you、プロジェクト、最近のミッション。","Answer it right there":"その場で回答","Review it, then create the PR":"レビューして PR を作成",
+ "03 · REVIEW":"03 · レビュー","Review it.":"レビューして、","Ship the PR.":"PR を作成。","What changed, how it was checked, every file.":"変更点、検証方法、すべてのファイル。","Anything you can’t undo waits for your Yes.":"取り消せない操作は「はい」を待つ。","Waits for your Yes":"「はい」を待つ","Shows exactly what it will do":"何をするかを正確に表示","Same rules as your Desktop":"Desktop と同じルール","Permissions and confirmations":"権限と確認",
+ "04 · STEER":"04 · 指示","Follow it live.":"ライブで追い、","Steer it.":"指示する。","Send while it works: queued for the next turn.":"作業中でも送信：次のターンにキュー。","Or steer now. Attach a photo or a file.":"今すぐ指示も可能。写真やファイルも添付。","Attach":"添付","A photo or a file":"写真またはファイル","Queue":"キュー","Waits for the next turn":"次のターンを待つ","Steer now":"今すぐ指示","Reaches the agent right away":"すぐにエージェントへ",
+ "05 · BRANCH":"05 · 分岐","Branch it.":"分岐して、","Try another way.":"別の道を試す。","Branch a mission into a new one, in a tap.":"ワンタップでミッションを新しく分岐。","The original stays exactly as it was.":"元のミッションはそのまま。","Branch":"分岐","Opens at once, history included":"履歴ごとすぐに開く","Created from…":"作成元…","Marks where the copy begins":"コピーの始まりを示す",
+ "06 · RECOVER":"06 · 復旧","A run stopped?":"ランが止まった？","Recover it.":"復旧しよう。","First what happened and why.":"まず何が起きたか、その理由。","Then Desktop’s recommended move, ready to tap.":"次に Desktop の推奨操作をワンタップで。","Recommended":"推奨","Continue from the failed step":"失敗したステップから続行","Tell the agent":"エージェントに伝える","It reads it next turn, no stop":"止めずに次のターンで読む",
+ "07 · BOARD":"07 · ボード","Specs and rails,":"スペックとレールを、","on the go.":"外出先でも。","Browse specs by status, move them to a rail.":"ステータス別にスペックを見て、レールへ移動。","Launch with a cost preview. Your Desktop runs it.":"コストを確認して起動。実行は Desktop。",
+ "08 · SEARCH":"08 · 検索","Find anything.":"何でも見つけて、","Open it.":"すぐ開く。","Missions, specs, runs, files and projects.":"ミッション、スペック、ラン、ファイル、プロジェクト。","Grouped by kind, right from the menu.":"種類ごとにまとめて、メニューから。","Missions":"ミッション","Specs":"スペック","Runs":"ラン","Files":"ファイル","Projects":"プロジェクト",
+ "HOW IT CONNECTS":"接続のしくみ","Your Desktop,":"あなたの Desktop を、","in your pocket.":"ポケットに。","The phone talks straight to your Desktop.":"スマホは Desktop と直接つながる。","Encrypted and direct. No Companion account.":"暗号化された直接接続。Companion アカウント不要。","Encrypted direct channel":"暗号化された直接チャネル","Same Wi-Fi":"同じ Wi-Fi","Away from home: a private network such as Tailscale":"外出先では Tailscale などのプライベートネットワーク","A short-lived mailbox only swaps connection info":"短命のメールボックスは接続情報だけを交換","Your Desktop does the work":"作業するのはあなたの Desktop",
  "MORE EPISODES COMING":"次のエピソードも制作中","Watch the series ▸":"シリーズを見る ▸","Free · Open source · macOS and Windows":"無料 · オープンソース · macOS と Windows",
  "The end. Again?":"終了。もう一度？","Video recorded (":"動画を録画しました (","This browser cannot record: ":"このブラウザは録画できません：","↺ Watch again":"↺ もう一度見る"}};
 const T=(en,es)=>LANG==='en'?en:LANG==='es'?es:((I18N[LANG]||{})[en]??en);
 document.documentElement.lang=LANG;
-{const ids={msg:T('An 80-second episode. Turn the sound up.','Episodio de 80 segundos. Sube el volumen.'),play:T('▶ Play with music','▶ Reproducir con música'),rec:T('⏺ Record video (MP4/WebM)','⏺ Grabar vídeo (MP4/WebM)'),dl:T('⬇ Download video','⬇ Descargar vídeo'),keys:T('Space: pause · F: fullscreen','Espacio: pausa · F: pantalla completa')};for(const k in ids)document.getElementById(k).textContent=ids[k];
+{const ids={msg:T('A 90-second episode. Turn the sound up.','Episodio de 90 segundos. Sube el volumen.'),play:T('▶ Play with music','▶ Reproducir con música'),rec:T('⏺ Record video (MP4/WebM)','⏺ Grabar vídeo (MP4/WebM)'),dl:T('⬇ Download video','⬇ Descargar vídeo'),keys:T('Space: pause · F: fullscreen','Espacio: pausa · F: pantalla completa')};for(const k in ids)document.getElementById(k).textContent=ids[k];
  const box=document.getElementById('langs');for(const [k,v] of Object.entries(LANGS)){const a=document.createElement(k===LANG?'strong':'a');a.textContent=v;if(k!==LANG)a.href='?lang='+k;a.style.cssText='margin:0 6px;color:'+(k===LANG?'#ededed':'#ffffff');box.appendChild(a)}}
 const W=1920,H=1080,cv=document.getElementById('cv'),g=cv.getContext('2d');
 const ui=document.getElementById('ui'),msg=document.getElementById('msg'),playB=document.getElementById('play'),recB=document.getElementById('rec'),dl=document.getElementById('dl'),recdot=document.getElementById('recdot');
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
 addEventListener('resize',fit);fit();
 
-const BPM=128,BEAT=60/BPM,BAR=BEAT*4,STEP=BEAT/4,DUR=82.5,BARS=44;
-const FIN=75,LAST=80.625;
+const BPM=128,BEAT=60/BPM,BAR=BEAT*4,STEP=BEAT/4,DUR=90,BARS=48;
+const FIN=82.5,LAST=88.125;
 window.DUR=DUR;
 /* specrails.dev brand tokens */
 const B={bg:'#141414',s1:'#1a1a1a',s2:'#232323',cyan:'#ededed',violet:'#a8a8a8',mid:'#cfcfcf',tc:'#ffffff',tv:'#bdbdbd',rail:'#7a7a7a',fg:'#ededed',muted:'#9e9e9e',border:'#2a2a2a'};
 /* Specrails Desktop "specrails" theme tokens */
 const A={bg:'#1a1a1a',card:'#212121',surface:'#262626',fg:'#ededed',muted:'#a3a3a3',soft:'#d1d1d1',border:'rgba(255,255,255,0.12)',primary:'#ededed',intent:'#1ce3c2',success:'#1bda81',info:'#8995fa',warning:'#f6bb31',danger:'#e85530',review:'#df90c2',violet:'#ad73ca',highlight:'#8879ec',high:'#e8634a',claude:'#d97757'};
-/* Specrails Companion dark palette (specrails-companion/lib/core/theme.dart) */
-const C={bg:'#06070E',surface:'#1a1a1a',alt:'#151929',primary:'#25CAE4',secondary:'#A578D9',success:'#29BC73',warning:'#F6AA23',danger:'#E14747',fg:'#EFEFF6',muted:'#9B9BAC',border:'#212432'};
+/* Specrails Companion graphite dark theme (as the app looks today) */
+const C={bg:'#1a1a1a',side:'#141414',fg:'#f2f2f2',soft:'#d6d6d6',muted:'#8f8f8f',white:'#ededed',amber:'#e9a23b',red:'#e5574f',green:'#3fbf74',blue:'#5aa7e8',blueBg:'#1e2833',blueLine:'#2c4256',redBg:'#2a1d1d',redLine:'#6a3434'};
 const CJK='"PingFang SC","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK SC","Noto Sans JP","Microsoft YaHei","Yu Gothic"';
 const FONT='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",'+CJK+',sans-serif';
-const APP='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,'+CJK+',sans-serif';
+const APP='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",'+CJK+',sans-serif';
 const MONO='"JetBrains Mono","SF Mono",Menlo,Consolas,monospace';
 const TAU=Math.PI*2;
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, P=(t,a,b)=>clamp((t-a)/(b-a));
@@ -170,7 +170,7 @@ const typed=(s,p)=>{const a=chars(s);return a.slice(0,Math.floor(a.length*clamp(
 const cursorOn=t=>Math.floor(t*4)%2===0;
 const K=k=>k*BEAT;
 function pulse(t){if(t<3.75||t>LAST+0.05)return 0;return Math.exp(-((t-3.75)%BEAT)/BEAT*6)}
-const HITS=[3.75,7.5,15,22.5,30,37.5,45,52.5,60,67.5,FIN,LAST];
+const HITS=[3.75,7.5,15,22.5,30,37.5,45,52.5,60,67.5,75,FIN,LAST];
 function hitAmt(t){let m=0;for(const h of HITS)if(t>=h)m=Math.max(m,Math.exp(-(t-h)*9));return m}
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -246,7 +246,19 @@ const PATHS={plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14
  menu:'M3 6h18M3 12h12M3 18h18M21 9l-3 3 3 3',prdraft:'M6 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM18 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM6 9v12M18 5v2M18 10v2',
  stopc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM9 9h6v6H9z',copy:'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',arrowR:'M5 12h14M12 5l7 7-7 7',arrowUp:'M12 19V5M5 12l7-7 7 7',
  keyboard:'M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10',tree:'M4 3h6v6H4zM14 15h6v6h-6zM7 9v4a2 2 0 0 0 2 2h5',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
- hourglass:'M6 2h12M6 22h12M7 2v4l5 6-5 6v4M17 2v4l-5 6 5 6v4',monitor:'M2 3h20v14H2zM8 21h8M12 17v4'};
+ hourglass:'M6 2h12M6 22h12M7 2v4l5 6-5 6v4M17 2v4l-5 6 5 6v4',monitor:'M2 3h20v14H2zM8 21h8M12 17v4',
+ lang:'M4 5h8M8 3v2M5.5 5c1 3.5 3.5 6 6.5 7M10.5 5c-1 3.5-3.5 6-6.5 7M12 21l4.5-10L21 21M13.6 17.5h5.8',chevu:'M6 15l6-6 6 6',
+ checkc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM8 12.5l2.7 2.7L16 9.5',xcirc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM15 9l-6 6M9 9l6 6',dotsc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM8 12h.01M12 12h.01M16 12h.01',
+ playc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM10 8.5l5.5 3.5-5.5 3.5z',plusc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 8v8M8 12h8',
+ review:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 13l.8-2.6L14 5.2l1.8 1.8-5.2 5.2z',run:'M13 2L4 14h7l-1 8 9-12h-7z',code:'M16 18l6-6-6-6M8 6l-6 6 6 6',
+ filediff:'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM12 10v6M9 13h6',merge:'M18 15a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM6 3a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM6 21V9a9 9 0 0 0 9 9',
+ pr:'M18 15a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM6 3a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM13 6h3a2 2 0 0 1 2 2v7M6 9v12',upload:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
+ split:'M16 3h5v5M8 3H3v5M12 22v-8.3a4 4 0 0 0-1.2-2.8L3 3M15 9l6-6',pencil:'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z',star:'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
+ archive:'M3 3h18v5H3zM5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6',clock:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 6v6l4 2',
+ image:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 11a2 2 0 1 0 0-4a2 2 0 0 0 0 4zM21 15l-5-5L5 21',pause:'M7 4h3v16H7zM14 4h3v16h-3z',history:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2',
+ stopsq:'M6 6h12v12H6z',compose:'M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',bars:'M3 20V11h4v9zM10 20V4h4v16zM17 20v-6h4v6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+ wifi:'M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0M12 20h.01',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'};
 const P2={};
 function ico(n,x,y,s,col,lw=2,fill){const p=P2[n]||(P2[n]=new Path2D(PATHS[n]));g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=lw*24/s;g.lineCap='round';g.lineJoin='round';if(fill){g.fillStyle=col;g.fill(p)}else{g.strokeStyle=col;g.stroke(p)}g.restore()}
 
@@ -325,204 +337,261 @@ function qrMods(seed){if(QRC[seed])return QRC[seed];const N=25,m=[];
  return QRC[seed]={N,m}}
 function drawQR(x,y,size,seed,pad=0.08){const {N,m}=qrMods(seed);rr(x,y,size,size,size*0.05);g.fillStyle='#fff';g.fill();const p=size*pad,c=(size-2*p)/N;g.fillStyle='#06070E';for(let i=0;i<m.length;i++)if(m[i])g.fillRect(x+p+(i%N)*c,y+p+Math.floor(i/N)*c,c+0.4,c+0.4)}
 
-/* ---------- the phone: rounded device, dynamic island, status bar; app drawn in 390×844 pt ---------- */
-const PW=390,PH=844,PBW=PW+28,PBH=PH+28;
-function statusBar(){txt('9:41',58,31,{size:17,font:APP,weight:600,color:C.fg});
- g.fillStyle=C.fg;for(let i=0;i<4;i++){rr(PW-106+i*6,35-(4+i*3),4,4+i*3,1);g.fill()}
- g.save();g.strokeStyle=C.fg;g.lineWidth=2;g.lineCap='round';for(let i=0;i<3;i++){g.beginPath();g.arc(PW-70,37,2+i*4,-Math.PI*0.75,-Math.PI*0.25);g.stroke()}g.restore();
- rr(PW-54,24,26,13,4);g.strokeStyle='rgba(237,237,237,0.5)';g.lineWidth=1.2;g.stroke();rr(PW-52,26,19,9,2);g.fillStyle=C.fg;g.fill();rr(PW-27,28,2,5,1);g.fillStyle='rgba(237,237,237,0.5)';g.fill()}
+/* ---------- the phone: rounded device, dynamic island, status bar; app drawn in 402×874 pt (iPhone 17 Pro) ---------- */
+const PW=402,PH=874,PBW=PW+28,PBH=PH+28,TOP=50;
+function statusBar(){txt('9:41',60,31,{size:17,font:APP,weight:600,color:C.fg});
+ g.fillStyle=C.fg;for(let i=0;i<4;i++){rr(PW-108+i*6,35-(4+i*3),4,4+i*3,1);g.fill()}
+ g.save();g.strokeStyle=C.fg;g.lineWidth=2;g.lineCap='round';for(let i=0;i<3;i++){g.beginPath();g.arc(PW-72,37,2+i*4,-Math.PI*0.75,-Math.PI*0.25);g.stroke()}g.restore();
+ rr(PW-56,24,26,13,4);g.strokeStyle='rgba(237,237,237,0.5)';g.lineWidth=1.2;g.stroke();rr(PW-54,26,19,9,2);g.fillStyle=C.fg;g.fill();rr(PW-29,28,2,5,1);g.fillStyle='rgba(237,237,237,0.5)';g.fill()}
 function phone(cx,cy,s,fn){
  g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-PBW/2,-PBH/2);
- g.save();rr(0,0,PBW,PBH,66);g.shadowColor='rgba(237,237,237,0.28)';g.shadowBlur=90;g.shadowOffsetY=34;g.fillStyle='#0d0f16';g.fill();g.restore();
- g.fillStyle='#2b2f3b';[[-3,150,5,34],[-3,206,5,62],[-3,280,5,62],[PBW-2,226,5,96]].forEach(([x,y,w,h])=>{rr(x,y,w,h,2.5);g.fill()});
- const fr=g.createLinearGradient(0,0,PBW,PBH);fr.addColorStop(0,'#6b7183');fr.addColorStop(0.35,'#262a35');fr.addColorStop(0.7,'#3a3f4d');fr.addColorStop(1,'#70768a');
- rr(1.5,1.5,PBW-3,PBH-3,64.5);g.lineWidth=3;g.strokeStyle=fr;g.stroke();
- rr(6,6,PBW-12,PBH-12,60);g.fillStyle='#000';g.fill();
- g.save();g.translate(14,14);rr(0,0,PW,PH,52);g.clip();g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);
+ g.save();rr(0,0,PBW,PBH,68);g.shadowColor='rgba(237,237,237,0.24)';g.shadowBlur=90;g.shadowOffsetY=34;g.fillStyle='#0d0d0d';g.fill();g.restore();
+ g.fillStyle='#2e2e2e';[[-3,154,5,34],[-3,212,5,64],[-3,288,5,64],[PBW-2,232,5,98]].forEach(([x,y,w,h])=>{rr(x,y,w,h,2.5);g.fill()});
+ const fr=g.createLinearGradient(0,0,PBW,PBH);fr.addColorStop(0,'#737373');fr.addColorStop(0.35,'#2a2a2a');fr.addColorStop(0.7,'#3e3e3e');fr.addColorStop(1,'#7a7a7a');
+ rr(1.5,1.5,PBW-3,PBH-3,66.5);g.lineWidth=3;g.strokeStyle=fr;g.stroke();
+ rr(6,6,PBW-12,PBH-12,62);g.fillStyle='#000';g.fill();
+ g.save();g.translate(14,14);rr(0,0,PW,PH,54);g.clip();g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);
  g.save();fn();g.restore();
  statusBar();
- rr(PW/2-62,11,124,36,18);g.fillStyle='#000';g.fill();g.fillStyle='#161925';g.beginPath();g.arc(PW/2+40,29,6,0,TAU);g.fill();
+ rr(PW/2-62,11,124,36,18);g.fillStyle='#000';g.fill();g.fillStyle='#161616';g.beginPath();g.arc(PW/2+40,29,6,0,TAU);g.fill();
  rr(PW/2-70,PH-9,140,5,2.5);g.fillStyle='rgba(237,237,237,0.8)';g.fill();
- const sg=g.createLinearGradient(0,0,PW,PH*0.6);sg.addColorStop(0,'rgba(255,255,255,0.06)');sg.addColorStop(0.35,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(0,0,PW,PH);
+ const sg=g.createLinearGradient(0,0,PW,PH*0.6);sg.addColorStop(0,'rgba(255,255,255,0.05)');sg.addColorStop(0.35,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(0,0,PW,PH);
  g.restore();g.restore()}
 const pXY=(cx,cy,s,x,y)=>[cx+(x+14-PBW/2)*s,cy+(y+14-PBH/2)*s];
-const pt=(s,x,y,o={})=>txt(s,x,y,{font:APP,size:o.size||15,weight:o.weight||400,color:o.color||C.fg,align:o.align||'left',maxW:o.maxW,alpha:o.alpha,ls:o.ls});
-const hot={launch:[195,700],send:[290,520],confirm:[290,460],answer:[110,300],retry:[110,460],pr:[110,300]};
-/* screen transition inside the phone: the new screen slides in from the right */
-function swap(lt,t0,a,b,dur=0.35){const p=eIO(P(lt,t0,t0+dur));if(p<=0){a();return}if(p>=1){b();return}
- g.save();g.translate(-p*PW*0.25,0);a();g.restore();g.save();g.fillStyle=`rgba(0,0,0,${0.4*p})`;g.fillRect(0,0,PW,PH);g.restore();
- g.save();g.translate((1-p)*PW,0);g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=30;g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);g.shadowBlur=0;b();g.restore()}
-/* a finger tap: the touch dot arrives, presses, and a ring ripples out */
-function touch(x,y,lt,t){const a=P(lt,t-0.45,t-0.15)*(1-P(lt,t+0.3,t+0.55));if(a>0){g.save();g.globalAlpha*=a;const down=lt>=t&&lt<t+0.18;g.fillStyle='rgba(255,255,255,0.26)';g.beginPath();g.arc(x,y,down?16:21,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,0.8)';g.lineWidth=2;g.stroke();g.restore()}ripple(x,y,lt-t,'#ffffff',60)}
-function mAppBar(title,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,112);let x=20;
- if(o.back){ico('back',16,71,24,C.fg,2);x=58}
- if(o.actions!==false){let rx=PW-14;for(const a of (o.acts||['gear','sun'])){rx-=24;ico(a,rx,71,22,C.fg,1.8);rx-=16}
-  const lw=measure('Live',12,400,APP);rx-=lw+2;pt('Live',rx,83,{size:12,color:C.success});g.fillStyle=C.success;g.beginPath();g.arc(rx-10,83,4,0,TAU);g.fill();if(o.liveBurst!==undefined)burst(rx-10,83,o.liveBurst,C.success,10,6);
-  pt(title,x,83,{size:o.size||21,maxW:rx-x-24})}
- else pt(title,x,83,{size:o.size||21,maxW:PW-x-16})}
-function mNav(items,sel,badge={}){const y=PH-86;g.fillStyle=C.surface;g.fillRect(0,y,PW,86);const w=PW/items.length;
- items.forEach(([ic,l],i)=>{const cx=w*i+w/2,on=i===sel;if(on){rr(cx-32,y+10,64,32,16);g.fillStyle=hexA(C.primary,0.15);g.fill()}
-  ico(ic,cx-11,y+15,22,on?C.fg:C.muted,1.8);const b=badge[i];if(b){const bw=Math.max(16,measure(String(b),10,700,APP)+8);rr(cx+6,y+9,bw,16,8);g.fillStyle=C.danger;g.fill();pt(String(b),cx+6+bw/2,y+17.5,{size:10,weight:700,align:'center',color:'#fff'})}
-  pt(l,cx,y+56,{size:12,weight:500,align:'center',color:on?C.fg:C.muted})})}
-const HNAV=[['folder','Projects'],['inbox','Inbox']],PNAV=[['chat','Missions'],['kanban','Board'],['trend','Analytics']];
-function mBtn(x,y,w,h,label,o={}){const s=o.press?0.94:1;g.save();g.translate(x+w/2,y+h/2);g.scale(s,s);g.translate(-(x+w/2),-(y+h/2));
- rr(x,y,w,h,h/2);if(o.outline){g.strokeStyle=C.border;g.lineWidth=1.2;g.stroke()}else if(!o.text){g.fillStyle=o.disabled?'rgba(237,237,237,0.12)':(o.col||C.primary);g.fill()}
- const fc=o.outline||o.text?(o.fc||C.primary):(o.disabled?'rgba(237,237,237,0.45)':C.bg),sz=o.size||14;
- const lw=measure(label,sz,600,APP)+(o.icon?24:0);let lx=x+w/2-lw/2;
- if(o.icon){ico(o.icon,lx,y+h/2-9,18,fc,2);lx+=24}
- pt(label,lx,y+h/2+0.5,{size:sz,weight:600,color:fc});g.restore()}
-function snack(text,a){if(!(a>0))return;g.save();g.globalAlpha*=clamp(a);const y=PH-86-62+(1-a)*16;rr(16,y,PW-32,48,6);g.fillStyle='#E3E3EC';g.fill();pt(text,32,y+24,{size:14,color:'#1b1c22'});g.restore()}
-function splash(cx,cy,w,t){g.fillStyle=hexA(C.muted,0.4);rr(cx-w/2,cy-24,w,5,2.5);g.fill();rr(cx-w/2,cy+19,w,5,2.5);g.fill();
- const ph=(t%2.4)/2.4,pw=w*0.4,px=cx-w/2+(w-pw)*eIO(ph<0.5?ph*2:2-ph*2);g.save();rr(px,cy-7,pw,14,7);g.shadowColor='rgba(237,237,237,0.7)';g.shadowBlur=16;g.fillStyle=gradX(px,px+pw,[B.cyan,B.violet]);g.fill();g.restore()}
-function appIcon(x,y,s){rr(x,y,s,s,s*0.23);g.fillStyle='#1a1a1a';g.fill();g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1;g.stroke();const k=s/40;g.fillStyle=hexA(C.muted,0.55);rr(x+8*k,y+11*k,24*k,2.5*k,1.25*k);g.fill();rr(x+8*k,y+26.5*k,24*k,2.5*k,1.25*k);g.fill();rr(x+10*k,y+16.5*k,17*k,7*k,3.5*k);g.fillStyle=gradX(x+10*k,x+27*k,[B.cyan,B.violet]);g.fill()}
-function runIcon(x,y,t){g.save();g.translate(x,y);g.rotate(t*2.2);g.strokeStyle=C.primary;g.lineWidth=2.2;g.setLineDash([4.5,3.2]);g.beginPath();g.arc(0,0,10,0,TAU);g.stroke();g.setLineDash([]);g.fillStyle=C.primary;g.beginPath();g.arc(0,0,4,0,TAU);g.fill();g.restore()}
-/* iOS-style banner: title = project name, body = the inbox row title (lib/data/inbox_providers.dart) */
-function notif(p,body){if(!(p>0))return;const y=lerp(-100,58,eOut(clamp(p)));g.save();rr(10,y,PW-20,84,24);g.fillStyle='rgba(42,42,42,0.97)';g.shadowColor='rgba(0,0,0,0.55)';g.shadowBlur=24;g.fill();g.restore();
- appIcon(24,y+21,40);pt('my-saas-app',76,y+31,{size:15,weight:600});pt('now',PW-28,y+31,{size:13,color:C.muted,align:'right'});pt(body,76,y+56,{size:14,maxW:PW-110})}
+const pt=(s,x,y,o={})=>txt(s,x,y,{font:o.font||APP,size:o.size||15,weight:o.weight||400,color:o.color||C.fg,align:o.align||'left',maxW:o.maxW,alpha:o.alpha,ls:o.ls});
+/* tap targets, written by the screens as they draw (read by the finger a few frames later) */
+const HOT={};
+const hot=(k,d)=>HOT[k]||d;
+/* screen change inside the app: a quick fade (the app's own transition) */
+function xfade(lt,t0,a,b,dur=0.3){const p=eIO(P(lt,t0,t0+dur));if(p<=0){a();return}if(p>=1){b();return}
+ a();g.save();g.globalAlpha*=p;g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);b();g.restore()}
+/* a finger: tap (touch) or drag (dragF) */
+function finger(x,y,a,down){if(!(a>0))return;g.save();g.globalAlpha*=a;g.fillStyle='rgba(255,255,255,0.26)';g.beginPath();g.arc(x,y,down?16:21,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,0.8)';g.lineWidth=2;g.stroke();g.restore()}
+function touch(p,lt,t){if(!p)return;const [x,y]=p,a=P(lt,t-0.45,t-0.15)*(1-P(lt,t+0.3,t+0.55));finger(x,y,a,lt>=t&&lt<t+0.18);ripple(x,y,lt-t,'#ffffff',60)}
+function dragF(lt,t0,t1,x0,y0,x1,y1){const a=P(lt,t0-0.3,t0)*(1-P(lt,t1,t1+0.25));if(a<=0)return;const e=eIO(P(lt,t0,t1));finger(lerp(x0,x1,e),lerp(y0,y1,e),a,lt>=t0&&lt<=t1)}
+const scr=()=>{g.fillStyle=C.bg;g.fillRect(0,0,PW,PH)};
+const wrapC=(()=>{const M=new Map();return (s,size,weight,maxW)=>{const k=s+'|'+size+'|'+weight+'|'+maxW;let v=M.get(k);if(!v){v=wrap(s,size,weight,maxW,APP);M.set(k,v)}return v}})();
+function badge(x,y,n){g.fillStyle=C.red;g.beginPath();g.arc(x,y,9.5,0,TAU);g.fill();pt(String(n),x,y+0.5,{size:12,weight:600,align:'center',color:'#fff'})}
+/* the floating round menu button; `morph` turns the hamburger into the back chevron (0 → 1) */
+function menuBtn(o={}){const x=34,y=TOP+26,m=clamp(o.morph||0),s=o.press?0.9:1;g.save();g.translate(x,y);g.scale(s,s);
+ if(!o.bare){g.beginPath();g.arc(0,0,23,0,TAU);g.fillStyle='#2a2a2a';g.fill()}
+ g.strokeStyle=C.fg;g.lineWidth=2.2;g.lineCap='round';g.lineJoin='round';g.beginPath();
+ const L=[[-8,-6,8,-6],[-8,0,8,0],[-8,6,8,6]],V=[[4,-8,-4,0],[-4,0,-4,0],[-4,0,4,8]];
+ for(let i=0;i<3;i++){const a=L[i],b=V[i];g.moveTo(lerp(a[0],b[0],m),lerp(a[1],b[1],m));g.lineTo(lerp(a[2],b[2],m),lerp(a[3],b[3],m))}g.stroke();g.restore();
+ if(o.badge&&m<0.5)badge(x+16,y-16,o.badge)}
+function dots(x,y,press){if(press){g.fillStyle='rgba(255,255,255,0.12)';g.beginPath();g.arc(x,y,19,0,TAU);g.fill()}g.fillStyle=C.fg;for(let i=-1;i<=1;i++){g.beginPath();g.arc(x+i*7,y,2.2,0,TAU);g.fill()}}
+/* mission header pill: context ring (a spinner while the agent works) + "…" */
+function hdrPill(lt,o={}){const w=92,h=46,x=PW-12-w,cy=TOP+26;rr(x,cy-h/2,w,h,h/2);g.fillStyle='#262626';g.fill();
+ const cx=x+28;g.lineWidth=2.6;g.strokeStyle='rgba(255,255,255,0.16)';g.beginPath();g.arc(cx,cy,9,0,TAU);g.stroke();
+ g.strokeStyle=C.fg;g.lineCap='round';g.beginPath();if(o.running)g.arc(cx,cy,9,lt*5,lt*5+4.4);else g.arc(cx,cy,9,-Math.PI/2,-Math.PI/2+TAU*(o.ctx??0.36));g.stroke();
+ dots(x+64,cy,o.morePress);HOT.more=[x+64,cy]}
+function backHead(title,sub,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,TOP+56);if(!o.noBack)menuBtn({bare:true,morph:1});
+ pt(title,PW/2,sub?TOP+16:TOP+26,{size:16,weight:700,align:'center',maxW:PW-130});if(sub)pt(sub,PW/2,TOP+37,{size:12.5,color:o.subCol||C.muted,align:'center'});if(o.more)dots(PW-36,TOP+26,o.morePress)}
+function chip(x,y,ic,l,o={}){const w=measure(l,15,500,APP)+(ic?46:28)+(o.chev?22:0);rr(x,y,w,36,18);g.fillStyle='#262626';g.fill();let tx=x+16;if(ic){ico(ic,x+14,y+9,18,C.soft,1.7);tx=x+40}pt(l,tx,y+18.5,{size:15,weight:500,color:C.soft});if(o.chev)ico('chevd',x+w-30,y+10,16,C.muted,2);return w}
+function thumb(x,y,s){rr(x,y,s,s,10);g.fillStyle='#3a3d42';g.fill();g.save();rr(x,y,s,s,10);g.clip();g.fillStyle='#4b4f56';g.fillRect(x,y,s,s*0.22);g.fillStyle='rgba(255,255,255,0.55)';rr(x+s*0.14,y+s*0.36,s*0.6,s*0.08,2);g.fill();rr(x+s*0.14,y+s*0.52,s*0.42,s*0.08,2);g.fill();g.fillStyle=C.blue;rr(x+s*0.14,y+s*0.7,s*0.5,s*0.14,s*0.07);g.fill();g.restore()}
+/* the composer pill: "+" attach, text, send (white when there is text) or stop while the agent runs */
+function composer(lt,y,o={}){const x=12,w=PW-24,ah=o.att?70*eOut(clamp(o.att)):0,h=52+ah;rr(x,y-ah,w,h,26);g.fillStyle='#262626';g.fill();g.strokeStyle='rgba(255,255,255,0.06)';g.lineWidth=1;g.stroke();
+ if(ah>4){g.save();g.globalAlpha*=clamp(o.att);thumb(x+16,y-ah+12,52);g.beginPath();g.arc(x+64,y-ah+16,8,0,TAU);g.fillStyle='#555';g.fill();ico('x',x+59,y-ah+11,10,'#fff',2.4);g.restore()}
+ let tx=x+20;if(o.plus){if(o.plusPress){g.fillStyle='rgba(255,255,255,0.12)';g.beginPath();g.arc(x+26,y+26,18,0,TAU);g.fill()}ico('plus',x+14,y+14,24,C.soft,2);tx=x+48}
+ const has=!!o.text,maxW=w-(tx-x)-58;
+ if(has){let s=o.text;if(measure(s,16,400,APP)>maxW){const a=chars(s);let i=0;while(i<a.length&&measure('…'+a.slice(i).join(''),16,400,APP)>maxW)i++;s='…'+a.slice(i).join('')}pt(s,tx,y+26,{size:16});if(o.cursor&&cursorOn(lt)){g.fillStyle=C.fg;g.fillRect(tx+measure(s,16,400,APP)+2,y+16,2,20)}}
+ else{pt(o.ph,tx,y+26,{size:16,color:C.muted,maxW});if(o.cursor&&cursorOn(lt)){g.fillStyle=C.fg;g.fillRect(tx-1,y+16,2,20)}}
+ const bx=x+w-28,by=y+26;HOT.send=[bx,by];
+ if(has||o.sendPress){const s=o.sendPress?0.88:1;g.save();g.translate(bx,by);g.scale(s,s);g.beginPath();g.arc(0,0,19,0,TAU);g.fillStyle=C.white;g.fill();ico('arrowUp',-10,-10,20,'#161616',2.4);g.restore()}
+ else if(o.stop){rr(bx-8,by-8,16,16,3);g.fillStyle=C.soft;g.fill()}
+ else{g.beginPath();g.arc(bx,by,20,0,TAU);g.fillStyle='#303030';g.fill();ico('arrowUp',bx-10,by-10,20,C.muted,2)}}
+/* bottom section icons of a project: Chat · Board · Analytics */
+function secBar(sel){const y=PH-46;['chat','grid','bars'].forEach((ic,i)=>{const cx=PW/2+(i-1)*86,on=i===sel;if(on){rr(cx-32,y-20,64,40,20);g.fillStyle='#2a2a2a';g.fill()}ico(ic,cx-12,y-12,24,on?C.fg:C.muted,1.8,on)})}
+function pillBtn(x,y,w,h,l,o={}){const s=o.press?0.95:1;g.save();g.translate(x+w/2,y+h/2);g.scale(s,s);g.translate(-x-w/2,-y-h/2);rr(x,y,w,h,h/2);
+ if(o.white){g.fillStyle=C.white;g.fill()}else if(o.red){g.strokeStyle=hexA(C.red,0.85);g.lineWidth=1.4;g.stroke()}else if(!o.text){if(o.fill){g.fillStyle=o.fill;g.fill()}g.strokeStyle='rgba(255,255,255,0.16)';g.lineWidth=1.2;g.stroke()}
+ const fc=o.white?'#161616':o.red?C.red:o.fc||C.fg,sz=o.size||(h>=46?17:14.5),wt=o.white?600:500;
+ if(o.spin!==undefined)spin(x+w/2,y+h/2,9,fc,o.spin);else{const iw=o.icon?26:0,lw=measure(l,sz,wt,APP)+iw;let lx=x+w/2-lw/2;if(o.icon){ico(o.icon,lx,y+h/2-9,18,fc,2,o.iconFill);lx+=iw}pt(l,lx,y+h/2+0.5,{size:sz,weight:wt,color:fc})}
+ g.restore();if(o.ring>0){const r=o.ring;g.save();g.strokeStyle=`rgba(255,255,255,${0.7*(1-r)})`;g.lineWidth=2;rr(x-7*r,y-7*r,w+14*r,h+14*r,h/2+7*r);g.stroke();g.restore()}}
+function toast(text,a,ic='check',col=C.green){if(!(a>0))return;g.save();g.globalAlpha*=clamp(a);const w=measure(text,14.5,500,APP)+62,x=PW/2-w/2,y=PH-214+(1-a)*14;rr(x,y,w,44,22);g.fillStyle='#333';g.shadowColor='rgba(0,0,0,0.5)';g.shadowBlur=20;g.fill();g.shadowBlur=0;ico(ic,x+16,y+12,20,col,2.2);pt(text,x+46,y+22.5,{size:14.5,weight:500});g.restore()}
+/* bottom sheet: dims the screen and rises by p (0 → 1, already eased) */
+function sheet(p,h,fn){if(!(p>0))return;g.save();g.fillStyle=`rgba(0,0,0,${0.5*p})`;g.fillRect(0,0,PW,PH);const y=PH-h*p;rr(0,y,PW,h+60,[26,26,0,0]);g.fillStyle='#212121';g.fill();rr(PW/2-18,y+9,36,5,2.5);g.fillStyle='#4a4a4a';g.fill();fn(y);g.restore()}
+/* the confirmation Desktop's MCP tools ask for: exactly what will happen, then it waits for Yes */
+function confirmSheet(lt,p,o){const L=wrapC(o.body,15,400,PW-48),h=126+L.length*21+(o.rows?o.rows.length*40:0)+(o.cost?52:0)+116;
+ sheet(p,h,y=>{pt(o.title,24,y+46,{size:21,weight:700});let yy=y+82;L.forEach(l=>{pt(l,24,yy,{size:15,color:C.soft});yy+=21});yy+=10;
+  if(o.rows)o.rows.forEach(([ic,l])=>{rr(24,yy,32,32,9);g.fillStyle='#2c2c2c';g.fill();ico(ic,31,yy+7,18,C.soft,1.8);pt(l,68,yy+16.5,{size:14.5,maxW:PW-92,font:o.mono});yy+=40});
+  if(o.cost){yy+=6;rr(16,yy,PW-32,40,12);g.fillStyle='#2a2a2a';g.fill();pt(o.cost[0],30,yy+20,{size:14,color:C.muted});pt(o.cost[1],PW-30,yy+20,{size:15,weight:600,align:'right'})}
+  const by=y+h-112;HOT.yes=[PW/2,by+25];pillBtn(16,by,PW-32,50,o.yes,{white:true,press:o.press,spin:o.busy?lt:undefined,ring:o.ring});pillBtn(16,by+58,PW-32,40,o.no,{text:true})})}
 
-/* ---------- Companion screens ---------- */
-function choice(x,y,ic,title,sub,acc,hot){const w=PW-48,h=98;rr(x,y,w,h,18);g.fillStyle=hot?hexA(acc,0.12):'rgba(26,26,26,0.85)';g.fill();g.strokeStyle=hexA(acc,hot?0.85:0.45);g.lineWidth=1.2;g.stroke();
- rr(x+20,y+23,52,52,14);g.fillStyle=hexA(acc,0.14);g.fill();ico(ic,x+32,y+35,28,acc,2);
- pt(title,x+88,y+33,{size:18,weight:700});wrap(sub,12.5,400,w-140,APP).slice(0,2).forEach((l,i)=>pt(l,x+88,y+57+i*17,{size:12.5,color:C.muted}));ico('chev',x+w-34,y+h/2-10,20,acc,2)}
-function welcome(lt,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);
- eglow(PW/2,250,260,220,C.primary,0.14);eglow(PW-40,PH-120,220,180,C.secondary,0.10);
- ico('globe',PW-96,62,22,C.fg,1.8);ico('sun',PW-54,62,22,C.fg,1.8);
- splash(PW/2,292,120,lt);
- pt('Specrails',PW/2,368,{size:30,weight:800,align:'center'});
- pt('Your missions, within reach.',PW/2,404,{size:14,color:C.muted,align:'center'});
- pt('Works with your Desktop · no Companion account.',PW/2,424,{size:14,color:C.muted,align:'center',maxW:PW-36});
- choice(24,520,'qr','Connect to Desktop','Scan the QR shown by Specrails Desktop',C.primary,o.hot);
- choice(24,632,'play','Demo','Explore the app with sample data — no desktop needed',C.secondary,false);
- pt('Privacy Policy',PW/2,PH-44,{size:12,color:C.muted,align:'center'})}
-function pairScan(lt,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);mAppBar('Pair with Specrails Desktop',{back:true,actions:false,size:19});
- const top=112,bot=590,cx=PW/2,cy=(top+bot)/2,S=100,d=o.det||0;
- g.save();g.beginPath();g.rect(0,top,PW,bot-top);g.clip();
- const bg=g.createLinearGradient(0,top,0,bot);bg.addColorStop(0,'#12151f');bg.addColorStop(1,'#07080d');g.fillStyle=bg;g.fillRect(0,top,PW,bot-top);
- g.save();g.translate(cx+Math.sin(lt*1.3)*4,cy+Math.cos(lt*1.1)*3);g.rotate(-0.05);rr(-176,-160,352,320,14);g.fillStyle='rgba(24,24,24,0.95)';g.fill();g.strokeStyle='rgba(255,255,255,0.08)';g.lineWidth=1;g.stroke();
- rr(-156,-142,150,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill();drawQR(-80,-86,160,1);rr(-20,100,170,30,8);g.fillStyle=hexA(A.primary,0.6);g.fill();g.restore();
- g.save();g.strokeStyle=d>0?C.success:C.primary;g.lineWidth=3.5;g.lineCap='round';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{g.beginPath();g.moveTo(cx+sx*S,cy+sy*(S-26));g.lineTo(cx+sx*S,cy+sy*S);g.lineTo(cx+sx*(S-26),cy+sy*S);g.stroke()});g.restore();
- if(d<=0){const ly=cy-S+((lt*0.9)%1)*2*S;g.save();g.fillStyle=hexA(C.primary,0.85);g.shadowColor=C.primary;g.shadowBlur=14;g.fillRect(cx-S+12,ly,2*S-24,2);g.restore()}
- else{g.fillStyle=hexA(C.success,0.22*(1-clamp(d*1.5)));g.fillRect(cx-S,cy-S,2*S,2*S)}
- g.restore();
- wrap('On Specrails Desktop: Settings → Mobile companion → Pair device, then scan the QR it shows.',13,400,PW-48,APP).forEach((l,i)=>pt(l,PW/2,622+i*19,{size:13,color:C.muted,align:'center'}));
- mBtn(PW/2-110,684,220,40,'Enter code manually',{text:true,icon:'keyboard'})}
-function pairAnswer(lt){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);mAppBar('Pair with Specrails Desktop',{back:true,actions:false,size:19});
- pt('Show this QR to Specrails Desktop',PW/2,190,{size:18,weight:600,align:'center',maxW:PW-36});
- wrap('On the desktop, point its camera at this code to finish pairing.',13,400,PW-60,APP).forEach((l,i)=>pt(l,PW/2,222+i*19,{size:13,color:C.muted,align:'center'}));
- drawQR(PW/2-136,272,272,2,0.06);
- const tw=measure('Waiting for the desktop to scan…',15,400,APP),sx=PW/2-(tw+24)/2;spin(sx+7,592,7,C.primary,lt);pt('Waiting for the desktop to scan…',sx+24,592,{size:15,color:C.muted});
- mBtn(PW/2-50,628,100,40,'Cancel',{text:true})}
-function connecting(lt){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);mAppBar('Pair with Specrails Desktop',{back:true,actions:false,size:19});spin(PW/2,400,18,C.primary,lt);pt('Connecting to Specrails Desktop…',PW/2,450,{size:15,color:C.muted,align:'center'})}
-function projCard(y,name,sub,running,hotOn){const x=12,w=PW-24;rr(x,y,w,78,16);g.fillStyle=hotOn?C.alt:C.surface;g.fill();g.strokeStyle=C.border;g.lineWidth=1;g.stroke();
- pt(name,x+16,y+28,{size:16,weight:600});g.fillStyle=running?C.primary:C.muted;g.beginPath();g.arc(x+20,y+53,4,0,TAU);g.fill();pt(sub,x+32,y+53,{size:12,color:C.muted});ico('chev',x+w-34,y+28,22,C.muted,2)}
-function inRow(y,it){const x=12,w=PW-24,TL=wrap(it.title,15,600,w-70,APP).slice(0,2),HL=wrap(it.head,13,400,w-70,APP).slice(0,2),h=40+TL.length*20+HL.length*18+52;
- rr(x,y,w,h,16);g.fillStyle=it.flash?hexA(C.primary,0.10):C.surface;g.fill();g.strokeStyle=it.flash?C.primary:C.border;g.lineWidth=1;g.stroke();
- ico(it.icon,x+14,y+14,18,it.col,2);pt(it.kind,x+42,y+23,{size:11,weight:700,color:it.col});pt(' · '+it.age,x+42+measure(it.kind,11,700,APP),y+23,{size:11,color:C.muted});
- let yy=y+46;TL.forEach(l=>{pt(l,x+42,yy,{size:15,weight:600});yy+=20});HL.forEach(l=>{pt(l,x+42,yy,{size:13,color:C.muted});yy+=18});
- const bw=measure(it.action,13,600,APP)+52,by=y+h-44;hot[it.id]=[x+42+bw/2,by+16];mBtn(x+42,by,bw,32,it.action,{icon:it.aicon,size:13,press:it.press,disabled:it.busy});
- [0,1,2].forEach(k=>{g.fillStyle=C.muted;g.beginPath();g.arc(x+w-20,y+18+k*6,1.8,0,TAU);g.fill()});return h}
-function homeScreen(lt,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);const inbox=o.tab==='inbox';
- mAppBar(inbox?'Inbox':'Specrails Desktop',{acts:['gear','sun'],liveBurst:o.liveBurst});
- if(!inbox){projCard(124,'my-saas-app',`${o.run??1} running · 0 queued`,(o.run??1)>0,o.hot===0);projCard(214,'docs-site','0 running · 0 queued',false,false)}
- else{const rows=(o.rows||[]).filter(r=>(r.a??1)>0);
-  if(!rows.length){const a=o.empty??1;g.save();g.globalAlpha*=a;g.strokeStyle=C.success;g.lineWidth=3;g.beginPath();g.arc(PW/2,300,22,0,TAU);g.stroke();ico('check',PW/2-12,288,24,C.success,3);pt('Nothing needs you',PW/2,354,{size:18,weight:600,align:'center'});
-   wrap('Runs and reviews that need a decision will show up here.',14,400,PW-80,APP).forEach((l,i)=>pt(l,PW/2,384+i*20,{size:14,color:C.muted,align:'center'}));g.restore()}
-  else{pt('my-saas-app',18,134,{size:12,weight:700,color:C.muted,ls:0.4});pt(String(rows.length),PW-18,134,{size:12,color:C.muted,align:'right'});let y=150;
-   rows.forEach(r=>{const a=r.a??1;g.save();g.globalAlpha*=a;g.translate((1-a)*-40,0);const h=inRow(y,r);g.restore();y+=(h+10)*eOut(a)})}}
- mNav(HNAV,inbox?1:0,{1:o.badge||0});
- if(o.snack)snack(o.snack[0],o.snack[1])}
-const MISSIONS=[['Google sign-in + system theme','claude',1],['Cost breakdown by command','codex',0],['Stream job events over WebSocket','claude',0]];
-function missionsList(lt,o={}){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);mAppBar('my-saas-app',{back:true,acts:['menu','sun']});
- pt('MISSIONS',16,140,{size:13,weight:600,color:C.primary,ls:1.8});pt('What shall we work on?',16,176,{size:24,weight:700});pt('2 repositories · one shared backlog',16,208,{size:14,color:C.muted});
- mBtn(16,232,152,40,'New mission',{icon:'plus'});
- let y=292;(o.ms||MISSIONS).forEach((m,i)=>{if(o.hot===i){g.fillStyle=hexA(C.primary,0.08);g.fillRect(0,y,PW,72)}
-  if(m[2])runIcon(28,y+36,lt);else ico('chat',17,y+25,22,C.muted,1.8);
-  pt(m[0],60,y+28,{size:16,maxW:PW-110});pt(`${m[1]} · ${m[2]?'Working':'Conversation'}`,60,y+50,{size:13,color:C.muted});ico('chev',PW-34,y+27,18,C.muted,2);y+=72});
- mNav(PNAV,0)}
-/* conversation feed: items {h, p, draw(y)}; anchored to the latest unless frac < 1 */
-function feed(items,top,bot,frac){let total=16;for(const it of items)total+=it.h*eOut(clamp(it.p??1));const avail=bot-top,over=Math.max(0,total-avail);let y=top+8-over*(frac??1);
- g.save();g.beginPath();g.rect(0,top,PW,avail);g.clip();
- for(const it of items){const e=eOut(clamp(it.p??1));if(e<=0)continue;if(y<bot+20&&y+it.h>top-20){g.save();g.globalAlpha*=e;it.draw(y+(1-e)*12);g.restore()}y+=it.h*e}
- g.restore()}
-function uBub(text,o={}){const L=wrap(text,15,400,262,APP),bw=Math.max(...L.map(l=>measure(l,15,400,APP)))+28,h=L.length*21+24;
- return {p:o.p,h:h+(o.receipt?30:12),draw(y){const x=PW-16-bw;rr(x,y,bw,h,14);g.fillStyle=hexA(C.primary,0.1);g.fill();L.forEach((l,i)=>pt(l,x+14,y+22+i*21,{size:15}));
-  if(o.receipt){const r=o.receipt;ico(r==='sent'?'check':'checks',PW-34,y+h+5,15,r==='read'?C.success:C.muted,2.2)}}}}
-function aBub(text,o={}){const L=wrap(text,15,400,PW-64,APP),h=L.length*22+26+(o.live?0:30);
- return {p:o.p,h:h+10,draw(y){rr(16,y,PW-32,h,14);g.fillStyle=C.surface;g.fill();if(o.live){g.strokeStyle=hexA(C.primary,0.35);g.lineWidth=1.2;g.stroke()}
-  L.forEach((l,i)=>pt(l,30,y+24+i*22,{size:15}));if(!o.live)ico('copy',PW-52,y+h-30,18,C.muted,1.8)}}}
-function pendCard(mode,text,o={}){const L=wrap(text,15,400,PW-56,APP),h=46+L.length*21+44;return {p:o.p,h:h+12,draw(y){rr(12,y,PW-24,h,16);g.fillStyle=C.surface;g.fill();g.strokeStyle=C.border;g.lineWidth=1;g.stroke();
- pt(mode==='steer'?'Pending steering':'Queued for the next turn',26,y+22,{size:11,color:C.warning,weight:500});L.forEach((l,i)=>pt(l,26,y+46+i*21,{size:15}));
- const by=y+h-22;ico('x',PW-52,by-9,18,C.fg,2);const sw=measure('Steer now',14,600,APP);pt('Steer now',PW-72,by,{size:14,weight:600,color:C.primary,align:'right'});pt('Edit',PW-72-sw-26,by,{size:14,weight:600,color:C.primary,align:'right'})}}}
-const DLAB={building:'In progress',on_review:'Ready for review',pr_draft:'Draft PR'};
-function cardHead(x,y,w,h,ic,title){rr(x,y,w,h,20);g.fillStyle=C.surface;g.fill();g.strokeStyle=hexA(C.primary,0.24);g.lineWidth=1.2;g.stroke();
- g.save();rr(x,y,w,h,20);g.clip();const hg=g.createLinearGradient(x,0,x+w,0);hg.addColorStop(0,hexA(C.primary,0.12));hg.addColorStop(1,hexA(C.primary,0.025));g.fillStyle=hg;g.fillRect(x,y,w,64);g.restore();
- rr(x+16,y+13,38,38,12);g.fillStyle=C.surface;g.fill();ico(ic,x+25,y+22,20,C.primary,1.8);pt(title,x+66,y+32,{size:15,weight:700})}
-function tags(x,y,list){let tx=x;list.forEach(tg=>{const tw=measure(tg,12,400,APP)+18;rr(tx,y,tw,26,8);g.fillStyle=C.alt;g.fill();pt(tg,tx+9,y+13.5,{size:12,color:C.muted});tx+=tw+6})}
-function delCard(st,o={}){const dec=st.decision,building=dec==='building',lab=DLAB[dec],w=PW-32,x=16,note=wrap('Delivery state reported by Desktop. Review and integration remain on Desktop.',12,400,w-32,APP);
- const h=150+(building?60:0)+56+14+note.length*17+12;
- return {p:o.p,h:h+14,draw(y){cardHead(x,y,w,h,'tree','Implementation');
-  let yy=y+88;if(building){g.save();g.translate(x+25,yy);g.rotate(st.t||0);g.strokeStyle=C.primary;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.arc(0,0,8,0,TAU);g.stroke();g.restore()}
-  else{g.strokeStyle=C.primary;g.lineWidth=2;g.beginPath();g.arc(x+25,yy,8,0,TAU);g.stroke();g.fillStyle=C.primary;g.beginPath();g.arc(x+25,yy,3.5,0,TAU);g.fill()}
-  pt(lab,x+42,yy+1,{size:15,weight:700,color:C.primary});if(o.burst!==undefined)burst(x+42+measure(lab,15,700,APP)/2,yy,o.burst,C.success,12,3);
-  yy+=24;tags(x+16,yy,['Rail 1','#142',...(st.pr?['PR #215']:[])]);yy+=38;
-  if(building){pt('Current step',x+16,yy+10,{size:12,weight:700,color:C.muted});pt(st.step,x+16,yy+36,{size:15,maxW:w-32});yy+=60}
-  ['web','api'].forEach(n=>{yy+=6;ico('folder',x+16,yy,17,C.muted,1.8);pt(n,x+42,yy+9,{size:15});pt(lab,x+w-16,yy+9,{size:12,align:'right'});yy+=22});
-  yy+=14;note.forEach((l,i)=>pt(l,x+16,yy+8+i*17,{size:12,color:C.muted}))}}}
-const RFIELDS=[['Rail','New rail'],['Mode','implement'],['Loop','Default'],['Provider','codex'],['Model','Default'],['Reasoning effort','Default']];
-function railCard(st,o={}){const w=PW-32,x=16,launched=st.launched,rat=wrap('Small and isolated: one endpoint and its chart.',15,400,w-32,APP);
- const body=launched?104:(16+RFIELDS.length*62+64+52),h=64+14+26+12+rat.length*22+body+16;
- return {p:o.p,h:h+14,draw(y){cardHead(x,y,w,h,'rocket','Implementation proposal');
-  let yy=y+78;tags(x+16,yy,launched?['Rail 2','#144']:['#144']);yy+=38;rat.forEach((l,i)=>pt(l,x+16,yy+11+i*22,{size:15}));yy+=rat.length*22;
-  if(!launched){yy+=16;RFIELDS.forEach(([l,v])=>{rr(x+16,yy,w-32,50,4);g.strokeStyle=hexA(C.fg,0.3);g.lineWidth=1;g.stroke();const lw=measure(l,12,400,APP)+8;g.fillStyle=C.surface;g.fillRect(x+26,yy-6,lw,12);pt(l,x+30,yy,{size:12,color:C.muted});pt(v,x+30,yy+26,{size:15});ico('chevd',x+w-46,yy+15,20,C.muted,2);yy+=62});
-   pt('Advanced options',x+16,yy+18,{size:15});ico('chevd',x+w-42,yy+8,20,C.muted,2);yy+=64;
-   hot.launch=[x+w/2,yy+26];mBtn(x+16,yy,w-32,52,'Launch rail',{icon:st.busy?'hourglass':'play',press:st.press,disabled:st.busy})}
-  else{yy+=16;mBtn(x+16,yy,w-32,40,'View log',{outline:true,icon:'terminal'});yy+=48;mBtn(x+16,yy,w-32,40,'Stop',{outline:true,icon:'stopc'})}}}}
-function missionScreen(lt,o){g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);
- mAppBar('my-saas-app',{back:true,acts:['menu','sun']});
- ico('back',16,119,22,C.fg,2);pt(o.title,58,130,{size:15,weight:700,maxW:o.running?260:300});pt(o.sub,58,150,{size:11,color:C.muted});
- if(o.running)ico('stopc',PW-46,119,24,C.danger,2);
- let cx=16;['web','api'].forEach(n=>{const w=measure(n,11,400,APP)+44;rr(cx,168,w,30,8);g.strokeStyle=C.border;g.lineWidth=1;g.stroke();ico('tree',cx+10,176,14,C.primary,1.8);pt(n,cx+30,183,{size:11});cx+=w+8});
- const ct=PH-86-(o.running?112:70);
- feed(o.items,206,ct,o.frac);
- g.fillStyle=C.bg;g.fillRect(0,ct,PW,PH-86-ct);g.fillStyle=C.alt;g.fillRect(0,ct,PW,1);
- let fy=ct+10;
- if(o.running){pt('Follow-up',12,ct+26,{size:12,color:C.muted});pt(o.follow==='steer'?'Steer current work':'Queue next turn',90,ct+26,{size:15});ico('chevd',PW-38,ct+15,20,C.muted,2);g.fillStyle=hexA(C.fg,0.3);g.fillRect(90,ct+42,PW-102,1);fy=ct+52}
- rr(12,fy,PW-76,48,4);g.strokeStyle=o.cursor?C.primary:hexA(C.fg,0.35);g.lineWidth=o.cursor?2:1;g.stroke();
- const dt=o.draft||'';if(dt){const ln=wrap(dt,15,400,PW-110,APP);pt(ln[ln.length-1]+(o.cursor&&cursorOn(lt)?'|':''),26,fy+24,{size:15,maxW:PW-110})}
- else{pt('Message the mission…',26,fy+24,{size:15,color:C.muted});if(o.cursor&&cursorOn(lt)){g.fillStyle=C.primary;g.fillRect(25,fy+14,2,20)}}
- g.save();const sp=o.sendPress?0.88:1;g.translate(PW-36,fy+24);g.scale(sp,sp);g.beginPath();g.arc(0,0,22,0,TAU);g.fillStyle=dt?C.primary:hexA(C.fg,0.12);g.fill();ico('arrowUp',-11,-11,22,dt?C.bg:hexA(C.fg,0.4),2.2);g.restore();
- mNav(PNAV,0);
- if(o.menu>0){const top=ct-100+(1-o.menu)*10;g.save();g.globalAlpha*=o.menu;rr(80,top,PW-92,104,6);g.fillStyle='#1b2033';g.shadowColor='rgba(0,0,0,0.5)';g.shadowBlur=20;g.fill();g.shadowBlur=0;
-  [['Queue next turn',0],['Steer current work',1]].forEach(([l,i])=>{const yy=top+8+i*48;if((o.follow==='steer')===(i===1)){g.fillStyle=hexA(C.fg,0.08);g.fillRect(80,yy,PW-92,48)}pt(l,96,yy+24,{size:15})});g.restore()}}
-const Q_TEXT='Should the theme follow the OS by default, or start in dark mode?';
-const ANSWER='Follow the OS by default, with a manual override in settings.';
-const STEER='Keep the Google button above the email form.';
-const Q_ROW={id:'answer',kind:'Agent question',col:C.primary,icon:'help',age:'just now',title:'Google sign-in + system theme · #142',head:Q_TEXT,action:'Answer',aicon:'reply'};
-const F_ROW={id:'retry',kind:'Run failed',col:C.danger,icon:'alert',age:'2 h ago',title:'Export job reports · #146',head:'Tests failed',action:'Retry',aicon:'refresh'};
-const R_ROW={id:'pr',kind:'Review ready',col:C.success,icon:'eye',age:'just now',title:'Google sign-in + system theme · #142',head:'web and api are ready for review',action:'Create draft PR',aicon:'prdraft'};
-function answerSheet(lt,o){const p=eOut(clamp(o.p));if(p<=0)return;g.save();g.fillStyle=`rgba(0,0,0,${0.5*p})`;g.fillRect(0,0,PW,PH);
- const sh=400,y0=PH-sh*p;rr(0,y0,PW,sh+40,[28,28,0,0]);g.fillStyle=C.surface;g.fill();
- rr(PW/2-16,y0+12,32,4,2);g.fillStyle=hexA(C.muted,0.5);g.fill();
- ico('help',20,y0+36,18,C.primary,2);pt('Agent question',46,y0+45,{size:12,weight:600,color:C.muted});
- pt('Google sign-in + system theme · #142',20,y0+74,{size:16,weight:600,maxW:PW-40});
- const qy=y0+98;
- if(!o.loaded)spin(PW/2,qy+60,14,C.primary,lt);
- else{const QL=wrap(Q_TEXT,14,400,PW-64,APP),qh=QL.length*20+24;rr(20,qy,PW-40,qh,12);g.fillStyle=C.alt;g.fill();QL.forEach((l,i)=>pt(l,32,qy+22+i*20,{size:14}));
-  const fy=qy+qh+12;rr(20,fy,PW-40,96,12);g.fillStyle=C.alt;g.fill();g.strokeStyle=o.cursor?C.primary:C.border;g.lineWidth=o.cursor?2:1;g.stroke();
-  const tx=o.typed||'';if(tx){const L=wrap(tx,15,400,PW-72,APP);L.forEach((l,i)=>pt(l+(i===L.length-1&&o.cursor&&cursorOn(lt)?'|':''),34,fy+24+i*21,{size:15}))}else pt('Your answer',34,fy+24,{size:15,color:C.muted});
-  const bw=156,bx=PW-20-bw,by=fy+110;hot.send=[bx+bw/2,by+20];mBtn(bx,by,bw,40,'Send answer',{icon:'send',disabled:!tx,press:o.press})}
- g.restore()}
-function prDialog(p,o={}){g.save();g.fillStyle=`rgba(0,0,0,${0.55*p})`;g.fillRect(0,0,PW,PH);g.globalAlpha*=p;const x=24,w=PW-48,y=262+(1-p)*20,h=226;
- rr(x,y,w,h,28);g.fillStyle='#161a2a';g.fill();
- pt('Create a draft PR?',x+24,y+46,{size:24});
- wrap('Desktop will push the branch and open a draft pull request. Nothing is merged.',14,400,w-48,APP).forEach((l,i)=>pt(l,x+24,y+86+i*20,{size:14,color:C.muted}));
- const bw=156,bx=x+w-24-bw,by=y+h-62;hot.confirm=[bx+bw/2,by+20];mBtn(bx,by,bw,40,'Create draft PR',{press:o.press});mBtn(bx-92,by,84,40,'Cancel',{text:true});g.restore()}
+/* ---------- Companion screens (graphite, as in the app today) ---------- */
+function entry(x,y,ic,t,s,hotOn){const w=PW-52,h=104;g.save();if(hotOn){g.translate(x+w/2,y+h/2);g.scale(0.97,0.97);g.translate(-x-w/2,-y-h/2)}
+ rr(x,y,w,h,18);g.fillStyle=hotOn?'#262626':'#1e1e1e';g.fill();g.strokeStyle=hotOn?'rgba(255,255,255,0.42)':'rgba(255,255,255,0.18)';g.lineWidth=1.2;g.stroke();
+ rr(x+20,y+25,54,54,14);g.fillStyle='#2e2e2e';g.fill();ico(ic,x+34,y+39,26,C.fg,1.8);pt(t,x+92,y+38,{size:19,weight:700});wrapC(s,13,400,w-150).slice(0,2).forEach((l,i)=>pt(l,x+92,y+62+i*17,{size:13,color:C.muted}));ico('chev',x+w-40,y+h/2-10,20,C.fg,2);g.restore()}
+const CONNECT=[PW/2,592];
+function welcome(lt,o={}){scr();ico('lang',PW-92,TOP-2,22,C.soft,1.8);ico('sun',PW-52,TOP-2,22,C.soft,1.8);
+ markPill(PW/2-56,264,112,24,markTravel(lt,3));
+ pt('Specrails',PW/2,336,{size:31,weight:700,align:'center'});pt('Your missions, within reach.',PW/2,372,{size:14.5,color:C.muted,align:'center'});pt('Works with your Desktop · no Companion account.',PW/2,394,{size:14.5,color:C.muted,align:'center',maxW:PW-40});
+ entry(26,540,'qr','Connect to Desktop','Scan the QR shown by Specrails Desktop',o.hot);entry(26,660,'play','Demo','Explore the app with sample data — no desktop needed',false);
+ pt('Privacy Policy',PW/2,PH-40,{size:12.5,color:C.muted,align:'center'})}
+function corners(cx,cy,S,col){g.save();g.strokeStyle=col;g.lineWidth=3.5;g.lineCap='round';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{g.beginPath();g.moveTo(cx+sx*S,cy+sy*(S-26));g.lineTo(cx+sx*S,cy+sy*S);g.lineTo(cx+sx*(S-26),cy+sy*S);g.stroke()});g.restore()}
+const SCANC=[PW/2,TOP+276];
+function scanScreen(lt,o={}){scr();backHead('Connect to Desktop');const x=20,y=TOP+76,w=PW-40,h=400,[cx,cy]=SCANC,S=104,d=o.det||0;
+ g.save();rr(x,y,w,h,26);g.clip();const bg=g.createLinearGradient(0,y,0,y+h);bg.addColorStop(0,'#1f1f1f');bg.addColorStop(1,'#0a0a0a');g.fillStyle=bg;g.fillRect(x,y,w,h);
+ g.save();g.translate(cx+Math.sin(lt*1.3)*4,cy+Math.cos(lt*1.1)*3);g.rotate(-0.05);rr(-170,-150,340,300,14);g.fillStyle='rgba(32,32,32,0.95)';g.fill();g.strokeStyle='rgba(255,255,255,0.08)';g.lineWidth=1;g.stroke();rr(-150,-132,140,9,4.5);g.fillStyle='rgba(255,255,255,0.18)';g.fill();drawQR(-80,-84,160,1);g.restore();
+ g.restore();corners(cx,cy,S,d>0?C.green:C.white);
+ if(d<=0){const ly=cy-S+((lt*0.9)%1)*2*S;g.save();g.fillStyle='rgba(255,255,255,0.85)';g.shadowColor='#fff';g.shadowBlur=14;g.fillRect(cx-S+12,ly,2*S-24,2);g.restore()}
+ wrapC('Point the camera at the code in Specrails Desktop ▸ Settings ▸ Mobile.',14.5,400,w-24).forEach((l,i)=>pt(l,PW/2,y+h+34+i*21,{size:14.5,color:C.muted,align:'center'}));
+ if(d>0){const a=eOut(clamp(d*3));g.save();g.globalAlpha*=a;const lw=measure('Code read',15,600,APP)+34;ico('checkc',PW/2-lw/2,y+h+92,22,C.green,2);pt('Code read',PW/2-lw/2+32,y+h+103,{size:15,weight:600,color:C.green});g.restore();burst(cx,cy,d,C.green,14,4)}}
+const MYQR=[PW/2,TOP+221];
+function answerQR(lt,o={}){scr();backHead('Connect to Desktop');const s=250,x=PW/2-s/2,y=TOP+96;rr(x-18,y-18,s+36,s+36,26);g.fillStyle='#fff';g.fill();drawQR(x,y,s,2,0.02);
+ pt('Now show this to your Desktop',PW/2,y+s+64,{size:19,weight:700,align:'center'});
+ wrapC('Its camera reads this code to finish pairing.',14.5,400,PW-60).forEach((l,i)=>pt(l,PW/2,y+s+94+i*21,{size:14.5,color:C.muted,align:'center'}));
+ const lab=o.st==='conn'?'Connecting…':'Waiting for your Desktop…',lw=measure(lab,14.5,400,APP)+28,lx=PW/2-lw/2,yy=y+s+162;spin(lx+8,yy,8,C.soft,lt);pt(lab,lx+28,yy+1,{size:14.5,color:C.soft})}
+const NEEDS=[{ic:'help',col:'#f2f2f2',title:'Add dark mode toggle · #18',sub:'Agent question · acme-storefront · 7 min ago'},{ic:'review',col:'#3fbf74',title:'Checkout: totals with taxes · #12',sub:'Review ready · acme-storefront · 2 h ago'}];
+function homeScreen(lt,o={}){scr();menuBtn({badge:o.badge??2,press:o.menuPress});
+ const ca=eOut(clamp(o.card??1));if(ca>0){g.save();g.globalAlpha*=ca;g.translate(0,(1-ca)*-12);const x=16,y=TOP+60,w=PW-32,h=156;rr(x,y,w,h,22);g.fillStyle='#232323';g.fill();
+  g.fillStyle=C.amber;g.beginPath();g.arc(x+22,y+30,5.5,0,TAU);g.fill();pt('Need you: 2',x+38,y+30.5,{size:17,weight:700});ico('chev',x+w-36,y+20,20,C.soft,2);
+  NEEDS.forEach((r,i)=>{const ra=eOut(clamp((o.rows??9)-i));if(ra<=0)return;const yy=y+78+i*50;g.save();g.globalAlpha*=ra;if(o.hl===i){rr(x+6,yy-24,w-12,48,14);g.fillStyle='rgba(255,255,255,0.07)';g.fill()}
+   ico(r.ic,x+16,yy-12,24,r.col,1.8);pt(r.title,x+54,yy-8,{size:15.5,maxW:w-66});pt(r.sub,x+54,yy+13,{size:13,color:C.muted,maxW:w-66});g.restore()});g.restore()}
+ markPill(PW/2-33,452,66,14,o.travel?markTravel(lt,2.4):MARK_REST);
+ pt('What shall we work on?',PW/2,508,{size:25,weight:700,align:'center'});
+ const w1=measure('acme-storefront',15,500,APP)+46,w2=measure('Claude',15,500,APP)+68,cx0=PW/2-(w1+w2+10)/2;chip(cx0,PH-150,'folder','acme-storefront');chip(cx0+w1+10,PH-150,'spark','Claude',{chev:true});
+ composer(lt,PH-96,{ph:'Describe a new mission...',text:o.draft,cursor:o.cursor})}
+/* the sidebar menu; the screen slides right to reveal it (swipe right from anywhere at the root) */
+const SBW=338;
+function withMenu(p,content,side){p=clamp(p);if(p<=0){content();return}
+ g.save();g.translate(SBW*p,0);content();g.fillStyle=`rgba(0,0,0,${0.4*p})`;g.fillRect(0,0,PW,PH);g.restore();
+ g.save();g.beginPath();g.rect(0,0,SBW*p,PH);g.clip();g.fillStyle=C.side;g.fillRect(0,0,SBW,PH);g.translate(-SBW*0.3*(1-p),0);side();g.restore()}
+const RESULTS=[['Missions',[['chat','Checkout across web and API','acme-storefront']]],['Specs',[['file','#12 · Checkout: totals with taxes','acme-storefront'],['file','#21 · Checkout: validate postal codes','acme-storefront','r21']]],['Runs',[['run','Intent → Spec #9 · stopped at check','acme-storefront']]],['Files',[['code','src/checkout/totals.ts','acme-storefront']]]];
+function sidebar(lt,o={}){pt('Specrails',20,TOP+28,{size:30,weight:800});const q=o.q;
+ if(q===undefined){let y=TOP+92;if(o.hl==='needs'){rr(10,y-24,SBW-20,48,12);g.fillStyle='rgba(255,255,255,0.08)';g.fill()}ico('inbox',20,y-12,24,C.soft,1.7);pt('Needs you',62,y,{size:18});badge(SBW-40,y,2);HOT.needs=[120,y];
+  y+=58;pt('Projects',20,y,{size:15,weight:700,color:C.muted});ico('chevu',SBW-50,y-10,20,C.muted,2);
+  [['acme-storefront'],['docs-site']].forEach(([n],i)=>{const yy=y+46+i*46;ico('folder',20,yy-12,24,C.soft,1.6);pt(n,62,yy,{size:18});ico('chev',SBW-50,yy-10,20,C.muted,2)});
+  y+=160;pt('Recents',20,y,{size:15,weight:700,color:C.muted});
+  [['Checkout across web and API',1],['Review the accessibility spec',0],['Nightly cart cleanup',0]].forEach(([n,dot],i)=>{const yy=y+46+i*46;pt(n,20,yy,{size:17.5,maxW:SBW-70});if(dot){g.fillStyle=C.blue;g.beginPath();g.arc(SBW-40,yy,5,0,TAU);g.fill()}});
+  pt('See all',20,y+46*4,{size:17.5,color:C.muted});ico('chev',SBW-50,y+46*4-10,20,C.muted,2)}
+ else{let y=TOP+82,k=0;RESULTS.forEach(([grp,rows])=>{const ga=eOut(clamp((o.res??9)-k));k+=0.6;if(ga<=0)return;g.save();g.globalAlpha*=ga;g.translate(0,(1-ga)*10);pt(grp,20,y,{size:15,weight:700,color:C.muted});y+=36;
+   rows.forEach(([ic,t,s,id])=>{if(o.hl&&o.hl===id){rr(10,y-12,SBW-20,54,12);g.fillStyle='rgba(255,255,255,0.08)';g.fill()}ico(ic,20,y,22,C.soft,1.6);pt(t,58,y+6,{size:16.5,maxW:SBW-76});pt(s,58,y+28,{size:13,color:C.muted});if(id)HOT[id]=[150,y+16];y+=58});y+=12;g.restore()})}
+ const by=PH-64;g.fillStyle='#262626';g.beginPath();g.arc(44,by,25,0,TAU);g.fill();ico('gear',32,by-12,24,C.soft,1.7);
+ const sx=80,sw=172;rr(sx,by-25,sw,50,25);g.fillStyle=o.searchPress?'#333':'#262626';g.fill();ico('search',sx+18,by-11,22,C.soft,1.8);HOT.search=[sx+sw/2,by];
+ if(q===undefined||q==='')pt('Search',sx+50,by+1,{size:17,color:C.muted,ls:0.5});else{pt(q,sx+50,by+1,{size:17});g.fillStyle='#5a5a5a';g.beginPath();g.arc(sx+sw-24,by,10,0,TAU);g.fill();ico('x',sx+sw-30,by-6,12,'#1a1a1a',2.6)}
+ if(o.cursor&&cursorOn(lt)){g.fillStyle=C.fg;g.fillRect(sx+50+(q?measure(q,17,400,APP)+2:0),by-11,2,22)}
+ g.fillStyle=C.white;g.beginPath();g.arc(288,by,28,0,TAU);g.fill();ico('compose',276,by-12,24,'#161616',2)}
+const INB={q:TOP+94,r:TOP+224};
+function inboxScreen(lt,o={}){scr();if(!o.noMenu)menuBtn({badge:o.badge??2});pt('Inbox',PW/2,TOP+26,{size:17,weight:700,align:'center'});
+ const gone=eIO(clamp(o.gone||0));pt('acme-storefront',20,TOP+74,{size:13.5,weight:600,color:C.muted});pt(gone>0.5?'1':'2',PW-20,TOP+74,{size:13.5,color:C.muted,align:'right'});
+ const ca=k=>eOut(clamp((o.cards??9)-k));
+ let a=ca(0);if(a>0){const y=INB.q;g.save();g.globalAlpha*=a;g.translate(0,(1-a)*12);rr(16,y,PW-32,118,20);g.fillStyle='#232323';g.fill();ico('help',30,y+16,20,C.soft,1.8);
+  pt('Agent question',58,y+26,{size:12.5,weight:600,color:C.soft});pt('· 7 min ago',58+measure('Agent question',12.5,600,APP)+5,y+26,{size:12.5,color:C.muted});dots(PW-46,y+26);
+  pt('Add dark mode toggle · #18',58,y+52,{size:16.5,weight:700});pillBtn(58,y+70,118,36,'Answer',{white:true,icon:'reply',size:15});g.restore()}
+ a=ca(1)*(1-gone);if(a>0){const y=INB.r;g.save();g.globalAlpha*=a;g.translate(gone*60,(1-ca(1))*12);rr(16,y,PW-32,170,20);g.fillStyle='#232323';g.fill();ico('review',30,y+16,20,C.green,1.8);
+  pt('Review ready',58,y+26,{size:12.5,weight:600,color:C.green});pt('· 2 h ago',58+measure('Review ready',12.5,600,APP)+5,y+26,{size:12.5,color:C.muted});dots(PW-46,y+26);
+  pt('Checkout: totals with taxes · #12',58,y+52,{size:16.5,weight:700,maxW:PW-90});pillBtn(58,y+72,186,36,'Review changes',{icon:'review',press:o.press==='review',size:15});pillBtn(58,y+116,176,36,'Create draft PR',{white:true,icon:'pr',size:15});g.restore()}
+ HOT.review=[151,INB.r+90]}
+const RV_FILES=[['src/checkout/totals.ts','+9 −3'],['src/checkout/totals.test.ts','+5 −0']];
+function reviewScreen(lt,o={}){scr();const sc=o.scroll||0,bot=PH-156;g.save();g.beginPath();g.rect(0,TOP+56,PW,bot-TOP-56);g.clip();g.translate(0,-sc);let y=TOP+84;
+ g.fillStyle=C.green;g.beginPath();g.arc(24,y,5,0,TAU);g.fill();pt('Ready for review',38,y,{size:15.5,weight:700,color:C.green});pt('1/1',PW-20,y,{size:14,color:C.muted,align:'right'});
+ y+=30;pt('specrails/rail-1-checkout-taxes → main',18,y,{size:12.5,font:MONO,color:C.muted});y+=38;
+ const sec=(h,items,ic)=>{pt(h,18,y,{size:13.5,weight:700,color:'#b4b4b4'});y+=26;items.forEach(l=>{if(ic){ico(ic,18,y-9,18,ic==='checkc'?C.green:C.soft,1.8);pt(l,44,y,{size:15.5})}else pt('•  '+l,18,y,{size:15.5});y+=24});y+=16};
+ sec('Specs',['Checkout totals include taxes']);
+ pt('What changed',18,y,{size:13.5,weight:700,color:'#b4b4b4'});y+=26;wrapC('Totals now add the tax rate of the shipping country.',15.5,400,PW-40).forEach(l=>{pt(l,18,y,{size:15.5});y+=22});y+=18;
+ sec('How it was checked',['Verification passed','Test files changed'],'checkc');
+ sec('Look at',['Rounding happens per line, not on the total.']);
+ sec('Merge',['Merges cleanly into the base'],'merge');
+ pt('Files changed · 2   +14 −3',18,y,{size:13.5,weight:700,color:'#b4b4b4'});y+=30;RV_FILES.forEach(([f,d])=>{ico('filediff',18,y-9,18,C.soft,1.7);pt(f,46,y,{size:13.5,font:MONO});pt(d,PW-20,y,{size:13,font:MONO,color:C.muted,align:'right'});y+=34});
+ g.restore();backHead('#12 Checkout: totals with taxes','Ready for review',{subCol:C.green,noBack:o.noBack});
+ g.fillStyle=C.bg;g.fillRect(0,bot,PW,PH-bot);g.fillStyle='rgba(255,255,255,0.06)';g.fillRect(0,bot,PW,1);
+ const d=eOut(clamp(o.done||0));
+ if(d<1){g.save();g.globalAlpha*=1-d;pillBtn(16,PH-142,PW-32,52,'Create the pull request',{white:true,press:o.press});g.restore()}
+ if(d>0){g.save();g.globalAlpha*=d;rr(16,PH-142,PW-32,52,26);g.fillStyle=hexA(C.green,0.12);g.fill();g.strokeStyle=hexA(C.green,0.45);g.lineWidth=1.2;g.stroke();const l='Pull request #87 · open',lw=measure(l,16,600,APP)+28;ico('pr',PW/2-lw/2,PH-125,18,C.green,2);pt(l,PW/2-lw/2+28,PH-115.5,{size:16,weight:600,color:C.green});g.restore()}
+ pillBtn(16,PH-82,PW-32,42,'Request changes',{})}
+/* mission conversation items: each {h, p (appear), draw(y)}; the list is bottom-anchored like a chat */
+function feed(items,top,bot){let tot=0;for(const it of items)tot+=it.h*eOut(clamp(it.p??1));g.save();g.beginPath();g.rect(0,top,PW,bot-top);g.clip();
+ let y=tot<bot-top-8?top+8:bot-tot;for(const it of items){const p=eOut(clamp(it.p??1));if(p<=0)continue;g.save();g.globalAlpha*=p;g.translate(0,(1-p)*14);it.draw(y);g.restore();y+=it.h*p}g.restore()}
+function aText(text,o={}){const wt=o.italic?'italic 400':400,L=wrapC(text,16,wt,PW-84),n=chars(text).length,shown=o.stream===undefined?n:Math.floor(n*clamp(o.stream));
+ let vis=L.length;if(o.stream!==undefined){let c=0;vis=0;for(const l of L){if(c<shown||vis===0)vis++;c+=chars(l).length+1}}
+ const h=vis*23+28,ah=o.acts?42:0;
+ return {p:o.p,h:h+ah+12,draw(y){rr(16,y,PW-48,h,22);g.fillStyle='#262626';g.fill();let rem=shown;
+  let lastS='';for(let i=0;i<vis;i++){const a=chars(L[i]),s=rem>=a.length?L[i]:a.slice(0,Math.max(0,rem)).join('');rem-=a.length+1;lastS=s;pt(s,36,y+25+i*23,{size:16,weight:wt,color:o.italic?C.muted:C.fg})}
+  if(o.stream!==undefined&&o.stream<1){g.fillStyle=hexA(C.fg,0.7);g.beginPath();g.arc(36+measure(lastS,16,wt,APP)+8,y+26+(vis-1)*23,4,0,TAU);g.fill()}
+  if(o.acts){ico('copy',30,y+h+10,20,C.muted,1.7);ico('split',68,y+h+10,20,C.muted,1.7)}}}}
+function uBub(text,o={}){const L=wrapC(text,16,400,PW-128),tw=Math.max(...L.map(l=>measure(l,16,400,APP))),th=o.att?64:0,bw=Math.max(tw,60)+36,h=L.length*23+26+th,qa=eOut(clamp(o.qa||0)),sa=eOut(clamp(o.sentA||0)),xh=qa*74+sa*28;
+ return {p:o.p,h:h+xh+12,draw(y){const x=PW-16-bw;rr(x,y,bw,h,22);g.fillStyle='#2e2e2e';g.fill();if(th)thumb(x+18,y+14,52);L.forEach((l,i)=>pt(l,x+18,y+th+24.5+i*23,{size:16,color:C.soft}));
+  let yy=y+h+16;
+  if(qa>0){g.save();g.globalAlpha*=qa;const l='Queued for the next turn',lw=measure(l,14,500,APP);ico('clock',PW-20-lw-24,yy-9,18,C.amber,1.8);pt(l,PW-20-lw,yy,{size:14,weight:500,color:C.amber});
+   const by=yy+16,bs=[['Remove',86],['Edit',66],['Steer now',112]];let bx=PW-16;bs.forEach(([b,w],i)=>{bx-=w;pillBtn(bx,by,w,34,b,{white:i===2,size:14,press:i===2&&o.steerPress});if(i===2)HOT.steer=[bx+w/2,by+17];bx-=8});g.restore();yy+=qa*74}
+  if(sa>0){g.save();g.globalAlpha*=sa;const l='Sent now · the agent has it',lw=measure(l,14,500,APP);ico('checks',PW-20-lw-24,yy-9,18,C.blue,1.8);pt(l,PW-20-lw,yy,{size:14,weight:500,color:C.blue});g.restore()}}}}
+function implCard(o={}){const h=214;return {p:o.p,h:h+12,draw(y){const x=16,w=PW-32;rr(x,y,w,h,20);g.fillStyle='#212121';g.fill();g.save();rr(x,y,w,h,20);g.clip();g.fillStyle=C.blueBg;g.fillRect(x,y,w,54);g.restore();rr(x,y,w,h,20);g.strokeStyle=C.blueLine;g.lineWidth=1.2;g.stroke();
+ rr(x+14,y+10,34,34,10);g.fillStyle='#1a1a1a';g.fill();ico('tree',x+21,y+17,20,C.blue,2);pt('Implementation',x+60,y+27,{size:16.5,weight:700,color:'#e8eef5'});
+ const ready=o.s1==='Ready for review';ico(ready?'checkc':'dotsc',x+16,y+66,18,ready?C.green:C.blue,1.8);pt(ready?'Ready for review':'In progress',x+42,y+75.5,{size:15,weight:700,color:ready?C.green:C.blue});
+ rr(x+16,y+94,42,24,8);g.fillStyle='#2a2a2a';g.fill();pt('#16',x+37,y+106.5,{size:12.5,color:C.muted,align:'center'});
+ [['Storefront',o.s1||'In progress'],['Checkout API','Ready for review']].forEach(([n,s],i)=>{const yy=y+142+i*28;ico('folder',x+16,yy-8,16,C.muted,1.6);pt(n,x+42,yy,{size:14.5});pt(s,x+w/2+16,yy,{size:13.5,color:C.soft})});
+ pt('Review and merge on Desktop.',x+16,y+h-14,{size:12.5,color:C.muted})}}}
+function runChip(text,o={}){return {p:o.p,h:52,draw(y){const w=measure(text,14,400,APP)+56,x=PW/2-w/2;rr(x,y+4,w,38,19);g.fillStyle='#232323';g.fill();ico('playc',x+14,y+14,18,C.blue,1.8);pt(text,x+40,y+23.5,{size:14,color:C.soft})}}}
+function fromLine(title,o={}){return {p:o.p,h:58,draw(y){const s='Created from ',w1=measure(s,13,400,APP),w2=measure(title,13,600,APP),tw=w1+w2,x=PW/2-tw/2,yy=y+29;
+ g.fillStyle='rgba(255,255,255,0.16)';g.fillRect(16,yy,x-28,1);g.fillRect(x+tw+12,yy,PW-16-(x+tw+12),1);pt(s,x,yy,{size:13,color:C.muted});pt(title,x+w1,yy,{size:13,weight:600,color:C.soft});g.fillStyle='rgba(214,214,214,0.6)';g.fillRect(x+w1,yy+9,w2,1)}}}
+function mHead(lt,o){g.fillStyle=C.bg;g.fillRect(0,0,PW,TOP+56);menuBtn({badge:o.badge??2});pt(o.title,66,TOP+16,{size:17,weight:700,maxW:PW-66-116});pt(o.sub,66,TOP+38,{size:12.5,color:C.muted,maxW:PW-66-116});hdrPill(lt,o)}
+function appBar(y){g.fillStyle=C.blueBg;g.fillRect(0,y,PW,34);g.fillStyle=C.blue;g.beginPath();g.arc(20,y+17,4,0,TAU);g.fill();pt('1 app running',32,y+17.5,{size:14.5,weight:600,color:C.blue});pt('·  192.168.1.20:5173/',40+measure('1 app running',14.5,600,APP),y+17.5,{size:13.5,color:C.blue});ico('chev',PW-30,y+9,16,C.blue,2)}
+function missionScreen(lt,o){scr();const top=TOP+56+(o.app?34:0),att=o.att?70*eOut(clamp(o.att)):0;feed(o.items,top,PH-150-att);mHead(lt,o);if(o.app)appBar(TOP+56);
+ composer(lt,PH-138,{plus:true,ph:'Message the mission...',text:o.draft,cursor:o.cursor,stop:o.running&&!o.draft,att:o.att,sendPress:o.sendPress,plusPress:o.plusPress});secBar(0)}
+function attachSheet(p,o={}){sheet(p,206,y=>{pt('Attach',24,y+42,{size:17,weight:700});[['image','Photo'],['file','File']].forEach(([ic,l],i)=>{const yy=y+90+i*54;if(o.press===i){rr(8,yy-24,PW-16,48,12);g.fillStyle='rgba(255,255,255,0.08)';g.fill()}ico(ic,24,yy-12,24,C.soft,1.7);pt(l,62,yy,{size:17});if(i===0)HOT.photo=[150,yy]})})}
+const ACTS=[['split','Branch into a new mission'],['pencil','Rename'],['star','Add to favorites'],['archive','Archive'],['trash','Move to trash']];
+function actionsSheet(p,o={}){sheet(p,338,y=>{pt('Checkout across web and API',22,y+42,{size:15,weight:700,color:C.soft});ACTS.forEach(([ic,l],i)=>{const yy=y+90+i*50,red=ic==='trash';if(o.press===i){rr(8,yy-23,PW-16,46,12);g.fillStyle='rgba(255,255,255,0.08)';g.fill()}ico(ic,22,yy-11,22,red?C.red:C.soft,1.8);pt(l,60,yy,{size:17,color:red?C.red:C.fg});if(i===0)HOT.branch=[150,yy]})})}
+/* run screen: the outcome first, then Desktop's own recovery moves, the recommended one filled */
+const RSTEPS=[['derive','The spec has 3 tasks and five requirements.','38s'],['tag','Pinned the spec-driven workflow for the change.','52s'],['check','Blocked at check','4s']];
+function runScreen(lt,o={}){scr();const cp=eIO(clamp(o.cont||0)),x=16,w=PW-32;let y=TOP+70;
+ const ch=lerp(358,196,cp);
+ if(cp<1){g.save();g.globalAlpha*=1-cp;rr(x,y,w,358,18);g.fillStyle=C.redBg;g.fill();g.strokeStyle=C.redLine;g.lineWidth=1.2;g.stroke();
+  ico('xcirc',x+16,y+18,22,C.red,1.8);pt('Stopped at check',x+48,y+29.5,{size:18,weight:700});
+  wrapC('Add a test script or a verification command in the project settings, then retry the run.',15,400,w-36).forEach((l,i)=>pt(l,x+18,y+62+i*21,{size:15,color:C.soft}));
+  pillBtn(x+18,y+106,118,34,'Show in log',{size:14});
+  pillBtn(x+18,y+152,w-36,42,'Continue',{white:true,press:o.press,ring:o.ring,size:16});HOT.cont=[PW/2,y+173];
+  pt('Resumes from the failed step with the same spec.',PW/2,y+210,{size:12.5,color:C.muted,align:'center'});
+  ['Continue with an instruction','Continue to review','Start over'].forEach((l,i)=>pillBtn(x+18,y+228+i*42,w-36,36,l,{size:14.5}));g.restore()}
+ if(cp>0){g.save();g.globalAlpha*=cp;rr(x,y,w,196,18);g.fillStyle='#1d242c';g.fill();g.strokeStyle=C.blueLine;g.lineWidth=1.2;g.stroke();spin(x+27,y+29,9,C.blue,lt);pt('Continuing from check',x+48,y+29.5,{size:18,weight:700});
+  pt('Resumes from the failed step with the same spec.',x+18,y+62,{size:14.5,color:C.soft});
+  const bw=(w-46)/2;pillBtn(x+18,y+92,bw,42,'Tell the agent',{white:true,press:o.tellPress,size:15,icon:'chat'});HOT.tell=[x+18+bw/2,y+113];pillBtn(x+28+bw,y+92,bw,42,'Pause',{size:15,icon:'pause'});
+  pt('Limit · up to 3 more steps',x+18,y+164,{size:13,color:C.muted});g.restore()}
+ y+=ch+26;[['Cost','$0.40'],['Duration',cp>0.5?'2m 9s':'2m 4s'],['Model','Codex'],['Steps','3']].forEach(([k,v],i)=>{const xx=18+[0,92,196,312][i];pt(k,xx,y,{size:12.5,color:C.muted});pt(v,xx,y+24,{size:17,weight:700})});
+ y+=52;rr(16,y,PW-32,38,12);g.fillStyle='#262626';g.fill();rr(18,y+2,(PW-36)/2,34,10);g.fillStyle='#454545';g.fill();pt('Summary',16+(PW-32)/4,y+19.5,{size:14.5,align:'center'});pt('Log',16+(PW-32)*0.75,y+19.5,{size:14.5,align:'center',color:C.soft});
+ y+=54;rr(16,y,PW-32,RSTEPS.length*64+8,16);g.fillStyle='#212121';g.fill();
+ RSTEPS.forEach(([n,d,t],i)=>{const yy=y+36+i*64,last=i===2;if(i)g.fillStyle='rgba(255,255,255,0.06)',g.fillRect(28,yy-32,PW-56,1);
+  if(last&&cp>0.5)spin(38,yy,8,C.blue,lt);else ico(last?'xcirc':'checkc',28,yy-10,20,last?C.red:C.green,2);
+  pt(n,60,yy-10,{size:16.5,weight:600});pt(last?(cp>0.5?'Running again…':d):d,60,yy+12,{size:13.5,color:last?(cp>0.5?C.blue:C.amber):C.muted,maxW:PW-140});pt(t,PW-34,yy,{size:13.5,color:C.muted,align:'right'})});
+ backHead('Intent → Spec #9',cp>0.5?'Running · check':'Failed · 2m 4s · $0.40',{subCol:cp>0.5?C.blue:C.red,more:true})}
+function tellSheet(lt,p,o){sheet(p,236,y=>{pt('Tell the agent',24,y+44,{size:20,weight:700});pt('It reads it on its next turn, without stopping.',24,y+74,{size:14,color:C.muted,maxW:PW-48});
+ rr(16,y+100,PW-32,56,16);g.fillStyle='#2c2c2c';g.fill();const s=o.text||'';pt(s,32,y+128,{size:15.5,maxW:PW-96});if(o.cursor&&cursorOn(lt)){g.fillStyle=C.fg;g.fillRect(32+Math.min(measure(s,15.5,400,APP),PW-96)+2,y+118,2,20)}
+ const bx=PW-44,by=y+128;HOT.tsend=[bx,by];g.save();g.translate(bx,by);const sc=o.press?0.88:1;g.scale(sc,sc);g.beginPath();g.arc(0,0,18,0,TAU);g.fillStyle=s?C.white:'#3a3a3a';g.fill();ico('arrowUp',-10,-10,20,s?'#161616':C.muted,2.4);g.restore()})}
+/* board: Specs | Rails */
+const SPECS=[['#19 · Redesign the onboarding checklist','In progress','medium',1],['#16 · Saved addresses at checkout','To Do','high'],['#17 · Search: typo tolerance for product names','To Do','medium'],['#18 · Nightly job to prune abandoned carts','To Do','low']];
+const RAILS=[['Rail Frontend','implement · claude','#12'],['Rail Search','implement · codex','#17'],['Rail Quality','coverage climb · claude · running · iter 3','#15',1]];
+const SEG_RAILS=[PW*0.75-4,TOP+80];
+function boardScreen(lt,o={}){scr();menuBtn({badge:2});pt('acme-storefront',PW/2,TOP+26,{size:17,weight:700,align:'center'});g.fillStyle='#262626';g.beginPath();g.arc(PW-34,TOP+26,23,0,TAU);g.fill();dots(PW-34,TOP+26);
+ const s=eIO(clamp(o.seg||0)),sy=TOP+60,sw=(PW-36)/2;rr(16,sy,PW-32,40,12);g.fillStyle='#262626';g.fill();rr(18+s*sw,sy+2,sw,36,10);g.fillStyle='#4a4a4a';g.fill();
+ pt('Specs',18+sw/2,sy+20.5,{size:15,align:'center',color:s<0.5?C.fg:C.soft});pt('Rails',18+sw*1.5,sy+20.5,{size:15,align:'center',color:s>=0.5?C.fg:C.soft});
+ const y0=sy+62,ca=k=>eOut(clamp((o.cards??9)-k*0.5));
+ if(s<1){g.save();g.globalAlpha*=1-s;g.translate(-s*40,0);let y=y0;pt('SPECS',20,y,{size:13,weight:700,color:C.muted,ls:1.5});rr(74,y-11,22,22,11);g.fillStyle='#2e2e2e';g.fill();pt('4',85,y+0.5,{size:12,weight:600,align:'center',color:C.soft});ico('plusc',PW-44,y-12,24,C.soft,1.6);
+  y+=40;pt('To Do  4',PW*0.27,y,{size:15,align:'center'});pt('Done  3',PW*0.73,y,{size:15,align:'center',color:C.muted});g.fillStyle=C.fg;g.fillRect(PW*0.27-34,y+20,68,2.5);g.fillStyle='rgba(255,255,255,0.08)';g.fillRect(0,y+22,PW,1);y+=40;
+  SPECS.forEach(([t,st,pr,flow],i)=>{const a=ca(i);if(a<=0)return;const L=wrapC(t,16,400,PW-150).slice(0,2),h=36+L.length*22+18;g.save();g.globalAlpha*=a;g.translate(0,(1-a)*12);rr(16,y,PW-32,h,16);g.fillStyle='#212121';g.fill();g.strokeStyle='rgba(255,255,255,0.08)';g.lineWidth=1;g.stroke();
+   L.forEach((l,j)=>pt(l,32,y+24+j*22,{size:16}));const pw=measure(st,12.5,600,APP)+20,ip=st==='In progress';rr(PW-30-pw,y+h/2-12,pw,24,12);g.fillStyle=ip?'#1f3446':'#2e2e2e';g.fill();pt(st,PW-30-pw/2,y+h/2+0.5,{size:12.5,weight:600,color:ip?C.blue:C.soft,align:'center'});
+   let mx=32;const my=y+h-20;if(flow){rr(mx,my-11,70,22,8);g.fillStyle='#2e2e2e';g.fill();pt('In Flow',mx+12,my+0.5,{size:12.5,color:C.soft});mx+=80}pt(pr,mx,my,{size:13,color:C.muted});g.restore();y+=h+10});g.restore()}
+ if(s>0){g.save();g.globalAlpha*=s;g.translate((1-s)*40,0);let y=y0;pt('RAILS',20,y,{size:13,weight:700,color:C.muted,ls:1.5});rr(72,y-11,22,22,11);g.fillStyle='#1f3446';g.fill();pt('3',83,y+0.5,{size:12,weight:600,align:'center',color:C.blue});ico('history',PW-44,y-12,24,C.soft,1.6);
+  y+=28;const L=eIO(clamp(o.launched||0));
+  g.save();g.globalAlpha*=1-L;pillBtn(16,y,PW-32,46,'Launch all 2 rails',{white:true,icon:'rocket',press:o.lallPress,size:16});g.restore();HOT.lall=[PW/2,y+23];y+=46*(1-L)+14;
+  RAILS.forEach(([n,m,tag,run],i)=>{const on=run||(i<2&&L>0.5),bl=o.lburst;g.save();rr(16,y,PW-32,104,16);g.fillStyle='#212121';g.fill();g.strokeStyle=on?hexA(C.blue,0.35):'rgba(255,255,255,0.08)';g.lineWidth=1.2;g.stroke();
+   pt(n,32,y+26,{size:16.5,weight:700});if(on)liveDot(36+measure(n,16.5,700,APP)+10,y+26,C.blue,lt+i*0.3);pt(on&&!run?m+' · running':m,32,y+50,{size:13,color:C.muted,maxW:PW-170});
+   rr(32,y+66,46,26,13);g.fillStyle='#2e2e2e';g.fill();g.strokeStyle='rgba(255,255,255,0.18)';g.lineWidth=1;g.stroke();pt(tag,55,y+79.5,{size:12.5,weight:600,align:'center',color:C.soft});
+   if(on)pillBtn(PW-134,y+18,104,36,'Cancel',{red:true,icon:'stopsq',iconFill:true,size:14.5});else pillBtn(PW-134,y+18,104,36,'Launch',{white:true,size:15});
+   if(!run&&i<2&&bl!==undefined)burst(PW-82,y+36,bl-i*0.1,C.blue,12,i*5);g.restore();y+=114})
+  g.restore()}
+ secBar(1)}
+function specScreen(lt,o={}){scr();backHead('#21 · Checkout: validate postal codes','To Do',{more:true});let y=TOP+76;const a=k=>eOut(clamp((o.in??9)-k*0.5));
+ g.save();g.globalAlpha*=a(0);pillBtn(16,y,152,40,'Move to Rail',{white:true,icon:'arrowR',size:15});pillBtn(176,y,92,40,'Edit',{icon:'pencil',size:15});pillBtn(276,y,110,40,'Delete',{red:true,icon:'trash',size:15});g.restore();
+ y+=70;g.save();g.globalAlpha*=a(1);chip(16,y-18,null,'medium');chip(16+measure('medium',15,500,APP)+38,y-18,'folder','acme-storefront');y+=44;
+ wrapC('Reject postal codes that do not match the shipping country before payment, with a clear message next to the field.',16,400,PW-40).forEach(l=>{pt(l,18,y,{size:16,color:C.soft});y+=24});g.restore();
+ y+=22;g.save();g.globalAlpha*=a(2);pt('Acceptance criteria',18,y,{size:14,weight:700,color:'#b4b4b4'});y+=30;
+ ['Invalid codes are blocked before payment','The message names the expected format','Valid codes pass with no extra step'].forEach(l=>{rr(18,y-10,18,18,5);g.strokeStyle='rgba(255,255,255,0.3)';g.lineWidth=1.5;g.stroke();pt(l,46,y,{size:15,maxW:PW-64});y+=30});g.restore();
+ y+=20;g.save();g.globalAlpha*=a(3);pt('Notes for the next launch',18,y,{size:14,weight:700,color:'#b4b4b4'});y+=20;rr(16,y,PW-32,72,14);g.fillStyle='#232323';g.fill();pt('Reuse the address validator from #16.',32,y+26,{size:15});pt('Use again',32,y+52,{size:13.5,weight:600,color:C.blue});pt('Set aside',120,y+52,{size:13.5,color:C.muted});g.restore()}
 
 /* ---------- Desktop surfaces ---------- */
 const DX=690,DY=178,DW=800,DH=700,PX2=1690,PS2=0.84,PY=548,PX1=1220;
 const TURNON=[DX+706,DY+239],PAIRB=[DX+337,DY+315],SCANB=[DX+DW/2+235-120,DY+62+580-38];
 let QRPOS=[DX+DW/2,DY+314],DESKCAM=[DX+DW/2,DY+314];
-const SET_DESC='Control Specrails from the Specrails Companion app on your phone, 100% over your local network. Off by default.';
+const SET_DESC='Control Specrails from the Specrails Companion app on your phone, over a direct, encrypted channel. Off by default.';
 function devLabel(x,y,s,a){if(a>0)txt(s,x,y,{size:15,font:MONO,weight:600,color:B.muted,ls:2.5,alpha:a})}
 function camBox(qx,qy,lt,det){rr(qx-170,qy-118,340,236,10);g.fillStyle='#05060a';g.fill();g.save();rr(qx-170,qy-118,340,236,10);g.clip();
  const gr=g.createRadialGradient(qx,qy,10,qx,qy,220);gr.addColorStop(0,'rgba(44,44,44,0.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(qx-170,qy-118,340,236);
@@ -568,7 +637,7 @@ function railsWin(x,y,w,h,lt,o){appWin({x,y,w,h,title:o.title||'Specrails · my-
   const ch=compact?84:(r.answer?248:r.st==='needs'?176:104);
   rr(m.x+14,yy,m.w-28,ch,12);g.fillStyle=A.card;g.fill();g.strokeStyle=hexA(col,0.4);g.lineWidth=1.3;g.stroke();
   if(r.st==='running')liveDot(m.x+34,yy+24,A.info,lt);else{g.fillStyle=col;g.beginPath();g.arc(m.x+34,yy+24,4.5,0,TAU);g.fill()}
-  txt(`Rail ${i+1}`,m.x+50,yy+24,{size:15,font:APP,weight:600,color:A.fg,align:'left'});pill(m.x+m.w-28,yy+24,RLAB[r.st],col,{right:true});if(r.burst!==undefined)burst(m.x+m.w-80,yy+24,r.burst,col,12,i*5);
+  txt(r.name||`Rail ${i+1}`,m.x+50,yy+24,{size:15,font:APP,weight:600,color:A.fg,align:'left'});pill(m.x+m.w-28,yy+24,RLAB[r.st],col,{right:true});if(r.burst!==undefined)burst(m.x+m.w-80,yy+24,r.burst,col,12,i*5);
   txt(r.spec,m.x+34,yy+54,{size:compact?13.5:15,font:APP,weight:500,color:r.st==='idle'?A.muted:A.soft,align:'left',maxW:m.w-70});
   if(r.st==='running'){const by=yy+ch-14;rr(m.x+34,by,m.w-90,3,1.5);g.fillStyle='rgba(255,255,255,0.1)';g.fill();const ph=(lt*0.75+i*0.37)%1;rr(m.x+34+(m.w-126)*eIO(ph),by-1.5,36,6,3);g.fillStyle=gradX(m.x,m.x+m.w,[A.primary,A.violet]);g.shadowColor=A.primary;g.shadowBlur=12;g.fill();g.shadowBlur=0}
   if(!compact&&(r.st==='needs'||r.answer)){const bx=m.x+30,bw=m.w-60,by=yy+74;rr(bx,by,bw,82,10);g.fillStyle=A.surface;g.fill();ico('help',bx+14,by+12,16,A.primary);txt('Agent question',bx+38,by+20,{size:13,font:APP,weight:600,color:A.muted,align:'left'});txt(r.q,bx+14,by+54,{size:15,font:APP,weight:400,color:A.fg,align:'left',maxW:bw-28});
@@ -601,7 +670,7 @@ function sIntro(lt,t){
   g.save();g.globalAlpha*=1-P(lp,2.85,3.25);
   fade(T('Your missions,','Tus misiones,'),W/2-10,H/2+150,lp,1.3,{size:50,weight:700,align:'right',color:B.fg});
   fade(T('within reach.','a tu alcance.'),W/2+10,H/2+150,lp,1.55,{size:50,weight:700,align:'left',color:B.tc});
-  fade(T('Follow and steer Specrails from your phone','Sigue y guía Specrails desde el móvil'),W/2,H/2+225,lp,2.0,{size:28,weight:500,color:B.muted});g.restore()}}
+  fade(T('Decide, steer and recover your missions from your phone','Decide, guía y recupera tus misiones desde el móvil'),W/2,H/2+225,lp,2.0,{size:28,weight:500,color:B.muted});g.restore()}}
 /* intro logo: rails draw in, the pill rolls in from the left, "specrails" lights up, then the pill rolls off to the right */
 function logoIntro(cx,cy,s,lp){
  const rIn=eOut(P(lp,0,0.45)),rOut=eIO(P(lp,3.1,3.55)),enter=P(lp,0.3,2*BEAT),lit=eOut(P(lp,2*BEAT,2*BEAT+0.3)),leave=eIn(P(lp,2.75,3.2));
@@ -623,107 +692,135 @@ function sPairA(lt){
  devLabel(DX+DW/2,DY-34,'SPECRAILS DESKTOP',eOut(P(lt,0.3,0.8)));
  const pa=eOut(P(lt,0.35,0.95));
  if(pa>0){g.save();g.globalAlpha*=pa;g.translate(0,(1-pa)*90);
-  phone(PX2,PY,PS2,()=>{swap(lt,3.25,()=>welcome(lt,{hot:lt>2.95&&lt<3.3}),()=>pairScan(lt,{det:lt>5.5?lt-5.5:0}));touch(195,569,lt,3.0);if(lt>5.5)burst(195,351,lt-5.5,C.success,14,4)});
+  phone(PX2,PY,PS2,()=>{xfade(lt,3.25,()=>welcome(lt,{hot:lt>2.95&&lt<3.3}),()=>scanScreen(lt,{det:lt>5.5?lt-5.5:0}));touch(CONNECT,lt,3.0)});
   g.restore()}
  devLabel(PX2,PY-PBH*PS2/2-34,T('Your phone','Tu móvil').toUpperCase(),eOut(P(lt,0.6,1.1)));
- const cp=P(lt,3.7,5.6);if(cp>0&&cp<1){const [px,py]=pXY(PX2,PY,PS2,195,351);cone(QRPOS[0],QRPOS[1],px,py,Math.sin(cp*Math.PI));beam(QRPOS[0],QRPOS[1],px,py,P(lt,4.6,5.5))}
+ const cp=P(lt,3.7,5.6);if(cp>0&&cp<1){const [px,py]=pXY(PX2,PY,PS2,SCANC[0],SCANC[1]);cone(QRPOS[0],QRPOS[1],px,py,Math.sin(cp*Math.PI));beam(QRPOS[0],QRPOS[1],px,py,P(lt,4.6,5.5))}
  cursorPath(lt,[[0,1420,980],[0.8,TURNON[0],TURNON[1]],[1.0,TURNON[0],TURNON[1],1],[1.25,TURNON[0],TURNON[1]],[1.85,PAIRB[0],PAIRB[1]],[2.0,PAIRB[0],PAIRB[1],1],[2.7,1180,960]])}
 
-/* ---------- scene 2: pairing, part 2 — the phone shows its answer QR, Desktop scans it ---------- */
+/* ---------- scene 2: pairing, part 2 — the phone shows its own QR, Desktop scans it, Home opens ---------- */
 function sPairB(lt){
  caption(lt,T('01 · PAIR','01 · EMPAREJA'),T('Show yours.','Enseña el tuyo.'),T('Desktop scans it.','Desktop lo escanea.'),T('The phone answers with its own QR.','El móvil responde con su propio QR.'),T('No account: a direct, encrypted link.','Sin cuenta: un enlace directo y cifrado.'));
  const stage=lt<1.75?'qr':lt<3.6?'scan':lt<4.2?'connecting':'paired';
  settingsWin(lt,{on:true,dlg:1-eIn(P(lt,5.15,5.45)),stage,pressScan:lt>1.6&&lt<1.74,det:lt>3.3?lt-3.3:0,pairedAt:lt-4.2,devices:P(lt,5.35,5.75),toast:eOut(P(lt,5.45,5.75))});
  devLabel(DX+DW/2,DY-34,'SPECRAILS DESKTOP',1);
- phone(PX2,PY,PS2,()=>{swap(lt,4.5,()=>swap(lt,3.75,()=>pairAnswer(lt),()=>connecting(lt)),()=>homeScreen(lt,{tab:'projects',run:1,liveBurst:lt-4.9}))});
+ phone(PX2,PY,PS2,()=>xfade(lt,4.5,()=>answerQR(lt,{st:lt<3.7?'wait':'conn'}),()=>homeScreen(lt,{card:P(lt,4.85,5.25),rows:(lt-5.0)*3,badge:lt>5.1?2:0,travel:true})));
  devLabel(PX2,PY-PBH*PS2/2-34,T('Your phone','Tu móvil').toUpperCase(),1);
- const cp=P(lt,1.95,3.35);if(cp>0&&cp<1){const [px,py]=pXY(PX2,PY,PS2,195,408);cone(px,py,DESKCAM[0],DESKCAM[1],Math.sin(cp*Math.PI));beam(px,py,DESKCAM[0],DESKCAM[1],P(lt,2.4,3.3),B.violet)}
+ const cp=P(lt,1.95,3.35);if(cp>0&&cp<1){const [px,py]=pXY(PX2,PY,PS2,MYQR[0],MYQR[1]);cone(px,py,DESKCAM[0],DESKCAM[1],Math.sin(cp*Math.PI));beam(px,py,DESKCAM[0],DESKCAM[1],P(lt,2.4,3.3),B.violet)}
  if(lt>4.2)flare(DX+DW/2,DY+314,Math.exp(-(lt-4.2)*3)*0.7,A.success);
  cursorPath(lt,[[0,1180,960],[1.4,SCANB[0],SCANB[1]],[1.6,SCANB[0],SCANB[1],1],[2.3,1300,980]])}
 
-/* ---------- scene 3: projects & missions, live ---------- */
-function liveConv(lt,extra=[]){return [uBub('Implement #142 across web and api.',{receipt:'read'}),aBub("On it. I'm wiring the Google provider first, then the system theme."),delCard({decision:'building',step:'Adding the Google sign-in button',t:lt*2}),...extra,aBub('Using Edit…',{live:true})]}
-function sLive(lt){
- caption(lt,T('02 · MISSIONS','02 · MISIONES'),T('Your projects,','Tus proyectos,'),T('live.','en directo.'),T('Missions, Board and Analytics per project.','Misiones, Board y Analytics por proyecto.'),T('Open a mission to watch it work.','Abre una misión y mírala trabajar.'));
- phone(PX1,PY,1,()=>{swap(lt,4.55,()=>swap(lt,1.55,()=>homeScreen(lt,{tab:'projects',run:1,hot:lt>1.3&&lt<1.6?0:-1}),()=>missionsList(lt,{hot:lt>4.3?0:-1})),
-   ()=>missionScreen(lt,{title:'Google sign-in + system theme',sub:'claude · Sonnet · Working',running:true,items:liveConv(lt)}));
-  touch(195,163,lt,1.3);touch(195,328,lt,4.3)})}
+/* ---------- scene 3: Needs you — Home first, the sidebar menu, the Inbox ---------- */
+function sNeeds(lt){
+ caption(lt,T('02 · NEEDS YOU','02 · TE NECESITA'),T('What needs you,','Lo que te necesita,'),T('comes first.','va primero.'),T('Home opens on the decisions waiting for you.','Inicio abre con las decisiones que te esperan.'),T('The menu: Needs you, projects, recent missions.','El menú: Needs you, proyectos, misiones recientes.'));
+ const mp=eOut(P(lt,1.85,2.25))*(1-eIO(P(lt,3.7,4.0)));
+ phone(PX1,PY,1,()=>{xfade(lt,3.85,()=>withMenu(mp,()=>homeScreen(lt,{travel:true,hl:lt>0.5&&lt<1.0?0:lt>1.0&&lt<1.5?1:-1,menuPress:lt>1.7&&lt<1.84}),()=>sidebar(lt,{hl:lt>3.35&&lt<3.8?'needs':null})),
+   ()=>inboxScreen(lt,{cards:(lt-3.95)*3,press:lt>6.75&&lt<6.92?'review':null}));
+  touch([34,TOP+26],lt,1.7);touch(hot('needs',[120,TOP+92]),lt,3.45);touch(hot('review',[151,INB.r+90]),lt,6.75)});
+ callout(1480,400,360,'Agent question',T('Answer it right there','Respóndela ahí mismo'),eOut(P(lt,4.4,4.8)),lt>4.4&&lt<5.6,'help');
+ callout(1480,526,360,'Review ready',T('Review it, then create the PR','Revísala y crea el PR'),eOut(P(lt,4.7,5.1)),lt>5.6,'review')}
 
-/* ---------- scene 4: launch a rail from the phone ---------- */
-function sLaunch(lt){
- caption(lt,T('03 · LAUNCH','03 · LANZA'),T('Launch a rail','Lanza un raíl'),T('from the phone.','desde el móvil.'),T('A mission proposes an implementation:','Una misión propone una implementación:'),T('tap Launch rail. Desktop runs it.','pulsa Launch rail. Desktop la ejecuta.'));
- const launched=lt>4.25,busy=lt>3.62&&!launched;
- phone(PX1,PY,1,()=>{missionScreen(lt,{title:'Cost breakdown by command',sub:'codex · Default model · Ready for a message',running:false,frac:eIO(P(lt,0.7,2.6)),
-   items:[uBub('Can we ship #144 today?',{receipt:'read'}),aBub("Yes: #144 is small and ready. I'd put it on a new rail with Implement."),railCard({launched,busy,press:lt>3.5&&lt<3.64})]});
-  touch(hot.launch[0],hot.launch[1],lt,3.5)});
- const wx=1470,wy=600,ww=360,wh=306;
- g.save();winInAt(lt,wx,wy,ww,wh,0.4);railsWin(wx,wy,ww,wh,lt,{compact:true,title:'Specrails · Rails',rails:[{st:'running',spec:'#142  Google sign-in + system theme'},{st:launched?'running':'idle',spec:launched?'#144  Cost breakdown by command':'Drop a spec onto this rail',burst:lt-4.6}]});g.restore();
- devLabel(wx+ww/2,wy-28,'SPECRAILS DESKTOP',eOut(P(lt,0.6,1.1)));
- if(lt>4.2&&lt<4.8){const [px,py]=pXY(PX1,PY,1,hot.launch[0],hot.launch[1]);beam(px,py,wx+40,wy+47+58+96+24,P(lt,4.2,4.65))}}
-
-/* ---------- scene 5: a notification while away → the Inbox ---------- */
-function sNotify(lt){
- caption(lt,T('04 · NEEDS YOU','04 · TE NECESITA'),T('Away from','¿Lejos de'),T('your desk?','tu mesa?'),T('A question arrives as a notification.','Una pregunta llega como notificación.'),T('Tap it: the Inbox opens on that row.','Tócala: el Inbox se abre en esa fila.'));
- phone(PX1,PY,1,()=>{
-  swap(lt,2.65,()=>missionsList(lt,{ms:[MISSIONS[0],['Cost breakdown by command','codex',1],MISSIONS[2]]}),()=>homeScreen(lt,{tab:'inbox',badge:2,rows:[{...Q_ROW,flash:lt<4.5,press:lt>4.6&&lt<4.74},F_ROW]}));
-  notif(P(lt,0.7,1.1)*(1-P(lt,2.55,2.75)),'Google sign-in + system theme · #142');touch(195,100,lt,2.45);
-  touch(hot.answer[0],hot.answer[1],lt,4.6);if(lt>4.75)answerSheet(lt,{p:P(lt,4.75,5.2),loaded:lt>5.55})})}
-
-/* ---------- scene 6: answer in a tap; the run resumes on Desktop ---------- */
-function sAnswer(lt){
- caption(lt,T('05 · ANSWER','05 · RESPONDE'),T('Answer','Responde'),T('in a tap.','en un toque.'),T('Your answer goes straight to the run.','Tu respuesta va directa a la ejecución.'),T('It resumes on Desktop, in sync.','Se reanuda en Desktop, sincronizada.'));
- const resumed=lt>3.55,RY=DY+80,RH=540;
- g.save();winInAt(lt,DX,RY,DW,RH,0);
- railsWin(DX,RY,DW,RH,lt,{rails:[{st:resumed?'running':'needs',spec:'#142  Google sign-in + system theme',q:Q_TEXT,answer:resumed?ANSWER:null,ansP:P(lt,3.55,3.95),burst:lt-3.55},{st:'running',spec:'#144  Cost breakdown by command'}]});
- g.restore();
- devLabel(DX+DW/2,RY-34,'SPECRAILS DESKTOP',eOut(P(lt,0.2,0.7)));
- phone(PX2,PY,PS2,()=>{const qa=1-P(lt,3.35,3.6);
-  homeScreen(lt,{tab:'inbox',badge:qa>0.5?2:1,rows:[{...Q_ROW,a:qa},F_ROW],snack:['Answer sent',eOut(P(lt,3.35,3.6))*(1-P(lt,6.0,6.3))]});
-  const sp=1-P(lt,3.0,3.35);if(sp>0)answerSheet(lt,{p:sp,loaded:true,typed:typed(ANSWER,P(lt,0.4,2.2)),cursor:lt<2.6,press:lt>2.85&&lt<2.99});touch(hot.send[0],hot.send[1],lt,2.85)});
- devLabel(PX2,PY-PBH*PS2/2-34,T('Your phone','Tu móvil').toUpperCase(),1);
- if(lt>2.95&&lt<3.7){const [px,py]=pXY(PX2,PY,PS2,hot.send[0],hot.send[1]);beam(px,py,DX+DW-120,RY+47+58+24,P(lt,3.0,3.55))}
- if(resumed)flare(DX+DW-120,RY+47+58+24,Math.exp(-(lt-3.55)*3)*0.6,A.info)}
-
-/* ---------- scene 7: steer current work vs queue next turn ---------- */
-function sSteer(lt){
- caption(lt,T('06 · STEER','06 · GUÍA'),T('Steer now','Guía ya'),T('or queue it.','o déjalo en cola.'),T('Steer current work: it reaches the agent now.','Steer current work: llega al agente ya.'),T('Queue next turn: it waits for the next turn.','Queue next turn: espera al siguiente turno.'));
- const steer=lt>1.85,menu=eOut(P(lt,0.95,1.15))*(1-P(lt,1.85,2.0)),ct=PH-86-112;
- const items=[uBub('Implement #142 across web and api.',{receipt:'read'}),aBub('Got it: the OS decides by default, with a manual override.'),delCard({decision:'building',step:'Adding the theme override to settings',t:lt*2})];
- const pp=P(lt,4.2,4.5)*(1-P(lt,5.3,5.55));if(pp>0)items.push(pendCard('steer',STEER,{p:pp}));
- if(lt>5.35)items.push(uBub(STEER,{p:P(lt,5.35,5.7),receipt:lt>6.4?'read':lt>5.9?'received':'sent'}));
- items.push(aBub(lt>5.7?'Moving the Google button above the email form…':'Using Edit…',{live:true}));
- phone(PX1,PY,1,()=>{missionScreen(lt,{title:'Google sign-in + system theme',sub:'claude · Sonnet · Working',running:true,follow:steer?'steer':'queue',menu,draft:lt>4.15?'':typed(STEER,P(lt,2.3,3.7)),cursor:lt>2.15&&lt<4.15,sendPress:lt>4.0&&lt<4.14,items});
-  touch(220,ct+26,lt,0.9);touch(200,ct-20,lt,1.75);touch(150,ct+76,lt,2.1);touch(PW-36,ct+76,lt,4.0)});
- const cx=1470,cw=360;
- callout(cx,330,cw,'Steer current work',T('reaches the agent mid-turn','llega al agente a mitad de turno'),eOut(P(lt,0.3,0.7)),lt>1.85&&lt<5.8,'spark');
- callout(cx,456,cw,'Queue next turn',T('waits until this turn ends','espera a que acabe este turno'),eOut(P(lt,0.45,0.85)),lt<1.85,'refresh');
- callout(cx,582,cw,T('Delivery receipts','Acuses de entrega'),T('✓ received · ✓✓ read','✓ recibido · ✓✓ leído'),eOut(P(lt,0.6,1.0)),lt>5.85,'checks')}
-
-/* ---------- scene 8: review ready → draft PR from the Inbox ---------- */
+/* ---------- scene 4: review a delivery, create the PR (the confirmation waits for Yes), swipe back ---------- */
 function sReview(lt){
- caption(lt,T('07 · REVIEW','07 · REVISA'),T('Review ready?','¿Lista para revisar?'),T('Draft PR.','PR en borrador.'),T('Create a draft PR from the Inbox.','Crea un PR en borrador desde el Inbox.'),T('Nothing is merged: that stays on Desktop.','No se fusiona nada: eso se queda en Desktop.'));
- const ready=lt>1.0;
- phone(PX1,PY,1,()=>{swap(lt,2.5,()=>{
-   missionScreen(lt,{title:'Google sign-in + system theme',sub:ready?'claude · Sonnet · Ready for a message':'claude · Sonnet · Working',running:!ready,
-    items:[uBub(STEER,{receipt:'read'}),aBub('Done: the Google button now sits above the email form.'),delCard({decision:ready?'on_review':'building',step:'Running e2e tests',t:lt*2},{burst:lt-1.0}),ready?aBub('web and api are ready for review.',{p:P(lt,1.1,1.4)}):aBub('Using Bash…',{live:true})]});
-   notif(P(lt,1.5,1.85)*(1-P(lt,2.45,2.6)),'Google sign-in + system theme · #142');touch(195,100,lt,2.3)},
-  ()=>{const ra=1-P(lt,4.95,5.2),fa=1-P(lt,6.05,6.3);
-   homeScreen(lt,{tab:'inbox',badge:(ra>0.5?1:0)+(fa>0.5?1:0),empty:P(lt,6.2,6.5),rows:[{...R_ROW,a:ra,flash:lt<4.0,press:lt>3.45&&lt<3.59,busy:lt>4.7&&lt<4.95},{...F_ROW,a:fa,press:lt>5.7&&lt<5.84,busy:lt>5.84&&lt<6.05}],
-    snack:lt<5.8?['Draft PR created',eOut(P(lt,5.0,5.25))]:['Retry started',eOut(P(lt,5.9,6.15))]});
-   const dp=eOut(P(lt,3.62,3.9))*(1-P(lt,4.62,4.8));if(dp>0)prDialog(dp,{press:lt>4.5&&lt<4.64});
-   touch(hot.pr[0],hot.pr[1],lt,3.45);touch(hot.confirm[0],hot.confirm[1],lt,4.5);touch(hot.retry[0],hot.retry[1],lt,5.7)})})}
+ caption(lt,T('03 · REVIEW','03 · REVISA'),T('Review it.','Revísalo.'),T('Ship the PR.','Crea el PR.'),T('What changed, how it was checked, every file.','Qué cambió, cómo se comprobó, cada archivo.'),T('Anything you can’t undo waits for your Yes.','Lo que no se puede deshacer espera tu Sí.'));
+ const sh=eOut(P(lt,2.75,3.05))*(1-eIO(P(lt,5.0,5.3))),sw=eIO(P(lt,6.35,6.95));
+ phone(PX1,PY,1,()=>{
+  const rev=()=>{reviewScreen(lt,{noBack:sw>0,scroll:eIO(P(lt,0.5,2.0))*96,press:lt>2.55&&lt<2.7,done:P(lt,5.2,5.5)});
+   confirmSheet(lt,sh,{title:'Create the pull request?',body:'Desktop will push the branch and open a pull request into main. Nothing is merged.',rows:[['upload','specrails/rail-1-checkout-taxes'],['pr','Pull request into main']],mono:MONO,yes:'Yes',no:'Cancel',press:lt>4.5&&lt<4.65,busy:lt>4.65&&lt<5.0,ring:lt>3.2&&lt<4.4?(lt*1.25)%1:0});
+   toast('Pull request created · #87',eOut(P(lt,5.25,5.5))*(1-P(lt,6.2,6.4)),'pr')};
+  if(sw<=0)rev();else{g.save();g.translate(-PW*0.25*(1-sw),0);inboxScreen(lt,{gone:1,badge:1,noMenu:true});g.restore();g.fillStyle=`rgba(0,0,0,${0.35*(1-sw)})`;g.fillRect(0,0,PW,PH);g.save();g.translate(sw*PW,0);g.shadowColor='rgba(0,0,0,0.6)';g.shadowBlur=30;g.fillStyle=C.bg;g.fillRect(0,0,PW,PH);g.shadowBlur=0;rev();g.restore();menuBtn({morph:1-sw,bare:sw<0.5,badge:1})}
+  touch([PW/2,PH-116],lt,2.55);touch(hot('yes',[PW/2,PH-150]),lt,4.5);dragF(lt,6.35,6.95,12,430,330,440)});
+ callout(1480,400,360,T('Waits for your Yes','Espera tu Sí'),T('Shows exactly what it will do','Muestra exactamente qué hará'),eOut(P(lt,3.0,3.4)),lt>3.0&&lt<4.6,'shield');
+ callout(1480,526,360,T('Same rules as your Desktop','Las mismas reglas que tu Desktop'),T('Permissions and confirmations','Permisos y confirmaciones'),eOut(P(lt,3.3,3.7)),lt>5.2,'monitor')}
 
-/* ---------- scene 9: recap ---------- */
-function sRecap(lt){
- eyebrow(lt,T('RECAP','RESUMEN'));
- words(T('Your missions,','Tus misiones,'),110,370,lt,{size:76,delay:0.1,maxW:600});
- words(T('within reach.','a tu alcance.'),110,452,lt,{size:76,delay:0.25,accent:'all',maxW:600});
- const L=[['qr',T('Pair with a QR','Empareja con un QR')],['chat',T('Follow missions live','Sigue las misiones en directo')],['rocket',T('Launch rails','Lanza raíles')],['help',T('Answer questions','Responde preguntas')],['spark',T('Steer or queue','Guía o encola')],['prdraft',T('Create draft PRs','Crea PRs en borrador')]];
- L.forEach(([ic,l],i)=>{const st=0.7+i*K(1.2),a=eOut(P(lt,st,st+0.35));if(a<=0)return;const y=530+i*58;g.save();g.globalAlpha*=a;g.translate((1-a)*-30,0);
-  rr(110,y-22,44,44,12);g.fillStyle=B.s2;g.fill();g.strokeStyle=hexA(B.cyan,0.4);g.lineWidth=1.5;g.stroke();ico(ic,120,y-10,24,B.cyan,2);
-  txt(l,172,y,{size:28,weight:600,align:'left',maxW:520});g.restore();burst(132,y,lt-st,B.cyan,8,i*3)});
- fade(T('Merge, discard and settings stay on your Desktop.','Fusionar, descartar y los ajustes se quedan en tu Desktop.'),110,900,lt,4.6,{size:22,weight:500,color:B.muted,align:'left',maxW:860});
- phone(PX1,PY,1,()=>missionScreen(lt,{title:'Google sign-in + system theme',sub:'claude · Sonnet · Ready for a message',running:false,items:[uBub(STEER,{receipt:'read'}),aBub('web and api are ready for review.'),delCard({decision:'pr_draft',pr:true})]}))}
+/* ---------- scene 5: follow a mission live; attach, queue, steer now ---------- */
+const STEER='Also check keyboard navigation on the payment step.';
+const M_TITLE='Checkout across web and API',M_SUB='acme-storefront · Claude · Sonnet';
+function sSteer(lt){
+ caption(lt,T('04 · STEER','04 · GUÍA'),T('Follow it live.','Síguela en directo.'),T('Steer it.','Guíala.'),T('Send while it works: queued for the next turn.','Mientras trabaja, tu mensaje espera turno.'),T('Or steer now. Attach a photo or a file.','O guíala ya. Adjunta una foto o un archivo.'));
+ const sent=lt>4.05,att=eOut(P(lt,2.4,2.7));
+ const items=[aText('The new handler lives in src/checkout/payment.ts.',{acts:true}),implCard(),aText('Checking the checkout interaction and error states…',{italic:true,stream:P(lt,-0.6,1.4)}),runChip('npm run dev -- --host · Storefront')];
+ if(sent)items.push(uBub(STEER,{p:P(lt,4.05,4.35),att:true,qa:P(lt,4.15,4.45)*(1-P(lt,5.15,5.45)),steerPress:lt>4.95&&lt<5.1,sentA:P(lt,5.3,5.6)}));
+ if(lt>5.65)items.push(aText('Good call. Checking keyboard focus on the payment step now…',{stream:P(lt,5.8,7.1),p:P(lt,5.65,5.9)}));
+ phone(PX1,PY,1,()=>{missionScreen(lt,{title:M_TITLE,sub:M_SUB,running:true,app:true,items,draft:sent?'':typed(STEER,P(lt,2.65,3.85)),cursor:lt>2.55&&lt<4.05,att:sent?0:att,sendPress:lt>3.95&&lt<4.08,plusPress:lt>1.3&&lt<1.45});
+  const ap=eOut(P(lt,1.45,1.75))*(1-eIO(P(lt,2.2,2.45)));if(ap>0)attachSheet(ap,{press:lt>2.05&&lt<2.2?0:-1});
+  touch([38,PH-112],lt,1.3);touch(hot('photo',[150,PH-116]),lt,2.05);touch(hot('send',[PW-40,PH-112]),lt,3.95);touch(hot('steer',[PW-72,PH-200]),lt,4.95)});
+ callout(1480,340,360,T('Attach','Adjunta'),T('A photo or a file','Una foto o un archivo'),eOut(P(lt,0.4,0.8)),lt>1.3&&lt<2.8,'image');
+ callout(1480,466,360,T('Queue','En cola'),T('Waits for the next turn','Espera al siguiente turno'),eOut(P(lt,0.55,0.95)),lt>4.05&&lt<4.95,'clock');
+ callout(1480,592,360,T('Steer now','Guía ya'),T('Reaches the agent right away','Llega al agente al momento'),eOut(P(lt,0.7,1.1)),lt>4.95,'spark')}
+
+/* ---------- scene 6: branch a mission ---------- */
+const BR='Try a one-page checkout instead.',BR_A='Sure. Building a one-page variant here; the original mission stays as it was.',KB='Keyboard focus now moves through the payment step in order, and Enter submits.';
+function sBranch(lt){
+ caption(lt,T('05 · BRANCH','05 · BIFURCA'),T('Branch it.','Bifúrcala.'),T('Try another way.','Prueba otro camino.'),T('Branch a mission into a new one, in a tap.','Bifurca una misión en otra nueva, en un toque.'),T('The original stays exactly as it was.','La original queda tal cual estaba.'));
+ const sp=eOut(P(lt,0.75,1.05))*(1-eIO(P(lt,2.05,2.3)));
+ const before=()=>missionScreen(lt,{title:M_TITLE,sub:M_SUB,app:true,items:[uBub(STEER,{att:true,sentA:1}),aText(KB,{acts:true}),implCard({s1:'Ready for review'})],morePress:lt>0.55&&lt<0.72});
+ const after=()=>{const it=[aText(KB,{acts:true}),implCard({s1:'Ready for review'}),fromLine(M_TITLE,{p:P(lt,2.45,2.85)})];if(lt>5.0)it.push(uBub(BR,{p:P(lt,5.0,5.3)}));if(lt>5.5)it.push(aText(BR_A,{stream:P(lt,5.65,7.1),p:P(lt,5.5,5.75)}));
+  missionScreen(lt,{title:M_TITLE,sub:M_SUB,items:it,draft:lt<5.0?typed(BR,P(lt,3.4,4.6)):'',cursor:lt>3.2&&lt<5.0,sendPress:lt>4.85&&lt<4.98,running:lt>5.3})};
+ phone(PX1,PY,1,()=>{xfade(lt,2.3,before,after);if(sp>0)actionsSheet(sp,{press:lt>1.85&&lt<2.05?0:-1});touch(hot('more',[PW-50,TOP+26]),lt,0.55);touch(hot('branch',[150,PH-248]),lt,1.85);touch(hot('send',[PW-40,PH-112]),lt,4.85)});
+ callout(1480,400,360,T('Branch','Bifurcar'),T('Opens at once, history included','Se abre al instante, con su historial'),eOut(P(lt,0.5,0.9)),lt>1.85&&lt<2.9,'split');
+ callout(1480,526,360,T('Created from…','Creada desde…'),T('Marks where the copy begins','Marca dónde empieza la copia'),eOut(P(lt,0.65,1.05)),lt>2.9,'chat')}
+
+/* ---------- scene 7: recover a failed run — the recommended move first ---------- */
+const TELL='Use npm test as the verification command.';
+function sRecover(lt){
+ caption(lt,T('06 · RECOVER','06 · RECUPERA'),T('A run stopped?','¿Se paró una ejecución?'),T('Recover it.','Recupérala.'),T('First what happened and why.','Primero qué pasó y por qué.'),T('Then Desktop’s recommended move, ready to tap.','Luego, lo que recomienda Desktop, a un toque.'));
+ const tp=eOut(P(lt,4.95,5.25))*(1-eIO(P(lt,6.6,6.85)));
+ phone(PX1,PY,1,()=>{runScreen(lt,{cont:P(lt,3.15,3.6),ring:lt>0.9&&lt<2.95?(lt*1.2)%1:0,press:lt>2.95&&lt<3.12,tellPress:lt>4.75&&lt<4.92});
+  if(tp>0)tellSheet(lt,tp,{text:typed(TELL,P(lt,5.3,6.2)),cursor:lt<6.45,press:lt>6.4&&lt<6.55});
+  toast('Sent · the agent reads it next turn',eOut(P(lt,6.75,7.0)),'check');
+  touch(hot('cont',[PW/2,TOP+243]),lt,2.95);touch(hot('tell',[110,TOP+183]),lt,4.75);touch(hot('tsend',[PW-44,PH-108]),lt,6.4)});
+ callout(1480,400,360,T('Recommended','Recomendado'),T('Continue from the failed step','Continúa desde el paso fallido'),eOut(P(lt,0.7,1.1)),lt>0.9&&lt<3.3,'spark');
+ callout(1480,526,360,T('Tell the agent','Díselo al agente'),T('It reads it next turn, no stop','Lo lee en el siguiente turno, sin parar'),eOut(P(lt,0.85,1.25)),lt>4.75,'chat')}
+
+/* ---------- scene 8: board — specs, rails, launch all with a cost preview; Desktop runs it ---------- */
+function sBoard(lt){
+ caption(lt,T('07 · BOARD','07 · TABLERO'),T('Specs and rails,','Specs y raíles,'),T('on the go.','donde estés.'),T('Browse specs by status, move them to a rail.','Explora specs por estado y muévelas a un raíl.'),T('Launch with a cost preview. Your Desktop runs it.','Lanza con una estimación de coste. Lo ejecuta tu Desktop.'));
+ const cs=eOut(P(lt,3.15,3.45))*(1-eIO(P(lt,4.7,4.95))),launched=P(lt,4.9,5.2);
+ phone(PX1,PY,1,()=>{boardScreen(lt,{seg:P(lt,1.75,2.05),cards:(lt-0.1)*5,launched,lburst:lt>4.95?lt-4.95:undefined,lallPress:lt>3.0&&lt<3.14});
+  if(cs>0)confirmSheet(lt,cs,{title:'Launch 2 rails?',body:'Your Desktop runs them, one worktree each.',rows:[['rocket','Rail Frontend · #12 · Claude'],['rocket','Rail Search · #17 · Codex']],cost:['Estimated cost','$0.90 – $1.60'],yes:'Yes',no:'Cancel',press:lt>4.5&&lt<4.65,ring:lt>3.6&&lt<4.4?(lt*1.25)%1:0});
+  touch(SEG_RAILS,lt,1.65);touch(hot('lall',[PW/2,TOP+195]),lt,3.0);touch(hot('yes',[PW/2,PH-150]),lt,4.5)});
+ const wx=1460,wy=470,ww=400,wh=366;
+ g.save();winInAt(lt,wx,wy,ww,wh,0.5);railsWin(wx,wy,ww,wh,lt,{compact:true,title:'Specrails · Rails',rails:[{name:'Rail Frontend',st:launched>0.5?'running':'idle',spec:'#12  Checkout: totals with taxes',burst:lt-5.25},{name:'Rail Search',st:launched>0.5?'running':'idle',spec:'#17  Search: typo tolerance',burst:lt-5.35},{name:'Rail Quality',st:'running',spec:'#15  Coverage climb'}]});g.restore();
+ devLabel(wx+ww/2,wy-28,'SPECRAILS DESKTOP',eOut(P(lt,0.6,1.1)));
+ if(lt>4.6&&lt<5.3){const [px,py]=pXY(PX1,PY,1,PW/2,PH-150);beam(px,py,wx+60,wy+47+58+20,P(lt,4.65,5.2))}}
+
+/* ---------- scene 9: search from the menu ---------- */
+const KINDS=[['chat',T('Missions','Misiones')],['file',T('Specs','Specs')],['run',T('Runs','Ejecuciones')],['code',T('Files','Archivos')],['folder',T('Projects','Proyectos')]];
+function sSearch(lt){
+ caption(lt,T('08 · SEARCH','08 · BUSCA'),T('Find anything.','Encuentra lo que sea.'),T('Open it.','Ábrelo.'),T('Missions, specs, runs, files and projects.','Misiones, specs, ejecuciones, archivos y proyectos.'),T('Grouped by kind, right from the menu.','Agrupado por tipo, desde el propio menú.'));
+ const mp=eIO(P(lt,0.55,1.1))*(1-eIO(P(lt,5.0,5.3))),q=lt>1.7?typed('check',P(lt,1.95,2.6)):undefined;
+ phone(PX1,PY,1,()=>{xfade(lt,5.15,()=>withMenu(mp,()=>homeScreen(lt,{}),()=>sidebar(lt,{q,res:(lt-2.75)*3,cursor:lt>1.7&&lt<3.1,hl:lt>4.55&&lt<5.2?'r21':null,searchPress:lt>1.55&&lt<1.7})),()=>specScreen(lt,{in:(lt-5.3)*3}));
+  dragF(lt,0.55,1.1,10,470,310,480);touch(hot('search',[166,PH-64]),lt,1.55);touch(hot('r21',[150,TOP+300]),lt,4.6)});
+ KINDS.forEach(([ic,l],i)=>{const st=2.9+i*0.22,a=eOut(P(lt,st,st+0.4));if(a<=0)return;const y=372+i*70;g.save();g.globalAlpha*=a;g.translate((1-a)*30,0);
+  rr(1490,y-26,300,52,26);g.fillStyle='rgba(30,30,30,0.9)';g.fill();g.strokeStyle=B.border;g.lineWidth=1.5;g.stroke();ico(ic,1512,y-11,22,B.cyan,2);txt(l,1548,y+1,{size:21,weight:600,align:'left',maxW:230});g.restore();burst(1523,y,lt-st,B.cyan,8,i*3)})}
+
+/* ---------- scene 10: how it connects — your Desktop, an encrypted direct channel, a private network away from home ---------- */
+function sConnect(lt){
+ caption(lt,T('HOW IT CONNECTS','CÓMO SE CONECTA'),T('Your Desktop,','Tu Desktop,'),T('in your pocket.','en tu bolsillo.'),T('The phone talks straight to your Desktop.','El móvil habla directamente con tu Desktop.'),T('Encrypted and direct. No Companion account.','Cifrado y directo. Sin cuenta de Companion.'));
+ const px=930,py=548,ps=0.6,pa=eOut(P(lt,0.1,0.6));
+ g.save();g.globalAlpha*=pa;g.translate(0,(1-pa)*60);phone(px,py,ps,()=>homeScreen(lt,{travel:true}));g.restore();
+ devLabel(px,py-PBH*ps/2-30,T('Your phone','Tu móvil').toUpperCase(),pa);
+ const wx=1450,wy=360,ww=420,wh=366;g.save();winInAt(lt,wx,wy,ww,wh,0.25);railsWin(wx,wy,ww,wh,lt,{compact:true,title:'Specrails Desktop',rails:[{name:'Rail Frontend',st:'running',spec:'#12  Checkout: totals with taxes'},{name:'Rail Search',st:'running',spec:'#17  Search: typo tolerance'},{name:'Rail Quality',st:'review',spec:'#15  Coverage climb'}]});g.restore();
+ devLabel(wx+ww/2,wy-30,'SPECRAILS DESKTOP',eOut(P(lt,0.3,0.8)));
+ fade(T('Your Desktop does the work','Tu Desktop hace el trabajo'),wx+ww/2,wy+wh+44,lt,4.2,{size:22,weight:600,color:B.tc});
+ /* the short-lived mailbox only swaps connection info, then steps aside */
+ const x0=1086,x1=1440,mx=(x0+x1)/2,my=250,ma=eOut(P(lt,0.8,1.2))*(1-0.65*P(lt,2.6,3.2));
+ if(ma>0){g.save();g.globalAlpha*=ma;g.strokeStyle='rgba(237,237,237,0.25)';g.setLineDash([4,8]);g.lineWidth=1.5;g.beginPath();g.moveTo(x0-40,py-180);g.lineTo(mx,my+28);g.lineTo(x1+30,wy+20);g.stroke();g.setLineDash([]);
+  rr(mx-26,my-26,52,52,14);g.fillStyle=B.s2;g.fill();g.strokeStyle=B.border;g.lineWidth=1.5;g.stroke();ico('inbox',mx-13,my-13,26,B.muted,1.8);
+  txt(T('A short-lived mailbox only swaps connection info','Un buzón efímero solo intercambia los datos de conexión'),mx,my-50,{size:17,weight:500,color:B.muted,maxW:470});g.restore()}
+ [[1.2,0],[1.65,1]].forEach(([t0,k])=>{const p=P(lt,t0,t0+0.5);if(p>0&&p<1){const a=k?[mx,my+28]:[x0-40,py-180],b=k?[x1+30,wy+20]:[mx,my+28];beam(a[0],a[1],b[0],b[1],p,B.violet)}});
+ /* the direct, encrypted channel: two lanes — same Wi-Fi, or a private network away from home */
+ const on=eOut(P(lt,2.3,2.9));
+ if(on>0){const lane=(dy,ic,ph)=>{g.save();g.globalAlpha*=on;g.strokeStyle='rgba(237,237,237,0.35)';g.lineWidth=2;g.setLineDash([8,10]);g.lineDashOffset=-lt*40;g.beginPath();g.moveTo(x0,py);g.quadraticCurveTo(mx,py+dy,x1,py);g.stroke();g.setLineDash([]);
+   for(let k=0;k<3;k++){const u=((lt*0.55+k/3+ph)%1),dir=k%2?1-u:u,qx=(1-dir)**2*x0+2*(1-dir)*dir*mx+dir*dir*x1,qy=(1-dir)**2*py+2*(1-dir)*dir*(py+dy)+dir*dir*py;g.fillStyle=k%2?B.violet:B.cyan;g.shadowColor=g.fillStyle;g.shadowBlur=16;g.beginPath();g.arc(qx,qy,5,0,TAU);g.fill()}g.shadowBlur=0;
+   const cy=py+dy/2;g.beginPath();g.arc(mx,cy,20,0,TAU);g.fillStyle=B.s2;g.fill();g.strokeStyle=B.border;g.lineWidth=1.5;g.stroke();ico(ic,mx-11,cy-11,22,B.cyan,1.8);g.restore()};
+  lane(-240,'wifi',0);lane(240,'globe',0.5);
+  g.save();g.globalAlpha*=on;const lp=eBack(clamp(on));g.translate(mx,py);g.scale(lp,lp);g.beginPath();g.arc(0,0,34,0,TAU);g.fillStyle='#262626';g.shadowColor='rgba(237,237,237,0.5)';g.shadowBlur=30;g.fill();g.shadowBlur=0;g.strokeStyle='rgba(237,237,237,0.6)';g.lineWidth=2;g.stroke();ico('lock',-15,-16,30,B.tc,2);g.restore();
+  fade(T('Encrypted direct channel','Canal directo cifrado'),mx,py+58,lt,2.6,{size:20,weight:700,color:B.fg,maxW:330})}
+ if(lt>2.3)flare(mx,py,Math.exp(-(lt-2.3)*3)*0.6);
+ [[3.2,'wifi',T('Same Wi-Fi','Misma Wi-Fi')],[3.5,'globe',T('Away from home: a private network such as Tailscale','Fuera de casa: una red privada como Tailscale')]].forEach(([st,ic,l],i)=>{const a=eOut(P(lt,st,st+0.4));if(a<=0)return;
+  const w=Math.min(i?640:260,measure(l,20,600)+78),x=i?1150:840,y=900;g.save();g.globalAlpha*=a;g.translate(0,(1-a)*20);rr(x,y-27,w,54,27);g.fillStyle='rgba(30,30,30,0.92)';g.fill();g.strokeStyle=B.border;g.lineWidth=1.5;g.stroke();ico(ic,x+20,y-12,24,B.cyan,1.8);txt(l,x+56,y+1,{size:20,weight:600,align:'left',maxW:w-76});g.restore()})}
 
 /* ---------- scene 10: final card ---------- */
 function sFinale(lt,t){
@@ -738,12 +835,12 @@ function sFinale(lt,t){
  const sp=P(lt,fh,fh+0.7);if(sp>0&&sp<1){g.save();g.strokeStyle=B.cyan;g.lineWidth=8*(1-sp);g.globalAlpha*=1-sp;g.shadowColor=B.cyan;g.shadowBlur=30;g.beginPath();g.ellipse(W/2,H/2-200,sp*1500,sp*850,0,0,TAU);g.stroke();g.restore()}}
 
 /* ---------- compositor + cinematic post ---------- */
-const SC=[[0,7.5,sIntro,1],[7.5,15,sPairA,.45],[15,22.5,sPairB,.45],[22.5,30,sLive,.45],[30,37.5,sLaunch,.45],[37.5,45,sNotify,.45],[45,52.5,sAnswer,.45],[52.5,60,sSteer,.45],[60,67.5,sReview,.45],[67.5,FIN,sRecap,.8],[FIN,DUR+0.01,sFinale,1]];
+const SC=[[0,7.5,sIntro,1],[7.5,15,sPairA,.45],[15,22.5,sPairB,.45],[22.5,30,sNeeds,.45],[30,37.5,sReview,.45],[37.5,45,sSteer,.45],[45,52.5,sBranch,.45],[52.5,60,sRecover,.45],[60,67.5,sBoard,.45],[67.5,75,sSearch,.45],[75,FIN,sConnect,.8],[FIN,DUR+0.01,sFinale,1]];
 function bgAmt(t){for(let i=0;i<SC.length;i++){const [a,b,,v]=SC[i];if(t>=a&&t<b){const prev=i?SC[i-1][3]:v;return lerp(prev,v,eOut(P(t,a,a+0.6)))}}return 1}
 const bl1=mk(480,270),bl1c=bl1.getContext('2d'),bl2=mk(240,135),bl2c=bl2.getContext('2d'),prevC=mk(W,H),prevX=prevC.getContext('2d');
 const vign=mk(W,H);{const v=vign.getContext('2d');const rg=v.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*1.05);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,0.72)');v.fillStyle=rg;v.fillRect(0,0,W,H)}
 const GRAIN=[0,1,2].map(()=>{const c=mk(256,256),x=c.getContext('2d'),im=x.createImageData(256,256);for(let p=0;p<im.data.length;p+=4){const v=128+(Math.random()-0.5)*110;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}x.putImageData(im,0,0);return g.createPattern(c,'repeat')});
-const FPOS={3.75:[W/2,H/2-90],67.5:[W/2,H*0.4],[FIN]:[W/2,H/2-200],[LAST]:[W/2,H/2-200]};
+const FPOS={3.75:[W/2,H/2-90],75:[W/2,H*0.4],[FIN]:[W/2,H/2-200],[LAST]:[W/2,H/2-200]};
 function barH(t){return t<1.4?lerp(H/2,64,eOut(P(t,0,1.4))):t>DUR-0.8?lerp(64,H/2,eIn(P(t,DUR-0.8,DUR))):64}
 function draw(t){
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowOffsetY=0;g.setLineDash([]);
@@ -757,7 +854,7 @@ function draw(t){
  if(ha>0.05){g.globalAlpha=0.5*ha;g.drawImage(prevC,0,0);g.globalAlpha=1}
  bl1c.globalCompositeOperation='copy';bl1c.drawImage(cv,0,0,480,270);bl2c.globalCompositeOperation='copy';bl2c.drawImage(bl1,0,0,240,135);
  g.globalCompositeOperation='screen';g.globalAlpha=0.3;g.drawImage(bl2,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
- for(const h of HITS){const age=t-h;if(age>=0&&age<1.4){const [fx,fy]=FPOS[h]||[W/2,H*0.42];flare(fx,fy,Math.exp(-age*3)*0.85,h===67.5||h===FIN?B.violet:B.cyan);
+ for(const h of HITS){const age=t-h;if(age>=0&&age<1.4){const [fx,fy]=FPOS[h]||[W/2,H*0.42];flare(fx,fy,Math.exp(-age*3)*0.85,h===75||h===FIN?B.violet:B.cyan);
   g.save();g.globalCompositeOperation='screen';eglow(lerp(-300,W+300,age/1.4),H*0.32,760,520,(HITS.indexOf(h)%2)?B.violet:B.cyan,0.16*(1-age/1.4));g.restore()}}
  if(ha>0.01){g.fillStyle=`rgba(255,255,255,${ha*0.22})`;g.fillRect(0,0,W,H)}
  prevX.globalCompositeOperation='copy';prevX.drawImage(cv,0,0);
@@ -796,24 +893,24 @@ function tone(t,m,dur,o={}){const os=ac.createOscillator();os.type=o.type||'sawt
 /* Ep. 6's own progression and hook: Dm – B♭ – F – C, syncopated octave bass, a six-note hook from bar 20 */
 const CH=[[57,62,65],[58,62,65],[57,60,65],[55,60,64]],ROOT=[50,46,41,48];
 const BASS={2:0,3:12,6:0,7:12,10:0,11:7,14:12,15:0},ARP=[0,2,1,3,0,2,1,3,2,0,3,1,2,0,3,2],HOOK={0:2,3:2,6:1,8:0,11:1,14:2};
-/* 44 bars: intro 0-1 · drop 2 · groove 4-35 · recap lift 36-39 · finale 40-42 · final hit 43 */
+/* 48 bars: intro 0-1 · drop 2 · groove 4-39 · "how it connects" lift 40-43 · finale 44-46 · final hit 47 */
 function scheduleStep(s,t){
- const bar=s>>4,st=s&15,ci=bar===43?0:bar%4,ch=CH[ci],root=ROOT[ci];
- const fill=bar%4===3&&st>=12&&bar>=3&&bar<=39,drumsOn=bar>=2&&bar<=39,fin=bar>=40&&bar<=42,lift=bar>=36&&bar<=39;
- if(st===0){if([2,36,40,43].includes(bar))impact(t);else if(bar%4===0&&bar>=4&&bar<=32)crash(t);
-  if(bar===0)riser(t,BAR*2,0.22);if(bar>=3&&bar<=31&&bar%4===3)riser(t,BAR,0.15);if(bar===34)riser(t,BAR*2,0.25);if(bar===39||bar===42)riser(t,BAR,0.2)}
+ const bar=s>>4,st=s&15,ci=bar===47?0:bar%4,ch=CH[ci],root=ROOT[ci];
+ const fill=bar%4===3&&st>=12&&bar>=3&&bar<=43,drumsOn=bar>=2&&bar<=43,fin=bar>=44&&bar<=46,lift=bar>=40&&bar<=43;
+ if(st===0){if([2,40,44,47].includes(bar))impact(t);else if(bar%4===0&&bar>=4&&bar<=36)crash(t);
+  if(bar===0)riser(t,BAR*2,0.22);if(bar>=3&&bar<=35&&bar%4===3)riser(t,BAR,0.15);if(bar===38)riser(t,BAR*2,0.25);if(bar===43||bar===46)riser(t,BAR,0.2)}
  if(bar===1){const on=st<8?st%4===0:st<12?st%2===0:true;if(on)clap(t,0.12+0.4*(st/16))}
- if(st===0&&bar<=43){const dur=bar===43?BAR*1.6:BAR,v=bar<2?0.05:fin||bar===43?0.05:0.028;
+ if(st===0&&bar<=47){const dur=bar===47?BAR*1.6:BAR,v=bar<2?0.05:fin||bar===47?0.05:0.028;
   for(const n of ch){tone(t,n,dur,{v,cut:bar<2?lerp(300,1800,bar/2):1400,cutEnd:bar<2?lerp(800,2600,bar/2):0,a:0.1,r:0.35,send:0.5,det:-9});tone(t,n+12,dur,{v:v*0.6,cut:1600,a:0.1,r:0.35,send:0.5,det:9})}
-  if(bar===43)tone(t,38,BAR*1.6,{type:'sine',v:0.3,cut:400,a:0.01,r:1.2})}
+  if(bar===47)tone(t,38,BAR*1.6,{type:'sine',v:0.3,cut:400,a:0.01,r:1.2})}
  if(drumsOn){if(st%4===0&&!fill)kick(t);if((st===4||st===12)&&!fill)clap(t,0.5);if(fill)clap(t,0.25+(st-12)*0.12);
   if(st%4===2)hat(t,bar>=28?0.2:0.12,bar>=28?0.2:0.05);else if(bar>=12&&st%2===1)hat(t,0.05,0.03)}
- if(fin){if(st===0||st===8)kick(t);if(st===8)clap(t,0.45);if(st%4===2)hat(t,0.08,0.05);if(bar===42&&st>=8)clap(t,0.15+0.4*(st-8)/8);
+ if(fin){if(st===0||st===8)kick(t);if(st===8)clap(t,0.45);if(st%4===2)hat(t,0.08,0.05);if(bar===46&&st>=8)clap(t,0.15+0.4*(st-8)/8);
   if(st===0){tone(t,root-12,BAR,{v:0.12,cut:600,q:3,a:0.01,r:0.3});tone(t,root-24,BAR,{type:'sine',v:0.25,cut:300,a:0.01,r:0.3})}
   if(st%2===0){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[ARP[st]]+24,STEP*1.5,{type:'triangle',v:0.04,cut:5000,send:0.6})}}
  if(drumsOn&&BASS[st]!==undefined){const n=root-12+BASS[st];tone(t,n,STEP*0.9,{v:0.16,cut:900,cutEnd:250,q:6,a:0.003,r:0.05});tone(t,n-12,STEP*0.9,{type:'sine',v:0.22,cut:300,a:0.003,r:0.05})}
- if(bar>=4&&bar<=39){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[ARP[st]]+12,STEP*0.8,{type:'square',v:bar<36?0.035:0.045,cut:bar<12?1600:bar<28?2800:4500,q:2,a:0.003,r:0.04,send:0.35})}
- if(bar>=20&&bar<=39&&HOOK[st]!==undefined)tone(t,ch[HOOK[st]]+24,STEP*2,{v:0.045,cut:3200,q:2,send:0.45,det:6});
+ if(bar>=4&&bar<=43){const tn=[ch[0],ch[1],ch[2],ch[0]+12];tone(t,tn[ARP[st]]+12,STEP*0.8,{type:'square',v:bar<40?0.035:0.045,cut:bar<12?1600:bar<28?2800:4500,q:2,a:0.003,r:0.04,send:0.35})}
+ if(bar>=20&&bar<=43&&HOOK[st]!==undefined)tone(t,ch[HOOK[st]]+24,STEP*2,{v:0.045,cut:3200,q:2,send:0.45,det:6});
  if((lift||fin)&&(st===0||st===8))for(const n of ch)tone(t,n+12,0.24,{v:0.06,cut:4500,cutEnd:900,a:0.002,r:0.12,send:0.4})}
 /* the picture runs on the wall clock; audio follows it, so a muted or blocked AudioContext never freezes the video */
 let w0=0,pausedAt=null,pausedTot=0;const wall=()=>performance.now()/1000;
