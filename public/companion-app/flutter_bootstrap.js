@@ -38,6 +38,6 @@ _flutter.buildConfig = {"engineRevision":"c416acfeb8126e097f758c664aaa3da929e27d
 _flutter.loader.load({
   config: { assetBase: "/companion-app/build-8a492fb5916a7400/" },
   serviceWorkerSettings: {
-    serviceWorkerVersion: "3824605231" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+    serviceWorkerVersion: "1771831483" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
   }
 });
