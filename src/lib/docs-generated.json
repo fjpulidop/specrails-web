@@ -27,7 +27,7 @@
         },
         "fr": {
           "title": "Découvrir Specrails",
-          "description": "Specrails est un espace de travail local pour transformer une idée en spec précise, en implémentation coordonnée et en livraison vérifiable. Commencez par une mission ; le Board permet de gérer directement le même backlog.",
+          "description": "Specrails est un espace de travail local pour transformer une idée en spec précise, en implémentation coordonnée et en livraison vérifiable. Commencez par une conversation de mission ; utilisez le Tableau lorsque vous voulez organiser le backlog et les voies d’exécution.",
           "headings": [
             "Votre premier parcours",
             "Ce qui s’exécute où",
@@ -36,7 +36,7 @@
         },
         "de": {
           "title": "Specrails kennenlernen",
-          "description": "Specrails ist ein lokaler Arbeitsbereich, der eine Softwareidee in eine präzise Spec, eine koordinierte Umsetzung und ein prüfbares Ergebnis überführt. Beginnen Sie mit einer Mission; im Board verwalten Sie denselben Backlog direkt.",
+          "description": "Specrails ist ein lokaler Arbeitsbereich, der eine Softwareidee in eine präzise Spec, eine koordinierte Umsetzung und eine prüfbare Auslieferung überführt. Beginnen Sie mit einer Missionsunterhaltung; nutzen Sie das Board, wenn Sie den Backlog und die Ausführungsspuren organisieren möchten.",
           "headings": [
             "Ihr erster Ablauf",
             "Was wo läuft",
@@ -45,7 +45,7 @@
         },
         "pt": {
           "title": "Conheça o Specrails",
-          "description": "O Specrails é um espaço de trabalho local que transforma uma ideia numa spec precisa, numa implementação coordenada e numa entrega que pode rever. Comece por uma missão; o Board permite gerir diretamente o mesmo backlog.",
+          "description": "O Specrails é um espaço de trabalho local que transforma uma ideia de software numa spec precisa, numa implementação coordenada e numa entrega que pode rever. Comece por uma conversa numa missão; use o Quadro quando quiser organizar o backlog e as faixas de execução.",
           "headings": [
             "O primeiro percurso",
             "O que corre onde",
@@ -54,7 +54,7 @@
         },
         "it": {
           "title": "Scopri Specrails",
-          "description": "Specrails è uno spazio di lavoro locale che trasforma un’idea in una spec precisa, un’implementazione coordinata e una consegna verificabile. Inizia da una missione; il Board permette di gestire direttamente lo stesso backlog.",
+          "description": "Specrails è uno spazio di lavoro locale che trasforma un’idea software in una spec precisa, un’implementazione coordinata e una consegna verificabile. Inizia da una conversazione di missione; usa il Board quando vuoi organizzare il backlog e le corsie di esecuzione.",
           "headings": [
             "Il primo percorso",
             "Cosa viene eseguito e dove",
@@ -63,7 +63,7 @@
         },
         "zh": {
           "title": "了解 Specrails",
-          "description": "Specrails 是一个本地工作空间，可将软件想法转化为明确的规格、协调的实现以及可审查的交付。建议从任务对话开始；Board 用于直接管理同一个待办列表。",
+          "description": "Specrails 是一个本地工作空间，可将软件想法转化为明确的规格、协调的实现以及可审查的交付。建议从任务对话开始；当你想整理待办列表和执行通道时，再使用 Board。",
           "headings": [
             "首次使用流程",
             "各部分在哪里运行",
@@ -72,7 +72,7 @@
         },
         "ja": {
           "title": "Specrails を知る",
-          "description": "Specrails は、ソフトウェアのアイデアを明確なスペック、連携した実装、レビュー可能な成果物へ進めるローカルの作業環境です。まずミッションから始めましょう。Board では同じバックログを直接管理できます。",
+          "description": "Specrails は、ソフトウェアのアイデアを明確なスペック、連携した実装、レビュー可能な成果物へ進めるローカルの作業環境です。まずミッションの会話から始めましょう。バックログと実行のレーンを整理したいときは Board を使います。",
           "headings": [
             "最初の流れ",
             "どこで何が動くか",
@@ -154,7 +154,87 @@
       }
     },
     {
-      "key": "getting-started/3-adding-your-first-project.md",
+      "key": "getting-started/3-try-the-sample-project.md",
+      "slug": "getting-started-try-the-sample-project",
+      "sourceSlug": "try-the-sample-project",
+      "category": "getting-started",
+      "translations": {
+        "en": {
+          "title": "Try the sample project",
+          "description": "The sample project lets you watch a spec become a reviewed change before you point Specrails at your own code. It is a small tic-tac-toe web game with three ready-made specs, and it ends at a real review packet.",
+          "headings": [
+            "Create it",
+            "Follow the three steps",
+            "Move on to your own project"
+          ]
+        },
+        "es": {
+          "title": "Prueba el proyecto de ejemplo",
+          "description": "El proyecto de ejemplo te permite ver cómo una spec se convierte en un cambio revisado antes de usar Specrails con tu propio código. Es un pequeño juego web de tres en raya con tres specs ya escritas, y termina en un paquete de revisión real.",
+          "headings": [
+            "Créalo",
+            "Sigue los tres pasos",
+            "Pasa a tu propio proyecto"
+          ]
+        },
+        "fr": {
+          "title": "Essayer le projet exemple",
+          "description": "Le projet exemple vous permet de voir une spec devenir un changement relu avant de pointer Specrails sur votre propre code. C’est un petit jeu de morpion web avec trois specs toutes prêtes, et il aboutit à un vrai dossier de revue.",
+          "headings": [
+            "Le créer",
+            "Suivre les trois étapes",
+            "Passer à votre propre projet"
+          ]
+        },
+        "de": {
+          "title": "Das Beispielprojekt ausprobieren",
+          "description": "Mit dem Beispielprojekt sehen Sie zu, wie aus einer Spec eine geprüfte Änderung wird, bevor Sie Specrails auf Ihren eigenen Code ansetzen. Es ist ein kleines Tic-Tac-Toe-Webspiel mit drei fertigen Specs und endet bei einem echten Review-Paket.",
+          "headings": [
+            "Es anlegen",
+            "Den drei Schritten folgen",
+            "Zum eigenen Projekt übergehen"
+          ]
+        },
+        "pt": {
+          "title": "Experimentar o projeto de exemplo",
+          "description": "O projeto de exemplo permite-lhe ver uma spec transformar-se numa alteração revista antes de apontar o Specrails ao seu próprio código. É um pequeno jogo do galo para a web com três specs prontas, e termina num pacote de revisão real.",
+          "headings": [
+            "Criá-lo",
+            "Seguir os três passos",
+            "Passar ao seu próprio projeto"
+          ]
+        },
+        "it": {
+          "title": "Provare il progetto di esempio",
+          "description": "Il progetto di esempio ti fa vedere una spec diventare una modifica revisionata prima di puntare Specrails sul tuo codice. È un piccolo gioco web del tris con tre spec già pronte, e termina con un vero pacchetto di revisione.",
+          "headings": [
+            "Crealo",
+            "Segui i tre passaggi",
+            "Passa al tuo progetto"
+          ]
+        },
+        "zh": {
+          "title": "试用示例项目",
+          "description": "在让 Specrails 处理你自己的代码之前，示例项目让你先看看一份规格如何变成经过审查的改动。它是一个小型的井字棋网页游戏，带有三份现成的规格，最后会生成一个真实的评审包。",
+          "headings": [
+            "创建示例",
+            "跟随三个步骤",
+            "转到你自己的项目"
+          ]
+        },
+        "ja": {
+          "title": "サンプルプロジェクトを試す",
+          "description": "サンプルプロジェクトを使うと、Specrails を自分のコードに向ける前に、スペックがレビュー済みの変更になるまでの流れを見られます。用意済みのスペックが 3 件ある小さな三目並べの Web ゲームで、最後は本物のレビューパケットにたどり着きます。",
+          "headings": [
+            "作成する",
+            "3 つのステップをたどる",
+            "自分のプロジェクトに進む"
+          ]
+        }
+      }
+    },
+    {
+      "key": "getting-started/4-adding-your-first-project.md",
       "slug": "getting-started-adding-your-first-project",
       "sourceSlug": "adding-your-first-project",
       "category": "getting-started",
@@ -234,7 +314,7 @@
       }
     },
     {
-      "key": "getting-started/4-the-dashboard-tour.md",
+      "key": "getting-started/5-the-dashboard-tour.md",
       "slug": "getting-started-the-dashboard-tour",
       "sourceSlug": "the-dashboard-tour",
       "category": "getting-started",
@@ -245,7 +325,8 @@
           "headings": [
             "Start with the mission",
             "Use Board when organizing work",
-            "Use the footer and arrange conversations"
+            "Read the status bar",
+            "Arrange conversations and find things"
           ]
         },
         "es": {
@@ -254,7 +335,8 @@
           "headings": [
             "Empieza por la misión",
             "Usa Board para organizar trabajo",
-            "Usa el pie y organiza las conversaciones"
+            "Lee la barra de estado",
+            "Organiza las conversaciones y encuentra cosas"
           ]
         },
         "fr": {
@@ -263,7 +345,8 @@
           "headings": [
             "Commencer par la mission",
             "Utiliser le Tableau pour organiser le travail",
-            "Utiliser le pied de page et organiser les conversations"
+            "Lire la barre d’état",
+            "Organiser les conversations et retrouver les choses"
           ]
         },
         "de": {
@@ -272,7 +355,8 @@
           "headings": [
             "Mit der Mission beginnen",
             "Das Board zum Organisieren nutzen",
-            "Die Fußleiste nutzen und Unterhaltungen anordnen"
+            "Die Statusleiste lesen",
+            "Unterhaltungen anordnen und Dinge finden"
           ]
         },
         "pt": {
@@ -281,7 +365,8 @@
           "headings": [
             "Começar pela missão",
             "Usar o Quadro para organizar o trabalho",
-            "Usar o rodapé e organizar conversas"
+            "Ler a barra de estado",
+            "Organizar conversas e encontrar coisas"
           ]
         },
         "it": {
@@ -290,7 +375,8 @@
           "headings": [
             "Inizia dalla missione",
             "Usa Board per organizzare il lavoro",
-            "Usa il piè di pagina e disponi le conversazioni"
+            "Leggi la barra di stato",
+            "Disponi le conversazioni e trova ciò che cerchi"
           ]
         },
         "zh": {
@@ -299,7 +385,8 @@
           "headings": [
             "从任务开始",
             "组织工作时使用看板",
-            "使用底栏并排列对话"
+            "读懂状态栏",
+            "排列对话并查找内容"
           ]
         },
         "ja": {
@@ -308,13 +395,14 @@
           "headings": [
             "ミッションから始める",
             "作業を整理するときはボードを使う",
-            "フッターを使い、会話を並べる"
+            "ステータスバーを読む",
+            "会話を並べ、目的のものを見つける"
           ]
         }
       }
     },
     {
-      "key": "getting-started/5-multiple-repositories.md",
+      "key": "getting-started/6-multiple-repositories.md",
       "slug": "getting-started-multiple-repositories",
       "sourceSlug": "multiple-repositories",
       "category": "getting-started",
@@ -394,6 +482,94 @@
       }
     },
     {
+      "key": "getting-started/7-search-inbox-and-live-board.md",
+      "slug": "getting-started-search-inbox-and-live-board",
+      "sourceSlug": "search-inbox-and-live-board",
+      "category": "getting-started",
+      "translations": {
+        "en": {
+          "title": "Search, the inbox and the live board",
+          "description": "Three places help you keep track of several projects at once: the command palette finds things and runs actions, the Needs attention inbox lists what waits for you, and the live board shows every run in one view.",
+          "headings": [
+            "Search and act with ⌘K",
+            "Answer the inbox",
+            "Watch every run on the live board",
+            "Choose your notifications"
+          ]
+        },
+        "es": {
+          "title": "Búsqueda, Pendientes y tablero en vivo",
+          "description": "Tres lugares te ayudan a seguir varios proyectos a la vez: la paleta de comandos encuentra cosas y ejecuta acciones, la bandeja Pendientes lista lo que te espera y el tablero en vivo muestra todas las ejecuciones en una sola vista.",
+          "headings": [
+            "Busca y actúa con ⌘K",
+            "Atiende Pendientes",
+            "Sigue todas las ejecuciones en el tablero en vivo",
+            "Elige tus notificaciones"
+          ]
+        },
+        "fr": {
+          "title": "Recherche, À traiter et Tableau en direct",
+          "description": "Trois endroits vous aident à suivre plusieurs projets à la fois : la palette de commandes trouve des éléments et exécute des actions, la liste À traiter recense ce qui vous attend, et le Tableau en direct affiche toutes les exécutions dans une seule vue.",
+          "headings": [
+            "Chercher et agir avec ⌘K",
+            "Traiter la liste À traiter",
+            "Suivre toutes les exécutions sur le Tableau en direct",
+            "Choisir vos notifications"
+          ]
+        },
+        "de": {
+          "title": "Suche, Posteingang und Live-Board",
+          "description": "Drei Orte helfen Ihnen, mehrere Projekte gleichzeitig im Blick zu behalten: Die Befehlspalette findet Dinge und führt Aktionen aus, der Posteingang Offen listet auf, was auf Sie wartet, und das Live-Board zeigt jeden Lauf in einer Ansicht.",
+          "headings": [
+            "Mit ⌘K suchen und handeln",
+            "Den Posteingang beantworten",
+            "Jeden Lauf im Live-Board verfolgen",
+            "Benachrichtigungen wählen"
+          ]
+        },
+        "pt": {
+          "title": "Pesquisa, pendências e o quadro ao vivo",
+          "description": "Há três sítios que o ajudam a acompanhar vários projetos ao mesmo tempo: a paleta de comandos encontra coisas e executa ações, a caixa Pendências lista o que está à sua espera e o quadro ao vivo mostra todas as execuções numa só vista.",
+          "headings": [
+            "Pesquisar e agir com ⌘K",
+            "Responder às pendências",
+            "Acompanhar todas as execuções no quadro ao vivo",
+            "Escolher as notificações"
+          ]
+        },
+        "it": {
+          "title": "Ricerca, Da gestire e bacheca live",
+          "description": "Tre posti ti aiutano a seguire più progetti contemporaneamente: la palette dei comandi trova elementi ed esegue azioni, la casella Da gestire elenca ciò che ti aspetta e la bacheca live mostra ogni esecuzione in un’unica vista.",
+          "headings": [
+            "Cerca e agisci con ⌘K",
+            "Rispondi a Da gestire",
+            "Segui ogni esecuzione sulla bacheca live",
+            "Scegli le notifiche"
+          ]
+        },
+        "zh": {
+          "title": "搜索、收件箱和实时看板",
+          "description": "有三个地方可以帮你同时掌握多个项目：命令面板用于查找内容和执行操作，待处理 收件箱列出等待你处理的事项，实时看板在一个视图中显示每一次运行。",
+          "headings": [
+            "用 ⌘K 搜索和操作",
+            "处理收件箱",
+            "在实时看板上查看每一次运行",
+            "选择通知"
+          ]
+        },
+        "ja": {
+          "title": "検索、対応待ち、ライブボード",
+          "description": "複数のプロジェクトを同時に把握するのに役立つ場所が 3 つあります。コマンドパレットは目的のものを見つけて操作を実行し、対応待ち はあなたを待っているものを一覧にし、ライブボードはすべての実行を 1 つのビューに表示します。",
+          "headings": [
+            "⌘K で検索して操作する",
+            "対応待ちに応える",
+            "ライブボードですべての実行を見る",
+            "通知を選ぶ"
+          ]
+        }
+      }
+    },
+    {
       "key": "missions/1-first-mission.md",
       "slug": "missions-first-mission",
       "sourceSlug": "first-mission",
@@ -417,50 +593,50 @@
         },
         "fr": {
           "title": "Lancer votre première mission",
-          "description": "Choisissez le projet, puis ouvrez une mission. Décrivez le résultat, les contraintes et une façon concrète de vérifier la réussite.",
+          "description": "Commencez par le résultat que vous voulez, puis laissez la mission réunir assez de contexte du projet pour proposer un changement précis.",
           "headings": [
-            "Apporter le bon contexte",
-            "Suivre le travail"
+            "Donner un brief utile à l’agent",
+            "De la conversation au travail"
           ]
         },
         "de": {
           "title": "Die erste Mission starten",
-          "description": "Wählen Sie das Projekt und öffnen Sie eine Mission. Beschreiben Sie Ziel, Einschränkungen und eine konkrete Erfolgskontrolle.",
+          "description": "Beginnen Sie mit dem gewünschten Ergebnis und lassen Sie die Mission dann genug Projektkontext sammeln, um eine präzise Änderung vorzuschlagen.",
           "headings": [
-            "Passenden Kontext hinzufügen",
-            "Die Arbeit verfolgen"
+            "Dem Agenten einen nützlichen Auftrag geben",
+            "Von der Unterhaltung zur Arbeit"
           ]
         },
         "pt": {
           "title": "Inicie a primeira missão",
-          "description": "Escolha o projeto e abra uma missão. Descreva o resultado, as restrições e uma forma concreta de verificar o sucesso.",
+          "description": "Comece pelo resultado que pretende e deixe a missão reunir contexto suficiente do projeto para propor uma alteração precisa.",
           "headings": [
-            "Forneça contexto relevante",
-            "Acompanhe o trabalho"
+            "Dê ao agente um briefing útil",
+            "Da conversa ao trabalho"
           ]
         },
         "it": {
           "title": "Avvia la prima missione",
-          "description": "Scegli il progetto e apri una missione. Descrivi risultato, vincoli e un modo concreto per verificarne il successo.",
+          "description": "Parti dal risultato che vuoi ottenere, poi lascia che la missione raccolga abbastanza contesto del progetto per proporre una modifica precisa.",
           "headings": [
-            "Fornisci il contesto corretto",
-            "Segui il lavoro"
+            "Dai all’agente un brief utile",
+            "Dalla conversazione al lavoro"
           ]
         },
         "zh": {
           "title": "开始第一个任务",
-          "description": "选择项目并打开任务。说明预期结果、约束以及具体的成功验证方法。",
+          "description": "先说明你想要的结果，再让任务收集足够的项目上下文，以便提出明确的改动。",
           "headings": [
-            "提供正确的上下文",
-            "跟踪工作"
+            "给智能体一份有用的说明",
+            "从对话到工作"
           ]
         },
         "ja": {
           "title": "最初のミッションを始める",
-          "description": "プロジェクトを選び、ミッションを開きます。期待する結果、制約、成功を確認する具体的な方法を伝えましょう。",
+          "description": "まず期待する結果を伝え、ミッションが正確な変更を提案できるだけのプロジェクトのコンテキストを集めるのに任せましょう。",
           "headings": [
-            "適切なコンテキストを追加する",
-            "進行を確認する"
+            "エージェントに役立つ依頼を書く",
+            "会話から作業へ"
           ]
         }
       }
@@ -549,6 +725,7 @@
           "headings": [
             "Understand the actions",
             "Read the review packet",
+            "Keep the pull request green",
             "Resolve a blocked delivery"
           ]
         },
@@ -558,61 +735,68 @@
           "headings": [
             "Distingue las acciones",
             "Lee el paquete de revisión",
+            "Mantén la pull request en verde",
             "Resuelve una entrega bloqueada"
           ]
         },
         "fr": {
           "title": "Examiner et accepter une livraison",
-          "description": "Une implémentation fournit des changements et des preuves à examiner. Des tests de base réussis ne prouvent pas que la fonctionnalité demandée existe.",
+          "description": "Une implémentation produit des preuves et une décision de livraison. Examinez le diff réel et la vérification de chaque dépôt concerné avant de faire passer le travail dans votre checkout habituel ou dans une pull request.",
           "headings": [
-            "Choisir l’action",
+            "Comprendre les actions",
             "Lire le dossier de revue",
-            "Préserver les résultats partiels"
+            "Garder la pull request au vert",
+            "Débloquer une livraison"
           ]
         },
         "de": {
           "title": "Ergebnisse prüfen und übernehmen",
-          "description": "Eine Umsetzung liefert Änderungen und Nachweise zur Prüfung. Bestehende grüne Tests allein beweisen nicht, dass die gewünschte Funktion umgesetzt wurde.",
+          "description": "Eine Umsetzung liefert Nachweise und verlangt eine Auslieferungsentscheidung. Prüfen Sie den tatsächlichen Diff und die Verifikation jedes betroffenen Repositorys, bevor Sie die Arbeit in Ihren normalen Checkout oder einen Pull Request übernehmen.",
           "headings": [
-            "Die passende Aktion wählen",
+            "Die Aktionen verstehen",
             "Das Review-Paket lesen",
-            "Teilergebnisse erhalten"
+            "Den Pull Request grün halten",
+            "Eine blockierte Auslieferung auflösen"
           ]
         },
         "pt": {
-          "title": "Reveja e aceite a entrega",
-          "description": "Uma implementação produz alterações e evidências para rever. Testes de base bem-sucedidos não provam que a funcionalidade pedida foi implementada.",
+          "title": "Reveja e entregue a alteração",
+          "description": "Uma implementação produz evidências e uma decisão de entrega. Reveja o diff real e a verificação de cada repositório afetado antes de passar o trabalho para o seu checkout habitual ou para um pull request.",
           "headings": [
-            "Escolha a ação",
-            "Leia o pacote de revisão",
-            "Preserve os resultados parciais"
+            "Compreender as ações",
+            "Ler o pacote de revisão",
+            "Manter o pull request a verde",
+            "Resolver uma entrega bloqueada"
           ]
         },
         "it": {
           "title": "Rivedi e accetta la consegna",
-          "description": "Un’implementazione produce modifiche e prove da esaminare. Il superamento dei test esistenti non dimostra che la funzionalità richiesta sia stata implementata.",
+          "description": "Un’implementazione produce prove e una decisione di consegna. Esamina il diff reale e la verifica di ogni repository interessato prima di portare il lavoro nel tuo checkout abituale o in una pull request.",
           "headings": [
-            "Scegli l’azione",
+            "Capire le azioni",
             "Leggi il pacchetto di revisione",
-            "Conserva i risultati parziali"
+            "Mantieni verde la pull request",
+            "Risolvere una consegna bloccata"
           ]
         },
         "zh": {
-          "title": "审核并接受交付",
-          "description": "实现会产生需要检查的代码变化和验证证据。已有测试通过，并不证明所要求的功能已经完成。",
+          "title": "审核并交付变更",
+          "description": "实现会产生证据和一个交付决定。在把工作移入你的常规检出或 pull request 之前，请检查每个受影响仓库的实际差异和验证结果。",
           "headings": [
-            "区分操作",
+            "了解各项操作",
             "阅读评审包",
-            "保留部分成果"
+            "让 pull request 保持绿色",
+            "处理受阻的交付"
           ]
         },
         "ja": {
           "title": "成果物をレビューして受け入れる",
-          "description": "実装は、確認すべき変更と検証結果を作成します。既存のテストが成功しても、要求された機能の完成を証明するものではありません。",
+          "description": "実装は、証拠とデリバリーの判断を生み出します。作業を通常のチェックアウトや PR に移す前に、影響を受ける各リポジトリの実際の差分と検証結果を確認してください。",
           "headings": [
             "操作を区別する",
             "レビューパケットを読む",
-            "部分的な結果を保つ"
+            "PR をグリーンに保つ",
+            "ブロックされたデリバリーを解決する"
           ]
         }
       }
@@ -908,6 +1092,8 @@
           "description": "A spec is the durable agreement for a change. It gives an implementation more than a chat request: an outcome, boundaries and evidence you can review.",
           "headings": [
             "Make the contract useful",
+            "Organize the board",
+            "Iterate with addenda",
             "Keep one backlog"
           ]
         },
@@ -916,6 +1102,8 @@
           "description": "Una spec es el acuerdo duradero de un cambio. Aporta a la implementación algo más que un mensaje: un resultado, unos límites y evidencias que puedas revisar.",
           "headings": [
             "Haz útil el contrato",
+            "Organiza el board",
+            "Itera con adendas",
             "Conserva un único backlog"
           ]
         },
@@ -924,6 +1112,8 @@
           "description": "Une spec est l’accord durable pour un changement. Elle donne à une implémentation plus qu’une demande de chat : un résultat, des limites et des preuves que vous pouvez examiner.",
           "headings": [
             "Rendre le contrat utile",
+            "Organiser le tableau",
+            "Itérer avec des addenda",
             "Garder un seul backlog"
           ]
         },
@@ -932,6 +1122,8 @@
           "description": "Eine Spec ist die dauerhafte Vereinbarung über eine Änderung. Sie gibt einer Umsetzung mehr als eine Chat-Anfrage: ein Ergebnis, Grenzen und Nachweise, die Sie prüfen können.",
           "headings": [
             "Den Vertrag nützlich machen",
+            "Das Board organisieren",
+            "Mit Nachträgen iterieren",
             "Einen Backlog behalten"
           ]
         },
@@ -940,6 +1132,8 @@
           "description": "Uma spec é o acordo duradouro para uma alteração. Dá a uma implementação mais do que um pedido no chat: um resultado, limites e evidências que pode rever.",
           "headings": [
             "Tornar o contrato útil",
+            "Organizar o Quadro",
+            "Iterar com adendos",
             "Manter um único backlog"
           ]
         },
@@ -948,6 +1142,8 @@
           "description": "Una spec è l’accordo duraturo per una modifica. Dà a un’implementazione più di una richiesta in chat: un risultato, dei confini e prove che puoi rivedere.",
           "headings": [
             "Rendi utile il contratto",
+            "Organizza il board",
+            "Itera con gli addenda",
             "Mantieni un unico backlog"
           ]
         },
@@ -956,6 +1152,8 @@
           "description": "规格是一项改动的持久约定。它为实现提供的不只是一条聊天请求：还有可供审核的结果、边界和证据。",
           "headings": [
             "让契约真正有用",
+            "整理看板",
+            "用补充说明迭代",
             "保持一个待办列表"
           ]
         },
@@ -964,6 +1162,8 @@
           "description": "スペックは、変更についての永続的な合意です。チャットでの依頼以上のもの、つまり期待する結果、境界、レビューできる証拠を実装に与えます。",
           "headings": [
             "契約を役に立つものにする",
+            "ボードを整理する",
+            "追記で繰り返し改善する",
             "バックログを 1 つに保つ"
           ]
         }
@@ -1196,6 +1396,7 @@
           "description": "A loop defines the process; a rail is the execution lane; a job or run records what actually happened. Missions can launch them for you, while Board exposes the same controls directly.",
           "headings": [
             "Pick the process for the request",
+            "Check before you launch",
             "Read completion as evidence"
           ]
         },
@@ -1204,6 +1405,7 @@
           "description": "Un loop define el proceso; un rail es el carril de ejecución; un job o run registra lo ocurrido. Las misiones pueden lanzarlos por ti y Board ofrece los mismos controles directamente.",
           "headings": [
             "Elige el proceso adecuado",
+            "Comprueba antes de lanzar",
             "Interpreta el resultado mediante evidencias"
           ]
         },
@@ -1212,6 +1414,7 @@
           "description": "Un loop définit le processus ; un rail est la voie d’exécution ; un job ou une exécution enregistre ce qui s’est réellement passé. Les missions peuvent les lancer pour vous, tandis que le Tableau expose directement les mêmes commandes.",
           "headings": [
             "Choisir le processus adapté à la demande",
+            "Vérifier avant de lancer",
             "Lire l’aboutissement comme une preuve"
           ]
         },
@@ -1220,6 +1423,7 @@
           "description": "Ein Loop definiert den Prozess; eine Rail ist die Ausführungsspur; ein Job oder Lauf hält fest, was tatsächlich geschehen ist. Missionen können sie für Sie starten, während das Board dieselben Steuerelemente direkt anbietet.",
           "headings": [
             "Den Prozess für die Anfrage wählen",
+            "Vor dem Start prüfen",
             "Den Abschluss als Nachweis lesen"
           ]
         },
@@ -1228,6 +1432,7 @@
           "description": "Um loop define o processo; um rail é a faixa de execução; um job ou execução regista o que realmente aconteceu. As missões podem lançá-los por si, enquanto o Quadro expõe os mesmos controlos diretamente.",
           "headings": [
             "Escolher o processo para o pedido",
+            "Verificar antes de lançar",
             "Ler a conclusão como evidência"
           ]
         },
@@ -1236,6 +1441,7 @@
           "description": "Un loop definisce il processo; un rail è la corsia di esecuzione; un job o un’esecuzione registra ciò che è effettivamente successo. Le missioni possono avviarli per te, mentre Board espone direttamente gli stessi controlli.",
           "headings": [
             "Scegli il processo adatto alla richiesta",
+            "Controlla prima del lancio",
             "Leggi il completamento come prova"
           ]
         },
@@ -1244,6 +1450,7 @@
           "description": "循环定义流程；rail 是执行通道；作业或运行记录实际发生的情况。任务可以替你启动它们，看板则直接提供相同的控件。",
           "headings": [
             "为请求选择流程",
+            "启动前检查",
             "把完成状态当作证据来读"
           ]
         },
@@ -1252,6 +1459,7 @@
           "description": "ループはプロセスを定義し、レールは実行のレーンであり、ジョブ（実行）は実際に起きたことを記録します。ミッションからこれらを起動することもでき、ボードでは同じ操作を直接使えます。",
           "headings": [
             "依頼に合ったプロセスを選ぶ",
+            "起動する前に確認する",
             "完了を証拠として読む"
           ]
         }
@@ -1268,6 +1476,7 @@
           "description": "The run detail brings together step progress, logs, verification and delivery context. Start here when an implementation stops or a result needs explanation.",
           "headings": [
             "Find the actual boundary",
+            "Read the failure card",
             "Continue the right work",
             "Read the implementation result",
             "Resume the original execution",
@@ -1280,6 +1489,7 @@
           "description": "El detalle de ejecución reúne pasos, logs, verificación y entrega. Empieza aquí cuando una implementación se detiene o necesitas entender el resultado.",
           "headings": [
             "Localiza el fallo real",
+            "Lee la tarjeta de fallo",
             "Continúa el trabajo correcto",
             "Interpretar el resultado de Implement",
             "Reanudar la ejecución original",
@@ -1292,6 +1502,7 @@
           "description": "Le détail de l’exécution réunit la progression des étapes, les logs, la vérification et le contexte de livraison. Commencez ici lorsqu’une implémentation s’arrête ou qu’un résultat demande une explication.",
           "headings": [
             "Trouver la limite réelle",
+            "Lire la carte d’échec",
             "Poursuivre le bon travail",
             "Lire le résultat de l’implémentation",
             "Reprendre l’exécution d’origine",
@@ -1304,6 +1515,7 @@
           "description": "Die Laufdetails vereinen Schrittfortschritt, Logs, Verifikation und Lieferkontext. Beginnen Sie hier, wenn eine Umsetzung stoppt oder ein Ergebnis einer Erklärung bedarf.",
           "headings": [
             "Die tatsächliche Grenze finden",
+            "Die Fehlerkarte lesen",
             "Die richtige Arbeit fortsetzen",
             "Das Ergebnis der Umsetzung lesen",
             "Die ursprüngliche Ausführung fortsetzen",
@@ -1316,6 +1528,7 @@
           "description": "O detalhe da execução reúne o progresso dos passos, os logs, a verificação e o contexto de entrega. Comece por aqui quando uma implementação para ou um resultado precisa de explicação.",
           "headings": [
             "Encontrar o verdadeiro ponto de paragem",
+            "Ler o cartão de falha",
             "Continuar o trabalho certo",
             "Ler o resultado da implementação",
             "Retomar a execução original",
@@ -1328,6 +1541,7 @@
           "description": "Il dettaglio dell’esecuzione riunisce avanzamento dei passaggi, log, verifica e contesto di consegna. Parti da qui quando un’implementazione si ferma o un risultato richiede una spiegazione.",
           "headings": [
             "Trova il punto di confine reale",
+            "Leggi la scheda dell’errore",
             "Continua il lavoro giusto",
             "Leggi il risultato dell’implementazione",
             "Riprendi l’esecuzione originale",
@@ -1340,6 +1554,7 @@
           "description": "运行详情汇集了步骤进度、日志、验证和交付上下文。当实现停止或需要解释某个结果时，请从这里开始。",
           "headings": [
             "找到真正的边界",
+            "阅读失败卡片",
             "继续正确的工作",
             "阅读实现结果",
             "恢复原始执行",
@@ -1352,6 +1567,7 @@
           "description": "実行の詳細には、ステップの進行状況、ログ、検証、成果物のコンテキストがまとまっています。実装が止まったときや、結果に説明が必要なときは、ここから始めてください。",
           "headings": [
             "実際にどこで止まったかを見つける",
+            "失敗カードを読む",
             "正しい作業を続ける",
             "実装の結果を読む",
             "元の実行を再開する",
@@ -1517,6 +1733,86 @@
             "すべてのステップに契約を持たせる",
             "リポジトリの範囲を設定する",
             "グラフを組み立てて検証する"
+          ]
+        }
+      }
+    },
+    {
+      "key": "pipeline/6-agent-safety-policy.md",
+      "slug": "pipeline-agent-safety-policy",
+      "sourceSlug": "agent-safety-policy",
+      "category": "pipeline",
+      "translations": {
+        "en": {
+          "title": "The agent safety policy",
+          "description": "Agents in rails, loops, Intent sessions and missions work without asking you before each command. A few actions are too risky to leave to them, so Specrails checks every tool call a Claude agent makes against a short deny list before it runs.",
+          "headings": [
+            "What is blocked",
+            "What you see",
+            "Where it applies"
+          ]
+        },
+        "es": {
+          "title": "La política de seguridad de los agentes",
+          "description": "Los agentes de rails, loops, sesiones Intent y misiones trabajan sin preguntarte antes de cada comando. Algunas acciones son demasiado arriesgadas para dejarlas en sus manos, así que Specrails comprueba cada llamada a herramienta de un agente de Claude contra una breve lista de denegación antes de ejecutarla.",
+          "headings": [
+            "Qué se bloquea",
+            "Qué ves",
+            "Dónde se aplica"
+          ]
+        },
+        "fr": {
+          "title": "La politique de sécurité des agents",
+          "description": "Les agents des rails, des loops, des sessions Intent et des missions travaillent sans vous demander avant chaque commande. Quelques actions sont trop risquées pour leur être laissées : Specrails vérifie donc chaque appel d’outil d’un agent Claude par rapport à une courte liste d’interdictions avant qu’il ne s’exécute.",
+          "headings": [
+            "Ce qui est bloqué",
+            "Ce que vous voyez",
+            "Où elle s’applique"
+          ]
+        },
+        "de": {
+          "title": "Die Sicherheitsrichtlinie für Agenten",
+          "description": "Agenten in Rails, Loops, Intent-Sitzungen und Missionen arbeiten, ohne Sie vor jedem Befehl zu fragen. Einige Aktionen sind zu riskant, um sie ihnen zu überlassen; deshalb prüft Specrails jeden Tool-Aufruf eines Claude-Agenten vor der Ausführung gegen eine kurze Sperrliste.",
+          "headings": [
+            "Was blockiert wird",
+            "Was Sie sehen",
+            "Wo sie gilt"
+          ]
+        },
+        "pt": {
+          "title": "A política de segurança dos agentes",
+          "description": "Os agentes em rails, loops, sessões Intent e missões trabalham sem lhe perguntar antes de cada comando. Algumas ações são demasiado arriscadas para ficarem nas mãos deles, por isso o Specrails verifica cada chamada de ferramenta de um agente Claude contra uma lista curta de recusas antes de ela correr.",
+          "headings": [
+            "O que é bloqueado",
+            "O que vê",
+            "Onde se aplica"
+          ]
+        },
+        "it": {
+          "title": "La policy di sicurezza degli agenti",
+          "description": "Gli agenti nei rail, nei loop, nelle sessioni Intent e nelle missioni lavorano senza chiederti conferma prima di ogni comando. Alcune azioni sono troppo rischiose per lasciarle a loro, quindi Specrails controlla ogni chiamata a uno strumento fatta da un agente Claude rispetto a un breve elenco di divieti, prima che venga eseguita.",
+          "headings": [
+            "Cosa viene bloccato",
+            "Cosa vedi",
+            "Dove si applica"
+          ]
+        },
+        "zh": {
+          "title": "智能体安全策略",
+          "description": "rail、循环、Intent 会话和任务中的智能体在执行每条命令之前都不会先询问你。有少数操作风险太高，不能交给它们自行决定，因此 Specrails 会在 Claude 智能体的每次工具调用运行之前，先用一份简短的禁止清单对其进行检查。",
+          "headings": [
+            "会被阻止的操作",
+            "你会看到什么",
+            "适用范围"
+          ]
+        },
+        "ja": {
+          "title": "エージェントの安全ポリシー",
+          "description": "レール、ループ、Intent セッション、ミッションのエージェントは、コマンドごとにあなたに確認せずに作業します。ただし、任せるには危険すぎる操作がいくつかあるため、Specrails は Claude のエージェントが行うすべてのツール呼び出しを、実行前に短い拒否リストと照合します。",
+          "headings": [
+            "ブロックされるもの",
+            "表示される内容",
+            "適用される範囲"
           ]
         }
       }
@@ -1819,7 +2115,9 @@
           "title": "Read usage and cost honestly",
           "description": "Usage helps you understand a workflow, but providers expose different evidence. Distinguish reported values, estimates and unavailable data.",
           "headings": [
+            "Read the Analytics page",
             "Compare like with like",
+            "Set spend limits",
             "Investigate a limit"
           ]
         },
@@ -1827,7 +2125,9 @@
           "title": "Interpreta el consumo y los costes",
           "description": "El consumo ayuda a entender el flujo, pero cada proveedor ofrece evidencias distintas. Distingue valores reportados, estimaciones y datos no disponibles.",
           "headings": [
+            "Lee la página de Analíticas",
             "Compara lo comparable",
+            "Fija límites de gasto",
             "Investiga un límite"
           ]
         },
@@ -1835,7 +2135,9 @@
           "title": "Lire l’usage et les coûts avec honnêteté",
           "description": "L’usage vous aide à comprendre un workflow, mais les fournisseurs exposent des preuves différentes. Distinguez les valeurs déclarées, les estimations et les données indisponibles.",
           "headings": [
+            "Lire la page Analytics",
             "Comparer ce qui est comparable",
+            "Fixer des limites de dépense",
             "Examiner une limite"
           ]
         },
@@ -1843,7 +2145,9 @@
           "title": "Nutzung und Kosten ehrlich lesen",
           "description": "Die Nutzung hilft Ihnen, einen Workflow zu verstehen, doch die Anbieter liefern unterschiedliche Nachweise. Unterscheiden Sie gemeldete Werte, Schätzungen und nicht verfügbare Daten.",
           "headings": [
+            "Die Analytics-Seite lesen",
             "Gleiches mit Gleichem vergleichen",
+            "Budgetlimits festlegen",
             "Einem Limit nachgehen"
           ]
         },
@@ -1851,7 +2155,9 @@
           "title": "Ler consumo e custos com honestidade",
           "description": "O consumo ajuda a compreender um fluxo de trabalho, mas os fornecedores expõem evidências diferentes. Distinga valores reportados, estimativas e dados indisponíveis.",
           "headings": [
+            "Ler a página de Análises",
             "Comparar o que é comparável",
+            "Definir limites de gasto",
             "Investigar um limite"
           ]
         },
@@ -1859,7 +2165,9 @@
           "title": "Leggere utilizzo e costi con onestà",
           "description": "L’utilizzo ti aiuta a capire un flusso di lavoro, ma i provider espongono prove diverse. Distingui valori riportati, stime e dati non disponibili.",
           "headings": [
+            "Leggi la pagina Analytics",
             "Confronta elementi omogenei",
+            "Imposta i limiti di spesa",
             "Indaga su un limite"
           ]
         },
@@ -1867,7 +2175,9 @@
           "title": "如实解读用量和成本",
           "description": "用量可以帮助你理解工作流程，但不同提供商提供的证据各不相同。请区分已报告的数值、估算值和不可用的数据。",
           "headings": [
+            "阅读分析页面",
             "同类比较",
+            "设置支出上限",
             "排查限额问题"
           ]
         },
@@ -1875,7 +2185,9 @@
           "title": "使用量とコストを正しく読む",
           "description": "使用量はワークフローを理解する手がかりになりますが、プロバイダーごとに得られる証拠は異なります。報告された値、推定値、取得できないデータを区別してください。",
           "headings": [
+            "分析ページを読む",
             "同じ条件どうしで比べる",
+            "予算を設定する",
             "上限を調べる"
           ]
         }
@@ -1891,6 +2203,7 @@
           "title": "Use the project terminal",
           "description": "The integrated terminal gives you a local shell beside the mission. It is a working tool, separate from the agent's recorded background-process history.",
           "headings": [
+            "Open it",
             "Confirm the directory",
             "Observe agent-owned services"
           ]
@@ -1899,6 +2212,7 @@
           "title": "Usa el terminal del proyecto",
           "description": "El terminal integrado ofrece una shell local junto a la misión. Es una herramienta distinta del historial de procesos en segundo plano del agente.",
           "headings": [
+            "Ábrelo",
             "Confirma el directorio",
             "Observa los servicios del agente"
           ]
@@ -1907,6 +2221,7 @@
           "title": "Utiliser le terminal du projet",
           "description": "Le terminal intégré vous donne un shell local à côté de la mission. C’est un outil de travail, distinct de l’historique des processus en arrière-plan enregistré par l’agent.",
           "headings": [
+            "L’ouvrir",
             "Confirmer le répertoire",
             "Observer les services de l’agent"
           ]
@@ -1915,6 +2230,7 @@
           "title": "Das Projektterminal nutzen",
           "description": "Das integrierte Terminal stellt Ihnen neben der Mission eine lokale Shell bereit. Es ist ein Arbeitswerkzeug, getrennt vom aufgezeichneten Verlauf der Hintergrundprozesse des Agenten.",
           "headings": [
+            "Es öffnen",
             "Das Verzeichnis bestätigen",
             "Dienste des Agenten beobachten"
           ]
@@ -1923,6 +2239,7 @@
           "title": "Usar o terminal do projeto",
           "description": "O terminal integrado dá-lhe uma shell local ao lado da missão. É uma ferramenta de trabalho, separada do histórico de processos em segundo plano registado pelo agente.",
           "headings": [
+            "Abri-lo",
             "Confirmar o diretório",
             "Observar os serviços do agente"
           ]
@@ -1931,6 +2248,7 @@
           "title": "Usare il terminale del progetto",
           "description": "Il terminale integrato ti offre una shell locale accanto alla missione. È uno strumento di lavoro, separato dalla cronologia dei processi in background registrata dall’agente.",
           "headings": [
+            "Aprilo",
             "Conferma la directory",
             "Osserva i servizi gestiti dall’agente"
           ]
@@ -1939,6 +2257,7 @@
           "title": "使用项目终端",
           "description": "集成终端在任务旁边为你提供一个本地 shell。它是一个工作工具，与智能体记录的后台进程历史是分开的。",
           "headings": [
+            "打开终端",
             "确认目录",
             "观察智能体启动的服务"
           ]
@@ -1947,6 +2266,7 @@
           "title": "プロジェクトのターミナルを使う",
           "description": "統合ターミナルは、ミッションの隣でローカルのシェルを提供します。これは作業用のツールであり、エージェントが記録するバックグラウンドプロセスの履歴とは別のものです。",
           "headings": [
+            "開く",
             "ディレクトリを確認する",
             "エージェントが管理するサービスを確認する"
           ]
@@ -1961,7 +2281,7 @@
       "translations": {
         "en": {
           "title": "Explore files and their evidence",
-          "description": "Files is an explorer and observability surface. Use it to understand source and recorded changes, rather than as a code editor.",
+          "description": "The Code explorer, and the Files pane in a mission, are read-only reading surfaces. Use them to understand source and recorded changes, rather than as a code editor.",
           "headings": [
             "Start from the right repository",
             "Follow recorded work"
@@ -1969,7 +2289,7 @@
         },
         "es": {
           "title": "Explora los archivos y sus evidencias",
-          "description": "Archivos es un explorador y una vista de observabilidad. Sirve para comprender el código y los cambios registrados, no para editarlo.",
+          "description": "El explorador Código y el panel Archivos de una misión son vistas de solo lectura. Sirven para comprender el código y los cambios registrados, no para editarlo.",
           "headings": [
             "Empieza por el repositorio correcto",
             "Sigue el trabajo registrado"
@@ -1977,7 +2297,7 @@
         },
         "fr": {
           "title": "Explorer les fichiers et leurs preuves",
-          "description": "Fichiers est un explorateur et une surface d’observabilité. Servez-vous-en pour comprendre le code source et les changements enregistrés, pas comme éditeur de code.",
+          "description": "L’explorateur Code, et le panneau Fichiers d’une mission, sont des surfaces de lecture seule. Servez-vous-en pour comprendre le code source et les changements enregistrés, pas comme éditeur de code.",
           "headings": [
             "Partir du bon dépôt",
             "Suivre le travail enregistré"
@@ -1985,7 +2305,7 @@
         },
         "de": {
           "title": "Dateien und ihre Nachweise erkunden",
-          "description": "Dateien ist eine Oberfläche zum Erkunden und Beobachten. Nutzen Sie sie, um Quellcode und aufgezeichnete Änderungen zu verstehen, nicht als Code-Editor.",
+          "description": "Der Explorer Code und der Bereich Dateien in einer Mission sind reine Leseoberflächen. Nutzen Sie sie, um Quellcode und aufgezeichnete Änderungen zu verstehen, nicht als Code-Editor.",
           "headings": [
             "Im richtigen Repository beginnen",
             "Aufgezeichneter Arbeit folgen"
@@ -1993,7 +2313,7 @@
         },
         "pt": {
           "title": "Explorar ficheiros e as suas evidências",
-          "description": "Ficheiros é um explorador e uma superfície de observabilidade. Use-o para compreender o código-fonte e as alterações registadas, não como editor de código.",
+          "description": "O explorador Código, e o painel Ficheiros numa missão, são superfícies só de leitura. Use-os para compreender o código-fonte e as alterações registadas, não como editor de código.",
           "headings": [
             "Começar pelo repositório certo",
             "Seguir o trabalho registado"
@@ -2001,7 +2321,7 @@
         },
         "it": {
           "title": "Esplorare i file e le loro prove",
-          "description": "File è una superficie di esplorazione e osservabilità. Usala per capire il codice sorgente e le modifiche registrate, non come editor di codice.",
+          "description": "L’esploratore Codice, e il pannello File in una missione, sono superfici di sola lettura. Usali per capire il codice sorgente e le modifiche registrate, non come editor di codice.",
           "headings": [
             "Parti dal repository giusto",
             "Segui il lavoro registrato"
@@ -2009,7 +2329,7 @@
         },
         "zh": {
           "title": "浏览文件及其证据",
-          "description": "文件 是一个浏览器和可观测性界面。用它来理解源代码和已记录的变更，而不是把它当作代码编辑器。",
+          "description": "代码 浏览器以及任务中的 文件 面板都是只读的阅读界面。用它们来理解源代码和已记录的变更，而不是把它当作代码编辑器。",
           "headings": [
             "从正确的仓库开始",
             "跟踪已记录的工作"
@@ -2017,7 +2337,7 @@
         },
         "ja": {
           "title": "ファイルとその証拠を調べる",
-          "description": "ファイルは、エクスプローラーであり可観測性のための画面です。コードエディターとしてではなく、ソースと記録された変更を理解するために使ってください。",
+          "description": "コード エクスプローラーと、ミッションの ファイル ペインは、読み取り専用の閲覧画面です。コードエディターとしてではなく、ソースと記録された変更を理解するために使ってください。",
           "headings": [
             "正しいリポジトリから始める",
             "記録された作業をたどる"
@@ -2105,65 +2425,73 @@
       "translations": {
         "en": {
           "title": "Connect an AI provider",
-          "description": "Specrails coordinates your authenticated Claude or Codex CLI, or a local OpenAI-compatible engine you connect in Settings ▸ AI providers (Show provider connections). Provider installation, account access and model billing remain separate from the application.",
+          "description": "Specrails coordinates a coding CLI that you install and sign in to (Claude Code, Codex CLI, Gemini CLI or Kimi Code) or a local OpenAI-compatible engine that you connect. Provider installation, account access and model billing remain separate from the application.",
           "headings": [
             "Connect and verify",
+            "Add a local engine",
             "Understand the boundary"
           ]
         },
         "es": {
           "title": "Conecta un proveedor de IA",
-          "description": "Specrails coordina tus CLI autenticadas de Claude o Codex, o un motor local compatible con OpenAI que conectes en Ajustes ▸ Proveedores de IA (Mostrar conexiones de proveedores). Su instalación, la cuenta y la facturación del modelo son independientes de la aplicación.",
+          "description": "Specrails coordina una CLI de programación que instalas e inicias sesión (Claude Code, Codex CLI, Gemini CLI o Kimi Code) o un motor local compatible con OpenAI que conectes. Su instalación, el acceso a la cuenta y la facturación del modelo son independientes de la aplicación.",
           "headings": [
             "Conecta y comprueba",
+            "Añade un motor local",
             "Comprende los límites"
           ]
         },
         "fr": {
           "title": "Connecter un fournisseur d’IA",
-          "description": "Specrails coordonne votre CLI Claude ou Codex authentifiée, ou un moteur local compatible OpenAI que vous connectez dans Paramètres ▸ Fournisseurs d'IA (Afficher les connexions aux fournisseurs). L’installation du fournisseur, l’accès au compte et la facturation des modèles restent séparés de l’application.",
+          "description": "Specrails coordonne une CLI de code que vous installez et à laquelle vous vous connectez (Claude Code, Codex CLI, Gemini CLI ou Kimi Code), ou un moteur local compatible OpenAI que vous connectez. L’installation du fournisseur, l’accès au compte et la facturation des modèles restent séparés de l’application.",
           "headings": [
             "Connecter et vérifier",
+            "Ajouter un moteur local",
             "Comprendre la frontière"
           ]
         },
         "de": {
           "title": "Einen KI-Anbieter verbinden",
-          "description": "Specrails koordiniert Ihre authentifizierte Claude- oder Codex-CLI oder eine lokale OpenAI-kompatible Engine, die Sie unter Einstellungen ▸ KI-Anbieter (Anbieterverbindungen anzeigen) verbinden. Installation des Anbieters, Kontozugang und Modellabrechnung bleiben von der Anwendung getrennt.",
+          "description": "Specrails koordiniert eine Coding-CLI, die Sie installieren und bei der Sie sich anmelden (Claude Code, Codex CLI, Gemini CLI oder Kimi Code), oder eine lokale OpenAI-kompatible Engine, die Sie verbinden. Installation des Anbieters, Kontozugang und Modellabrechnung bleiben von der Anwendung getrennt.",
           "headings": [
             "Verbinden und prüfen",
+            "Eine lokale Engine hinzufügen",
             "Die Grenze verstehen"
           ]
         },
         "pt": {
           "title": "Ligar um fornecedor de IA",
-          "description": "O Specrails coordena a CLI do Claude ou do Codex em que já se autenticou, ou um motor local compatível com OpenAI que ligue em Definições ▸ Fornecedores de IA (Mostrar ligações a fornecedores). A instalação do fornecedor, o acesso à conta e a faturação dos modelos continuam separados da aplicação.",
+          "description": "O Specrails coordena uma CLI de programação que instala e em que inicia sessão (Claude Code, Codex CLI, Gemini CLI ou Kimi Code) ou um motor local compatível com OpenAI que ligue. A instalação do fornecedor, o acesso à conta e a faturação dos modelos continuam separados da aplicação.",
           "headings": [
             "Ligar e verificar",
+            "Adicionar um motor local",
             "Compreender a fronteira"
           ]
         },
         "it": {
           "title": "Collegare un provider di IA",
-          "description": "Specrails coordina la tua CLI di Claude o Codex autenticata, oppure un motore locale compatibile con OpenAI che colleghi in Impostazioni ▸ Provider di IA (Mostra connessioni dei fornitori). Installazione del provider, accesso all’account e fatturazione dei modelli restano separati dall’applicazione.",
+          "description": "Specrails coordina una CLI di programmazione che installi e a cui accedi (Claude Code, Codex CLI, Gemini CLI o Kimi Code) oppure un motore locale compatibile con OpenAI che colleghi. Installazione del provider, accesso all’account e fatturazione dei modelli restano separati dall’applicazione.",
           "headings": [
             "Collega e verifica",
+            "Aggiungi un motore locale",
             "Comprendi il confine"
           ]
         },
         "zh": {
           "title": "连接 AI 提供商",
-          "description": "Specrails 协调你已认证的 Claude 或 Codex CLI，或者你在 设置 ▸ AI 提供商（显示提供商连接） 中连接的本地 OpenAI 兼容引擎。提供商的安装、账户访问和模型计费都独立于本应用。",
+          "description": "Specrails 协调你安装并登录的编码 CLI（Claude Code、Codex CLI、Gemini CLI 或 Kimi Code），或者你连接的本地 OpenAI 兼容引擎。提供商的安装、账户访问和模型计费都独立于本应用。",
           "headings": [
             "连接并验证",
+            "添加本地引擎",
             "了解边界"
           ]
         },
         "ja": {
           "title": "AI プロバイダーに接続する",
-          "description": "Specrails は、認証済みの Claude または Codex の CLI、あるいは 設定 ▸ AI プロバイダー（プロバイダー接続を表示） で接続するローカルの OpenAI 互換エンジンを調整します。プロバイダーのインストール、アカウントへのアクセス、モデルの課金は、アプリケーションとは別に管理されます。",
+          "description": "Specrails は、あなたがインストールしてサインインしたコーディング CLI（Claude Code、Codex CLI、Gemini CLI、Kimi Code）、または接続したローカルの OpenAI 互換エンジンを調整します。プロバイダーのインストール、アカウントへのアクセス、モデルの課金は、アプリケーションとは別に管理されます。",
           "headings": [
             "接続して確認する",
+            "ローカルエンジンを追加する",
             "境界を理解する"
           ]
         }
@@ -2177,64 +2505,72 @@
       "translations": {
         "en": {
           "title": "Connect project integrations",
-          "description": "Plugins connect Specrails with project systems such as external ticket providers. Configure them for the logical project rather than separately for every repository.",
+          "description": "Plugins connect Specrails with tools and project systems, such as code-navigation helpers or an external ticket provider. Each project decides which plugins it uses; installing one in a project never touches another.",
           "headings": [
+            "Install from the catalog",
             "Check ownership and credentials",
             "Add repositories without splitting the backlog"
           ]
         },
         "es": {
           "title": "Conecta integraciones del proyecto",
-          "description": "Los plugins conectan Specrails con sistemas del proyecto, como proveedores externos de tickets. Configúralos para el proyecto lógico, no por separado en cada repositorio.",
+          "description": "Los plugins conectan Specrails con herramientas y sistemas del proyecto, como ayudas de navegación por el código o un proveedor externo de tickets. Cada proyecto decide qué plugins usa; instalar uno en un proyecto nunca afecta a otro.",
           "headings": [
+            "Instala desde el catálogo",
             "Comprueba propiedad y credenciales",
             "Añade repositorios sin dividir el backlog"
           ]
         },
         "fr": {
           "title": "Connecter les intégrations du projet",
-          "description": "Les plugins relient Specrails aux systèmes du projet, comme les fournisseurs de tickets externes. Configurez-les pour le projet logique plutôt que séparément pour chaque dépôt.",
+          "description": "Les plugins relient Specrails à des outils et aux systèmes du projet, comme des aides à la navigation dans le code ou un fournisseur de tickets externe. Chaque projet décide des plugins qu’il utilise ; en installer un dans un projet ne touche jamais aux autres.",
           "headings": [
+            "Installer depuis le catalogue",
             "Vérifier l’appartenance et les identifiants",
             "Ajouter des dépôts sans scinder le backlog"
           ]
         },
         "de": {
           "title": "Projektintegrationen verbinden",
-          "description": "Plugins verbinden Specrails mit Projektsystemen wie externen Ticket-Anbietern. Konfigurieren Sie sie für das logische Projekt und nicht einzeln für jedes Repository.",
+          "description": "Plugins verbinden Specrails mit Tools und Projektsystemen, etwa Hilfen zur Code-Navigation oder einem externen Ticket-Anbieter. Jedes Projekt entscheidet selbst, welche Plugins es nutzt; die Installation in einem Projekt berührt nie ein anderes.",
           "headings": [
+            "Aus dem Katalog installieren",
             "Zuständigkeit und Zugangsdaten prüfen",
             "Repositories hinzufügen, ohne den Backlog aufzuteilen"
           ]
         },
         "pt": {
           "title": "Ligar integrações do projeto",
-          "description": "Os plugins ligam o Specrails a sistemas do projeto, como fornecedores externos de tickets. Configure-os para o projeto lógico, e não separadamente para cada repositório.",
+          "description": "Os plugins ligam o Specrails a ferramentas e sistemas do projeto, como auxiliares de navegação no código ou um fornecedor externo de tickets. Cada projeto decide que plugins usa; instalar um num projeto nunca afeta outro.",
           "headings": [
+            "Instalar a partir do catálogo",
             "Verificar a titularidade e as credenciais",
             "Acrescentar repositórios sem dividir o backlog"
           ]
         },
         "it": {
           "title": "Collegare le integrazioni del progetto",
-          "description": "I plugin collegano Specrails ai sistemi del progetto, come i provider di ticket esterni. Configurali per il progetto logico anziché separatamente per ogni repository.",
+          "description": "I plugin collegano Specrails a strumenti e sistemi del progetto, come aiuti alla navigazione del codice o un provider di ticket esterno. Ogni progetto decide quali plugin usa; installarne uno in un progetto non ne tocca mai un altro.",
           "headings": [
+            "Installa dal catalogo",
             "Controlla proprietà e credenziali",
             "Aggiungi repository senza dividere il backlog"
           ]
         },
         "zh": {
           "title": "连接项目集成",
-          "description": "插件把 Specrails 与项目系统（例如外部工单提供商）连接起来。请为逻辑项目配置插件，而不是为每个仓库分别配置。",
+          "description": "插件把 Specrails 与工具和项目系统连接起来，例如代码导航辅助工具或外部工单提供商。每个项目自行决定使用哪些插件；在一个项目中安装插件绝不会影响其他项目。",
           "headings": [
+            "从目录安装",
             "检查归属和凭据",
             "添加仓库而不拆分待办列表"
           ]
         },
         "ja": {
           "title": "プロジェクトのインテグレーションを接続する",
-          "description": "プラグインは、外部のチケットプロバイダーなどのプロジェクトのシステムと Specrails をつなぎます。リポジトリごとに個別に設定するのではなく、論理的なプロジェクトに対して設定してください。",
+          "description": "プラグインは、コードナビゲーションの補助ツールや外部のチケットプロバイダーなど、ツールやプロジェクトのシステムと Specrails をつなぎます。どのプラグインを使うかはプロジェクトごとに決まり、あるプロジェクトにインストールしても、ほかのプロジェクトには影響しません。",
           "headings": [
+            "カタログからインストールする",
             "所有者と認証情報を確認する",
             "バックログを分けずにリポジトリを追加する"
           ]
@@ -2249,65 +2585,73 @@
       "translations": {
         "en": {
           "title": "Keep Jira tied to the project",
-          "description": "Jira integration links external issues to the project's shared workflow. Repository selection describes where code changes belong; it does not redefine Jira ownership.",
+          "description": "Jira integration links a project's specs to issues on one Jira board and keeps their statuses in sync as work runs. Repository selection describes where code changes belong; it does not redefine Jira ownership.",
           "headings": [
             "Configure the mapping",
+            "Follow the sync",
             "Review updates"
           ]
         },
         "es": {
           "title": "Mantén Jira vinculado al proyecto",
-          "description": "La integración con Jira vincula incidencias externas al flujo compartido del proyecto. La selección de repositorios indica dónde cambiar código; no redefine quién gestiona Jira.",
+          "description": "La integración con Jira vincula las specs de un proyecto con incidencias de un tablero de Jira y mantiene sus estados sincronizados mientras avanza el trabajo. La selección de repositorios indica dónde cambiar código; no redefine quién gestiona Jira.",
           "headings": [
             "Configura la relación",
+            "Sigue la sincronización",
             "Revisa las actualizaciones"
           ]
         },
         "fr": {
           "title": "Garder Jira rattaché au projet",
-          "description": "L’intégration Jira relie les tickets externes au workflow partagé du projet. La sélection des dépôts indique où vont les changements de code ; elle ne redéfinit pas l’appartenance Jira.",
+          "description": "L’intégration Jira relie les specs d’un projet aux tickets d’un tableau Jira et synchronise leurs statuts au fil du travail. La sélection des dépôts indique où vont les changements de code ; elle ne redéfinit pas l’appartenance Jira.",
           "headings": [
             "Configurer la correspondance",
+            "Suivre la synchronisation",
             "Examiner les mises à jour"
           ]
         },
         "de": {
           "title": "Jira an das Projekt gebunden halten",
-          "description": "Die Jira-Integration verknüpft externe Issues mit dem gemeinsamen Workflow des Projekts. Die Repository-Auswahl beschreibt, wohin Codeänderungen gehören; sie definiert die Zuständigkeit in Jira nicht neu.",
+          "description": "Die Jira-Integration verknüpft die Specs eines Projekts mit Issues auf einem Jira-Board und hält ihre Status synchron, während die Arbeit läuft. Die Repository-Auswahl beschreibt, wohin Codeänderungen gehören; sie definiert die Zuständigkeit in Jira nicht neu.",
           "headings": [
             "Die Zuordnung konfigurieren",
+            "Der Synchronisierung folgen",
             "Aktualisierungen prüfen"
           ]
         },
         "pt": {
           "title": "Manter o Jira associado ao projeto",
-          "description": "A integração com o Jira liga issues externas ao fluxo de trabalho partilhado do projeto. A seleção de repositórios descreve onde pertencem as alterações de código; não redefine a titularidade no Jira.",
+          "description": "A integração com o Jira liga as specs de um projeto a issues de um quadro Jira e mantém os seus estados sincronizados à medida que o trabalho avança. A seleção de repositórios descreve onde pertencem as alterações de código; não redefine a titularidade no Jira.",
           "headings": [
             "Configurar o mapeamento",
+            "Acompanhar a sincronização",
             "Rever as atualizações"
           ]
         },
         "it": {
           "title": "Mantenere Jira legato al progetto",
-          "description": "L’integrazione con Jira collega i ticket esterni al flusso di lavoro condiviso del progetto. La selezione dei repository indica dove vanno le modifiche al codice; non ridefinisce la proprietà di Jira.",
+          "description": "L’integrazione con Jira collega le spec di un progetto ai ticket di una board Jira e ne mantiene sincronizzati gli stati mentre il lavoro procede. La selezione dei repository indica dove vanno le modifiche al codice; non ridefinisce la proprietà di Jira.",
           "headings": [
             "Configura la mappatura",
+            "Segui la sincronizzazione",
             "Controlla gli aggiornamenti"
           ]
         },
         "zh": {
           "title": "让 Jira 与项目保持关联",
-          "description": "Jira 集成把外部 issue 与项目的共享工作流关联起来。仓库选择说明代码变更属于哪里，并不会重新定义 Jira 的归属。",
+          "description": "Jira 集成把项目的规格与某个 Jira 看板上的 issue 关联起来，并在工作运行时保持它们的状态同步。仓库选择说明代码变更属于哪里，并不会重新定义 Jira 的归属。",
           "headings": [
             "配置映射",
+            "跟踪同步",
             "审核更新"
           ]
         },
         "ja": {
           "title": "Jira をプロジェクトに結び付けておく",
-          "description": "Jira インテグレーションは、外部の課題をプロジェクトの共有ワークフローにリンクします。リポジトリの選択はコードの変更がどこに属するかを表すもので、Jira の所有関係を定義し直すものではありません。",
+          "description": "Jira インテグレーションは、プロジェクトのスペックを 1 つの Jira ボードの課題にリンクし、作業の進行に合わせてステータスを同期します。リポジトリの選択はコードの変更がどこに属するかを表すもので、Jira の所有関係を定義し直すものではありません。",
           "headings": [
             "対応付けを設定する",
+            "同期を追う",
             "更新を確認する"
           ]
         }
@@ -2497,9 +2841,10 @@
       "translations": {
         "en": {
           "title": "Give the agent project-aware tools",
-          "description": "Specrails MCP exposes structured tools for project context, specs, rails, loops, deliveries and observation. The mission agent uses them to operate the application with recorded state.",
+          "description": "Specrails MCP exposes structured tools for project context, specs, rails, loops, deliveries and observation. The mission agent uses them to operate the application with recorded state, and external assistants such as Claude Code or Codex can use them to drive Specrails from outside the app.",
           "headings": [
             "Connect Claude Code or Codex",
+            "Decide what an assistant may do",
             "For agents only: connect your client",
             "Keep references scoped",
             "Drive an Intent",
@@ -2508,9 +2853,10 @@
         },
         "es": {
           "title": "Da al agente herramientas con contexto",
-          "description": "Specrails MCP ofrece herramientas estructuradas de contexto, specs, rails, loops, entregas y observación. El agente de la misión las utiliza para operar con estados registrados.",
+          "description": "Specrails MCP ofrece herramientas estructuradas de contexto, specs, rails, loops, entregas y observación. El agente de la misión las utiliza para operar con estados registrados, y asistentes externos como Claude Code o Codex pueden usarlas para manejar Specrails desde fuera de la app.",
           "headings": [
             "Conecta Claude Code o Codex",
+            "Decide qué puede hacer un asistente",
             "Exclusivamente para agentes: conecta tu cliente",
             "Mantén el alcance de las referencias",
             "Dirige un Intent",
@@ -2519,9 +2865,10 @@
         },
         "fr": {
           "title": "Donner à l’agent des outils qui connaissent le projet",
-          "description": "Specrails MCP expose des outils structurés pour le contexte du projet, les specs, les rails, les loops, les livraisons et l’observation. L’agent de mission les utilise pour piloter l’application avec un état enregistré.",
+          "description": "Specrails MCP expose des outils structurés pour le contexte du projet, les specs, les rails, les loops, les livraisons et l’observation. L’agent de mission les utilise pour piloter l’application avec un état enregistré, et des assistants externes comme Claude Code ou Codex peuvent s’en servir pour piloter Specrails depuis l’extérieur de l’application.",
           "headings": [
             "Connecter Claude Code ou Codex",
+            "Décider de ce qu’un assistant peut faire",
             "Réservé aux agents : connecter votre client",
             "Garder des références bien délimitées",
             "Piloter un Intent",
@@ -2530,9 +2877,10 @@
         },
         "de": {
           "title": "Dem Agenten projektbewusste Tools geben",
-          "description": "Specrails MCP stellt strukturierte Tools für Projektkontext, Specs, Rails, Loops, Auslieferungen und Beobachtung bereit. Der Missionsagent nutzt sie, um die Anwendung mit festgehaltenem Zustand zu bedienen.",
+          "description": "Specrails MCP stellt strukturierte Tools für Projektkontext, Specs, Rails, Loops, Auslieferungen und Beobachtung bereit. Der Missionsagent nutzt sie, um die Anwendung mit festgehaltenem Zustand zu bedienen, und externe Assistenten wie Claude Code oder Codex können damit Specrails von außerhalb der App steuern.",
           "headings": [
             "Claude Code oder Codex verbinden",
+            "Festlegen, was ein Assistent darf",
             "Nur für Agenten: den Client verbinden",
             "Referenzen eingegrenzt halten",
             "Einen Intent steuern",
@@ -2541,9 +2889,10 @@
         },
         "pt": {
           "title": "Dar ao agente ferramentas que conhecem o projeto",
-          "description": "O Specrails MCP disponibiliza ferramentas estruturadas para o contexto do projeto, specs, rails, loops, entregas e observação. O agente da missão usa-as para operar a aplicação com estado registado.",
+          "description": "O Specrails MCP disponibiliza ferramentas estruturadas para o contexto do projeto, specs, rails, loops, entregas e observação. O agente da missão usa-as para operar a aplicação com estado registado, e assistentes externos como o Claude Code ou o Codex podem usá-las para conduzir o Specrails a partir de fora da aplicação.",
           "headings": [
             "Ligar o Claude Code ou o Codex",
+            "Decidir o que um assistente pode fazer",
             "Só para agentes: ligar o seu cliente",
             "Manter as referências delimitadas",
             "Conduzir um Intent",
@@ -2552,9 +2901,10 @@
         },
         "it": {
           "title": "Dare all’agente strumenti che conoscono il progetto",
-          "description": "Specrails MCP espone strumenti strutturati per il contesto del progetto, le spec, i rail, i loop, le consegne e l’osservazione. L’agente della missione li usa per far funzionare l’applicazione con uno stato registrato.",
+          "description": "Specrails MCP espone strumenti strutturati per il contesto del progetto, le spec, i rail, i loop, le consegne e l’osservazione. L’agente della missione li usa per far funzionare l’applicazione con uno stato registrato, e assistenti esterni come Claude Code o Codex possono usarli per guidare Specrails dall’esterno dell’app.",
           "headings": [
             "Collegare Claude Code o Codex",
+            "Decidere cosa può fare un assistente",
             "Solo per agenti: collegare il tuo client",
             "Tenere i riferimenti circoscritti",
             "Guidare un Intent",
@@ -2563,9 +2913,10 @@
         },
         "zh": {
           "title": "为智能体提供了解项目的工具",
-          "description": "Specrails MCP 提供结构化的工具，涵盖项目上下文、spec、rail、loop、交付和观测。任务智能体用它们基于已记录的状态来操作应用。",
+          "description": "Specrails MCP 提供结构化的工具，涵盖项目上下文、spec、rail、loop、交付和观测。任务智能体用它们基于已记录的状态来操作应用；Claude Code 或 Codex 等外部助手也可以用它们从应用外部驱动 Specrails。",
           "headings": [
             "连接 Claude Code 或 Codex",
+            "决定助手可以做什么",
             "仅供智能体：连接你的客户端",
             "让引用保持明确的范围",
             "驱动 Intent",
@@ -2574,9 +2925,10 @@
         },
         "ja": {
           "title": "プロジェクトを理解したツールをエージェントに渡す",
-          "description": "Specrails MCP は、プロジェクトのコンテキスト、spec、レール、ループ、デリバリー、観察のための構造化されたツールを公開します。ミッションのエージェントはこれらを使い、記録された状態に基づいてアプリを操作します。",
+          "description": "Specrails MCP は、プロジェクトのコンテキスト、spec、レール、ループ、デリバリー、観察のための構造化されたツールを公開します。ミッションのエージェントはこれらを使い、記録された状態に基づいてアプリを操作します。Claude Code や Codex などの外部のアシスタントも、これらを使ってアプリの外から Specrails を操作できます。",
           "headings": [
             "Claude Code または Codex を接続する",
+            "アシスタントに許可することを決める",
             "エージェント向け: クライアントを接続する",
             "参照の範囲を明確に保つ",
             "Intent を動かす",
@@ -2596,7 +2948,10 @@
           "description": "The mission conversation is the primary place to work with Specrails. It combines project context, references, tools and delivery decisions while Board remains available for direct organization.",
           "headings": [
             "Begin with intent",
-            "Keep control while work runs"
+            "Set the agent's permission level",
+            "Keep control while work runs",
+            "Arrange and reuse missions",
+            "Sub-agents and connectors"
           ]
         },
         "es": {
@@ -2604,7 +2959,10 @@
           "description": "La conversación de misión es el lugar principal para trabajar con Specrails. Reúne contexto, referencias, herramientas y decisiones de entrega, mientras Board permite organizar directamente el trabajo.",
           "headings": [
             "Empieza por la intención",
-            "Mantén el control durante el trabajo"
+            "Fija el nivel de permiso del agente",
+            "Mantén el control durante el trabajo",
+            "Organiza y reutiliza misiones",
+            "Sub-agentes y conectores"
           ]
         },
         "fr": {
@@ -2612,7 +2970,10 @@
           "description": "La conversation de mission est l’endroit principal pour travailler avec Specrails. Elle réunit le contexte du projet, les références, les outils et les décisions de livraison, tandis que le Tableau reste disponible pour organiser directement.",
           "headings": [
             "Commencer par l’intention",
-            "Garder le contrôle pendant le travail"
+            "Régler le niveau de permission de l’agent",
+            "Garder le contrôle pendant le travail",
+            "Organiser et réutiliser les missions",
+            "Sous-agents et connecteurs"
           ]
         },
         "de": {
@@ -2620,7 +2981,10 @@
           "description": "Die Missionsunterhaltung ist der wichtigste Ort, um mit Specrails zu arbeiten. Sie verbindet Projektkontext, Referenzen, Tools und Auslieferungsentscheidungen, während das Board für die direkte Organisation verfügbar bleibt.",
           "headings": [
             "Mit der Absicht beginnen",
-            "Die Kontrolle behalten, während gearbeitet wird"
+            "Die Berechtigungsstufe des Agenten festlegen",
+            "Die Kontrolle behalten, während gearbeitet wird",
+            "Missionen anordnen und wiederverwenden",
+            "Sub-Agenten und Konnektoren"
           ]
         },
         "pt": {
@@ -2628,7 +2992,10 @@
           "description": "A conversa da missão é o sítio principal para trabalhar com o Specrails. Reúne o contexto do projeto, referências, ferramentas e decisões de entrega, enquanto o Quadro continua disponível para organizar diretamente.",
           "headings": [
             "Começar pela intenção",
-            "Manter o controlo enquanto o trabalho decorre"
+            "Definir o nível de permissão do agente",
+            "Manter o controlo enquanto o trabalho decorre",
+            "Organizar e reutilizar missões",
+            "Subagentes e conectores"
           ]
         },
         "it": {
@@ -2636,7 +3003,10 @@
           "description": "La conversazione della missione è il luogo principale per lavorare con Specrails. Riunisce contesto del progetto, riferimenti, strumenti e decisioni di consegna, mentre la Bacheca resta disponibile per organizzare direttamente.",
           "headings": [
             "Partire dall’intento",
-            "Mantenere il controllo mentre si lavora"
+            "Imposta il livello di permesso dell’agente",
+            "Mantenere il controllo mentre si lavora",
+            "Disporre e riutilizzare le missioni",
+            "Sotto-agenti e connettori"
           ]
         },
         "zh": {
@@ -2644,7 +3014,10 @@
           "description": "任务对话是使用 Specrails 工作的主要场所。它汇集了项目上下文、引用、工具和交付决策，同时看板仍可用于直接整理。",
           "headings": [
             "从意图开始",
-            "工作进行时保持掌控"
+            "设置智能体的权限级别",
+            "工作进行时保持掌控",
+            "排列和复用任务",
+            "子智能体和连接器"
           ]
         },
         "ja": {
@@ -2652,7 +3025,10 @@
           "description": "ミッションの会話は、Specrails で作業する中心の場所です。プロジェクトのコンテキスト、参照、ツール、デリバリーの判断がまとまっており、直接整理したいときはボードも使えます。",
           "headings": [
             "意図から始める",
-            "作業中も主導権を保つ"
+            "エージェントの権限レベルを設定する",
+            "作業中も主導権を保つ",
+            "ミッションを並べて再利用する",
+            "サブエージェントとコネクタ"
           ]
         }
       }
@@ -2665,58 +3041,66 @@
       "translations": {
         "en": {
           "title": "Choose a comfortable theme",
-          "description": "Use the appearance controls to choose the application's available theme. Theme changes should improve reading without changing project or execution state.",
+          "description": "Use Settings ▸ Appearance to choose a theme and adapt the workspace to how you work. Changes apply at once, are saved on this computer and never change project or execution state.",
           "headings": [
-            "Check the whole workspace"
+            "Pick a theme",
+            "Adjust density, motion and focus"
           ]
         },
         "es": {
           "title": "Elige un tema cómodo",
-          "description": "Usa los controles de apariencia para elegir un tema disponible. Cambiarlo debe mejorar la lectura sin modificar el proyecto ni la ejecución.",
+          "description": "Usa Ajustes ▸ Apariencia para elegir un tema y adaptar el espacio de trabajo a tu forma de trabajar. Los cambios se aplican al momento, se guardan en este equipo y nunca modifican el proyecto ni la ejecución.",
           "headings": [
-            "Revisa el espacio completo"
+            "Elige un tema",
+            "Ajusta densidad, movimiento y foco"
           ]
         },
         "fr": {
           "title": "Choisir un thème confortable",
-          "description": "Utilisez les réglages d’apparence pour choisir le thème disponible de l’application. Un changement de thème doit améliorer la lecture sans modifier l’état du projet ni celui de l’exécution.",
+          "description": "Utilisez Paramètres ▸ Apparence pour choisir un thème et adapter l’espace de travail à votre façon de travailler. Les changements s’appliquent aussitôt, sont enregistrés sur cet ordinateur et ne modifient jamais l’état du projet ni celui de l’exécution.",
           "headings": [
-            "Vérifier tout l’espace de travail"
+            "Choisir un thème",
+            "Régler la densité, les animations et le focus"
           ]
         },
         "de": {
           "title": "Ein angenehmes Theme wählen",
-          "description": "Wählen Sie über die Darstellungseinstellungen eines der verfügbaren Themes der Anwendung. Ein Theme-Wechsel soll das Lesen erleichtern, ohne den Zustand von Projekten oder Ausführungen zu ändern.",
+          "description": "Unter Einstellungen ▸ Darstellung wählen Sie ein Theme und passen den Arbeitsbereich an Ihre Arbeitsweise an. Änderungen gelten sofort, werden auf diesem Rechner gespeichert und ändern nie den Zustand von Projekten oder Ausführungen.",
           "headings": [
-            "Den gesamten Arbeitsbereich prüfen"
+            "Ein Theme auswählen",
+            "Dichte, Bewegung und Fokus anpassen"
           ]
         },
         "pt": {
           "title": "Escolher um tema confortável",
-          "description": "Use os controlos de aparência para escolher o tema disponível da aplicação. As mudanças de tema devem melhorar a leitura sem alterar o estado do projeto nem da execução.",
+          "description": "Use Definições ▸ Aparência para escolher um tema e adaptar o espaço de trabalho à sua forma de trabalhar. As alterações aplicam-se de imediato, ficam guardadas neste computador e nunca alteram o estado do projeto nem da execução.",
           "headings": [
-            "Verificar todo o espaço de trabalho"
+            "Escolher um tema",
+            "Ajustar densidade, movimento e foco"
           ]
         },
         "it": {
           "title": "Scegliere un tema confortevole",
-          "description": "Usa i controlli dell’aspetto per scegliere uno dei temi disponibili nell’applicazione. Cambiare tema dovrebbe migliorare la lettura senza modificare lo stato del progetto o dell’esecuzione.",
+          "description": "Usa Impostazioni ▸ Aspetto per scegliere un tema e adattare lo spazio di lavoro al tuo modo di lavorare. Le modifiche si applicano subito, vengono salvate su questo computer e non cambiano mai lo stato del progetto o dell’esecuzione.",
           "headings": [
-            "Controlla l’intero spazio di lavoro"
+            "Scegli un tema",
+            "Regola densità, movimento e focus"
           ]
         },
         "zh": {
           "title": "选择舒适的主题",
-          "description": "使用外观控件选择应用中可用的主题。更换主题应当提升阅读体验，而不会改变项目或执行状态。",
+          "description": "使用 设置 → 外观 选择主题，并让工作区适应你的工作方式。更改会立即生效，保存在这台电脑上，绝不会改变项目或执行状态。",
           "headings": [
-            "检查整个工作区"
+            "选择主题",
+            "调整密度、动效和焦点"
           ]
         },
         "ja": {
           "title": "見やすいテーマを選ぶ",
-          "description": "外観の設定で、アプリケーションで利用できるテーマを選びます。テーマの変更は読みやすさを改善するためのもので、プロジェクトや実行の状態を変えるものではありません。",
+          "description": "設定 ▸ 外観 で、テーマを選び、作業のしかたに合わせてワークスペースを調整します。変更はすぐに反映され、このコンピューターに保存され、プロジェクトや実行の状態を変えることはありません。",
           "headings": [
-            "ワークスペース全体を確認する"
+            "テーマを選ぶ",
+            "密度、モーション、フォーカスを調整する"
           ]
         }
       }
@@ -2731,6 +3115,7 @@
           "title": "Choose the interface language",
           "description": "Specrails and this website provide interface translations for English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese.",
           "headings": [
+            "Choose the language",
             "Separate language from project content",
             "Read current documentation"
           ]
@@ -2739,6 +3124,7 @@
           "title": "Elige el idioma de la interfaz",
           "description": "Specrails y esta web ofrecen interfaz en inglés, español, francés, alemán, portugués, italiano, chino y japonés.",
           "headings": [
+            "Elige el idioma",
             "Separa idioma y contenido",
             "Lee documentación actual"
           ]
@@ -2747,6 +3133,7 @@
           "title": "Choisir la langue de l’interface",
           "description": "Specrails et ce site web proposent des traductions de l’interface en anglais, espagnol, français, allemand, portugais, italien, chinois et japonais.",
           "headings": [
+            "Choisir la langue",
             "Séparer la langue du contenu du projet",
             "Lire la documentation à jour"
           ]
@@ -2755,6 +3142,7 @@
           "title": "Die Sprache der Oberfläche wählen",
           "description": "Specrails und diese Website bieten Übersetzungen der Oberfläche für Englisch, Spanisch, Französisch, Deutsch, Portugiesisch, Italienisch, Chinesisch und Japanisch.",
           "headings": [
+            "Die Sprache wählen",
             "Sprache und Projektinhalte trennen",
             "Aktuelle Dokumentation lesen"
           ]
@@ -2763,6 +3151,7 @@
           "title": "Escolher o idioma da interface",
           "description": "O Specrails e este site oferecem traduções da interface em inglês, espanhol, francês, alemão, português, italiano, chinês e japonês.",
           "headings": [
+            "Escolher o idioma",
             "Separar o idioma do conteúdo do projeto",
             "Ler a documentação atual"
           ]
@@ -2771,6 +3160,7 @@
           "title": "Scegliere la lingua dell’interfaccia",
           "description": "Specrails e questo sito web offrono traduzioni dell’interfaccia in inglese, spagnolo, francese, tedesco, portoghese, italiano, cinese e giapponese.",
           "headings": [
+            "Scegli la lingua",
             "Separa la lingua dal contenuto del progetto",
             "Leggi la documentazione aggiornata"
           ]
@@ -2779,6 +3169,7 @@
           "title": "选择界面语言",
           "description": "Specrails 和本网站提供英语、西班牙语、法语、德语、葡萄牙语、意大利语、中文和日语的界面翻译。",
           "headings": [
+            "选择语言",
             "把语言与项目内容分开",
             "阅读最新文档"
           ]
@@ -2787,6 +3178,7 @@
           "title": "インターフェースの言語を選ぶ",
           "description": "Specrails とこのウェブサイトは、英語、スペイン語、フランス語、ドイツ語、ポルトガル語、イタリア語、中国語、日本語のインターフェース翻訳を提供しています。",
           "headings": [
+            "言語を選ぶ",
             "言語とプロジェクトの内容を分けて考える",
             "最新のドキュメントを読む"
           ]
@@ -2804,7 +3196,10 @@
           "description": "A useful problem report identifies the application version, affected operation and observable failure without exposing unrelated project data.",
           "headings": [
             "Capture the relevant state",
+            "Save a problem report",
+            "If the local server stops",
             "Share a bounded report",
+            "Pipeline telemetry",
             "Completion evidence"
           ]
         },
@@ -2813,7 +3208,10 @@
           "description": "Un informe útil identifica versión, operación y fallo observable sin exponer datos ajenos al problema.",
           "headings": [
             "Recoge el estado relevante",
+            "Guarda un informe de problema",
+            "Si el servidor local se detiene",
             "Comparte un informe acotado",
+            "Telemetría del pipeline",
             "Evidencia al finalizar"
           ]
         },
@@ -2822,7 +3220,10 @@
           "description": "Un rapport de problème utile identifie la version de l’application, l’opération concernée et l’échec observable, sans exposer de données de projet sans rapport.",
           "headings": [
             "Capturer l’état pertinent",
+            "Enregistrer un rapport de problème",
+            "Si le serveur local s’arrête",
             "Partager un rapport borné",
+            "Télémétrie du pipeline",
             "Preuves d’aboutissement"
           ]
         },
@@ -2831,7 +3232,10 @@
           "description": "Ein nützlicher Problembericht nennt die Anwendungsversion, den betroffenen Vorgang und den beobachtbaren Fehler, ohne fremde Projektdaten preiszugeben.",
           "headings": [
             "Den relevanten Zustand festhalten",
+            "Einen Problembericht speichern",
+            "Wenn der lokale Server stoppt",
             "Einen begrenzten Bericht teilen",
+            "Pipeline-Telemetrie",
             "Abschlussnachweise"
           ]
         },
@@ -2840,7 +3244,10 @@
           "description": "Um relatório de problema útil identifica a versão da aplicação, a operação afetada e a falha observável sem expor dados do projeto não relacionados.",
           "headings": [
             "Registar o estado relevante",
+            "Guardar um relatório de problema",
+            "Se o servidor local parar",
             "Partilhar um relatório delimitado",
+            "Telemetria do pipeline",
             "Evidências de conclusão"
           ]
         },
@@ -2849,7 +3256,10 @@
           "description": "Una segnalazione di problema utile identifica la versione dell’applicazione, l’operazione interessata e il fallimento osservabile senza esporre dati di progetto non pertinenti.",
           "headings": [
             "Acquisisci lo stato pertinente",
+            "Salva una segnalazione di problema",
+            "Se il server locale si ferma",
             "Condividi una segnalazione circoscritta",
+            "Telemetria della pipeline",
             "Prove di completamento"
           ]
         },
@@ -2858,7 +3268,10 @@
           "description": "有用的问题报告会指明应用版本、受影响的操作和可观察到的故障，同时不暴露无关的项目数据。",
           "headings": [
             "记录相关状态",
+            "保存问题报告",
+            "如果本地服务器停止",
             "分享有边界的报告",
+            "流水线遥测",
             "完成证据"
           ]
         },
@@ -2867,7 +3280,10 @@
           "description": "役に立つ問題報告は、関係のないプロジェクトのデータを公開せずに、アプリケーションのバージョン、影響を受けた操作、観察できる失敗を特定します。",
           "headings": [
             "関連する状態を記録する",
+            "問題報告を保存する",
+            "ローカルサーバーが停止した場合",
             "範囲を限った報告を共有する",
+            "パイプラインのテレメトリ",
             "完了の証拠"
           ]
         }
@@ -2884,6 +3300,7 @@
           "description": "Your repositories and Specrails' local records are different parts of the workspace. Back up both when protecting or moving your work.",
           "headings": [
             "Keep the two layers",
+            "Reclaim disk from kept worktrees",
             "Move or remove deliberately"
           ]
         },
@@ -2892,6 +3309,7 @@
           "description": "Los repositorios y los registros locales de Specrails son partes distintas del espacio de trabajo. Respalda ambas para protegerlo o trasladarlo.",
           "headings": [
             "Conserva las dos capas",
+            "Recupera disco de los worktrees conservados",
             "Mueve o elimina con contexto"
           ]
         },
@@ -2900,6 +3318,7 @@
           "description": "Vos dépôts et les données locales de Specrails sont des parties différentes de l’espace de travail. Sauvegardez les deux lorsque vous protégez ou déplacez votre travail.",
           "headings": [
             "Conserver les deux couches",
+            "Récupérer l’espace disque des worktrees conservés",
             "Déplacer ou supprimer en connaissance de cause"
           ]
         },
@@ -2908,6 +3327,7 @@
           "description": "Ihre Repositories und die lokalen Daten von Specrails sind unterschiedliche Teile des Arbeitsbereichs. Sichern Sie beide, wenn Sie Ihre Arbeit schützen oder umziehen.",
           "headings": [
             "Beide Ebenen behalten",
+            "Speicherplatz von aufbewahrten Worktrees zurückgewinnen",
             "Bewusst verschieben oder entfernen"
           ]
         },
@@ -2916,6 +3336,7 @@
           "description": "Os seus repositórios e os registos locais do Specrails são partes diferentes do espaço de trabalho. Faça cópia de segurança de ambos quando proteger ou mover o seu trabalho.",
           "headings": [
             "Manter as duas camadas",
+            "Recuperar espaço em disco dos worktrees conservados",
             "Mover ou remover de forma deliberada"
           ]
         },
@@ -2924,6 +3345,7 @@
           "description": "I tuoi repository e i dati locali di Specrails sono parti diverse dello spazio di lavoro. Esegui il backup di entrambi quando proteggi o sposti il tuo lavoro.",
           "headings": [
             "Mantieni i due livelli",
+            "Recupera spazio dai worktree conservati",
             "Sposta o rimuovi con attenzione"
           ]
         },
@@ -2932,6 +3354,7 @@
           "description": "你的仓库和 Specrails 的本地记录是工作区中不同的部分。在保护或迁移工作时，请同时备份两者。",
           "headings": [
             "保留两个层级",
+            "从保留的 worktree 中回收磁盘空间",
             "有意识地移动或删除"
           ]
         },
@@ -2940,7 +3363,176 @@
           "description": "リポジトリと Specrails のローカルの記録は、ワークスペースの別々の部分です。作業を守ったり移したりするときは、両方をバックアップしてください。",
           "headings": [
             "2 つの層を保つ",
+            "残された worktree からディスクを取り戻す",
             "移動や削除は慎重に"
+          ]
+        }
+      }
+    },
+    {
+      "key": "settings/5-updates.md",
+      "slug": "settings-updates",
+      "sourceSlug": "updates",
+      "category": "settings",
+      "translations": {
+        "en": {
+          "title": "Keep Specrails up to date",
+          "description": "Settings ▸ Updates keeps two things current: the Specrails Desktop app and Specrails Core, the engine built into it. You never install Core separately.",
+          "headings": [
+            "Choose a channel",
+            "Update the app",
+            "Update Specrails Core",
+            "Pick up where you left off"
+          ]
+        },
+        "es": {
+          "title": "Mantén Specrails actualizado",
+          "description": "Ajustes ▸ Actualizaciones mantiene al día dos cosas: la aplicación Specrails Desktop y Specrails Core, el motor integrado en ella. Nunca instalas Core por separado.",
+          "headings": [
+            "Elige un canal",
+            "Actualiza la aplicación",
+            "Actualiza Specrails Core",
+            "Retoma donde lo dejaste"
+          ]
+        },
+        "fr": {
+          "title": "Garder Specrails à jour",
+          "description": "Paramètres ▸ Mises à jour tient deux choses à jour : l’application Specrails Desktop et Specrails Core, le moteur qui y est intégré. Vous n’installez jamais Core séparément.",
+          "headings": [
+            "Choisir un canal",
+            "Mettre à jour l’application",
+            "Mettre à jour Specrails Core",
+            "Reprendre là où vous vous étiez arrêté"
+          ]
+        },
+        "de": {
+          "title": "Specrails aktuell halten",
+          "description": "Einstellungen ▸ Updates hält zwei Dinge aktuell: die App Specrails Desktop und Specrails Core, die darin integrierte Engine. Core installieren Sie nie separat.",
+          "headings": [
+            "Einen Kanal wählen",
+            "Die App aktualisieren",
+            "Specrails Core aktualisieren",
+            "Dort weitermachen, wo Sie aufgehört haben"
+          ]
+        },
+        "pt": {
+          "title": "Manter o Specrails atualizado",
+          "description": "Definições ▸ Atualizações mantém duas coisas em dia: a aplicação Specrails Desktop e o Specrails Core, o motor nela integrado. Nunca instala o Core em separado.",
+          "headings": [
+            "Escolher um canal",
+            "Atualizar a aplicação",
+            "Atualizar o Specrails Core",
+            "Continuar de onde parou"
+          ]
+        },
+        "it": {
+          "title": "Mantenere Specrails aggiornato",
+          "description": "Impostazioni ▸ Aggiornamenti mantiene aggiornate due cose: l’app Specrails Desktop e Specrails Core, il motore integrato al suo interno. Non installi mai Core separatamente.",
+          "headings": [
+            "Scegli un canale",
+            "Aggiorna l’app",
+            "Aggiorna Specrails Core",
+            "Riprendi da dove avevi lasciato"
+          ]
+        },
+        "zh": {
+          "title": "让 Specrails 保持最新",
+          "description": "设置 → 更新 让两样东西保持最新：Specrails Desktop 应用，以及内置于其中的引擎 Specrails Core。你永远不需要单独安装 Core。",
+          "headings": [
+            "选择更新通道",
+            "更新应用",
+            "更新 Specrails Core",
+            "从中断处继续"
+          ]
+        },
+        "ja": {
+          "title": "Specrails を最新に保つ",
+          "description": "設定 ▸ 更新 では、2 つのものを最新に保ちます。Specrails Desktop アプリと、それに内蔵されたエンジンである Specrails Core です。Core を別途インストールすることはありません。",
+          "headings": [
+            "チャネルを選ぶ",
+            "アプリを更新する",
+            "Specrails Core を更新する",
+            "中断したところから再開する"
+          ]
+        }
+      }
+    },
+    {
+      "key": "settings/6-project-environment.md",
+      "slug": "settings-project-environment",
+      "sourceSlug": "project-environment",
+      "category": "settings",
+      "translations": {
+        "en": {
+          "title": "Give runs the environment they need",
+          "description": "Some projects need credentials or local files at run time, for example a token for a private package registry. Rails and loops run in isolated worktrees, so give them what they need explicitly instead of committing secrets.",
+          "headings": [
+            "Name the variables",
+            "Copy .env files into runs",
+            "Respect the project's existing rules"
+          ]
+        },
+        "es": {
+          "title": "Da a las ejecuciones el entorno que necesitan",
+          "description": "Algunos proyectos necesitan credenciales o archivos locales al ejecutarse, por ejemplo un token para un registry privado de paquetes. Los rails y los loops se ejecutan en worktrees aislados, así que dales lo que necesitan de forma explícita en lugar de hacer commit de secretos.",
+          "headings": [
+            "Nombra las variables",
+            "Copia los archivos .env en las ejecuciones",
+            "Respeta las reglas existentes del proyecto"
+          ]
+        },
+        "fr": {
+          "title": "Donner aux exécutions l’environnement dont elles ont besoin",
+          "description": "Certains projets ont besoin d’identifiants ou de fichiers locaux à l’exécution, par exemple un jeton pour un registre de paquets privé. Les rails et les loops s’exécutent dans des worktrees isolés : donnez-leur explicitement ce dont ils ont besoin au lieu de committer des secrets.",
+          "headings": [
+            "Nommer les variables",
+            "Copier les fichiers .env dans les exécutions",
+            "Respecter les règles existantes du projet"
+          ]
+        },
+        "de": {
+          "title": "Läufen die nötige Umgebung geben",
+          "description": "Manche Projekte brauchen zur Laufzeit Zugangsdaten oder lokale Dateien, zum Beispiel ein Token für eine private Paket-Registry. Rails und Loops laufen in isolierten Worktrees; geben Sie ihnen also ausdrücklich, was sie brauchen, statt Geheimnisse zu committen.",
+          "headings": [
+            "Die Variablen benennen",
+            ".env-Dateien in Läufe kopieren",
+            "Die bestehenden Regeln des Projekts achten"
+          ]
+        },
+        "pt": {
+          "title": "Dar às execuções o ambiente de que precisam",
+          "description": "Alguns projetos precisam de credenciais ou de ficheiros locais em tempo de execução, por exemplo um token para um registry privado de pacotes. Os rails e os loops correm em worktrees isolados, por isso dê-lhes explicitamente o que precisam em vez de fazer commit de segredos.",
+          "headings": [
+            "Indicar os nomes das variáveis",
+            "Copiar ficheiros .env para as execuções",
+            "Respeitar as regras que o projeto já tem"
+          ]
+        },
+        "it": {
+          "title": "Dare alle esecuzioni l’ambiente di cui hanno bisogno",
+          "description": "Alcuni progetti hanno bisogno di credenziali o di file locali in fase di esecuzione, per esempio un token per un registry di pacchetti privato. Rail e loop vengono eseguiti in worktree isolati, quindi fornisci loro esplicitamente ciò che serve invece di fare il commit di segreti.",
+          "headings": [
+            "Indica i nomi delle variabili",
+            "Copia i file .env nelle esecuzioni",
+            "Rispetta le regole già presenti nel progetto"
+          ]
+        },
+        "zh": {
+          "title": "为运行提供所需的环境",
+          "description": "有些项目在运行时需要凭据或本地文件，例如访问私有软件包仓库的令牌。rail 和循环在隔离的 worktree 中运行，因此请明确地把它们需要的东西提供给它们，而不是提交密钥。",
+          "headings": [
+            "指定变量名称",
+            "把 .env 文件复制到运行中",
+            "遵守项目现有的规则"
+          ]
+        },
+        "ja": {
+          "title": "実行に必要な環境を渡す",
+          "description": "プロジェクトによっては、実行時に認証情報やローカルのファイルが必要です。たとえば、プライベートなパッケージレジストリのトークンです。レールとループは隔離された worktree で動くため、シークレットをコミットするのではなく、必要なものを明示的に渡してください。",
+          "headings": [
+            "変数の名前を登録する",
+            ".env ファイルを実行にコピーする",
+            "プロジェクトの既存のルールを尊重する"
           ]
         }
       }
