@@ -2,7 +2,7 @@
 
 # Dem Agenten projektbewusste Tools geben
 
-Specrails MCP stellt strukturierte Tools für Projektkontext, Specs, Rails, Loops, Auslieferungen und Beobachtung bereit. Der Missionsagent nutzt sie, um die Anwendung mit festgehaltenem Zustand zu bedienen.
+Specrails MCP stellt strukturierte Tools für Projektkontext, Specs, Rails, Loops, Auslieferungen und Beobachtung bereit. Der Missionsagent nutzt sie, um die Anwendung mit festgehaltenem Zustand zu bedienen, und externe Assistenten wie Claude Code oder Codex können damit Specrails von außerhalb der App steuern.
 
 ## Claude Code oder Codex verbinden
 
@@ -14,7 +14,15 @@ specrails-desktop mcp connect --client claude   # oder codex
 
 Specrails trägt sich in die Konfiguration des Clients ein, sichert die Datei vorher, schreibt kein Zugriffstoken und prüft die Verbindung sofort. Mehrfaches Ausführen schadet nicht. Starten Sie danach eine neue Claude-Code- oder Codex-Sitzung. **Befehl kopieren** zeigt den Befehl des Clients, falls Sie ihn selbst ausführen möchten. Für andere Assistenten nutzen Sie **Konfiguration kopieren**.
 
-Wenn etwas nicht funktioniert, führen Sie `specrails-desktop mcp doctor` aus. Er prüft die App, die Datei mit dem Zugriffstoken, die Brücke und das Node, das sie ausführt, den Eintrag jedes Clients und eine echte Verbindung und nennt zu jedem Problem die Lösung. Er ändert nichts. Findet Ihr Assistent Specrails nach einem Node-Update nicht mehr, klicken Sie noch einmal auf **Verbinden**.
+`specrails-desktop mcp status` zeigt, welche Clients installiert und verbunden sind. Wenn etwas nicht funktioniert, führen Sie `specrails-desktop mcp doctor` aus. Er prüft die App, die Datei mit dem Zugriffstoken, die Brücke und das Node, das sie ausführt, den Eintrag jedes Clients und eine echte Verbindung und nennt zu jedem Problem die Lösung. Er ändert nichts. Findet Ihr Assistent Specrails nach einem Node-Update nicht mehr, klicken Sie noch einmal auf **Verbinden**.
+
+## Festlegen, was ein Assistent darf
+
+**Einstellungen ▸ MCP** ordnet verbundene Assistenten vier Berechtigungsstufen zu. **Lesen** ist immer aktiv; **Schreiben**, **KI starten** (Rails und Läufe starten, die Geld kosten) und **Destruktiv** sind standardmäßig aktiv, und Sie können jede davon abschalten. Ein Aufruf, der eine abgeschaltete Stufe braucht, wird mit einer Meldung abgelehnt, die sie nennt. Diese Stufen gelten nur für externe Assistenten; der Missionsagent hat eigene Berechtigungsstufen.
+
+**Vor dem Ausgeben fragen** (im selben Bereich) ist der Betrag, ab dem ein Assistent Sie fragen muss, bevor er bezahlte Arbeit startet; Merges, Pull Requests und Löschvorgänge fragen immer. Mit **Vereinfachte MCP-Tools** (standardmäßig aktiv) erhalten Assistenten einen kompakten Satz von 15 Tools wie `specrails_overview`, `specrails_inbox`, `specrails_specs`, `specrails_rails`, `specrails_runs` und `specrails_wait`, mit vorgeschlagenen nächsten Schritten und Antworten in Ihrer Sprache. Die eigenen Missionen von Specrails nutzen immer diesen Satz.
+
+Jede Entscheidung erreicht Sie als kurzes Menü mit der empfohlenen Option zuerst. Vor allem Unumkehrbaren oder bezahlter Arbeit über Ihrem Limit zeigt der Assistent eine Vorschau und fragt nach; Ihr Ja gilt nur für genau diese Aktion. Der MCP-Server läuft innerhalb der App und lauscht nur auf Ihrem Rechner, daher muss Specrails laufen; wenn Sie das Fenster schließen, läuft es im Infobereich weiter.
 
 ## Nur für Agenten: den Client verbinden
 

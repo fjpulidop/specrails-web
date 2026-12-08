@@ -14,4 +14,6 @@ Claude und Codex haben unterschiedliche Adapter. Nicht unterstützte Kombination
 
 Die Wahl von Anbieter und Modell einer Rail steuert deren Ausführung. Rollenprofile und das Routing pro Agent hängen vom Anbieter und vom Core-Workflow ab, den Desktop im Projekt installiert hat; prüfen Sie die wirksame Konfiguration, statt anzunehmen, dass ein Profil jeden Aufruf ändert.
 
+Der Loop Freestyle aus der Galerie läuft mit jedem CLI-Anbieter und jeder lokalen Engine. Bei einem Start aus einer Mission übernehmen Loop-Schritte Anbieter, Modell und Aufwand der Mission, sofern ein Schritt sie im Loop-Editor nicht ausdrücklich überschreibt. Anbieterverbindungen verwalten Sie unter **Einstellungen ▸ KI-Anbieter**.
+
 Halten Sie beim Vergleichen von Läufen Spec, Repository-Revision und Verifikationskriterien gleich. Behandeln Sie gemeldete, geschätzte und nicht verfügbare Kosten getrennt. Siehe [Profile](/docs/agents-profiles-and-the-balanced-default) und [Nutzung](/docs/insights-analytics-and-cost-tracking).

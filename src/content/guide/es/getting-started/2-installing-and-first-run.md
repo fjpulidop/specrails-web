@@ -6,9 +6,9 @@ Instala Specrails, comprueba sus requisitos e inicia sesión en el proveedor ele
 
 ## Elige la aplicación
 
-Descarga el instalador correspondiente desde [Descargas](/download), que muestra los instaladores publicados en [GitHub Releases](https://github.com/fjpulidop/specrails-desktop/releases/latest). Comprueba los archivos y requisitos de esa versión: los builds nativos se dirigen a macOS Apple Silicon y Windows x64/ARM64. La existencia de un instalador no implica que todas las funciones se comporten igual en cada plataforma.
+Descarga el instalador para tu equipo desde [Descargas](/download), que muestra los instaladores publicados en [GitHub Releases](https://github.com/fjpulidop/specrails-desktop/releases/latest). Los builds nativos se dirigen a macOS con Apple Silicon (`.dmg`) y a Windows x64 o ARM64 (`.exe`). La aplicación nativa incluye el Node.js, npm y Git que necesita, así que un equipo recién instalado normalmente no necesita nada más de Specrails.
 
-La distribución npm abre Specrails en tu navegador y necesita Node.js 20.19+, Git y una CLI de IA autenticada:
+La distribución npm abre Specrails en tu navegador y necesita Node.js 20.19+, Git y la CLI de un proveedor autenticada:
 
 ```sh
 npm install -g specrails-desktop
@@ -21,8 +21,10 @@ En ambos casos, Desktop es el único software de Specrails que instalas. La apli
 
 ## Completa la configuración
 
-Instala y autentica al menos un proveedor compatible mediante su CLI. En Specrails, comprueba su disponibilidad y añade el proyecto. Después, Desktop usa Core para preparar los archivos de flujo en tu repositorio: no hay un paquete de Core que instalar ni un comando que ejecutar, y Core no incluye una suscripción a modelos.
+Instala al menos un proveedor compatible con su propia CLI e inicia sesión: Claude Code, Codex CLI, Gemini CLI o Kimi Code. También puedes conectar un [motor local](/docs/integrations-ai-providers). Specrails detecta las CLI instaladas; si falta una herramienta necesaria, **Más información** muestra los comandos de instalación para tu sistema operativo y puedes volver a comprobarlo sin reiniciar.
 
-Si aparece un runtime ausente o una actualización pendiente, resuelve ese estado en Desktop antes de implementar. **Ajustes de Desktop → Actualizaciones → Specrails Core** muestra la versión de Core en uso y ofrece **Completar actualización** tras una actualización interrumpida; no intentes instalar Core a mano. Conserva el error mostrado: una vista vacía no demuestra que tus proyectos se hayan borrado.
+No hay ninguna cuenta que crear. El primer arranque muestra una pantalla de bienvenida con **Añade tu primer proyecto** y **Pruébalo en un proyecto de ejemplo**. Después, Desktop usa Core para preparar los archivos de flujo de tu proyecto: no hay un paquete de Core aparte que instalar ni un comando que ejecutar, y Core no incluye una suscripción a modelos.
 
-Siguiente: [añade tu proyecto](/docs/getting-started-adding-your-first-project).
+Si la configuración indica un runtime ausente o una actualización pendiente, resuelve ese estado en Desktop antes de lanzar implementaciones. **Ajustes ▸ Actualizaciones ▸ Specrails Core** muestra la versión de Core en uso y ofrece **Completar actualización** tras una actualización interrumpida; no intentes instalar Core a mano. Conserva el error mostrado: una vista vacía no demuestra que tus proyectos se hayan borrado.
+
+Siguiente: [prueba el proyecto de ejemplo](/docs/getting-started-try-the-sample-project) o [añade tu proyecto](/docs/getting-started-adding-your-first-project).

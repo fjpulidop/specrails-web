@@ -14,4 +14,6 @@ Claude 和 Codex 使用不同的适配器。不受支持的组合应在循环开
 
 rail 的提供商/模型选择控制其执行。角色 Profile 和按智能体路由取决于提供商以及 Desktop 在项目中安装的 Core 工作流；请检查生效的配置，而不是假定某个 Profile 会改变每一次调用。
 
+模板库中的 Freestyle 循环可以在每个 CLI 提供商和本地引擎上运行。从任务启动时，循环步骤会继承任务的提供商、模型和投入程度，除非某个步骤在循环编辑器中明确覆盖了它们。提供商连接在 **设置 → AI 提供商** 中管理。
+
 比较运行时，请保持相同的规格、仓库版本和验证标准。分别对待已报告、估算和不可用的成本。请参阅 [Profile](/docs/agents-profiles-and-the-balanced-default) 和[用量](/docs/insights-analytics-and-cost-tracking)。

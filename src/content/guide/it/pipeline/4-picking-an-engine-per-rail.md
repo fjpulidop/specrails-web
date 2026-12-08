@@ -14,4 +14,6 @@ Claude e Codex hanno adattatori diversi. Le combinazioni non supportate dovrebbe
 
 La scelta di provider/modello di un rail controlla la sua esecuzione. I profili dei ruoli e l’instradamento per agente dipendono dal provider e dal flusso di lavoro Core che Desktop ha installato nel progetto; esamina la configurazione effettiva invece di presumere che un profilo modifichi ogni chiamata.
 
+Il loop Freestyle della galleria funziona con ogni provider CLI e ogni motore locale. Per un lancio da una missione, i passaggi del loop ereditano provider, modello ed effort della missione, a meno che un passaggio non li sovrascriva esplicitamente nell’editor del loop. Le connessioni ai provider si gestiscono in **Impostazioni ▸ Provider di IA**.
+
 Quando confronti le esecuzioni, mantieni la stessa spec, la stessa revisione del repository e gli stessi criteri di verifica. Tratta separatamente costi riportati, stimati e non disponibili. Consulta [profili](/docs/agents-profiles-and-the-balanced-default) e [utilizzo](/docs/insights-analytics-and-cost-tracking).

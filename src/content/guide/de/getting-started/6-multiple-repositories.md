@@ -6,7 +6,7 @@ Nutzen Sie eine gemeinsame Spec, wenn ein Feature Repository-Grenzen überschrei
 
 ## Die Grenzen festlegen
 
-Fügen Sie die Repositories demselben Projekt hinzu, benennen Sie sie und wählen Sie für jedes den Integrations-Branch. Wählen Sie in der Spec die betroffenen Repositories aus. Ältere Specs ohne ausdrücklichen Umfang nutzen das Haupt-Repository. Ein Start kann Umfang hinzufügen, aber kein Repository weglassen, das seine Specs verlangen.
+Fügen Sie die Repositories unter **Projekteinstellungen ▸ Allgemein ▸ Repositories und Ordner** demselben Projekt hinzu, benennen Sie sie und wählen Sie für jedes den Integrations-Branch, zum Beispiel `staging`. Neue Rails und Missionen zweigen davon ab, und **Lokal integrieren** führt in ihn zusammen. Wählen Sie in der Spec die betroffenen Repositories aus. Ältere Specs ohne ausdrücklichen Umfang nutzen das Haupt-Repository. Ein Start kann Umfang hinzufügen, aber kein Repository weglassen, das seine Specs verlangen.
 
 Git-Worktrees werden für die ausgewählten Repositories vorbereitet, bevor die koordinierte Ausführung beginnt. Jede Dateireferenz und jede Auslieferung behält ihre Repository-Zuordnung. Eigene Shell-Schritte müssen in Läufen über mehrere Repositories ausdrücklich ein Repository als Ziel angeben.
 
@@ -20,4 +20,4 @@ Ein Mitglied zu ändern oder zu lösen ist gesperrt, solange Specs oder aktive A
 
 ## Mit Intent
 
-Ein [Intent](/docs/missions-intent-mode) kann ebenfalls in mehreren Repositories arbeiten, jedes in einem eigenen Worktree auf demselben Branch. **Übergeben** liefert einen PR pro Repository. Jede Beschreibung enthält einen Block „Part of a multi-repository change“, der die anderen Repositories mit den Links zu ihren PRs und „Merge after: …“ auflistet. Ein Repository vor denen zu mergen oder zu veröffentlichen, von denen es abhängt, wird abgelehnt; nach einer Bestätigung können Sie es erzwingen.
+Ein [Intent](/docs/missions-intent-mode) kann ebenfalls in mehreren Repositories arbeiten, jedes in einem eigenen Worktree auf demselben Branch. **Übergeben** liefert einen PR pro Repository. Jede Beschreibung enthält einen Block „Part of a multi-repository change“, der die anderen Repositories mit den Links zu ihren PRs und „Merge after: …“ auflistet. Ein Repository vor denen zu mergen oder zu veröffentlichen, von denen es abhängt, wird mit **Erst die Pull Requests mergen, von denen er abhängt** abgelehnt; nach einer Bestätigung können Sie es mit **Trotzdem ausliefern** dennoch erzwingen.

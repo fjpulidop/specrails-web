@@ -6,9 +6,15 @@ I tuoi repository e i dati locali di Specrails sono parti diverse dello spazio d
 
 ## Mantieni i due livelli
 
-I file sorgente restano nelle cartelle che hai registrato. Spec, artefatti di runtime, worktree e cronologia del progetto possono avere posizioni gestite distinte. La cartella dati predefinita di Specrails è `~/.specrails`; una configurazione esplicita dell’ambiente può cambiarla.
+I file sorgente restano nelle cartelle che hai registrato. Spec, artefatti di runtime, worktree e cronologia del progetto possono avere posizioni gestite distinte. La cartella dati predefinita di Specrails è `~/.specrails`; una configurazione esplicita dell’ambiente può cambiarla. **Impostazioni ▸ Info** mostra la posizione esatta del database. Specrails non riscrive il `.gitignore` del tuo repository né sparge al suo interno i propri file; l’eccezione voluta sono le tue spec OpenSpec, che vivono nel repository sotto `openspec/` per essere versionate e revisionate insieme al codice.
 
 Un progetto logico con più repository mantiene un unico backlog e un’unica identità di integrazione, pur conservando appartenenze ai repository separate. Aggiungere una cartella non importa la cronologia di un altro progetto.
+
+## Recupera spazio dai worktree conservati
+
+Ogni esecuzione di un rail lavora nel proprio worktree Git. Quando un’esecuzione si conclude, Specrails rimuove quel worktree solo se può dimostrare che non si perderebbe nulla; altrimenti lo conserva. **Impostazioni ▸ Archiviazione** elenca i worktree conservati di ogni progetto con dimensione, tempo di inattività e cosa si perderebbe rimuovendoli. Seleziona quelli indicati come privi di contenuti da perdere e scegli **Rimuovi**; i branch vengono conservati, a meno che tu non chieda anche di eliminare quelli che non contengono nulla di nuovo. I worktree con modifiche non salvate in un commit o con file che esistono solo lì non si possono selezionare.
+
+I file che Specrails aggiunge al worktree di un’esecuzione non finiscono mai nella pull request. Se uno è stato modificato durante l’esecuzione, viene spostato da parte invece che eliminato, e **File conservati fuori da una PR** nello stesso pannello elenca quelle cartelle così puoi esaminarle o eliminarle.
 
 ## Sposta o rimuovi con attenzione
 

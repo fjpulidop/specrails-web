@@ -6,7 +6,7 @@ La regolazione dei modelli dovrebbe migliorare una fase nota del tuo processo la
 
 ## Fai una modifica circoscritta
 
-Apri le impostazioni dei modelli disponibili per il provider, il rail o il ruolo che intendi modificare. Usa identificatori e valori di effort supportati. Se l’interfaccia non offre una capacità, non dare per scontato che aggiungere a un prompt un valore dal nome simile la attivi.
+Apri le impostazioni dei modelli disponibili per il provider, il rail o il ruolo che intendi modificare. In un profilo, ogni agente della catena ha un campo modello (per Claude, alias come `opus`, `sonnet` e `haiku`); lascialo vuoto per usare il valore predefinito del ruolo. Un buon metodo è usare **Duplica** sul profilo `default` per crearne, per esempio, `fast` e `max`, e cambiare solo i modelli che ti interessano. Usa identificatori e valori di effort supportati. Se l’interfaccia non offre una capacità, non dare per scontato che aggiungere a un prompt un valore dal nome simile la attivi.
 
 Verifica su quale ambito agisce l’impostazione: una conversazione, un passaggio dell’esecuzione o il profilo dei ruoli di un provider. Salva la modifica e controlla la configurazione effettiva all’esecuzione successiva.
 

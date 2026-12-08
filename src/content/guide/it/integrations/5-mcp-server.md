@@ -2,7 +2,7 @@
 
 # Dare all’agente strumenti che conoscono il progetto
 
-Specrails MCP espone strumenti strutturati per il contesto del progetto, le spec, i rail, i loop, le consegne e l’osservazione. L’agente della missione li usa per far funzionare l’applicazione con uno stato registrato.
+Specrails MCP espone strumenti strutturati per il contesto del progetto, le spec, i rail, i loop, le consegne e l’osservazione. L’agente della missione li usa per far funzionare l’applicazione con uno stato registrato, e assistenti esterni come Claude Code o Codex possono usarli per guidare Specrails dall’esterno dell’app.
 
 ## Collegare Claude Code o Codex
 
@@ -14,7 +14,15 @@ specrails-desktop mcp connect --client claude   # o codex
 
 Specrails si aggiunge alla configurazione del client, conserva un backup del file, non scrive alcun token di accesso e verifica subito la connessione. Ripeterlo non fa danni. Poi apri una nuova sessione di Claude Code o Codex. **Copia comando** mostra il comando del client se preferisci eseguirlo tu. Per altri assistenti, usa **Copia configurazione**.
 
-Se qualcosa non funziona, esegui `specrails-desktop mcp doctor`. Controlla l’app, il file del token di accesso, il bridge e il Node che lo esegue, la voce di ogni client e una connessione reale, e indica la soluzione per ogni problema. Non cambia niente. Dopo un aggiornamento di Node, fai di nuovo clic su **Collega** se il tuo assistente non trova più Specrails.
+`specrails-desktop mcp status` mostra quali client sono installati e collegati. Se qualcosa non funziona, esegui `specrails-desktop mcp doctor`. Controlla l’app, il file del token di accesso, il bridge e il Node che lo esegue, la voce di ogni client e una connessione reale, e indica la soluzione per ogni problema. Non cambia niente. Dopo un aggiornamento di Node, fai di nuovo clic su **Collega** se il tuo assistente non trova più Specrails.
+
+## Decidere cosa può fare un assistente
+
+**Impostazioni ▸ MCP** tiene gli assistenti collegati sotto quattro livelli di permesso. **Lettura** è sempre attivo; **Scrittura**, **Avvio IA** (lanciare rail ed esecuzioni che costano denaro) e **Distruttivo** sono attivi per impostazione predefinita, e puoi disattivarne qualsiasi. Una chiamata che richiede un livello disattivato viene rifiutata con un messaggio che lo nomina. Questi livelli valgono solo per gli assistenti esterni; l’agente della missione ha i propri livelli di permesso.
+
+**Chiedi prima di spendere** (nello stesso pannello) è l’importo oltre il quale un assistente deve chiederti conferma prima di avviare un lavoro a pagamento; merge, pull request ed eliminazioni chiedono sempre. Con **Strumenti MCP semplificati** attivo (impostazione predefinita), gli assistenti ricevono un insieme compatto di 15 strumenti come `specrails_overview`, `specrails_inbox`, `specrails_specs`, `specrails_rails`, `specrails_runs` e `specrails_wait`, con i passi successivi suggeriti e risposte nella tua lingua. Le missioni di Specrails usano sempre questo insieme.
+
+Ogni decisione ti arriva come un breve menu con l’opzione consigliata per prima. Prima di qualsiasi azione irreversibile, o di un lavoro a pagamento oltre il tuo limite, l’assistente mostra un’anteprima e chiede; il tuo sì vale solo per quell’azione esatta. Il server MCP vive dentro l’app e ascolta solo sul tuo computer, quindi Specrails deve essere in esecuzione; chiudere la finestra lo lascia in esecuzione nell’area di notifica.
 
 ## Solo per agenti: collegare il tuo client
 

@@ -8,7 +8,7 @@ Les agents personnalisés regroupent un rôle ou un ensemble d’instructions r�
 
 Décrivez les entrées qu’il peut examiner, le travail qu’il doit accomplir et les preuves qu’il doit rendre. Séparez les faits du projet des instructions, et gardez les références rattachées au bon dépôt.
 
-Utilisez le catalogue pris en charge et la configuration du fournisseur. La disponibilité et l’invocation diffèrent selon les fournisseurs ; un fichier Markdown seul ne prouve pas qu’un rôle a été installé ou appelé.
+**Agents ▸ Catalogue** liste les rôles de base définis par Core et vos agents personnalisés, nommés `custom-*`. Les agents personnalisés sont des fichiers de votre dépôt (`.claude/agents/custom-*.md`) : en committer un le partage avec votre équipe ; leur modèle se configure par projet dans les profils. Utilisez le catalogue pris en charge et la configuration du fournisseur. La disponibilité et l’invocation diffèrent selon les fournisseurs ; un fichier Markdown seul ne prouve pas qu’un rôle a été installé ou appelé.
 
 ## Tester un passage de relais utile
 

@@ -4,6 +4,10 @@
 
 O Specrails e este site oferecem traduções da interface em inglês, espanhol, francês, alemão, português, italiano, chinês e japonês.
 
+## Escolher o idioma
+
+No primeiro arranque, o Specrails segue o idioma do seu sistema operativo. Para escolher outro, abra **Definições ▸ Aparência ▸ Idioma**; a interface muda de imediato, sem reiniciar, e mantém a sua escolha a partir daí. As datas seguem o idioma escolhido. Uma etiqueta acabada de criar pode aparecer brevemente em inglês até a sua tradução ser publicada.
+
 ## Separar o idioma do conteúdo do projeto
 
 Mudar a interface não traduz automaticamente o código-fonte, as specs existentes nem as respostas do fornecedor. Indique o idioma de resposta pretendido quando isso for importante para a missão e mantenha os identificadores técnicos inalterados.
@@ -12,6 +16,4 @@ As explicações de ficheiros geradas registam o seu idioma e os metadados da ge
 
 ## Ler a documentação atual
 
-O guia usa artigos traduzidos atuais quando existem. Caso contrário, abre explicitamente o artigo atual em inglês, mantendo a navegação no idioma que selecionou. Isto evita apresentar uma tradução antiga como instruções para o produto de hoje.
-
-O inglês e o espanhol cobrem o guia atual completo; os outros idiomas incluem os percursos essenciais de introdução, primeira missão e entrega.
+O guia completo está disponível nos oito idiomas. Se alguma vez uma tradução ficar atrás do produto atual, o guia abre em vez dela o artigo atual em inglês e indica-o, mantendo a navegação no idioma que selecionou. Isto evita apresentar uma tradução antiga como instruções para o produto de hoje.

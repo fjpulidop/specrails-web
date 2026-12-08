@@ -6,9 +6,13 @@ Ein Projekt ist ein logisches Produkt mit einem gemeinsamen Backlog. Es kann ein
 
 ## Das Projekt anlegen
 
-Öffnen Sie **Projekt hinzufügen**, wählen Sie den Hauptordner und geben Sie dem Projekt einen gut erkennbaren Namen. Fügen Sie die anderen Ordner des Produkts hinzu und schließen Sie dann die Prüfung der Voraussetzungen ab. Desktop bereitet das Projekt mit seiner eingebauten Engine Specrails Core vor; Sie müssen keinen Einrichtungsbefehl ausführen. Ein neues Projekt funktioniert sofort. Agenten, die auf seinen Code zugeschnitten sind, einzurichten ist optional.
+Wählen Sie auf dem Willkommensbildschirm **Erstes Projekt hinzufügen** oder in der Seitenleiste **Projekt hinzufügen**. Wählen Sie den Hauptordner (die Wurzel Ihres Repositorys) und optional einen gut erkennbaren Namen; ohne Namen verwendet Specrails den Ordnernamen. Eine kurze Prüfung bestätigt zuerst die benötigten Tools: Fehlt etwas Wesentliches, bleibt **Hinzufügen** deaktiviert, und **Mehr Infos** zeigt, wie Sie es installieren.
 
-Für ein bestehendes Projekt nutzen Sie **Projekteinstellungen → Allgemein → Repositories und Ordner**. Repository-Namen helfen, Pfade wie `frontend/src/index.ts` und `api/src/index.ts` zu unterscheiden; stabile Mitglieds-IDs halten ihren Kontext getrennt.
+Es gibt keinen Einrichtungsassistenten und keinen Befehl, den Sie ausführen müssen. Das Projekt erscheint sofort in der Seitenleiste, und Sie können es gleich öffnen. Im Hintergrund bereitet Desktop mit seiner eingebauten Engine Specrails Core den Arbeitsbereich des Projekts vor: Ein kleiner pulsierender Punkt in der Projektzeile zeigt die Arbeit an und verschwindet, wenn alles bereit ist. Scheitert die Vorbereitung für einen Anbieter, funktioniert das Projekt mit den anderen trotzdem; ein bernsteinfarbener Punkt erscheint, und ein Klick darauf versucht es erneut.
+
+Missionen, Intent und Specs funktionieren sofort. Ihr Repository wird durch diese Vorbereitung nicht verändert: Specrails legt seine eigenen Dateien in seinem Datenverzeichnis ab (siehe [wo Ihre Daten liegen](/docs/settings-where-your-data-lives)).
+
+Für ein bestehendes Projekt nutzen Sie **Projekteinstellungen ▸ Allgemein ▸ Repositories und Ordner**, um die anderen Ordner des Produkts hinzuzufügen und für jedes Repository den Integrations-Branch zu wählen. Repository-Namen helfen, Pfade wie `frontend/src/index.ts` und `api/src/index.ts` zu unterscheiden; stabile Mitglieds-IDs halten ihren Kontext getrennt.
 
 ## Den Implementierungsumfang wählen
 
@@ -20,4 +24,4 @@ Das Projekt besitzt sein Backlog und seine Integrationen. Einen Ordner hinzuzuf�
 
 Sie können einem neuen Projekt ein Repository hinzufügen, das ein anderes Projekt bereits nutzt. Die Projekte sind unabhängig: Jedes hat eigene Specs, Läufe, Einstellungen und einen eigenen Specrails-Arbeitsbereich. Nur der Code-Checkout wird geteilt. Wenn Sie ein Projekt entfernen, bleiben die anderen unverändert.
 
-Weiter: [Arbeit über mehrere Repositories](/docs/getting-started-multiple-repositories) und [Ihre erste Mission](/docs/missions-first-mission).
+Weiter: [sich zurechtfinden](/docs/getting-started-the-dashboard-tour), [Arbeit über mehrere Repositories](/docs/getting-started-multiple-repositories) und [Ihre erste Mission](/docs/missions-first-mission).

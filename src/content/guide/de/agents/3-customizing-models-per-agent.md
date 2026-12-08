@@ -6,7 +6,7 @@ Die Abstimmung von Modellen sollte eine bekannte Phase Ihres Prozesses verbesser
 
 ## Eine begrenzte Änderung vornehmen
 
-Öffnen Sie die verfügbaren Modelleinstellungen für den Anbieter, die Rail oder die Rolle, die Sie ändern möchten. Verwenden Sie unterstützte Bezeichner und Aufwandswerte. Bietet die Oberfläche eine Fähigkeit nicht an, nehmen Sie nicht an, dass ein ähnlich benannter Wert in einem Prompt sie aktiviert.
+Öffnen Sie die verfügbaren Modelleinstellungen für den Anbieter, die Rail oder die Rolle, die Sie ändern möchten. In einem Profil hat jeder Agent der Kette ein Modellfeld (bei Claude Aliasse wie `opus`, `sonnet` und `haiku`); lassen Sie es leer, gilt der Standard der Rolle. Bewährt hat sich, das Profil `default` zu **Duplizieren**, etwa zu `fast` und `max`, und nur die Modelle zu ändern, die Sie wirklich ändern wollen. Verwenden Sie unterstützte Bezeichner und Aufwandswerte. Bietet die Oberfläche eine Fähigkeit nicht an, nehmen Sie nicht an, dass ein ähnlich benannter Wert in einem Prompt sie aktiviert.
 
 Prüfen Sie, welchen Bereich die Einstellung betrifft: eine Unterhaltung, einen Ausführungsschritt oder das Rollenprofil eines Anbieters. Speichern Sie die Änderung und prüfen Sie beim nächsten Lauf die wirksame Konfiguration.
 

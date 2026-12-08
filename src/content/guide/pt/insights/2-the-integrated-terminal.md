@@ -4,6 +4,10 @@
 
 O terminal integrado dá-lhe uma shell local ao lado da missão. É uma ferramenta de trabalho, separada do histórico de processos em segundo plano registado pelo agente.
 
+## Abri-lo
+
+Prima **Cmd+J** (**Ctrl+J** no Windows e no Linux) ou use o botão na extremidade direita da barra de estado. Pode manter até dez sessões por projeto, cada uma no seu separador, que pode renomear. Começam na pasta do projeto com o perfil da sua shell e continuam a correr quando esconde o painel, muda de separador ou muda de projeto; só fechar uma sessão a termina. O estado do painel é lembrado por projeto, e **Cmd+F** pesquisa o histórico do terminal.
+
 ## Confirmar o diretório
 
 Verifique o projeto, o repositório e o diretório atual selecionados antes de executar um comando. Num projeto com vários repositórios, caminhos relativos parecidos podem referir-se a código diferente. Um separador de terminal não segue automaticamente um worktree de entrega nem outro repositório selecionado noutro sítio.

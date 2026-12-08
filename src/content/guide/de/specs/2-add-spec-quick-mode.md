@@ -8,7 +8,9 @@ Quick macht aus einer fokussierten Anfrage einen Entwurf, den Sie prüfen könne
 
 ## Mit einem beobachtbaren Ergebnis beginnen
 
-Öffnen Sie **Spec hinzufügen** im aktiven Projekt. Beschreiben Sie in Quick, wer die Änderung braucht, was passieren soll und wie Sie es prüfen werden. Fügen Sie relevante Einschränkungen hinzu und wählen Sie die Ziel-Repositories. Senden Sie die Anfrage ab und warten Sie auf den Entwurf.
+Öffnen Sie **Spec hinzufügen** im aktiven Projekt. Beschreiben Sie in Quick, wer die Änderung braucht, was passieren soll und wie Sie es prüfen werden. Fügen Sie relevante Einschränkungen hinzu und wählen Sie die Ziel-Repositories. Senden Sie die Anfrage ab und warten Sie auf den Entwurf; ein kleiner Toast zeigt die verstrichene Zeit und bietet **Anzeigen** an, sobald er fertig ist.
+
+Standardmäßig schreibt Quick allein aus Ihrer Beschreibung. Mit dem Kontextregler kann es zuerst Ihre bestehenden Specs, Ihre OpenSpec-Specs oder die ganze Codebasis lesen; das dauert länger, verankert die Spec aber in echtem Code. Hängen Sie Mockups oder Briefings an, wenn sie helfen. **Mit Contract Layer anreichern** ergänzt exakte Namen, Datenstrukturen, Invarianten und die zu ändernden Dateien; die Option ist standardmäßig aus und wird pro Projekt gespeichert.
 
 Prüfen Sie Titel, Beschreibung, Akzeptanzkriterien und Repository-Umfang. Korrigieren Sie erfundene Annahmen vor dem Speichern. Erstellungsfehler hinterlassen eine Aktion zum erneuten Versuchen; sie sind keine erfolgreichen Speichervorgänge.
 
