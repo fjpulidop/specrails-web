@@ -60,6 +60,7 @@
     --companion-success:     145 52% 56%;  /* success                */
     --companion-warning:     36 85% 62%;   /* warning                */
     --companion-danger:      0 72% 68%;    /* danger                 */
+    --companion-info:        205 80% 66%;  /* info / running (app: #63B4EE) */
     --companion-fg:          0 0% 93%;     /* #ededed textPrimary    */
     --companion-muted:       0 0% 64%;     /* #a3a3a3 textMuted      */
     --companion-border:      0 0% 18%;     /* #2e2e2e border         */
@@ -168,6 +169,7 @@
     --companion-success:     148 70% 30%;  /* #178249 */
     --companion-warning:     35 92% 38%;   /* #BA7008 */
     --companion-danger:      0 72% 44%;    /* #C11F1F */
+    --companion-info:        205 58% 40%;  /* #2B70A1 */
     --companion-fg:          226 21% 12%;  /* #181B25 */
     --companion-muted:       228 10% 38%;  /* #575B6B */
     --companion-border:      229 15% 86%;  /* #D6D8E1 */

@@ -2320,83 +2320,171 @@
       "category": "integrations",
       "translations": {
         "en": {
-          "title": "Continue from Companion",
-          "description": "Companion connects your phone or tablet to a running Desktop. The desktop machine still owns the repositories, provider sessions and execution.",
+          "title": "The mobile companion",
+          "description": "Specrails Companion is the phone and tablet app for your Specrails Desktop. From it you decide deliveries, answer what needs you, follow and steer missions as the agent writes, recover runs and start the next piece of work. It is a remote for your own Desktop: the work still runs on your computer.",
           "headings": [
-            "Pair with the right access",
-            "Follow supported work",
-            "Connection and privacy",
-            "Specs, rails and files"
+            "Before you start",
+            "Pair your phone",
+            "Find your way around",
+            "What you can do from the phone",
+            "Home",
+            "Missions",
+            "Board and rails",
+            "Runs",
+            "Needs you and deliveries",
+            "Project options",
+            "Tablets",
+            "Permissions",
+            "Away from your Wi-Fi",
+            "Troubleshooting",
+            "Good to know"
           ]
         },
         "es": {
-          "title": "Continúa desde Companion",
-          "description": "Companion conecta el móvil o la tableta con un Desktop en ejecución. Los repositorios, sesiones de proveedores y ejecuciones siguen en el ordenador.",
+          "title": "La app complementaria móvil",
+          "description": "Specrails Companion es la app para móvil y tableta de tu Specrails Desktop. Desde ella decides entregas, respondes a lo que te necesita, sigues y reconduces misiones mientras el agente escribe, recuperas ejecuciones y lanzas el siguiente trabajo. Es un mando para tu propio Desktop: el trabajo sigue ejecutándose en tu ordenador.",
           "headings": [
-            "Empareja con el acceso adecuado",
-            "Sigue el trabajo compatible",
-            "Conexión y privacidad",
-            "Specs, rails y archivos"
+            "Antes de empezar",
+            "Emparejar el móvil",
+            "Moverte por la app",
+            "Qué puedes hacer desde el móvil",
+            "Inicio",
+            "Misiones",
+            "Tablero y rails",
+            "Ejecuciones",
+            "Lo que te necesita y las entregas",
+            "Opciones del proyecto",
+            "Tabletas",
+            "Permisos",
+            "Fuera de tu Wi-Fi",
+            "Si algo falla",
+            "Bueno saberlo"
           ]
         },
         "fr": {
-          "title": "Continuer depuis Companion",
-          "description": "Companion connecte votre téléphone ou votre tablette à un Desktop en cours d’exécution. La machine de bureau reste propriétaire des dépôts, des sessions de fournisseur et de l’exécution.",
+          "title": "Le compagnon mobile",
+          "description": "Specrails Companion est l'app pour téléphone et tablette de votre Specrails Desktop. Vous y décidez des livraisons, répondez à ce qui vous attend, suivez et orientez des missions pendant que l'agent écrit, récupérez des exécutions et lancez le travail suivant. C'est une télécommande pour votre propre Desktop : le travail tourne toujours sur votre ordinateur.",
           "headings": [
-            "Appairer avec le bon accès",
-            "Suivre le travail pris en charge",
-            "Connexion et confidentialité",
-            "Specs, rails et fichiers"
+            "Avant de commencer",
+            "Appairer votre téléphone",
+            "Se repérer dans l'app",
+            "Ce que vous pouvez faire depuis le téléphone",
+            "Accueil",
+            "Missions",
+            "Tableau et rails",
+            "Exécutions",
+            "Ce qui vous attend et les livraisons",
+            "Options du projet",
+            "Tablettes",
+            "Permissions",
+            "Loin de votre Wi-Fi",
+            "En cas de problème",
+            "À garder à l'esprit"
           ]
         },
         "de": {
-          "title": "Mit Companion weiterarbeiten",
-          "description": "Companion verbindet Ihr Smartphone oder Tablet mit einem laufenden Desktop. Repositories, Anbietersitzungen und Ausführung bleiben auf dem Desktop-Rechner.",
+          "title": "Der mobile Companion",
+          "description": "Specrails Companion ist die Smartphone- und Tablet-App zu deinem Specrails Desktop. Damit entscheidest du über Lieferungen, beantwortest, was dich braucht, verfolgst und steuerst Missionen, während der Agent schreibt, rettest Ausführungen und startest die nächste Arbeit. Sie ist eine Fernbedienung für deinen eigenen Desktop: Die Arbeit läuft weiter auf deinem Computer.",
           "headings": [
-            "Mit dem richtigen Zugriff koppeln",
-            "Unterstützter Arbeit folgen",
-            "Verbindung und Datenschutz",
-            "Specs, Rails und Dateien"
+            "Bevor du anfängst",
+            "Das Smartphone koppeln",
+            "Dich in der App zurechtfinden",
+            "Was du vom Smartphone aus tun kannst",
+            "Startseite",
+            "Missionen",
+            "Board und Rails",
+            "Ausführungen",
+            "Was dich braucht und Lieferungen",
+            "Projektoptionen",
+            "Tablets",
+            "Berechtigungen",
+            "Unterwegs, außerhalb deines WLANs",
+            "Wenn etwas nicht klappt",
+            "Gut zu wissen"
           ]
         },
         "pt": {
-          "title": "Continuar a partir do Companion",
-          "description": "O Companion liga o seu telemóvel ou tablet a um Desktop em execução. A máquina de secretária continua a ser dona dos repositórios, das sessões dos fornecedores e da execução.",
+          "title": "A companion móvel",
+          "description": "O Specrails Companion é a app para telemóvel e tablet do seu Specrails Desktop. Com ela decide entregas, responde ao que precisa de si, acompanha e orienta missões enquanto o agente escreve, recupera execuções e inicia o trabalho seguinte. É um comando para o seu próprio Desktop: o trabalho continua a correr no seu computador.",
           "headings": [
-            "Emparelhar com o acesso certo",
-            "Acompanhar o trabalho suportado",
-            "Ligação e privacidade",
-            "Specs, rails e ficheiros"
+            "Antes de começar",
+            "Emparelhar o telemóvel",
+            "Orientar-se na app",
+            "O que pode fazer a partir do telemóvel",
+            "Início",
+            "Missões",
+            "Quadro e rails",
+            "Execuções",
+            "O que precisa de si e as entregas",
+            "Opções do projeto",
+            "Tablets",
+            "Permissões",
+            "Longe do seu Wi-Fi",
+            "Se algo não funcionar",
+            "Bom saber"
           ]
         },
         "it": {
-          "title": "Continuare da Companion",
-          "description": "Companion collega il tuo telefono o tablet a un Desktop in esecuzione. Il computer desktop continua a possedere i repository, le sessioni del provider e l’esecuzione.",
+          "title": "La companion mobile",
+          "description": "Specrails Companion è l'app per telefono e tablet del tuo Specrails Desktop. Da lì decidi le consegne, rispondi a ciò che ti aspetta, segui e guidi le missioni mentre l'agente scrive, recuperi le esecuzioni e avvii il lavoro successivo. È un telecomando per il tuo Desktop: il lavoro continua a girare sul tuo computer.",
           "headings": [
-            "Associa con l’accesso giusto",
-            "Segui il lavoro supportato",
-            "Connessione e privacy",
-            "Spec, rail e file"
+            "Prima di iniziare",
+            "Associare il telefono",
+            "Orientarsi nell'app",
+            "Cosa puoi fare dal telefono",
+            "Home",
+            "Missioni",
+            "Board e rail",
+            "Esecuzioni",
+            "Ciò che ti aspetta e le consegne",
+            "Opzioni del progetto",
+            "Tablet",
+            "Permessi",
+            "Lontano dal tuo Wi-Fi",
+            "Se qualcosa non va",
+            "Buono a sapersi"
           ]
         },
         "zh": {
-          "title": "在 Companion 上继续工作",
-          "description": "Companion 将你的手机或平板连接到正在运行的 Desktop。仓库、提供商会话和执行仍由桌面电脑负责。",
+          "title": "移动伴侣应用",
+          "description": "Specrails Companion 是 Specrails Desktop 的手机和平板应用。你可以用它决定交付、处理需要你的事项、在智能体写作时跟进和调整任务、恢复执行，并开始下一项工作。它是你自己那台 Desktop 的遥控器：工作仍然在你的电脑上运行。",
           "headings": [
-            "以合适的权限配对",
-            "跟踪受支持的工作",
-            "连接和隐私",
-            "规格、rail 和文件"
+            "开始之前",
+            "配对手机",
+            "熟悉应用",
+            "在手机上可以做什么",
+            "首页",
+            "任务",
+            "看板与 rail",
+            "执行",
+            "需要你处理的事项与交付",
+            "项目选项",
+            "平板",
+            "权限",
+            "离开你的 Wi-Fi 时",
+            "故障排查",
+            "须知"
           ]
         },
         "ja": {
-          "title": "Companion から続ける",
-          "description": "Companion は、スマートフォンやタブレットを実行中の Desktop に接続します。リポジトリ、プロバイダーのセッション、実行は、引き続きデスクトップのマシンが持ちます。",
+          "title": "モバイルコンパニオン",
+          "description": "Specrails Companion は、Specrails Desktop のスマートフォン・タブレット用アプリです。納品を判断し、対応が必要なことに答え、エージェントが書いている最中のミッションを追いかけて向きを変え、実行を立て直し、次の作業を始められます。あなた自身の Desktop のリモコンであり、作業はこれまでどおりあなたのコンピューターで動きます。",
           "headings": [
-            "適切なアクセス権でペアリングする",
-            "サポートされた作業を追う",
-            "接続とプライバシー",
-            "スペック、レール、ファイル"
+            "始める前に",
+            "スマホをペアリングする",
+            "アプリの歩き方",
+            "スマホでできること",
+            "ホーム",
+            "ミッション",
+            "ボードと rail",
+            "実行",
+            "対応が必要なことと納品",
+            "プロジェクトのオプション",
+            "タブレット",
+            "権限",
+            "Wi-Fi の外から",
+            "うまくいかないとき",
+            "知っておくとよいこと"
           ]
         }
       }

@@ -1,19 +1,65 @@
-import { ArrowRight, ArrowUpRight, BellRing, GitPullRequestDraft, Navigation, Reply, Smartphone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, LockKeyhole, Monitor, QrCode, ShieldCheck, Tablet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { CompanionDemo } from "@/components/demos/CompanionDemo";
-import { COMPANION_COPY } from "@/lib/companion-copy";
+import { SpecrailsLogo } from "@/components/SpecrailsLogo";
+import { COMPANION_COPY, type CompanionMoment } from "@/lib/companion-copy";
 import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
 import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
+import { cn } from "@/lib/utils";
 
-// One icon per COMPANION_DEMO_COPY bullet, in order.
-const bulletIcons = [BellRing, Reply, Navigation, GitPullRequestDraft];
+/** Bump when the screenshots under public/companion/ are regenerated. */
+export const COMPANION_SCREENS_VERSION = "20261208";
+
+/** Real app screens (demo data), in the order of `COMPANION_COPY.moments`. */
+const momentScreens = ["delivery", "inbox", "mission", "recover"] as const;
+/** In the order of `COMPANION_COPY.more`. */
+const moreScreens = ["rails", "search", "analytics"] as const;
+/** In the order of `COMPANION_COPY.how`. */
+const howIcons = [QrCode, LockKeyhole, ShieldCheck, Monitor];
+
+function screenSrc(name: string) {
+  return `/companion/screen-${name}.webp?v=${COMPANION_SCREENS_VERSION}`;
+}
+
+/** A real Companion screenshot in a quiet device frame (1206×2622 sources). */
+function PhoneShot({ name, alt, className }: { name: string; alt: string; className?: string }) {
+  return (
+    <div
+      className={cn(
+        "rounded-[1.9rem] border border-border bg-surface-2 p-1.5 shadow-xl",
+        className,
+      )}
+    >
+      <img
+        src={screenSrc(name)}
+        alt={alt}
+        width={603}
+        height={1311}
+        loading="lazy"
+        decoding="async"
+        className="block h-auto w-full rounded-[1.5rem] bg-background"
+      />
+    </div>
+  );
+}
+
+function Moment({ moment, screen }: { moment: CompanionMoment; screen: string }) {
+  return (
+    <li className="flex w-[68vw] max-w-[17rem] shrink-0 snap-start flex-col sm:w-auto sm:max-w-none">
+      <PhoneShot name={screen} alt={moment.alt} />
+      <h4 className="mt-5 text-pretty font-medium">{moment.title}</h4>
+      <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{moment.body}</p>
+    </li>
+  );
+}
 
 /**
- * Landing section for Specrails Companion: the localized pitch next to a
- * playable replica of the phone app. Drop-in replacement for
- * `CompanionShowcase` (same anchor, copy and CTAs).
+ * Specrails Companion: the pitch next to a playable replica of the phone app,
+ * then the real app's screens. On the landing (`#companion`) it shows four
+ * moments; standalone (`/companion`) it adds the rest of the app and how
+ * pairing and the connection work.
  */
 export function CompanionSection({ standalone = false }: { standalone?: boolean }) {
   const { languageId } = useI18n();
@@ -25,6 +71,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
   return (
     <section
       id="companion"
+      aria-labelledby="companion-heading"
       className={
         standalone
           ? "relative mx-auto max-w-6xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40"
@@ -33,37 +80,20 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
     >
       <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-16">
         <div className="min-w-0">
-          <p className="mb-5 flex items-center gap-2 font-mono text-xs text-brand-violet">
-            <Smartphone className="h-4 w-4" aria-hidden="true" />
-            Specrails Companion
+          <p className="mb-6 flex items-center gap-2.5 text-sm font-medium text-foreground">
+            <SpecrailsLogo height={13} className="text-foreground" />
+            <span>Companion</span>
           </p>
-          <Heading className="text-balance max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+          <Heading
+            id="companion-heading"
+            className="text-balance max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl"
+          >
             {c.companionTitle}
           </Heading>
           <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">
             {c.companionBody}
           </p>
-          <p className="mt-3 max-w-xl text-pretty text-sm text-foreground">{companion.caption}</p>
-
-          <h3 className="mt-9 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            {demo.bulletsTitle}
-          </h3>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {demo.bullets.map((bullet, index) => {
-              const Icon = bulletIcons[index];
-              return (
-                <li
-                  key={index}
-                  className="flex items-start gap-3 rounded-card border border-border bg-surface-1 p-4 text-sm leading-snug"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-violet/10 text-brand-violet">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="pt-1.5">{bullet}</span>
-                </li>
-              );
-            })}
-          </ul>
+          <p className="mt-4 max-w-xl text-pretty text-base font-medium text-foreground">{companion.caption}</p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild className="h-12 rounded-full px-6">
@@ -82,20 +112,19 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
           {standalone ? null : (
             <Link
               to="/companion"
-              className="mt-5 inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-brand-violet focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-violet"
+              className="mt-5 inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-violet"
             >
               {companion.discover}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           )}
-          <p className="mt-5 max-w-xl text-xs leading-relaxed text-muted-foreground">{c.companionNote}</p>
+          <p className="mt-6 max-w-xl text-pretty text-xs leading-relaxed text-muted-foreground">
+            {c.companionNote}
+          </p>
         </div>
 
         <div className="relative min-w-0">
-          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <span className="absolute left-1/2 top-[18%] h-72 w-72 -translate-x-1/2 rounded-full bg-brand-cyan/15 blur-3xl" />
-            <span className="absolute bottom-[12%] right-[8%] h-56 w-56 rounded-full bg-brand-violet/15 blur-3xl" />
-          </div>
+          <p className="mb-3 text-center font-mono text-xs text-muted-foreground">{companion.demoTitle}</p>
           <CompanionDemo
             className="relative"
             labels={{
@@ -108,6 +137,73 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
           />
         </div>
       </div>
+
+      <div className="mt-20 border-t border-border pt-12 sm:mt-24">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+          <h3 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
+            {companion.screensTitle}
+          </h3>
+          <p className="text-xs text-muted-foreground">{companion.screensNote}</p>
+        </div>
+        <ul
+          className="-mx-5 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
+        >
+          {companion.moments.map((moment, index) => (
+            <Moment key={momentScreens[index]} moment={moment} screen={momentScreens[index]} />
+          ))}
+        </ul>
+      </div>
+
+      {standalone ? (
+        <>
+          <div className="mt-20 border-t border-border pt-12 sm:mt-24">
+            <h3 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{companion.moreTitle}</h3>
+            <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:max-w-4xl">
+              {companion.more.map((moment, index) => (
+                <Moment key={moreScreens[index]} moment={moment} screen={moreScreens[index]} />
+              ))}
+            </ul>
+            <p className="mt-10 flex max-w-2xl items-start gap-3 text-pretty text-sm leading-relaxed text-muted-foreground">
+              <Tablet className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
+              {companion.tablet}
+            </p>
+          </div>
+
+          <div className="mt-20 border-t border-border pt-12 sm:mt-24">
+            <h3 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{companion.howTitle}</h3>
+            <ul className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2">
+              {companion.how.map((item, index) => {
+                const Icon = howIcons[index] ?? Monitor;
+                return (
+                  <li key={item.title} className="flex gap-4">
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-foreground" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <h4 className="text-pretty font-medium">{item.title}</h4>
+                      <p className="mt-2 max-w-prose text-pretty text-sm leading-relaxed text-muted-foreground">
+                        {item.body}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-12 flex flex-wrap gap-3">
+              <Button asChild className="h-12 rounded-full px-6">
+                <a href="/companion-app/">
+                  {c.companionCta}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </Button>
+              <Button asChild variant="outline" className="h-12 rounded-full px-6">
+                <Link to="/docs/integrations-mobile-companion">
+                  {c.learn}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </>
+      ) : null}
     </section>
   );
 }

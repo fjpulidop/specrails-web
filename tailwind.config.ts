@@ -105,6 +105,7 @@ export default {
           success: "hsl(var(--companion-success))",
           warning: "hsl(var(--companion-warning))",
           danger: "hsl(var(--companion-danger))",
+          info: "hsl(var(--companion-info))",
           fg: "hsl(var(--companion-fg))",
           muted: "hsl(var(--companion-muted))",
           border: "hsl(var(--companion-border))",
