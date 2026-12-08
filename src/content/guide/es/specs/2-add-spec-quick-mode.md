@@ -8,7 +8,9 @@ Quick convierte una petición concreta en un borrador revisable. Raw permite esc
 
 ## Empieza por un resultado comprobable
 
-Abre Añadir spec en el proyecto activo. En Quick, explica quién necesita el cambio, qué debe ocurrir y cómo lo comprobarás. Añade restricciones y selecciona los repositorios objetivo. Envía la petición y espera el borrador.
+Abre Añadir spec en el proyecto activo. En Quick, explica quién necesita el cambio, qué debe ocurrir y cómo lo comprobarás. Añade restricciones y selecciona los repositorios objetivo. Envía la petición y espera el borrador; un pequeño aviso muestra el tiempo transcurrido y ofrece **Ver** cuando está listo.
+
+Por defecto, Quick escribe solo a partir de tu descripción. El control deslizante de contexto le permite leer antes tus specs existentes, tus specs de OpenSpec o todo el código; tarda más, pero ancla la spec en código real. Adjunta maquetas o briefs cuando ayuden. **Enriquecer con Contract Layer** añade nombres exactos, formas de datos, invariantes y los archivos que hay que tocar; está desactivado por defecto y se recuerda por proyecto.
 
 Revisa título, descripción, criterios de aceptación y alcance. Corrige las suposiciones inventadas antes de guardar. Un error de generación permite reintentar; no equivale a un guardado correcto.
 

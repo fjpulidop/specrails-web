@@ -8,7 +8,9 @@ Quick transforme une demande ciblée en un brouillon que vous pouvez examiner. R
 
 ## Partir d’un résultat observable
 
-Ouvrez Ajouter une spec dans le projet actif. En mode Quick, décrivez qui a besoin du changement, ce qui doit se passer et comment vous le vérifierez. Ajoutez les contraintes pertinentes et choisissez les dépôts cibles. Envoyez la demande et attendez le brouillon.
+Ouvrez Ajouter une spec dans le projet actif. En mode Quick, décrivez qui a besoin du changement, ce qui doit se passer et comment vous le vérifierez. Ajoutez les contraintes pertinentes et choisissez les dépôts cibles. Envoyez la demande et attendez le brouillon ; un petit toast affiche le temps écoulé et propose **Voir** quand il est prêt.
+
+Par défaut, Quick rédige à partir de votre seule description. Le curseur de contexte lui permet de lire d’abord vos specs existantes, vos specs OpenSpec ou tout le code ; c’est plus long, mais la spec s’appuie alors sur le vrai code. Joignez des maquettes ou des briefs quand ils aident. **Enrichir avec le Contract Layer** ajoute des noms exacts, des formes de données, des invariants et les fichiers à toucher ; l’option est désactivée par défaut et mémorisée par projet.
 
 Vérifiez son titre, sa description, ses critères d’acceptation et son périmètre de dépôts. Corrigez les hypothèses inventées avant d’enregistrer. Les erreurs de génération laissent une action pour réessayer ; ce ne sont pas des enregistrements réussis.
 

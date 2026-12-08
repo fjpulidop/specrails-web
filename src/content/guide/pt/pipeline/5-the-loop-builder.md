@@ -6,9 +6,9 @@ O Loop Builder transforma um processo em passos ligados que pode inspecionar e r
 
 ## Editar um loop incorporado
 
-Implementar é o único loop incorporado. Abra-o e edite-o no próprio sítio, como qualquer outro loop. Nada muda até publicar; a partir daí, a sua versão é usada em todo o lado onde Implementar corre. **Restaurar original** repõe a versão incluída no Desktop. Os loops incorporados não podem ser eliminados. O loop Intent → Spec não está na biblioteca: só corre a partir de uma [sessão Intent](/docs/missions-intent-mode).
+Os loops incorporados são Implementar e Corrigir CI da PR (mais Testar em dispositivo móvel quando está instalado um plugin de dispositivos móveis). Abra um e edite-o no próprio sítio, como qualquer outro loop. Nada muda até publicar; a partir daí, a sua versão é usada em todo o lado onde esse loop incorporado corre, incluindo rails, lançamentos a partir de missões e o Companion. **Restaurar original** repõe a versão incluída no Desktop, e **Duplicar** cria antes uma cópia separada. Os loops incorporados não podem ser eliminados. **Executar numa PR…** inicia Corrigir CI da PR em qualquer pull request aberto do projeto. O loop Intent → Spec não está na biblioteca: só corre a partir de uma [sessão Intent](/docs/missions-intent-mode).
 
-Freestyle e Quick SDD (OpenSpec) são loops prontos a usar na galeria de **Modelos**. Acrescente um deliberadamente quando o quiser; o Specrails nunca os coloca num rail por iniciativa própria. Um rail que ainda estivesse definido para um dos antigos loops incorporados passa a usar Implementar, e um loop incorporado que tivesse editado é mantido como loop normal na sua biblioteca.
+Freestyle e SDD Quick (OpenSpec) são loops prontos a usar na galeria de **Modelos**. Acrescente um deliberadamente quando o quiser; o Specrails nunca os coloca num rail por iniciativa própria. Um rail que ainda estivesse definido para um dos antigos loops incorporados passa a usar Implementar, e um loop incorporado que tivesse editado é mantido como loop normal na sua biblioteca.
 
 ## Dar um contrato a cada passo
 
@@ -24,7 +24,7 @@ Pré-visualize o grafo, verifique as capacidades do fornecedor e experimente uma
 
 ## Compor e validar o grafo
 
-Use o catálogo disponível na sua versão do Desktop. Arraste passos para a tela, ligue os seus resultados e configure cada passo no respetivo inspetor. Valide o grafo antes de o publicar; corrija os erros de nós e de parâmetros reportados antes de lançar. O Specrails Core é o motor incorporado no Desktop que executa estes fluxos de trabalho. Faça a gestão da sua versão em Definições → Atualizações → Specrails Core.
+Use o catálogo disponível na sua versão do Desktop. Arraste passos para a tela, ligue os seus resultados e configure cada passo no respetivo inspetor. Valide o grafo antes de o publicar; corrija os erros de nós e de parâmetros reportados antes de lançar. O Specrails Core é o motor incorporado no Desktop que executa estes fluxos de trabalho. Faça a gestão da sua versão em Definições do Desktop → Atualizações → Specrails Core.
 
 Dê a cada papel apenas o acesso de que precisa. Separe a investigação só de leitura das alterações de código e ligue as alterações a uma verificação explícita. Os ramos paralelos partilham o orçamento do fluxo de trabalho; um nó **Fim** bem-sucedido, por si só, não estabelece que um fluxo de trabalho que escreve tem evidências verificadas.
 
@@ -36,7 +36,7 @@ Use **Definir variáveis** para o estado que tem de sobreviver a uma pausa: defi
 
 Num **Decisor**, **Continuar enquanto esta condição se verificar** pode proteger trabalho obrigatório por terminar. Por exemplo, `$vars.failedPass == true` converte uma proposta de paragem em continuação até o fluxo de trabalho limpar essa marca. A decisão continua a correr, e o trabalho repetido sem alterações continua sujeito ao limite de falta de progresso. As perguntas a humanos continuam a pausar à espera de resposta.
 
-Para migrar um loop legado guardado, escolha **Converter para Core** na biblioteca de loops. Selecione o repositório original quando um passo de shell não tem âmbito explícito. A conversão valida o grafo e guarda um rascunho com uma cópia exportável do original. Reveja os passos ligados e publique explicitamente. Os loops em execução não podem ser convertidos; as edições em conflito são preservadas. Os loops convertidos que escrevem exigem comandos de verificação reais, e o Quick SDD usa a versão do OpenSpec incluída no Core. Atualize o Core se a conversão não estiver disponível.
+Para migrar um loop legado guardado, escolha **Converter para Core** na biblioteca de loops. Selecione o repositório original quando um passo de shell não tem âmbito explícito. A conversão valida o grafo e guarda um rascunho com uma cópia exportável do original. Reveja os passos ligados e publique explicitamente. Os loops em execução não podem ser convertidos; as edições em conflito são preservadas. Os loops convertidos que escrevem exigem comandos de verificação reais, e o SDD Quick usa a versão do OpenSpec incluída no Core. Atualize o Core se a conversão não estiver disponível.
 
 Para ver que loops guardados ainda precisam de atenção, abra **Verificação da migração para o Core** na biblioteca de loops e escolha **Verificar**. A lista mostra os loops que o Core instalado rejeita, os loops prontos a converter e os loops que precisam de um repositório ou de outra correção. Nunca converte nem publica nada por iniciativa própria.
 

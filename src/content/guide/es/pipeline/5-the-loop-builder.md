@@ -6,9 +6,9 @@ El editor de loops convierte un proceso en pasos conectados y reutilizables. Par
 
 ## Edita un loop incluido
 
-Implement es el único loop incluido. Ábrelo y edítalo directamente, como cualquier otro loop. Nada cambia hasta que publicas; a partir de entonces, tu versión se usa en todos los sitios donde se ejecuta Implement. **Restaurar original** lo devuelve a la versión que trae Desktop. Los loops incluidos no se pueden eliminar. El loop Intent → Spec no está en la biblioteca: solo se ejecuta desde una [sesión Intent](/docs/missions-intent-mode).
+Los loops incluidos son Implement y Arreglar CI del PR (más Probar en dispositivo móvil cuando hay instalado un plugin de dispositivos móviles). Abre uno y edítalo directamente, como cualquier otro loop. Nada cambia hasta que publicas; a partir de entonces, tu versión se usa en todos los sitios donde se ejecuta ese loop incluido, incluidos rails, lanzamientos desde misiones y Companion. **Restaurar original** lo devuelve a la versión que trae Desktop, y **Duplicar** crea en su lugar una copia separada. Los loops incluidos no se pueden eliminar. **Ejecutar sobre una PR…** inicia Arreglar CI del PR en cualquier pull request abierta del proyecto. El loop Intent → Spec no está en la biblioteca: solo se ejecuta desde una [sesión Intent](/docs/missions-intent-mode).
 
-Freestyle y Quick SDD (OpenSpec) son loops listos para usar en la galería de **Plantillas**. Añade uno a propósito cuando lo quieras; Specrails nunca los pone en un rail por su cuenta. Un rail que seguía configurado con uno de los antiguos loops incluidos vuelve a Implement, y un loop incluido que hubieras editado se conserva como un loop normal en tu biblioteca.
+Freestyle y SDD Quick (OpenSpec) son loops listos para usar en la galería de **Plantillas**. Añade uno a propósito cuando lo quieras; Specrails nunca los pone en un rail por su cuenta. Un rail que seguía configurado con uno de los antiguos loops incluidos vuelve a Implement, y un loop incluido que hubieras editado se conserva como un loop normal en tu biblioteca.
 
 ## Define el contrato de cada paso
 
@@ -36,7 +36,7 @@ Usa **Asignar variables** para conservar estado durante una pausa: asigna valore
 
 En un Decider, **Continuar mientras se cumpla esta condición** protege el trabajo obligatorio pendiente. Por ejemplo, `$vars.failedPass == true` convierte una propuesta de detenerse en continuar hasta que el workflow quite esa marca. La decisión se ejecuta igualmente y el trabajo repetido sin cambios sigue sujeto al límite de falta de progreso. Las preguntas humanas siguen pausando la ejecución hasta recibir respuesta.
 
-Para migrar un loop guardado del motor anterior, elige **Convertir a Core** en la biblioteca. Selecciona el repositorio original si un paso shell no tiene un ámbito explícito. La conversión valida el grafo y guarda un borrador con una copia exportable del original. Revisa las conexiones y publica explícitamente. No se pueden convertir loops en ejecución; se conservan las ediciones en conflicto. Los pasos que escriben requieren comandos reales de verificación y Quick SDD utiliza el OpenSpec incluido en Core. Actualiza Core si la conversión no está disponible.
+Para migrar un loop guardado del motor anterior, elige **Convertir a Core** en la biblioteca. Selecciona el repositorio original si un paso shell no tiene un ámbito explícito. La conversión valida el grafo y guarda un borrador con una copia exportable del original. Revisa las conexiones y publica explícitamente. No se pueden convertir loops en ejecución; se conservan las ediciones en conflicto. Los pasos que escriben requieren comandos reales de verificación y SDD Quick utiliza el OpenSpec incluido en Core. Actualiza Core si la conversión no está disponible.
 
 Para ver qué loops guardados necesitan atención, abre **Comprobación de migración a Core** en la biblioteca de loops y elige **Comprobar**. Muestra los loops que el Core instalado rechaza, los que están listos para convertir y los que necesitan un repositorio u otro arreglo. Nunca convierte ni publica nada por su cuenta.
 

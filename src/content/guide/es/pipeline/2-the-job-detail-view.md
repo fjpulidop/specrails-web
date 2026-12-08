@@ -10,9 +10,19 @@ Lee el paso y su error antes de reiniciar. Distingue requisitos ausentes, cuota 
 
 Abre los logs y el diff del repositorio. Busca los comandos ejecutados, su resultado y las verificaciones omitidas. Los costes y tokens pueden ser estimados o no estar disponibles.
 
+## Lee la tarjeta de fallo
+
+Una ejecución fallida o detenida se abre en **Motivos del fallo**: una tarjeta de diagnóstico con la causa (tests fallidos, límite del proveedor, entorno, puerto en uso, tareas sin terminar, spec rechazada, bloqueo, tiempo agotado o desconocida) y, si se registraron, el paso y el intento en que se detuvo. Después aparecen hasta tres remedios, cada uno indicando qué hace con tu trabajo: **Continuar**, **Continuar a revisión**, **Editar la spec y relanzar**, **Arreglar el entorno** o abrir los logs en el punto del fallo. **Empezar de nuevo** está en el menú **⋯** y vuelve a ejecutar desde la base sin el trabajo de este intento.
+
+**Continuar** conserva todo lo que hizo la ejecución y sigue en el mismo worktree como su siguiente intento. Cuando la causa se conoce y más trabajo puede resolverla, Specrails continúa una vez por su cuenta y lo registra como *Specrails continuó automáticamente*; nunca lo hace con credenciales, denegaciones de la política, límites de gasto o de uso, una detención que elegiste o el mismo fallo dos veces. Desactívalo en **Ajustes ▸ Proveedores de IA ▸ Continuar ejecuciones fallidas**.
+
+Bajo la tarjeta, un **Análisis de IA** lee el log con el mismo proveedor y modelo y cita las líneas en las que se basa. Está marcado como lectura de IA y nunca sustituye al diagnóstico registrado; comprueba sus citas antes de actuar. Cuando el fallo lo causó el límite del proveedor, inícialo tú con **Analizar con IA**.
+
+En las ejecuciones de loops, **Grafo de ejecución** dibuja el camino que siguió la ejecución (activa **Solo el camino recorrido** para ocultar el resto) y **Detalle del registro** muestra un bloque plegable por paso. **Repetir desde aquí** en un intento terminado inicia una ejecución enlazada exactamente desde ese punto.
+
 ## Continúa el trabajo correcto
 
-Usa la acción de reintento o revisión de esa ejecución. No lances varias implementaciones idénticas porque tarde en reconectar una vista: comprueba primero el estado.
+Usa el remedio que ofrece la tarjeta para esa ejecución. No lances varias implementaciones idénticas porque tarde en reconectar una vista: comprueba primero el estado.
 
 Una revisión debe conservar la spec congelada y su contexto de entrega. Para otro alcance, actualiza el backlog y lanza de nuevo. Conserva el identificador y los logs relevantes al [informar de un problema](/docs/settings-pipeline-telemetry-and-diagnostics).
 

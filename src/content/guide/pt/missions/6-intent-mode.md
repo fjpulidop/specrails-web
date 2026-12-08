@@ -21,8 +21,9 @@ Se indicar uma solução («adicionar uma cache Redis»), o intent guarda para q
 
 ## De onde vem um intent
 
-- **Numa missão.** Quando descreve um trabalho, o agente entrevista-o sobre os utilizadores, os limites e como saberá que funcionou, e mostra um cartão **Intent** com todas as partes e, se o pedido for ambíguo, duas leituras dele. Clique numa leitura ou responda por palavras suas.
+- **Numa missão.** Quando descreve um trabalho, o agente entrevista-o sobre os utilizadores, os limites e como saberá que funcionou, e mostra um cartão **Intent** com todas as partes e, se o pedido for ambíguo, duas leituras dele. Clique numa leitura ou responda por palavras suas; cada pergunta em aberto pode ser respondida no próprio cartão. Depois de acordado o intent, o cartão indica **Acordado** e pergunta **Como quer continuar?**. Para saltar o passo do intent numa missão, envie `#noframe`; `#frame` volta a ativá-lo.
 - **Em Adicionar spec.** **Intent** é o primeiro modo e abre por omissão. Descreva o problema, prima **Escrever o intent e uma spec** e reveja ambos. Veja os [modos de Adicionar spec](/docs/specs-specs-and-the-backlog).
+- **Em qualquer spec.** O intent fica por cima da descrição no detalhe da spec, onde pode editar cada parte; uma spec sem intent oferece **Adicionar intent**.
 
 Todo o agente que trabalha na spec recebe primeiro o intent, como fonte de verdade do porquê e do resultado, nunca do como. Quando um rail entrega uma spec com intent, este é escrito como `intent.md` na alteração OpenSpec, ficando no Git junto ao código.
 
@@ -35,7 +36,9 @@ Um intent definido oferece dois caminhos iguais. Nenhum é recomendado; a escolh
 
 ## Iniciar uma sessão Intent
 
-Escolha **Explorar**. Abre-se uma confirmação: o Specrails cria um worktree isolado onde o agente pode escrever código, e o seu branch principal não é tocado. Prima **Iniciar Intent**. Uma spec provisória com o seu intent aparece no board com a etiqueta **Em Intent**; clique para voltar à missão. Pode também iniciar qualquer spec existente em Intent com **Começar em Intent**, no board ou no detalhe da spec.
+Escolha **Explorar**. Abre-se a confirmação **Explorar com o agente**: o Specrails cria um worktree isolado, num branch Intent próprio, onde o agente pode escrever código, e o seu branch principal não é tocado. Prima **Começar a explorar**. Uma spec provisória com o seu intent aparece no Quadro com a etiqueta **Em Intent**; clique nela para voltar à missão.
+
+Qualquer spec existente também pode ser explorada: escolha **Explorar com o agente** no menu da spec no Quadro, no detalhe da spec ou num cartão de lançamento de rail. A mesma confirmação mostra a spec, o seu intent, o motor e, num projeto com vários repositórios, um seletor de **Repositório**. A própria spec passa a **Em Intent** (não é criada nenhuma spec provisória). **Descartar** devolve-a exatamente como estava; depois da entrega, a spec é reescrita a partir do que foi construído e o texto original é guardado como comentário.
 
 ## Trabalhar em vários repositórios
 
@@ -55,12 +58,13 @@ Uma barra acima do compositor mostra o branch do worktree, os ficheiros alterado
 - **Pausar Intent** para o agente e mantém o worktree e a spec. A missão oferece então **Retomar Intent**, mesmo após reiniciar a app.
 - **Descartar** apaga o worktree, o seu branch e a spec provisória, após confirmação. Uma spec que já existia volta exatamente como estava.
 - **Interrompa quando quiser**: escreva enquanto o agente trabalha e a sua mensagem interrompe o passo atual.
+- **Experimente a app**: quando há algo para experimentar, o agente oferece **Iniciar a app**, **Iniciar e expor na rede local** ou **Agora não**. Enquanto corre, **Pré-visualizar** abre-a; corre a partir da cópia do Intent, e o Specrails para-a quando pausa, descarta ou passa a um rail.
 
 O Intent só escreve dentro dos seus worktrees, um por repositório; fora do Intent, as missões são só de leitura. Uma missão tem um Intent de cada vez.
 
 ## Passar a um rail
 
-Quando o resultado lhe agradar, prima **Passar a um rail**. É recusado enquanto nada tiver sido construído, ou seja, enquanto nenhum ficheiro tiver mudado em nenhum repositório. A linha diz **Pronto para virar uma PR** e abre-se o cartão **Transforme este Intent em uma PR revisada**, com rail, motor, modelo e esforço já escolhidos. Ajuste-os se quiser e prima **Lançar**, ou **Ainda não** para voltar. Se o limite de revisão ou um orçamento for atingido, a linha di-lo e nada é lançado.
+Quando o resultado lhe agradar, prima **Passar a um rail**. É recusado enquanto nada tiver sido construído, ou seja, enquanto nenhum ficheiro tiver mudado em nenhum repositório. A linha diz **Pronto para se tornar uma PR** e abre-se o cartão **Transforme este Intent numa PR revista**, com rail, motor, modelo e esforço já escolhidos. Ajuste-os se quiser e prima **Lançar**, ou **Ainda não** para voltar. Se o limite de revisão ou um orçamento for atingido, a linha di-lo e nada é lançado.
 
 O rail deriva a spec e a alteração OpenSpec do que construiu, verifica-as e revê-as, arquiva a alteração e entrega como qualquer execução. O cartão de entrega aparece na missão, e o [pacote de revisão](/docs/missions-review-and-delivery) mostra quanto da alteração a spec derivada explica. Se a execução falhar por motivo técnico, o trabalho volta intacto ao Intent.
 
@@ -87,4 +91,4 @@ Nada chega ao Jira enquanto está em Intent nem se o descartar. Em projetos liga
 
 ## Requisitos
 
-O Intent precisa que o Specrails Core incluído no Desktop o suporte. Se **Iniciar Intent** estiver desativado, o cartão indica o que falta; atualize o Specrails Core em **Definições do Desktop → Atualizações → Specrails Core**. O custo do Intent aparece na Análise como superfície própria, **Intent**.
+O Intent precisa que o Specrails Core incluído no Desktop o suporte. Se **Começar a explorar** estiver desativado, o cartão indica o que falta; atualize o Specrails Core em **Definições do Desktop → Atualizações → Specrails Core**. O custo do Intent aparece nas Análises como superfície própria, **Intent**.

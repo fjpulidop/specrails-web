@@ -6,7 +6,7 @@ Utilisez une spec partagée quand une fonctionnalité traverse plusieurs dépôt
 
 ## Définir les limites
 
-Ajoutez les dépôts au même projet, nommez-les et choisissez la branche d’intégration de chacun. Sélectionnez les dépôts concernés dans la spec. Les anciennes specs sans périmètre explicite utilisent le dépôt principal. Un lancement peut ajouter du périmètre, mais ne peut pas omettre un dépôt requis par ses specs.
+Ajoutez les dépôts au même projet dans **Paramètres du projet ▸ Général ▸ Dépôts et dossiers**, nommez-les et choisissez la branche d’intégration de chacun, par exemple `staging`. Les nouveaux rails et les nouvelles missions partent de cette branche, et **Intégrer en local** fusionne dedans. Sélectionnez les dépôts concernés dans la spec. Les anciennes specs sans périmètre explicite utilisent le dépôt principal. Un lancement peut ajouter du périmètre, mais ne peut pas omettre un dépôt requis par ses specs.
 
 Les worktrees Git des dépôts sélectionnés sont préparés avant le début de l’exécution coordonnée. Chaque référence de fichier et chaque livraison gardent l’identité de leur dépôt. Dans les exécutions sur plusieurs dépôts, les étapes shell personnalisées doivent cibler un dépôt explicitement.
 
@@ -20,4 +20,4 @@ Modifier ou détacher un membre est bloqué tant que des specs ou un travail act
 
 ## Avec Intent
 
-Un [Intent](/docs/missions-intent-mode) peut aussi travailler dans plusieurs dépôts, chacun dans son propre worktree sur la même branche. **Remettre** livre une PR par dépôt. Chaque description contient un bloc « Part of a multi-repository change » qui liste les dépôts frères avec le lien de leur PR et « Merge after: … ». Fusionner ou publier un dépôt avant ceux dont il dépend est refusé ; vous pouvez le forcer après confirmation.
+Un [Intent](/docs/missions-intent-mode) peut aussi travailler dans plusieurs dépôts, chacun dans son propre worktree sur la même branche. **Remettre** livre une PR par dépôt. Chaque description contient un bloc « Part of a multi-repository change » qui liste les dépôts frères avec le lien de leur PR et « Merge after: … ». Fusionner ou publier un dépôt avant ceux dont il dépend est refusé avec **Mergez d'abord les pull requests dont elle dépend** ; vous pouvez tout de même le forcer après confirmation, avec **Livrer quand même**.

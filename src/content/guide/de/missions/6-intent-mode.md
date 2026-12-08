@@ -21,8 +21,9 @@ Nennen Sie eine Lösung („einen Redis-Cache hinzufügen“), behält der Inten
 
 ## Woher ein Intent kommt
 
-- **In einer Mission.** Beschreiben Sie eine Arbeit, befragt Sie der Agent zu Nutzern, Grenzen und dazu, woran Sie den Erfolg erkennen, und zeigt eine **Intent**-Karte mit allen Teilen und, bei mehrdeutiger Anfrage, zwei Lesarten. Klicken Sie eine Lesart an oder antworten Sie mit eigenen Worten.
+- **In einer Mission.** Beschreiben Sie eine Arbeit, befragt Sie der Agent zu Nutzern, Grenzen und dazu, woran Sie den Erfolg erkennen, und zeigt eine **Intent**-Karte mit allen Teilen und, bei mehrdeutiger Anfrage, zwei Lesarten. Klicken Sie eine Lesart an oder antworten Sie mit eigenen Worten; jede offene Frage lässt sich direkt auf der Karte beantworten. Ist der Intent abgestimmt, zeigt die Karte **Abgestimmt** und fragt **Wie möchtest du weitermachen?**. Um den Intent-Schritt in einer Mission zu überspringen, senden Sie `#noframe`; `#frame` schaltet ihn wieder ein.
 - **In Spec hinzufügen.** **Intent** ist der erste Modus und wird standardmäßig geöffnet. Beschreiben Sie das Problem, drücken Sie **Intent und Spec schreiben** und prüfen Sie beides. Siehe die [Modi von Spec hinzufügen](/docs/specs-specs-and-the-backlog).
+- **An jeder Spec.** Der Intent steht in den Spec-Details über der Beschreibung, wo Sie jeden Teil bearbeiten können; eine Spec ohne Intent bietet **Intent hinzufügen** an.
 
 Jeder Agent, der an der Spec arbeitet, erhält zuerst den Intent, als Quelle der Wahrheit für das Warum und das Ergebnis, nie für das Wie. Liefert ein Rail eine Spec mit Intent aus, wird er als `intent.md` in die OpenSpec-Änderung geschrieben und liegt damit in Git neben dem Code.
 
@@ -35,7 +36,9 @@ Ein geklärter Intent bietet zwei gleichwertige Wege. Keiner wird empfohlen; Sie
 
 ## Eine Intent-Sitzung starten
 
-Wählen Sie **Erkunden**. Eine Bestätigung öffnet sich: Specrails legt einen isolierten Worktree an, in dem der Agent Code schreiben kann, und Ihr Hauptbranch bleibt unberührt. Drücken Sie **Intent starten**. Eine Platzhalter-Spec mit Ihrem Intent erscheint auf dem Board mit dem Label **Im Intent**; ein Klick bringt Sie zurück zur Mission. Jede bestehende Spec können Sie ebenfalls mit **In Intent starten** im Board oder in den Spec-Details starten.
+Wählen Sie **Erkunden**. Die Bestätigung **Mit dem Agenten erkunden** öffnet sich: Specrails legt einen isolierten Worktree auf einem eigenen Intent-Branch an, in dem der Agent Code schreiben kann, und Ihr Hauptbranch bleibt unberührt. Drücken Sie **Erkundung starten**. Eine Platzhalter-Spec mit Ihrem Intent erscheint auf dem Board mit dem Label **Im Intent**; ein Klick bringt Sie zurück zur Mission.
+
+Auch jede bestehende Spec lässt sich erkunden: Wählen Sie **Mit dem Agenten erkunden** im Menü der Spec auf dem Board, in den Spec-Details oder auf einer Startkarte einer Rail. Dieselbe Bestätigung zeigt die Spec, ihren Intent, die Engine und in einem Projekt mit mehreren Repositories eine Auswahl **Repository**. Die Spec selbst geht **Im Intent** (es wird kein Platzhalter angelegt). **Verwerfen** gibt sie genau so zurück, wie sie war; nach der Auslieferung wird die Spec aus dem Gebauten neu geschrieben, und ihr ursprünglicher Text bleibt als Kommentar erhalten.
 
 ## In mehreren Repositories arbeiten
 
@@ -55,6 +58,7 @@ Eine Leiste über dem Eingabefeld zeigt den Worktree-Branch, die geänderten Dat
 - **Intent pausieren** hält den Agenten an und behält Worktree und Spec. Die Mission bietet dann **Intent fortsetzen**, auch nach einem Neustart der App.
 - **Verwerfen** löscht nach einer Bestätigung den Worktree, seinen Branch und die Platzhalter-Spec. Eine zuvor vorhandene Spec kommt genau so zurück, wie sie war.
 - **Jederzeit unterbrechen**: Schreiben Sie, während der Agent arbeitet, und Ihre Nachricht unterbricht den aktuellen Schritt.
+- **Die App ausprobieren**: Gibt es etwas zum Ausprobieren, bietet der Agent **App starten**, **Starten und im lokalen Netzwerk freigeben** oder **Nicht jetzt** an. Während sie läuft, öffnet **Vorschau** sie; sie läuft aus der Kopie des Intents, und Specrails beendet sie, wenn Sie pausieren, verwerfen oder übergeben.
 
 Intent schreibt nur in seine Worktrees, einen pro Repository; außerhalb von Intent bleiben Missionen schreibgeschützt. Eine Mission hat jeweils einen Intent.
 
@@ -87,4 +91,4 @@ Jira erhält nichts, solange Sie im Intent sind oder wenn Sie ihn verwerfen. In 
 
 ## Voraussetzungen
 
-Intent setzt voraus, dass das in Desktop integrierte Specrails Core es unterstützt. Ist **Intent starten** deaktiviert, listet die Karte auf, was fehlt; aktualisieren Sie Specrails Core unter **Desktop-Einstellungen → Updates → Specrails Core**. Die Intent-Kosten erscheinen in Analytics als eigene Fläche **Intent**.
+Intent setzt voraus, dass das in Desktop integrierte Specrails Core es unterstützt. Ist **Erkundung starten** deaktiviert, listet die Karte auf, was fehlt; aktualisieren Sie Specrails Core unter **Desktop-Einstellungen → Updates → Specrails Core**. Die Intent-Kosten erscheinen in Analytics als eigene Fläche **Intent**.

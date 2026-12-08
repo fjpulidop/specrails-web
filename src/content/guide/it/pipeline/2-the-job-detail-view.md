@@ -10,9 +10,19 @@ Leggi il passaggio fallito e il suo errore prima di ricominciare. Distingui prer
 
 Apri i log pertinenti e il diff del repository. Cerca i comandi effettivamente eseguiti, il loro codice di uscita ed eventuali verifiche saltate. Le informazioni su costi o token possono essere stimate o non disponibili a seconda del provider.
 
+## Leggi la scheda dell’errore
+
+Un’esecuzione fallita o fermata si apre su **Cause dell’errore**: una scheda di diagnosi con la causa (test falliti, limite del provider, ambiente, porta in uso, attività non terminate, spec rifiutata, bloccata, tempo esaurito o sconosciuta) e, quando registrati, il passaggio e il tentativo in cui si è fermata. Seguono fino a tre rimedi, ognuno dei quali dice cosa fa al tuo lavoro: **Continua**, **Prosegui alla revisione**, **Modifica la spec e rilancia**, **Sistema l'ambiente** o l’apertura dei log nel punto dell’errore. **Ricomincia da capo** si trova nel menu **⋯** e riesegue dalla base senza il lavoro di questo tentativo.
+
+**Continua** conserva tutto ciò che l’esecuzione ha fatto e prosegue nello stesso worktree come tentativo successivo. Quando la causa è nota e altro lavoro può risolverla, Specrails continua una volta da solo e registra *Specrails ha continuato automaticamente*; non lo fa mai per credenziali, rifiuti della policy, limiti di spesa o di utilizzo, un arresto che hai scelto tu o lo stesso errore due volte. Disattiva questo comportamento in **Impostazioni ▸ Provider di IA ▸ Continua le esecuzioni fallite**.
+
+Sotto la scheda, un’**Analisi IA** legge il log con lo stesso provider e modello e cita le righe su cui si è basata. È indicata come lettura dell’IA e non sostituisce mai la diagnosi registrata; controlla le sue citazioni prima di agire. Quando l’errore è stato causato dal limite del provider, avviala tu con **Analizza con l’IA**.
+
+Per le esecuzioni di loop, **Grafo di esecuzione** disegna il percorso seguito dall’esecuzione (attiva **Solo il percorso seguito** per nascondere il resto) e **Dettaglio del log** mostra un riquadro comprimibile per passaggio. **Ripeti da qui** su un tentativo terminato avvia un’esecuzione collegata esattamente da quel punto.
+
 ## Continua il lavoro giusto
 
-Usa l’azione di nuovo tentativo o di revisione disponibile per quell’esecuzione. Non avviare più implementazioni identiche perché una vista è lenta a riconnettersi. Controlla prima lo stato autorevole.
+Usa il rimedio che la scheda offre per quell’esecuzione. Non avviare più implementazioni identiche perché una vista è lenta a riconnettersi. Controlla prima lo stato autorevole.
 
 Una revisione dovrebbe mantenere la spec congelata originale e il contesto di consegna. Se intendi un ambito diverso, aggiorna il backlog e avvia una nuova esecuzione. Conserva l’identificatore dell’esecuzione e i log pertinenti di una segnalazione di errore quando [segnali un problema](/docs/settings-pipeline-telemetry-and-diagnostics).
 

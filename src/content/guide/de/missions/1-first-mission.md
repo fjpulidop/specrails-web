@@ -2,16 +2,18 @@
 
 # Die erste Mission starten
 
-Wählen Sie das Projekt und öffnen Sie eine Mission. Beschreiben Sie Ziel, Einschränkungen und eine konkrete Erfolgskontrolle.
+Beginnen Sie mit dem gewünschten Ergebnis und lassen Sie die Mission dann genug Projektkontext sammeln, um eine präzise Änderung vorzuschlagen.
 
-## Passenden Kontext hinzufügen
+## Dem Agenten einen nützlichen Auftrag geben
 
-Fügen Sie Dateien mit `@` und eine Spec mit `#` hinzu. Die Auswahl priorisiert Specs und behält die Referenz an der eingefügten Textstelle. Prüfen Sie das Repository: identische Pfade können unterschiedliche Dateien bezeichnen.
+Zum Beispiel: „Füge diesem Produkt eine Passwort-Wiederherstellung hinzu. Prüfe API und Frontend, schlage die Akzeptanzkriterien vor und warte mit der Umsetzung auf die Spec.“ Nennen Sie Einschränkungen, das bestehende Verhalten und wie Sie das Ergebnis beurteilen werden. Standardmäßig befragt Sie der Agent zuerst zu den Nutzern, den Grenzen und dazu, woran Sie erkennen, dass es funktioniert hat, und zeigt dann eine [Intent](/docs/missions-intent-mode)-Karte, der Sie zustimmen. Der Chip **Mit einem Problem beginnen** auf der Startseite der Mission startet diese Befragung.
 
-Bitten Sie bei offenen Fragen zuerst um Untersuchung; der Agent kann Sie auch befragen und einen [Intent](/docs/missions-intent-mode) zeigen. Prüfen Sie Entwurf und Kriterien, bevor Sie Implement oder einen von Ihnen hinzugefügten Loop starten. Das Lesen eines weiteren Repositorys erweitert den Schreibumfang nicht automatisch.
+Wählen Sie das vorgesehene Projekt. Nutzen Sie **#**, um auf eine Spec zu verweisen, und **@** für Projektkontext wie Dateien. Spec-Vorschläge haben Vorrang, und Referenzen bleiben an der Einfügestelle. Prüfen Sie die Repository-Kennzeichnung, wenn sich Dateinamen über Repositories hinweg wiederholen. Hängen Sie relevante Screenshots oder Dateien an; fügen Sie keine Zugangsdaten bei.
 
-## Die Arbeit verfolgen
+## Von der Unterhaltung zur Arbeit
 
-Während eines laufenden Durchgangs stellt Senden die Nachricht für den nächsten Durchgang zurück. Mit Lenken übergeben Sie eine wartende Nachricht ausdrücklich an den aktiven Agenten, ohne ihn anzuhalten. Die Übermittlung hängt vom Anbieter ab; Stoppen bleibt getrennt. Zwei grüne Häkchen erfordern einen Lesenachweis und nicht nur eine Modellantwort.
+Ist der Intent abgestimmt, wählen Sie **Erkunden**, um ihn mit dem Agenten in einer isolierten Intent-Sitzung zu bauen, oder **Delegieren**, damit der Agent die Spec schreibt und sie auf einer Rail startet. Prüfen Sie die vorgeschlagene Spec und ihren Repository-Umfang; der Agent übergibt Ihnen eine Startkarte mit bereits ausgefüllter Rail, Engine, Modell und Loop, und nichts läuft, bevor Sie **Starten** drücken. Verfolgen Sie die Live-Schritte und die Auslieferungskarten. Wenn ein Modell „fertig“ sagt, ersetzt das weder die aufgezeichnete Verifikation noch Ihre Auslieferungsentscheidung.
+
+Während der Agent läuft, stellt Senden standardmäßig eine weitere Nachricht in die Warteschlange. Nutzen Sie die ausdrückliche Steueraktion der wartenden Nachricht, um eine Korrektur zu übermitteln, ohne den Aufruf anzuhalten. **Stopp** ist eine eigene Aktion.
 
 Weiter: [einen laufenden Agenten lenken](/docs/missions-steering-and-receipts), dann [das Ergebnis prüfen](/docs/missions-review-and-delivery).

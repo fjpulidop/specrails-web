@@ -8,7 +8,7 @@ Os agentes personalizados empacotam um papel ou um conjunto de instruções reut
 
 Descreva as entradas que pode inspecionar, o trabalho que deve realizar e as evidências que tem de devolver. Separe os factos do projeto das instruções e mantenha as referências associadas ao repositório correto.
 
-Use o catálogo suportado e a configuração do fornecedor. A disponibilidade e a forma de invocação diferem entre fornecedores; um ficheiro Markdown, por si só, não prova que um papel foi instalado ou chamado.
+**Agentes ▸ Catálogo** lista os papéis de base definidos pelo Core e os seus agentes personalizados, com nomes `custom-*`. Os agentes personalizados são ficheiros do seu repositório (`.claude/agents/custom-*.md`), por isso fazer commit de um partilha-o com a sua equipa; o seu modelo configura-se por projeto nos perfis. Use o catálogo suportado e a configuração do fornecedor. A disponibilidade e a forma de invocação diferem entre fornecedores; um ficheiro Markdown, por si só, não prova que um papel foi instalado ou chamado.
 
 ## Testar uma passagem útil
 
