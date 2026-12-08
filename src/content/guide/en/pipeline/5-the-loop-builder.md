@@ -6,9 +6,9 @@ The Loop Builder turns a process into connected steps you can inspect and reuse.
 
 ## Edit a built-in loop
 
-Implement is the only built-in loop. Open it and edit it in place like any other loop. Nothing changes until you publish; after that, your version is used everywhere Implement runs. **Restore original** resets it to the version shipped with Desktop. Built-in loops cannot be deleted. The Intent → Spec loop is not in the library: it runs only from an [Intent session](/docs/missions-intent-mode).
+The built-in loops are Implement and Fix PR CI (plus Test in Mobile Device when a mobile device plugin is installed). Open one and edit it in place like any other loop. Nothing changes until you publish; after that, your version is used everywhere that built-in runs, including rails, mission launches and Companion. **Restore original** resets it to the version shipped with Desktop, and **Duplicate** makes a separate copy instead. Built-in loops cannot be deleted. **Run on a PR…** starts Fix PR CI on any open pull request of the project. The Intent → Spec loop is not in the library: it runs only from an [Intent session](/docs/missions-intent-mode).
 
-Freestyle and Quick SDD (OpenSpec) are ready-made loops in the **Templates** gallery. Add one on purpose when you want it; Specrails never puts them on a rail by itself. A rail that was still set to one of the old built-ins falls back to Implement, and a built-in you had edited is kept as an ordinary loop in your library.
+Freestyle and SDD Quick (OpenSpec) are ready-made loops in the **Templates** gallery. Add one on purpose when you want it; Specrails never puts them on a rail by itself. A rail that was still set to one of the old built-ins falls back to Implement, and a built-in you had edited is kept as an ordinary loop in your library.
 
 ## Give every step a contract
 
@@ -40,7 +40,7 @@ Use **Set variables** for state that must survive a pause: set typed JSON values
 
 For a Decider, **Continue while this condition holds** can protect unfinished required work. For example, `$vars.failedPass == true` converts a stop proposal into continue until the workflow clears that flag. The decision still runs, and repeated unchanged work remains subject to the no-progress limit. Human questions still pause for an answer.
 
-To migrate a saved legacy loop, choose **Convert to Core** in the loop library. Select the original repository when a shell step has no explicit scope. Conversion validates the graph and saves a draft with an exportable copy of the original. Review the connected steps and publish explicitly. Running loops cannot be converted; conflicting edits are preserved. Converted writers require real verification commands, and Quick SDD uses the OpenSpec version included in Core. Update Core if conversion is unavailable.
+To migrate a saved legacy loop, choose **Convert to Core** in the loop library. Select the original repository when a shell step has no explicit scope. Conversion validates the graph and saves a draft with an exportable copy of the original. Review the connected steps and publish explicitly. Running loops cannot be converted; conflicting edits are preserved. Converted writers require real verification commands, and SDD Quick uses the OpenSpec version included in Core. Update Core if conversion is unavailable.
 
 To see which saved loops still need attention, open **Core migration check** in the loop library and choose **Check**. It lists loops the installed Core rejects, loops ready to convert and loops that need a repository or other fix. It never converts or publishes anything on its own.
 

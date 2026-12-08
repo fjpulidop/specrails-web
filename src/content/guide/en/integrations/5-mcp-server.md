@@ -2,7 +2,7 @@
 
 # Give the agent project-aware tools
 
-Specrails MCP exposes structured tools for project context, specs, rails, loops, deliveries and observation. The mission agent uses them to operate the application with recorded state.
+Specrails MCP exposes structured tools for project context, specs, rails, loops, deliveries and observation. The mission agent uses them to operate the application with recorded state, and external assistants such as Claude Code or Codex can use them to drive Specrails from outside the app.
 
 ## Connect Claude Code or Codex
 
@@ -14,7 +14,15 @@ specrails-desktop mcp connect --client claude   # or codex
 
 Specrails adds itself to the client's own configuration, keeps a backup of the file, writes no access token and checks the connection right away. Running it again is harmless. Start a new Claude Code or Codex session afterwards. **Copy command** shows the client's own command if you prefer to run it yourself. For other assistants, use **Copy client config**.
 
-If something doesn't work, run `specrails-desktop mcp doctor`. It checks the app, the access token file, the bridge and the Node that runs it, each client's entry and a real connection, and gives the fix for each problem. It changes nothing. After a Node upgrade, click **Connect** again if your assistant stopped finding Specrails.
+`specrails-desktop mcp status` shows which clients are installed and connected. If something doesn't work, run `specrails-desktop mcp doctor`. It checks the app, the access token file, the bridge and the Node that runs it, each client's entry and a real connection, and gives the fix for each problem. It changes nothing. After a Node upgrade, click **Connect** again if your assistant stopped finding Specrails.
+
+## Decide what an assistant may do
+
+**Settings ▸ MCP** keeps connected assistants under four permission tiers. **Read** is always on; **Write**, **AI spawn** (launching rails and runs that cost money) and **Destructive** are on by default, and you can switch any of them off. A call that needs a switched-off tier is refused with a message naming it. These tiers govern external assistants only; the mission agent has its own permission levels.
+
+**Ask before spending** (in the same panel) is the amount above which an assistant must ask you before starting paid work; merges, pull requests and deletions always ask. With **Simplified MCP tools** on (the default), assistants get a compact set of 15 tools such as `specrails_overview`, `specrails_inbox`, `specrails_specs`, `specrails_rails`, `specrails_runs` and `specrails_wait`, with suggested next steps and answers in your language. Specrails' own missions always use this set.
+
+Every decision reaches you as a short menu with the recommended option first. Before anything irreversible, or paid work above your limit, the assistant shows a preview and asks; your yes applies only to that exact action. The MCP server lives inside the app and listens only on your machine, so Specrails must be running; closing the window keeps it running in the tray.
 
 ## For agents only: connect your client
 

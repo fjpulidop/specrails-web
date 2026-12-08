@@ -4,6 +4,10 @@
 
 Specrails and this website provide interface translations for English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese.
 
+## Choose the language
+
+On first launch Specrails follows your operating system's language. To choose another, open **Settings ▸ Appearance ▸ Language**; the interface switches at once, without a restart, and keeps your choice from then on. Dates follow the chosen language. A brand-new label may briefly appear in English until its translation ships.
+
 ## Separate language from project content
 
 Changing the interface does not translate source code, existing specs or provider output automatically. State the desired response language when it matters to the mission, and keep technical identifiers unchanged.
@@ -12,6 +16,4 @@ Generated file explanations record their language and generation metadata. Regen
 
 ## Read current documentation
 
-The guide uses current translated articles where available. Otherwise it explicitly opens the current English article, while keeping navigation in your selected language. This avoids presenting an older translation as instructions for today's product.
-
-English and Spanish cover the complete current guide; the other languages include the essential introductory, first-mission and delivery journeys.
+The whole guide is available in all eight languages. If a translation ever falls behind the current product, the guide opens the current English article instead and says so, while keeping navigation in your selected language. This avoids presenting an older translation as instructions for today's product.
