@@ -8,7 +8,7 @@ Custom agents package a reusable role or set of instructions. Give them a narrow
 
 Describe the inputs it may inspect, the work it should perform and the evidence it must return. Separate project facts from instructions, and keep references tied to the correct repository.
 
-Use the supported catalog and provider configuration. Availability and invocation differ between providers; a Markdown file alone does not prove that a role was installed or called.
+**Agents ▸ Catalog** lists the baseline roles defined by Core and your custom agents, named `custom-*`. Custom agents are files in your repository (`.claude/agents/custom-*.md`), so committing one shares it with your team; their model is configured per project in profiles. Use the supported catalog and provider configuration. Availability and invocation differ between providers; a Markdown file alone does not prove that a role was installed or called.
 
 ## Test a useful handoff
 

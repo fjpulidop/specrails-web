@@ -10,9 +10,19 @@ Read the failed step and its error before restarting. Distinguish missing prereq
 
 Open the relevant logs and repository diff. Look for commands that actually ran, their exit status and any skipped verification. Cost or token information may be estimated or unavailable depending on the provider.
 
+## Read the failure card
+
+A failed or stopped run opens on **Failure reasons**: a diagnosis card with the cause (tests failed, provider limit, environment, port in use, unfinished tasks, spec rejected, blocked, ran out of time or unknown) and, when recorded, the step and attempt where it stopped. Up to three remedies follow, each saying what it does to your work: **Continue**, **Continue to review**, **Edit spec and relaunch**, **Fix the environment** or opening the logs at the failure. **Start over** sits in the **⋯** menu and runs again from the base without this attempt's work.
+
+**Continue** keeps everything the run did and goes on in the same worktree as its next attempt. When the cause is known and more work can fix it, Specrails continues once by itself and records *Specrails continued automatically*; it never does so for credentials, policy denials, spend or usage limits, a stop you chose or the same failure twice. Turn this off in **Settings ▸ AI providers ▸ Continue failed runs**.
+
+Below the card, an **AI analysis** reads the log on the same provider and model and quotes the lines it relied on. It is labelled as an AI reading and never replaces the recorded diagnosis; check its quotes before acting on it. When the provider's limit caused the failure, start it yourself with **Analyze with AI**.
+
+For loop runs, **Execution graph** draws the path the run took (turn on **Only the path taken** to hide the rest) and **Log detail** shows one collapsible box per step. **Repeat from here** on a finished attempt starts a linked run from exactly that point.
+
 ## Continue the right work
 
-Use the available retry or revision action for that run. Do not launch several identical implementations because a view is slow to reconnect. Check the authoritative status first.
+Use the remedy the card offers for that run. Do not launch several identical implementations because a view is slow to reconnect. Check the authoritative status first.
 
 A revision should retain the original frozen spec and delivery context. If you intend a different scope, update the backlog and launch a new run. Keep an error report's run identifier and relevant logs when [reporting a problem](/docs/settings-pipeline-telemetry-and-diagnostics).
 
