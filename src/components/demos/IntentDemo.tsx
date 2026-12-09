@@ -1,4 +1,15 @@
-import { useEffect, useId, useRef, useState, type ComponentType, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentType,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import {
   Activity,
   ArrowLeft,
@@ -52,6 +63,9 @@ import {
 } from "lucide-react";
 import { AppWindow, LiveDot, RailTrack, StatusPill } from "@/components/demos/AppFrame";
 import { MissionComposer } from "@/components/demos/MissionComposer";
+import { en, loaders, type IntentText } from "@/components/demos/i18n/intent";
+import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
+import { WORLD_PROJECT, useDemoWorld, worldSpec, type DemoWorldApi, type WorldRun, type WorldRunState } from "@/components/demos/world";
 import { useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
@@ -76,69 +90,62 @@ import { cn } from "@/lib/utils";
  *   Delegate → the reply "Write the spec from this intent for me to review." →
  *   the Spec draft card with Create → "Assign spec #N to a rail?".
  *
- * Labels are the desktop app's English locale strings. Every scripted step is
- * a click away; the composer is a real input.
+ * Labels are the desktop app's own locale strings, in the site's language
+ * (`i18n/intent`). Every scripted step is a click away; the composer is a real
+ * input.
+ *
+ * This is where spec #142 of the shared world is born: the scene reports its
+ * run as it launches, settles and becomes a PR, and a visitor coming back to
+ * the tab finds the mission as that run left it.
  */
 
-// ─── Copy ─────────────────────────────────────────────────────────────────────
+// ─── Sample data ──────────────────────────────────────────────────────────────
 
-const FIRST_MESSAGE = "Add Google sign-in and a dark mode that follows the system.";
-const INTRO = "Before building, let’s agree on what this means.";
-const TITLE = "Google sign-in + system theme";
-const PROBLEM =
-  "People can only sign in with email and password, and the app ignores the system’s light or dark setting.";
-const PROJECT = "my-saas-app";
-const BRANCH = "intent/google-sign-in";
-const RAIL = "Rail 1";
 const SPEC_ID = 142;
-const PR_NUMBER = 58;
+/** The spec this mission gives birth to, as every other scene knows it. */
+const SPEC = worldSpec(SPEC_ID);
+const PROJECT = WORLD_PROJECT;
+/** The Intent session's own branch; the delivery travels on the spec's branch. */
+const BRANCH = "intent/google-sign-in";
+const DELIVERY_BRANCH = SPEC?.branch ?? "feat/142-google-sign-in";
+const PR_NUMBER = SPEC?.pr ?? 214;
 const BASE_BRANCH = "main";
-const DELEGATE_REPLY = "Write the spec from this intent for me to review.";
+const DEFAULT_RAIL = 1;
+const PROVIDER = "Claude";
+const MODEL = "Claude Sonnet 5.5";
+/** A product noun: the app keeps it in every language. */
+const INTENT = "Intent";
+/** Tool output, as the test runner prints it. */
+const TESTS_PASSED = "24 passed";
+const SPEC_LABELS = ["auth", "theme"] as const;
+
+// ─── Copy (the active language's table) ──────────────────────────────────────
+
+const TextContext = createContext<IntentText>(en);
+const useText = () => useContext(TextContext);
 
 type Reading = "understood" | "alternative";
 
-const READINGS: Record<Reading, string> = {
-  understood: "Add Google next to email sign-in, and make the theme follow the OS appearance by default.",
-  alternative: "Replace email sign-in with Google only, and add a manual dark-mode toggle in settings.",
-};
+const readingText = (t: IntentText, reading: Reading) =>
+  reading === "understood" ? t.readingUnderstoodText : t.readingAlternativeText;
 
-const DISCRIMINATOR = "Does Google sit alongside email sign-in, and does the theme follow the system on its own?";
-
-const SIGNALS = [
-  "A new user signs in with Google without creating a password",
-  "The theme switches as soon as the OS appearance changes",
-  "Existing email accounts keep working",
-] as const;
+const signals = (t: IntentText) => [t.signal1, t.signal2, t.signal3];
 
 /** Open questions of the intent; the agreed card shows them answered. */
-const QUESTIONS = [
-  { question: "Does a first Google sign-in create the account?", answer: "Yes, without asking for a password." },
-  { question: "Should the theme update while the app is open?", answer: "Yes, as soon as the OS appearance changes." },
-] as const;
+const questions = (t: IntentText) => [
+  { question: t.question1, answer: t.answer1 },
+  { question: t.question2, answer: t.answer2 },
+];
+const QUESTION_COUNT = 2;
 
-const SPEC_DESCRIPTION =
-  "Add Google as a second way to sign in and sign up, next to email. Make the theme follow the operating system's appearance by default and update live.";
+const criteria = (t: IntentText) => [t.criterion1, t.criterion2, t.criterion3, t.criterion4];
 
-const SPEC_LABELS = ["auth", "theme"] as const;
+/** The agent's answers to comments typed in the composer, in turn. */
+const agentReplies = (t: IntentText) => [t.reply1, t.reply2, t.reply3];
+const REPLY_COUNT = 3;
 
-const CRITERIA = [
-  "Google button on the sign-in and sign-up screens",
-  "A first Google sign-in creates the account",
-  "The theme follows the OS setting and updates live",
-  "Email sign-in still works for existing users",
-] as const;
-
-const REPLIES = [
-  "Noted. I folded that into the intent under “How we will know”, so the spec will check it.",
-  "Good call. I kept it as a constraint on the intent; nothing else changes.",
-  "Got it. That fits the agreed reading, and I added it to the intent’s notes for the spec.",
-] as const;
-
-/** The agent's closing turn of the session (the test count is set apart as inline code). */
-const EXPLORED_LEAD =
-  "Both parts are on the Intent branch: Google sits next to email sign-in, and the theme follows the system. The tests ran:";
-const EXPLORED_TESTS = "24 passed";
-const EXPLORED_TAIL = ". Hand off when you’re happy with it.";
+const railLabel = (t: IntentText, rail: number) => fmt(t.railN, { index: rail });
+const unavailable = (t: IntentText, action: string) => fmt(t.unavailable, { action });
 
 // ─── The Intent session's work ───────────────────────────────────────────────
 
@@ -291,13 +298,14 @@ const FILES: ChangedFile[] = [
   },
 ];
 
-/**
- * The tool the agent is on at each tick of the session: the one activity chip
- * of the conversation mutates through these (desktop AgentActivityChip).
- */
-const ACTIVITY = ["Editing", "Editing", "Editing", "Editing", "Editing", "Editing", "Editing", "Terminal"] as const;
+/** Ticks of the Intent session: the agent edits on all but the last, where it runs the tests. */
+const EXPLORE_TICKS = 8;
 
-const EXPLORE_TICKS = ACTIVITY.length;
+/**
+ * The tool the agent is on at a tick: the one activity chip of the
+ * conversation mutates through these (desktop AgentActivityChip).
+ */
+const activityAt = (t: IntentText, step: number) => (step >= EXPLORE_TICKS - 1 ? t.activityTerminal : t.activityEditing);
 
 /** Live diff and billed cost after each tick (the strip, panel and hand-off read these). */
 const TOTALS: ReadonlyArray<{ files: number; additions: number; deletions: number; cost: number; unpriced: number }> = [
@@ -320,23 +328,19 @@ function visibleFiles(step: number): ChangedFile[] {
 }
 
 /** The steps of the Intent hand-off run (`factory:flow-spec`), in the app's words. */
-const RUN_STEPS = [
-  "Writing the spec from your changes",
-  "Verifying your changes",
-  "Reviewing the change",
-  "Filing the finished spec",
-  "Handing the result back",
-] as const;
+const runSteps = (t: IntentText) => [t.runStep1, t.runStep2, t.runStep3, t.runStep4, t.runStep5];
+const RUN_STEP_COUNT = 5;
+const runStepAt = (t: IntentText, step: number) => runSteps(t)[Math.min(step, RUN_STEP_COUNT - 1)];
 
-const filesLabel = (n: number) => (n === 1 ? "1 file" : `${n} files`);
-const num = (n: number) => n.toLocaleString("en-US");
+const filesLabel = (t: IntentText, n: number) => fmt(n === 1 ? t.filesOne : t.filesOther, { count: n });
 const usd = (n: number) => `$${n.toFixed(2)}`;
 
 // ─── State machine ────────────────────────────────────────────────────────────
 
 /** "Question — answer" pairs, in the card's order, as one reply. */
-function composeAnswers(answers: readonly string[]): string {
-  return QUESTIONS.map(({ question }, i) => [question, (answers[i] ?? "").trim()] as const)
+function composeAnswers(t: IntentText, answers: readonly string[]): string {
+  return questions(t)
+    .map(({ question }, i) => [question, (answers[i] ?? "").trim()] as const)
     .filter(([, answer]) => answer)
     .map(([question, answer]) => `${question} — ${answer}`)
     .join("\n\n");
@@ -361,9 +365,17 @@ type Stage =
 
 type BoundaryEvent = "entered" | "left" | "paused" | "resumed";
 
+/** What the person "said" with one click: sample turns, shown in the active language. */
+type Say = "first" | Reading | "delegate";
+
 type Item =
+  /** Typed by the visitor: theirs, verbatim. */
   | { kind: "user"; id: number; text: string }
-  | { kind: "agent"; id: number; text: string; intent: boolean }
+  | { kind: "said"; id: number; say: Say }
+  /** The open questions answered on the card, sent together as one reply. */
+  | { kind: "answers"; id: number; answers: readonly string[] }
+  /** The agent's opening turn, or its n-th answer to a typed comment. */
+  | { kind: "agent"; id: number; reply: "intro" | number; intent: boolean }
   | { kind: "explored"; id: number }
   /** `settled`: the agreed intent the agent re-emits; `answers` are the person's own, when sent from the card. */
   | { kind: "card"; id: number; settled: boolean; answers: readonly string[] | null }
@@ -373,10 +385,20 @@ type Item =
   | { kind: "specDraft"; id: number }
   | { kind: "specCreated"; id: number };
 
+/** An item before it gets its place in the history. */
+type NewItem<I = Item> = I extends unknown ? Omit<I, "id"> : never;
+
+/** A run that is not moving: paused at the provider's usage limit, or stopped by the person. */
+type RunHold = "held" | "stopped";
+
 interface State {
   stage: Stage;
   items: Item[];
   draft: string;
+  /** Progress of the scripted first message (0…TYPE_STEPS); 0 once the visitor types. */
+  typed: number;
+  /** The rail (1-based) that takes the work. */
+  rail: number;
   reading: Reading | null;
   exploreStep: number;
   paused: boolean;
@@ -394,6 +416,12 @@ interface State {
   /** A surface over the mission: the "Intent changes" dialog or the run's review packet. */
   overlay: "changes" | "review" | null;
   prCreated: boolean;
+  published: boolean;
+  merged: boolean;
+  /** The rail's run is not moving (it was paused or stopped elsewhere). */
+  runHold: RunHold | null;
+  /** Delegate path: where the launched spec's run stands, once it is past running. */
+  delegateRun: WorldRunState | null;
   /** The answers sent from the open intent card, kept for the settled one. */
   answers: readonly string[] | null;
   /** The decision on "Assign spec #N to a rail?". */
@@ -407,9 +435,10 @@ interface State {
 }
 
 type Action =
-  | { type: "type"; count: number }
+  | { type: "type"; step: number }
   | { type: "draft"; text: string }
-  | { type: "submit"; text?: string }
+  /** `first`: the sample first message; no text: whatever the composer holds. */
+  | { type: "submit"; text?: string; first?: boolean }
   | { type: "intro" }
   | { type: "card" }
   | { type: "choose"; reading: Reading }
@@ -439,6 +468,7 @@ type Action =
   | { type: "openReview" }
   | { type: "closeOverlay" }
   | { type: "createPr" }
+  | { type: "publish" }
   | { type: "delegate" }
   | { type: "specDrafted" }
   | { type: "createSpec" }
@@ -450,6 +480,8 @@ const INITIAL: State = {
   stage: "idle",
   items: [],
   draft: "",
+  typed: 0,
+  rail: DEFAULT_RAIL,
   reading: null,
   exploreStep: 0,
   paused: false,
@@ -462,6 +494,10 @@ const INITIAL: State = {
   runLineOpen: false,
   overlay: null,
   prCreated: false,
+  published: false,
+  merged: false,
+  runHold: null,
+  delegateRun: null,
   answers: null,
   followUp: null,
   railLaunch: null,
@@ -485,19 +521,24 @@ function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "type":
       if (state.stage !== "idle") return state;
-      return { ...state, draft: FIRST_MESSAGE.slice(0, action.count) };
+      return { ...state, typed: action.step };
     case "draft":
-      return { ...state, draft: action.text };
+      return { ...state, draft: action.text, typed: 0 };
     case "submit": {
+      // The scripted message goes as the sample turn, so it follows the language.
+      const first = state.stage === "idle" && (action.first || (action.text === undefined && state.typed > 0));
       const text = (action.text ?? state.draft).trim();
-      if (!text) return state;
-      const next = withItem({ ...state, draft: "" }, (id) => ({ kind: "user", id, text }));
+      if (!first && !text) return state;
+      const cleared = { ...state, draft: "", typed: 0 };
+      const next = first
+        ? withItem(cleared, (id) => ({ kind: "said", id, say: "first" }))
+        : withItem(cleared, (id) => ({ kind: "user", id, text }));
       if (state.stage === "idle") return { ...next, stage: "thinking" };
       return { ...next, pending: state.pending + 1 };
     }
     case "intro":
       if (state.stage !== "thinking") return state;
-      return { ...withItem(state, (id) => ({ kind: "agent", id, text: INTRO, intent: false })), stage: "intro" };
+      return { ...withItem(state, (id) => ({ kind: "agent", id, reply: "intro", intent: false })), stage: "intro" };
     case "card":
       if (state.stage !== "intro") return state;
       return { ...withItem(state, (id) => ({ kind: "card", id, settled: false, answers: null })), stage: "card" };
@@ -505,18 +546,17 @@ function reducer(state: State, action: Action): State {
       if (state.stage !== "card") return state;
       // A reading is a one-click reply: the same send() the composer uses.
       return {
-        ...withItem(state, (id) => ({ kind: "user", id, text: READINGS[action.reading] })),
+        ...withItem(state, (id) => ({ kind: "said", id, say: action.reading })),
         reading: action.reading,
         answers: null,
         stage: "settling",
       };
     case "answer": {
       if (state.stage !== "card") return state;
-      const text = composeAnswers(action.answers);
-      if (!text) return state;
+      if (!action.answers.some((answer) => answer.trim())) return state;
       // The answers go together as ONE reply (one agent turn).
       return {
-        ...withItem(state, (id) => ({ kind: "user", id, text })),
+        ...withItem(state, (id) => ({ kind: "answers", id, answers: action.answers })),
         reading: "understood",
         answers: action.answers,
         stage: "settling",
@@ -594,9 +634,9 @@ function reducer(state: State, action: Action): State {
       if (state.stage !== "launching") return state;
       return { ...withItem(withBoundary(state, "left"), (id) => ({ kind: "run", id })), stage: "running", runStep: 0 };
     case "runTick": {
-      if (state.stage !== "running") return state;
+      if (state.stage !== "running" || state.runHold) return state;
       const runStep = state.runStep + 1;
-      return runStep >= RUN_STEPS.length ? { ...state, runStep: RUN_STEPS.length, stage: "delivered" } : { ...state, runStep };
+      return runStep >= RUN_STEP_COUNT ? { ...state, runStep: RUN_STEP_COUNT, stage: "delivered" } : { ...state, runStep };
     }
     case "viewChanges":
       if (state.stage !== "exploring") return state;
@@ -610,10 +650,13 @@ function reducer(state: State, action: Action): State {
       if (state.stage !== "delivered" || state.prCreated) return state;
       // The PR exists: the closing card tells the Intent's story in one place.
       return { ...withItem(state, (id) => ({ kind: "delivered", id })), prCreated: true, overlay: null };
+    case "publish":
+      if (state.stage !== "delivered" || !state.prCreated || state.published) return state;
+      return { ...state, published: true };
     case "delegate":
       if (state.stage !== "agreed") return state;
       // Delegate is a reply: the same send() the composer uses.
-      return { ...withItem(state, (id) => ({ kind: "user", id, text: DELEGATE_REPLY })), stage: "writing" };
+      return { ...withItem(state, (id) => ({ kind: "said", id, say: "delegate" })), stage: "writing" };
     case "specDrafted":
       if (state.stage !== "writing") return state;
       return { ...withItem(state, (id) => ({ kind: "specDraft", id })), stage: "draft" };
@@ -632,7 +675,7 @@ function reducer(state: State, action: Action): State {
         ...withItem(state, (id) => ({
           kind: "agent",
           id,
-          text: REPLIES[state.replies % REPLIES.length],
+          reply: state.replies % REPLY_COUNT,
           intent: inIntentStage(state.stage),
         })),
         pending: state.pending - 1,
@@ -659,12 +702,21 @@ const REPLY_MS = 1100;
 /** Below this conversation-area width (px) the code pane covers the thread instead of splitting it. */
 const SPLIT_MIN_WIDTH = 720;
 
+/**
+ * The first message types itself in this many steps, whatever its length in
+ * the active language (in English: one character a step).
+ */
+const TYPE_STEPS = 59;
+
+const typedText = (message: string, step: number) =>
+  message.slice(0, Math.round((message.length * Math.min(step, TYPE_STEPS)) / TYPE_STEPS));
+
 const SCRIPT: DemoStep<Action>[] = [
   ...Array.from(
-    { length: FIRST_MESSAGE.length },
+    { length: TYPE_STEPS },
     (_, i): DemoStep<Action> => ({
-      at: Math.round(TYPE_START + ((TYPE_END - TYPE_START) * (i + 1)) / FIRST_MESSAGE.length),
-      action: { type: "type", count: i + 1 },
+      at: Math.round(TYPE_START + ((TYPE_END - TYPE_START) * (i + 1)) / TYPE_STEPS),
+      action: { type: "type", step: i + 1 },
     }),
   ),
   { at: 1950, action: { type: "submit" } },
@@ -680,8 +732,79 @@ const SCRIPT: DemoStep<Action>[] = [
   { at: 31200, action: { type: "showRun" } },
 ];
 
+/** A mission that opens where the visitor left it has nothing to replay. */
+const NO_SCRIPT: DemoStep<Action>[] = [];
+
+// ─── The shared world ─────────────────────────────────────────────────────────
+
+type Path = "explore" | "delegate";
+
+/**
+ * Which way the visitor took spec #142 to its rail, per world (keyed by the
+ * world's own `reportRun`), so the mission reopens with the conversation they had.
+ */
+const PATHS = new WeakMap<DemoWorldApi["reportRun"], Path>();
+
+/** Where the mission's run stands, as the world tells it; null while the spec has no run. */
+function worldStateOf(state: State): WorldRunState | null {
+  if (state.stage === "running") return state.runHold ?? "running";
+  if (state.stage === "delivered") return state.merged ? "merged" : state.published ? "ready" : state.prCreated ? "draft" : "review";
+  if (state.stage === "created" && state.railLaunch === "launched") return state.delegateRun ?? "running";
+  return null;
+}
+
+/**
+ * The mission as it stands when spec #142 already has a run in the world (the
+ * visitor came back to this scene): the conversation is in the history and the
+ * run strip, its card and the closing card show the run's state.
+ */
+function hydrate(run: WorldRun | undefined, path: Path): State {
+  if (!run) return INITIAL;
+  let state: State = { ...INITIAL, rail: run.rail, reading: "understood" };
+  const push = (item: NewItem) => {
+    state = withItem(state, (id) => ({ ...item, id }) as Item);
+  };
+  push({ kind: "said", say: "first" });
+  push({ kind: "agent", reply: "intro", intent: false });
+  push({ kind: "card", settled: false, answers: null });
+  push({ kind: "said", say: "understood" });
+  push({ kind: "card", settled: true, answers: null });
+
+  if (path === "delegate") {
+    push({ kind: "said", say: "delegate" });
+    push({ kind: "specDraft" });
+    push({ kind: "specCreated" });
+    return {
+      ...state,
+      stage: "created",
+      followUp: "assigned",
+      railLaunch: "launched",
+      delegateRun: run.state === "running" ? null : run.state,
+    };
+  }
+
+  push({ kind: "boundary", event: "entered" });
+  push({ kind: "explored" });
+  push({ kind: "boundary", event: "left" });
+  push({ kind: "run" });
+  state = { ...state, exploreStep: EXPLORE_TICKS };
+  if (run.state === "running" || run.state === "held" || run.state === "stopped") {
+    return { ...state, stage: "running", runHold: run.state === "running" ? null : run.state };
+  }
+  const prCreated = run.state !== "review";
+  if (prCreated) push({ kind: "delivered" });
+  return {
+    ...state,
+    stage: "delivered",
+    runStep: RUN_STEP_COUNT,
+    prCreated,
+    published: run.state === "ready" || run.state === "merged",
+    merged: run.state === "merged",
+  };
+}
+
 /** The follow-up a timed stage resolves to, and after how long. */
-function timedStep(stage: Stage, exploreStep: number, paused: boolean): [number, Action] | null {
+function timedStep(stage: Stage, exploreStep: number, paused: boolean, held: boolean): [number, Action] | null {
   switch (stage) {
     case "thinking":
       return [THINK_MS, { type: "intro" }];
@@ -694,7 +817,7 @@ function timedStep(stage: Stage, exploreStep: number, paused: boolean): [number,
     case "launching":
       return [LAUNCH_MS, { type: "launched" }];
     case "running":
-      return [RUN_STEP_MS, { type: "runTick" }];
+      return held ? null : [RUN_STEP_MS, { type: "runTick" }];
     case "writing":
       return [WRITE_MS, { type: "specDrafted" }];
     case "idle":
@@ -722,7 +845,6 @@ const QUIET =
 /** Neutral chip of a run card (loop, spec count, base branch). */
 const CHIP =
   "inline-flex min-w-0 items-center gap-1 rounded-full border border-app-line/15 bg-app-surface/60 px-2 py-0.5 text-[11px] text-app-muted";
-const UNAVAILABLE = "Not available in this demo";
 
 /** The Specrails mark (two rails and the travelling pill), as on the desktop mission home. */
 function RailMarkMini() {
@@ -773,10 +895,11 @@ function UserBubble({ text }: { text: string }) {
 
 /** The discreet mark under an agent turn produced while the mission was in Intent. */
 function TurnMark() {
+  const t = useText();
   return (
-    <span className="mt-1 inline-flex select-none items-center gap-1 text-[11px] leading-none text-app-muted" title="Intent mode: the agent writes on the Intent branch, not on your main branch">
+    <span className="mt-1 inline-flex select-none items-center gap-1 text-[11px] leading-none text-app-muted" title={t.intentModeTitle}>
       <Waves className="h-3 w-3 shrink-0 text-app-intent" aria-hidden="true" />
-      Intent
+      {INTENT}
     </span>
   );
 }
@@ -845,29 +968,30 @@ function EventLine({
 
 /** Where the conversation entered, paused, resumed or left Intent (desktop AgentFlowBoundaryLine). */
 function BoundaryLine({ event }: { event: BoundaryEvent }) {
+  const t = useText();
   switch (event) {
     case "entered":
       return (
         <EventLine icon={LogIn} tone="intent" detail={<span className="font-mono">{BRANCH}</span>}>
-          Entered Intent
+          {t.boundaryEntered}
         </EventLine>
       );
     case "left":
       return (
-        <EventLine icon={LogOut} tone="intent" detail="handed off to a rail">
-          Left Intent
+        <EventLine icon={LogOut} tone="intent" detail={t.boundaryLeftDetail}>
+          {t.boundaryLeft}
         </EventLine>
       );
     case "paused":
       return (
-        <EventLine icon={Pause} tone="intent" detail="agent session closed, nothing lost">
-          Paused Intent
+        <EventLine icon={Pause} tone="intent" detail={t.boundaryPausedDetail}>
+          {t.boundaryPaused}
         </EventLine>
       );
     case "resumed":
       return (
-        <EventLine icon={Play} tone="intent" detail="agent session reopened">
-          Resumed Intent
+        <EventLine icon={Play} tone="intent" detail={t.boundaryResumedDetail}>
+          {t.boundaryResumed}
         </EventLine>
       );
   }
@@ -888,6 +1012,7 @@ const CHOICE_HINT =
   "mt-0.5 inline-flex items-center gap-1 text-[12px] text-app-primary opacity-0 transition-opacity group-hover/choice:opacity-100 group-focus-visible/choice:opacity-100 [@media(hover:none)]:opacity-100";
 
 function ReadingTile({ label, reading, onPick }: { label: string; reading: Reading; onPick: (reading: Reading) => void }) {
+  const t = useText();
   return (
     <button
       type="button"
@@ -895,10 +1020,10 @@ function ReadingTile({ label, reading, onPick }: { label: string; reading: Readi
       className={cn(CHOICE, FOCUS, "cursor-pointer hover:border-app-primary/45 hover:bg-app-primary/[0.09]")}
     >
       <span className="text-[12px] text-app-muted">{label}</span>
-      <span className="text-[13px] leading-snug text-app-fg">{READINGS[reading]}</span>
+      <span className="text-[13px] leading-snug text-app-fg">{readingText(t, reading)}</span>
       <span aria-hidden="true" className={CHOICE_HINT}>
         <CornerDownLeft className="h-2.5 w-2.5" />
-        Reply with this
+        {t.replyWithThis}
       </span>
     </button>
   );
@@ -942,32 +1067,30 @@ function PathTile({
 
 /** Explore's entry confirmation, in place on the intent card (desktop IntentEntryCard, embedded). */
 function EntryCard({ onCancel, onStart }: { onCancel: () => void; onStart: () => void }) {
+  const t = useText();
   const titleId = useId();
   return (
     <div role="group" aria-labelledby={titleId} className={cn("border-t border-app-line/10 pt-2.5", ENTER)}>
       <div className="flex items-center gap-2 pb-1">
         <Waves className="h-3.5 w-3.5 text-app-intent" aria-hidden="true" />
         <span id={titleId} className="text-[14px] font-semibold text-app-fg">
-          Explore with the agent
+          {t.entryTitle}
         </span>
       </div>
       <div className="flex flex-col gap-3 py-2">
         <p className="flex items-start gap-2 text-[13px] leading-snug text-app-fg">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-success" aria-hidden="true" />
-          <span>
-            Specrails makes a separate copy of the project on its own Intent branch, where the agent can write code. Your
-            main branch is not touched.
-          </span>
+          <span>{t.entryBody}</span>
         </p>
         <blockquote className="rounded-lg border border-app-line/10 bg-app-surface/40 px-3 py-2 text-[13px] italic leading-snug text-app-fg">
-          <span className="mb-0.5 block font-medium not-italic">{TITLE}</span>
-          {PROBLEM}
+          <span className="mb-0.5 block font-medium not-italic">{t.specTitle_142}</span>
+          {t.problem}
         </blockquote>
         <div className="flex items-center gap-1.5 text-[11px] text-app-muted">
           <GitBranch className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <p className="min-w-0">{"The agent works with Claude and writes only in the Intent's copy."}</p>
+          <p className="min-w-0">{fmt(t.entryProvider, { provider: PROVIDER })}</p>
           <span className="ml-auto inline-flex shrink-0 items-center gap-1" aria-hidden="true">
-            Learn more
+            {t.learnMore}
             <ArrowRight className="h-3 w-3" />
           </span>
         </div>
@@ -977,7 +1100,7 @@ function EntryCard({ onCancel, onStart }: { onCancel: () => void; onStart: () =>
             onClick={onCancel}
             className={cn("rounded-md px-2.5 py-1 text-[12px] text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
           >
-            Cancel
+            {t.cancel}
           </button>
           <button
             type="button"
@@ -988,7 +1111,7 @@ function EntryCard({ onCancel, onStart }: { onCancel: () => void; onStart: () =>
             )}
           >
             <Play className="h-3.5 w-3.5" aria-hidden="true" />
-            Start exploring
+            {t.startExploring}
           </button>
         </div>
       </div>
@@ -996,12 +1119,15 @@ function EntryCard({ onCancel, onStart }: { onCancel: () => void; onStart: () =>
   );
 }
 
-const OPEN_PILL = (
-  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-app-intent/30 px-1.5 py-px text-[11px] font-medium text-app-intent">
-    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-app-intent" />
-    Open
-  </span>
-);
+function OpenPill() {
+  const t = useText();
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-app-intent/30 px-1.5 py-px text-[11px] font-medium text-app-intent">
+      <span aria-hidden="true" className="h-1 w-1 rounded-full bg-app-intent" />
+      {t.questionOpen}
+    </span>
+  );
+}
 
 /** One open question answered in place: a button until opened, then its own field. */
 function QuestionAnswer({
@@ -1024,6 +1150,7 @@ function QuestionAnswer({
   onDone: () => void;
   onClose: () => void;
 }) {
+  const t = useText();
   const fieldId = useId();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const answered = value.trim().length > 0;
@@ -1046,21 +1173,21 @@ function QuestionAnswer({
       <div className="flex min-w-0 flex-col gap-1.5 rounded-lg border border-app-primary/50 bg-app-primary/[0.06] p-2.5 ring-1 ring-app-primary/20">
         <label htmlFor={fieldId} className="flex items-start justify-between gap-2">
           <span className="min-w-0 break-words text-[13px] leading-snug text-app-fg">{question}</span>
-          {OPEN_PILL}
+          <OpenPill />
         </label>
         <textarea
           id={fieldId}
           ref={fieldRef}
           rows={1}
           value={value}
-          placeholder="Your answer…"
+          placeholder={t.answerPlaceholder}
           aria-describedby={`${fieldId}-keys`}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
           className="w-full resize-none rounded-md border border-app-line/15 bg-app-bg px-2.5 py-1.5 text-[13px] text-app-fg outline-none transition-colors placeholder:text-app-muted focus-visible:border-app-primary/60 focus-visible:ring-2 focus-visible:ring-app-primary/20"
         />
         <span id={`${fieldId}-keys`} className="text-[11px] text-app-muted">
-          Enter to keep it and go to the next · Shift+Enter for a new line · Esc to close
+          {t.answerKeys}
         </span>
       </div>
     );
@@ -1083,21 +1210,21 @@ function QuestionAnswer({
         {answered ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-app-success/35 px-1.5 py-px text-[11px] font-medium text-app-success">
             <Check className="h-2.5 w-2.5" aria-hidden="true" />
-            Answered
+            {t.answered}
           </span>
         ) : (
-          OPEN_PILL
+          <OpenPill />
         )}
       </span>
       {answered ? (
         <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className="shrink-0 text-[11px] text-app-muted">Your answer</span>
+          <span className="shrink-0 text-[11px] text-app-muted">{t.yourAnswer}</span>
           <span className="min-w-0 whitespace-pre-wrap break-words text-[13px] text-app-fg">{value.trim()}</span>
         </span>
       ) : (
         <span aria-hidden="true" className={CHOICE_HINT}>
           <MessageSquare className="h-2.5 w-2.5" />
-          Answer here
+          {t.answerHere}
         </span>
       )}
     </button>
@@ -1127,9 +1254,10 @@ function IntentCard({
   onStart: () => void;
   onDelegate: () => void;
 }) {
+  const t = useText();
   const { reading, stage } = state;
   const hintId = useId();
-  const [answers, setAnswers] = useState<string[]>(() => QUESTIONS.map(() => ""));
+  const [answers, setAnswers] = useState<string[]>(() => Array.from({ length: QUESTION_COUNT }, () => ""));
   const [editing, setEditing] = useState<number | null>(null);
   // Readings and questions are answerable only on the newest, still-open card.
   const answerable = !settled && stage === "card";
@@ -1146,31 +1274,29 @@ function IntentCard({
 
   return (
     <section
-      aria-label="Intent"
+      aria-label={INTENT}
       className={cn("overflow-hidden rounded-xl border border-app-intent/25 bg-app-card/80 shadow-sm", ENTER)}
     >
       <div className="flex items-center gap-1.5 border-b border-app-line/10 bg-app-intent/[0.06] px-3.5 py-2 text-[12px] font-semibold text-app-intent">
         <Compass className="h-3 w-3" aria-hidden="true" />
-        <span>Intent</span>
+        <span>{INTENT}</span>
         <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-app-intent/30 px-2 py-0.5 text-[11px] font-medium">
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-app-intent" />
-          {settled ? "Agreed" : `${QUESTIONS.length} open`}
+          {settled ? t.cardAgreed : fmt(t.cardOpenCount, { count: QUESTION_COUNT })}
         </span>
       </div>
 
       <div className="flex flex-col gap-2.5 px-3.5 py-3">
-        <div className={cn("text-[14px] font-semibold leading-snug text-app-fg", enter(0))}>{TITLE}</div>
-        <Section label="Problem" className={enter(1)}>
-          <p className="text-[13px] leading-snug text-app-fg">{PROBLEM}</p>
+        <div className={cn("text-[14px] font-semibold leading-snug text-app-fg", enter(0))}>{t.specTitle_142}</div>
+        <Section label={t.cardProblem} className={enter(1)}>
+          <p className="text-[13px] leading-snug text-app-fg">{t.problem}</p>
         </Section>
-        <Section label="Outcome sought" className={enter(2)}>
-          <p className="text-[13px] leading-snug text-app-fg">
-            One-click Google sign-in, and a theme that follows the system automatically.
-          </p>
+        <Section label={t.cardOutcome} className={enter(2)}>
+          <p className="text-[13px] leading-snug text-app-fg">{t.outcome}</p>
         </Section>
-        <Section label="How we will know" className={enter(3)}>
+        <Section label={t.cardSignals} className={enter(3)}>
           <ul className="flex flex-col gap-0.5">
-            {SIGNALS.map((signal) => (
+            {signals(t).map((signal) => (
               <li key={signal} className="flex items-start gap-1.5 text-[13px] leading-snug text-app-fg">
                 <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-app-fg/30" />
                 <span className="min-w-0">{signal}</span>
@@ -1179,11 +1305,11 @@ function IntentCard({
           </ul>
         </Section>
 
-        <Section label={settled ? "Open questions" : `Open questions · ${QUESTIONS.length}`} className={enter(4)}>
+        <Section label={settled ? t.cardQuestions : `${t.cardQuestions} · ${QUESTION_COUNT}`} className={enter(4)}>
           <ul className="flex flex-col gap-1">
-            {QUESTIONS.map(({ question, answer }, i) =>
+            {questions(t).map(({ question, answer }, i) =>
               answerable ? (
-                <li key={question}>
+                <li key={i}>
                   <QuestionAnswer
                     question={question}
                     value={answers[i]}
@@ -1196,14 +1322,14 @@ function IntentCard({
                   />
                 </li>
               ) : (
-                <li key={question} className="flex flex-col gap-0.5">
+                <li key={i} className="flex flex-col gap-0.5">
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0 break-words text-[13px] leading-snug text-app-fg">{question}</span>
-                    {!settled && OPEN_PILL}
+                    {!settled && <OpenPill />}
                   </span>
                   {settled && (
                     <span className="flex min-w-0 items-baseline gap-1.5 pl-3">
-                      <span className="shrink-0 text-[11px] text-app-muted">Answer</span>
+                      <span className="shrink-0 text-[11px] text-app-muted">{t.cardAnswer}</span>
                       <span className="min-w-0 break-words text-[13px] leading-snug text-app-fg">
                         {sentAnswers?.[i]?.trim() || answer}
                       </span>
@@ -1222,23 +1348,23 @@ function IntentCard({
               )}
             >
               <p id={hintId} className="text-[11px] text-app-muted">
-                Answer here; send all your answers together.
+                {t.answerHint}
               </p>
               {answeredCount > 0 && (
                 <span className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
-                      setAnswers(QUESTIONS.map(() => ""));
+                      setAnswers(answers.map(() => ""));
                       setEditing(null);
                     }}
                     className={cn(QUIET, FOCUS)}
                   >
-                    Clear
+                    {t.clear}
                   </button>
                   <button type="button" onClick={() => onAnswer(answers)} className={cn(PRIMARY, FOCUS, "px-2")}>
                     <Send className="h-3 w-3" aria-hidden="true" />
-                    {answeredCount === 1 ? "Send answer" : `Send ${answeredCount} answers`}
+                    {answeredCount === 1 ? t.sendAnswerOne : fmt(t.sendAnswerOther, { count: answeredCount })}
                   </button>
                 </span>
               )}
@@ -1247,20 +1373,22 @@ function IntentCard({
         </Section>
 
         {settled ? (
-          <p className="text-[11px] leading-snug text-app-muted">Reading confirmed: {READINGS[reading ?? "understood"]}</p>
+          <p className="text-[11px] leading-snug text-app-muted">
+            {t.readingConfirmed}: {readingText(t, reading ?? "understood")}
+          </p>
         ) : (
           <>
             <div className={cn("grid gap-2 sm:grid-cols-2", enter(5))}>
               {answerable ? (
                 <>
-                  <ReadingTile label="What I understood" reading="understood" onPick={onChoose} />
-                  <ReadingTile label="It could also mean" reading="alternative" onPick={onChoose} />
+                  <ReadingTile label={t.readingUnderstood} reading="understood" onPick={onChoose} />
+                  <ReadingTile label={t.readingAlternative} reading="alternative" onPick={onChoose} />
                 </>
               ) : (
                 (["understood", "alternative"] as const).map((key) => (
                   <div key={key} className={CHOICE}>
-                    <span className="text-[12px] text-app-muted">{key === "understood" ? "What I understood" : "It could also mean"}</span>
-                    <span className="text-[13px] leading-snug text-app-fg">{READINGS[key]}</span>
+                    <span className="text-[12px] text-app-muted">{key === "understood" ? t.readingUnderstood : t.readingAlternative}</span>
+                    <span className="text-[13px] leading-snug text-app-fg">{readingText(t, key)}</span>
                   </div>
                 ))
               )}
@@ -1274,8 +1402,8 @@ function IntentCard({
             >
               <CircleHelp className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", answerable ? "text-app-primary" : "text-app-muted")} aria-hidden="true" />
               <div className="min-w-0">
-                <div className={cn("text-[12px] font-semibold", answerable ? "text-app-primary" : "text-app-muted")}>Which is it?</div>
-                <div className={cn("mt-0.5 text-[13px] leading-snug", answerable ? "text-app-fg" : "text-app-muted")}>{DISCRIMINATOR}</div>
+                <div className={cn("text-[12px] font-semibold", answerable ? "text-app-primary" : "text-app-muted")}>{t.whichIsIt}</div>
+                <div className={cn("mt-0.5 text-[13px] leading-snug", answerable ? "text-app-fg" : "text-app-muted")}>{t.discriminator}</div>
               </div>
             </div>
           </>
@@ -1284,15 +1412,15 @@ function IntentCard({
         {pathsShown && (
           <div
             role="group"
-            aria-label="How do you want to continue?"
+            aria-label={t.pathsTitle}
             className="flex flex-col gap-2 border-t border-app-line/10 pt-2.5"
           >
-            {!inIntent && <div className="text-[12px] text-app-muted">How do you want to continue?</div>}
+            {!inIntent && <div className="text-[12px] text-app-muted">{t.pathsTitle}</div>}
             {inIntent ? (
               // Once the mission is in Intent, Explore occupies the whole paths block.
               <div className="flex items-center gap-1.5 rounded-lg border border-app-line/10 bg-app-surface/40 p-2.5 text-[11px] text-app-muted motion-safe:animate-in fade-in">
                 <Waves className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                This mission is exploring on its Intent branch. Continue in the run strip.
+                <span className="min-w-0">{t.pathsInIntent}</span>
               </div>
             ) : stage === "entry" ? (
               // While the entry card is open, Delegate steps aside (one primary at a time).
@@ -1301,21 +1429,21 @@ function IntentCard({
               <div className="grid gap-2 sm:grid-cols-2">
                 <PathTile
                   icon={Waves}
-                  label="Explore"
-                  hint="Build it together in an isolated Intent session; the spec comes from what you build."
+                  label={t.pathExplore}
+                  hint={t.pathExploreHint}
                   enabled={!waiting}
                   onClick={onExplore}
                 />
                 <PathTile
                   icon={FileText}
-                  label="Delegate"
-                  hint="The agent writes the spec from this intent for you to review, then a rail builds it."
+                  label={t.pathDelegate}
+                  hint={t.pathDelegateHint}
                   enabled={!waiting}
                   onClick={onDelegate}
                 />
               </div>
             )}
-            {waiting && <p className="text-[11px] text-app-muted">You can choose once the agent finishes this reply.</p>}
+            {waiting && <p className="text-[11px] text-app-muted">{t.pathsWaiting}</p>}
           </div>
         )}
       </div>
@@ -1342,20 +1470,21 @@ function CodePane({
   onSelect: (path: string) => void;
   onClose: () => void;
 }) {
+  const t = useText();
   const files = visibleFiles(step);
   const total = totalsAt(step).files;
   const current = files.find((file) => file.path === selected) ?? files[files.length - 1] ?? null;
   const more = Math.max(0, total - files.length);
   return (
     <section
-      aria-label="Code"
+      aria-label={t.codeLabel}
       className={cn(
         "z-10 flex min-h-0 min-w-0 flex-col overflow-hidden border-app-line/10 bg-app-bg motion-safe:animate-in fade-in slide-in-from-right-4 duration-300",
         split ? "col-start-2 row-start-1 row-end-4 border-l" : "col-start-1 row-start-1 border-b",
       )}
     >
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-app-line/10 bg-app-surface/40 px-3">
-        <span className="text-[12px] text-app-muted">Files</span>
+        <span className="min-w-0 truncate text-[12px] text-app-muted">{t.files}</span>
         <span className="ml-auto flex items-center gap-1">
           <span className="rounded-md p-1 text-app-muted" aria-hidden="true">
             <Maximize2 className="h-4 w-4" />
@@ -1363,8 +1492,8 @@ function CodePane({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close code"
-            title="Close code"
+            aria-label={t.closeCode}
+            title={t.closeCode}
             className={cn("rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -1373,9 +1502,9 @@ function CodePane({
       </div>
 
       <div className="flex shrink-0 items-center gap-1 border-b border-app-line/10 px-2 py-1.5 text-[11.5px]" aria-hidden="true">
-        <span className="rounded-md bg-app-surface px-2 py-0.5 text-app-fg">Files</span>
-        <span className="px-2 py-0.5 text-app-muted">Search</span>
-        <span className="px-2 py-0.5 text-app-muted">Activity</span>
+        <span className="shrink-0 rounded-md bg-app-surface px-2 py-0.5 text-app-fg">{t.files}</span>
+        <span className="shrink-0 px-2 py-0.5 text-app-muted">{t.codeSearch}</span>
+        <span className="shrink-0 px-2 py-0.5 text-app-muted">{t.codeActivity}</span>
         {started && (
           <span className="ml-auto inline-flex min-w-0 items-center gap-1 truncate font-mono text-[11px] text-app-muted">
             <GitBranch className="h-3 w-3 shrink-0 text-app-intent" />
@@ -1385,13 +1514,13 @@ function CodePane({
       </div>
 
       <div className="flex shrink-0 flex-col border-b border-app-line/10">
-        <div className="flex items-center gap-2 px-3 pb-1 pt-2 text-[11px] text-app-muted">
-          <span className="rounded-full border border-app-intent/30 px-1.5 py-px text-app-intent">Touched by AI</span>
-          <span className="tabular-nums">{total === 1 ? "1 AI-touched file" : `${total} AI-touched files`}</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-1 pt-2 text-[11px] text-app-muted">
+          <span className="shrink-0 rounded-full border border-app-intent/30 px-1.5 py-px text-app-intent">{t.touchedByAi}</span>
+          <span className="min-w-0 truncate tabular-nums">{fmt(total === 1 ? t.aiTouchedOne : t.aiTouchedOther, { count: total })}</span>
         </div>
-        <ul aria-label="AI-touched files" className="max-h-[132px] overflow-y-auto px-1.5 pb-1.5 [scrollbar-width:thin]">
+        <ul aria-label={t.touchedByAi} className="max-h-[132px] overflow-y-auto px-1.5 pb-1.5 [scrollbar-width:thin]">
           {files.length === 0 && (
-            <li className="px-1.5 py-1 text-[11.5px] text-app-muted">No AI-touched files yet. Run a job, or switch to All files.</li>
+            <li className="px-1.5 py-1 text-[11.5px] text-app-muted">{t.aiTouchedEmpty}</li>
           )}
           {files.map((file) => {
             const active = current?.path === file.path;
@@ -1414,14 +1543,14 @@ function CodePane({
                     {file.kind === "added" ? "A" : "M"}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{file.path}</span>
-                  <span className="sr-only"> ({file.kind === "added" ? "added" : "changed"})</span>
+                  <span className="sr-only"> ({file.kind === "added" ? t.fileAdded : t.fileChanged})</span>
                   <span className="shrink-0 tabular-nums text-app-success">+{file.additions}</span>
                   {file.deletions > 0 && <span className="shrink-0 tabular-nums text-app-danger">−{file.deletions}</span>}
                 </button>
               </li>
             );
           })}
-          {more > 0 && <li className="px-1.5 py-0.5 text-[11px] text-app-muted">+{more} more</li>}
+          {more > 0 && <li className="px-1.5 py-0.5 text-[11px] text-app-muted">{fmt(t.moreFiles, { count: more })}</li>}
         </ul>
       </div>
 
@@ -1430,11 +1559,11 @@ function CodePane({
           <>
             <div className="flex shrink-0 items-center gap-2 px-3 py-1.5 text-[11px]">
               <span className="min-w-0 truncate font-mono text-app-soft">{current.path}</span>
-              <span className="ml-auto shrink-0 text-app-muted">Current file</span>
+              <span className="ml-auto shrink-0 text-app-muted">{t.currentFile}</span>
             </div>
             <pre
               key={current.path}
-              aria-label={`Changes in ${current.path}`}
+              aria-label={fmt(t.changesIn, { path: current.path })}
               className="min-h-0 flex-1 overflow-auto px-0 pb-3 font-mono text-[11px] leading-[1.6] [scrollbar-width:thin] motion-safe:animate-in fade-in duration-300"
             >
               {current.lines.map((line, i) => (
@@ -1459,7 +1588,7 @@ function CodePane({
             </pre>
           </>
         ) : (
-          <p className="m-auto px-4 text-center text-[12px] text-app-muted">Select a file to preview.</p>
+          <p className="m-auto px-4 text-center text-[12px] text-app-muted">{t.selectFile}</p>
         )}
       </div>
     </section>
@@ -1521,13 +1650,14 @@ function StripButton({
   primary?: boolean;
   onClick: () => void;
 }) {
+  const t = useText();
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
       aria-keyshortcuts={shortcut}
-      title={shortcut ? `${label} (${shortcut})` : label}
+      title={shortcut ? fmt(t.withShortcut, { label, keys: shortcut }) : label}
       className={cn(primary ? PRIMARY : QUIET, FOCUS)}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1540,32 +1670,30 @@ function StripButton({
 function PanelRow({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn("flex min-w-0 items-center gap-2 text-[12px]", className)}>
-      <span className="w-20 shrink-0 text-app-muted">{label}</span>
+      <span className="w-24 shrink-0 break-words leading-4 text-app-muted">{label}</span>
       {children}
     </div>
   );
 }
 
-function partialNote(turns: number) {
-  return turns === 1
-    ? "1 turn has no provider-reported cost and is not included"
-    : `${turns} turns have no provider-reported cost and are not included`;
-}
+const partialNote = (t: IntentText, turns: number) => fmt(turns === 1 ? t.partialOne : t.partialOther, { count: turns });
 
 /** The Intent's panel (desktop IntentPanel): branch, changes, cost so far, Discard. */
 function IntentPanel({ step, paused, onViewChanges }: { step: number; paused: boolean; onViewChanges: () => void }) {
+  const t = useText();
   const totals = totalsAt(step);
+  const copyBranch = `${fmt(t.copyBranchOf, { repository: PROJECT })}: ${BRANCH}`;
   return (
     <div className="flex flex-col gap-2 px-0.5">
-      <PanelRow label="Branch">
+      <PanelRow label={t.panelBranch}>
         <span className="min-w-0 max-w-[40%] shrink-0 truncate text-app-muted">{PROJECT}</span>
         <button
           type="button"
           onClick={() => {
             void navigator.clipboard?.writeText(BRANCH).catch(() => undefined);
           }}
-          aria-label={`Copy the branch of ${PROJECT}: ${BRANCH}`}
-          title={`Copy the branch of ${PROJECT}: ${BRANCH}`}
+          aria-label={copyBranch}
+          title={copyBranch}
           className={cn("inline-flex min-w-0 items-center gap-1 rounded-md px-1 py-0.5 font-mono text-[12px] text-app-fg hover:bg-app-surface", FOCUS)}
         >
           <GitBranch className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -1573,20 +1701,20 @@ function IntentPanel({ step, paused, onViewChanges }: { step: number; paused: bo
           <Copy className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
         </button>
       </PanelRow>
-      <PanelRow label="Changes">
+      <PanelRow label={t.panelChanges}>
         <button
           type="button"
           onClick={onViewChanges}
-          title="Files changed on the Intent branch"
+          title={t.changesTitle}
           aria-label={
             totals.files > 0
-              ? `View changes · ${filesLabel(totals.files)}, +${totals.additions} −${totals.deletions}`
-              : `View changes · ${filesLabel(totals.files)}`
+              ? `${t.viewChanges} · ${filesLabel(t, totals.files)}, +${totals.additions} −${totals.deletions}`
+              : `${t.viewChanges} · ${filesLabel(t, totals.files)}`
           }
           className={cn("inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 tabular-nums text-app-fg hover:bg-app-surface", FOCUS)}
         >
           <FileDiff className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span>{filesLabel(totals.files)}</span>
+          <span>{filesLabel(t, totals.files)}</span>
           {totals.files > 0 && (
             <>
               <span className="text-app-success">+{totals.additions}</span>
@@ -1595,29 +1723,27 @@ function IntentPanel({ step, paused, onViewChanges }: { step: number; paused: bo
           )}
         </button>
       </PanelRow>
-      <PanelRow label="Cost so far" className="flex-wrap">
-        <span className="tabular-nums text-app-fg" title="Real cost of this Intent's turns, as billed by the provider">
+      <PanelRow label={t.costSoFar} className="flex-wrap">
+        <span className="tabular-nums text-app-fg" title={t.costTitle}>
           {totals.cost > 0 ? `${usd(totals.cost)}${totals.unpriced > 0 ? "*" : ""}` : "—"}
         </span>
         {totals.cost > 0 && totals.unpriced > 0 && (
-          <span className="min-w-0 text-app-muted">* {partialNote(totals.unpriced)}</span>
+          <span className="min-w-0 text-app-muted">* {partialNote(t, totals.unpriced)}</span>
         )}
       </PanelRow>
       {paused && (
-        <p className="text-[12px] leading-4 text-app-muted">
-          Paused. Your changes and the spec are kept; resume whenever you like.
-        </p>
+        <p className="text-[12px] leading-4 text-app-muted">{t.pausedNote}</p>
       )}
-      <div className="flex items-center gap-1 pt-0.5" role="toolbar" aria-label="More Intent actions">
+      <div className="flex items-center gap-1 pt-0.5" role="toolbar" aria-label={t.moreIntentActions}>
         <span className="flex-1" aria-hidden="true" />
         <button
           type="button"
           aria-disabled="true"
-          title={`Discard (${UNAVAILABLE.toLowerCase()})`}
+          title={unavailable(t, t.discard)}
           className={cn("inline-flex h-7 shrink-0 cursor-not-allowed items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-app-muted", FOCUS)}
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Discard
+          {t.discard}
         </button>
       </div>
     </div>
@@ -1639,6 +1765,7 @@ function Selector({ icon: Icon, label, value }: { icon: ComponentType<{ classNam
 /** Hand off: the rail launch card reduced to ONE confirmation line (desktop IntentHandOffCard). */
 function HandOffPanel({
   step,
+  rail,
   howOpen,
   verifyInCi,
   onToggleHow,
@@ -1647,6 +1774,7 @@ function HandOffPanel({
   onLaunch,
 }: {
   step: number;
+  rail: number;
   howOpen: boolean;
   verifyInCi: boolean;
   onToggleHow: () => void;
@@ -1654,28 +1782,28 @@ function HandOffPanel({
   onNotYet: () => void;
   onLaunch: () => void;
 }) {
+  const t = useText();
   const howId = useId();
   const totals = totalsAt(step);
+  const railName = railLabel(t, rail);
   const costWords =
-    totals.cost > 0 ? `${usd(totals.cost)}${totals.unpriced > 0 ? "*" : ""} so far` : "no billed cost yet";
-  const line =
-    totals.files === 0
-      ? `${RAIL} will turn your changes into a reviewed PR. If it fails, your work is safe.`
-      : totals.files === 1
-        ? `${RAIL} will turn your changed file into a reviewed PR. If it fails, your work is safe.`
-        : `${RAIL} will turn your ${totals.files} changed files into a reviewed PR. If it fails, your work is safe.`;
+    totals.cost > 0 ? fmt(t.handOffCost, { cost: `${usd(totals.cost)}${totals.unpriced > 0 ? "*" : ""}` }) : t.handOffNoCost;
+  const line = fmt(totals.files === 0 ? t.handOffLineNone : totals.files === 1 ? t.handOffLineOne : t.handOffLineOther, {
+    rail: railName,
+    count: totals.files,
+  });
   return (
-    <div role="group" aria-label="Turn this Intent into a reviewed PR" className="flex flex-col gap-2 px-0.5 text-[12px]">
+    <div role="group" aria-label={t.handOffLabel} className="flex flex-col gap-2 px-0.5 text-[12px]">
       <p className="text-[13px] leading-snug text-app-fg">
         <span>{line}</span>
         <span className="tabular-nums text-app-muted"> · {costWords}</span>
       </p>
       {totals.cost > 0 && totals.unpriced > 0 && (
-        <p className="text-[12px] leading-4 text-app-muted">* {partialNote(totals.unpriced)}</p>
+        <p className="text-[12px] leading-4 text-app-muted">* {partialNote(t, totals.unpriced)}</p>
       )}
       <p className="flex items-center gap-1 text-[11px] tabular-nums text-app-muted">
         <Clock3 className="h-3 w-3 shrink-0" aria-hidden="true" />
-        Not enough history yet
+        {t.noHistory}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -1689,7 +1817,7 @@ function HandOffPanel({
             className={cn("h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none", howOpen && "rotate-90")}
             aria-hidden="true"
           />
-          Change how
+          {t.changeHow}
         </button>
         <span className="inline-grid h-6 w-6 shrink-0 place-items-center text-app-muted" aria-hidden="true">
           <Info className="h-3.5 w-3.5" />
@@ -1700,11 +1828,11 @@ function HandOffPanel({
           onClick={onNotYet}
           className={cn("inline-flex h-7 items-center rounded-md px-2 text-[12px] text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
         >
-          Not yet
+          {t.notYet}
         </button>
         <button type="button" onClick={onLaunch} className={cn(PRIMARY, FOCUS)}>
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
-          Launch
+          {t.launch}
         </button>
       </div>
       <div
@@ -1713,7 +1841,7 @@ function HandOffPanel({
         className="flex flex-col gap-2 rounded-lg border border-app-line/10 bg-app-surface/30 p-2.5"
       >
         <p className="text-[12px] leading-4 tabular-nums text-app-muted">
-          {filesLabel(totals.files)}
+          {filesLabel(t, totals.files)}
           {totals.files > 0 && (
             <>
               {" "}
@@ -1732,19 +1860,16 @@ function HandOffPanel({
             className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-app-primary"
           />
           <span>
-            <span className="text-app-fg">{"Leave verification to CI if a check can't run here"}</span>
-            <span className="block">
-              When this machine lacks a check, its toolchain or a private registry token, the run goes on to review and
-              the PR says it was not verified locally. Checks that run still decide.
-            </span>
+            <span className="text-app-fg">{t.ciTitle}</span>
+            <span className="block">{t.ciBody}</span>
           </span>
         </label>
         <div className="flex flex-wrap items-center gap-2">
-          <Selector icon={TrainFront} label="Rail" value={RAIL} />
+          <Selector icon={TrainFront} label={t.rail} value={railName} />
         </div>
         <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
-          <Selector icon={Brain} label="Model" value="Claude Sonnet 5.5" />
-          <Selector icon={Gauge} label="Reasoning effort" value="Medium" />
+          <Selector icon={Brain} label={t.model} value={MODEL} />
+          <Selector icon={Gauge} label={t.effort} value={t.effortMedium} />
         </div>
       </div>
     </div>
@@ -1755,26 +1880,27 @@ function HandOffPanel({
 
 /** The run's card (desktop AgentPrDecisionCard): in the strip's panel, and in place under its settled line. */
 function RunCard({
-  stage,
-  runStep,
-  prCreated,
+  state,
   embedded,
   onReview,
   onCreatePr,
+  onPublish,
 }: {
-  stage: Stage;
-  runStep: number;
-  prCreated: boolean;
+  state: State;
   /** Inside the strip's panel: the panel is the card. */
   embedded: boolean;
   onReview: () => void;
   onCreatePr: () => void;
+  onPublish: () => void;
 }) {
+  const t = useText();
+  const { stage, runStep, prCreated, published, merged, runHold } = state;
   const settled = stage === "delivered";
+  const railName = railLabel(t, state.rail);
   const loopChip = (
-    <span title="Loop: Intent hand-off" className={cn(CHIP, "max-w-[180px]")}>
+    <span title={fmt(t.loopChipTitle, { name: t.loopIntentHandOff })} className={cn(CHIP, "max-w-[180px]")}>
       <GitMerge className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" />
-      <span className="min-w-0 truncate">Intent hand-off</span>
+      <span className="min-w-0 truncate">{t.loopIntentHandOff}</span>
     </span>
   );
   const specChip = (
@@ -1785,13 +1911,14 @@ function RunCard({
   );
   const railBadge = (
     <span className="shrink-0 rounded-full border border-app-line/15 bg-app-surface/60 px-2 py-0.5 text-[11px] font-medium text-app-muted">
-      {RAIL}
+      {railName}
     </span>
   );
+  const title = merged ? t.runMerged : published ? t.runPublished : t.runDelivered;
 
   return (
     <section
-      aria-label={`Implementation card · ${RAIL} #${SPEC_ID}`}
+      aria-label={fmt(t.runCardLabel, { rail: railName, tickets: `#${SPEC_ID}` })}
       className={cn(
         "text-[12px]",
         !embedded && "rounded-xl border border-app-line/15 bg-app-card px-3.5 py-3 shadow-sm",
@@ -1801,13 +1928,15 @@ function RunCard({
       {settled ? (
         <>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {prCreated ? (
+            {merged ? (
+              <GitMerge className="h-4 w-4 shrink-0 text-app-success" aria-hidden="true" />
+            ) : prCreated ? (
               <GitPullRequest className="h-4 w-4 shrink-0 text-app-review" aria-hidden="true" />
             ) : (
               <Eye className="h-4 w-4 shrink-0 text-app-review" aria-hidden="true" />
             )}
-            <span className="min-w-0 flex-1 basis-[12rem] truncate text-[13px] font-medium text-app-fg motion-safe:animate-in fade-in">
-              Your Intent is now a reviewed PR
+            <span key={title} className="min-w-0 flex-1 basis-[12rem] truncate text-[13px] font-medium text-app-fg motion-safe:animate-in fade-in">
+              {title}
             </span>
             <span className="inline-grid h-6 w-6 shrink-0 place-items-center text-app-muted" aria-hidden="true">
               <Info className="h-3.5 w-3.5" />
@@ -1821,55 +1950,59 @@ function RunCard({
                 <RailTrack running={false} progress={1} className="w-8 shrink-0" />
                 <Check className="h-3.5 w-3.5 text-app-success" />
               </span>
-              <span className="sr-only">Arrived at review — PR #{PR_NUMBER}</span>
-              <span className="inline-flex items-center gap-1 font-mono text-[12px] font-medium text-app-info" title="Open PR">
+              <span className="sr-only">{fmt(t.arrivedAtReview, { number: PR_NUMBER })}</span>
+              <span className="inline-flex items-center gap-1 font-mono text-[12px] font-medium text-app-info" title={t.openPr}>
                 <GitPullRequest className="h-3 w-3" aria-hidden="true" />#{PR_NUMBER}
                 <ExternalLink className="h-2.5 w-2.5 opacity-60" aria-hidden="true" />
               </span>
             </div>
           )}
+          {merged && <p className="mt-1.5 text-[12px] leading-4 text-app-muted">{t.runMergedNote}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span title="Base branch" className={cn(CHIP, "font-mono")}>
+            <span title={t.baseBranch} className={cn(CHIP, "font-mono")}>
               <GitBranch className="h-3 w-3 text-app-primary" aria-hidden="true" />
               {"→ "}
               {BASE_BRANCH}
-              <span className="sr-only"> (Base branch)</span>
+              <span className="sr-only"> ({t.baseBranch})</span>
             </span>
             {loopChip}
             <span className={CHIP}>
-              <Ticket className="h-3 w-3 text-app-violet" aria-hidden="true" />1 spec
+              <Ticket className="h-3 w-3 text-app-violet" aria-hidden="true" />
+              {fmt(t.specCountOne, { count: 1 })}
             </span>
             {specChip}
           </div>
-          <div className="mt-2.5 flex items-center gap-1.5">
-            {prCreated ? (
-              <button type="button" aria-disabled="true" title={`Publish (${UNAVAILABLE.toLowerCase()})`} className={cn(PRIMARY, FOCUS, "cursor-not-allowed")}>
-                Publish
-              </button>
-            ) : (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {!prCreated ? (
               <>
                 <button type="button" onClick={onCreatePr} className={cn(PRIMARY, FOCUS)}>
-                  Create PR
+                  {t.createPr}
                 </button>
                 <button
                   type="button"
                   onClick={onReview}
-                  title="Open the plain-language review"
+                  title={t.reviewTitle}
                   className={cn(
                     "inline-flex items-center gap-1 rounded-md border border-app-primary/40 bg-app-primary/10 px-2 py-1 text-[11px] font-medium text-app-primary transition-colors hover:bg-app-primary/20",
                     FOCUS,
                   )}
                 >
                   <Eye className="h-3 w-3" aria-hidden="true" />
-                  Review
+                  {t.review}
                 </button>
               </>
+            ) : (
+              !published && (
+                <button type="button" onClick={onPublish} className={cn(PRIMARY, FOCUS)}>
+                  {t.publish}
+                </button>
+              )
             )}
             <button
               type="button"
               aria-disabled="true"
-              aria-label="More actions"
-              title={`More actions (${UNAVAILABLE.toLowerCase()})`}
+              aria-label={t.moreActions}
+              title={unavailable(t, t.moreActions)}
               className={cn("inline-flex h-6 w-6 cursor-not-allowed items-center justify-center rounded-md text-app-muted", FOCUS)}
             >
               <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1879,17 +2012,23 @@ function RunCard({
       ) : (
         <>
           <div className="flex items-center gap-2">
-            <RailTrack running className="w-16 shrink-0" />
-            <span className="min-w-0 flex-1 truncate text-[12px] text-app-fg">Turning your Intent into a reviewed PR</span>
-            <StatusPill tone="info" live className="gap-1 bg-transparent">
-              Running
-            </StatusPill>
+            <RailTrack running={!runHold} className="w-16 shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-[12px] text-app-fg">{t.runWorking}</span>
+            {runHold ? (
+              <StatusPill tone={runHold === "held" ? "warning" : "muted"} className="gap-1 bg-transparent">
+                {runHold === "held" ? t.statusPaused : t.statusStopped}
+              </StatusPill>
+            ) : (
+              <StatusPill tone="info" live className="gap-1 bg-transparent">
+                {t.statusRunning}
+              </StatusPill>
+            )}
             {railBadge}
           </div>
           <div className="mt-1 flex items-center pl-[22px]">
             <span key={runStep} className="inline-flex min-w-0 items-center gap-1 truncate text-[12px] text-app-muted motion-safe:animate-in fade-in">
               <Activity className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
-              <span className="truncate">{RUN_STEPS[Math.min(runStep, RUN_STEPS.length - 1)]}</span>
+              <span className="truncate">{runHold === "held" ? t.stripHeld : runHold === "stopped" ? t.runStopped : runStepAt(t, runStep)}</span>
             </span>
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[22px]">
@@ -1909,44 +2048,42 @@ function RunHistoryLine({
   onToggle,
   onReview,
   onCreatePr,
+  onPublish,
 }: {
   state: State;
   onShowRun: () => void;
   onToggle: () => void;
   onReview: () => void;
   onCreatePr: () => void;
+  onPublish: () => void;
 }) {
-  const { stage, runLineOpen, prCreated } = state;
+  const t = useText();
+  const { stage, runLineOpen, prCreated, merged } = state;
+  const railName = railLabel(t, state.rail);
   if (stage !== "delivered") {
     return (
-      <EventLine icon={Rocket} detail={`#${SPEC_ID} · Intent hand-off`} actionLabel="Show the run" onActivate={onShowRun}>
-        Launched on {RAIL}
+      <EventLine icon={Rocket} detail={`#${SPEC_ID} · ${t.loopIntentHandOff}`} actionLabel={t.showRun} onActivate={onShowRun}>
+        {fmt(state.runHold === "stopped" ? t.eventStopped : t.eventLaunched, { run: railName })}
       </EventLine>
     );
   }
+  const pr = `#${PR_NUMBER}`;
   return (
     <div>
       <EventLine
-        icon={prCreated ? GitPullRequest : CheckCircle2}
+        icon={merged ? GitMerge : prCreated ? GitPullRequest : CheckCircle2}
         tone="success"
-        detail="Intent hand-off"
+        detail={t.loopIntentHandOff}
         expanded={runLineOpen}
-        actionLabel={runLineOpen ? "Hide details" : "Show details"}
+        actionLabel={runLineOpen ? t.hideDetails : t.showDetails}
         onActivate={onToggle}
       >
-        {prCreated ? `In review: PR #${PR_NUMBER}` : `Ready for review on ${RAIL}`}
+        {merged ? fmt(t.eventDelivered, { pr }) : prCreated ? fmt(t.eventInReview, { pr }) : fmt(t.eventInReviewNoPr, { run: railName })}
       </EventLine>
       {/* One card at a time: while the strip's panel shows it, the line stays a line. */}
       {runLineOpen && !state.panelOpen && (
         <div className="mt-1">
-          <RunCard
-            stage={stage}
-            runStep={state.runStep}
-            prCreated={prCreated}
-            embedded={false}
-            onReview={onReview}
-            onCreatePr={onCreatePr}
-          />
+          <RunCard state={state} embedded={false} onReview={onReview} onCreatePr={onCreatePr} onPublish={onPublish} />
         </div>
       )}
     </div>
@@ -1967,28 +2104,28 @@ function StoryLine({ icon: Icon, children }: { icon: ComponentType<{ className?:
 }
 
 /** The Intent's closing card (desktop AgentFlowDeliveredCard): "Ready for review" until the PR is merged. */
-function DeliveredCard() {
+function DeliveredCard({ published, merged }: { published: boolean; merged: boolean }) {
+  const t = useText();
   const totals = totalsAt(EXPLORE_TICKS);
   const chip =
-    "inline-flex h-7 items-center gap-1.5 rounded-md border border-app-line/15 px-2.5 text-[12px] text-app-fg";
+    "inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md border border-app-line/15 px-2.5 text-[12px] text-app-fg";
+  const eyebrow = merged ? t.deliveredDone : t.deliveredReview;
   return (
     <section
-      aria-label="Ready for review"
+      aria-label={eyebrow}
       className={cn("rounded-xl border border-app-success/30 bg-app-success/[0.05] px-3.5 py-3 text-[12px]", ENTER)}
     >
       <header className="flex items-start gap-2.5">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-app-success" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-app-success">Ready for review</p>
-          <h3 className="mt-0.5 break-words text-[13px] font-semibold leading-5 text-app-fg">{TITLE}</h3>
-          <p className="mt-0.5 text-[12px] leading-4 text-app-muted">
-            Built together and ready for review. It counts as integrated once the pull request is merged.
-          </p>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-app-success">{eyebrow}</p>
+          <h3 className="mt-0.5 break-words text-[13px] font-semibold leading-5 text-app-fg">{t.specTitle_142}</h3>
+          <p className="mt-0.5 text-[12px] leading-4 text-app-muted">{merged ? t.deliveredDoneSubtitle : t.deliveredReviewSubtitle}</p>
         </div>
       </header>
       <p className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] leading-4 tabular-nums text-app-muted">
         <span>
-          {filesLabel(totals.files)} <span className="text-app-success">+{totals.additions}</span>{" "}
+          {filesLabel(t, totals.files)} <span className="text-app-success">+{totals.additions}</span>{" "}
           <span className="text-app-danger">−{totals.deletions}</span>
         </span>
         <span aria-hidden="true">·</span>
@@ -1997,31 +2134,31 @@ function DeliveredCard() {
           {totals.unpriced > 0 ? "*" : ""}
         </span>
         <span aria-hidden="true">·</span>
-        <span className="font-mono">{BRANCH}</span>
+        <span className="min-w-0 break-all font-mono">{DELIVERY_BRANCH}</span>
       </p>
-      {totals.unpriced > 0 && <p className="mt-0.5 text-[11px] leading-4 text-app-muted">* {partialNote(totals.unpriced)}</p>}
+      {totals.unpriced > 0 && <p className="mt-0.5 text-[11px] leading-4 text-app-muted">* {partialNote(t, totals.unpriced)}</p>}
       <ul className="mt-2.5 flex flex-col gap-1.5 text-[12px]">
-        <StoryLine icon={GitPullRequest}>
-          Draft: pull request{" "}
+        <StoryLine icon={merged ? GitMerge : GitPullRequest}>
+          {merged ? t.deliveredPrMerged : published ? t.deliveredPrOpen : t.deliveredPrDraft}{" "}
           <span className="inline-flex items-center gap-1 font-medium text-app-info">
-            Pull request #{PR_NUMBER}
+            {fmt(t.pullRequestN, { number: PR_NUMBER })}
             <ExternalLink className="h-2.5 w-2.5 opacity-60" aria-hidden="true" />
           </span>
         </StoryLine>
         <StoryLine icon={FileText}>
-          <span className="font-medium text-app-info">Spec #{SPEC_ID} rewritten from what you built</span>
+          <span className="font-medium text-app-info">{fmt(t.specRewritten, { id: SPEC_ID })}</span>
         </StoryLine>
-        <StoryLine icon={CircleHelp}>{QUESTIONS.length} open questions answered</StoryLine>
+        <StoryLine icon={CircleHelp}>{fmt(t.questionsAnswered, { count: QUESTION_COUNT })}</StoryLine>
       </ul>
       <div className="mt-3 flex flex-wrap items-center gap-1.5" aria-hidden="true">
         <span className={chip}>
-          <FileText className="h-3 w-3" />
-          Open the spec
+          <FileText className="h-3 w-3 shrink-0" />
+          <span className="truncate">{t.openSpec}</span>
         </span>
         <span className={chip}>
-          <GitPullRequest className="h-3 w-3" />
-          View the pull request
-          <ExternalLink className="h-2.5 w-2.5 opacity-60" />
+          <GitPullRequest className="h-3 w-3 shrink-0" />
+          <span className="truncate">{t.viewPr}</span>
+          <ExternalLink className="h-2.5 w-2.5 shrink-0 opacity-60" />
         </span>
       </div>
     </section>
@@ -2043,6 +2180,7 @@ function RunStrip({
   onViewChanges,
   onReview,
   onCreatePr,
+  onPublish,
 }: {
   state: State;
   live: boolean;
@@ -2058,39 +2196,52 @@ function RunStrip({
   onViewChanges: () => void;
   onReview: () => void;
   onCreatePr: () => void;
+  onPublish: () => void;
 }) {
+  const t = useText();
   const panelId = useId();
-  const { stage, exploreStep, paused, runStep, prCreated } = state;
+  const { stage, exploreStep, paused, runStep, prCreated, published, merged, runHold } = state;
+  const railName = railLabel(t, state.rail);
   const totals = totalsAt(exploreStep);
   const working = stage === "exploring" && !paused && exploreStep < EXPLORE_TICKS;
   const inIntent = inIntentStage(stage);
   const expandable = stage !== "launching";
   const panelOpen = expandable && state.panelOpen;
-  const label = inIntent ? "Intent" : RAIL;
+  const label = inIntent ? INTENT : railName;
 
   const headline =
     stage === "exploring"
-      ? `${paused ? "Intent paused" : "Exploring"} · ${filesLabel(totals.files)}`
+      ? `${paused ? t.stripPaused : t.stripExploring} · ${filesLabel(t, totals.files)}`
       : stage === "handoff"
-        ? "Ready to turn into a PR"
+        ? t.stripHandOff
         : stage === "launching"
-          ? `Handing off to ${RAIL}…`
+          ? fmt(t.stripLaunching, { rail: railName })
           : stage === "running"
-            ? RUN_STEPS[Math.min(runStep, RUN_STEPS.length - 1)]
-            : prCreated
-              ? "Draft PR ready to publish"
-              : "Ready for your review";
+            ? runHold === "held"
+              ? t.stripHeld
+              : runHold === "stopped"
+                ? t.runStopped
+                : runStepAt(t, runStep)
+            : merged
+              ? t.runMerged
+              : published
+                ? t.runPublished
+                : prCreated
+                  ? t.stripDraft
+                  : t.stripReview;
 
   const runState: RunState =
     stage === "handoff" || stage === "delivered"
       ? "review"
       : stage === "launching"
         ? "queued"
-        : paused
+        : paused || runHold === "held"
           ? "paused"
-          : working || stage === "running"
-            ? "working"
-            : "idle";
+          : runHold === "stopped"
+            ? "queued"
+            : working || stage === "running"
+              ? "working"
+              : "idle";
   const mark = inIntent ? (
     <IntentMark state={runState} live={live} />
   ) : (
@@ -2100,7 +2251,17 @@ function RunStrip({
   );
 
   // Folded, the strip keeps the waiting action one click away; it opens the card to confirm there.
-  const primaryLabel = panelOpen ? null : stage === "handoff" ? "Launch" : stage === "delivered" ? (prCreated ? "Publish" : "Create PR") : null;
+  const primaryLabel = panelOpen
+    ? null
+    : stage === "handoff"
+      ? t.launch
+      : stage === "delivered"
+        ? !prCreated
+          ? t.createPr
+          : !published
+            ? t.publish
+            : null
+        : null;
 
   const headlineEl = (
     <span key={headline} role="status" className="min-w-0 truncate text-[12px] font-medium text-app-fg motion-safe:animate-in fade-in duration-200">
@@ -2117,7 +2278,7 @@ function RunStrip({
   };
 
   return (
-    <section aria-label="Live runs" onKeyDown={onKeyDown} className="relative col-start-1 row-start-2 mx-3 mb-2 sm:mx-4">
+    <section aria-label={t.liveRuns} onKeyDown={onKeyDown} className="relative col-start-1 row-start-2 mx-3 mb-2 sm:mx-4">
       {/* While the panel is open, the transcript behind it steps back (a click outside folds it). */}
       {panelOpen && (
         <div
@@ -2130,12 +2291,13 @@ function RunStrip({
         <div
           id={panelId}
           role="region"
-          aria-label={`${label} details`}
+          aria-label={fmt(t.runDetails, { run: label })}
           className="absolute inset-x-0 bottom-full z-20 mb-2 max-h-[300px] overflow-y-auto overscroll-contain rounded-xl border border-app-line/15 bg-app-card p-3 text-[12px] shadow-lg [scrollbar-width:thin] motion-safe:animate-in fade-in slide-in-from-bottom-1 duration-200"
         >
           {stage === "handoff" ? (
             <HandOffPanel
               step={exploreStep}
+              rail={state.rail}
               howOpen={state.howOpen}
               verifyInCi={state.verifyInCi}
               onToggleHow={onToggleHow}
@@ -2146,14 +2308,7 @@ function RunStrip({
           ) : stage === "exploring" ? (
             <IntentPanel step={exploreStep} paused={paused} onViewChanges={onViewChanges} />
           ) : (
-            <RunCard
-              stage={stage}
-              runStep={runStep}
-                prCreated={prCreated}
-              embedded
-              onReview={onReview}
-              onCreatePr={onCreatePr}
-            />
+            <RunCard state={state} embedded onReview={onReview} onCreatePr={onCreatePr} onPublish={onPublish} />
           )}
         </div>
       )}
@@ -2162,7 +2317,7 @@ function RunStrip({
         className={cn(
           "flex min-h-10 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border bg-app-card px-1.5 py-1 shadow-sm motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300",
           // A run waiting for the person outlines the bar in its state's tone.
-          stage === "delivered" ? "border-app-review/30" : "border-app-line/15",
+          stage === "delivered" && !published ? "border-app-review/30" : "border-app-line/15",
         )}
       >
         {expandable ? (
@@ -2171,7 +2326,7 @@ function RunStrip({
             onClick={onTogglePanel}
             aria-expanded={panelOpen}
             aria-controls={panelOpen ? panelId : undefined}
-            title={panelOpen ? "Hide details" : "Show details"}
+            title={panelOpen ? t.hideDetails : t.showDetails}
             className={cn(
               "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-app-surface/70",
               FOCUS,
@@ -2186,7 +2341,7 @@ function RunStrip({
                 aria-hidden="true"
               />
             )}
-            <span className="sr-only">{panelOpen ? "Hide details" : "Show details"}</span>
+            <span className="sr-only">{panelOpen ? t.hideDetails : t.showDetails}</span>
           </button>
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1">
@@ -2200,20 +2355,20 @@ function RunStrip({
         )}
 
         {stage === "exploring" && (
-          <div role="toolbar" aria-label="Intent actions" className="flex items-center gap-0.5">
+          <div role="toolbar" aria-label={t.intentActions} className="flex items-center gap-0.5">
             {paused ? (
-              <StripButton label="Resume Intent" shortLabel="Resume" shortcut="P" icon={Play} primary onClick={onResume} />
+              <StripButton label={t.resumeIntent} shortLabel={t.resume} shortcut="P" icon={Play} primary onClick={onResume} />
             ) : (
-              <StripButton label="Pause Intent" shortLabel="Pause" shortcut="P" icon={Pause} onClick={onPause} />
+              <StripButton label={t.pauseIntent} shortLabel={t.pause} shortcut="P" icon={Pause} onClick={onPause} />
             )}
-            <StripButton label="Hand off" shortcut="H" icon={Check} primary={!paused && totals.files > 0} onClick={onHandOff} />
+            <StripButton label={t.handOff} shortcut="H" icon={Check} primary={!paused && totals.files > 0} onClick={onHandOff} />
           </div>
         )}
         {primaryLabel && (
           <button
             type="button"
             onClick={onTogglePanel}
-            title="Opens the run's card so you can confirm there"
+            title={t.opensCard}
             className={cn(PRIMARY, FOCUS)}
           >
             {primaryLabel}
@@ -2234,6 +2389,7 @@ function RunStrip({
 
 /** The chip while the agent streams the draft in (desktop AgentSpecDraftPending). */
 function SpecDraftPending({ live }: { live: boolean }) {
+  const t = useText();
   return (
     <span
       role="status"
@@ -2244,31 +2400,33 @@ function SpecDraftPending({ live }: { live: boolean }) {
     >
       <LiveDot tone="info" live={live} small />
       <Sparkles className="h-3 w-3" aria-hidden="true" />
-      Updating draft…
+      {t.draftUpdating}
     </span>
   );
 }
 
 /** The spec the agent wrote from the intent, to review and create (desktop AgentSpecDraftCard). */
 function SpecDraftCard({ created, onCreate }: { created: boolean; onCreate: () => void }) {
+  const t = useText();
+  const heading = created ? fmt(t.specCreated, { id: SPEC_ID }) : t.specDraft;
   return (
     <section
-      aria-label={created ? `Spec #${SPEC_ID} created` : "Spec draft"}
+      aria-label={heading}
       className="overflow-hidden rounded-xl border border-app-primary/25 bg-app-card shadow-sm motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-app-line/10 bg-app-primary/[0.06] px-3.5 py-2">
         <h3 key={created ? "created" : "draft"} className="m-0 flex items-center gap-1.5 text-[12px] font-semibold text-app-primary motion-safe:animate-in fade-in">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
-          {created ? `Spec #${SPEC_ID} created` : "Spec draft"}
+          {heading}
         </h3>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-app-line/15 px-2 py-0.5 text-[11px] font-medium text-app-muted">
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-app-muted" />
-          <span className="sr-only">Priority: </span>
-          medium
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-app-warning" />
+          <span className="sr-only">{t.priority}: </span>
+          {t.priorityHigh}
         </span>
       </div>
       <div className="flex flex-col gap-2.5 px-3.5 py-3">
-        <div className="min-w-0 break-words text-[14px] font-semibold leading-snug text-app-fg">{TITLE}</div>
+        <div className="min-w-0 break-words text-[14px] font-semibold leading-snug text-app-fg">{t.specTitle_142}</div>
         <div className="flex flex-wrap gap-1">
           {SPEC_LABELS.map((label) => (
             <span key={label} className="rounded-full border border-app-line/15 bg-app-surface/70 px-2 py-0.5 text-[11px] text-app-muted">
@@ -2276,13 +2434,13 @@ function SpecDraftCard({ created, onCreate }: { created: boolean; onCreate: () =
             </span>
           ))}
         </div>
-        <p className="text-[13px] leading-relaxed text-app-fg">{SPEC_DESCRIPTION}</p>
+        <p className="text-[13px] leading-relaxed text-app-fg">{t.specDescription}</p>
         <div>
           <div className="mb-1 text-[12px] text-app-muted">
-            Acceptance criteria · <span className="tabular-nums">{CRITERIA.length}</span>
+            {t.criteria} · <span className="tabular-nums">{criteria(t).length}</span>
           </div>
-          <ul aria-label="Acceptance criteria" className="flex flex-col gap-1">
-            {CRITERIA.map((criterion) => (
+          <ul aria-label={t.criteria} className="flex flex-col gap-1">
+            {criteria(t).map((criterion) => (
               <li key={criterion} className="flex min-w-0 items-start gap-1.5 text-[12px] leading-5 text-app-fg">
                 <Circle className="mt-[7px] h-1.5 w-1.5 shrink-0 fill-current text-app-muted" aria-hidden="true" />
                 <span className="min-w-0 break-words">{criterion}</span>
@@ -2294,7 +2452,7 @@ function SpecDraftCard({ created, onCreate }: { created: boolean; onCreate: () =
       {!created && (
         <footer className="flex flex-col items-start gap-2 border-t border-app-line/10 px-3.5 py-2.5">
           <button type="button" onClick={onCreate} className={cn(PRIMARY, FOCUS, "self-end px-2")}>
-            Create
+            {t.create}
           </button>
         </footer>
       )}
@@ -2304,6 +2462,7 @@ function SpecDraftCard({ created, onCreate }: { created: boolean; onCreate: () =
 
 /** The follow-up of a created spec (desktop AgentSpecCreatedCard): send it to a rail, or not. */
 function SpecCreatedCard({ onDecide }: { onDecide: (decision: "assigned" | "dismissed") => void }) {
+  const t = useText();
   return (
     <div className={cn("ms-auto flex w-fit max-w-full flex-col gap-2 rounded-xl border border-app-primary/25 bg-app-card px-3 py-2 shadow-sm", ENTER)}>
       <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
@@ -2311,14 +2470,14 @@ function SpecCreatedCard({ onDecide }: { onDecide: (decision: "assigned" | "dism
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-app-primary/10 text-app-primary">
             <Workflow className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <span className="min-w-0 break-words">Assign spec #{SPEC_ID} to a rail?</span>
+          <span className="min-w-0 break-words">{fmt(t.assignQuestion, { id: SPEC_ID })}</span>
         </h3>
         <div className="flex flex-wrap justify-end gap-1.5">
           <button type="button" onClick={() => onDecide("assigned")} className={cn(PRIMARY, FOCUS, "px-2")}>
-            Assign
+            {t.assign}
           </button>
           <button type="button" onClick={() => onDecide("dismissed")} className={cn(QUIET, FOCUS)}>
-            Discard
+            {t.specDiscard}
           </button>
         </div>
       </div>
@@ -2329,11 +2488,14 @@ function SpecCreatedCard({ onDecide }: { onDecide: (decision: "assigned" | "dism
 /** Assign opens the rail launch card for the new spec (desktop AgentRailLaunchCard): adjust, then Play. */
 function RailLaunchCard({
   decision,
+  rail,
   onDecide,
 }: {
   decision: State["railLaunch"];
+  rail: number;
   onDecide: (decision: "launched" | "dismissed") => void;
 }) {
+  const t = useText();
   if (decision) {
     const launched = decision === "launched";
     return (
@@ -2350,7 +2512,7 @@ function RailLaunchCard({
           <Ban className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         )}
         <span className="min-w-0 flex-1 truncate">
-          {launched ? `Launched → ${RAIL}` : "Proposal dismissed"} <span className="text-app-muted">#{SPEC_ID}</span>
+          {launched ? fmt(t.launchedTo, { rail }) : t.proposalDismissed} <span className="text-app-muted">#{SPEC_ID}</span>
         </span>
       </div>
     );
@@ -2359,31 +2521,31 @@ function RailLaunchCard({
     "h-7 rounded-md border border-app-line/15 bg-app-surface/50 px-2 text-[12px] text-app-fg outline-none placeholder:text-app-muted focus:border-app-primary/50";
   return (
     <section
-      aria-label="Rail launch"
+      aria-label={t.railLaunch}
       className={cn("overflow-hidden rounded-xl border border-app-primary/25 bg-app-card shadow-sm", ENTER)}
     >
       <div className="flex items-center gap-2 border-b border-app-line/10 bg-app-primary/[0.06] px-3.5 py-2">
         <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-app-primary">
           <Rocket className="h-3 w-3" aria-hidden="true" />
-          Rail launch
+          {t.railLaunch}
         </span>
         <span className="min-w-0 flex-1 truncate text-[11px] text-app-muted">#{SPEC_ID}</span>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-app-primary/30 px-2 py-0.5 text-[11px] font-medium text-app-primary">
           <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-app-primary" />
-          Ready
+          {t.railReady}
         </span>
       </div>
       <div className="flex flex-col gap-2.5 px-3.5 py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Selector icon={TrainFront} label="Rail" value={RAIL} />
+          <Selector icon={TrainFront} label={t.rail} value={railLabel(t, rail)} />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <span
-            title={TITLE}
+            title={t.specTitle_142}
             className="inline-flex max-w-[220px] items-center gap-1 rounded-full border border-app-primary/35 bg-app-primary/10 py-0.5 pl-2 pr-1 text-[11px] font-medium text-app-primary"
           >
             <span className="truncate">
-              #{SPEC_ID} {TITLE}
+              #{SPEC_ID} {t.specTitle_142}
             </span>
             <span className="rounded-full p-0.5" aria-hidden="true">
               <X className="h-3 w-3" />
@@ -2391,40 +2553,38 @@ function RailLaunchCard({
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
-          <Selector icon={Workflow} label="Loop" value="Implement" />
-          <Selector icon={Brain} label="Model" value="Claude Sonnet 5.5" />
-          <Selector icon={Gauge} label="Reasoning effort" value="Medium" />
+          <Selector icon={Workflow} label={t.loop} value={t.loopImplement} />
+          <Selector icon={Brain} label={t.model} value={MODEL} />
+          <Selector icon={Gauge} label={t.effort} value={t.effortMedium} />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[12px]">
           <label className="inline-flex items-center gap-1 text-app-muted">
             <GitPullRequest className="h-3.5 w-3.5 text-app-primary" aria-hidden="true" />
-            <span className="sr-only">Target PR #</span>
-            <input type="number" min={1} inputMode="numeric" placeholder="Target PR #" className={cn(field, "w-28")} />
+            <span className="sr-only">{t.targetPr}</span>
+            <input type="number" min={1} inputMode="numeric" placeholder={t.targetPr} className={cn(field, "w-28")} />
           </label>
           <label className="inline-flex items-center gap-1 text-app-muted">
             <GitBranch className="h-3.5 w-3.5 text-app-primary" aria-hidden="true" />
-            <span className="sr-only">Base branch</span>
-            <input type="text" placeholder="Base branch" className={cn(field, "w-40 max-w-full")} />
+            <span className="sr-only">{t.railBaseBranch}</span>
+            <input type="text" placeholder={t.railBaseBranch} className={cn(field, "w-40 max-w-full")} />
           </label>
         </div>
         <p className="flex items-center gap-1 text-[11px] tabular-nums text-app-muted">
           <Clock3 className="h-3 w-3 shrink-0" aria-hidden="true" />
-          Not enough history yet
+          {t.noHistory}
         </p>
         <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5">
-          <span className="min-w-0 flex-1 basis-[10rem] text-[11px] text-app-muted">
-            Adjust anything, then press Play to launch under your own authority.
-          </span>
+          <span className="min-w-0 flex-1 basis-[10rem] text-[11px] text-app-muted">{t.railLaunchHint}</span>
           <button
             type="button"
             onClick={() => onDecide("dismissed")}
             className={cn("inline-flex h-7 items-center rounded-md px-2 text-[12px] text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
           >
-            Dismiss
+            {t.dismiss}
           </button>
           <button type="button" onClick={() => onDecide("launched")} className={cn(PRIMARY, FOCUS)}>
             <Play className="h-3.5 w-3.5" aria-hidden="true" />
-            Play
+            {t.play}
           </button>
         </div>
       </div>
@@ -2450,6 +2610,7 @@ function useSurface(onClose: () => void) {
 
 /** "Intent changes": the files changed on the Intent branch (desktop IntentChangesDialog). */
 function ChangesDialog({ step, onClose }: { step: number; onClose: () => void }) {
+  const t = useText();
   const titleId = useId();
   const descId = useId();
   const surface = useSurface(onClose);
@@ -2472,20 +2633,20 @@ function ChangesDialog({ step, onClose }: { step: number; onClose: () => void })
         <div className="flex items-start gap-2 border-b border-app-line/10 px-4 py-3">
           <div className="min-w-0 flex-1">
             <h3 id={titleId} className="text-[14px] font-semibold text-app-fg">
-              Intent changes
+              {t.changesDialogTitle}
             </h3>
             <p id={descId} className="mt-0.5 break-words text-[12px] text-app-muted">
-              Branch {BRANCH} compared with where it started
+              {fmt(t.changesDialogDesc, { branch: BRANCH })}
             </p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[12px] text-app-muted" aria-hidden="true">
             <RefreshCw className="h-3 w-3" />
-            Refresh
+            {t.refresh}
           </span>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t.close}
             className={cn("shrink-0 rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -2493,21 +2654,21 @@ function ChangesDialog({ step, onClose }: { step: number; onClose: () => void })
         </div>
         <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 py-3 [scrollbar-width:thin]">
           <p className="text-[12px] tabular-nums text-app-muted">
-            {filesLabel(totals.files)}
+            {filesLabel(t, totals.files)}
             {" · "}
             <span className="text-app-success">+{totals.additions}</span> <span className="text-app-danger">−{totals.deletions}</span>
           </p>
           {files.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-app-line/15 px-3 py-6 text-center text-[12px] text-app-muted">No changes yet.</p>
+            <p className="rounded-lg border border-dashed border-app-line/15 px-3 py-6 text-center text-[12px] text-app-muted">{t.noChanges}</p>
           ) : (
-            <ul aria-label="Intent changes" className="divide-y divide-app-line/10 rounded-lg border border-app-line/10">
+            <ul aria-label={t.changesDialogTitle} className="divide-y divide-app-line/10 rounded-lg border border-app-line/10">
               {files.map((file) => {
                 const added = file.kind === "added";
                 const Icon = added ? FilePlus2 : FilePen;
                 return (
                   <li key={file.path} className="flex items-center gap-2 px-3 py-1.5 text-[12px]">
                     <Icon className={cn("h-3.5 w-3.5 shrink-0", added ? "text-app-success" : "text-app-muted")} aria-hidden="true" />
-                    <span className="sr-only">{added ? "Added" : "Modified"}</span>
+                    <span className="sr-only">{added ? t.statusAdded : t.statusModified}</span>
                     <span className="min-w-0 flex-1 truncate font-mono text-app-fg" title={file.path}>
                       {file.path}
                     </span>
@@ -2516,7 +2677,7 @@ function ChangesDialog({ step, onClose }: { step: number; onClose: () => void })
                   </li>
                 );
               })}
-              {more > 0 && <li className="px-3 py-1.5 text-[12px] text-app-muted">+{more} more</li>}
+              {more > 0 && <li className="px-3 py-1.5 text-[12px] text-app-muted">{fmt(t.moreFiles, { count: more })}</li>}
             </ul>
           )}
         </div>
@@ -2573,10 +2734,12 @@ function ProofTier({
 
 /** The plain-language review of the delivery (desktop ReviewPacketPage): what was asked, what was done, how it was checked. */
 function ReviewPacket({ onClose, onAccept }: { onClose: () => void; onAccept: () => void }) {
+  const t = useText();
   const titleId = useId();
   const surface = useSurface(onClose);
   const totals = totalsAt(EXPLORE_TICKS);
   const testFiles = FILES.filter((file) => file.path.startsWith("tests/")).length;
+  const churn = { files: totals.files, added: totals.additions, removed: totals.deletions };
   const outline =
     "inline-flex items-center gap-1.5 rounded-md border border-app-line/20 px-3 py-1.5 text-[13px] text-app-fg";
   return (
@@ -2595,89 +2758,88 @@ function ReviewPacket({ onClose, onAccept }: { onClose: () => void; onAccept: ()
           className={cn("inline-flex w-fit items-center gap-1.5 rounded-md text-[12px] text-app-muted transition-colors hover:text-app-fg", FOCUS)}
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to the board
+          {t.backToBoard}
         </button>
         <div className="rounded-lg border border-app-line/15 bg-app-surface/40 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <h3 id={titleId} className="text-[17px] font-semibold leading-snug text-app-fg">
-              Your change is ready for review
+              {t.packetTitle}
             </h3>
             <span
-              title="The AI reviewer's own score for its work — not an independent check."
-              className="inline-flex h-5 items-center rounded-full border border-app-info/30 px-2 text-[11px] font-medium text-app-info"
+              title={t.packetScoreTitle}
+              className="inline-flex min-h-5 items-center rounded-full border border-app-info/30 px-2 text-[11px] font-medium text-app-info"
             >
-              AI reviewer confidence 92/100
+              {fmt(t.packetConfidence, { overall: 92 })}
             </span>
           </div>
-          <p className="mt-1 text-[12px] tabular-nums text-app-muted">This build cost {usd(1.84)}</p>
+          <p className="mt-1 text-[12px] tabular-nums text-app-muted">{fmt(t.packetCost, { amount: usd(1.84) })}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={onAccept} className={cn("inline-flex h-8 items-center gap-1.5 rounded-md bg-app-primary px-3 text-[13px] font-medium text-app-bg transition-colors hover:bg-app-primary/90", FOCUS)}>
-              <Check className="h-4 w-4" aria-hidden="true" />
-              Accept and open a pull request
+            <button type="button" onClick={onAccept} className={cn("inline-flex min-h-8 items-center gap-1.5 rounded-md bg-app-primary px-3 py-1 text-left text-[13px] font-medium text-app-bg transition-colors hover:bg-app-primary/90", FOCUS)}>
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t.packetAccept}
             </button>
-            <button type="button" aria-disabled="true" title={`Ask for changes (${UNAVAILABLE.toLowerCase()})`} className={cn(outline, FOCUS, "cursor-not-allowed")}>
-              <MessageSquare className="h-4 w-4" aria-hidden="true" />
-              Ask for changes
+            <button type="button" aria-disabled="true" title={unavailable(t, t.packetAskChanges)} className={cn(outline, FOCUS, "cursor-not-allowed")}>
+              <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t.packetAskChanges}
             </button>
-            <button type="button" aria-disabled="true" title={`Throw this away (${UNAVAILABLE.toLowerCase()})`} className={cn(outline, FOCUS, "cursor-not-allowed")}>
-              <Ban className="h-4 w-4" aria-hidden="true" />
-              Throw this away
+            <button type="button" aria-disabled="true" title={unavailable(t, t.packetThrowAway)} className={cn(outline, FOCUS, "cursor-not-allowed")}>
+              <Ban className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t.packetThrowAway}
             </button>
           </div>
         </div>
 
-        <div role="tablist" aria-label="Review views" className="flex gap-1 border-b border-app-line/15">
+        <div role="tablist" aria-label={t.packetViews} className="flex gap-1 border-b border-app-line/15">
           <span role="tab" aria-selected="true" className="-mb-px border-b-2 border-app-primary px-3 py-2 text-[12px] text-app-fg">
-            Overview
+            {t.packetOverview}
           </span>
           <span role="tab" aria-selected="false" aria-disabled="true" className="-mb-px border-b-2 border-transparent px-3 py-2 text-[12px] text-app-muted">
-            Changes
+            {t.packetChanges}
           </span>
         </div>
 
-        <PacketSection title="What you asked for" defaultOpen>
+        <PacketSection title={t.packetAsked} defaultOpen>
           <p className="text-[13px]">
             <span className="text-app-primary">
-              #{SPEC_ID} {TITLE}
+              #{SPEC_ID} {t.specTitle_142}
             </span>
           </p>
-          <p className="mt-1 text-[13px] leading-snug text-app-muted">{PROBLEM}</p>
+          <p className="mt-1 text-[13px] leading-snug text-app-muted">{t.problem}</p>
         </PacketSection>
-        <PacketSection title="What was done" defaultOpen>
+        <PacketSection title={t.packetDone} defaultOpen>
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
             <span className="font-medium text-app-fg">#{SPEC_ID}</span>
-            <span className="text-app-fg">{TITLE}</span>
-            <span className="inline-flex h-5 items-center rounded-full border border-app-success/30 px-2 text-[11px] font-medium text-app-success">Implemented</span>
+            <span className="min-w-0 text-app-fg">{t.specTitle_142}</span>
+            <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-app-success/30 px-2 text-[11px] font-medium text-app-success">
+              {t.packetImplemented}
+            </span>
           </div>
           <p className="mt-1 text-[12px] tabular-nums text-app-muted">
-            {totals.files} files changed · +{totals.additions} / −{totals.deletions} lines · {testFiles} test files touched
+            {fmt(t.packetChurn, churn)} · {fmt(t.packetChurnTests, { count: testFiles })}
           </p>
         </PacketSection>
-        <PacketSection title="How it was checked" defaultOpen>
+        <PacketSection title={t.packetChecked} defaultOpen>
           <div className="flex flex-col gap-4">
             <ProofTier
               icon={ShieldCheck}
               tone="border-app-success/30 bg-app-success/5 text-app-success"
-              title="Measured by Specrails"
-              caveat="Facts taken from the actual changes."
-              rows={[
-                `${totals.files} files changed (+${totals.additions} / −${totals.deletions} lines)`,
-                `${testFiles} test files were changed`,
-              ]}
+              title={t.packetMeasured}
+              caveat={t.packetMeasuredCaveat}
+              rows={[fmt(t.packetFilesChanged, churn), fmt(t.packetTestFiles, { count: testFiles })]}
             />
             <ProofTier
               icon={Sparkles}
               tone="border-app-highlight/30 bg-app-highlight/5 text-app-highlight"
-              title="Reported by the AI"
-              caveat="The AI's own words. Specrails did not run these checks itself."
-              rows={["The AI reported its checks passed (24)"]}
+              title={t.packetReported}
+              caveat={t.packetReportedCaveat}
+              rows={[fmt(t.packetChecksPassed, { count: 24 })]}
             />
             <ProofTier
               icon={FileDiff}
               tone="border-app-info/30 bg-app-info/5 text-app-info"
-              title="AI reviewer's self-assessment"
-              caveat="The AI grading its own work — useful, but not an independent review."
-              rows={["Overall score 92/100"]}
+              title={t.packetSelf}
+              caveat={t.packetSelfCaveat}
+              rows={[fmt(t.packetOverall, { overall: 92 })]}
             />
           </div>
         </PacketSection>
@@ -2688,13 +2850,66 @@ function ReviewPacket({ onClose, onAccept }: { onClose: () => void; onAccept: ()
 
 // ─── Demo ─────────────────────────────────────────────────────────────────────
 
+/** How the delegated spec's run turned out, as its line in the history (hydrated from the world). */
+function DelegateRunLine({ run, rail }: { run: WorldRunState; rail: number }) {
+  const t = useText();
+  const railName = railLabel(t, rail);
+  const pr = `#${PR_NUMBER}`;
+  switch (run) {
+    case "running":
+      return null;
+    case "held":
+      return <EventLine icon={PauseCircle}>{`${railName} · ${t.stripHeld}`}</EventLine>;
+    case "stopped":
+      return <EventLine icon={Ban}>{fmt(t.eventStopped, { run: railName })}</EventLine>;
+    case "review":
+      return (
+        <EventLine icon={CheckCircle2} tone="success">
+          {fmt(t.eventInReviewNoPr, { run: railName })}
+        </EventLine>
+      );
+    case "draft":
+    case "ready":
+      return (
+        <EventLine icon={GitPullRequest} tone="success" detail={run === "draft" ? t.stripDraft : t.runPublished}>
+          {fmt(t.eventInReview, { pr })}
+        </EventLine>
+      );
+    case "merged":
+      return (
+        <EventLine icon={GitMerge} tone="success" detail={t.runMerged}>
+          {fmt(t.eventDelivered, { pr })}
+        </EventLine>
+      );
+  }
+}
+
 export default function IntentDemo() {
-  const { ref, state, act, dispatch, reducedMotion } = useScriptedDemo(reducer, INITIAL, SCRIPT);
+  const t = useReplicaText(en, loaders);
+  const { world, reportRun } = useDemoWorld();
+  // The mission opens where the world says spec #142 is (once, at mount).
+  const [opening] = useState(() => {
+    const run = world.runs[SPEC_ID];
+    return { run, state: hydrate(run, PATHS.get(reportRun) ?? "explore") };
+  });
+  const { ref, state, act, dispatch, reducedMotion } = useScriptedDemo(reducer, opening.state, opening.run ? NO_SCRIPT : SCRIPT);
   const scrollRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const composerId = useId();
   const [wide, setWide] = useState(false);
   const { stage, items, exploreStep, paused, runStep, pending, replies, codeOpen } = state;
+
+  // Tell the world where spec #142 stands as it moves: launched on its rail,
+  // ready for review, draft PR, published. Never on mount: a hydrated mission
+  // only repeats what the world already knows.
+  const worldState = worldStateOf(state);
+  const reported = useRef<WorldRunState | null>(opening.run?.state ?? null);
+  useEffect(() => {
+    if (!worldState || worldState === reported.current) return;
+    reported.current = worldState;
+    PATHS.set(reportRun, stage === "created" ? "delegate" : "explore");
+    reportRun(SPEC_ID, { state: worldState, rail: state.rail, provider: opening.run?.provider ?? PROVIDER });
+  }, [worldState, stage, state.rail, opening.run, reportRun]);
 
   // The code pane sits beside the conversation only when both keep a usable
   // width (as the desktop split keeps room for the thread); otherwise it
@@ -2712,12 +2927,12 @@ export default function IntentDemo() {
 
   // Timed stages advance by themselves (in autoplay and in manual play alike).
   useEffect(() => {
-    const step = timedStep(stage, exploreStep, paused);
+    const step = timedStep(stage, exploreStep, paused, state.runHold !== null);
     if (!step) return;
     const [delay, next] = step;
     const id = window.setTimeout(() => dispatch(next), delay);
     return () => window.clearTimeout(id);
-  }, [stage, exploreStep, paused, runStep, dispatch]);
+  }, [stage, exploreStep, paused, runStep, state.runHold, dispatch]);
 
   // Comments typed in the composer get a short "Thinking…" and a reply.
   useEffect(() => {
@@ -2725,6 +2940,12 @@ export default function IntentDemo() {
     const id = window.setTimeout(() => dispatch({ type: "reply" }), REPLY_MS);
     return () => window.clearTimeout(id);
   }, [pending, replies, dispatch]);
+
+  // A mission reopened where the visitor left it shows its latest turn, not its first.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el && opening.run) el.scrollTop = el.scrollHeight;
+  }, [opening.run]);
 
   // Keep the newest content in view, inside the chat only (never the page).
   // Follows any content change (new messages, panels growing, typed text), so
@@ -2754,31 +2975,38 @@ export default function IntentDemo() {
   const inIntent = inIntentStage(stage);
   const working = stage === "exploring" && !paused && exploreStep < EXPLORE_TICKS;
   const unstarted = stage === "idle" && items.length === 0;
-  const canSend = state.draft.trim().length > 0;
+  // The scripted first message types itself in the active language.
+  const draft = state.typed > 0 ? typedText(t.firstMessage, state.typed) : state.draft;
+  const canSend = draft.trim().length > 0;
+  const send = () =>
+    act(state.typed > 0 ? (state.typed >= TYPE_STEPS ? { type: "submit", first: true } : { type: "submit", text: draft }) : { type: "submit" });
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    act({ type: "submit" });
+    send();
+  };
+  const said: Record<Say, string> = {
+    first: t.firstMessage,
+    understood: t.readingUnderstoodText,
+    alternative: t.readingAlternativeText,
+    delegate: t.delegateReply,
   };
 
   return (
-    <div
-      ref={ref}
-      role="group"
-      aria-label="Interactive demo: the agent agrees an intent with you, then you explore it in an Intent session or delegate it to a spec"
-    >
-      <AppWindow mission="Google sign-in">
-        <div className="relative flex h-[540px] flex-col md:h-[560px]">
+    <TextContext.Provider value={t}>
+    <div ref={ref} role="group" aria-label={t.demoLabel}>
+      <AppWindow mission={t.mission}>
+        <div className="relative flex h-[540px] flex-col md:h-[520px] [@media(max-height:820px)]:md:h-[440px]">
           <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-app-line/10 px-4 text-[13px]">
             <span className="hidden max-w-[42%] shrink-0 truncate text-[12px] text-app-muted sm:inline">{PROJECT}</span>
             <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-app-muted sm:inline" aria-hidden="true" />
-            <span className="min-w-0 truncate font-medium text-app-fg">{TITLE}</span>
+            <span className="min-w-0 truncate font-medium text-app-fg">{t.specTitle_142}</span>
             {inIntent && (
               <span
-                title="Intent mode: the agent writes on the Intent branch, not on your main branch"
+                title={t.intentModeTitle}
                 className="inline-flex h-5 shrink-0 select-none items-center gap-1.5 rounded-md border border-app-intent/40 px-1.5 text-[11px] font-medium text-app-fg motion-safe:animate-in fade-in zoom-in-95"
               >
                 <Waves className="h-3 w-3 shrink-0 text-app-intent" aria-hidden="true" />
-                In Intent
+                {t.inIntent}
               </span>
             )}
             <span className="ml-auto flex shrink-0 items-center gap-2">
@@ -2786,8 +3014,8 @@ export default function IntentDemo() {
                 type="button"
                 onClick={() => act(codeOpen ? { type: "closeCode" } : { type: "openCode" })}
                 aria-pressed={codeOpen}
-                aria-label="Files"
-                title="Files"
+                aria-label={t.files}
+                title={t.files}
                 className={cn(
                   "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] transition-colors",
                   FOCUS,
@@ -2795,7 +3023,7 @@ export default function IntentDemo() {
                 )}
               >
                 <FileCode2 className={cn("h-4 w-4", codeOpen && "text-app-primary")} aria-hidden="true" />
-                <span className="hidden sm:inline">Files</span>
+                <span className="hidden sm:inline">{t.files}</span>
               </button>
               <MoreVertical className="h-4 w-4 text-app-muted" aria-hidden="true" />
             </span>
@@ -2811,18 +3039,18 @@ export default function IntentDemo() {
             <div
               ref={scrollRef}
               role="log"
-              aria-label="Mission conversation"
+              aria-label={t.conversation}
               className="relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto px-3 py-4 [scrollbar-width:thin] sm:px-4 [&>*]:shrink-0"
             >
               {unstarted && (
                 <div className="m-auto flex max-w-sm flex-col items-center gap-3 py-6 text-center">
                   <RailMarkMini />
                   <h3 className="text-balance text-[17px] font-semibold leading-snug text-app-fg">
-                    What should ship next in {PROJECT}?
+                    {fmt(t.homeTitle, { project: PROJECT })}
                   </h3>
                   <button
                     type="button"
-                    onClick={() => act({ type: "submit", text: FIRST_MESSAGE })}
+                    onClick={() => act({ type: "submit", first: true })}
                     className={cn(
                       "inline-flex items-start gap-2 rounded-xl border border-app-line/15 bg-app-card px-3 py-2 text-left text-[12.5px] text-app-fg transition-colors hover:border-app-primary/50 hover:bg-app-primary/[0.06]",
                       FOCUS,
@@ -2830,12 +3058,12 @@ export default function IntentDemo() {
                   >
                     <Compass className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-intent" aria-hidden="true" />
                     <span>
-                      <span className="sr-only">Try: </span>
-                      {FIRST_MESSAGE}
+                      <span className="sr-only">{t.tryPrefix}</span>
+                      {t.firstMessage}
                     </span>
                   </button>
                   <p className="text-[12px] text-app-muted" aria-hidden="true">
-                    ⇧⇥ changes what the agent may do · ↑ recalls your last prompt
+                    {t.homeHint}
                   </p>
                 </div>
               )}
@@ -2844,18 +3072,22 @@ export default function IntentDemo() {
                 switch (item.kind) {
                   case "user":
                     return <UserBubble key={item.id} text={item.text} />;
+                  case "said":
+                    return <UserBubble key={item.id} text={said[item.say]} />;
+                  case "answers":
+                    return <UserBubble key={item.id} text={composeAnswers(t, item.answers)} />;
                   case "agent":
                     return (
                       <AgentTurn key={item.id} intent={item.intent}>
-                        {item.text}
+                        {item.reply === "intro" ? t.intro : agentReplies(t)[item.reply]}
                       </AgentTurn>
                     );
                   case "explored":
                     return (
                       <AgentTurn key={item.id} intent>
-                        {EXPLORED_LEAD}{" "}
-                        <code className="rounded bg-app-surface px-1 py-px font-mono text-[12px] text-app-fg">{EXPLORED_TESTS}</code>
-                        {EXPLORED_TAIL}
+                        {t.exploredLead}{" "}
+                        <code className="whitespace-nowrap rounded bg-app-surface px-1 py-px font-mono text-[12px] text-app-fg">{TESTS_PASSED}</code>
+                        {t.exploredTail}
                       </AgentTurn>
                     );
                   case "card":
@@ -2884,19 +3116,23 @@ export default function IntentDemo() {
                         onToggle={() => act({ type: "toggleRunLine" })}
                         onReview={() => act({ type: "openReview" })}
                         onCreatePr={() => act({ type: "createPr" })}
+                        onPublish={() => act({ type: "publish" })}
                       />
                     );
                   case "delivered":
-                    return <DeliveredCard key={item.id} />;
+                    return <DeliveredCard key={item.id} published={state.published} merged={state.merged} />;
                   case "specDraft":
                     return <SpecDraftCard key={item.id} created={stage === "created"} onCreate={() => act({ type: "createSpec" })} />;
                   case "specCreated":
                     return state.followUp === "assigned" ? (
-                      <RailLaunchCard
-                        key={item.id}
-                        decision={state.railLaunch}
-                        onDecide={(decision) => act({ type: "railLaunch", decision })}
-                      />
+                      <div key={item.id} className="flex flex-col gap-1">
+                        <RailLaunchCard
+                          decision={state.railLaunch}
+                          rail={state.rail}
+                          onDecide={(decision) => act({ type: "railLaunch", decision })}
+                        />
+                        {state.delegateRun && <DelegateRunLine run={state.delegateRun} rail={state.rail} />}
+                      </div>
                     ) : state.followUp === null ? (
                       <SpecCreatedCard key={item.id} onDecide={(decision) => act({ type: "followUp", decision })} />
                     ) : null;
@@ -2906,7 +3142,7 @@ export default function IntentDemo() {
               {stage === "writing" && <SpecDraftPending live={!reducedMotion} />}
               {(thinking || working) && (
                 <ActivityChip
-                  label={thinking ? "Thinking…" : ACTIVITY[Math.min(exploreStep, ACTIVITY.length - 1)]}
+                  label={thinking ? t.thinking : activityAt(t, exploreStep)}
                   live={!reducedMotion}
                 />
               )}
@@ -2939,6 +3175,7 @@ export default function IntentDemo() {
                 onViewChanges={() => act({ type: "viewChanges" })}
                 onReview={() => act({ type: "openReview" })}
                 onCreatePr={() => act({ type: "createPr" })}
+                onPublish={() => act({ type: "publish" })}
               />
             )}
 
@@ -2949,31 +3186,31 @@ export default function IntentDemo() {
                 contextUsage={unstarted ? undefined : Math.min(0.9, 0.06 + items.length * 0.02 + exploreStep * 0.04)}
                 streaming={thinking || working || stage === "writing"}
                 canSend={canSend}
-                onSend={() => act({ type: "submit" })}
+                onSend={send}
                 // The Intent bar shows its own branch: the git strip steps aside.
                 branch={inIntent ? undefined : BASE_BRANCH}
                 tools={
                   inIntent ? (
                     <span
-                      title="Intent mode: the agent writes on the Intent branch, not on your main branch"
+                      title={t.intentModeTitle}
                       className="inline-flex h-8 shrink-0 select-none items-center gap-1.5 rounded-md border border-app-intent/40 px-2 text-[12px] font-medium text-app-fg motion-safe:animate-in fade-in zoom-in-95"
                     >
                       <Waves className="h-3.5 w-3.5 shrink-0 text-app-intent" aria-hidden="true" />
                       {/* Narrow replicas keep the mark; the name stays for assistive tech. */}
-                      <span className="sr-only sm:not-sr-only">Intent</span>
+                      <span className="sr-only sm:not-sr-only">{INTENT}</span>
                     </span>
                   ) : undefined
                 }
               >
                 <label htmlFor={composerId} className="sr-only">
-                  Message to the agent
+                  {t.composerLabel}
                 </label>
                 <input
                   id={composerId}
-                  value={state.draft}
+                  value={draft}
                   onChange={(event) => act({ type: "draft", text: event.target.value })}
                   placeholder={
-                    inIntent ? "Tell the agent what to build on this branch…" : unstarted ? "What's the mission?" : "Reply, or @ to reference…"
+                    inIntent ? t.placeholderIntent : unstarted ? t.placeholderNew : t.placeholderReply
                   }
                   autoComplete="off"
                   className="h-10 w-full bg-transparent text-[13px] text-app-fg outline-none placeholder:text-app-muted"
@@ -2989,5 +3226,6 @@ export default function IntentDemo() {
         </div>
       </AppWindow>
     </div>
+    </TextContext.Provider>
   );
 }

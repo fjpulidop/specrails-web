@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Activity, Brain, ChevronDown, Eye, Flame, Folder, GitBranch, ListTree, Pencil, Plus, SendHorizontal, Square, Zap } from "lucide-react";
+import { en, loaders, type ChromeText } from "@/components/demos/i18n/chrome";
+import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
 import { cn } from "@/lib/utils";
 
 /*
@@ -14,11 +16,11 @@ import { cn } from "@/lib/utils";
 export type ComposerTier = "observe" | "edit" | "operate" | "autonomous";
 
 /** Desktop `AgentTierChip`: icon and tone per permission level. */
-const TIERS: Record<ComposerTier, { level: number; label: string; desc: string; Icon: typeof Eye; tone: string; bar: string }> = {
-  observe: { level: 0, label: "Observe", desc: "Read only — nothing changes", Icon: Eye, tone: "text-app-muted", bar: "bg-app-muted" },
-  edit: { level: 1, label: "Edit", desc: "Create and edit (reversible)", Icon: Pencil, tone: "text-app-info", bar: "bg-app-info" },
-  operate: { level: 2, label: "Operate", desc: "Launch AI — costs money", Icon: Zap, tone: "text-app-warning", bar: "bg-app-warning" },
-  autonomous: { level: 3, label: "Autonomous", desc: "Delete and kill — irreversible", Icon: Flame, tone: "text-app-danger", bar: "bg-app-danger" },
+const TIERS: Record<ComposerTier, { level: number; label: keyof ChromeText; desc: keyof ChromeText; Icon: typeof Eye; tone: string; bar: string }> = {
+  observe: { level: 0, label: "tierObserve", desc: "tierObserveDesc", Icon: Eye, tone: "text-app-muted", bar: "bg-app-muted" },
+  edit: { level: 1, label: "tierEdit", desc: "tierEditDesc", Icon: Pencil, tone: "text-app-info", bar: "bg-app-info" },
+  operate: { level: 2, label: "tierOperate", desc: "tierOperateDesc", Icon: Zap, tone: "text-app-warning", bar: "bg-app-warning" },
+  autonomous: { level: 3, label: "tierAutonomous", desc: "tierAutonomousDesc", Icon: Flame, tone: "text-app-danger", bar: "bg-app-danger" },
 };
 
 /*
@@ -31,6 +33,7 @@ export interface MissionComposerProps {
    * text for a scripted one. Leave empty to show the placeholder.
    */
   children?: ReactNode;
+  /** Defaults to the app's "What's the mission?" in the site's language. A given string is shown as is. */
   placeholder?: string;
   tier?: ComposerTier;
   /** Project selector: only a mission nobody has written in yet shows it. */
@@ -41,6 +44,7 @@ export interface MissionComposerProps {
    */
   contextUsage?: number;
   model?: string;
+  /** Defaults to the app's "Medium" in the site's language. A given string is shown as is. */
   effort?: string;
   /** A turn is running: Stop appears and Send turns into "Queue message". */
   streaming?: boolean;
@@ -58,12 +62,12 @@ export interface MissionComposerProps {
 
 export function MissionComposer({
   children,
-  placeholder = "What's the mission?",
+  placeholder: placeholderProp,
   tier = "autonomous",
   project,
   contextUsage,
   model = "Claude Sonnet 5.5",
-  effort = "Medium",
+  effort: effortProp,
   streaming = false,
   canSend = false,
   onSend,
@@ -74,6 +78,9 @@ export function MissionComposer({
   commit,
   className,
 }: MissionComposerProps) {
+  const text = useReplicaText(en, loaders);
+  const placeholder = placeholderProp ?? text.composerPlaceholder;
+  const effort = effortProp ?? text.effortMedium;
   const t = TIERS[tier];
   const started = contextUsage !== undefined;
   const usage = Math.min(1, Math.max(0, contextUsage ?? 0));
@@ -88,31 +95,31 @@ export function MissionComposer({
         <div className="flex w-full items-center gap-1">
           <span
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-app-muted"
-            title="Add context or action"
+            title={text.addContext}
             aria-hidden="true"
           >
             <Plus className="h-4 w-4" />
           </span>
-          <span className={cn(chip, "rounded-full font-medium", t.tone)} title={t.desc}>
+          <span className={cn(chip, "rounded-full font-medium", t.tone)} title={text[t.desc]}>
             <span className="flex flex-col items-center gap-0.5">
               <t.Icon className="h-4 w-4" aria-hidden="true" />
-              <span className={"flex gap-px [@container(min-width:420px)]:hidden"} aria-hidden="true">
+              <span className={"flex gap-px [@container(min-width:500px)]:hidden"} aria-hidden="true">
                 {[0, 1, 2, 3].map((level) => (
                   <span key={level} className={cn("h-0.5 w-1 rounded-full", level <= t.level ? t.bar : "bg-app-line/15")} />
                 ))}
               </span>
             </span>
-            <span className={"hidden [@container(min-width:420px)]:inline"} aria-hidden="true">{t.label}</span>
-            <span className="sr-only">{t.label}</span>
+            <span className={"hidden [@container(min-width:500px)]:inline"} aria-hidden="true">{text[t.label]}</span>
+            <span className="sr-only">{text[t.label]}</span>
           </span>
           {started &&
             ([
-              ["Processes", ListTree],
-              ["Resources", Activity],
+              ["processes", ListTree],
+              ["resources", Activity],
             ] as const).map(([label, Icon]) => (
               <span key={label} className="inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-1.5 text-[13px] text-app-muted" aria-hidden="true">
                 <Icon className="h-4 w-4 shrink-0" />
-                <span className={"hidden [@container(min-width:420px)]:inline"}>{label}</span>
+                <span className={"hidden [@container(min-width:620px)]:inline"}>{text[label]}</span>
               </span>
             ))}
           {tools}
@@ -125,7 +132,7 @@ export function MissionComposer({
           )}
           <div className="ml-auto flex min-w-0 max-w-[68%] items-center gap-1">
             {started && (
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-app-muted" title={`${Math.round(usage * 100)}% of the context used`}>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-app-muted" title={fmt(text.contextUsed, { percent: Math.round(usage * 100) })}>
                 <svg viewBox="0 0 16 16" className="h-4 w-4 -rotate-90" aria-hidden="true">
                   <circle cx="8" cy="8" r="6" fill="none" strokeWidth="2" className="stroke-app-line/15" />
                   <circle cx="8" cy="8" r="6" fill="none" strokeWidth="2" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.round(usage * 100)} 100`} className="stroke-current" />
@@ -143,8 +150,8 @@ export function MissionComposer({
               <button
                 type="button"
                 onClick={onStop}
-                aria-label="Stop"
-                title="Stop"
+                aria-label={text.stop}
+                title={text.stop}
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-app-danger p-1.5 text-app-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-danger/50"
               >
                 <Square className="h-4 w-4" fill="currentColor" aria-hidden="true" />
@@ -154,8 +161,8 @@ export function MissionComposer({
               type="button"
               onClick={onSend}
               disabled={!canSend}
-              aria-label={streaming ? "Queue message" : "Send"}
-              title={streaming ? "Queue message" : "Send (Enter) · New line (Shift+Enter)"}
+              aria-label={streaming ? text.queueMessage : text.send}
+              title={streaming ? text.queueMessage : text.sendHint}
               className={cn(
                 "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full p-1.5 text-app-bg transition-opacity hover:opacity-90",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:cursor-not-allowed disabled:opacity-40",
@@ -169,13 +176,13 @@ export function MissionComposer({
       </div>
       {branch && (
         <div className="mt-1.5 flex min-w-0 items-center gap-2 px-1 text-xs text-app-muted">
-          <span className="flex max-w-[220px] shrink-0 items-center gap-1.5 rounded-md border border-app-line/5 bg-app-card/60 px-1.5 py-0.5 text-app-fg" title="Branch">
+          <span className="flex max-w-[220px] shrink-0 items-center gap-1.5 rounded-md border border-app-line/5 bg-app-card/60 px-1.5 py-0.5 text-app-fg" title={text.gitBranch}>
             <GitBranch className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" />
             <span className="min-w-0 truncate">{branch}</span>
             {dirty && <span className="-ml-1 shrink-0 text-app-warning">*</span>}
             <ChevronDown className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
           </span>
-          {dirty && <span role="img" aria-label="Uncommitted changes" title="Uncommitted changes" className="h-1.5 w-1.5 shrink-0 rounded-full bg-app-warning" />}
+          {dirty && <span role="img" aria-label={text.gitDirty} title={text.gitDirty} className="h-1.5 w-1.5 shrink-0 rounded-full bg-app-warning" />}
           {commit && (
             <span className="min-w-0 flex-1 truncate">
               <span className="font-mono">{commit.sha}</span> · {commit.subject}

@@ -173,7 +173,18 @@ export default {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(2px)" },
         },
+        // Landing stage: the app window comes up into place on load.
+        "stage-rise": {
+          "0%": { opacity: "0", transform: "translateY(18px) scale(0.985)" },
+          "100%": { opacity: "1", transform: "none" },
+        },
         // RailMark `rail-travel`: the pill fades in and glides along the rail.
+        // Same glide on the compositor: a track-wide carrier slides, the pill rides at its left.
+        "demo-rail-x": {
+          "0%": { transform: "translateX(0)", opacity: "0" },
+          "12%": { opacity: "1" },
+          "100%": { transform: "translateX(calc(100% - 2.5rem))", opacity: "1" },
+        },
         "demo-rail": {
           "0%": { left: "0%", opacity: "0" },
           "12%": { opacity: "1" },

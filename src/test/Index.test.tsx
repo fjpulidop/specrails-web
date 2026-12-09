@@ -29,14 +29,16 @@ describe("Index page", () => {
     expect(logo).toBeInTheDocument();
   });
 
-  it("leads with missions and shows the interactive product demos", () => {
+  it("leads with missions and shows the interactive product demos", async () => {
     renderIndex();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Start with a mission.",
     );
     /* Live replicas of the app replace the old screen recordings. */
     expect(screen.getAllByRole("tab").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByRole("tab", { name: /projects/i })).toHaveAttribute("aria-selected", "true");
+    /* The page opens on the app itself: the first scene is a mission in Intent. */
+    expect(screen.getByRole("tab", { name: /intent/i })).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByRole("textbox", { name: "Message to the agent" })).toBeInTheDocument();
     expect(document.querySelector("video")).toBeNull();
     expect(document.querySelector("#main-content")).toBeInTheDocument();
   });

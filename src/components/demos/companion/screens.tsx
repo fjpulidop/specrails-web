@@ -78,7 +78,7 @@ export const MISSION_TITLE = "Checkout across web and API";
 const REVIEW_TITLE = "#14 Rate-limit the password reset endpoint";
 const REVIEW_BRANCH = "specrails/rail-2-reset-rate-limit";
 const PR_NUMBER = 41;
-const QUESTION_TITLE = "Add dark mode toggle · #12";
+export const QUESTION_TITLE = "Add dark mode toggle · #12";
 const REVIEW_ITEM_TITLE = "Rate-limit the password reset endpoint · #14";
 const DIFF: { sign: "+" | "-" | " "; text: string }[] = [
   { sign: " ", text: "export async function requestReset(account, ip) {" },
@@ -88,9 +88,9 @@ const DIFF: { sign: "+" | "-" | " "; text: string }[] = [
   { sign: "+", text: "  await sendResetEmail(account);" },
 ];
 
-/** Needs-you items still waiting (the review leaves once its PR exists). */
+/** Needs-you items still waiting (the review leaves once its PR exists, the question once answered). */
 export function needCount(s: DemoState): number {
-  return s.prCreated ? 1 : 2;
+  return (s.prCreated ? 0 : 1) + (s.answer ? 0 : 1);
 }
 
 function notInReplica(act: ScreenCtx["act"]) {
@@ -163,6 +163,7 @@ function Sections({ s, t, act }: ScreenCtx) {
 
 function NeedsYouCard({ s, t, act }: ScreenCtx) {
   const count = needCount(s);
+  if (count === 0) return null;
   return (
     <section aria-label={t.needsYou} className="rounded-[20px] bg-companion-surface px-[16px] pb-[8px] pt-[14px]">
       <Tap
@@ -174,20 +175,23 @@ function NeedsYouCard({ s, t, act }: ScreenCtx) {
         <ChevronRight className="h-[18px] w-[18px] text-companion-muted" aria-hidden="true" />
       </Tap>
       <ul className="mt-[6px]">
-        <li>
-          <Tap
-            onClick={() => act({ type: "root", screen: "inbox" })}
-            className="flex w-full items-center gap-[14px] rounded-[10px] py-[9px] text-left"
-          >
-            <CircleHelp className="h-[22px] w-[22px] shrink-0 text-companion-fg" strokeWidth={1.8} aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="block truncate text-[16px] text-companion-fg">{QUESTION_TITLE}</span>
-              <span className="block truncate text-[13px] text-companion-muted">
-                {t.agentQuestion} · {PROJECT} · {fmt(t.minAgo, { n: 7 })}
+        {s.answer ? null : (
+          <li>
+            <Tap
+              tap="needs-question"
+              onClick={() => act({ type: "root", screen: "inbox" })}
+              className="flex w-full items-center gap-[14px] rounded-[10px] py-[9px] text-left"
+            >
+              <CircleHelp className="h-[22px] w-[22px] shrink-0 text-companion-fg" strokeWidth={1.8} aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block truncate text-[16px] text-companion-fg">{QUESTION_TITLE}</span>
+                <span className="block truncate text-[13px] text-companion-muted">
+                  {t.agentQuestion} · {PROJECT} · {fmt(t.minAgo, { n: 7 })}
+                </span>
               </span>
-            </span>
-          </Tap>
-        </li>
+            </Tap>
+          </li>
+        )}
         {s.prCreated ? null : (
           <li>
             <Tap
@@ -288,25 +292,35 @@ function InboxScreen({ s, t, act }: ScreenCtx): ScreenParts {
           <span>{PROJECT}</span>
           <span className="tabular-nums">{count}</span>
         </div>
+        {count === 0 ? (
+          <p className="flex flex-col items-center gap-[12px] px-[24px] pt-[120px] text-center text-[16px] text-companion-muted motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+            <CircleCheck className="h-[30px] w-[30px] text-companion-success" strokeWidth={1.6} aria-hidden="true" />
+            {t.allClear}
+          </p>
+        ) : null}
         <ul className="space-y-[10px]">
-          <li className="rounded-[18px] border border-companion-border bg-companion-surface p-[14px]">
-            <div className="flex gap-[12px]">
-              <CircleHelp className="mt-[1px] h-[20px] w-[20px] shrink-0 text-companion-fg" strokeWidth={1.8} aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] text-companion-muted">
-                  <span className="font-semibold text-companion-fg">{t.agentQuestion}</span> · {fmt(t.minAgo, { n: 7 })}
-                </p>
-                <p className="mt-[3px] text-[17px] font-semibold leading-snug text-companion-fg">{QUESTION_TITLE}</p>
-                <Tap
-                  onClick={notInReplica(act)}
-                  className="mt-[10px] flex h-[34px] items-center gap-[8px] rounded-full bg-companion-primary px-[16px] text-[15px] text-companion-on-primary"
-                >
-                  <Reply className="h-[16px] w-[16px]" aria-hidden="true" />
-                  {t.answer}
-                </Tap>
+          {s.answer ? null : (
+            <li className="rounded-[18px] border border-companion-border bg-companion-surface p-[14px]">
+              <div className="flex gap-[12px]">
+                <CircleHelp className="mt-[1px] h-[20px] w-[20px] shrink-0 text-companion-fg" strokeWidth={1.8} aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] text-companion-muted">
+                    <span className="font-semibold text-companion-fg">{t.agentQuestion}</span> · {fmt(t.minAgo, { n: 7 })}
+                  </p>
+                  <p className="mt-[3px] text-[17px] font-semibold leading-snug text-companion-fg">{QUESTION_TITLE}</p>
+                  <p className="mt-[4px] text-[15px] leading-[1.4] text-companion-muted">{t.questionText}</p>
+                  <Tap
+                    tap="answer"
+                    onClick={() => act({ type: "sheet", sheet: "answer" })}
+                    className="mt-[10px] flex h-[34px] items-center gap-[8px] rounded-full bg-companion-primary px-[16px] text-[15px] text-companion-on-primary"
+                  >
+                    <Reply className="h-[16px] w-[16px]" aria-hidden="true" />
+                    {t.answer}
+                  </Tap>
+                </div>
               </div>
-            </div>
-          </li>
+            </li>
+          )}
           {s.prCreated ? null : (
             <li className="rounded-[18px] border border-companion-border bg-companion-surface p-[14px]">
               <div className="flex gap-[12px]">

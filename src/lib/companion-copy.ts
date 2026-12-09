@@ -29,6 +29,8 @@ export interface CompanionCopy {
   how: { title: string; body: string }[];
   /** Label of the playable replica, to tell it apart from the real screens. */
   demoTitle: string;
+  /** One line per moment (same order): what to do in the replica to live it. */
+  tries: [string, string, string, string];
 }
 
 export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
@@ -100,6 +102,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     demoTitle: "Try it here",
+    tries: [
+      "Review #14 and create the pull request.",
+      "Answer the agent and the run moves on.",
+      "Steer the turn with a queued message.",
+      "Continue the run that failed at check.",
+    ],
   },
   es: {
     hero: "Decide entregas y guía misiones también desde el móvil.",
@@ -169,6 +177,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     demoTitle: "Pruébalo aquí",
+    tries: [
+      "Revisa la #14 y crea la pull request.",
+      "Responde al agente y la ejecución sigue.",
+      "Redirige el turno con un mensaje en cola.",
+      "Continúa la ejecución que falló en la comprobación.",
+    ],
   },
   fr: {
     hero: "Tranchez les livraisons et orientez les missions depuis votre téléphone.",
@@ -238,6 +252,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     demoTitle: "Essayez ici",
+    tries: [
+      "Relisez la #14 et créez la pull request.",
+      "Répondez à l'agent, l'exécution reprend.",
+      "Réorientez le tour avec un message en file.",
+      "Relancez l'exécution arrêtée à la vérification.",
+    ],
   },
   de: {
     hero: "Lieferungen entscheiden und Missionen lenken – auch vom Handy.",
@@ -307,6 +327,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     demoTitle: "Hier ausprobieren",
+    tries: [
+      "Prüfe #14 und erstelle den Pull Request.",
+      "Antworte dem Agenten, der Lauf geht weiter.",
+      "Lenke den Zug mit einer wartenden Nachricht.",
+      "Setze den am Check gescheiterten Lauf fort.",
+    ],
   },
   pt: {
     hero: "Decida entregas e conduza missões também pelo celular.",
@@ -376,6 +402,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     demoTitle: "Experimente aqui",
+    tries: [
+      "Revise a #14 e crie o pull request.",
+      "Responda ao agente e a execução segue.",
+      "Redirecione o turno com uma mensagem na fila.",
+      "Continue a execução que falhou na verificação.",
+    ],
   },
   it: {
     hero: "Decidi le consegne e guida le missioni anche dal telefono.",
@@ -445,6 +477,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     demoTitle: "Provalo qui",
+    tries: [
+      "Rivedi la #14 e crea la pull request.",
+      "Rispondi all'agente e l'esecuzione prosegue.",
+      "Indirizza il turno con un messaggio in coda.",
+      "Riprendi l'esecuzione fallita al controllo.",
+    ],
   },
   zh: {
     hero: "也能用手机审定交付、引导任务。",
@@ -513,6 +551,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     demoTitle: "在这里试试",
+    tries: [
+      "审阅 #14 并创建拉取请求。",
+      "回答智能体，运行继续。",
+      "用排队的消息引导当前回合。",
+      "继续在检查处失败的运行。",
+    ],
   },
   ja: {
     hero: "デリバリーの判断もミッションの舵取りも、スマートフォンから。",
@@ -582,5 +626,11 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     demoTitle: "ここで試す",
+    tries: [
+      "#14 をレビューしてプルリクエストを作成。",
+      "エージェントに回答すると実行が進みます。",
+      "キューのメッセージでターンを誘導。",
+      "チェックで失敗した実行を続行。",
+    ],
   },
 };

@@ -130,6 +130,11 @@ export interface CompanionAppCopy {
   dailyActivity: string;
   days: string;
   notInReplica: string;
+  questionText: string;
+  answerA: string;
+  answerB: string;
+  answerSent: string;
+  allClear: string;
 }
 
 export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
@@ -259,6 +264,11 @@ export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
     dailyActivity: "Daily activity",
     days: "{n} days",
     notInReplica: "Not in this replica. Open the app to try it.",
+    questionText: "Should the toggle follow the system theme by default?",
+    answerA: "Follow the system theme",
+    answerB: "Always start in light",
+    answerSent: "Answer sent. The run continues.",
+    allClear: "Nothing needs you right now.",
   },
   es: {
     openMenu: "Abrir menú",
@@ -386,6 +396,11 @@ export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
     dailyActivity: "Actividad diaria",
     days: "{n} días",
     notInReplica: "No está en esta réplica. Abre la app para probarlo.",
+    questionText: "¿El conmutador debe seguir el tema del sistema por defecto?",
+    answerA: "Seguir el tema del sistema",
+    answerB: "Empezar siempre en claro",
+    answerSent: "Respuesta enviada. La ejecución continúa.",
+    allClear: "Nada te necesita ahora mismo.",
   },
   fr: {
     openMenu: "Ouvrir le menu",
@@ -513,6 +528,11 @@ export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
     dailyActivity: "Activité quotidienne",
     days: "{n} jours",
     notInReplica: "Absent de cette réplique. Ouvrez l'app pour l'essayer.",
+    questionText: "Le bouton doit-il suivre le thème du système par défaut ?",
+    answerA: "Suivre le thème du système",
+    answerB: "Toujours démarrer en clair",
+    answerSent: "Réponse envoyée. L'exécution reprend.",
+    allClear: "Rien ne vous attend pour l'instant.",
   },
   de: {
     openMenu: "Menü öffnen",
@@ -640,6 +660,11 @@ export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
     dailyActivity: "Tägliche Aktivität",
     days: "{n} Tage",
     notInReplica: "Nicht in dieser Nachbildung. Öffne die App, um es auszuprobieren.",
+    questionText: "Soll der Umschalter standardmäßig dem Systemdesign folgen?",
+    answerA: "Dem Systemdesign folgen",
+    answerB: "Immer hell starten",
+    answerSent: "Antwort gesendet. Der Lauf geht weiter.",
+    allClear: "Gerade braucht dich nichts.",
   },
   pt: {
     openMenu: "Abrir menu",
@@ -767,6 +792,11 @@ export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
     dailyActivity: "Atividade diária",
     days: "{n} dias",
     notInReplica: "Não está nesta réplica. Abre a app para experimentar.",
+    questionText: "O alternador deve seguir o tema do sistema por padrão?",
+    answerA: "Seguir o tema do sistema",
+    answerB: "Começar sempre no claro",
+    answerSent: "Resposta enviada. A execução continua.",
+    allClear: "Nada precisa de você agora.",
   },
   it: {
     openMenu: "Apri menu",
@@ -894,6 +924,11 @@ export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
     dailyActivity: "Attività giornaliera",
     days: "{n} giorni",
     notInReplica: "Non presente in questa replica. Apri l'app per provarlo.",
+    questionText: "L'interruttore deve seguire il tema di sistema per impostazione predefinita?",
+    answerA: "Segui il tema di sistema",
+    answerB: "Parti sempre in chiaro",
+    answerSent: "Risposta inviata. L'esecuzione continua.",
+    allClear: "Niente ha bisogno di te in questo momento.",
   },
   zh: {
     openMenu: "打开菜单",
@@ -1021,6 +1056,11 @@ export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
     dailyActivity: "每日活动",
     days: "{n} 天",
     notInReplica: "此复刻中没有该功能。请打开应用试用。",
+    questionText: "切换开关默认应跟随系统主题吗？",
+    answerA: "跟随系统主题",
+    answerB: "始终以浅色启动",
+    answerSent: "回答已发送，运行继续。",
+    allClear: "目前没有需要你处理的事项。",
   },
   ja: {
     openMenu: "メニューを開く",
@@ -1148,6 +1188,11 @@ export const COMPANION_APP_COPY: Record<LanguageId, CompanionAppCopy> = {
     dailyActivity: "日別アクティビティ",
     days: "{n} 日",
     notInReplica: "このレプリカにはありません。アプリで試してください。",
+    questionText: "トグルは既定でシステムのテーマに従うべきですか？",
+    answerA: "システムのテーマに従う",
+    answerB: "常にライトで開始",
+    answerSent: "回答を送信しました。実行を再開します。",
+    allClear: "いま対応が必要なものはありません。",
   },
 };
 
@@ -1167,6 +1212,10 @@ export interface CompanionDemoCopy {
   replay: string;
   /** Accessible name of the phone replica. */
   phoneLabel: string;
+  /** Accessible name of the Desktop window that mirrors the phone. */
+  desktopLabel: string;
+  /** Marks, on the Desktop mirror, a decision that came from the phone. */
+  fromPhone: string;
   /** Strings inside the replica. */
   app: CompanionAppCopy;
 }
@@ -1178,6 +1227,8 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     manual: "You're in control",
     replay: "Replay tour",
     phoneLabel: "Interactive replica of Specrails Companion",
+    desktopLabel: "Specrails Desktop, mirroring what you do on the phone",
+    fromPhone: "From your phone",
     app: COMPANION_APP_COPY.en,
   },
   es: {
@@ -1186,6 +1237,8 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     manual: "Tienes el control",
     replay: "Repetir recorrido",
     phoneLabel: "Réplica interactiva de Specrails Companion",
+    desktopLabel: "Specrails Desktop, reflejando lo que haces en el móvil",
+    fromPhone: "Desde tu móvil",
     app: COMPANION_APP_COPY.es,
   },
   fr: {
@@ -1194,6 +1247,8 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     manual: "Vous avez la main",
     replay: "Rejouer la visite",
     phoneLabel: "Réplique interactive de Specrails Companion",
+    desktopLabel: "Specrails Desktop, qui reflète ce que vous faites sur le téléphone",
+    fromPhone: "Depuis votre téléphone",
     app: COMPANION_APP_COPY.fr,
   },
   de: {
@@ -1202,6 +1257,8 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     manual: "Du hast die Kontrolle",
     replay: "Tour wiederholen",
     phoneLabel: "Interaktive Nachbildung von Specrails Companion",
+    desktopLabel: "Specrails Desktop spiegelt, was du am Handy tust",
+    fromPhone: "Von deinem Handy",
     app: COMPANION_APP_COPY.de,
   },
   pt: {
@@ -1210,6 +1267,8 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     manual: "Tens o controlo",
     replay: "Repetir visita",
     phoneLabel: "Réplica interativa do Specrails Companion",
+    desktopLabel: "Specrails Desktop, refletindo o que você faz no celular",
+    fromPhone: "Do seu celular",
     app: COMPANION_APP_COPY.pt,
   },
   it: {
@@ -1218,6 +1277,8 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     manual: "Hai il controllo",
     replay: "Rivedi il tour",
     phoneLabel: "Replica interattiva di Specrails Companion",
+    desktopLabel: "Specrails Desktop, che riflette ciò che fai dal telefono",
+    fromPhone: "Dal tuo telefono",
     app: COMPANION_APP_COPY.it,
   },
   zh: {
@@ -1226,6 +1287,8 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     manual: "由你掌控",
     replay: "重新播放导览",
     phoneLabel: "Specrails Companion 交互式复刻",
+    desktopLabel: "Specrails Desktop，实时反映你在手机上的操作",
+    fromPhone: "来自你的手机",
     app: COMPANION_APP_COPY.zh,
   },
   ja: {
@@ -1234,6 +1297,8 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     manual: "操作中",
     replay: "ツアーをもう一度",
     phoneLabel: "Specrails Companion のインタラクティブなレプリカ",
+    desktopLabel: "スマートフォンでの操作を反映する Specrails Desktop",
+    fromPhone: "スマートフォンから",
     app: COMPANION_APP_COPY.ja,
   },
 };

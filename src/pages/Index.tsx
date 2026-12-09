@@ -3,14 +3,9 @@ import { useLocation } from "react-router-dom";
 import { useSeo } from "@/hooks/useSeo";
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
-import ProductDemos from "@/components/ProductDemos";
+import LandingStage from "@/components/LandingStage";
 import CompanionSection from "@/components/CompanionSection";
-import {
-  DocumentationShowcase,
-  ProductFeatures,
-  ProductHero,
-  ProductWorkflow,
-} from "@/components/ProductLanding";
+import { DocumentationShowcase, ProductIndex } from "@/components/ProductLanding";
 import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 
@@ -48,13 +43,9 @@ export default function Index() {
         tabIndex={-1}
         className="px-5 outline-none sm:px-8"
       >
-        <ProductHero />
-        <div id="product" className="scroll-mt-24">
-          <ProductDemos />
-        </div>
+        <LandingStage />
         <CompanionSection />
-        <ProductWorkflow />
-        <ProductFeatures />
+        <ProductIndex />
         <DocumentationShowcase />
       </main>
       <FooterSection />

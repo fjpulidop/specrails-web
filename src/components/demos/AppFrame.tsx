@@ -19,6 +19,9 @@ import {
   Smartphone,
   Workflow,
 } from "lucide-react";
+import { en, loaders, type ChromeText } from "@/components/demos/i18n/chrome";
+import { useReplicaText } from "@/components/demos/i18n/replica";
+import { useDemoWorld, WORLD_PROJECT } from "@/components/demos/world";
 import { cn } from "@/lib/utils";
 
 /*
@@ -50,13 +53,16 @@ export interface AppWindowProps {
 }
 
 /** Title-bar tools, in the desktop's order: Live board, Analytics, Companion, Docs, Settings. */
-const SHELL_TOOLS: readonly (readonly [string, ComponentType<{ className?: string }>])[] = [
-  ["Live board", Columns3],
-  ["Analytics", BarChart3],
-  ["Companion", Smartphone],
-  ["Docs", BookOpen],
-  ["Settings", Settings],
+const SHELL_TOOLS: readonly (readonly [string, keyof ChromeText, ComponentType<{ className?: string }>])[] = [
+  ["Live board", "toolLiveBoard", Columns3],
+  ["Analytics", "toolAnalytics", BarChart3],
+  ["Companion", "toolCompanion", Smartphone],
+  ["Docs", "toolDocs", BookOpen],
+  ["Settings", "toolSettings", Settings],
 ];
+
+/** Projects the visitor added elsewhere: the sidebar lists this many after the sample one. */
+const MAX_EXTRA_PROJECTS = 3;
 
 export function AppWindow({
   title,
@@ -68,6 +74,7 @@ export function AppWindow({
   className,
   children,
 }: AppWindowProps) {
+  const t = useReplicaText(en, loaders);
   const tool = "flex h-6 w-6 items-center justify-center rounded-md text-app-muted";
   return (
     <div
@@ -95,19 +102,19 @@ export function AppWindow({
             /* The project search pill only exists in Board mode; Mission mode has a clean title bar. */
             <span className="flex h-5 w-[40%] min-w-[140px] max-w-[300px] items-center justify-center gap-1.5 rounded-md border border-app-line/[0.07] bg-app-card/60 px-2 text-xs text-app-fg">
               <Search className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
-              <span className="truncate">my-saas-app</span>
+              <span className="truncate">{WORLD_PROJECT}</span>
               <kbd className="ml-0.5 font-sans text-[10px] text-app-muted">⌘K</kbd>
             </span>
           )}
         </div>
         {!bare && (
           <span className="ml-auto hidden items-center gap-0.5 sm:flex" aria-hidden="true">
-            {SHELL_TOOLS.map(([label, Icon]) => (
-              <span key={label} className={cn(tool, active === label && "bg-app-surface text-app-fg")}>
+            {SHELL_TOOLS.map(([id, label, Icon]) => (
+              <span key={id} title={t[label]} className={cn(tool, active === id && "bg-app-surface text-app-fg")}>
                 <Icon className="h-3.5 w-3.5" />
               </span>
             ))}
-            <span className={cn(tool, "ml-1")}>
+            <span title={t.toolInbox} className={cn(tool, "ml-1")}>
               <Inbox className="h-3.5 w-3.5" />
             </span>
             {view === "board" && (
@@ -119,7 +126,7 @@ export function AppWindow({
         )}
       </div>
       <div className="flex min-h-0">
-        {!bare && <AppSidebar view={view} active={active} mission={mission} projects={projects} />}
+        {!bare && <AppSidebar t={t} view={view} active={active} mission={mission} projects={projects} />}
         <div className="min-w-0 flex-1">{children}</div>
       </div>
     </div>
@@ -127,16 +134,19 @@ export function AppWindow({
 }
 
 function AppSidebar({
+  t,
   view,
   active,
   mission,
   projects,
 }: {
+  t: ChromeText;
   view: SidebarView;
   active: SidebarItem;
   mission?: string;
   projects?: ReactNode;
 }) {
+  const { world } = useDemoWorld();
   const row = "flex h-7 items-center gap-2.5 rounded-md px-2 text-[12px]";
   const top = (
     <>
@@ -145,7 +155,7 @@ function AppSidebar({
         <div className="mb-1.5 flex h-7 items-center rounded-md border border-app-line/10 bg-app-surface text-[12px] text-app-fg">
           <span className="flex min-w-0 flex-1 items-center gap-2 px-2">
             <Plus className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">New mission</span>
+            <span className="truncate">{t.newMission}</span>
           </span>
           <span className="flex h-full w-6 items-center justify-center border-l border-app-line/10 text-app-muted">
             <ChevronDown className="h-3 w-3" />
@@ -157,38 +167,39 @@ function AppSidebar({
           <span
             key={v}
             className={cn(
-              "flex h-6 items-center justify-center gap-1.5 rounded",
+              "flex h-6 min-w-0 items-center justify-center gap-1.5 rounded px-1",
               v === view ? "bg-app-segment text-app-fg" : "text-app-muted",
             )}
           >
-            {v === "mission" ? <MessagesSquare className="h-3 w-3" /> : <LayoutGrid className="h-3 w-3" />}
-            {v === "mission" ? "Mission" : "Board"}
+            {v === "mission" ? <MessagesSquare className="h-3 w-3 shrink-0" /> : <LayoutGrid className="h-3 w-3 shrink-0" />}
+            <span className="truncate">{v === "mission" ? t.modeMission : t.modeBoard}</span>
           </span>
         ))}
       </div>
       {view === "mission" && (
         <div className={cn(row, "mt-1 text-app-muted")}>
-          <Search className="h-3.5 w-3.5" /> Search
+          <Search className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{t.search}</span>
         </div>
       )}
       <div className="-mx-2.5 my-2 h-px bg-app-line/10" />
-      <p className="px-2 pb-1 text-[11px] text-app-muted">Workspace</p>
+      <p className="truncate px-2 pb-1 text-[11px] text-app-muted">{t.workspace}</p>
       {([
-        ["Loops", Workflow],
-        ["Plugins", Puzzle],
-      ] as const).map(([label, Icon]) => (
+        ["Loops", "loops", Workflow],
+        ["Plugins", "plugins", Puzzle],
+      ] as const).map(([id, label, Icon]) => (
         <div
-          key={label}
-          className={cn(row, active === label ? "bg-app-surface text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted")}
+          key={id}
+          className={cn(row, active === id ? "bg-app-surface text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted")}
         >
-          <Icon className="h-3.5 w-3.5" />
-          {label}
+          <Icon className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{t[label]}</span>
         </div>
       ))}
       <div className="-mx-2.5 my-2 h-px bg-app-line/10" />
-      <p className="flex items-center justify-between px-2 pb-1 text-[11px] text-app-muted">
-        Projects
-        {view === "mission" && <ListFilter className="h-3 w-3" />}
+      <p className="flex items-center justify-between gap-2 px-2 pb-1 text-[11px] text-app-muted">
+        <span className="truncate">{t.projects}</span>
+        {view === "mission" && <ListFilter className="h-3 w-3 shrink-0" />}
       </p>
     </>
   );
@@ -210,11 +221,10 @@ function AppSidebar({
 
   // A workspace area (Loops, Plugins) or Analytics takes the selection away from the project row.
   const projectActive = active === null;
-  return (
-    <aside
-      className="hidden w-[188px] shrink-0 flex-col border-r border-app-line/10 bg-app-sidebar p-2.5 md:flex"
-      aria-hidden="true"
-    >
+  // Projects the visitor added in the Projects scene follow the sample one, as inactive rows.
+  const extras = world.projects.slice(0, MAX_EXTRA_PROJECTS);
+  const list = (
+    <>
       {top}
       <div
         className={cn(
@@ -223,18 +233,43 @@ function AppSidebar({
         )}
       >
         <FolderOpen className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate">my-saas-app</span>
+        <span className="truncate">{WORLD_PROJECT}</span>
       </div>
       {mission && view === "mission" && (
         <div className={cn(row, "ml-3 gap-2 bg-app-line/5 text-app-fg")}>
           <MessageSquare className="h-3 w-3 shrink-0 text-app-muted" />
           <span className="min-w-0 flex-1 truncate">{mission}</span>
+          {/* The app's compact relative time is not localized. */}
           <span className="shrink-0 text-[10px] text-app-muted">now</span>
         </div>
       )}
+      {extras.map((name) => (
+        <div key={name} className={cn(row, "text-app-muted")}>
+          <FolderOpen className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{name}</span>
+        </div>
+      ))}
       <div className={cn(row, "text-app-muted")}>
-        <Plus className="h-3.5 w-3.5" /> Add project
+        <Plus className="h-3.5 w-3.5 shrink-0" />
+        <span className="truncate">{t.addProject}</span>
       </div>
+    </>
+  );
+
+  if (extras.length > 0) {
+    // Extra rows never stretch the window: the column is pinned to its height and clips.
+    return (
+      <aside className="relative hidden w-[188px] shrink-0 border-r border-app-line/10 bg-app-sidebar md:block" aria-hidden="true">
+        <div className="absolute inset-0 overflow-hidden p-2.5">{list}</div>
+      </aside>
+    );
+  }
+  return (
+    <aside
+      className="hidden w-[188px] shrink-0 flex-col border-r border-app-line/10 bg-app-sidebar p-2.5 md:flex"
+      aria-hidden="true"
+    >
+      {list}
     </aside>
   );
 }
@@ -312,7 +347,9 @@ export function RailTrack({ running, progress, className }: { running: boolean; 
         />
       )}
       {running && progress === undefined && (
-        <div className="absolute inset-y-0 w-10 rounded-full bg-gradient-to-r from-app-rail to-app-violet motion-safe:animate-[demo-rail_1.6s_cubic-bezier(0.22,0.9,0.25,1)_infinite]" />
+        <div className="absolute inset-0 motion-safe:animate-[demo-rail-x_1.6s_cubic-bezier(0.22,0.9,0.25,1)_infinite]">
+          <div className="h-full w-10 rounded-full bg-gradient-to-r from-app-rail to-app-violet" />
+        </div>
       )}
     </div>
   );

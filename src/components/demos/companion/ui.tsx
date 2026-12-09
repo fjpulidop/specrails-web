@@ -35,11 +35,15 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
+/** A control shorter than 44 pt still takes touches over a 44-pt band, like the app's hit slop. */
+const TOUCH =
+  "relative after:absolute after:inset-x-0 after:top-1/2 after:h-[44px] after:-translate-y-1/2 after:content-['']";
+
 type TapProps = ButtonHTMLAttributes<HTMLButtonElement> & { tap?: string };
 
 /** A button the autoplay finger can find (`data-tap`). */
 export function Tap({ tap, className, type = "button", ...rest }: TapProps) {
-  return <button type={type} data-tap={tap} className={cn(FOCUS, className)} {...rest} />;
+  return <button type={type} data-tap={tap} className={cn(TOUCH, FOCUS, className)} {...rest} />;
 }
 
 export function PrimaryButton({ className, ...rest }: TapProps) {

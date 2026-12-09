@@ -1,6 +1,9 @@
+import { useEffect, useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ProvidersDemo from "@/components/demos/ProvidersDemo";
+import { DemoWorldProvider, useDemoWorld, type WorldRun } from "@/components/demos/world";
+import { I18nProvider } from "@/lib/i18n";
 
 const rail = (n: number) => screen.getByRole("group", { name: `Rail ${n}` });
 const engine = (n: number) => within(rail(n)).getByRole("button", { name: new RegExp(`^Rail ${n} engine:`) });
@@ -13,6 +16,32 @@ function pushClaudeToTheLimit() {
   fireEvent.click(screen.getByRole("button", { name: "Simulate heavy usage" }));
   advance(5000);
 }
+
+/** The scene inside a shared world where other scenes already reported `runs`. */
+function Seeded({ runs }: { runs: Record<number, WorldRun> }) {
+  const { world, reportRun } = useDemoWorld();
+  const [seeded, setSeeded] = useState(false);
+  useEffect(() => {
+    for (const [id, run] of Object.entries(runs)) reportRun(Number(id), run);
+    setSeeded(true);
+    // Seeds once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      {seeded && <ProvidersDemo />}
+      <output data-testid="world">{JSON.stringify(world.runs)}</output>
+    </>
+  );
+}
+
+const renderInWorld = (runs: Record<number, WorldRun> = {}) =>
+  render(
+    <DemoWorldProvider>
+      <Seeded runs={runs} />
+    </DemoWorldProvider>,
+  );
+const worldRuns = (): Record<string, WorldRun> => JSON.parse(screen.getByTestId("world").textContent ?? "{}");
 
 describe("ProvidersDemo", () => {
   beforeEach(() => {
@@ -208,5 +237,121 @@ describe("ProvidersDemo", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(engine(1)).toHaveAccessibleName("Rail 1 engine: Codex");
     expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
+  });
+
+  describe("in the shared world", () => {
+    it("starts from what the visitor did elsewhere", () => {
+      renderInWorld({
+        // Handed off and already waiting for review: not running here any more.
+        142: { state: "review", rail: 1 },
+        // Running on Rail 2, where the visitor moved it to the local engine.
+        143: { state: "running", rail: 2, provider: "local" },
+        // Launched on Rail 3 with no provider named: the rail's own.
+        145: { state: "running", rail: 3 },
+      });
+      // Rail 1 is idle with the next backlog spec (145 is taken).
+      expect(within(rail(1)).getByText("#146")).toBeInTheDocument();
+      expect(within(rail(1)).getByText("Export job reports")).toBeInTheDocument();
+      expect(within(rail(1)).getByText("Idle")).toBeInTheDocument();
+      expect(engine(1)).toHaveAccessibleName("Rail 1 engine: Claude");
+      expect(within(rail(2)).getByText("#143")).toBeInTheDocument();
+      expect(within(rail(2)).getByText("Running")).toBeInTheDocument();
+      expect(engine(2)).toHaveAccessibleName("Rail 2 engine: local · Local engine");
+      expect(within(rail(3)).getByText("Drag-and-drop ticket order")).toBeInTheDocument();
+      expect(within(rail(3)).getByText("Running")).toBeInTheDocument();
+      expect(screen.queryByText("Google sign-in + system theme")).not.toBeInTheDocument();
+      expect(screen.getByText("2 running")).toBeInTheDocument();
+      expect(screen.getByText("1 ready")).toBeInTheDocument();
+    });
+
+    it("a run left paused at the limit is still paused, and a stopped one is idle on its rail", () => {
+      renderInWorld({
+        142: { state: "held", rail: 1, provider: "Claude" },
+        143: { state: "stopped", rail: 2, provider: "Codex" },
+      });
+      expect(within(rail(1)).getByRole("region", { name: "Paused at the Claude usage limit" })).toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent("Claude usage limit reached");
+      expect(screen.getByTestId("claude-usage")).toHaveTextContent("100%");
+      expect(within(rail(2)).getByText("#143")).toBeInTheDocument();
+      expect(within(rail(2)).getByText("Idle")).toBeInTheDocument();
+      expect(within(rail(3)).getByText("#144")).toBeInTheDocument();
+    });
+
+    it("reports the launch, the pause at the limit, the switch and the stop", () => {
+      renderInWorld();
+      expect(worldRuns()).toEqual({});
+
+      fireEvent.click(screen.getByRole("button", { name: /^Launch all/ }));
+      expect(worldRuns()).toEqual({ 144: { state: "running", rail: 3, provider: "local" } });
+
+      pushClaudeToTheLimit();
+      expect(worldRuns()[142]).toEqual({ state: "held", rail: 1, provider: "Claude" });
+
+      // Resume now against a provider that still refuses: the run stays held.
+      fireEvent.click(within(rail(1)).getByRole("button", { name: "Resume now" }));
+      expect(worldRuns()[142].state).toBe("held");
+      advance(1500);
+
+      fireEvent.click(within(rail(1)).getByRole("button", { name: "Continue now with another provider" }));
+      fireEvent.click(within(rail(1)).getByRole("button", { name: "Resume with Codex" }));
+      expect(worldRuns()[142]).toEqual({ state: "running", rail: 1, provider: "Codex" });
+
+      fireEvent.click(screen.getByRole("button", { name: "Stop Rail 2" }));
+      expect(worldRuns()[143]).toEqual({ state: "stopped", rail: 2, provider: "Codex" });
+      fireEvent.click(screen.getByRole("button", { name: "Play Rail 2" }));
+      expect(worldRuns()[143]).toEqual({ state: "running", rail: 2, provider: "Codex" });
+    });
+
+    it("reports the resume at the reset", () => {
+      renderInWorld();
+      pushClaudeToTheLimit();
+      fireEvent.click(screen.getByRole("button", { name: "Skip ahead to the Claude reset" }));
+      advance(3500);
+      expect(worldRuns()[142]).toEqual({ state: "running", rail: 1, provider: "Claude" });
+    });
+
+    it("the autoplay's own story stays out of the world, and launches a rail the world left idle", () => {
+      let intersect: IntersectionObserverCallback = () => {};
+      vi.stubGlobal(
+        "IntersectionObserver",
+        vi.fn(function (callback: IntersectionObserverCallback) {
+          intersect = callback;
+          return { observe: vi.fn(), disconnect: vi.fn(), unobserve: vi.fn() };
+        }),
+      );
+      renderInWorld({ 142: { state: "merged", rail: 1 } });
+      const seeded = worldRuns();
+      act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+      advance(500);
+      expect(within(rail(1)).getByText("#145")).toBeInTheDocument();
+      expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
+      advance(5200);
+      expect(within(rail(1)).getByRole("region", { name: "Paused at the Claude usage limit" })).toBeInTheDocument();
+      advance(2000);
+      expect(engine(1)).toHaveAccessibleName("Rail 1 engine: Codex");
+      expect(worldRuns()).toEqual(seeded);
+    });
+  });
+});
+
+describe("ProvidersDemo in the site's language", () => {
+  afterEach(() => {
+    window.localStorage.removeItem("specrails-web:language");
+  });
+
+  it("speaks Spanish with the app's own strings", async () => {
+    window.localStorage.setItem("specrails-web:language", "es");
+    render(
+      <I18nProvider>
+        <ProvidersDemo />
+      </I18nProvider>,
+    );
+    expect(await screen.findByRole("button", { name: /^Lanzar todos/ })).toBeInTheDocument();
+    expect(screen.getByText("2 en ejecución")).toBeInTheDocument();
+    expect(screen.getByText("Inicio de sesión con Google + tema del sistema")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Motor de Rail 3: local · Motor local" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Uso del plan: Claude al 58 %. Ver detalles Uso del plan: Codex al 28 %. Ver detalles" })).toBeInTheDocument();
+    // Provider and model names stay as they are.
+    expect(screen.getByRole("button", { name: "Motor de Rail 1: Claude" })).toBeInTheDocument();
   });
 });

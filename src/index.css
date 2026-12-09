@@ -561,75 +561,106 @@
   @keyframes reduced-surface-out { from { opacity: 1; } to { opacity: 0; } }
 }
 
-/* ── Page change: the current page splits down the middle ──────────────── */
+/* ── Page change: the page parts along a rail, the mark runs along it ───── */
 @layer components {
+  /* Timings: the first change of a visit, then the short one that follows
+     (PageSplitTransition keeps the same totals). The rail leads; the halves
+     part after --split-lead. Only transforms and opacities change. */
   .page-split {
-    @apply pointer-events-none fixed inset-0 z-[80];
+    @apply pointer-events-none fixed inset-0 z-[80] overflow-hidden;
+    --split-total: 720ms;
+    --split-lead: 120ms;
+    --split-run: 560ms;
+    --split-ease: cubic-bezier(0.3, 0.5, 0.1, 1);
+  }
+  .page-split--quick {
+    --split-total: 420ms;
+    --split-lead: 60ms;
+    --split-run: 340ms;
   }
   .page-split__half {
-    @apply absolute inset-y-0 w-1/2 overflow-hidden bg-background;
-    /* A transform makes each half the containing block of the clone's fixed
-       elements (the navbar stays at the top of its half). */
-    transform: translateX(0);
+    @apply absolute inset-x-0 overflow-hidden bg-background;
+    transform: translate3d(0, 0, 0);
     will-change: transform;
-    /* One fixed mask three halves wide — [solid | thinning grains | clear] —
-       sweeps across the half from the cut outwards (PageSplitTransition). */
-    -webkit-mask-size: 300% 240px;
-    mask-size: 300% 240px;
-    -webkit-mask-repeat: repeat-y;
-    mask-repeat: repeat-y;
-    transition:
-      transform 1500ms cubic-bezier(0.5, 0, 0.75, 0.4),
-      -webkit-mask-position 1300ms cubic-bezier(0.35, 0, 0.6, 1),
-      mask-position 1300ms cubic-bezier(0.35, 0, 0.6, 1);
+    transition: transform calc(var(--split-total) - var(--split-lead)) var(--split-ease) var(--split-lead);
   }
-  .page-split__half--left {
-    @apply left-0;
-    -webkit-mask-image: url("/fx/sand-left.png");
-    mask-image: url("/fx/sand-left.png");
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
-  }
-  .page-split__half--right {
-    @apply right-0;
-    -webkit-mask-image: url("/fx/sand-right.png");
-    mask-image: url("/fx/sand-right.png");
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
+  /* The cut (--split-cut, set with --split-h by PageSplitTransition) is
+     halfway down what shows under the navigation bar. */
+  .page-split__half--top { @apply top-0; height: var(--split-cut, 50%); }
+  .page-split__half--bottom { @apply bottom-0; top: var(--split-cut, 50%); }
+  /* A frame the size of the screen: its transform makes it the containing
+     block of the copy's fixed elements. */
   .page-split__viewport {
-    @apply absolute left-0 top-0 h-screen w-screen overflow-hidden;
+    @apply absolute inset-x-0 top-0 overflow-hidden;
+    height: var(--split-h, 100vh);
     transform: translateZ(0);
   }
-  .page-split__half--right .page-split__viewport { left: -50vw; }
+  .page-split__half--bottom .page-split__viewport { top: calc(-1 * var(--split-cut, 50vh)); }
   .page-split__page {
     @apply absolute left-0 w-full;
     top: var(--split-y, 0px);
   }
   /* The copies are stills: nothing inside them may animate (see freeze()). */
-  .page-split__page *,
-  .page-split__page *::before,
-  .page-split__page *::after {
+  .page-split__viewport *,
+  .page-split__viewport *::before,
+  .page-split__viewport *::after {
     animation: none !important;
     transition: none !important;
   }
-  .page-split.is-open .page-split__half--left {
-    transform: translateX(-30%);
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
+  .page-split.is-open .page-split__half--top { transform: translate3d(0, -101%, 0); }
+  .page-split.is-open .page-split__half--bottom { transform: translate3d(0, 101%, 0); }
+
+  /* The rail at the cut. Its runner is the line with the mark at its head:
+     one layer, one transform, so the line is drawn exactly behind the mark.
+     It is longer than the screen, so the mark leaves at speed. */
+  .page-split__rail {
+    @apply absolute inset-x-0 h-0 opacity-0;
+    top: var(--split-cut, 50%);
+    will-change: opacity;
   }
-  .page-split.is-open .page-split__half--right {
-    transform: translateX(30%);
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
+  .page-split__runner {
+    @apply absolute left-0 top-[-1px] h-[2px] w-[150%] rounded-full;
+    /* Graphite: the rail is white, like every active accent on the site. */
+    background: linear-gradient(90deg, hsl(var(--foreground) / 0.35), hsl(var(--foreground)) 66%);
+    box-shadow: 0 0 14px 1px hsl(var(--foreground) / 0.35), 0 0 28px 2px hsl(var(--foreground) / 0.15);
+    transform: translate3d(calc(-100% - 8rem), 0, 0);
+    will-change: transform;
+    transition: transform var(--split-run) cubic-bezier(0.4, 0.3, 0.4, 1);
+  }
+  .page-split__mark {
+    @apply absolute left-full top-1/2 h-[18px] -translate-y-1/2 text-foreground md:h-[24px];
+  }
+  .page-split__mark svg { @apply block h-full w-auto fill-current; }
+  .page-split.is-open .page-split__rail { animation: page-split-rail var(--split-total) linear both; }
+  .page-split.is-open .page-split__runner { transform: translate3d(0, 0, 0); }
+  @keyframes page-split-rail {
+    0% { opacity: 0; }
+    8%, 45% { opacity: 1; }
+    85%, 100% { opacity: 0; }
   }
 
-  /* …and the next page comes forward from behind it. */
-  html[data-page-split] #root {
-    animation: page-split-enter 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* The navigation bar is the same on every page: it stays above the
+     transition, and only what is under it parts. Its own look (it differs
+     down the page) eases quickly; its place in the stack does not. */
+  html[data-page-split-nav] #root :is([data-site-nav], nav.fixed.top-0) {
+    z-index: 90 !important;
+    transition: background-color 100ms linear, border-color 100ms linear, box-shadow 100ms linear !important;
+  }
+
+  /* …and the next page, already in place, settles behind it: all of it, or
+     what follows the bar when the bar stays put. */
+  html[data-page-split]:not([data-page-split-nav]) #root,
+  html[data-page-split][data-page-split-nav] #root :is([data-site-nav], nav.fixed.top-0) ~ * {
+    transform-origin: 50% 40vh;
+    animation: page-split-enter 600ms cubic-bezier(0.3, 0.5, 0.1, 1) 120ms both;
+  }
+  html[data-page-split="quick"]:not([data-page-split-nav]) #root,
+  html[data-page-split="quick"][data-page-split-nav] #root :is([data-site-nav], nav.fixed.top-0) ~ * {
+    animation-duration: 360ms;
+    animation-delay: 60ms;
   }
   @keyframes page-split-enter {
-    from { transform: scale(0.94); opacity: 0.4; }
+    from { transform: scale(0.985); opacity: 0.6; }
     to { transform: none; opacity: 1; }
   }
 }

@@ -39,6 +39,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AppButton, AppWindow, LiveDot, StatusPill } from "@/components/demos/AppFrame";
+import { en, loaders, type LoopsText } from "@/components/demos/i18n/loops";
+import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
 import { useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
@@ -133,6 +135,7 @@ const DECIDER_GOAL =
   "Stop only when behavioral evidence proves every frozen acceptance criterion is implemented across every selected ticket and repository.";
 const AGENT_TASK = "Execute the task defined for this step using the workflow context.";
 const GATE_EXPR = "$run.costUsd <= 2";
+const ASSIGN_SET = "Set values";
 
 /* Piece names, groups and outcomes as the builder's catalog publishes them. */
 const TEMPLATES: Record<TemplateKey, Template> = {
@@ -297,7 +300,7 @@ const TEMPLATES: Record<TemplateKey, Template> = {
     kind: "core",
     summary: "",
     ports: ["next", "failed"],
-    fields: [{ key: "Set values", value: "attempts: 0" }],
+    fields: [{ key: ASSIGN_SET, value: "attempts: 0" }],
     params: ["increment"],
     retry: false,
   },
@@ -312,11 +315,40 @@ const TEMPLATES: Record<TemplateKey, Template> = {
   },
 };
 
-const PALETTE: { group: string; items: TemplateKey[] }[] = [
-  { group: "AI", items: ["prompt", "agent", "decision"] },
-  { group: "Verification", items: ["verify", "shell"] },
-  { group: "OpenSpec", items: ["artifact", "openspec", "archive"] },
-  { group: "Control flow", items: ["condition", "approval", "question", "gate", "map", "join", "component", "assign", "end"] },
+/* Piece names in the visitor's language. Graph data (ids, params, outcomes, log lines) stays as the engine writes it. */
+const PIECE_TEXT: Record<TemplateKey, keyof LoopsText> = {
+  start: "pieceStart",
+  prompt: "piecePrompt",
+  agent: "pieceAgent",
+  decision: "pieceDecision",
+  verify: "pieceVerify",
+  shell: "pieceShell",
+  artifact: "pieceArtifact",
+  openspec: "pieceOpenspec",
+  archive: "pieceArchive",
+  condition: "pieceCondition",
+  approval: "pieceApproval",
+  question: "pieceQuestion",
+  gate: "pieceGate",
+  map: "pieceMap",
+  join: "pieceJoin",
+  component: "pieceComponent",
+  assign: "pieceAssign",
+  end: "pieceEnd",
+};
+
+const pieceName = (t: LoopsText, template: TemplateKey): string => t[PIECE_TEXT[template]];
+/** The name the visitor gave the step, else its piece name. */
+const stepTitle = (t: LoopsText, node: LoopNode): string => node.name.trim() || pieceName(t, node.template);
+/** Field labels and default values the app translates; everything else is shown as stored. */
+const fieldLabel = (t: LoopsText, key: string): string => (key === ASSIGN_SET ? t.assignSet : key);
+const fieldValue = (t: LoopsText, value: string): string => (value === AGENT_TASK ? t.agentTaskDefault : value);
+
+const PALETTE: { group: keyof LoopsText; items: TemplateKey[] }[] = [
+  { group: "groupAi", items: ["prompt", "agent", "decision"] },
+  { group: "groupVerification", items: ["verify", "shell"] },
+  { group: "groupOpenspec", items: ["artifact", "openspec", "archive"] },
+  { group: "groupControl", items: ["condition", "approval", "question", "gate", "map", "join", "component", "assign", "end"] },
 ];
 
 const PARAM_DEFAULTS: Record<string, string> = {
@@ -696,6 +728,7 @@ const INITIAL: State = {
   addedCount: 0,
 };
 
+/** The run log names a step as the engine does: its given name, else its piece type. */
 function nodeTitle(node: LoopNode): string {
   return node.name.trim() || node.type;
 }
@@ -892,6 +925,7 @@ type Layout = "wide" | "medium" | "narrow";
 
 export default function LoopsDemo() {
   const { ref, state, act, dispatch, reducedMotion } = useScriptedDemo(reducer, INITIAL, SCRIPT);
+  const t = useReplicaText(en, loaders);
   const { run } = state;
   const boxRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -914,40 +948,41 @@ export default function LoopsDemo() {
   }, [run.status, run.index, run.phase, run.plan, dispatch, reducedMotion]);
 
   const selected = state.nodes.find((n) => n.id === state.selected) ?? null;
-  const running = run.status === "running";
-  const toast = state.doc === "saved" ? "Loop saved" : state.doc === "published" ? "Loop published" : null;
+  const toast = state.doc === "saved" ? t.toastSaved : state.doc === "published" ? t.toastPublished : null;
 
   return (
-    <div ref={ref} aria-label="Interactive Loops demo" role="region">
+    <div ref={ref} aria-label={t.regionLabel} role="region">
       <AppWindow bare>
         <div ref={boxRef} className="relative flex flex-col">
           {/* Header of the full-screen Loops dialog: icon, title, close. */}
           <div className="flex items-center gap-3 border-b border-app-line/10 px-4 py-2.5">
             <Workflow className="h-4 w-4 shrink-0 text-app-primary" aria-hidden="true" />
-            <h2 className="min-w-0 flex-1 truncate text-[14px] font-semibold text-app-fg">Loops</h2>
+            <h2 className="min-w-0 flex-1 truncate text-[14px] font-semibold text-app-fg">{t.title}</h2>
             <span className="flex h-6 w-6 items-center justify-center rounded-md text-app-muted" aria-hidden="true">
               <X className="h-4 w-4" />
             </span>
           </div>
           {state.view === "list" ? (
-            <LoopsList state={state} layout={layout} act={act} />
+            <LoopsList t={t} state={state} layout={layout} act={act} />
           ) : (
             <>
-              <Toolbar state={state} layout={layout} act={act} />
+              <Toolbar t={t} state={state} layout={layout} act={act} />
               <p role="note" className="border-b border-app-line/10 bg-app-info/10 px-3 py-1.5 text-[11px] leading-snug text-app-info">
-                {BUILTIN_NOTE}
+                {t.builtinNote}
               </p>
               <div className={cn("flex", layout === "narrow" ? "flex-col" : "h-[496px]")}>
-                {layout === "wide" && <Palette onAdd={(t) => act({ type: "add", template: t })} />}
+                {layout === "wide" && <Palette t={t} onAdd={(t) => act({ type: "add", template: t })} />}
                 <div className="flex min-w-0 flex-1 flex-col">
-                  {layout !== "wide" && <PaletteChips onAdd={(t) => act({ type: "add", template: t })} />}
+                  {layout !== "wide" && <PaletteChips t={t} onAdd={(t) => act({ type: "add", template: t })} />}
                   <CanvasBar
+                    t={t}
                     scenario={state.scenario}
                     run={run}
                     onRun={() => act({ type: "run" })}
                     onScenario={(s) => act({ type: "scenario", scenario: s })}
                   />
                   <Canvas
+                    t={t}
                     viewportRef={viewportRef}
                     state={state}
                     scale={scale}
@@ -956,7 +991,7 @@ export default function LoopsDemo() {
                     act={act}
                   />
                 </div>
-                <Inspector node={state.settings ? null : selected} settings={state.settings} layout={layout} act={act} />
+                <Inspector t={t} node={state.settings ? null : selected} settings={state.settings} layout={layout} act={act} />
               </div>
             </>
           )}
@@ -970,7 +1005,7 @@ export default function LoopsDemo() {
             </p>
           )}
           {state.view === "builder" && state.preview && (
-            <PreviewDialog nodes={state.nodes} onClose={() => act({ type: "preview", open: false })} />
+            <PreviewDialog t={t} nodes={state.nodes} onClose={() => act({ type: "preview", open: false })} />
           )}
         </div>
       </AppWindow>
@@ -982,24 +1017,27 @@ export default function LoopsDemo() {
 
 interface BuiltInLoop {
   id: string;
-  name: string;
+  name: keyof LoopsText;
   nodes: number;
   /** Built-ins that run as themselves get their own launcher next to Edit. */
-  runLabel?: string;
+  runLabel?: keyof LoopsText;
   runIcon?: LucideIcon;
 }
 
 const BUILT_INS: BuiltInLoop[] = [
-  { id: "implement", name: "Implement", nodes: 68 },
-  { id: "pr-ci", name: "Fix PR CI", nodes: 43, runLabel: "Run on a PR…", runIcon: GitPullRequest },
-  { id: "mobile-test", name: "Test in Mobile Device", nodes: 9, runLabel: "Run on a device…", runIcon: Smartphone },
+  { id: "implement", name: "builtinImplement", nodes: 68 },
+  { id: "pr-ci", name: "builtinPrCi", nodes: 43, runLabel: "runOnPr", runIcon: GitPullRequest },
+  { id: "mobile-test", name: "builtinMobileTest", nodes: 9, runLabel: "runOnDevice", runIcon: Smartphone },
 ];
+
+type Category = "Automation" | "CI" | "DevOps" | "Planning" | "Quality" | "Testing";
 
 interface LoopTemplate {
   id: string;
-  name: string;
-  category: string;
-  description: string;
+  /** Name and description as the app's catalog publishes them in each language. */
+  name: keyof LoopsText;
+  category: Category;
+  description: keyof LoopsText;
   needsSpec: boolean;
   tags: string[];
 }
@@ -1007,100 +1045,103 @@ interface LoopTemplate {
 const LOOP_TEMPLATES: LoopTemplate[] = [
   {
     id: "ship-and-green",
-    name: "Ship & Green",
+    name: "tmplShipAndGreenName",
     category: "CI",
-    description:
-      "Fully autonomous: implement the spec, verify, and refine (fix) on failure — looping verify → fix → verify until everything is green. No human intervention.",
+    description: "tmplShipAndGreenDesc",
     needsSpec: true,
     tags: ["CI", "testing"],
   },
   {
     id: "verify-pass",
-    name: "Verify Pass",
+    name: "tmplVerifyPassName",
     category: "Testing",
-    description:
-      "Autonomous verify-and-fix: detect and run the project's build/lint/tests, then refine on failure — verify → fix → verify until green.",
+    description: "tmplVerifyPassDesc",
     needsSpec: false,
     tags: ["testing", "quality"],
   },
   {
     id: "ci-watch",
-    name: "CI Watch",
+    name: "tmplCiWatchName",
     category: "CI",
-    description: "Poll CI checks on the open PR (the agent uses the repo's CI tooling) until every check is green.",
+    description: "tmplCiWatchDesc",
     needsSpec: false,
     tags: ["CI", "DevOps"],
   },
   {
     id: "lint-and-fix",
-    name: "Lint & Fix",
+    name: "tmplLintAndFixName",
     category: "Quality",
-    description: "The agent detects and runs the project's linter and fixes every issue, iterating until the codebase is clean.",
+    description: "tmplLintAndFixDesc",
     needsSpec: false,
     tags: ["quality", "lint"],
   },
   {
     id: "type-safe",
-    name: "Type Safe",
+    name: "tmplTypeSafeName",
     category: "Quality",
-    description: "The agent detects and runs the project's type checker and resolves every error, iterating until it passes cleanly.",
+    description: "tmplTypeSafeDesc",
     needsSpec: false,
     tags: ["quality", "types"],
   },
   {
     id: "coverage-climb",
-    name: "Coverage Climb",
+    name: "tmplCoverageClimbName",
     category: "Testing",
-    description: "The agent runs the project's coverage tooling and adds focused tests until the thresholds pass.",
+    description: "tmplCoverageClimbDesc",
     needsSpec: false,
     tags: ["testing", "coverage"],
   },
   {
     id: "build-fix",
-    name: "Build Fix",
+    name: "tmplBuildFixName",
     category: "CI",
-    description: "The agent detects and runs the project's production build and fixes compile/bundle errors until it is green.",
+    description: "tmplBuildFixDesc",
     needsSpec: false,
     tags: ["CI", "build"],
   },
   {
     id: "deploy-check",
-    name: "Deploy Check",
+    name: "tmplDeployCheckName",
     category: "DevOps",
-    description: "The agent polls the deployment/health status (using the project's deploy tooling) until the service reports healthy.",
+    description: "tmplDeployCheckDesc",
     needsSpec: false,
     tags: ["DevOps", "deploy"],
   },
   {
     id: "drift-sweep",
-    name: "Drift sweep",
+    name: "tmplDriftSweepName",
     category: "Quality",
-    description:
-      "Read-only: compares what every capability's spec claims with what the code does and lists each contradiction with file:line. Changes nothing; run it on demand.",
+    description: "tmplDriftSweepDesc",
     needsSpec: false,
     tags: ["specs", "drift", "read-only"],
   },
   {
     id: "quick-sdd-openspec",
-    name: "SDD Quick (OpenSpec)",
+    name: "tmplQuickSddOpenspecName",
     category: "Planning",
-    description:
-      "Quick spec-driven OpenSpec lifecycle for small contract-governed changes: prepare artifacts, apply and test, validate through the CLI, then archive.",
+    description: "tmplQuickSddOpenspecDesc",
     needsSpec: true,
     tags: ["openspec", "spec-driven"],
   },
   {
     id: "freestyle",
-    name: "Freestyle",
+    name: "tmplFreestyleName",
     category: "Automation",
-    description:
-      "Hands the spec straight to the model with full freedom — no pipeline, it works like a regular coding agent, then verify + refine until green.",
+    description: "tmplFreestyleDesc",
     needsSpec: true,
     tags: ["freestyle", "autonomous"],
   },
 ];
 
-const CATEGORY_ORDER = ["Automation", "CI", "DevOps", "Planning", "Quality", "Testing"];
+const CATEGORY_ORDER: Category[] = ["Automation", "CI", "DevOps", "Planning", "Quality", "Testing"];
+const CATEGORY_TEXT: Record<Category, keyof LoopsText> = {
+  Automation: "categoryAutomation",
+  CI: "categoryCI",
+  DevOps: "categoryDevOps",
+  Planning: "categoryPlanning",
+  Quality: "categoryQuality",
+  Testing: "categoryTesting",
+};
 const CATEGORY_COUNTS = CATEGORY_ORDER.map((category) => ({
   category,
   count: LOOP_TEMPLATES.filter((t) => t.category === category).length,
@@ -1110,47 +1151,51 @@ const CHIP = "inline-flex h-5 shrink-0 items-center rounded px-1.5 text-[11px]";
 const OUTLINE_SM = "inline-flex h-7 items-center gap-1.5 rounded-md border border-app-line/15 px-2.5 text-[12px] text-app-fg";
 const GHOST_SM = "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] text-app-muted";
 
-function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: (a: Action) => void }) {
+function LoopsList({ t, state, layout, act }: { t: LoopsText; state: State; layout: Layout; act: (a: Action) => void }) {
   const grid = cn("grid gap-3", layout === "wide" ? "grid-cols-3" : layout === "medium" ? "grid-cols-2" : "grid-cols-1");
   const query = state.query.trim().toLowerCase();
   const filtering = query !== "" || state.categories.length > 0;
   const templates = LOOP_TEMPLATES.filter(
-    (t) =>
-      (state.categories.length === 0 || state.categories.includes(t.category)) &&
-      (query === "" || `${t.name} ${t.description} ${t.category} ${t.tags.join(" ")}`.toLowerCase().includes(query)),
+    (tmpl) =>
+      (state.categories.length === 0 || state.categories.includes(tmpl.category)) &&
+      (query === "" ||
+        `${t[tmpl.name]} ${t[tmpl.description]} ${t[CATEGORY_TEXT[tmpl.category]]} ${tmpl.category} ${tmpl.tags.join(" ")}`
+          .toLowerCase()
+          .includes(query)),
   );
   return (
     <div className={cn("overflow-y-auto px-4 py-5", layout === "narrow" ? "max-h-[620px]" : "h-[584px]")}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px] text-app-muted">Reusable automation loops — shared across all your projects.</p>
+        <p className="min-w-0 text-[11px] text-app-muted">{t.subtitle}</p>
         <div className="flex flex-wrap items-center gap-2">
           <span className={cn(OUTLINE_SM, "h-8 px-3")}>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            Open in window
+            {t.openInWindow}
           </span>
           {state.picked.length > 0 && (
             <span className={cn(OUTLINE_SM, "h-8 px-3 font-medium")}>
               <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-              Export ({state.picked.length})
+              {t.export} ({state.picked.length})
             </span>
           )}
           <span className={cn(OUTLINE_SM, "h-8 px-3 font-medium")}>
             <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-            Import
+            {t.import}
           </span>
           <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-app-primary px-3 text-[12px] font-medium text-app-bg">
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            New loop
+            {t.newLoop}
           </span>
         </div>
       </div>
 
       <div className="space-y-7">
         <section>
-          <h3 className="mb-2 text-[12px] font-semibold text-app-muted">Built-in</h3>
+          <h3 className="mb-2 text-[12px] font-semibold text-app-muted">{t.sectionBuiltIn}</h3>
           <div className={grid}>
             {BUILT_INS.map((loop) => {
               const RunIcon = loop.runIcon;
+              const name = t[loop.name];
               return (
                 <div key={loop.id} className="flex flex-col gap-2 rounded-lg border border-app-line/10 bg-app-card p-3">
                   <div className="flex items-center justify-between gap-2">
@@ -1159,43 +1204,43 @@ function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: 
                         type="checkbox"
                         checked={state.picked.includes(loop.id)}
                         onChange={() => act({ type: "pick", id: loop.id })}
-                        aria-label={`Select ${loop.name}`}
+                        aria-label={fmt(t.select, { name })}
                         className="shrink-0 accent-app-primary"
                       />
-                      <span className="truncate text-[13px] font-medium text-app-fg">{loop.name}</span>
+                      <span className="truncate text-[13px] font-medium text-app-fg">{name}</span>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <span className={cn(CHIP, "bg-app-surface text-app-muted")}>Built-in</span>
+                      <span className={cn(CHIP, "bg-app-surface text-app-muted")}>{t.builtInBadge}</span>
                       <span className={cn(CHIP, "bg-app-success/15 font-medium text-app-success ring-1 ring-inset ring-app-success/40")}>
-                        Published
+                        {t.statusPublished}
                       </span>
                     </div>
                   </div>
-                  <p className="text-[12px] text-app-muted">{loop.nodes} nodes</p>
+                  <p className="text-[12px] text-app-muted">{fmt(t.nodesCount, { count: loop.nodes })}</p>
                   <div className="flex items-center gap-1">
                     {RunIcon && (
                       <span className={cn(GHOST_SM, "min-w-0")}>
                         <RunIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span className="truncate">{loop.runLabel}</span>
+                        <span className="truncate">{loop.runLabel ? t[loop.runLabel] : null}</span>
                       </span>
                     )}
                     {loop.id === "implement" ? (
                       <button
                         type="button"
                         onClick={() => act({ type: "open" })}
-                        aria-label={`Edit ${loop.name}`}
+                        aria-label={fmt(t.editNamed, { name })}
                         className={cn(
                           GHOST_SM,
                           "transition-colors hover:bg-app-line/10 hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70",
                         )}
                       >
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        Edit
+                        <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        {t.edit}
                       </button>
                     ) : (
                       <span className={GHOST_SM}>
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        Edit
+                        <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        {t.edit}
                       </span>
                     )}
                     <span className="ml-auto inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-app-muted" aria-hidden="true">
@@ -1210,13 +1255,13 @@ function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: 
 
         <section>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-[12px] font-semibold text-app-muted">Templates</h3>
+            <h3 className="text-[12px] font-semibold text-app-muted">{t.sectionTemplates}</h3>
             <input
               type="search"
               value={state.query}
               onChange={(e) => act({ type: "query", query: e.target.value })}
-              placeholder="Search templates…"
-              aria-label="Search templates…"
+              placeholder={t.gallerySearch}
+              aria-label={t.gallerySearch}
               className="h-7 w-48 max-w-full rounded-md border border-app-line/10 bg-app-surface/40 px-2.5 text-[12px] text-app-fg placeholder:text-app-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-app-primary"
             />
           </div>
@@ -1236,7 +1281,7 @@ function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: 
                       : "border-app-line/10 bg-app-surface/40 text-app-muted hover:bg-app-line/10 hover:text-app-fg",
                   )}
                 >
-                  {category}
+                  {t[CATEGORY_TEXT[category]]}
                   <span className="tabular-nums opacity-60">{count}</span>
                 </button>
               );
@@ -1247,13 +1292,13 @@ function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: 
                 onClick={() => act({ type: "clearFilter" })}
                 className="inline-flex h-6 items-center rounded-full px-2 text-[12px] text-app-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
               >
-                Clear filters
+                {t.galleryClear}
               </button>
             )}
           </div>
           {templates.length === 0 ? (
             <div className="rounded-lg border border-dashed border-app-line/15 p-6 text-center">
-              <p className="text-[12px] text-app-muted">No templates match your filters.</p>
+              <p className="text-[12px] text-app-muted">{t.galleryNoResults}</p>
             </div>
           ) : (
             <div className={grid}>
@@ -1261,13 +1306,13 @@ function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: 
                 <div key={tmpl.id} className="flex flex-col gap-2 rounded-lg border border-app-line/10 bg-app-card p-3">
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
-                    <span className="truncate text-[13px] font-medium text-app-fg">{tmpl.name}</span>
-                    <span className={cn(CHIP, "ml-auto bg-app-surface text-app-muted")}>{tmpl.category}</span>
+                    <span className="truncate text-[13px] font-medium text-app-fg">{t[tmpl.name]}</span>
+                    <span className={cn(CHIP, "ml-auto bg-app-surface text-app-muted")}>{t[CATEGORY_TEXT[tmpl.category]]}</span>
                   </div>
-                  <p className="flex-1 text-[12px] text-app-muted">{tmpl.description}</p>
+                  <p className="flex-1 text-[12px] text-app-muted">{t[tmpl.description]}</p>
                   <div className="flex flex-wrap items-center gap-1">
                     <span className={cn(CHIP, tmpl.needsSpec ? "bg-app-surface text-app-muted" : "bg-app-success/15 text-app-success")}>
-                      {tmpl.needsSpec ? "Needs spec" : "Standalone"}
+                      {tmpl.needsSpec ? t.needsSpec : t.standalone}
                     </span>
                     {tmpl.tags.map((tag) => (
                       <span key={tag} className={cn(CHIP, "bg-app-surface text-app-muted")}>
@@ -1275,14 +1320,14 @@ function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: 
                       </span>
                     ))}
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <span className={OUTLINE_SM}>
                       <Eye className="h-3 w-3" aria-hidden="true" />
-                      Preview
+                      {t.preview}
                     </span>
                     <span className={OUTLINE_SM}>
                       <Download className="h-3 w-3" aria-hidden="true" />
-                      Use template
+                      {t.useTemplate}
                     </span>
                   </div>
                 </div>
@@ -1295,12 +1340,9 @@ function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: 
   );
 }
 
-const BUILTIN_NOTE =
-  "Built-in loop. You are editing the built-in itself: once published, your changes apply to every rail, agent-chat launch and companion that uses it. Rails keep running the last published version while you edit. Use Restore original to go back to the default.";
-
 // ── Toolbar ──────────────────────────────────────────────────────────────────
 
-function Toolbar({ state, layout, act }: { state: State; layout: Layout; act: (a: Action) => void }) {
+function Toolbar({ t, state, layout, act }: { t: LoopsText; state: State; layout: Layout; act: (a: Action) => void }) {
   const compact = layout === "narrow";
   const icon = "h-3 w-3";
   return (
@@ -1309,14 +1351,15 @@ function Toolbar({ state, layout, act }: { state: State; layout: Layout; act: (a
         <button
           type="button"
           onClick={() => act({ type: "back" })}
-          aria-label="Back to Loops"
+          aria-label={t.back}
           className="shrink-0 rounded text-app-muted transition-colors hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
         <input
-          defaultValue="Implement"
-          aria-label="Loop name"
+          key={t.builtinImplement}
+          defaultValue={t.builtinImplement}
+          aria-label={t.nameLabel}
           className="w-full min-w-0 max-w-[160px] border-b border-transparent bg-transparent text-[13px] font-semibold text-app-fg focus-visible:border-app-line/30 focus-visible:outline-none"
         />
       </div>
@@ -1324,29 +1367,29 @@ function Toolbar({ state, layout, act }: { state: State; layout: Layout; act: (a
         <AppButton
           variant="outline"
           aria-pressed={state.settings}
-          aria-label="Advanced settings"
+          aria-label={t.advancedSettings}
           onClick={() => act({ type: "settings" })}
           className={cn(state.settings && "bg-app-line/10")}
         >
           <Settings className={icon} aria-hidden="true" />
-          {layout === "wide" && "Advanced settings"}
+          {layout === "wide" && t.advancedSettings}
         </AppButton>
-        <AppButton variant="outline" onClick={() => act({ type: "preview", open: true })} aria-label="Preview">
+        <AppButton variant="outline" onClick={() => act({ type: "preview", open: true })} aria-label={t.preview}>
           <Eye className={icon} aria-hidden="true" />
-          {!compact && "Preview"}
+          {!compact && t.preview}
         </AppButton>
         {/* The app keeps both labels and confirms with a toast. */}
-        <AppButton variant="outline" onClick={() => act({ type: "save" })} aria-label="Save">
+        <AppButton variant="outline" onClick={() => act({ type: "save" })} aria-label={t.save}>
           <Save className={icon} aria-hidden="true" />
-          {!compact && "Save"}
+          {!compact && t.save}
         </AppButton>
-        <AppButton variant="primary" onClick={() => act({ type: "publish" })} aria-label="Publish">
+        <AppButton variant="primary" onClick={() => act({ type: "publish" })} aria-label={t.publish}>
           <Upload className={icon} aria-hidden="true" />
-          {!compact && "Publish"}
+          {!compact && t.publish}
         </AppButton>
         {layout === "wide" && (
           <span
-            title="More actions"
+            title={t.more}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-app-line/15 text-app-muted"
             aria-hidden="true"
           >
@@ -1360,13 +1403,13 @@ function Toolbar({ state, layout, act }: { state: State; layout: Layout; act: (a
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 
-function Palette({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
+function Palette({ t, onAdd }: { t: LoopsText; onAdd: (template: TemplateKey) => void }) {
   return (
-    <nav aria-label="Add node" className="w-[138px] shrink-0 overflow-y-auto border-r border-app-line/10 p-2">
-      <p className="mb-1 px-1 text-[12px] font-medium text-app-muted">Add node</p>
+    <nav aria-label={t.addNode} className="w-[138px] shrink-0 overflow-y-auto border-r border-app-line/10 p-2">
+      <p className="mb-1 px-1 text-[12px] font-medium text-app-muted">{t.addNode}</p>
       {PALETTE.map((g) => (
         <div key={g.group} className="pt-2">
-          <p className="px-1 text-[12px] font-medium text-app-muted">{g.group}</p>
+          <p className="px-1 text-[12px] font-medium text-app-muted">{t[g.group]}</p>
           {g.items.map((key) => (
             <button
               key={key}
@@ -1375,7 +1418,7 @@ function Palette({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
               className="flex min-h-7 w-full items-center gap-2 rounded px-2 text-left text-[12px] text-app-fg transition-colors hover:bg-app-line/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
             >
               <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">{TEMPLATES[key].type}</span>
+              <span className="truncate">{pieceName(t, key)}</span>
             </button>
           ))}
         </div>
@@ -1387,18 +1430,18 @@ function Palette({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
         className="mt-1 flex h-7 w-full items-center gap-2 rounded-md px-2 text-[12px] text-app-muted disabled:opacity-60"
       >
         <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span className="truncate">Start</span>
+        <span className="truncate">{t.pieceStart}</span>
         <Plus className="ml-auto h-3 w-3 opacity-50" aria-hidden="true" />
       </button>
     </nav>
   );
 }
 
-function PaletteChips({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
+function PaletteChips({ t, onAdd }: { t: LoopsText; onAdd: (template: TemplateKey) => void }) {
   const items: TemplateKey[] = ["agent", "verify", "shell", "condition", "approval", "question", "gate", "end"];
   return (
-    <nav aria-label="Add node" className="flex items-center gap-1.5 overflow-x-auto border-b border-app-line/10 px-2.5 py-1.5">
-      <span className="shrink-0 text-[12px] font-medium text-app-muted">Add node</span>
+    <nav aria-label={t.addNode} className="flex items-center gap-1.5 overflow-x-auto border-b border-app-line/10 px-2.5 py-1.5">
+      <span className="shrink-0 text-[12px] font-medium text-app-muted">{t.addNode}</span>
       {items.map((key) => (
         <button
           key={key}
@@ -1407,7 +1450,7 @@ function PaletteChips({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
           className="inline-flex shrink-0 items-center gap-1 rounded border border-app-line/10 px-2 py-0.5 text-[12px] text-app-fg transition-colors hover:bg-app-line/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
         >
           <Plus className="h-3 w-3" aria-hidden="true" />
-          {TEMPLATES[key].type}
+          {pieceName(t, key)}
         </button>
       ))}
     </nav>
@@ -1416,35 +1459,37 @@ function PaletteChips({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
 
 // ── Canvas ───────────────────────────────────────────────────────────────────
 
-const SCENARIOS: { id: Scenario; label: string }[] = [
-  { id: "verify", label: "Tests fail" },
-  { id: "review", label: "Review rejects" },
-  { id: "pass", label: "Passes" },
+const SCENARIOS: { id: Scenario; label: keyof LoopsText }[] = [
+  { id: "verify", label: "scenarioVerify" },
+  { id: "review", label: "scenarioReview" },
+  { id: "pass", label: "scenarioPass" },
 ];
 
-function RunPill({ run }: { run: RunState }) {
+function RunPill({ t, run }: { t: LoopsText; run: RunState }) {
   if (run.status === "running") {
     return (
       <StatusPill tone="info" live>
-        Running · iter {run.iter}
+        {fmt(t.runningIter, { n: run.iter })}
       </StatusPill>
     );
   }
-  if (run.status === "completed") return <StatusPill tone="success">Completed</StatusPill>;
+  if (run.status === "completed") return <StatusPill tone="success">{t.statusCompleted}</StatusPill>;
   return (
     <StatusPill tone="muted" dot={false}>
-      Ready
+      {t.statusReady}
     </StatusPill>
   );
 }
 
 /* The demo's own strip: the builder edits a loop, a rail runs it. Here the visitor can watch it run. */
 function CanvasBar({
+  t,
   scenario,
   run,
   onRun,
   onScenario,
 }: {
+  t: LoopsText;
   scenario: Scenario;
   run: RunState;
   onRun: () => void;
@@ -1460,11 +1505,11 @@ function CanvasBar({
         ) : (
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
         )}
-        {running ? "Restart run" : completed ? "Run again" : "Run loop"}
+        {running ? t.restartRun : completed ? t.runAgain : t.runLoop}
       </AppButton>
-      <div role="radiogroup" aria-label="Scenario" className="flex items-center rounded-md border border-app-line/10 p-0.5">
+      <div role="radiogroup" aria-label={t.scenario} className="flex flex-wrap items-center rounded-md border border-app-line/10 p-0.5">
         <span className="px-1.5 text-[11px] text-app-muted" aria-hidden="true">
-          Scenario
+          {t.scenario}
         </span>
         {SCENARIOS.map((s) => (
           <button
@@ -1478,40 +1523,37 @@ function CanvasBar({
               scenario === s.id ? "bg-app-surface text-app-fg" : "text-app-muted hover:text-app-fg",
             )}
           >
-            {s.label}
+            {t[s.label]}
           </button>
         ))}
       </div>
       <span aria-live="polite" className="ml-auto">
-        <RunPill run={run} />
+        <RunPill t={t} run={run} />
       </span>
     </div>
   );
 }
 
-const EDGES_HELP =
-  "Arrows set the run ORDER, not data — boxes have no input ports and edges carry no parameters. Each AI Step automatically resumes its session (full prior context) plus a short summary of previous steps; nothing is wired by hand. The Loop Decider has two outputs: ↻ Continue (goal not met → loop back) and ✓ Stop (goal met → exit).";
-
-const ARRANGE: { label: string; icon: LucideIcon; mode?: ArrangeMode }[] = [
-  { label: "Vertical", icon: MoveVertical, mode: "vertical" },
-  { label: "Horizontal", icon: MoveHorizontal },
-  { label: "Grid", icon: Grid3x3, mode: "grid" },
-  { label: "Reset", icon: RotateCcw, mode: "manual" },
+const ARRANGE: { label: keyof LoopsText; icon: LucideIcon; mode?: ArrangeMode }[] = [
+  { label: "arrangeVertical", icon: MoveVertical, mode: "vertical" },
+  { label: "arrangeHorizontal", icon: MoveHorizontal },
+  { label: "arrangeGrid", icon: Grid3x3, mode: "grid" },
+  { label: "arrangeReset", icon: RotateCcw, mode: "manual" },
 ];
 
 /* The canvas panels of the builder: arrange, the workflow breadcrumb and the edges help. */
-function CanvasPanels({ arrange, act }: { arrange: ArrangeMode; act: (a: Action) => void }) {
+function CanvasPanels({ t, arrange, act }: { t: LoopsText; arrange: ArrangeMode; act: (a: Action) => void }) {
   return (
     <div className="sticky left-0 top-0 z-10 flex items-start justify-between gap-1.5 p-1.5">
-      <div role="group" aria-label="Arrange" className="flex shrink-0 items-center gap-0.5 rounded-md border border-app-line/10 bg-app-card p-0.5">
+      <div role="group" aria-label={t.arrange} className="flex shrink-0 items-center gap-0.5 rounded-md border border-app-line/10 bg-app-card p-0.5">
         {ARRANGE.map(({ label, icon: Icon, mode }) => {
           const active = mode !== undefined && arrange === mode;
           return (
             <button
               key={label}
               type="button"
-              title={label}
-              aria-label={label}
+              title={t[label]}
+              aria-label={t[label]}
               aria-pressed={active}
               disabled={mode === undefined}
               onClick={() => mode !== undefined && act({ type: "arrange", mode })}
@@ -1525,16 +1567,16 @@ function CanvasPanels({ arrange, act }: { arrange: ArrangeMode; act: (a: Action)
           );
         })}
       </div>
-      <nav aria-label="Workflow navigation" className="min-w-0 rounded border border-app-line/10 bg-app-card p-1 text-[12px] text-app-fg">
-        <span className="block truncate px-1.5">Implement</span>
+      <nav aria-label={t.breadcrumbs} className="min-w-0 rounded border border-app-line/10 bg-app-card p-1 text-[12px] text-app-fg">
+        <span className="block truncate px-1.5">{t.builtinImplement}</span>
       </nav>
       <button
         type="button"
-        title={EDGES_HELP}
+        title={t.edgesHelpBody}
         className="inline-flex h-6 min-w-0 items-center gap-1 rounded-md border border-app-line/10 bg-app-card px-2 text-[12px] text-app-muted transition-colors hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
       >
         <Info className="h-3 w-3 shrink-0" aria-hidden="true" />
-        <span className="truncate">How steps connect</span>
+        <span className="truncate">{t.edgesHelpLabel}</span>
       </button>
     </div>
   );
@@ -1564,6 +1606,7 @@ const MARKER_FILL: Record<Marker, string> = {
 };
 
 function Canvas({
+  t,
   viewportRef,
   state,
   scale,
@@ -1571,6 +1614,7 @@ function Canvas({
   reducedMotion,
   act,
 }: {
+  t: LoopsText;
   viewportRef: RefObject<HTMLDivElement>;
   state: State;
   scale: number;
@@ -1650,7 +1694,7 @@ function Canvas({
         </defs>
         <rect width="100%" height="100%" fill={`url(#${uid}-dots)`} />
       </svg>
-      <CanvasPanels arrange={state.arrange} act={act} />
+      <CanvasPanels t={t} arrange={state.arrange} act={act} />
       <div
         className="relative mx-auto mb-1.5"
         style={{ width: CANVAS_W * scale, height: CANVAS_H * scale }}
@@ -1714,6 +1758,7 @@ function Canvas({
           {nodes.map((node) => (
             <NodeBox
               key={node.id}
+              t={t}
               node={node}
               selected={state.selected === node.id}
               status={run.nodes[node.id] ?? "idle"}
@@ -1754,6 +1799,7 @@ function Token({ d }: { d: string }) {
 }
 
 function NodeBox({
+  t,
   node,
   selected,
   status,
@@ -1764,6 +1810,7 @@ function NodeBox({
   onClick,
   onKeyDown,
 }: {
+  t: LoopsText;
   node: LoopNode;
   selected: boolean;
   status: NodeRun;
@@ -1778,13 +1825,15 @@ function NodeBox({
   const Icon = style.icon;
   const h = nodeHeight(node);
   const showPorts = node.kind !== "start" && node.ports.length > 0;
-  const statusText = status === "running" ? ", running" : status === "ok" ? ", done" : status === "fail" ? ", failed" : "";
+  const statusText =
+    status === "running" ? `, ${t.stateRunning}` : status === "ok" ? `, ${t.stateDone}` : status === "fail" ? `, ${t.stateFailed}` : "";
+  const title = stepTitle(t, node);
   const summary = note ?? node.summary;
   return (
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={`${nodeTitle(node)} step${node.summary ? `: ${node.summary}` : ""}${statusText}${note ? ` (${note})` : ""}`}
+      aria-label={`${fmt(t.stepLabel, { name: title })}${node.summary ? `: ${node.summary}` : ""}${statusText}${note ? ` (${note})` : ""}`}
       onPointerDown={(e) => onPointerDown(e, node)}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -1805,8 +1854,9 @@ function NodeBox({
       )}
       <span className="flex items-center gap-1.5">
         <Icon className="h-3.5 w-3.5 shrink-0 text-app-fg" aria-hidden="true" />
-        <span className="max-w-[92px] shrink-0 truncate text-[12px] font-semibold text-app-fg">{nodeTitle(node)}</span>
-        {node.name.trim() && <span className="min-w-0 truncate text-[11px] text-app-muted">{node.type}</span>}
+        {/* The given name keeps its room; the piece type takes what is left, and neither pushes the run mark out. */}
+        <span className="min-w-0 truncate text-[12px] font-semibold text-app-fg">{title}</span>
+        {node.name.trim() && <span className="min-w-0 flex-1 basis-0 truncate text-[11px] text-app-muted">{pieceName(t, node.template)}</span>}
         <span className="ml-auto flex shrink-0 items-center" aria-hidden="true">
           {status === "running" && <LiveDot tone="info" />}
           {status === "ok" && <Check className="h-3.5 w-3.5 text-app-success" />}
@@ -1838,30 +1888,20 @@ function NodeBox({
 
 const FIELD_BOX = "mt-1 rounded border border-app-line/10 bg-app-bg px-2 py-1 text-[12px] text-app-fg";
 
-const RUN_LIMITS: { label: string; value: string; hint: string }[] = [
-  {
-    label: "Max iterations",
-    value: "12",
-    hint: "Hard limit on Loop Decider iterations — the loop stops when it's reached even if the goal isn't met. Prevents runaway loops.",
-  },
-  {
-    label: "Timeout (min)",
-    value: "0",
-    hint: "Wall-clock limit for the whole run, in minutes. If exceeded, the run is stopped and marked failed — a safety net alongside max iterations. 0 disables this time limit; other limits and cancellation still apply.",
-  },
-  {
-    label: "Max cost ($)",
-    value: "",
-    hint: "Optional USD limit for the whole run. Checked BETWEEN steps (a step’s cost is only known once it finishes), so the loop stops before the next step once the total crosses it — may overshoot by one step. For non-Claude providers the cost is an estimate. Empty = no limit.",
-  },
+const RUN_LIMITS: { label: keyof LoopsText; value: string; hint: keyof LoopsText }[] = [
+  { label: "limitsIterations", value: "12", hint: "limitsIterationsHint" },
+  { label: "limitsTimeout", value: "0", hint: "limitsTimeoutHint" },
+  { label: "limitsCost", value: "", hint: "limitsCostHint" },
 ];
 
 function Inspector({
+  t,
   node,
   settings,
   layout,
   act,
 }: {
+  t: LoopsText;
   node: LoopNode | null;
   settings: boolean;
   layout: Layout;
@@ -1874,71 +1914,69 @@ function Inspector({
   );
   if (settings) {
     return (
-      <aside aria-label="Inspector" className={container}>
+      <aside aria-label={t.inspector} className={container}>
         <section className="space-y-3 border-b border-app-line/10 pb-4">
-          <h3 className="text-[12px] font-semibold text-app-fg">Run limits</h3>
+          <h3 className="text-[12px] font-semibold text-app-fg">{t.limitsTitle}</h3>
           {RUN_LIMITS.map((row) => (
             <div key={row.label} className="space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-medium text-app-fg">{row.label}</span>
-                <span className="flex h-7 w-20 items-center rounded border border-app-line/10 px-2 tabular-nums text-app-fg">
+                <span className="min-w-0 text-[12px] font-medium text-app-fg">{t[row.label]}</span>
+                <span className="flex h-7 w-20 shrink-0 items-center rounded border border-app-line/10 px-2 tabular-nums text-app-fg">
                   {row.value || <span className="text-app-muted">∞</span>}
                 </span>
               </div>
-              <p className="leading-relaxed text-app-muted">{row.hint}</p>
+              <p className="leading-relaxed text-app-muted">{t[row.hint]}</p>
             </div>
           ))}
         </section>
         <div className="mt-4 space-y-1">
-          <p className="text-app-fg">Review evidence node</p>
+          <p className="text-app-fg">{t.reviewerStep}</p>
           <div className={cn(FIELD_BOX, "mt-0 truncate")}>reviewer</div>
-          <p className="text-app-muted">
-            Choose the role turn that provides structured review evidence. AI review does not replace host verification.
-          </p>
+          <p className="text-app-muted">{t.reviewerHint}</p>
         </div>
       </aside>
     );
   }
   if (!node) {
     return (
-      <aside aria-label="Inspector" className={container}>
-        <p className="text-app-muted">Select a node to edit it.</p>
+      <aside aria-label={t.inspector} className={container}>
+        <p className="text-app-muted">{t.inspectorSelect}</p>
       </aside>
     );
   }
   const core = node.kind === "core";
   const optional = node.params.filter((p) => !node.fields.some((f) => f.key === p));
   return (
-    <aside aria-label="Inspector" className={container}>
+    <aside aria-label={t.inspector} className={container}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className={cn("font-semibold text-app-fg", core ? "text-[13px]" : "text-[12px]")}>{node.type}</h3>
+        <h3 className={cn("min-w-0 truncate font-semibold text-app-fg", core ? "text-[13px]" : "text-[12px]")}>{pieceName(t, node.template)}</h3>
         <button
           type="button"
           onClick={() => act({ type: "remove", id: node.id })}
           disabled={!node.added}
-          aria-label={node.added ? `Delete ${nodeTitle(node)}` : "Built-in steps cannot be deleted in this demo"}
-          title={node.added ? (core ? "Delete" : "Delete node") : "Built-in step"}
-          className="rounded text-app-muted transition-colors hover:text-app-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:opacity-40 disabled:hover:text-app-muted"
+          aria-label={node.added ? fmt(t.deleteNamed, { name: stepTitle(t, node) }) : t.builtinLocked}
+          title={node.added ? (core ? t.delete : t.deleteNode) : t.builtinStep}
+          className="shrink-0 rounded text-app-muted transition-colors hover:text-app-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:opacity-40 disabled:hover:text-app-muted"
         >
           <Trash2 className={core ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden="true" />
         </button>
       </div>
       <label htmlFor={nameId} className={cn("mt-3 block", core ? "text-app-fg" : "font-medium text-app-muted")}>
-        Name
+        {t.inspectorName}
       </label>
       <input
         id={nameId}
         value={node.name}
-        placeholder={core ? undefined : node.type}
+        placeholder={core ? undefined : pieceName(t, node.template)}
         onChange={(e) => act({ type: "rename", id: node.id, name: e.target.value })}
         className="mt-1 w-full rounded border border-app-line/10 bg-app-bg px-2 py-1 text-[12px] text-app-fg placeholder:text-app-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/40"
       />
       {node.kind === "start" && (
-        <p className="mt-3 text-app-muted">The entry point of the loop. Connect it to the first step.</p>
+        <p className="mt-3 text-app-muted">{t.inspectorStartNote}</p>
       )}
       {node.kind === "end" && (
         <div className="mt-3">
-          <p className="font-medium text-app-muted">Outcome</p>
+          <p className="font-medium text-app-muted">{t.inspectorOutcome}</p>
           <div className={cn(FIELD_BOX, "truncate")}>{node.fields[0]?.value ?? "success"}</div>
         </div>
       )}
@@ -1947,22 +1985,22 @@ function Inspector({
           <p className="mt-3 text-[12px] font-semibold text-app-fg">params</p>
           {node.fields.map((f) => (
             <div key={f.key} className="mt-2 border-l border-app-line/10 pl-2">
-              <p className="text-app-fg">{f.key}</p>
+              <p className="text-app-fg">{fieldLabel(t, f.key)}</p>
               <div
                 className={cn(
                   FIELD_BOX,
                   f.multiline ? "max-h-[92px] min-h-[52px] overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed" : "truncate",
                 )}
               >
-                {f.value}
+                {fieldValue(t, f.value)}
               </div>
             </div>
           ))}
-          {optional.length > 0 && <ChipRow node={node} keys={optional} act={act} />}
+          {optional.length > 0 && <ChipRow t={t} node={node} keys={optional} act={act} />}
           {node.retry && (
             <>
               <p className="mt-3 text-[12px] font-semibold text-app-fg">retry</p>
-              <ChipRow node={node} keys={RETRY_KEYS} act={act} />
+              <ChipRow t={t} node={node} keys={RETRY_KEYS} act={act} />
             </>
           )}
         </>
@@ -1972,7 +2010,7 @@ function Inspector({
 }
 
 /* Optional fields of a piece: a "+ name" chip adds the field as a block, its X removes it again. */
-function ChipRow({ node, keys, act }: { node: LoopNode; keys: string[]; act: (a: Action) => void }) {
+function ChipRow({ t, node, keys, act }: { t: LoopsText; node: LoopNode; keys: string[]; act: (a: Action) => void }) {
   const on = keys.filter((k) => node.enabled.includes(k));
   const off = keys.filter((k) => !node.enabled.includes(k));
   return (
@@ -1983,7 +2021,7 @@ function ChipRow({ node, keys, act }: { node: LoopNode; keys: string[]; act: (a:
             <p className="text-app-fg">{k}</p>
             <button
               type="button"
-              aria-label={`Remove ${k}`}
+              aria-label={fmt(t.removeField, { name: k })}
               onClick={() => act({ type: "toggleParam", id: node.id, key: k })}
               className="rounded text-app-muted transition-colors hover:text-app-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
             >
@@ -1999,7 +2037,7 @@ function ChipRow({ node, keys, act }: { node: LoopNode; keys: string[]; act: (a:
             <button
               key={k}
               type="button"
-              aria-label={`Add ${k}`}
+              aria-label={fmt(t.addField, { name: k })}
               onClick={() => act({ type: "toggleParam", id: node.id, key: k })}
               className="inline-flex items-center gap-1 rounded border border-app-line/10 px-2 py-0.5 text-[12px] text-app-fg transition-colors hover:bg-app-line/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
             >
@@ -2016,12 +2054,12 @@ function ChipRow({ node, keys, act }: { node: LoopNode; keys: string[]; act: (a:
 // ── Dry-run preview ──────────────────────────────────────────────────────────
 
 /** What the step would send or run; pieces with nothing to resolve show a dash, as in the app. */
-function previewText(node: LoopNode): string {
+function previewText(t: LoopsText, node: LoopNode): string {
   const field = node.fields.find((f) => ["prompt", "text", "goal", "expr", "argv", "reason"].includes(f.key));
-  return field?.value || "—";
+  return field?.value ? fieldValue(t, field.value) : "—";
 }
 
-function PreviewDialog({ nodes, onClose }: { nodes: LoopNode[]; onClose: () => void }) {
+function PreviewDialog({ t, nodes, onClose }: { t: LoopsText; nodes: LoopNode[]; onClose: () => void }) {
   const titleId = useId();
   const descId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -2041,20 +2079,20 @@ function PreviewDialog({ nodes, onClose }: { nodes: LoopNode[]; onClose: () => v
       >
         <div className="border-b border-app-line/10 px-4 py-3">
           <h3 id={titleId} className="text-[14px] font-semibold text-app-fg">
-            Dry-run preview
+            {t.previewTitle}
           </h3>
           <p id={descId} className="mt-1 text-[12px] text-app-muted">
-            Spec values use sample data; commands and constants resolve exactly as they will at run time.
+            {t.previewSampleNote}
           </p>
         </div>
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3">
           {nodes.map((node) => (
             <div key={node.id} className="rounded-md border border-app-line/10">
               <div className="flex items-center gap-1.5 border-b border-app-line/10 px-2.5 py-1 text-[12px]">
-                <span className="font-medium text-app-fg">{nodeTitle(node)}</span>
-                <span className="text-app-muted">· {node.type}</span>
+                <span className="font-medium text-app-fg">{stepTitle(t, node)}</span>
+                <span className="text-app-muted">· {pieceName(t, node.template)}</span>
               </div>
-              <pre className="whitespace-pre-wrap break-words px-2.5 py-2 font-mono text-[12px] text-app-fg">{previewText(node)}</pre>
+              <pre className="whitespace-pre-wrap break-words px-2.5 py-2 font-mono text-[12px] text-app-fg">{previewText(t, node)}</pre>
             </div>
           ))}
         </div>
@@ -2065,7 +2103,7 @@ function PreviewDialog({ nodes, onClose }: { nodes: LoopNode[]; onClose: () => v
             onClick={onClose}
             className="inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-app-muted transition-colors hover:bg-app-line/5 hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
           >
-            Close
+            {t.close}
           </button>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import {
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -34,12 +33,7 @@ import {
   canBack,
   canForward,
   current,
-  INITIAL_STATE,
-  makeReducer,
   ROOT_SCREENS,
-  SCRIPT,
-  type DemoAction,
-  type DemoState,
   type SheetId,
 } from "@/components/demos/companion/model";
 import {
@@ -48,6 +42,7 @@ import {
   needCount,
   PR_ID,
   PROJECT,
+  QUESTION_TITLE,
   screenParts,
   type ScreenCtx,
 } from "@/components/demos/companion/screens";
@@ -60,9 +55,8 @@ import {
   PrimaryButton,
   Tap,
 } from "@/components/demos/companion/ui";
-import { useInterval, useScriptedDemo } from "@/hooks/useScriptedDemo";
-import { COMPANION_DEMO_COPY, type CompanionAppCopy } from "@/lib/companion-demo-copy";
-import { useI18n } from "@/lib/i18n";
+import { useCompanionDemo, type CompanionDemoController } from "@/components/demos/companion/useCompanionDemo";
+import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
 import { cn } from "@/lib/utils";
 
 /*
@@ -83,6 +77,9 @@ const CANVAS_H = 874;
 const STATUS_H = 54;
 const MENU_W = 336;
 const SWIPE_COMMIT = 72;
+/** Corner radii of the device and its screen, in canvas points (they scale with the phone). */
+const BEZEL_RADIUS = 61;
+const SCREEN_RADIUS = 52;
 
 interface CompanionDemoProps {
   className?: string;
@@ -275,8 +272,8 @@ function Sheets({ s, t, act }: ScreenCtx) {
   return (
     <>
       <BottomSheet
-        open={s.sheet === "confirmPr" || s.sheet === "missionActions"}
-        title={shown === "missionActions" ? MISSION_TITLE : t.confirmPrTitle}
+        open={s.sheet === "confirmPr" || s.sheet === "missionActions" || s.sheet === "answer"}
+        title={shown === "missionActions" ? MISSION_TITLE : shown === "answer" ? QUESTION_TITLE : t.confirmPrTitle}
         onClose={close}
         closeLabel={t.cancel}
       >
@@ -299,6 +296,21 @@ function Sheets({ s, t, act }: ScreenCtx) {
                 </li>
               ))}
             </ul>
+          </>
+        ) : shown === "answer" ? (
+          <>
+            <p className="text-[13px] font-semibold text-companion-muted">
+              {t.agentQuestion} · {QUESTION_TITLE}
+            </p>
+            <h4 className="mt-[6px] text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-companion-fg">
+              {t.questionText}
+            </h4>
+            <div className="mt-[18px] space-y-[8px]">
+              <PrimaryButton tap="answer-a" onClick={() => act({ type: "answer", option: "a" })}>
+                {t.answerA}
+              </PrimaryButton>
+              <OutlineButton onClick={() => act({ type: "answer", option: "b" })}>{t.answerB}</OutlineButton>
+            </div>
           </>
         ) : (
           <>
@@ -381,61 +393,45 @@ function Sheets({ s, t, act }: ScreenCtx) {
 
 type DragMode = "back" | "forward" | "menu" | "none";
 
-export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionDemoProps) {
-  const { languageId } = useI18n();
-  const t: CompanionAppCopy = (COMPANION_DEMO_COPY[languageId] ?? COMPANION_DEMO_COPY.en).app;
-  const reducer = useMemo(() => makeReducer((key) => Array.from(t[key]).length), [t]);
-  const { ref, state: s, act, dispatch, restart, mode } = useScriptedDemo<DemoState, DemoAction>(
-    reducer,
-    INITIAL_STATE,
-    SCRIPT,
-  );
-  const started = mode !== "idle";
+interface CompanionPhoneProps {
+  demo: CompanionDemoController;
+  /** Accessible name of the phone. */
+  label: string;
+  /**
+   * Lay the app out at the frame's own size instead of scaling the 402-pt
+   * canvas down to it. For phone-width pages: in-app controls keep touch size.
+   */
+  native?: boolean;
+  /** Sizes the device (it keeps the phone's proportions at any width). */
+  className?: string;
+}
+
+/** The phone itself: device frame, the app's screens and gestures. */
+export function CompanionPhone({ demo, label, native = false, className }: CompanionPhoneProps) {
+  const { ref, s, t, act, mode } = demo;
   const here = current(s);
-  const m = s.mission;
-
-  // ── Agent timing: thinks while you watch, then streams its reply ──
-  const lastIsUser = m.turns.length > 0 && m.turns[m.turns.length - 1].role === "user";
-  const onMission = here === "mission";
-  useEffect(() => {
-    if (!started || !onMission || !m.working || m.stream) return;
-    const delay = m.steered ? 1100 : lastIsUser ? 1600 : 6500;
-    const id = window.setTimeout(() => dispatch({ type: "startStream" }), delay);
-    return () => window.clearTimeout(id);
-  }, [started, onMission, m.working, m.stream, m.steered, lastIsUser, m.turns.length, dispatch]);
-  useInterval(() => dispatch({ type: "streamTick" }), 55, started && m.stream !== null);
-
-  const toastId = s.toast?.id;
-  useEffect(() => {
-    if (toastId === undefined) return;
-    const id = window.setTimeout(() => dispatch({ type: "clearToast", id: toastId }), 2600);
-    return () => window.clearTimeout(id);
-  }, [toastId, dispatch]);
-
-  // The tour loops while it is autoplaying.
-  useEffect(() => {
-    if (!s.ended || mode !== "auto") return;
-    const id = window.setTimeout(restart, 2000);
-    return () => window.clearTimeout(id);
-  }, [s.ended, mode, restart]);
 
   // ── Scale the 402-pt canvas to the frame ──
   const screenRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.83);
+  const [frame, setFrame] = useState({ w: CANVAS_W, h: CANVAS_H, scale: 0.83 });
+  const { w: canvasW, h: canvasH, scale } = frame;
+  const menuW = Math.min(MENU_W, canvasW - 62);
   useLayoutEffect(() => {
     const node = screenRef.current;
     if (!node) return;
     const measure = () => {
       const w = node.clientWidth;
-      if (w > 0) setScale(w / CANVAS_W);
+      if (w <= 0) return;
+      // Native: the app is laid out at the screen's own size, so its controls keep their real (touch) size.
+      setFrame(native ? { w, h: node.clientHeight || CANVAS_H, scale: 1 } : { w: CANVAS_W, h: CANVAS_H, scale: w / CANVAS_W });
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [native]);
 
   // ── Autoplay's finger ──
   const [finger, setFinger] = useState<{ x: number; y: number; key: string } | null>(null);
@@ -452,7 +448,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
     }
     const c = canvas.getBoundingClientRect();
     const r = target.getBoundingClientRect();
-    const k = c.width / CANVAS_W || 1;
+    const k = c.width / canvasW || 1;
     setFinger({ x: (r.left + r.width / 2 - c.left) / k, y: (r.top + r.height / 2 - c.top) / k, key: `${s.pointer}-${s.seq}` });
   }, [s.pointer, s.seq, mode]);
 
@@ -463,7 +459,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
   const suppressClick = useRef(false);
   const blocked = s.menu || s.sheet !== null;
 
-  const offset = dragging ? dx : s.ghostSwipe * CANVAS_W * 0.55;
+  const offset = dragging ? dx : s.ghostSwipe * canvasW * 0.55;
   const dragMode: DragMode =
     offset > 0 ? (canBack(s) ? "back" : ROOT_SCREENS.has(here) ? "menu" : "none") : offset < 0 && canForward(s) ? "forward" : "none";
   const progress = Math.min(1, Math.abs(offset) / 120);
@@ -543,7 +539,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
     dragMode === "back" ? s.history[s.index - 1] : dragMode === "forward" ? s.history[s.index + 1] : null;
   const neighbourParts = neighbour ? screenParts(neighbour, { ...ctx, forward: 0 }) : null;
 
-  const menuShift = s.menu ? MENU_W : dragMode === "menu" ? Math.min(MENU_W, offset) : 0;
+  const menuShift = s.menu ? menuW : dragMode === "menu" ? Math.min(menuW, offset) : 0;
   const bodyShift = dragMode === "back" || dragMode === "forward" ? offset : dragMode === "none" ? offset * 0.2 : 0;
   const animating = !dragging;
   const viewKey = `${here}-${s.seq}`;
@@ -572,8 +568,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
   );
 
   return (
-    <div ref={ref} className={cn("flex w-full flex-col items-center", className)}>
-      <div className="relative w-full max-w-[22rem]">
+      <div ref={ref} className={cn("relative w-full max-w-[22rem]", className)}>
         {/* Side buttons */}
         <span className="absolute -left-[3px] top-28 h-8 w-[3px] rounded-l bg-companion-bezel-edge" aria-hidden="true" />
         <span className="absolute -left-[3px] top-40 h-14 w-[3px] rounded-l bg-companion-bezel-edge" aria-hidden="true" />
@@ -582,16 +577,21 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
         <div
           role="group"
           aria-roledescription="phone"
-          aria-label={labels.phone}
+          aria-label={label}
           onKeyDown={onKeyDown}
-          className="relative w-full rounded-[3.2rem] bg-companion-bezel p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)] ring-1 ring-companion-bezel-edge"
+          style={{ borderRadius: BEZEL_RADIUS * scale }}
+          className="relative w-full bg-companion-bezel p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)] ring-1 ring-companion-bezel-edge"
         >
-          <div ref={screenRef} className="relative aspect-[402/874] w-full overflow-hidden rounded-[2.7rem] bg-companion-bg">
+          <div
+            ref={screenRef}
+            style={{ borderRadius: SCREEN_RADIUS * scale }}
+            className={cn("relative w-full overflow-hidden bg-companion-bg", native ? "aspect-[9/16]" : "aspect-[402/874]")}
+          >
             <div
               ref={canvasRef}
               data-companion-theme="dark"
               className="absolute left-0 top-0 origin-top-left select-none overflow-hidden bg-companion-bg font-sans text-companion-fg antialiased"
-              style={{ width: CANVAS_W, height: CANVAS_H, transform: `scale(${scale})` }}
+              style={{ width: canvasW, height: canvasH, transform: `scale(${scale})` }}
             >
               <StatusBar />
               <div className="absolute inset-x-0 bottom-0" style={{ top: STATUS_H }}>
@@ -599,9 +599,9 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
                 <div
                   className={cn("absolute inset-y-0 left-0", animating && "transition-[transform,opacity] [transition-duration:420ms] motion-reduce:transition-none", EASE)}
                   style={{
-                    width: MENU_W,
-                    transform: `translateX(${(menuShift / MENU_W - 1) * 30}%)`,
-                    opacity: 0.35 + (menuShift / MENU_W) * 0.65,
+                    width: menuW,
+                    transform: `translateX(${(menuShift / menuW - 1) * 30}%)`,
+                    opacity: 0.35 + (menuShift / menuW) * 0.65,
                   }}
                 >
                   <SideMenu {...ctx} open={s.menu} />
@@ -681,7 +681,11 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
                         key={s.toast.id}
                         className="rounded-full bg-companion-fg px-[16px] py-[10px] text-center text-[14px] font-medium text-companion-bg shadow-[0_8px_24px_rgb(0_0_0/0.4)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300"
                       >
-                        {s.toast.key === "prCreated" ? fmt(t.prCreated, { n: PR_ID }) : t.notInReplica}
+                        {s.toast.key === "prCreated"
+                          ? fmt(t.prCreated, { n: PR_ID })
+                          : s.toast.key === "answerSent"
+                            ? t.answerSent
+                            : t.notInReplica}
                       </span>
                     ) : null}
                   </div>
@@ -694,7 +698,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
                     aria-label={t.closeMenu}
                     onClick={() => act({ type: "menu", open: false })}
                     className={cn("absolute inset-y-0 right-0 z-20", FOCUS)}
-                    style={{ left: MENU_W }}
+                    style={{ left: menuW }}
                   />
                 ) : null}
 
@@ -713,7 +717,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
               {s.ghostSwipe > 0 && mode === "auto" ? (
                 <span
                   className="pointer-events-none absolute top-[440px] z-50 h-[46px] w-[46px] rounded-full bg-companion-fg/25 ring-2 ring-companion-fg/50 motion-safe:animate-in motion-safe:slide-in-from-left-[221px] motion-safe:[animation-duration:420ms] motion-safe:[animation-timing-function:cubic-bezier(0.22,1,0.36,1)]"
-                  style={{ left: 14 + CANVAS_W * 0.55 }}
+                  style={{ left: 14 + canvasW * 0.55 }}
                   aria-hidden="true"
                 />
               ) : null}
@@ -723,29 +727,56 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
           </div>
         </div>
       </div>
-      <div className="mt-6 flex w-full max-w-[22rem] flex-col items-center gap-3 text-center">
-        <p className="text-sm text-muted-foreground">{labels.hint}</p>
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                mode === "auto" ? "bg-brand-cyan motion-safe:animate-pulse" : "bg-brand-violet",
-              )}
-              aria-hidden="true"
-            />
-            {mode === "auto" ? labels.auto : labels.manual}
-          </span>
-          <button
-            type="button"
-            onClick={restart}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs text-foreground transition-colors hover:border-brand-cyan hover:text-brand-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            {labels.replay}
-          </button>
-        </div>
+  );
+}
+
+type ControlLabels = Pick<NonNullable<CompanionDemoProps["labels"]>, "auto" | "manual" | "replay" | "hint">;
+
+/** Caption, tour status and Replay. */
+export function CompanionControls({
+  demo,
+  labels,
+  className,
+}: {
+  demo: CompanionDemoController;
+  labels: ControlLabels;
+  className?: string;
+}) {
+  const { mode, restart } = demo;
+  return (
+    <div className={cn("flex w-full flex-col items-center gap-3 text-center", className)}>
+      <p className="text-pretty text-sm text-muted-foreground">{labels.hint}</p>
+      <div className="flex items-center gap-3">
+        <span className="inline-flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+          <span
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              mode === "auto" ? "bg-brand-cyan motion-safe:animate-pulse" : "bg-brand-violet",
+            )}
+            aria-hidden="true"
+          />
+          {mode === "auto" ? labels.auto : labels.manual}
+        </span>
+        <button
+          type="button"
+          onClick={restart}
+          className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border px-4 text-xs text-foreground transition-colors hover:border-brand-cyan hover:text-brand-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          {labels.replay}
+        </button>
       </div>
+    </div>
+  );
+}
+
+/** The phone replica on its own. */
+export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionDemoProps) {
+  const demo = useCompanionDemo();
+  return (
+    <div className={cn("flex w-full flex-col items-center", className)}>
+      <CompanionPhone demo={demo} label={labels.phone} />
+      <CompanionControls demo={demo} labels={labels} className="mt-6 max-w-[22rem]" />
     </div>
   );
 }

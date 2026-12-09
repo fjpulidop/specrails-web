@@ -4,12 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 import { CompanionSection } from "@/components/CompanionSection";
-import {
-  DocumentationShowcase,
-  ProductFeatures,
-  ProductHero,
-  ProductWorkflow,
-} from "@/components/ProductLanding";
+import { DocumentationShowcase, ProductIndex } from "@/components/ProductLanding";
+import { LandingStage } from "@/components/LandingStage";
 import { getDocBySlug } from "@/lib/docs-registry";
 
 afterEach(() => {
@@ -24,9 +20,8 @@ describe("Current product journeys", () => {
       const { container } = render(
         <I18nProvider>
           <MemoryRouter>
-            <ProductHero />
-            <ProductWorkflow />
-            <ProductFeatures />
+            <LandingStage />
+            <ProductIndex />
             <CompanionSection />
             <DocumentationShowcase />
           </MemoryRouter>

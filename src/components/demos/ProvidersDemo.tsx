@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   ArrowRightLeft,
   Check,
@@ -19,6 +19,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AppWindow, LiveDot, RailTrack, StatusPill } from "@/components/demos/AppFrame";
+import { en, loaders, type ProvidersText } from "@/components/demos/i18n/providers";
+import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
+import { WORLD_SPECS, useDemoWorld, type DemoWorld, type WorldRunState } from "@/components/demos/world";
 import { useInterval, useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +36,10 @@ import { cn } from "@/lib/utils";
  *
  * Only the dashed "Demo" controls are not part of the app: they push Claude to
  * its limit and skip ahead to the reset.
+ *
+ * The rails are the sample project's rails (Rail 1 = #142, Rail 2 = #143,
+ * Rail 3 = #144): the scene starts from what the visitor did in the other
+ * scenes (the shared world) and reports launches, pauses, switches and stops.
  */
 
 type Provider = "claude" | "codex" | "local";
@@ -40,17 +47,22 @@ type Metered = Exclude<Provider, "local">;
 const PROVIDERS: Provider[] = ["claude", "codex", "local"];
 const METERED: Metered[] = ["claude", "codex"];
 
-/** Names as the app writes them: rail selector / pause card. */
-const NAME: Record<Provider, { select: string; card: string }> = {
-  claude: { select: "Claude", card: "Claude" },
-  codex: { select: "Codex", card: "Codex" },
-  local: { select: "local · Local engine", card: "Local" },
-};
+/** Provider names are the same in every language. */
+const NAME: Record<Provider, string> = { claude: "Claude", codex: "Codex", local: "Local" };
+/** The name the shared world knows each provider by. */
+const WORLD_NAME: Record<Provider, string> = { claude: "Claude", codex: "Codex", local: "local" };
+/** The rail selector's entry: a local engine says what it is. */
+const selectName = (provider: Provider, t: ProvidersText) => (provider === "local" ? `local · ${t.localEngine}` : NAME[provider]);
+
+type SpecId = 142 | 143 | 144 | 145 | 146 | 147;
+const specTitle = (id: number, t: ProvidersText) => t[`specTitle_${id as SpecId}`] ?? WORLD_SPECS.find((spec) => spec.id === id)?.title ?? "";
+/** The app's plural pairs (`_one` / `_other`). */
+const count = (t: ProvidersText, key: "summaryRunning" | "summaryBlocked" | "summaryReady" | "summaryTotal", n: number) =>
+  fmt(t[`${key}_${n === 1 ? "one" : "other"}`], { count: n });
 
 /** Model catalogs (the first is the provider's default) and the efforts each accepts. */
 const BASE_EFFORTS = ["low", "medium", "high", "xhigh"] as const;
 type Effort = (typeof BASE_EFFORTS)[number] | "max" | "ultra";
-const EFFORT_LABEL: Record<Effort, string> = { low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max", ultra: "Ultra" };
 const MODELS: Record<Provider, { value: string; label: string; efforts: readonly Effort[] }[]> = {
   claude: [
     { value: "sonnet", label: "Claude Sonnet 5.5", efforts: BASE_EFFORTS },
@@ -93,7 +105,8 @@ const WARNING_TOAST_MS = 4_500;
 type RailStatus = "idle" | "running" | "held" | "review";
 
 interface ProviderRail {
-  spec: { id: number; title: string };
+  /** The spec on the rail; `null` when the whole backlog is already out. */
+  spec: number | null;
   engine: Provider;
   status: RailStatus;
   progress: number;
@@ -129,6 +142,7 @@ type ProvidersAction =
   | { type: "tick"; ms: number }
   | { type: "setEngine"; rail: number; engine: Provider }
   | { type: "toggle"; rail: number }
+  | { type: "launch"; rail: number }
   | { type: "launchAll" }
   | { type: "heavy" }
   | { type: "resumeNow"; rail: number }
@@ -138,8 +152,8 @@ type ProvidersAction =
   | { type: "skipAhead"; provider: Metered }
   | { type: "dismissToast" };
 
-const rail = (id: number, title: string, engine: Provider, status: RailStatus, progress: number, elapsedMs: number): ProviderRail => ({
-  spec: { id, title },
+const rail = (spec: number | null, engine: Provider, status: RailStatus, progress: number, elapsedMs: number): ProviderRail => ({
+  spec,
   engine,
   status,
   progress,
@@ -150,25 +164,108 @@ const rail = (id: number, title: string, engine: Provider, status: RailStatus, p
   swaps: 0,
 });
 
-const INITIAL: ProvidersState = {
-  rails: [
-    rail(142, "Google sign-in + system theme", "claude", "running", 0.34, 204_000),
-    rail(143, "Stream job events over WebSocket", "codex", "running", 0.52, 312_000),
-    rail(144, "Cost breakdown by command", "local", "idle", 0, 0),
-  ],
-  usage: { claude: 58, codex: 28 },
-  resetIn: { claude: null, codex: null },
-  heavy: false,
-  toast: null,
-};
-
-const SCRIPT: DemoStep<ProvidersAction>[] = [
-  { at: 400, action: { type: "heavy" } },
-  { at: 5400, action: { type: "openSwitch", rail: 0 } },
-  { at: 6500, action: { type: "continueOn", rail: 0, to: "codex" } },
+/** The rails as the sample project has them: Rail 1 = #142, Rail 2 = #143, Rail 3 = #144. */
+const DEFAULT_RAILS: readonly ProviderRail[] = [
+  rail(142, "claude", "running", 0.34, 204_000),
+  rail(143, "codex", "running", 0.52, 312_000),
+  rail(144, "local", "idle", 0, 0),
 ];
+/** A run the visitor launched elsewhere is a little way in. */
+const JOINED = { progress: 0.18, elapsedMs: 108_000 };
+
+function providerOf(label: string | undefined, fallback: Provider): Provider {
+  const name = label?.trim().toLowerCase() ?? "";
+  if (name.startsWith("claude")) return "claude";
+  if (name.startsWith("codex")) return "codex";
+  if (name.startsWith("local")) return "local";
+  return fallback;
+}
+
+/**
+ * The scene's first state, from the shared world: a spec running (or held, or
+ * stopped) on a rail there is on that rail here with its provider; a spec that
+ * already left its rail (review, PR, merged) is not running here, so its rail
+ * is idle with the next backlog spec. With an empty world: the sample rails.
+ */
+function hydrate(world: DemoWorld): ProvidersState {
+  const usage: Record<Metered, number> = { claude: 58, codex: 28 };
+  const resetIn: Record<Metered, number | null> = { claude: null, codex: null };
+  let toast: QuotaToast | null = null;
+  const rails: (ProviderRail | null)[] = DEFAULT_RAILS.map(() => null);
+  const placed = new Set<number>();
+
+  for (const spec of WORLD_SPECS) {
+    const run = world.runs[spec.id];
+    if (!run || !["running", "held", "stopped"].includes(run.state)) continue;
+    const at = run.rail - 1;
+    const base = DEFAULT_RAILS[at];
+    if (!base || rails[at]) continue;
+    const engine = providerOf(run.provider, base.engine);
+    const same = base.spec === spec.id && base.status === "running";
+    const progress = same ? base.progress : JOINED.progress;
+    const elapsedMs = same ? base.elapsedMs : JOINED.elapsedMs;
+    if (run.state === "stopped") {
+      rails[at] = rail(spec.id, engine, "idle", 0, 0);
+    } else if (run.state === "held" && isMetered(engine)) {
+      // Still paused at its provider's limit, as the visitor left it.
+      usage[engine] = 100;
+      resetIn[engine] = RESET_MS[engine];
+      toast = toast ?? { provider: engine, level: "rejected", ttl: null };
+      rails[at] = rail(spec.id, engine, "held", progress, elapsedMs);
+    } else {
+      rails[at] = rail(spec.id, engine, "running", progress, elapsedMs);
+    }
+    placed.add(spec.id);
+  }
+
+  // The specs nobody has taken yet, the backlog (#145…) first.
+  const free = (id: number) => !world.runs[id] && !placed.has(id);
+  const defaults = new Set(DEFAULT_RAILS.map((item) => item.spec));
+  const backlog = WORLD_SPECS.map((spec) => spec.id).filter((id) => !defaults.has(id) && free(id));
+  return {
+    rails: rails.map((item, at) => {
+      if (item) return item;
+      const base = DEFAULT_RAILS[at];
+      if (base.spec !== null && free(base.spec)) return base;
+      return rail(backlog.shift() ?? null, base.engine, "idle", 0, 0);
+    }),
+    usage,
+    resetIn,
+    heavy: false,
+    toast,
+  };
+}
+
+/**
+ * The autoplay, from wherever the rails start: Claude climbs to its limit, the
+ * run on it pauses and continues on Codex. A rail the world left idle is
+ * launched first; a run the visitor left paused only unfolds its switch.
+ */
+function scriptFor(initial: ProvidersState): DemoStep<ProvidersAction>[] {
+  const to: Provider | undefined = switchTargets(initial, "claude")[0];
+  const on = (status: RailStatus) => initial.rails.findIndex((item) => item.spec !== null && item.engine === "claude" && item.status === status);
+  const held = on("held");
+  if (held >= 0) {
+    // The visitor left this run paused: show the way forward, the choice stays theirs.
+    return to ? [{ at: 1400, action: { type: "openSwitch", rail: held } }] : [];
+  }
+  if (limited(initial, "claude") || !to) return [];
+  const running = on("running");
+  const idle = on("idle");
+  const target = running >= 0 ? running : idle;
+  if (target < 0) return [];
+  const start = running >= 0 ? 0 : 900;
+  return [
+    ...(running >= 0 ? [] : [{ at: 400, action: { type: "launch", rail: idle } as ProvidersAction }]),
+    { at: start + 400, action: { type: "heavy" } },
+    { at: start + 5400, action: { type: "openSwitch", rail: target } },
+    { at: start + 6500, action: { type: "continueOn", rail: target, to } },
+  ];
+}
 
 const isMetered = (engine: Provider): engine is Metered => engine !== "local";
+/** A rail with a spec and no run: what "Launch all" launches. */
+const isReady = (item: ProviderRail) => item.status === "idle" && item.spec !== null;
 const limited = (state: Pick<ProvidersState, "resetIn">, engine: Provider) => isMetered(engine) && state.resetIn[engine] !== null;
 
 /** Where a run stopped at `from` may continue: never the limited provider or one refusing too. */
@@ -246,9 +343,14 @@ function reducer(state: ProvidersState, action: ProvidersAction): ProvidersState
       if (!target || target.status !== "idle" || target.engine === action.engine) return state;
       return { ...state, rails: state.rails.map((item, i) => (i === action.rail ? { ...item, engine: action.engine, swaps: item.swaps + 1 } : item)) };
     }
+    case "launch": {
+      const target = state.rails[action.rail];
+      if (!target || target.spec === null || target.status !== "idle") return state;
+      return { ...state, rails: state.rails.map((item, i) => (i === action.rail ? launch(state, item) : item)) };
+    }
     case "toggle": {
       const target = state.rails[action.rail];
-      if (!target || target.status === "review") return state;
+      if (!target || target.spec === null || target.status === "review") return state;
       const rails = state.rails.map((item, i): ProviderRail => {
         if (i !== action.rail) return item;
         if (item.status === "idle") return launch(state, item);
@@ -257,8 +359,8 @@ function reducer(state: ProvidersState, action: ProvidersAction): ProvidersState
       return { ...state, rails, toast: settleToast(state.toast, rails) };
     }
     case "launchAll":
-      if (!state.rails.some((item) => item.status === "idle")) return state;
-      return { ...state, rails: state.rails.map((item) => (item.status === "idle" ? launch(state, item) : item)) };
+      if (!state.rails.some(isReady)) return state;
+      return { ...state, rails: state.rails.map((item) => (isReady(item) ? launch(state, item) : item)) };
     case "heavy":
       if (limited(state, "claude")) return state;
       return { ...state, heavy: !state.heavy };
@@ -506,6 +608,7 @@ function SmallButton({ variant, className, ...props }: React.ButtonHTMLAttribute
 /* ---------- paused at a usage limit (the run's pause card) ---------- */
 
 interface LimitPauseCardProps {
+  t: ProvidersText;
   railLabel: string;
   from: Metered;
   left: number | null;
@@ -518,7 +621,7 @@ interface LimitPauseCardProps {
   onSwitch: (to: Provider) => void;
 }
 
-function LimitPauseCard({ railLabel, from, left, autoResume, switchOpen, targets, onResumeNow, onAutoResume, onToggleSwitch, onSwitch }: LimitPauseCardProps) {
+function LimitPauseCard({ t, railLabel, from, left, autoResume, switchOpen, targets, onResumeNow, onAutoResume, onToggleSwitch, onSwitch }: LimitPauseCardProps) {
   const [picked, setPicked] = useState<Provider | null>(null);
   const [model, setModel] = useState<string | null>(null);
   const [effort, setEffort] = useState<Effort>("medium");
@@ -531,7 +634,7 @@ function LimitPauseCard({ railLabel, from, left, autoResume, switchOpen, targets
   const currentModel = models.find((item) => item.value === model) ?? models[0];
   const efforts = currentModel?.efforts ?? [];
   const currentEffort = efforts.includes(effort) ? effort : efforts.includes("medium") ? "medium" : efforts[0];
-  const title = `Paused at the ${NAME[from].card} usage limit`;
+  const title = fmt(t.pauseTitle, { provider: NAME[from] });
 
   return (
     <section role="region" aria-label={title} className="space-y-2 rounded-[10px] border border-app-warning/40 bg-app-warning/5 px-3.5 py-3">
@@ -540,21 +643,17 @@ function LimitPauseCard({ railLabel, from, left, autoResume, switchOpen, targets
         <div className="min-w-0 space-y-0.5">
           <p className="text-[13px] font-semibold leading-5 text-app-fg">{title}</p>
           <p className="text-[13px] leading-5 text-app-muted">
-            {!autoResume
-              ? `The limit resets at ${time}. Automatic resume is off.`
-              : left !== null
-                ? `Resumes on its own at ${time} (in ${resetIn(left)}).`
-                : "Resumes on its own as soon as the computer is awake."}
+            {!autoResume ? fmt(t.pauseResetsAt, { time }) : left !== null ? fmt(t.pauseResumesAt, { time, in: resetIn(left) }) : t.pauseResumesAtPassed}
           </p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <SmallButton variant="outline" onClick={onResumeNow}>
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
-          Resume now
+          {t.pauseResumeNow}
         </SmallButton>
         <SmallButton variant="ghost" onClick={onAutoResume}>
-          {autoResume ? "Don't resume on its own" : `Resume at ${time}`}
+          {autoResume ? t.pauseAutoOff : fmt(t.pauseAutoOn, { time })}
         </SmallButton>
       </div>
       {target && (
@@ -564,23 +663,23 @@ function LimitPauseCard({ railLabel, from, left, autoResume, switchOpen, targets
             aria-expanded={switchOpen}
             aria-controls={bodyId}
             onClick={onToggleSwitch}
-            className={cn("flex items-center gap-1.5 rounded-md text-left text-[13px] font-semibold leading-5 text-app-fg", focusRing)}
+            className={cn("flex min-w-0 max-w-full items-center gap-1.5 rounded-md text-left text-[13px] font-semibold leading-5 text-app-fg", focusRing)}
           >
             <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
-            Continue now with another provider
+            <span className="min-w-0">{t.switchTitle}</span>
             <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 text-app-muted transition-transform duration-150", switchOpen && "rotate-180")} aria-hidden="true" />
           </button>
           {switchOpen && (
             <div id={bodyId} className="space-y-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
               <div className="grid gap-2 sm:grid-cols-3">
                 <div className="space-y-1 text-[11px] text-app-muted">
-                  <span>Provider</span>
+                  <span>{t.switchProvider}</span>
                   <MiniSelect
                     size="field"
-                    label={`${railLabel} provider`}
-                    listLabel="Provider"
+                    label={fmt(t.railProvider, { rail: railLabel })}
+                    listLabel={t.switchProvider}
                     value={target}
-                    options={targets.map((id) => ({ value: id, label: NAME[id].card }))}
+                    options={targets.map((id) => ({ value: id, label: NAME[id] }))}
                     onChange={(next) => {
                       setPicked(next);
                       setModel(null);
@@ -588,11 +687,11 @@ function LimitPauseCard({ railLabel, from, left, autoResume, switchOpen, targets
                   />
                 </div>
                 <div className="space-y-1 text-[11px] text-app-muted">
-                  <span>Model</span>
+                  <span>{t.switchModel}</span>
                   <MiniSelect
                     size="field"
-                    label={`${railLabel} model`}
-                    listLabel="Model"
+                    label={fmt(t.railModel, { rail: railLabel })}
+                    listLabel={t.switchModel}
                     value={currentModel.value}
                     options={models.map((item) => ({ value: item.value, label: item.label }))}
                     onChange={setModel}
@@ -600,30 +699,29 @@ function LimitPauseCard({ railLabel, from, left, autoResume, switchOpen, targets
                 </div>
                 {currentEffort && (
                   <div className="space-y-1 text-[11px] text-app-muted">
-                    <span>Reasoning effort</span>
-                    <MiniSelect
+                    <span>{t.switchEffort}</span>
+                    <MiniSelect<Effort>
                       size="field"
-                      label={`${railLabel} reasoning effort`}
-                      listLabel="Reasoning effort"
+                      label={fmt(t.railEffort, { rail: railLabel })}
+                      listLabel={t.switchEffort}
                       value={currentEffort}
-                      options={efforts.map((item) => ({ value: item, label: EFFORT_LABEL[item] }))}
+                      options={efforts.map((item) => ({ value: item, label: t[`effort_${item}`] }))}
                       onChange={setEffort}
                     />
                   </div>
                 )}
               </div>
               <p className="text-[11px] leading-4 text-app-muted">
-                This applies to the rest of this run: the interrupted step and every later step that used {NAME[from].card} switch to {NAME[target].card}. Work
-                already in the worktree is kept. The step's conversation does not carry across providers, so the step restarts with a fresh session.{" "}
-                {remember ? `The project's agent settings will also route these roles to ${NAME[target].card} from now on.` : "The project's settings don't change."}
+                {fmt(t.switchConsequence, { from: NAME[from], provider: NAME[target] })}{" "}
+                {remember ? fmt(t.switchSettingsUpdated, { provider: NAME[target] }) : t.switchSettingsKept}
               </p>
               <label className="flex items-center gap-2 text-[11px] text-app-muted">
                 <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="accent-app-primary" />
-                <span>Remember for this project</span>
+                <span>{t.switchRemember}</span>
               </label>
               <SmallButton variant="primary" onClick={() => onSwitch(target)}>
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                Resume with {NAME[target].card}
+                {fmt(t.switchResume, { provider: NAME[target] })}
               </SmallButton>
             </div>
           )}
@@ -668,7 +766,7 @@ function barTone(percent: number) {
   return percent >= 90 ? "bg-app-danger" : percent >= 80 ? "bg-app-warning" : "bg-app-primary";
 }
 
-function UsageWindow({ provider, label, percent, resets }: { provider: Metered; label: string; percent: number; resets: string }) {
+function UsageWindow({ t, provider, label, percent, resets }: { t: ProvidersText; provider: Metered; label: string; percent: number; resets: string }) {
   const value = Math.round(percent);
   return (
     <div className="space-y-1.5">
@@ -679,16 +777,20 @@ function UsageWindow({ provider, label, percent, resets }: { provider: Metered; 
       <div role="progressbar" aria-label={`${provider} ${label}`} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} className="h-1 overflow-hidden rounded-full bg-app-line/10">
         <div className={cn("h-full rounded-full transition-[width,background-color] duration-300", barTone(value))} style={{ width: `${value}%` }} />
       </div>
-      <p className="text-[11px] tabular-nums text-app-muted">Resets in {resets}</p>
+      <p className="text-[11px] tabular-nums text-app-muted">{fmt(t.usageResetsIn, { time: resets })}</p>
     </div>
   );
 }
 
-function UsageFooter({ state }: { state: ProvidersState }) {
+function UsageFooter({ state, t }: { state: ProvidersState; t: ProvidersText }) {
   const [open, setOpen] = useState(false);
   const meters = METERED.map((provider) => ({ provider, ...meterOf(state, provider) }));
   const label = meters
-    .map((meter) => (meter.rejected ? `Plan usage: ${NAME[meter.provider].card} limit reached. Show details` : `Plan usage: ${NAME[meter.provider].card} at ${Math.round(meter.percent)}%. Show details`))
+    .map((meter) =>
+      meter.rejected
+        ? fmt(t.usageStatusRejectedLabel, { provider: NAME[meter.provider] })
+        : fmt(t.usageStatusLabel, { provider: NAME[meter.provider], percent: Math.round(meter.percent) }),
+    )
     .join(" ");
   return (
     <div
@@ -717,29 +819,29 @@ function UsageFooter({ state }: { state: ProvidersState }) {
       {open && (
         <div
           role="dialog"
-          aria-label="Subscription usage"
+          aria-label={t.usageTitle}
           className="absolute bottom-full right-0 z-40 mb-1.5 w-[min(320px,calc(100vw-24px))] rounded-xl border border-app-line/15 bg-app-card p-2 shadow-xl shadow-black/40 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150"
         >
           <div className="divide-y divide-app-line/10 px-1.5">
             {meters.map(({ provider }) => {
               const left = state.resetIn[provider];
               return (
-                <article key={provider} aria-label={NAME[provider].card} className="px-3 py-3 text-left">
+                <article key={provider} aria-label={NAME[provider]} className="px-3 py-3 text-left">
                   <span className="flex items-center gap-2 text-xs font-semibold text-app-fg">
                     <ProviderMark provider={provider} className="h-4 w-4 shrink-0" />
-                    {NAME[provider].card}
+                    {NAME[provider]}
                   </span>
-                  <p className="mt-1 text-[11px] text-app-muted">Updated 1 minute ago</p>
+                  <p className="mt-1 text-[11px] text-app-muted">{fmt(t.usageUpdated, { time: t.minuteAgo })}</p>
                   <div className="mt-2.5 space-y-2.5">
-                    <UsageWindow provider={provider} label="5 hours" percent={left !== null ? 100 : state.usage[provider]} resets={resetIn(left ?? RESET_MS[provider])} />
-                    <UsageWindow provider={provider} label="7 days" percent={WEEKLY[provider].used} resets={WEEKLY[provider].resets} />
+                    <UsageWindow t={t} provider={provider} label={t.usageSession} percent={left !== null ? 100 : state.usage[provider]} resets={resetIn(left ?? RESET_MS[provider])} />
+                    <UsageWindow t={t} provider={provider} label={t.usageWeekly} percent={WEEKLY[provider].used} resets={WEEKLY[provider].resets} />
                   </div>
                 </article>
               );
             })}
           </div>
           <div className="mx-3 flex items-center justify-between gap-2 border-t border-app-line/10 py-2 text-[11px]">
-            <span className="text-app-muted">Spent today</span>
+            <span className="text-app-muted">{t.usageSpentToday}</span>
             <span className="tabular-nums text-app-fg">$6.40</span>
           </div>
         </div>
@@ -766,36 +868,69 @@ function SummaryItem({ tone, live = false, hollow = false, children }: { tone: "
   );
 }
 
+/** What the shared world is told about a rail: its spec, where its run stands and on which provider. */
+function worldFact(item: ProviderRail): { spec: number | null; state: WorldRunState | "idle"; engine: Provider } {
+  // A "Resume now" the provider is about to refuse again is still a held run.
+  const state = item.status === "running" && item.retryMs > 0 ? "held" : item.status;
+  return { spec: item.spec, state, engine: item.engine };
+}
+
 export default function ProvidersDemo() {
-  const { ref, state, act, dispatch, mode, reducedMotion } = useScriptedDemo(reducer, INITIAL, SCRIPT);
+  const t = useReplicaText(en, loaders);
+  const { world, reportRun } = useDemoWorld();
+  // The scene starts from the world as it is when it mounts (a restart remounts it).
+  const [initial] = useState(() => hydrate(world));
+  const script = useMemo(() => scriptFor(initial), [initial]);
+  const { ref, state, act, dispatch, mode, reducedMotion } = useScriptedDemo(reducer, initial, script);
   // Nothing moves until the demo is on screen (autoplay) or the visitor touches it.
   useInterval(() => dispatch({ type: "tick", ms: TICK_MS }), TICK_MS, mode !== "idle");
+
+  // Tell the world what happens to the runs: the visitor's launches, pauses at a
+  // limit, resumes, provider switches and stops. The autoplay's own story stays
+  // here, unless it moves a run the visitor already owns.
+  const told = useRef(initial.rails);
+  useEffect(() => {
+    const before = told.current;
+    told.current = state.rails;
+    if (before === state.rails) return;
+    state.rails.forEach((item, at) => {
+      const now = worldFact(item);
+      const was = before[at] ? worldFact(before[at]) : null;
+      if (now.spec === null || (was && was.spec === now.spec && was.state === now.state && was.engine === now.engine)) return;
+      if (mode !== "manual" && !world.runs[now.spec]) return;
+      if (now.state === "idle") {
+        if (was?.state === "running" || was?.state === "held") reportRun(now.spec, { state: "stopped", rail: at + 1, provider: WORLD_NAME[now.engine] });
+        return;
+      }
+      reportRun(now.spec, { state: now.state, rail: at + 1, provider: WORLD_NAME[now.engine] });
+    });
+  }, [state.rails, mode, world.runs, reportRun]);
 
   const claudeLimited = limited(state, "claude");
   const running = state.rails.filter((item) => item.status === "running").length;
   const blocked = state.rails.filter((item) => item.status === "held").length;
-  const ready = state.rails.filter((item) => item.status === "idle").length;
+  const ready = state.rails.filter(isReady).length;
   const waiting = METERED.filter((provider) => state.resetIn[provider] !== null);
   const toast = state.toast;
 
   return (
-    <div ref={ref} role="region" aria-label="Interactive Specrails rails running on Claude Code, Codex and a local engine" className="relative">
+    <div ref={ref} role="region" aria-label={t.regionLabel} className="relative">
       <AppWindow view="board">
         <div className="relative flex flex-col md:h-[524px]">
           {/* Rails toolbar: title, Add rail, Launch all; then the live run summary. */}
           <div className="shrink-0 border-b border-app-line/10">
             <div className="flex h-11 min-w-0 items-center gap-2 px-4">
               <Layers className="h-4 w-4 shrink-0 text-app-muted" aria-hidden="true" />
-              <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">Rails</h3>
+              <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">{t.railsTitle}</h3>
               <span className="min-w-0 flex-1" aria-hidden="true" />
               <span aria-hidden="true" className={cn(toolbarButton, "border border-app-line/15 bg-app-line/5 text-app-fg")}>
                 <Plus className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Add rail</span>
+                <span className="hidden sm:inline">{t.addRail}</span>
               </span>
               <button
                 type="button"
                 disabled={ready === 0}
-                title={ready > 0 ? "Launch every ready rail in parallel — each run is isolated in its own git worktree" : "No rail is ready. Drag a spec onto a rail, or press M on a focused card."}
+                title={ready > 0 ? t.launchAllTitle : t.launchAllNoneReady}
                 onClick={() => act({ type: "launchAll" })}
                 className={cn(
                   toolbarButton,
@@ -804,7 +939,7 @@ export default function ProvidersDemo() {
                 )}
               >
                 <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-                Launch all
+                {t.launchAll}
                 {ready > 0 && (
                   <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-app-success px-1 text-xs font-semibold leading-none tabular-nums text-app-bg">
                     {ready}
@@ -816,21 +951,21 @@ export default function ProvidersDemo() {
               <div role="status" aria-live="polite" className="flex min-w-0 items-center gap-3 overflow-hidden text-xs tabular-nums text-app-muted">
                 {running > 0 && (
                   <SummaryItem tone="info" live={!reducedMotion}>
-                    {running} running
+                    {count(t, "summaryRunning", running)}
                   </SummaryItem>
                 )}
-                {blocked > 0 && <SummaryItem tone="warning">{blocked} blocked</SummaryItem>}
+                {blocked > 0 && <SummaryItem tone="warning">{count(t, "summaryBlocked", blocked)}</SummaryItem>}
                 {ready > 0 && (
                   <SummaryItem tone="muted" hollow>
-                    {ready} ready
+                    {count(t, "summaryReady", ready)}
                   </SummaryItem>
                 )}
-                <span className="whitespace-nowrap">{state.rails.length} rails</span>
+                <span className="whitespace-nowrap">{count(t, "summaryTotal", state.rails.length)}</span>
               </div>
               {/* Not part of the app: the demo's own controls. */}
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
                 <span className="text-[10px] font-medium uppercase tracking-wide text-app-muted" aria-hidden="true">
-                  Demo
+                  {t.demoLabel}
                 </span>
                 {waiting.map((provider) => (
                   <button
@@ -838,10 +973,10 @@ export default function ProvidersDemo() {
                     type="button"
                     disabled={(state.resetIn[provider] ?? 0) <= SKIP_TO_MS}
                     onClick={() => act({ type: "skipAhead", provider })}
-                    aria-label={`Skip ahead to the ${NAME[provider].card} reset`}
+                    aria-label={fmt(t.demoSkipAria, { provider: NAME[provider] })}
                     className={demoControl}
                   >
-                    <FastForward className="h-3 w-3" aria-hidden="true" /> Skip to the {NAME[provider].card} reset
+                    <FastForward className="h-3 w-3" aria-hidden="true" /> {fmt(t.demoSkip, { provider: NAME[provider] })}
                   </button>
                 ))}
                 <button
@@ -852,7 +987,7 @@ export default function ProvidersDemo() {
                   className={cn(demoControl, state.heavy && "border-app-warning/50 text-app-warning hover:border-app-warning/60 hover:text-app-warning")}
                 >
                   <Flame className="h-3 w-3" aria-hidden="true" />
-                  {state.heavy ? "Burning Claude tokens…" : "Simulate heavy usage"}
+                  {state.heavy ? t.demoBurning : t.demoHeavy}
                 </button>
               </div>
             </div>
@@ -861,7 +996,7 @@ export default function ProvidersDemo() {
           {/* rails */}
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 sm:p-4">
             {state.rails.map((item, i) => {
-              const label = `Rail ${i + 1}`;
+              const label = fmt(t.rail, { index: i + 1 });
               const { status } = item;
               const held = status === "held";
               const active = status === "running" || held;
@@ -881,27 +1016,28 @@ export default function ProvidersDemo() {
                         )}
                         <span className="shrink-0 text-xs font-medium text-app-fg">{label}</span>
                         <span className="rounded-full bg-app-line/10 px-1.5 py-0.5 text-[11px] leading-none tabular-nums text-app-muted" aria-hidden="true">
-                          1
+                          {item.spec === null ? 0 : 1}
                         </span>
                         {/* The lamp's name; a held run names its hold below. */}
                         <span className="sr-only" aria-live="polite">
-                          {status === "running" ? "Running" : status === "idle" ? "Idle" : ""}
+                          {status === "running" ? t.statusRunning : status === "idle" ? t.statusIdle : ""}
                         </span>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         {active && (
                           <span aria-hidden="true" className="inline-flex h-6 items-center gap-1 rounded-md border border-app-info/20 bg-app-info/5 px-2 text-[11px] font-semibold text-app-info">
-                            <ScrollText className="h-3 w-3" /> Log
+                            <ScrollText className="h-3 w-3" /> {t.log}
                           </span>
                         )}
                         {status !== "review" && (
                           <button
                             type="button"
+                            disabled={item.spec === null}
                             onClick={() => act({ type: "toggle", rail: i })}
-                            aria-label={`${active ? "Stop" : "Play"} ${label}`}
-                            title={active ? "Stop" : "Play"}
+                            aria-label={fmt(active ? t.stopRail : t.playRail, { rail: label })}
+                            title={active ? t.stop : t.play}
                             className={cn(
-                              "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors",
+                              "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                               active ? "text-app-danger hover:bg-app-danger/10" : "text-app-success hover:bg-app-success/10",
                               focusRing,
                             )}
@@ -915,18 +1051,18 @@ export default function ProvidersDemo() {
                     {/* Live execution: the travelling rail, then elapsed · steps · lines. */}
                     {active && <RailTrack running={status === "running" && !reducedMotion} className="mx-3 mb-1" />}
                     {active && (
-                      <div className="flex items-center gap-1.5 px-3 pb-1.5 text-[11px] tabular-nums text-app-muted">
+                      <div className="flex flex-wrap items-center gap-x-1.5 px-3 pb-1.5 text-[11px] tabular-nums text-app-muted">
                         <span>{elapsed(item.elapsedMs)}</span>
                         {held && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span>waiting</span>
+                            <span>{t.execHeld}</span>
                           </>
                         )}
                         <span aria-hidden="true">·</span>
-                        <span>{steps} steps</span>
+                        <span>{fmt(t.execSteps, { count: steps })}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{lines} lines</span>
+                        <span>{fmt(t.execLines, { count: lines })}</span>
                       </div>
                     )}
 
@@ -934,15 +1070,16 @@ export default function ProvidersDemo() {
                     {held && (
                       <div className="space-y-2.5 border-t border-app-line/10 p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-medium text-app-fg">Implementation</span>
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-app-fg" aria-live="polite">
+                          <span className="min-w-0 truncate text-[13px] font-medium text-app-fg">{t.implementation}</span>
+                          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-app-fg" aria-live="polite">
                             <LiveDot tone="warning" live={false} small />
-                            Usage limit
+                            {t.usageLimit}
                           </span>
                         </div>
                         {heldOn && (
                           <LimitPauseCard
                             key={heldOn}
+                            t={t}
                             railLabel={label}
                             from={heldOn}
                             left={state.resetIn[heldOn]}
@@ -964,11 +1101,11 @@ export default function ProvidersDemo() {
                       <div className="flex flex-wrap items-start gap-x-3 gap-y-1 border-t border-app-line/10 bg-app-bg/20 px-3 py-1.5">
                         <RailSelector icon={Cpu}>
                           <MiniSelect
-                            label={`${label} engine`}
-                            listLabel={`${label} engine`}
-                            title="AI provider for all roles in this launch: architect, developer and reviewer"
+                            label={fmt(t.railEngine, { rail: label })}
+                            listLabel={fmt(t.railEngine, { rail: label })}
+                            title={t.engineTitle}
                             value={item.engine}
-                            options={PROVIDERS.map((id) => ({ value: id, label: NAME[id].select }))}
+                            options={PROVIDERS.map((id) => ({ value: id, label: selectName(id, t) }))}
                             onChange={(engine) => act({ type: "setEngine", rail: i, engine })}
                             disabled={status !== "idle"}
                             openUp={i === state.rails.length - 1}
@@ -978,20 +1115,20 @@ export default function ProvidersDemo() {
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <RailSelector icon={Workflow}>
                             <MiniSelect
-                              label={`${label} loop`}
-                              listLabel="Loop"
-                              title="Loop — run a published automation loop against the rail's specs"
+                              label={fmt(t.railLoop, { rail: label })}
+                              listLabel={t.loop}
+                              title={t.loopTitle}
                               value="factory:implement"
-                              options={[{ value: "factory:implement", label: "Implement" }]}
+                              options={[{ value: "factory:implement", label: t.loopImplement }]}
                               onChange={() => {}}
                               disabled={status !== "idle"}
-                              group="Built-in"
+                              group={t.loopBuiltIn}
                               openUp={i === state.rails.length - 1}
                             />
                           </RailSelector>
                           {status === "idle" && (
-                            <p className="max-w-[200px] truncate text-[11px] text-app-muted" title="Plans, builds and reviews each spec, then prepares the delivery.">
-                              Plans, builds and reviews each spec, then prepares the delivery.
+                            <p className="max-w-[200px] truncate text-[11px] text-app-muted" title={t.loopImplementDescription}>
+                              {t.loopImplementDescription}
                             </p>
                           )}
                         </div>
@@ -1001,11 +1138,15 @@ export default function ProvidersDemo() {
 
                   {/* The rail's spec */}
                   <div className="px-3 py-2">
-                    <div className="flex min-w-0 items-center gap-2 rounded-[10px] border border-app-line/10 bg-app-surface px-2.5 py-1.5 text-xs">
-                      <span className="shrink-0 font-mono text-[11px] text-app-muted">#{item.spec.id}</span>
-                      <span className="min-w-0 flex-1 truncate text-app-fg">{item.spec.title}</span>
-                      {status === "review" && <StatusPill tone="review">Ready for review</StatusPill>}
-                    </div>
+                    {item.spec === null ? (
+                      <p className="rounded-[10px] border border-dashed border-app-line/15 px-2.5 py-1.5 text-xs text-app-muted">{t.railEmpty}</p>
+                    ) : (
+                      <div className="flex min-w-0 items-center gap-2 rounded-[10px] border border-app-line/10 bg-app-surface px-2.5 py-1.5 text-xs">
+                        <span className="shrink-0 font-mono text-[11px] text-app-muted">#{item.spec}</span>
+                        <span className="min-w-0 flex-1 truncate text-app-fg">{specTitle(item.spec, t)}</span>
+                        {status === "review" && <StatusPill tone="review">{t.readyForReview}</StatusPill>}
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -1024,12 +1165,14 @@ export default function ProvidersDemo() {
             >
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className="text-sm font-medium">
-                  {toast.level === "rejected" ? `${NAME[toast.provider].card} usage limit reached` : `${NAME[toast.provider].card} usage at ${toast.level}%`}
+                  {toast.level === "rejected"
+                    ? fmt(t.toastRejectedTitle, { provider: NAME[toast.provider] })
+                    : fmt(t.toastWarningTitle, { provider: NAME[toast.provider], percent: toast.level })}
                 </p>
                 <p className="mt-0.5 min-w-0 text-[11px] leading-4 text-app-muted">
                   {toast.level === "rejected"
-                    ? `${NAME[toast.provider].card} refuses requests until ${RESET_AT[toast.provider]}. Runs paused at the limit resume then on their own.`
-                    : `${NAME[toast.provider].card} has used ${toast.level}% of its 5-hour limit. New runs may pause at the limit.`}
+                    ? fmt(t.toastRejectedBody, { provider: NAME[toast.provider], time: RESET_AT[toast.provider] })
+                    : fmt(t.toastWarningBody, { provider: NAME[toast.provider], percent: toast.level, window: t.windowFiveHour })}
                 </p>
               </div>
               {/* In the app "View" opens the inbox; here it only puts the toast away. */}
@@ -1041,12 +1184,12 @@ export default function ProvidersDemo() {
                   focusRing,
                 )}
               >
-                View
+                {t.toastView}
               </button>
               <button
                 type="button"
                 onClick={() => act({ type: "dismissToast" })}
-                aria-label="Close"
+                aria-label={t.close}
                 className={cn("absolute right-1.5 top-1.5 rounded-md p-0.5 text-app-muted hover:text-app-fg", focusRing)}
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1056,7 +1199,7 @@ export default function ProvidersDemo() {
 
           {/* Status bar: quiet while healthy; the plan-usage rings sit at the right edge. */}
           <div className="flex h-9 shrink-0 items-center justify-end px-4 text-[11px] text-app-muted">
-            <UsageFooter state={state} />
+            <UsageFooter state={state} t={t} />
           </div>
         </div>
       </AppWindow>

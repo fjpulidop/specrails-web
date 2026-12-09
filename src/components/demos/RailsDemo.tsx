@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import {
   ArrowDownUp,
   ArrowLeft,
@@ -34,6 +34,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AppWindow, LiveDot, RailTrack } from "@/components/demos/AppFrame";
+import { en, loaders, type RailsText } from "@/components/demos/i18n/rails";
+import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
+import { useDemoWorld, WORLD_SPECS, worldSpec, type DemoWorld, type SpecPriority, type WorldRun, type WorldRunState, type WorldSpec } from "@/components/demos/world";
 import { useInterval, useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
@@ -45,33 +48,37 @@ import { cn } from "@/lib/utils";
  * counters; when the run ends the rail goes back to idle, its spec returns to
  * Specs as "On review" and the rail carries the delivery strip
  * (Ready for review -> Draft PR -> PR ready -> merged into Done).
+ *
+ * The backlog is the shared world's (world.tsx): the board opens with whatever
+ * the visitor already did in another scene (a run on its rail, a delivery
+ * waiting, a merged spec in Done) and reports every transition made here.
+ * Every string follows the site's language (i18n/rails).
  */
 
-type Priority = "high" | "medium" | "low";
+type Priority = SpecPriority;
+type Spec = WorldSpec;
 
-interface Spec {
-  id: number;
-  title: string;
-  priority: Priority;
+const SPECS = WORLD_SPECS;
+const SPEC_BY_ID = new Map(SPECS.map((spec) => [spec.id, spec]));
+
+/** The spec's title in the site's language (the tables carry one per canonical spec). */
+const specTitle = (t: RailsText, spec: Spec) => (t as unknown as Record<string, string | undefined>)[`specTitle_${spec.id}`] ?? spec.title;
+
+/** `{{count}}` strings come in the app's two forms (`_one` / `_other`). */
+type PluralKey = { [K in keyof RailsText]: K extends `${infer Base}_other` ? Base : never }[keyof RailsText];
+function plural(t: RailsText, base: PluralKey, count: number, values: Record<string, string | number> = {}) {
+  return fmt(t[`${base}_${count === 1 ? "one" : "other"}`], { count, ...values });
 }
 
-const SPECS: Spec[] = [
-  { id: 142, title: "Google sign-in + system theme", priority: "high" },
-  { id: 143, title: "Stream job events over WebSocket", priority: "high" },
-  { id: 144, title: "Cost breakdown by command", priority: "medium" },
-  { id: 145, title: "Drag-and-drop ticket order", priority: "medium" },
-  { id: 146, title: "Export job reports", priority: "low" },
-  { id: 147, title: "CI pipeline with GitHub Actions", priority: "high" },
-];
-const SPEC_BY_ID = new Map(SPECS.map((spec) => [spec.id, spec]));
+const railName = (t: RailsText, index: number) => fmt(t.railName, { n: index + 1 });
 
 /** The rail's Loop picker: Implement is the only built-in; the rest are the project's own published loops. */
 const LOOPS = [
-  { name: "Implement", custom: false, description: "Plans, builds and reviews each spec, then prepares the delivery." },
-  { name: "Implement + E2E tests", custom: true, description: "Implements the spec, then writes and runs end-to-end tests." },
-  { name: "Bugfix with repro", custom: true, description: "Reproduces the bug first, then fixes it and adds a regression test." },
+  { id: "implement", custom: false },
+  { id: "e2e", custom: true },
+  { id: "bugfix", custom: true },
 ] as const;
-type Loop = (typeof LOOPS)[number]["name"];
+type Loop = (typeof LOOPS)[number]["id"];
 
 /** Each rail runs at its own pace (ms from launch to "Ready for review"). */
 const RAIL_DURATION_MS = [5200, 6100, 6900] as const;
@@ -101,6 +108,8 @@ interface Rail {
   /** The specs the active run took at launch (empty while idle). */
   runSpecs: number[];
   status: RailStatus;
+  /** The run waits at its provider's usage limit: on the rail, not working. */
+  held: boolean;
   /** 0..1 while running. */
   progress: number;
   loop: Loop;
@@ -110,11 +119,33 @@ interface Rail {
 interface RailsState {
   rails: Rail[];
   done: number[];
-  nextPr: number;
   rocketPressed: boolean;
   /** The "Launch all rails" confirmation is open. */
   confirmingLaunchAll: boolean;
-  toast: { id: number; text: string; description?: string; error?: boolean } | null;
+  toast: Toast | null;
+}
+
+type ToastKind =
+  | "moved"
+  | "queued"
+  | "runningStopFirst"
+  | "removed"
+  | "launched"
+  | "cap"
+  | "launchAll"
+  | "launchAllFailed"
+  | "stopped"
+  | "merged";
+
+/** What happened, not its words: the toast is worded in the site's language when it renders. */
+interface Toast {
+  id: number;
+  kind: ToastKind;
+  error?: boolean;
+  /** Rail index the toast names. */
+  rail?: number;
+  count?: number;
+  loop?: Loop;
 }
 
 type RailsAction =
@@ -135,25 +166,139 @@ type RailsAction =
   | { type: "tick"; ms: number }
   | { type: "interact" };
 
-const EMPTY_RAIL: Rail = { specs: [], runSpecs: [], status: "idle", progress: 0, loop: "Implement", delivery: null };
+const EMPTY_RAIL: Rail = { specs: [], runSpecs: [], status: "idle", held: false, progress: 0, loop: "implement", delivery: null };
 
 const INITIAL: RailsState = {
   rails: [EMPTY_RAIL, EMPTY_RAIL, EMPTY_RAIL],
   done: [],
-  nextPr: 214,
   rocketPressed: false,
   confirmingLaunchAll: false,
   toast: null,
 };
 
-const SCRIPT: DemoStep<RailsAction>[] = [
-  { at: 800, action: { type: "assign", spec: 142, rail: 0 } },
-  { at: 1500, action: { type: "assign", spec: 143, rail: 1 } },
-  { at: 2200, action: { type: "assign", spec: 144, rail: 2 } },
-  { at: 3400, action: { type: "pressRocket" } },
-  { at: 3750, action: { type: "openLaunchAll" } },
-  { at: 5200, action: { type: "launchAll" } },
-];
+/** Where a run that was already under way elsewhere stands when the board opens. */
+const HYDRATED_RUN_PROGRESS = 0.35;
+/** The furthest rail the world can ask for (rails past the first three are added for it). */
+const MAX_HYDRATED_RAIL = 5;
+
+const DELIVERY_STAGE: Partial<Record<WorldRunState, DeliveryStage>> = { review: "on_review", draft: "pr_draft", ready: "pr_ready", stopped: "stopped" };
+const WORLD_STATE: Record<DeliveryStage, WorldRunState> = { on_review: "review", pr_draft: "draft", pr_ready: "ready", stopped: "stopped" };
+/** Runs take their rail first; deliveries follow in the order they are decided. */
+const HYDRATION_ORDER: WorldRunState[] = ["running", "held", "review", "draft", "ready", "stopped"];
+
+/** One thing a rail carries when the board opens: a run, or a delivery at one stage. */
+interface HydratedUnit {
+  state: WorldRunState;
+  rail: number;
+  specs: number[];
+}
+
+const deliveryPr = (specs: number[]) => worldSpec(specs[0])?.pr ?? null;
+
+/**
+ * The board as the visitor left the world: each spec with a run is on its rail
+ * in that state, a merged one is in Done, and the rest are still in Specs. A
+ * rail carries one run or one delivery, so when the world puts two different
+ * things on the same rail the later one takes the next free rail (a new one if
+ * the three are taken).
+ */
+function hydrate(world: DemoWorld): RailsState {
+  const runs = SPECS.flatMap((spec) => {
+    const run = world.runs[spec.id];
+    return run ? [{ id: spec.id, run }] : [];
+  });
+  if (runs.length === 0) return INITIAL;
+
+  const units = new Map<string, HydratedUnit>();
+  for (const state of HYDRATION_ORDER) {
+    for (const { id, run } of runs) {
+      if (run.state !== state) continue;
+      const asked = Number.isFinite(run.rail) ? Math.round(run.rail) - 1 : 0;
+      const rail = Math.min(MAX_HYDRATED_RAIL, Math.max(0, asked));
+      const key = `${state}:${rail}`;
+      const unit = units.get(key);
+      if (unit) unit.specs.push(id);
+      else units.set(key, { state, rail, specs: [id] });
+    }
+  }
+
+  const rails: Rail[] = INITIAL.rails.slice();
+  // Whoever asked for a rail first keeps it; the ones left over take the free rails after everyone is seated.
+  const seats = new Map<number, HydratedUnit>();
+  const displaced = [...units.values()].filter((unit) => {
+    if (seats.has(unit.rail)) return true;
+    seats.set(unit.rail, unit);
+    return false;
+  });
+  for (const unit of displaced) {
+    let index = 0;
+    while (seats.has(index)) index += 1;
+    seats.set(index, unit);
+  }
+  for (const [index, unit] of seats) {
+    while (rails.length <= index) rails.push(EMPTY_RAIL);
+    const stage = DELIVERY_STAGE[unit.state];
+    rails[index] = stage
+      ? {
+          ...EMPTY_RAIL,
+          delivery: {
+            specs: unit.specs,
+            stage,
+            pr: stage === "pr_draft" || stage === "pr_ready" ? deliveryPr(unit.specs) : null,
+            progress: stage === "stopped" ? HYDRATED_RUN_PROGRESS : 1,
+          },
+        }
+      : { ...EMPTY_RAIL, specs: unit.specs, runSpecs: unit.specs, status: "running", held: unit.state === "held", progress: HYDRATED_RUN_PROGRESS };
+  }
+  return { ...INITIAL, rails, done: runs.filter(({ run }) => run.state === "merged").map(({ id }) => id) };
+}
+
+/** Where every spec's run stands on this board, as the world records it (no entry: still in the backlog). */
+function boardRuns(state: RailsState): Map<number, { state: WorldRunState; rail: number | null }> {
+  const runs = new Map<number, { state: WorldRunState; rail: number | null }>();
+  state.rails.forEach((rail, i) => {
+    rail.runSpecs.forEach((id) => runs.set(id, { state: rail.held ? "held" : "running", rail: i + 1 }));
+    rail.delivery?.specs.forEach((id) => runs.set(id, { state: WORLD_STATE[rail.delivery!.stage], rail: i + 1 }));
+  });
+  // A merged spec keeps the rail it was delivered from (the caller remembers it).
+  state.done.forEach((id) => runs.set(id, { state: "merged", rail: null }));
+  return runs;
+}
+
+/** The specs the script picks up, each with the rail it prefers. */
+const SCRIPT_ASSIGNMENTS = [
+  [142, 0],
+  [143, 1],
+  [144, 2],
+] as const;
+
+/**
+ * The autoplay: put #142, #143 and #144 on a rail each and launch them all.
+ * From a board the visitor already worked on it only does what is left: a spec
+ * that has a run is skipped, a busy rail is left alone, and when nothing is
+ * left the script is empty (the visitor's state stands).
+ */
+function buildScript(initial: RailsState, world: DemoWorld): DemoStep<RailsAction>[] {
+  const free = initial.rails.map((rail) => rail.status === "idle" && rail.delivery === null && rail.specs.length === 0);
+  const steps: DemoStep<RailsAction>[] = [];
+  let at = 800;
+  for (const [spec, preferred] of SCRIPT_ASSIGNMENTS) {
+    if (world.runs[spec]) continue;
+    const rail = free[preferred] ? preferred : free.indexOf(true);
+    if (rail < 0) continue;
+    free[rail] = false;
+    steps.push({ at, action: { type: "assign", spec, rail } });
+    at += 700;
+  }
+  if (steps.length === 0) return steps;
+  const rocket = at + 500;
+  return [
+    ...steps,
+    { at: rocket, action: { type: "pressRocket" } },
+    { at: rocket + 350, action: { type: "openLaunchAll" } },
+    { at: rocket + 1800, action: { type: "launchAll" } },
+  ];
+}
 
 /** A rail with a delivery waiting for a decision does not launch new work. */
 const canLaunch = (rail: Rail) => rail.specs.length > 0 && rail.status === "idle" && rail.delivery === null;
@@ -162,19 +307,47 @@ const onReview = (rails: Rail[], spec: number) => rails.some((rail) => rail.deli
 const inRun = (rails: Rail[], spec: number) => rails.some((rail) => rail.runSpecs.includes(spec));
 
 function launched(rail: Rail): Rail {
-  return { ...rail, status: "running", progress: 0, runSpecs: rail.specs };
+  return { ...rail, status: "running", held: false, progress: 0, runSpecs: rail.specs };
 }
 
-function withToast(state: RailsState, text: string, extra: { description?: string; error?: boolean } = {}): RailsState {
-  return { ...state, toast: { id: (state.toast?.id ?? 0) + 1, text, ...extra } };
+function withToast(state: RailsState, kind: ToastKind, extra: Omit<Toast, "id" | "kind"> = {}): RailsState {
+  return { ...state, toast: { id: (state.toast?.id ?? 0) + 1, kind, ...extra } };
+}
+
+/** The toast's words, as the app's own toasts say them. */
+function toastCopy(t: RailsText, toast: Toast): { text: string; description?: string } {
+  const rail = railName(t, toast.rail ?? 0);
+  const count = toast.count ?? 0;
+  switch (toast.kind) {
+    case "moved":
+      return { text: fmt(t.toastMovedToRail, { rail }) };
+    case "queued":
+      return { text: fmt(t.toastQueuedOnRail, { rail }), description: t.toastQueuedDescription };
+    case "runningStopFirst":
+      return { text: fmt(t.toastRunningStopFirst, { rail }) };
+    case "removed":
+      return { text: fmt(t.toastRemovedFromRail, { rail }) };
+    case "launched":
+      return {
+        text: fmt(t.toastRailLaunched, { rail }),
+        description: plural(t, "toastLaunchDescription", count, { mode: t[`loopName_${toast.loop ?? "implement"}`] }),
+      };
+    case "cap":
+      return { text: fmt(t.toastLaunchCap, { count, max: MAX_SPECS_PER_LAUNCH }) };
+    case "launchAll":
+      return { text: plural(t, "toastLaunchAllSummary", count) };
+    case "launchAllFailed":
+      return { text: t.toastLaunchAllFailed };
+    case "stopped":
+      return { text: fmt(t.toastRailStopped, { rail }) };
+    case "merged":
+      return { text: t.toastMerged };
+  }
 }
 
 function mapRail(state: RailsState, index: number, update: (rail: Rail) => Rail): RailsState {
   return { ...state, rails: state.rails.map((rail, i) => (i === index ? update(rail) : rail)) };
 }
-
-const capMessage = (count: number) =>
-  `This rail has ${count} specs — a launch takes at most ${MAX_SPECS_PER_LAUNCH} per rail. Split them across rails.`;
 
 function reducer(state: RailsState, action: RailsAction): RailsState {
   switch (action.type) {
@@ -194,18 +367,16 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
         const specs = i === action.rail ? [...rail.specs, action.spec] : rail.specs.filter((id) => id !== action.spec);
         return specs.length === rail.specs.length && delivery === rail.delivery ? rail : { ...rail, specs, delivery };
       });
-      const label = `Rail ${action.rail + 1}`;
-      return target.status === "running"
-        ? withToast({ ...state, rails }, `Queued on ${label}`, { description: "Rail is currently running" })
-        : withToast({ ...state, rails }, `Moved to ${label}`);
+      return withToast({ ...state, rails }, target.status === "running" ? "queued" : "moved", { rail: action.rail });
     }
     case "unassign": {
       const target = state.rails[action.rail];
       if (!target || !target.specs.includes(action.spec)) return state;
-      if (target.status === "running") return withToast(state, `Rail ${action.rail + 1} is running — stop it before removing`, { error: true });
+      if (target.status === "running") return withToast(state, "runningStopFirst", { rail: action.rail, error: true });
       return withToast(
         mapRail(state, action.rail, (rail) => ({ ...rail, specs: rail.specs.filter((id) => id !== action.spec) })),
-        `Removed from Rail ${action.rail + 1}`,
+        "removed",
+        { rail: action.rail },
       );
     }
     case "setLoop":
@@ -213,10 +384,8 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
     case "launch": {
       const target = state.rails[action.rail];
       if (!target || !canLaunch(target)) return state;
-      if (!withinCap(target)) return withToast(state, capMessage(target.specs.length), { error: true });
-      return withToast(mapRail(state, action.rail, launched), `Rail ${action.rail + 1} launched`, {
-        description: `${target.loop} with ${target.specs.length} ${target.specs.length === 1 ? "spec" : "specs"}`,
-      });
+      if (!withinCap(target)) return withToast(state, "cap", { count: target.specs.length, error: true });
+      return withToast(mapRail(state, action.rail, launched), "launched", { rail: action.rail, loop: target.loop, count: target.specs.length });
     }
     case "openLaunchAll":
       return state.rails.some(canLaunch) ? { ...state, rocketPressed: false, confirmingLaunchAll: true } : { ...state, rocketPressed: false };
@@ -226,9 +395,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
       const starts = (rail: Rail) => canLaunch(rail) && withinCap(rail);
       const count = state.rails.filter(starts).length;
       const next = { ...state, rocketPressed: false, confirmingLaunchAll: false, rails: state.rails.map((rail) => (starts(rail) ? launched(rail) : rail)) };
-      return count > 0
-        ? withToast(next, `${count} ${count === 1 ? "rail" : "rails"} launched in parallel`)
-        : withToast(next, "No rails could be launched", { error: true });
+      return count > 0 ? withToast(next, "launchAll", { count }) : withToast(next, "launchAllFailed", { error: true });
     }
     case "stop": {
       const target = state.rails[action.rail];
@@ -241,19 +408,19 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
           specs: rail.specs.filter((id) => !rail.runSpecs.includes(id)),
           runSpecs: [],
           status: "idle",
+          held: false,
           progress: 0,
           delivery,
         })),
-        `Rail ${action.rail + 1} stopped`,
+        "stopped",
+        { rail: action.rail },
       );
     }
     case "createPr": {
       const delivery = state.rails[action.rail]?.delivery;
       if (!delivery || delivery.stage !== "on_review") return state;
-      return {
-        ...mapRail(state, action.rail, (rail) => ({ ...rail, delivery: { ...delivery, stage: "pr_draft", pr: state.nextPr } })),
-        nextPr: state.nextPr + 1,
-      };
+      // The PR is the one the world gives this spec, so every scene shows the same number.
+      return mapRail(state, action.rail, (rail) => ({ ...rail, delivery: { ...delivery, stage: "pr_draft", pr: deliveryPr(delivery.specs) } }));
     }
     case "publish": {
       const delivery = state.rails[action.rail]?.delivery;
@@ -265,7 +432,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
       if (!delivery || delivery.stage !== "pr_ready") return state;
       return withToast(
         { ...mapRail(state, action.rail, (rail) => ({ ...rail, delivery: null })), done: [...state.done, ...delivery.specs] },
-        "PR merged — specs moved to Done",
+        "merged",
       );
     }
     case "continue": {
@@ -278,6 +445,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
         specs: [...delivery.specs, ...rail.specs],
         runSpecs: delivery.specs,
         status: "running",
+        held: false,
         progress: delivery.progress,
         delivery: null,
       }));
@@ -292,7 +460,8 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
     case "tick": {
       let changed = false;
       const rails = state.rails.map((rail, i): Rail => {
-        if (rail.status !== "running") return rail;
+        // A run held at its provider's limit is on the rail but not working.
+        if (rail.status !== "running" || rail.held) return rail;
         changed = true;
         const progress = rail.progress + action.ms / RAIL_DURATION_MS[i % RAIL_DURATION_MS.length];
         if (progress < 1) return { ...rail, progress };
@@ -302,6 +471,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
           specs: rail.specs.filter((id) => !rail.runSpecs.includes(id)),
           runSpecs: [],
           status: "idle",
+          held: false,
           progress: 0,
           delivery: { specs: rail.runSpecs, stage: "on_review", pr: null, progress: 1 },
         };
@@ -313,11 +483,16 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
   }
 }
 
-/** Live counters of a running rail (desktop RailExecutionInfo): elapsed, steps, log lines. */
-function execInfo(progress: number) {
+/** Live counters of a running rail (desktop RailExecutionInfo): elapsed, steps, log lines; a held run says it waits. */
+function execInfo(t: RailsText, progress: number, held: boolean) {
   const secs = Math.round(progress * 444);
   const elapsed = secs < 60 ? `${secs}s` : `${Math.floor(secs / 60)}m ${secs % 60}s`;
-  return `${elapsed} · ${1 + Math.floor(progress * 17)} steps · ${Math.floor(progress * 642)} lines`;
+  return [
+    elapsed,
+    ...(held ? [t.execHeld] : []),
+    fmt(t.execSteps, { count: 1 + Math.floor(progress * 17) }),
+    fmt(t.execLines, { count: Math.floor(progress * 642) }),
+  ].join(" · ");
 }
 
 /* ---------- small presentational pieces ---------- */
@@ -325,12 +500,12 @@ function execInfo(progress: number) {
 const PRIORITY_ICON: Record<Priority, LucideIcon> = { high: SignalHigh, medium: SignalMedium, low: SignalLow };
 
 /** Spec priority as quiet text with a signal-bars icon (desktop PriorityBadge). */
-function PriorityBadge({ priority }: { priority: Priority }) {
+function PriorityBadge({ priority, t }: { priority: Priority; t: RailsText }) {
   const Icon = PRIORITY_ICON[priority];
   return (
     <span className={cn("inline-flex h-5 shrink-0 items-center gap-1 text-[11px]", priority === "high" ? "text-app-danger" : "text-app-muted")}>
       <Icon className="h-3 w-3" aria-hidden="true" />
-      {priority}
+      {t[`priority_${priority}`]}
     </span>
   );
 }
@@ -341,16 +516,19 @@ const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible
 const toolbarButton =
   "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border border-app-line/15 bg-app-line/5 text-xs font-medium text-app-fg";
 
-/** Run-state lamp of a rail: hollow while idle (waiting for its next launch), the pulsing info dot while running. */
-function RailLamp({ status, live }: { status: RailStatus; live: boolean }) {
+/**
+ * Run-state lamp of a rail: hollow while idle (waiting for its next launch), the pulsing info dot
+ * while running, and a still warning dot that names the hold while its run waits at a usage limit.
+ */
+function RailLamp({ status, held, live, t }: { status: RailStatus; held: boolean; live: boolean; t: RailsText }) {
   return (
-    <span className="inline-flex shrink-0 items-center">
+    <span className="inline-flex shrink-0 items-center" title={held ? t.heldTooltip : undefined}>
       {status === "running" ? (
-        <LiveDot tone="info" live={live} small />
+        <LiveDot tone={held ? "warning" : "info"} live={live && !held} small />
       ) : (
         <span className="h-1.5 w-1.5 rounded-full border border-app-muted" aria-hidden="true" />
       )}
-      <span className="sr-only">{status === "running" ? "Running" : "Idle"}</span>
+      <span className="sr-only">{status !== "running" ? t.rowIdle : held ? t.heldLabel : t.rowRunning}</span>
     </span>
   );
 }
@@ -376,7 +554,7 @@ interface Flight {
 }
 
 /** A copy of the spec card gliding from the grid into its rail. */
-function FlyingCard({ flight, onDone }: { flight: Flight; onDone: (key: number) => void }) {
+function FlyingCard({ flight, onDone, t }: { flight: Flight; onDone: (key: number) => void; t: RailsText }) {
   const node = useRef<HTMLDivElement>(null);
   const done = useRef(onDone);
   done.current = onDone;
@@ -414,9 +592,9 @@ function FlyingCard({ flight, onDone }: { flight: Flight; onDone: (key: number) 
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] tabular-nums text-app-muted">#{spec.id}</span>
-        <PriorityBadge priority={spec.priority} />
+        <PriorityBadge priority={spec.priority} t={t} />
       </div>
-      <p className="mt-2 line-clamp-2 text-[13px] font-semibold leading-snug text-app-fg">{spec.title}</p>
+      <p className="mt-2 line-clamp-2 text-[13px] font-semibold leading-snug text-app-fg">{specTitle(t, spec)}</p>
     </div>
   );
 }
@@ -429,10 +607,11 @@ interface MoveMenuProps {
   openUp: boolean;
   onPick: (rail: number) => void;
   onClose: (restoreFocus: boolean) => void;
+  t: RailsText;
 }
 
 /** Desktop MoveToRailPopover: a titled list of rails, each with its state mark (a running rail queues the spec). */
-function MoveMenu({ spec, rails, openUp, onPick, onClose }: MoveMenuProps) {
+function MoveMenu({ spec, rails, openUp, onPick, onClose, t }: MoveMenuProps) {
   const menu = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
@@ -465,7 +644,7 @@ function MoveMenu({ spec, rails, openUp, onPick, onClose }: MoveMenuProps) {
     <div
       ref={menu}
       role="menu"
-      aria-label={`Move #${spec.id} to a rail`}
+      aria-label={fmt(t.ariaMoveSpec, { id: spec.id })}
       onKeyDown={onKeyDown}
       className={cn(
         "absolute left-2 z-30 w-56 max-w-[calc(100%-1rem)] rounded-xl border border-app-line/15 bg-app-surface p-1 shadow-xl shadow-black/40",
@@ -475,7 +654,7 @@ function MoveMenu({ spec, rails, openUp, onPick, onClose }: MoveMenuProps) {
     >
       {!openUp && <span className="absolute -top-[5px] left-24 h-2 w-2 rotate-45 border-l border-t border-app-line/15 bg-app-surface" aria-hidden="true" />}
       <div className="px-2 py-1.5 text-xs font-medium text-app-muted" aria-hidden="true">
-        Move to rail
+        {t.moveMenuTitle}
       </div>
       {rails.map((rail, i) => (
         <button
@@ -497,7 +676,7 @@ function MoveMenu({ spec, rails, openUp, onPick, onClose }: MoveMenuProps) {
           ) : (
             <Circle className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
           )}
-          <span className="flex-1 truncate">Rail {i + 1}</span>
+          <span className="flex-1 truncate">{railName(t, i)}</span>
           <ArrowRightCircle className="h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
         </button>
       ))}
@@ -507,15 +686,23 @@ function MoveMenu({ spec, rails, openUp, onPick, onClose }: MoveMenuProps) {
 
 /* ---------- delivery strip ---------- */
 
-const STAGE_PILL: Record<DeliveryStage, { label: string; icon: LucideIcon; tone: string }> = {
-  on_review: { label: "Ready for review", icon: GitBranch, tone: "border-app-review/30 text-app-review" },
-  pr_draft: { label: "Draft PR", icon: GitPullRequest, tone: "border-app-review/30 text-app-review" },
-  pr_ready: { label: "PR ready", icon: GitPullRequest, tone: "border-app-review/30 text-app-review" },
-  stopped: { label: "Stopped", icon: CircleSlash, tone: "border-app-line/15 text-app-muted" },
+const STAGE_PILL: Record<DeliveryStage, { label: keyof RailsText; icon: LucideIcon; tone: string }> = {
+  on_review: { label: "prReadyForReview", icon: GitBranch, tone: "border-app-review/30 text-app-review" },
+  pr_draft: { label: "prDraft", icon: GitPullRequest, tone: "border-app-review/30 text-app-review" },
+  pr_ready: { label: "prReady", icon: GitPullRequest, tone: "border-app-review/30 text-app-review" },
+  stopped: { label: "prStopped", icon: CircleSlash, tone: "border-app-line/15 text-app-muted" },
 };
 
 /** Desktop RailPrDecisionStrip: the state pill ("#142 · Ready for review") and that state's actions. */
-function DeliveryStrip({ delivery, act }: { delivery: Delivery; act: (type: "createPr" | "publish" | "verify" | "continue" | "discard") => void }) {
+function DeliveryStrip({
+  delivery,
+  act,
+  t,
+}: {
+  delivery: Delivery;
+  act: (type: "createPr" | "publish" | "verify" | "continue" | "discard") => void;
+  t: RailsText;
+}) {
   const pill = STAGE_PILL[delivery.stage];
   const Icon = pill.icon;
   const more = (
@@ -535,15 +722,15 @@ function DeliveryStrip({ delivery, act }: { delivery: Delivery; act: (type: "cre
         <Icon className="h-3 w-3" aria-hidden="true" />
         <span className="tabular-nums">{delivery.specs.map((id) => `#${id}`).join(", ")}</span>
         <span aria-hidden="true">·</span>
-        {pill.label}
+        <span>{t[pill.label]}</span>
       </span>
       {delivery.stage === "on_review" && (
         <>
           <span className="inline-flex items-center gap-1 rounded-md border border-app-primary/40 bg-app-primary/10 px-2 py-0.5 text-[11px] font-medium text-app-primary" aria-hidden="true">
-            <Eye className="h-3 w-3" /> Review
+            <Eye className="h-3 w-3" /> {t.prOpenReview}
           </span>
           <button type="button" onClick={() => act("createPr")} className={cn(stripOutline, focusRing)}>
-            <GitPullRequest className="h-3 w-3" aria-hidden="true" /> Create PR
+            <GitPullRequest className="h-3 w-3" aria-hidden="true" /> {t.prCreate}
           </button>
           {more}
         </>
@@ -552,7 +739,7 @@ function DeliveryStrip({ delivery, act }: { delivery: Delivery; act: (type: "cre
         <>
           {link}
           <button type="button" onClick={() => act("publish")} className={cn(stripPrimary, focusRing)}>
-            Publish
+            {t.prPublish}
           </button>
           {more}
         </>
@@ -561,7 +748,7 @@ function DeliveryStrip({ delivery, act }: { delivery: Delivery; act: (type: "cre
         <>
           {link}
           <button type="button" onClick={() => act("verify")} className={cn(stripPrimary, focusRing)}>
-            Verify PR
+            {t.prVerify}
           </button>
           {more}
         </>
@@ -569,18 +756,16 @@ function DeliveryStrip({ delivery, act }: { delivery: Delivery; act: (type: "cre
       {delivery.stage === "stopped" && (
         <>
           <button type="button" onClick={() => act("continue")} className={cn(stripPrimary, focusRing)}>
-            <Play className="h-3 w-3" aria-hidden="true" /> Continue
+            <Play className="h-3 w-3" aria-hidden="true" /> {t.prContinue}
           </button>
           <button
             type="button"
             onClick={() => act("discard")}
             className={cn("rounded-md px-2 py-0.5 text-xs text-app-muted transition-colors hover:bg-app-danger/10 hover:text-app-danger", focusRing)}
           >
-            Discard
+            {t.prDiscard}
           </button>
-          <p className="basis-full text-[11px] leading-4 text-app-muted">
-            You stopped this run before it delivered. Continue picks it up where it stopped, or discard this card.
-          </p>
+          <p className="basis-full text-[11px] leading-4 text-app-muted">{t.prStoppedHint}</p>
         </>
       )}
     </div>
@@ -596,10 +781,11 @@ interface LaunchAllDialogProps {
   focus: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  t: RailsText;
 }
 
 /** Desktop LaunchAllDialog: what a parallel launch means, then "Launch N rails". */
-function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel }: LaunchAllDialogProps) {
+function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel, t }: LaunchAllDialogProps) {
   const confirm = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -643,10 +829,10 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel }: L
           </span>
           <div className="min-w-0">
             <h4 id="rails-demo-launch-all-title" className="text-sm font-semibold">
-              Launch all rails
+              {t.dialogTitle}
             </h4>
             <p id="rails-demo-launch-all-count" className="mt-0.5 text-xs tabular-nums text-app-muted">
-              {`${railCount} ${railCount === 1 ? "rail" : "rails"} · ${specCount} ${specCount === 1 ? "spec" : "specs"}`}
+              {`${plural(t, "dialogRailsCount", railCount)} · ${plural(t, "dialogSpecsCount", specCount)}`}
             </p>
           </div>
         </div>
@@ -654,20 +840,19 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel }: L
           <li className={point}>
             <GitBranch className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-info" aria-hidden="true" />
             <span>
-              <span className={strong}>Parallel &amp; isolated.</span> Each rail runs in its own git worktree — concurrent launches never collide.
+              <span className={strong}>{t.dialogIsolationTitle}</span> {t.dialogIsolationBody}
             </span>
           </li>
           <li className={point}>
             <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-violet" aria-hidden="true" />
             <span>
-              <span className={strong}>{`${railCount} AI ${railCount === 1 ? "pipeline" : "pipelines"}.`}</span> One launch per rail, each with its configured
-              mode, engine and profile.
+              <span className={strong}>{plural(t, "dialogPipelinesTitle", railCount)}</span> {t.dialogPipelinesBody}
             </span>
           </li>
           <li className={point}>
             <DollarSign className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-warning" aria-hidden="true" />
             <span>
-              <span className={strong}>Multiplied cost.</span> Every rail spawns its own AI run — spend scales with the number of rails.
+              <span className={strong}>{t.dialogCostTitle}</span> {t.dialogCostBody}
             </span>
           </li>
         </ul>
@@ -678,7 +863,7 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel }: L
             onClick={onCancel}
             className={cn("h-8 rounded-md px-3 text-xs font-medium text-app-muted transition-colors hover:bg-app-line/10 hover:text-app-fg", focusRing)}
           >
-            Cancel
+            {t.dialogCancel}
           </button>
           <button
             ref={confirm}
@@ -689,7 +874,7 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel }: L
               focusRing,
             )}
           >
-            {`Launch ${railCount} ${railCount === 1 ? "rail" : "rails"}`}
+            {plural(t, "dialogLaunch", railCount)}
             <kbd className="hidden items-center rounded border border-app-bg/30 bg-app-bg/15 px-1 font-sans text-xs font-medium leading-4 sm:inline-flex" aria-hidden="true">
               ⌘↵
             </kbd>
@@ -703,7 +888,14 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel }: L
 /* ---------- the demo ---------- */
 
 export default function RailsDemo() {
-  const { ref, state, act, dispatch, reducedMotion } = useScriptedDemo(reducer, INITIAL, SCRIPT);
+  const t = useReplicaText(en, loaders);
+  const { world, reportRun } = useDemoWorld();
+  // The board opens as the world stands at mount; what happens here afterwards is reported, not re-read.
+  const [{ initial, script, known }] = useState(() => {
+    const initial = hydrate(world);
+    return { initial, script: buildScript(initial, world), known: world.runs };
+  });
+  const { ref, state, act, dispatch, reducedMotion } = useScriptedDemo(reducer, initial, script);
   const [dragging, setDragging] = useState<number | null>(null);
   const [overRail, setOverRail] = useState<number | null>(null);
   const [overGrid, setOverGrid] = useState(false);
@@ -721,12 +913,38 @@ export default function RailsDemo() {
   const triggerEls = useRef(new Map<number, HTMLButtonElement>());
   const railCardEls = useRef(new Map<number, HTMLElement>());
   const positions = useRef(new Map<number, Box>());
-  const prevRailSpecs = useRef<number[][]>(INITIAL.rails.map((rail) => rail.specs));
+  const prevRailSpecs = useRef<number[][]>(initial.rails.map((rail) => rail.specs));
   const launchAllButton = useRef<HTMLButtonElement>(null);
   const noFlight = useRef(new Set<number>());
   const flightKey = useRef(0);
 
-  const anyRunning = state.rails.some((rail) => rail.status === "running");
+  // Every transition on this board goes to the world: launch, settle to review, PR created,
+  // published, merged, stopped, continued, discarded, back to Specs.
+  const reported = useRef<Map<number, WorldRun> | null>(null);
+  useEffect(() => {
+    if (reported.current === null) {
+      // The hydrated board is what the world already says (a run may sit on another rail than it asked for).
+      reported.current = new Map(Object.entries(known).map(([id, run]) => [Number(id), run]));
+      return;
+    }
+    const before = reported.current;
+    const now = boardRuns(state);
+    const next = new Map<number, WorldRun>();
+    for (const spec of SPECS) {
+      const was = before.get(spec.id);
+      const is = now.get(spec.id);
+      if (!is) {
+        if (was) reportRun(spec.id, null);
+        continue;
+      }
+      const run: WorldRun = { state: is.state, rail: is.rail ?? was?.rail ?? 1, ...(was?.provider ? { provider: was.provider } : {}) };
+      next.set(spec.id, run);
+      if (!was || was.state !== run.state || was.rail !== run.rail) reportRun(spec.id, run);
+    }
+    reported.current = next;
+  }, [state, known, reportRun]);
+
+  const anyRunning = state.rails.some((rail) => rail.status === "running" && !rail.held);
   useInterval(() => dispatch({ type: "tick", ms: TICK_MS }), TICK_MS, anyRunning);
 
   const toastId = state.toast?.id ?? 0;
@@ -863,14 +1081,14 @@ export default function RailsDemo() {
     if (rail >= 0 && id !== null) act({ type: "unassign", rail, spec: id });
   };
 
-  const running = state.rails.filter((rail) => rail.status === "running").length;
+  const running = state.rails.filter((rail) => rail.status === "running" && !rail.held).length;
+  const paused = state.rails.filter((rail) => rail.status === "running" && rail.held).length;
   // "Ready" is what Launch all would start right now.
   const ready = state.rails.filter(canLaunch).length;
   const launchable = ready > 0;
-  const launchAllTitle = launchable
-    ? "Launch every ready rail in parallel — each run is isolated in its own git worktree"
-    : "No rail is ready. Drag a spec onto a rail, or press M on a focused card.";
+  const launchAllTitle = launchable ? t.railsLaunchAllTitle : t.railsLaunchAllNoneReady;
   const toast = state.toast && state.toast.id !== hiddenToast ? state.toast : null;
+  const toastText = useMemo(() => (toast ? toastCopy(t, toast) : null), [t, toast]);
   const launching = state.rails.filter(canLaunch);
   const openLaunchAll = () => {
     setDialogFocus(true);
@@ -883,46 +1101,52 @@ export default function RailsDemo() {
   };
 
   return (
-    <div ref={ref} role="region" aria-label="Interactive Specrails board: move specs onto rails and launch them" className="relative">
+    <div ref={ref} role="region" aria-label={t.regionLabel} className="relative">
       <AppWindow view="board">
         <div className="flex flex-col md:h-[524px] md:flex-row">
           {/* ---------------- Specs ---------------- */}
-          <section aria-label="Specs" className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <section aria-label={t.specsTitle} className="flex min-h-0 min-w-0 flex-1 flex-col">
             <header className="shrink-0 border-b border-app-line/10">
               <div className="flex h-12 items-center gap-2 px-3 sm:px-4">
                 <FileText className="h-4 w-4 shrink-0 text-app-muted" aria-hidden="true" />
-                <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">Specs</h3>
+                <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">{t.specsTitle}</h3>
                 <span
-                  className="relative hidden h-8 min-w-0 max-w-[320px] flex-1 items-center rounded-md border border-app-line/15 bg-app-line/5 pl-8 pr-7 text-xs text-app-muted sm:flex md:hidden"
+                  className="relative hidden h-8 min-w-0 max-w-[320px] flex-1 items-center rounded-md border border-app-line/15 bg-app-line/5 pl-8 pr-7 text-xs text-app-muted sm:flex md:hidden lg:flex"
                   aria-hidden="true"
                 >
                   <Search className="absolute left-2.5 h-3.5 w-3.5" />
-                  <span className="truncate">Search specs</span>
+                  <span className="truncate">{t.searchSpecs}</span>
                   <kbd className="absolute right-2 rounded border border-app-line/15 px-1 font-mono text-xs leading-4">/</kbd>
                 </span>
                 <span className="min-w-0 flex-1" aria-hidden="true" />
                 <span className={cn(toolbarButton, "px-2")} aria-hidden="true">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                 </span>
-                <span className={cn(toolbarButton, "hidden w-8 sm:inline-flex md:hidden")} aria-hidden="true">
+                <span className={cn(toolbarButton, "hidden w-8 sm:inline-flex md:hidden lg:inline-flex")} aria-hidden="true">
                   <ArrowDownUp className="h-3.5 w-3.5" />
                 </span>
-                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-app-primary px-3 text-xs font-semibold text-app-bg" aria-hidden="true">
-                  <Plus className="h-3.5 w-3.5" /> New spec
+                <span
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-app-primary px-3 text-xs font-semibold text-app-bg"
+                  aria-hidden="true"
+                >
+                  <Plus className="h-3.5 w-3.5" /> {t.newSpec}
                 </span>
               </div>
               <div className="flex h-10 items-center px-3 sm:px-4">
-                <div className="inline-flex max-w-full items-center gap-0.5 rounded-lg border border-app-line/15 bg-app-line/5 p-0.5 text-xs font-medium" aria-label="Filter by status">
+                <div
+                  className="inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-lg border border-app-line/15 bg-app-line/5 p-0.5 text-xs font-medium"
+                  aria-label={t.filterAria}
+                >
                   <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-app-segment px-2.5 text-app-fg shadow-sm ring-1 ring-app-line/15">
-                    Active <span className="font-normal tabular-nums text-app-muted">{SPECS.length - state.done.length}</span>
+                    {t.filterActive} <span className="font-normal tabular-nums text-app-muted">{SPECS.length - state.done.length}</span>
                   </span>
                   <span className="inline-flex h-7 items-center gap-1.5 px-2.5 text-app-muted">
-                    All <span className="font-normal tabular-nums">{BASE_ALL}</span>
+                    {t.filterAll} <span className="font-normal tabular-nums">{BASE_ALL}</span>
                   </span>
                   <span className="mx-0.5 h-4 w-px shrink-0 bg-app-line/15" aria-hidden="true" />
                   <span className="inline-flex h-7 items-center gap-1.5 px-2.5 text-app-muted">
                     <CheckCircle2 className="h-3 w-3 text-app-success" aria-hidden="true" />
-                    Done
+                    {t.filterDone}
                     <span
                       key={state.done.length}
                       aria-live="polite"
@@ -934,8 +1158,8 @@ export default function RailsDemo() {
                       {BASE_DONE + state.done.length}
                     </span>
                   </span>
-                  <span className="hidden h-7 items-center gap-1.5 px-2.5 text-app-muted sm:inline-flex md:hidden" aria-hidden="true">
-                    More <ChevronDown className="h-3.5 w-3.5" />
+                  <span className="hidden h-7 items-center gap-1.5 px-2.5 text-app-muted sm:inline-flex md:hidden lg:inline-flex" aria-hidden="true">
+                    {t.filterMore} <ChevronDown className="h-3.5 w-3.5" />
                   </span>
                 </div>
               </div>
@@ -955,18 +1179,16 @@ export default function RailsDemo() {
               {gridSpecs.length === 0 ? (
                 <div className="flex h-40 flex-col items-center justify-center text-center text-app-muted motion-safe:animate-in motion-safe:fade-in">
                   <FileText className="mb-3 h-8 w-8 opacity-20" aria-hidden="true" />
-                  <p className="text-sm">{overGrid ? "Drop here" : onRail.size > 0 ? "Every spec is on a rail" : "No active specs"}</p>
-                  {!overGrid && onRail.size > 0 && (
-                    <p className="mt-1 text-xs">
-                      {onRail.size === 1 ? "1 spec is in the Rails column." : `${onRail.size} specs are in the Rails column.`}
-                    </p>
-                  )}
+                  <p className="text-sm">{overGrid ? t.boardDropHere : onRail.size > 0 ? t.boardAllOnRails : t.boardNoActive}</p>
+                  {!overGrid && onRail.size > 0 && <p className="mt-1 text-xs">{plural(t, "boardAllOnRailsHint", onRail.size)}</p>}
                 </div>
               ) : (
-                <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-1">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
                   {gridSpecs.map((spec, index) => {
                     const menuOpen = menuFor === spec.id;
                     const reviewing = onReview(state.rails, spec.id);
+                    const title = specTitle(t, spec);
+                    const moveLabel = fmt(t.ariaMoveSpec, { id: spec.id });
                     return (
                       <li
                         key={spec.id}
@@ -977,9 +1199,11 @@ export default function RailsDemo() {
                         draggable={!reviewing}
                         onDragStart={(event) => onCardDragStart(event, spec.id)}
                         onDragEnd={onDragEnd}
-                        aria-label={`Spec #${spec.id}: ${spec.title}, ${reviewing ? "on review" : `${spec.priority} priority`}`}
+                        aria-label={`${fmt(t.cardSpecLabel, { id: spec.id })}: ${title}, ${
+                          reviewing ? t.statusOnReview : fmt(t.ariaPriority, { priority: t[`priority_${spec.priority}`] })
+                        }`}
                         className={cn(
-                          "group relative flex h-[128px] flex-col gap-2 rounded-xl border border-app-line/10 bg-app-card p-3 transition-[border-color,opacity,box-shadow] duration-150 md:h-[116px]",
+                          "group relative flex min-h-[128px] flex-col gap-2 rounded-xl border border-app-line/10 bg-app-card p-3 transition-[border-color,opacity,box-shadow] duration-150 md:min-h-[116px]",
                           "hover:border-app-info/40 hover:shadow-md motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300",
                           !reviewing && "cursor-grab active:cursor-grabbing",
                           dragging === spec.id && "opacity-40",
@@ -989,20 +1213,20 @@ export default function RailsDemo() {
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-mono text-[11px] tabular-nums text-app-muted">#{spec.id}</span>
                           {reviewing ? (
-                            <span className="inline-flex h-5 items-center gap-1.5 rounded-full border border-app-review/30 px-1.5 text-[11px] font-medium text-app-review motion-safe:animate-in motion-safe:fade-in">
+                            <span className="inline-flex h-5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-app-review/30 px-1.5 text-[11px] font-medium text-app-review motion-safe:animate-in motion-safe:fade-in">
                               <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                              On review
+                              {t.statusOnReview}
                             </span>
                           ) : (
-                            <PriorityBadge priority={spec.priority} />
+                            <PriorityBadge priority={spec.priority} t={t} />
                           )}
                         </div>
-                        <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-app-fg">{spec.title}</p>
+                        <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-app-fg">{title}</p>
                         <div className="mt-auto flex min-h-[29px] flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-app-line/10 pt-1 text-xs font-medium">
                           {!reviewing && (
                             <>
                               <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-1 text-app-primary">
-                                <MessageSquare className="h-2.5 w-2.5" aria-hidden="true" /> Continue editing
+                                <MessageSquare className="h-2.5 w-2.5" aria-hidden="true" /> {t.cardContinueEditing}
                               </span>
                               <button
                                 type="button"
@@ -1012,7 +1236,7 @@ export default function RailsDemo() {
                                 }}
                                 aria-haspopup="menu"
                                 aria-expanded={menuOpen}
-                                aria-label={`Move #${spec.id} to a rail`}
+                                aria-label={moveLabel}
                                 onClick={() => {
                                   act({ type: "interact" });
                                   setMenuFor(menuOpen ? null : spec.id);
@@ -1022,7 +1246,7 @@ export default function RailsDemo() {
                                   focusRing,
                                 )}
                               >
-                                Move to rail <ArrowRight className="h-2.5 w-2.5" aria-hidden="true" />
+                                {t.cardMoveToRail} <ArrowRight className="h-2.5 w-2.5" aria-hidden="true" />
                               </button>
                             </>
                           )}
@@ -1033,6 +1257,7 @@ export default function RailsDemo() {
                             rails={state.rails}
                             openUp={index >= 2 && index >= gridSpecs.length - 2}
                             onClose={closeMenu}
+                            t={t}
                             onPick={(rail) => {
                               setMenuFor(null);
                               act({ type: "assign", spec: spec.id, rail });
@@ -1049,23 +1274,23 @@ export default function RailsDemo() {
 
           {/* ---------------- Rails ---------------- */}
           <section
-            aria-label="Rails"
+            aria-label={t.railsTitle}
             className="flex min-h-0 shrink-0 flex-col border-t border-app-line/10 bg-app-bg md:w-[280px] md:border-l md:border-t-0 xl:w-[300px]"
           >
             <header className="shrink-0 border-b border-app-line/10">
               <div className="flex h-12 items-center gap-2 px-4">
                 <Layers className="h-4 w-4 shrink-0 text-app-muted" aria-hidden="true" />
-                <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">Rails</h3>
+                <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">{t.railsTitle}</h3>
                 <span className="min-w-0 flex-1" aria-hidden="true" />
-                <span className={cn(toolbarButton, "px-2.5 md:w-8 md:px-0")} aria-hidden="true">
+                <span className={cn(toolbarButton, "w-8 sm:w-auto sm:px-2.5 md:w-8 md:px-0")} aria-hidden="true">
                   <Plus className="h-3.5 w-3.5" />
-                  <span className="md:hidden">Add rail</span>
+                  <span className="hidden whitespace-nowrap sm:inline md:hidden">{t.railsAddRail}</span>
                 </span>
                 <span className="group relative">
                   <button
                     type="button"
                     ref={launchAllButton}
-                    aria-label="Launch all"
+                    aria-label={t.railsLaunchAll}
                     aria-haspopup="dialog"
                     disabled={!launchable}
                     onClick={openLaunchAll}
@@ -1081,7 +1306,7 @@ export default function RailsDemo() {
                   >
                     <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
                     <span className="md:hidden" aria-hidden="true">
-                      Launch all
+                      {t.railsLaunchAll}
                     </span>
                     {ready > 0 && (
                       <span
@@ -1107,16 +1332,22 @@ export default function RailsDemo() {
                 {running > 0 && (
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-app-fg">
                     <LiveDot tone="info" live={!reducedMotion} small />
-                    {`${running} running`}
+                    {plural(t, "summaryRunning", running)}
+                  </span>
+                )}
+                {paused > 0 && (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-app-fg">
+                    <LiveDot tone="warning" live={false} small />
+                    {plural(t, "summaryPaused", paused)}
                   </span>
                 )}
                 {ready > 0 && (
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-app-fg">
                     <span className="h-1.5 w-1.5 rounded-full border border-app-muted" aria-hidden="true" />
-                    {`${ready} ready`}
+                    {plural(t, "summaryReady", ready)}
                   </span>
                 )}
-                <span className="whitespace-nowrap">{`${state.rails.length} rails`}</span>
+                <span className="whitespace-nowrap">{plural(t, "summaryTotal", state.rails.length)}</span>
               </div>
             </header>
             <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 py-3">
@@ -1124,16 +1355,16 @@ export default function RailsDemo() {
                 const specs = rail.specs.map((id) => SPEC_BY_ID.get(id)).filter((spec): spec is Spec => spec !== undefined);
                 const isOver = overRail === i;
                 const droppable = dragging !== null && !rail.specs.includes(dragging);
-                const label = `Rail ${i + 1}`;
+                const label = railName(t, i);
                 const isRunning = rail.status === "running";
-                const loop = LOOPS.find((entry) => entry.name === rail.loop) ?? LOOPS[0];
+                const loopDescription = t[`loopDescription_${rail.loop}`];
                 const playTitle = isRunning
-                  ? "Stop"
+                  ? t.controlsStop
                   : rail.delivery
-                    ? `${label} has a delivery waiting for your review`
+                    ? fmt(t.prDecisionPending, { rail: i + 1 })
                     : specs.length > 0
-                      ? "Play"
-                      : "Add specs to this rail first";
+                      ? t.controlsPlay
+                      : t.controlsAddSpecsFirst;
                 return (
                   <div
                     key={i}
@@ -1154,11 +1385,20 @@ export default function RailsDemo() {
                       <div className="flex items-center justify-between gap-2 px-3 py-1.5">
                         <div className="flex min-w-0 items-center gap-2">
                           <GripVertical className="-ml-1 h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
-                          <RailLamp status={rail.status} live={!reducedMotion} />
+                          <RailLamp status={rail.status} held={rail.held} live={!reducedMotion} t={t} />
                           <span className="truncate text-xs font-medium text-app-fg">{label}</span>
                           {specs.length > 0 && (
                             <span className="rounded-full bg-app-line/10 px-1.5 py-0.5 text-[11px] leading-none tabular-nums text-app-muted">
                               {specs.length}
+                            </span>
+                          )}
+                          {isRunning && rail.held && (
+                            <span
+                              className="min-w-0 truncate rounded-full border border-app-warning/30 px-1.5 py-0.5 text-[11px] font-medium leading-none text-app-warning"
+                              title={t.heldTooltip}
+                              aria-hidden="true"
+                            >
+                              {t.heldLabel}
                             </span>
                           )}
                         </div>
@@ -1168,12 +1408,12 @@ export default function RailsDemo() {
                               className="inline-flex h-6 items-center gap-1 rounded-md border border-app-info/20 bg-app-info/5 px-2 text-[11px] font-semibold text-app-info"
                               aria-hidden="true"
                             >
-                              <ScrollText className="h-3 w-3" /> Log
+                              <ScrollText className="h-3 w-3" /> {t.controlsLog}
                             </span>
                           )}
                           <button
                             type="button"
-                            aria-label={isRunning ? `Stop ${label}` : `Launch ${label}`}
+                            aria-label={fmt(isRunning ? t.ariaStopRail : t.ariaLaunchRail, { rail: label })}
                             title={playTitle}
                             disabled={!isRunning && !canLaunch(rail)}
                             onClick={() => act(isRunning ? { type: "stop", rail: i } : { type: "launch", rail: i })}
@@ -1194,20 +1434,27 @@ export default function RailsDemo() {
                       </div>
 
                       {!isRunning && specs.length > 0 && (
-                        <p className="flex items-center gap-1 px-3.5 pb-1.5 text-[11px] tabular-nums text-app-muted">
-                          <Clock3 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          Usually 6–9 min for runs like this{specs.length > 1 && " (per spec)"}
+                        <p className="flex items-start gap-1 px-3.5 pb-1.5 text-[11px] leading-4 tabular-nums text-app-muted">
+                          <Clock3 className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span>
+                            {fmt(t.forecastUsuallyTime, { time: fmt(t.forecastMinutesRange, { low: 6, high: 9 }) })}
+                            {specs.length > 1 && ` (${t.forecastPerSpec})`}
+                          </span>
                         </p>
                       )}
 
                       {isRunning && (
                         <>
-                          <RailTrack running={!reducedMotion} progress={reducedMotion ? rail.progress : undefined} className="mx-3 mb-1" />
-                          <p className="px-3 pb-1.5 text-[11px] tabular-nums text-app-muted">{execInfo(rail.progress)}</p>
+                          <RailTrack
+                            running={!reducedMotion && !rail.held}
+                            progress={reducedMotion || rail.held ? rail.progress : undefined}
+                            className="mx-3 mb-1"
+                          />
+                          <p className="px-3 pb-1.5 text-[11px] tabular-nums text-app-muted">{execInfo(t, rail.progress, rail.held)}</p>
                         </>
                       )}
 
-                      {rail.delivery && <DeliveryStrip key={rail.delivery.stage} delivery={rail.delivery} act={(type) => act({ type, rail: i })} />}
+                      {rail.delivery && <DeliveryStrip key={rail.delivery.stage} delivery={rail.delivery} act={(type) => act({ type, rail: i })} t={t} />}
 
                       {!isRunning && (
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-app-line/10 bg-app-bg/20 px-3 py-1.5">
@@ -1217,8 +1464,8 @@ export default function RailsDemo() {
                               <Info className="mr-1.5 h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
                               <span className="relative min-w-0">
                                 <select
-                                  aria-label={`${label} loop`}
-                                  title="Loop — run a published automation loop against the rail's specs"
+                                  aria-label={fmt(t.ariaRailLoop, { rail: label })}
+                                  title={t.controlsLoopTitle}
                                   value={rail.loop}
                                   onChange={(event) => act({ type: "setLoop", rail: i, loop: event.target.value as Loop })}
                                   className={cn(
@@ -1226,17 +1473,17 @@ export default function RailsDemo() {
                                     focusRing,
                                   )}
                                 >
-                                  <optgroup label="Built-in">
+                                  <optgroup label={t.controlsBuiltIn}>
                                     {LOOPS.filter((entry) => !entry.custom).map((entry) => (
-                                      <option key={entry.name} value={entry.name}>
-                                        {entry.name}
+                                      <option key={entry.id} value={entry.id}>
+                                        {t[`loopName_${entry.id}`]}
                                       </option>
                                     ))}
                                   </optgroup>
-                                  <optgroup label="Custom loops">
+                                  <optgroup label={t.controlsCustomLoops}>
                                     {LOOPS.filter((entry) => entry.custom).map((entry) => (
-                                      <option key={entry.name} value={entry.name}>
-                                        {entry.name}
+                                      <option key={entry.id} value={entry.id}>
+                                        {t[`loopName_${entry.id}`]}
                                       </option>
                                     ))}
                                   </optgroup>
@@ -1244,15 +1491,15 @@ export default function RailsDemo() {
                                 <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-app-muted" aria-hidden="true" />
                               </span>
                             </div>
-                            <p className="max-w-[200px] truncate text-[11px] text-app-muted" title={loop.description}>
-                              {loop.description}
+                            <p className="max-w-[200px] truncate text-[11px] text-app-muted" title={loopDescription}>
+                              {loopDescription}
                             </p>
                           </div>
                           <span
-                            className="inline-flex h-5 shrink-0 items-center gap-1 self-start rounded border border-app-line/15 px-1.5 text-[11px] text-app-muted md:mt-1"
+                            className="inline-flex h-5 shrink-0 items-center gap-1 self-start whitespace-nowrap rounded border border-app-line/15 px-1.5 text-[11px] text-app-muted md:mt-1"
                             aria-hidden="true"
                           >
-                            <GitPullRequest className="h-3 w-3" /> New PR
+                            <GitPullRequest className="h-3 w-3" /> {t.targetPrNew}
                           </span>
                         </div>
                       )}
@@ -1276,12 +1523,13 @@ export default function RailsDemo() {
                             isOver ? "border-app-info/60 text-app-info" : droppable ? "border-app-info/35 text-app-info" : "border-app-line/15 text-app-muted",
                           )}
                         >
-                          <span className="select-none">{isOver ? "Drop here" : droppable ? "Drop on this rail" : "Drop a spec onto this rail"}</span>
+                          <span className="select-none">{isOver ? t.rowDropHere : droppable ? t.rowDropOnThisRail : t.rowDropHint}</span>
                         </div>
                       )}
                       {specs.map((spec) => {
                         const menuOpen = railMenu === spec.id && !isRunning;
                         const toggleMenu = () => !isRunning && setRailMenu(menuOpen ? null : spec.id);
+                        const title = specTitle(t, spec);
                         return (
                           <div key={spec.id} className="relative">
                             <div
@@ -1294,7 +1542,9 @@ export default function RailsDemo() {
                               tabIndex={0}
                               aria-haspopup={isRunning ? undefined : "menu"}
                               aria-expanded={isRunning ? undefined : menuOpen}
-                              aria-label={`Spec #${spec.id}: ${spec.title}, ${spec.priority} priority, on ${label}`}
+                              aria-label={`${fmt(t.cardSpecLabel, { id: spec.id })}: ${title}, ${fmt(t.ariaPriority, {
+                                priority: t[`priority_${spec.priority}`],
+                              })}, ${fmt(t.ariaOnRail, { rail: label })}`}
                               draggable={!isRunning}
                               onDragStart={(event) => onCardDragStart(event, spec.id)}
                               onDragEnd={onDragEnd}
@@ -1323,16 +1573,16 @@ export default function RailsDemo() {
                               )}
                             >
                               <span className="shrink-0 font-mono text-[11px] text-app-fg">#{spec.id}</span>
-                              <span className="min-w-0 flex-1 truncate text-[13px] text-app-fg" title={spec.title}>
-                                {spec.title}
+                              <span className="min-w-0 flex-1 truncate text-[13px] text-app-fg" title={title}>
+                                {title}
                               </span>
-                              <PriorityBadge priority={spec.priority} />
+                              <PriorityBadge priority={spec.priority} t={t} />
                             </div>
                             {menuOpen && (
                               <div
                                 role="menu"
                                 data-rail-menu
-                                aria-label={`Spec #${spec.id} actions`}
+                                aria-label={fmt(t.ariaSpecActions, { id: spec.id })}
                                 onKeyDown={(event) => {
                                   if (event.key === "Escape" || event.key === "Tab") {
                                     if (event.key === "Escape") event.preventDefault();
@@ -1353,7 +1603,7 @@ export default function RailsDemo() {
                                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-app-warning transition-colors hover:bg-app-warning/10 focus-visible:bg-app-warning/10 focus-visible:outline-none"
                                 >
                                   <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-                                  Move to Specs
+                                  {t.rowMoveToSpecs}
                                 </button>
                               </div>
                             )}
@@ -1368,7 +1618,7 @@ export default function RailsDemo() {
           </section>
         </div>
       </AppWindow>
-      {toast && (
+      {toast && toastText && (
         <div
           key={toast.id}
           role="status"
@@ -1378,8 +1628,8 @@ export default function RailsDemo() {
             toast.error ? "border-app-danger/40" : "border-app-line/15",
           )}
         >
-          <p className={cn("font-medium", toast.error && "text-app-danger")}>{toast.text}</p>
-          {toast.description && <p className="mt-0.5 text-app-muted">{toast.description}</p>}
+          <p className={cn("font-medium", toast.error && "text-app-danger")}>{toastText.text}</p>
+          {toastText.description && <p className="mt-0.5 text-app-muted">{toastText.description}</p>}
         </div>
       )}
       {state.confirmingLaunchAll && (
@@ -1389,10 +1639,11 @@ export default function RailsDemo() {
           focus={dialogFocus}
           onConfirm={() => closeLaunchAll({ type: "launchAll" })}
           onCancel={() => closeLaunchAll({ type: "cancelLaunchAll" })}
+          t={t}
         />
       )}
       {flights.map((flight) => (
-        <FlyingCard key={flight.key} flight={flight} onDone={landFlight} />
+        <FlyingCard key={flight.key} flight={flight} onDone={landFlight} t={t} />
       ))}
     </div>
   );

@@ -1,5 +1,7 @@
 import { act, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import LoopsDemo from "@/components/demos/LoopsDemo";
+import { DemoWorldProvider } from "@/components/demos/world";
+import { I18nProvider } from "@/lib/i18n";
 
 function tick(ms: number) {
   act(() => {
@@ -218,5 +220,58 @@ describe("LoopsDemo", () => {
     tick(2000);
     fireEvent.click(screen.getByRole("button", { name: /restart run/i }));
     expect(screen.getByText(/Running · iter 1/)).toBeInTheDocument();
+  });
+
+  it("behaves the same under a shared world: it has no project data to hydrate", () => {
+    render(
+      <DemoWorldProvider>
+        <LoopsDemo />
+      </DemoWorldProvider>,
+    );
+    expect(screen.getByText("68 nodes")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Implement" }));
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+  });
+});
+
+describe("LoopsDemo in the site's language", () => {
+  beforeEach(() => {
+    window.localStorage.setItem("specrails-web:language", "es");
+  });
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("shows the list and the builder with the app's Spanish strings", async () => {
+    render(
+      <I18nProvider>
+        <LoopsDemo />
+      </I18nProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Integrados" })).toBeInTheDocument();
+    expect(screen.getByText("Bucles de automatización reutilizables — compartidos entre todos tus proyectos.")).toBeInTheDocument();
+    expect(screen.getByText("68 nodos")).toBeInTheDocument();
+    expect(screen.getByText("Arreglar CI del PR")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Plantillas" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Pruebas/ })).toBeInTheDocument();
+
+    /* The gallery searches the translated names. */
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar plantillas…" }), { target: { value: "cobertura" } });
+    expect(screen.getByText("Subir cobertura")).toBeInTheDocument();
+    expect(screen.queryByText("Ship & Green")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Editar Implementar" }));
+    expect(screen.getByRole("textbox", { name: "Nombre del loop" })).toHaveValue("Implementar");
+    expect(screen.getByRole("note")).toHaveTextContent(/^Loop integrado\./);
+    /* Piece names follow the app; the names given to steps and their params are data. */
+    expect(screen.getByRole("button", { name: /^Paso Validar OpenSpec/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Paso Fixer: correct" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Añadir nodo" })).toHaveTextContent("Control de flujo");
+    expect(screen.getByText("Listo")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ejecutar loop" }));
+    expect(screen.getByText("En ejecución · iter 1")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Loop guardado");
   });
 });
