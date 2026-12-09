@@ -51,7 +51,7 @@ function Link({ sent }: { sent: number | null }) {
   // Side by side the phone is on the right; stacked it is above.
   usePulse(across, sent, fade("translate(-100%, 0)"), 700);
   usePulse(down, sent, fade("translate(0, 100%)"), 700);
-  const spark = "absolute rounded-full bg-app-info shadow-[0_0_10px_2px_hsl(var(--app-info)/0.6)]";
+  const spark = "absolute rounded-full bg-foreground shadow-[0_0_10px_2px_hsl(var(--foreground)/0.5)]";
   return (
     <span aria-hidden="true" className="pointer-events-none">
       <span className="absolute left-full top-1/2 hidden h-px w-8 bg-border md:block xl:w-10">
@@ -126,7 +126,7 @@ export function CompanionPair({ labels, tries, className }: CompanionPairProps) 
                   aria-pressed={active}
                   onClick={() => act({ type: "jump", moment })}
                   className={cn(
-                    "flex min-h-[4.5rem] w-full flex-col gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors duration-200",
+                    "flex min-h-[4.5rem] w-full flex-col short:min-h-11 short:justify-center short:py-2 gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors duration-200",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "border-foreground/40 bg-surface-2"
@@ -138,12 +138,12 @@ export function CompanionPair({ labels, tries, className }: CompanionPairProps) 
                     <span className="min-w-0 flex-1 text-pretty">{item.title}</span>
                     {mirror.decided[moment] ? (
                       <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-brand-cyan motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:duration-300"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:duration-300"
                         aria-hidden="true"
                       />
                     ) : null}
                   </span>
-                  <span className="text-pretty text-xs leading-snug text-muted-foreground">{item.line}</span>
+                  <span className="text-pretty text-xs leading-snug text-muted-foreground short:sr-only">{item.line}</span>
                 </button>
               </li>
             );

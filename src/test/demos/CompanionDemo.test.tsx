@@ -73,10 +73,13 @@ describe("CompanionDemo", () => {
     click(t.createPr);
     const sheet = screen.getByRole("dialog", { name: t.confirmPrTitle });
     expect(within(sheet).getByText("specrails/rail-2-reset-rate-limit")).toBeInTheDocument();
-    fireEvent.click(within(sheet).getByRole("button", { name: t.createPr }));
+    // Desktop's preview of the decision: yes or cancel, as in the app.
+    fireEvent.click(within(sheet).getByRole("button", { name: t.confirmYes }));
 
     expect(screen.queryByRole("dialog", { name: t.confirmPrTitle })).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Pull request #41 opened");
+    // A delivery says what was done on its own decision dock, not in a toast.
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByRole("button", { name: t.backToMission })).toBeInTheDocument();
     expect(screen.getAllByText(t.prOpen).length).toBeGreaterThan(0);
 
     // Back on Home, the review no longer needs you.
@@ -98,7 +101,9 @@ describe("CompanionDemo", () => {
     expect(composer).toHaveValue("");
     expect(screen.getByText(t.queued)).toBeInTheDocument();
 
-    click(t.steerNow);
+    // A tap on the waiting bubble offers edit, steer now or remove.
+    click(t.queuedText);
+    fireEvent.click(within(screen.getByRole("dialog", { name: t.queued })).getByRole("button", { name: t.steerNow }));
     expect(screen.queryByText(t.queued)).not.toBeInTheDocument();
     expect(screen.getByText(t.queuedText)).toBeInTheDocument();
 
@@ -145,7 +150,7 @@ describe("CompanionDemo", () => {
       expect(screen.getByRole("button", { name: move })).toBeInTheDocument();
     }
     click(t.continue);
-    expect(screen.getByText(t.resumedTitle)).toBeInTheDocument();
+    expect(screen.getByText("Running check · step 3")).toBeInTheDocument();
     expect(screen.queryByText(t.stoppedAtCheck)).not.toBeInTheDocument();
   });
 

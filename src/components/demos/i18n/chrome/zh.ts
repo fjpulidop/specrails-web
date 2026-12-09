@@ -36,6 +36,15 @@ const zh: ChromeText = {
   gitDirty: "有未提交的更改",
   contextUsed: "已用上下文：{{percent}}%",
   effortMedium: "中",
+  workspaceTitle: "工作区",
+  workspaceJobs: "作业",
+  workspaceSpecs: "规格",
+  workspaceAnalytics: "分析",
+  workspaceBrowser: "浏览器",
+  workspaceTerminal: "终端",
+  workspaceFiles: "文件",
+  rightSidebarShow: "显示右侧边栏",
+  rightSidebarHide: "隐藏右侧边栏",
 };
 
 export default zh;

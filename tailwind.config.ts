@@ -13,6 +13,11 @@ export default {
       },
     },
     extend: {
+      screens: {
+        // A wide but low window (a laptop): the landing stage goes side by side
+        // so the app replica keeps a window's proportions above the fold.
+        short: { raw: "(min-width: 1024px) and (max-height: 999px)" },
+      },
       fontFamily: {
         sans: ["Inter", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
@@ -88,8 +93,8 @@ export default {
           danger: "hsl(var(--app-danger))",
           review: "hsl(var(--app-review))",
           violet: "hsl(var(--app-violet))",
+          chart: "hsl(var(--app-chart))",
           highlight: "hsl(var(--app-highlight))",
-          rail: "hsl(var(--app-rail))",
           segment: "hsl(var(--app-segment))",
           claude: "hsl(var(--app-claude))",
           high: "hsl(var(--app-high))",
@@ -103,6 +108,9 @@ export default {
           "surface-alt": "hsl(var(--companion-surface-alt))",
           primary: "hsl(var(--companion-primary))",
           "on-primary": "hsl(var(--companion-on-primary))",
+          "on-danger": "hsl(var(--companion-on-danger))",
+          "bg-deep": "hsl(var(--companion-bg-deep))",
+          mark: "hsl(var(--companion-mark))",
           secondary: "hsl(var(--companion-secondary))",
           success: "hsl(var(--companion-success))",
           warning: "hsl(var(--companion-warning))",
@@ -140,9 +148,15 @@ export default {
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        // Each step reads an override first: the app replicas set the Desktop
+        // client's own radius scale (6 / 6 / 10 / 14) on their window, so the
+        // same utilities give the app's corners inside a replica.
+        sm: "var(--replica-radius-sm, calc(var(--radius) - 4px))",
+        md: "var(--replica-radius-md, calc(var(--radius) - 2px))",
+        lg: "var(--replica-radius-lg, var(--radius))",
+        xl: "var(--replica-radius-xl, 0.75rem)",
+        "2xl": "var(--replica-radius-xl, 1rem)",
+        "3xl": "var(--replica-radius-xl, 1.5rem)",
         card: "var(--radius-card)",
         frame: "var(--radius-frame)",
         pill: "9999px",
@@ -178,17 +192,29 @@ export default {
           "0%": { opacity: "0", transform: "translateY(18px) scale(0.985)" },
           "100%": { opacity: "1", transform: "none" },
         },
-        // RailMark `rail-travel`: the pill fades in and glides along the rail.
-        // Same glide on the compositor: a track-wide carrier slides, the pill rides at its left.
-        "demo-rail-x": {
+        // Desktop `lamp-ring`: the soft 2s ring of a live status lamp.
+        "lamp-ring": {
+          "0%": { opacity: "0.5", transform: "scale(1)" },
+          "70%, 100%": { opacity: "0", transform: "scale(2.2)" },
+        },
+        // Desktop `rail-travel`: the pill fades in and travels the line (container-relative).
+        "rail-travel": {
           "0%": { transform: "translateX(0)", opacity: "0" },
           "12%": { opacity: "1" },
-          "100%": { transform: "translateX(calc(100% - 2.5rem))", opacity: "1" },
+          "100%": { transform: "translateX(calc(100cqw - 2rem))", opacity: "1" },
         },
-        "demo-rail": {
-          "0%": { left: "0%", opacity: "0" },
-          "12%": { opacity: "1" },
-          "100%": { left: "calc(100% - 2.5rem)", opacity: "1" },
+        // Desktop `mark-travel` / `mark-arrive`: the arrow cut runs through the pill
+        // (viewBox units), leaves right, re-enters left and settles: no seam.
+        "mark-travel": {
+          "0%": { transform: "translateX(0)", animationTimingFunction: "cubic-bezier(0.6, 0, 1, 0.5)" },
+          "30%": { transform: "translateX(230px)", animationTimingFunction: "steps(1, end)" },
+          "30.01%": { transform: "translateX(-280px)", animationTimingFunction: "cubic-bezier(0, 0.5, 0.35, 1)" },
+          "62%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(0)" },
+        },
+        "mark-arrive": {
+          "0%": { transform: "translateX(-280px)" },
+          "100%": { transform: "translateX(0)" },
         },
         // Companion replica: a short "haptic" nudge when a notification lands.
         "companion-buzz": {

@@ -15,9 +15,15 @@ function advance(ms: number, step = 50) {
   }
 }
 
+/** The "Start from a problem" starter writes the sample first message in the composer; Send sends it. */
+function sendFirst(starter = "Start from a problem", send = "Send") {
+  fireEvent.click(screen.getByRole("button", { name: starter }));
+  fireEvent.click(screen.getByRole("button", { name: send }));
+}
+
 /** Sends the suggested first message and waits for the Intent card. */
 function openIntentCard() {
-  fireEvent.click(screen.getByRole("button", { name: new RegExp(FIRST.replace(/[.]/g, "\\.")) }));
+  sendFirst();
   advance(1600);
 }
 
@@ -74,16 +80,21 @@ describe("IntentDemo", () => {
   it("renders the mission window idle, with a labelled root and a real composer", () => {
     render(<IntentDemo />);
     expect(screen.getByRole("group", { name: /interactive demo/i })).toBeInTheDocument();
-    expect(screen.getByText("Google sign-in + system theme")).toBeInTheDocument();
+    // A mission nobody has written in yet is "New mission": its title comes with its first turn.
+    expect(screen.queryByText("Google sign-in")).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText("What's the mission?")).toBeInTheDocument();
     expect(screen.getByText("What should ship next in my-saas-app?")).toBeInTheDocument();
+    expect(screen.getByText("5 to do")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reference a spec" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run an action" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start from a problem" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     expect(screen.queryByRole("region", { name: "Live runs" })).not.toBeInTheDocument();
   });
 
   it("sends the first message, thinks, and proposes an Intent card with two readings", () => {
     render(<IntentDemo />);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(FIRST.replace(/[.]/g, "\\.")) }));
+    sendFirst();
 
     const log = screen.getByRole("log", { name: "Mission conversation" });
     expect(within(log).getByText(FIRST)).toBeInTheDocument();
@@ -226,6 +237,10 @@ describe("IntentDemo", () => {
 
     fireEvent.click(within(code).getByRole("button", { name: "Close code" }));
     expect(screen.queryByRole("region", { name: "Code" })).not.toBeInTheDocument();
+
+    // As in the app, Files lives in the right sidebar, shown from the title bar.
+    expect(screen.queryByRole("button", { name: "Files" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show right sidebar" }));
     expect(screen.getByRole("button", { name: "Files" })).toHaveAttribute("aria-pressed", "false");
 
     fireEvent.click(screen.getByRole("button", { name: "Files" }));
@@ -295,7 +310,9 @@ describe("IntentDemo", () => {
     fireEvent.click(within(card()).getByRole("button", { name: "Review" }));
     const packet = screen.getByRole("region", { name: "Your change is ready for review" });
     expect(within(packet).getByText("What you asked for")).toBeInTheDocument();
-    expect(within(packet).getByText("How it was checked")).toBeInTheDocument();
+    // Only "What you asked for" opens by itself; the rest unfolds on demand.
+    expect(within(packet).queryByText("67 files changed (+1482 / −213 lines)")).not.toBeInTheDocument();
+    fireEvent.click(within(packet).getByRole("button", { name: "How it was checked" }));
     expect(within(packet).getByText("67 files changed (+1482 / −213 lines)")).toBeInTheDocument();
     fireEvent.click(within(packet).getByRole("button", { name: "Back to the board" }));
     expect(screen.queryByRole("region", { name: "Your change is ready for review" })).not.toBeInTheDocument();
@@ -580,8 +597,9 @@ describe("IntentDemo", () => {
       </I18nProvider>,
     );
     expect(await screen.findByText("¿Qué debería salir a continuación en my-saas-app?")).toBeInTheDocument();
-    expect(screen.getByText("Inicio de sesión con Google + tema del sistema")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Añade inicio de sesión con Google/ }));
+    expect(screen.getByText("5 por hacer")).toBeInTheDocument();
+    sendFirst("Partir de un problema", "Enviar");
+    expect(screen.getByText(/Añade inicio de sesión con Google/)).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: /Lo que entendí/ }, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText("Cómo sabremos")).toBeInTheDocument();
     expect(screen.getByText("Preguntas abiertas · 2")).toBeInTheDocument();

@@ -40,6 +40,7 @@ import {
   Plus,
   RefreshCw,
   Rocket,
+  ScrollText,
   Search,
   SendHorizontal,
   Sparkles,
@@ -49,7 +50,7 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
-import { AppButton, AppWindow, LiveDot, RailTrack, StatusPill } from "@/components/demos/AppFrame";
+import { AppButton, AppWindow, LiveDot, RailTrack, StatusPill, RailMark } from "@/components/demos/AppFrame";
 import { MissionComposer } from "@/components/demos/MissionComposer";
 import { en, loaders, type ProjectsText } from "@/components/demos/i18n/projects";
 import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
@@ -233,7 +234,8 @@ type MissionStage =
 type MissionMsg = "find" | "propose" | "dismissed" | "ready" | "explore" | "delegate" | "reply";
 type MItem =
   // `text` is what the visitor typed; without it the bubble is the sample mission.
-  | { kind: "user"; id: number; text?: string }
+  // `reply`: a reply a card sent for the person (a key, so it follows the language).
+  | { kind: "user"; id: number; text?: string; reply?: TextKey }
   | { kind: "agent"; id: number; msg: MissionMsg }
   | { kind: "search"; id: number }
   | { kind: "plan"; id: number }
@@ -666,7 +668,9 @@ function reducer(state: State, action: Action): State {
     }
     case "mChoose": {
       if (m.stage !== "intent") return state;
-      return mItem(state, (id) => ({ kind: "agent", id, msg: action.path }), { stage: "chosen", path: action.path });
+      // Delegate replies for the person, as the card does in the app; Explore moves the mission into Intent.
+      const asked = action.path === "delegate" ? mItem(state, (id) => ({ kind: "user", id, reply: "intentDelegateReply" })) : state;
+      return mItem(asked, (id) => ({ kind: "agent", id, msg: action.path }), { stage: "chosen", path: action.path });
     }
     case "mReply":
       if (m.pending === 0) return state;
@@ -757,7 +761,9 @@ const typedText = (message: string, typed: number) => message.slice(0, Math.ceil
 const ENTER = "motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300";
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/60";
 const INPUT =
-  "h-8 w-full min-w-0 rounded-md border border-app-line/15 bg-app-bg px-3 text-[12.5px] text-app-fg outline-none transition-colors placeholder:text-app-muted focus:ring-2 focus:ring-app-primary/40 disabled:opacity-60";
+  "h-8 w-full min-w-0 rounded-md border border-app-surface bg-app-bg px-3 text-[12.5px] text-app-fg outline-none transition-colors placeholder:text-app-muted focus:ring-2 focus:ring-app-primary/40 disabled:opacity-60";
+/** Desktop `Button` ghost: the foreground colour, a filled hover. */
+const GHOST = "text-app-fg hover:bg-app-segment";
 const LABEL = "text-[12px] font-medium text-app-fg";
 const HINT = "text-[11.5px] leading-snug text-app-muted";
 
@@ -791,7 +797,7 @@ function Mono({ children, className }: { children: ReactNode; className?: string
 function UserBubble({ text }: { text: string }) {
   return (
     <div className={cn("flex justify-end", ENTER)}>
-      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm border border-app-line/10 bg-app-line/[0.06] px-3.5 py-2 text-[13px] leading-relaxed text-app-fg">
+      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] rounded-br-sm border border-app-line/[0.045] bg-app-fg/[0.06] px-3.5 py-2 text-[13px] leading-relaxed text-app-fg">
         {text}
       </p>
     </div>
@@ -802,15 +808,39 @@ function AgentText({ text }: { text: string }) {
   return <p className={cn("max-w-[92%] break-words text-[13px] leading-relaxed text-app-fg", ENTER)}>{text}</p>;
 }
 
-function Thinking({ live }: { live: boolean }) {
+/** Desktop `AgentActivityChip`. In a mission it opens the execution log (the trailing glyph); the Builder's is plain. */
+function Thinking({ live, log = false }: { live: boolean; log?: boolean }) {
   const t = useText();
   return (
     <div className={ENTER}>
-      <span role="status" className="inline-flex max-w-full items-center gap-2 rounded-full border border-app-line/15 bg-app-surface/60 px-3 py-1 text-[12px] text-app-fg">
+      <span role="status" className="inline-flex max-w-full items-center gap-2 rounded-full border border-app-line/[0.05] bg-app-card/60 px-3 py-1 text-[12px] font-medium text-app-fg">
         <LiveDot tone="info" live={live} small />
         {t.thinking}
+        {log && <ScrollText className="h-3 w-3 text-app-muted" aria-hidden="true" />}
       </span>
     </div>
+  );
+}
+
+/**
+ * Desktop `BuilderHalo`: a ring of light (accent-primary into accent-highlight)
+ * orbiting a card over a soft glow. It stands still under reduced motion.
+ */
+function Halo({ spin, className }: { spin: boolean; className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn("pointer-events-none absolute motion-safe:animate-in fade-in zoom-in-90 duration-300", className)}>
+      <span className="absolute inset-0 overflow-hidden rounded-[inherit] p-[2px] [-webkit-mask-composite:xor] [mask-composite:exclude] [mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)]">
+        <span className="absolute left-1/2 top-1/2 aspect-square w-[250%] -translate-x-1/2 -translate-y-1/2">
+          <span
+            className={cn(
+              "block h-full w-full bg-[conic-gradient(from_0deg,transparent_0%,hsl(var(--app-primary)/0.9)_18%,hsl(var(--app-highlight)/0.85)_32%,transparent_55%)]",
+              spin && "motion-safe:animate-[spin_2.6s_linear_infinite]",
+            )}
+          />
+        </span>
+      </span>
+      <span className="absolute inset-0 rounded-[inherit] opacity-60 shadow-[0_0_12px_2px_hsl(var(--app-primary)/0.45),inset_0_0_8px_1px_hsl(var(--app-highlight)/0.3)]" />
+    </span>
   );
 }
 
@@ -854,11 +884,11 @@ function Modal({
         aria-labelledby={`${id}-title`}
         aria-describedby={description ? `${id}-desc` : undefined}
         className={cn(
-          "flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-app-line/20 bg-app-card shadow-glow-elevated motion-safe:animate-in zoom-in-95 duration-200",
+          "flex max-h-full w-full flex-col overflow-hidden rounded-[14px] border border-app-line/[0.03] bg-app-card shadow-glow-brand ring-1 ring-app-line/[0.09] motion-safe:animate-in zoom-in-95 duration-200",
           size === "wide" ? "max-w-2xl" : "max-w-lg",
         )}
       >
-        <div className="flex shrink-0 items-start gap-3 border-b border-app-line/10 px-4 py-3.5 text-left sm:px-5 sm:py-4">
+        <div className="flex shrink-0 items-start gap-3 border-b border-app-line/[0.04] px-4 py-3.5 text-left sm:px-5 sm:py-4">
           <span className="mt-0.5 shrink-0 text-app-primary" aria-hidden="true">
             <Icon className="h-4 w-4" />
           </span>
@@ -878,7 +908,7 @@ function Modal({
               onClick={onClose}
               aria-label={t.close}
               className={cn(
-                "-mr-1.5 -mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg",
+                "-mr-1.5 -mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-app-muted transition-colors hover:bg-app-segment hover:text-app-fg",
                 FOCUS,
               )}
             >
@@ -887,7 +917,7 @@ function Modal({
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 [scrollbar-width:thin] sm:px-5">{children}</div>
-        {footer && <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-app-line/10 px-4 py-3 sm:px-5">{footer}</div>}
+        {footer && <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-app-line/[0.04] px-4 py-3 sm:px-5">{footer}</div>}
       </div>
     </div>
   );
@@ -919,13 +949,13 @@ function ProjectsNav({
 }) {
   const t = useText();
   const row = cn("flex w-full min-w-0 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors", FOCUS);
-  const idle = "text-app-muted hover:bg-app-line/5 hover:text-app-fg";
+  const idle = "text-app-muted hover:bg-app-segment/50 hover:text-app-fg";
   const missionRow = (title: string) => (
     <button
       type="button"
       onClick={onMission}
       aria-current={surface === "mission" ? "page" : undefined}
-      className={cn(row, "py-1 pl-7 text-[12.5px]", surface === "mission" ? "bg-app-surface text-app-fg" : idle)}
+      className={cn(row, "py-1 pl-7 text-[12.5px]", surface === "mission" ? "bg-app-segment text-app-fg" : idle)}
     >
       <MessageSquare className={cn("h-3.5 w-3.5 shrink-0", surface === "mission" && "text-app-primary")} aria-hidden="true" />
       <span className="truncate">{title}</span>
@@ -953,7 +983,7 @@ function ProjectsNav({
                 onClick={() => onSelect(project.key)}
                 aria-current={selected ? "page" : undefined}
                 title={assembling ? t.navAssembling : undefined}
-                className={cn(row, "relative", selected ? "bg-app-surface text-app-fg" : idle)}
+                className={cn(row, "relative", selected ? "bg-app-segment text-app-fg" : idle)}
               >
                 {selected && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-app-primary" />}
                 <FolderOpen className={cn("h-3.5 w-3.5 shrink-0", selected && "text-app-primary")} aria-hidden="true" />
@@ -975,7 +1005,7 @@ function ProjectsNav({
             onClick={onAdd}
             aria-haspopup="dialog"
             aria-expanded={chooserOpen}
-            className={cn(row, chooserOpen ? "bg-app-line/5 text-app-fg" : idle)}
+            className={cn(row, chooserOpen ? "bg-app-segment/50 text-app-fg" : idle)}
           >
             <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{t.addProject}</span>
@@ -1009,7 +1039,7 @@ function MobileAdd({ onAdd, className }: { onAdd: () => void; className?: string
 
 function Chooser({ onMission, onExisting, onNew, onClose }: { onMission: () => void; onExisting: () => void; onNew: () => void; onClose: () => void }) {
   const card = cn(
-    "group flex flex-col items-start gap-2 rounded-lg border border-app-line/15 p-3.5 text-left transition-colors hover:border-app-line/25 hover:bg-app-line/[0.03] sm:p-4",
+    "group flex flex-col items-start gap-2 rounded-lg border border-app-line/[0.09] p-3.5 text-left transition-colors hover:border-app-fg/20 hover:bg-app-fg/[0.03] sm:p-4",
     FOCUS,
   );
   const icon = "h-5 w-5 text-app-muted transition-colors group-hover:text-app-fg";
@@ -1021,7 +1051,7 @@ function Chooser({ onMission, onExisting, onNew, onClose }: { onMission: () => v
           type="button"
           onClick={onMission}
           className={cn(
-            "col-span-2 flex items-start gap-3 rounded-lg border border-app-line/25 bg-app-line/[0.03] p-3.5 text-left transition-colors hover:border-app-line/35 hover:bg-app-line/[0.06] sm:p-4",
+            "col-span-2 flex items-start gap-3 rounded-lg border border-app-fg/20 bg-app-fg/[0.03] p-3.5 text-left transition-colors hover:border-app-fg/30 hover:bg-app-fg/[0.06] sm:p-4",
             FOCUS,
           )}
         >
@@ -1067,7 +1097,7 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
       onClose={() => act({ type: "closeModal" })}
       footer={
         <>
-          <AppButton variant="ghost" onClick={() => act({ type: "closeModal" })} disabled={adding}>
+          <AppButton variant="ghost" className={GHOST} onClick={() => act({ type: "closeModal" })} disabled={adding}>
             {t.cancel}
           </AppButton>
           <AppButton variant="primary" onClick={() => act({ type: "add" })} disabled={adding || prereqChecking || !state.path.trim()}>
@@ -1089,7 +1119,7 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
             onClick={() => act({ type: "refreshPrereq" })}
             disabled={prereqChecking}
             className={cn(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[11.5px] text-app-muted transition-colors hover:bg-app-line/5 hover:text-app-fg disabled:opacity-50",
+              "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium text-app-fg transition-colors hover:bg-app-segment disabled:opacity-50",
               FOCUS,
             )}
           >
@@ -1119,7 +1149,7 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
               aria-label={t.pathBrowse}
               title={t.pathBrowse}
               className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-app-line/15 text-app-fg transition-colors hover:bg-app-line/5",
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-app-line/[0.09] text-app-fg transition-colors hover:bg-app-segment",
                 FOCUS,
               )}
             >
@@ -1151,7 +1181,7 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
           <p className={HINT}>{t.nameHint}</p>
         </div>
 
-        <details className="rounded-md border border-app-line/15 px-3 py-2">
+        <details className="rounded-md border border-app-line/[0.09] px-3 py-2">
           <summary className={cn("cursor-pointer select-none rounded text-[12px] font-medium text-app-fg", FOCUS)}>{t.repoAdvanced}</summary>
           <div className="mt-3 flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
@@ -1181,7 +1211,7 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
                     aria-label={t.repoRemove}
                     onClick={() => setFolders((all) => all.filter((_, i) => i !== index))}
                     className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-app-muted transition-colors hover:bg-app-line/5 hover:text-app-fg",
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-app-muted transition-colors hover:bg-app-segment hover:text-app-fg",
                       FOCUS,
                     )}
                   >
@@ -1223,7 +1253,7 @@ function CloneForm({ state, act }: { state: State; act: (action: Action) => void
       closable={!cloning}
       footer={
         <>
-          <AppButton variant="ghost" onClick={() => act({ type: "backToExisting" })} disabled={cloning}>
+          <AppButton variant="ghost" className={GHOST} onClick={() => act({ type: "backToExisting" })} disabled={cloning}>
             {t.cancel}
           </AppButton>
           <AppButton variant="primary" onClick={() => act({ type: "clone" })} disabled={cloning || !state.cloneUrl.trim() || !destination}>
@@ -1268,7 +1298,7 @@ function CloneForm({ state, act }: { state: State; act: (action: Action) => void
           </AppButton>
         </div>
         <p className={HINT}>{t.cloneHint}</p>
-        {destination && <p className="break-all rounded-md bg-app-surface p-3 text-[12px] text-app-fg">{fmt(t.clonePreview, { path: destination })}</p>}
+        {destination && <p className="break-all rounded-md bg-app-segment p-3 text-[12px] text-app-fg">{fmt(t.clonePreview, { path: destination })}</p>}
         {cloning && (
           <p role="status" className="text-[13px] text-app-muted">
             {t.cloneBusy}
@@ -1281,31 +1311,15 @@ function CloneForm({ state, act }: { state: State; act: (action: Action) => void
 
 // ─── Home (the selected project: an empty mission) ───────────────────────────
 
-/** The Specrails mark: a pill with the travelling arrow cut out. */
-function BrandMark({ className }: { className?: string }) {
-  const id = useId().replace(/:/g, "");
-  return (
-    <svg viewBox="0 0 372 84" className={className} aria-hidden="true">
-      <defs>
-        <mask id={`projects-mark-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="372" height="84">
-          <rect width="372" height="84" fill="#fff" />
-          <polyline points="168,-24 234,42 168,108" fill="none" stroke="#000" strokeWidth="28" />
-        </mask>
-      </defs>
-      <rect width="372" height="84" rx="42" className="fill-app-fg" mask={`url(#projects-mark-${id})`} />
-    </svg>
-  );
-}
-
 function ProjectHome({ project, onAdd }: { project: Project; onAdd: () => void }) {
-  const chip = "inline-flex h-7 items-center gap-1.5 rounded-md border border-app-line/15 px-2.5 text-[12px] text-app-fg";
+  const chip = "inline-flex h-8 items-center gap-1.5 rounded-md border border-app-line/[0.055] px-3 text-[12px] font-medium text-app-fg";
   const t = useText();
   return (
     <div className="relative flex h-full flex-col items-center justify-center overflow-y-auto px-4 py-6 [scrollbar-width:thin] sm:px-8">
       <MobileAdd onAdd={onAdd} className="absolute right-3 top-2.5" />
       <div className="w-full max-w-[520px]">
         <div className="mb-5 flex flex-col items-center gap-3 text-center">
-          <BrandMark className="h-4 w-auto" />
+          <RailMark size={40} />
           <h4 className="text-balance text-[17px] font-semibold leading-snug text-app-fg">{fmt(t.homeGreeting, { project: project.name })}</h4>
           <p className="min-h-4 text-[11.5px] tabular-nums text-app-muted">{project.todo ? fmt(t.homeTodo, { count: project.todo }) : null}</p>
         </div>
@@ -1338,7 +1352,7 @@ function ProjectHome({ project, onAdd }: { project: Project; onAdd: () => void }
 const PRIORITY_TONE: Record<BlueprintSpec["priority"], string> = {
   high: "border-app-warning/35 bg-app-warning/15 text-app-warning",
   medium: "border-app-info/35 bg-app-info/15 text-app-info",
-  low: "border-app-line/20 bg-app-surface/70 text-app-muted",
+  low: "border-app-line/[0.055] bg-app-card/70 text-app-muted",
 };
 
 const LATER_MILESTONES = [
@@ -1441,7 +1455,7 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
                 key={row.label}
                 className={cn(
                   "flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-[12px] transition-colors duration-500",
-                  row.value ? "border-app-success/30 bg-app-success/5" : "border-app-line/10",
+                  row.value ? "border-app-success/30 bg-app-success/5" : "border-app-line/[0.03]",
                 )}
               >
                 {row.value ? (
@@ -1491,7 +1505,7 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
               {M1_SPECS.map((spec, i) => {
                 const isWritten = i < written;
                 return (
-                  <li key={spec.title} className={cn("rounded-lg border border-app-line/10 bg-app-surface/50 p-2.5", ENTER)}>
+                  <li key={spec.title} className={cn("rounded-lg border border-app-line/[0.04] bg-app-card/50 p-2.5 shadow-sm", ENTER)}>
                     <div className="flex items-start gap-2">
                       <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-primary" aria-hidden="true" />
                       <div className="min-w-0 flex-1">
@@ -1502,7 +1516,7 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
                             {priority[spec.priority]}
                           </span>
                           {isWritten ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-app-line/15 bg-app-surface/70 px-1.5 py-px text-app-muted">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-app-line/[0.045] bg-app-card/70 px-1.5 py-px text-app-muted">
                               <ListChecks className="h-2.5 w-2.5" aria-hidden="true" />
                               {fmt(t.panelCriteria, { count: spec.criteria })}
                             </span>
@@ -1510,7 +1524,7 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
                             <span
                               className={cn(
                                 "inline-flex items-center gap-1 rounded-full border px-1.5 py-px",
-                                generating ? "border-app-info/35 bg-app-info/10 text-app-info" : "border-app-line/15 bg-app-surface/70 text-app-muted",
+                                generating ? "border-app-info/35 bg-app-info/10 text-app-info" : "border-app-line/[0.045] bg-app-card/70 text-app-muted",
                               )}
                             >
                               {generating ? <LiveDot tone="info" live={live} small /> : <ListChecks className="h-2.5 w-2.5" aria-hidden="true" />}
@@ -1518,7 +1532,7 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
                             </span>
                           )}
                           {spec.label && <span className="rounded bg-app-primary/10 px-1.5 py-px text-app-primary">{spec.label}</span>}
-                          {spec.buildsOn && <span className="rounded bg-app-line/10 px-1.5 py-px text-app-muted">{fmt(t.panelDependsOn, { index: spec.buildsOn })}</span>}
+                          {spec.buildsOn && <span className="rounded bg-app-segment px-1.5 py-px text-app-muted">{fmt(t.panelDependsOn, { index: spec.buildsOn })}</span>}
                         </div>
                       </div>
                     </div>
@@ -1533,7 +1547,7 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
           <div className={cn("space-y-1", ENTER)}>
             <h4 className="text-[12px] font-semibold text-app-fg">{t.panelLater}</h4>
             {LATER_MILESTONES.map((milestone) => (
-              <div key={milestone.title} className="rounded-md border border-app-line/10 px-2.5 py-1.5">
+              <div key={milestone.title} className="rounded-md border border-app-line/[0.02] px-2.5 py-1.5">
                 <p className="text-[11.5px] font-medium text-app-fg">{t[milestone.title]}</p>
                 <p className="text-[11.5px] text-app-muted">{t[milestone.planned]}</p>
               </div>
@@ -1544,7 +1558,7 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
         {b.turn === 0 && <p className="text-[11.5px] italic text-app-muted">{t.panelEmpty}</p>}
       </div>
       {!b.commit && (
-        <div className="shrink-0 space-y-2.5 border-t border-app-line/10 p-3">
+        <div className="shrink-0 space-y-2.5 border-t border-app-line/[0.04] p-3">
           <ol className="space-y-1" aria-label={t.readyTitle}>
             {gate.steps.map((step) => (
               <li key={step.label} className="flex items-start gap-2 text-[11.5px] leading-4">
@@ -1613,15 +1627,19 @@ function DecisionCard({ kind, settled, onAction }: { kind: keyof typeof DECISION
   const tone = settled ? "text-app-success" : "text-app-primary";
   const body = (
     <>
-      <span className={cn("flex items-center justify-between gap-2 border-b border-app-line/10 px-3.5 py-2", settled ? "bg-app-success/[0.05]" : "bg-app-primary/[0.06]")}>
+      <span
+        aria-hidden="true"
+        className={cn("pointer-events-none absolute inset-0 transition-opacity", settled ? "bg-app-success/5" : "bg-app-primary/5 opacity-70 group-hover:opacity-100")}
+      />
+      <span className={cn("relative flex items-center justify-between gap-2 border-b border-app-line/[0.04] px-3.5 py-2", settled ? "bg-app-success/[0.05]" : "bg-app-primary/[0.06]")}>
         <span className={cn("flex items-center gap-1.5 text-[12px] font-semibold", tone)}>
           {settled ? <Check className="h-3 w-3" aria-hidden="true" /> : <Sparkles className="h-3 w-3" aria-hidden="true" />}
           {settled ? t.decisionTaken : t[copy.label]}
         </span>
         <span className="hidden text-[11.5px] text-app-muted min-[420px]:inline">{settled ? "10:42" : t[copy.hint]}</span>
       </span>
-      <span className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-3">
-        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", settled ? "bg-app-success/15" : "bg-app-primary/15", tone)}>
+      <span className="relative flex flex-wrap items-center gap-x-3.5 gap-y-2 px-3.5 py-3">
+        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-inner", settled ? "bg-app-success/15" : "bg-app-primary/15", tone)}>
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
         <span className="min-w-[10rem] flex-1">
@@ -1637,7 +1655,7 @@ function DecisionCard({ kind, settled, onAction }: { kind: keyof typeof DECISION
       </span>
     </>
   );
-  const shell = "w-full max-w-lg overflow-hidden rounded-xl border text-left shadow-sm";
+  const shell = "relative w-full max-w-lg overflow-hidden rounded-[14px] border text-left shadow-glow-elevated";
   if (settled) {
     return (
       <div className={cn("flex justify-end", ENTER)}>
@@ -1668,7 +1686,7 @@ function GenerationProgress({ gen, live }: { gen: number; live: boolean }) {
   const ratio = gen <= 1 ? 0.06 : gen <= 4 ? Math.max(0.06, (from - 1) / total) : 0.95;
   return (
     <div className={ENTER}>
-      <div role="status" className="inline-flex max-w-full flex-col gap-1.5 rounded-xl border border-app-line/15 bg-app-surface/60 px-3 py-2 text-[12px] text-app-fg">
+      <div role="status" className="inline-flex max-w-full flex-col gap-1.5 rounded-[14px] border border-app-line/[0.045] bg-app-card/60 px-3 py-2 text-[12px] text-app-fg">
         <div className="flex items-center gap-2">
           <LiveDot tone="info" live={live} small />
           <Sparkles className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" />
@@ -1676,7 +1694,7 @@ function GenerationProgress({ gen, live }: { gen: number; live: boolean }) {
             {label}
           </span>
           {gen >= 2 && gen <= 4 && (
-            <span className="shrink-0 rounded-full bg-app-line/10 px-2 py-px font-mono text-[10.5px] text-app-muted">{fmt(t.genTurn, { turn: gen - 1, total: 3 })}</span>
+            <span className="shrink-0 rounded-full bg-app-segment/60 px-2 py-px font-mono text-[10.5px] text-app-muted">{fmt(t.genTurn, { turn: gen - 1, total: 3 })}</span>
           )}
         </div>
         <RailTrack running={false} progress={ratio} className="w-56 max-w-full" />
@@ -1696,10 +1714,13 @@ function OptionChips({ options, enabled, onPick }: { options: readonly TextKey[]
           type="button"
           onClick={() => onPick(index)}
           className={cn(
-            "rounded-full border border-app-line/15 bg-app-card px-2.5 py-1 text-[12px] text-app-fg transition-colors hover:border-app-primary/50 hover:bg-app-primary/[0.06]",
+            "inline-flex items-center gap-1.5 rounded-full border border-app-line/[0.055] bg-app-card/70 px-3 py-1 text-[12px] text-app-fg transition-colors hover:border-app-primary/45 hover:bg-app-primary/15",
             FOCUS,
           )}
         >
+          <span aria-hidden="true" className="tabular-nums text-app-muted">
+            {index + 1}
+          </span>
           {t[option]}
         </button>
       ))}
@@ -1744,14 +1765,8 @@ function BuilderComposer({
   const selector = SELECTOR;
   const t = useText();
   return (
-    <form
-      onSubmit={submit}
-      className={cn(
-        "w-full rounded-2xl border bg-app-card p-3 transition-colors",
-        hero ? "border-app-primary/30 shadow-glow-brand" : "border-app-line/15 shadow-glow-elevated",
-      )}
-    >
-      <div className="mb-2.5 flex items-center gap-2 px-1">
+    <form onSubmit={submit} className="relative w-full rounded-[14px] border border-app-line/10 bg-app-card p-3 shadow-glow-brand">
+      <div className="mb-3 flex items-center gap-2 px-1">
         <Hammer className="h-4 w-4 shrink-0 text-app-primary" aria-hidden="true" />
         <span className="text-[13px] font-medium text-app-fg">{t.builderTitle}</span>
       </div>
@@ -1788,7 +1803,7 @@ function BuilderComposer({
           </button>
         )}
       </div>
-      <div className="flex items-end gap-2 rounded-xl border border-app-line/15 bg-app-bg/60 px-3 py-2 transition-colors focus-within:border-app-primary/40">
+      <div className="flex items-end gap-2 rounded-[14px] border border-app-line/[0.055] bg-app-bg/60 px-3 py-2">
         <textarea
           value={draft}
           onChange={(event) => onDraft(event.target.value)}
@@ -1827,21 +1842,49 @@ function CommitView({ state, act, live }: { state: State; act: (action: Action) 
   const model = b.claude ? DEFAULT_MODEL.claude : DEFAULT_MODEL.codex;
 
   if (b.createStep >= steps.length) {
+    // Desktop `MilestoneAutoAdvanceToggle`: the launch preference, then the live chain's own switch.
+    const autoAdvance = (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={b.continueAuto}
+        aria-label={t.m1Auto}
+        title={b.continueAuto ? t.m1AutoOn : t.m1AutoOff}
+        onClick={() => act({ type: "cAuto" })}
+        className={cn(
+          "group inline-flex w-full items-center gap-1.5 rounded-md border px-1.5 py-1 text-left text-[11px] transition-colors",
+          b.continueAuto ? "border-app-primary/40 bg-app-primary/5 text-app-fg" : "border-app-line/[0.045] text-app-muted hover:text-app-fg",
+          FOCUS,
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className={cn("relative inline-flex h-3 w-5 shrink-0 items-center rounded-full transition-colors", b.continueAuto ? "bg-app-primary" : "bg-app-muted/30")}
+        >
+          <span className={cn("absolute h-2 w-2 rounded-full bg-app-bg shadow transition-transform", b.continueAuto ? "translate-x-2.5" : "translate-x-0.5")} />
+        </span>
+        {b.continueAuto ? <Zap className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" /> : <Flag className="h-3 w-3 shrink-0" aria-hidden="true" />}
+        <span className="min-w-0 flex-1 truncate font-medium">{t.m1Auto}</span>
+        <span aria-hidden="true" className="hidden truncate font-normal text-app-muted group-hover:inline">
+          {b.continueAuto ? t.m1AutoOn : t.m1AutoOff}
+        </span>
+      </button>
+    );
     return (
       <div className={cn("mx-auto w-full max-w-md px-5 py-6 text-center sm:px-6 sm:py-8", ENTER)}>
         <Check className="mx-auto h-10 w-10 rounded-full bg-app-success/15 p-2 text-app-success motion-safe:animate-in zoom-in-50" aria-hidden="true" />
         <h4 className="mt-3 text-[14px] font-semibold text-app-fg">{t.doneTitle}</h4>
         <p className="mt-1 text-[12px] text-app-muted">{t.doneDescription}</p>
         {b.launched && (
-          <div className={cn("mt-4 rounded-md border border-app-line/10 bg-app-card/60 px-2.5 py-2 text-left", ENTER)} role="status">
+          <div className={cn("mt-4 rounded-md border border-app-line/[0.03] bg-app-card/60 px-2 py-1.5 text-left", ENTER)} role="status">
             <div className="flex items-center gap-2">
               <span className="rounded bg-app-primary/10 px-1.5 py-px text-[10.5px] font-semibold text-app-primary">M1</span>
               <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-app-fg">{t.sampleM1Title}</span>
-              <StatusPill tone="info" live={live}>
+              <StatusPill tone="info" live={live} className="gap-1 px-1.5 py-px">
                 {t.m1InProgress}
               </StatusPill>
             </div>
-            <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-app-line/10" aria-hidden="true">
+            <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-app-segment" aria-hidden="true">
               <span className="h-full w-1/6 bg-app-info" />
             </div>
             <div className="mt-1 flex items-center justify-between gap-2 text-[11px] tabular-nums text-app-muted">
@@ -1849,10 +1892,18 @@ function CommitView({ state, act, live }: { state: State; act: (action: Action) 
               <span className="shrink-0 text-app-info">{t.m1LegendInProgress} · 1</span>
             </div>
             <div className="mt-2 rounded-md border border-app-info/30 bg-app-info/5 px-2 py-1.5 text-[11px]">
-              <div className="flex flex-wrap items-center gap-x-1.5">
+              <div className="flex items-center gap-1.5">
                 <Layers className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
                 <span className="font-medium text-app-fg">{t.m1Chain}</span>
-                <span className="text-app-muted">{fmt(t.m1ChainRail, { k: 1, n: M1_SPECS.length })}</span>
+                <span className="min-w-0 truncate text-app-muted">
+                  {" · "}
+                  {fmt(t.m1ChainRail, { k: 1, n: M1_SPECS.length })}
+                </span>
+                <span className="flex-1" />
+                {/* Cancel the chain: shown as the app shows it, not wired in this demo. */}
+                <span aria-hidden="true" className="inline-flex shrink-0 items-center rounded-md border border-app-line/[0.055] px-1.5 py-0.5 text-app-muted">
+                  <X className="h-3 w-3" />
+                </span>
               </div>
               <div className="mt-0.5 flex items-start gap-1 text-app-muted">
                 <ArrowRight className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
@@ -1861,9 +1912,10 @@ function CommitView({ state, act, live }: { state: State; act: (action: Action) 
                   {b.continueAuto ? "" : ` · ${t.m1ChainStops}`}
                 </span>
               </div>
+              <div className="mt-1.5">{autoAdvance}</div>
             </div>
-            <div className="mt-2 flex items-center gap-2 rounded-md border border-app-line/10 bg-app-surface/40 px-2 py-1.5">
-              <span className="shrink-0 rounded bg-app-line/10 px-1 py-px font-mono text-[11px] tabular-nums text-app-muted">1</span>
+            <div className="mt-2 flex items-center gap-2 rounded-md border border-app-line/[0.03] bg-app-card/40 px-2 py-1.5">
+              <span className="shrink-0 rounded bg-app-segment/70 px-1 py-px font-mono text-[11px] tabular-nums text-app-muted">1</span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-[11px] font-medium text-app-fg">{fmt(t.m1RailName, { n: 1 })}</span>
                 <span className="truncate text-[11px] text-app-muted">
@@ -1905,32 +1957,7 @@ function CommitView({ state, act, live }: { state: State; act: (action: Action) 
                   {t.doneLaunch}
                 </AppButton>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={b.continueAuto}
-                aria-label={t.m1Auto}
-                title={b.continueAuto ? t.m1AutoOn : t.m1AutoOff}
-                onClick={() => act({ type: "cAuto" })}
-                className={cn(
-                  "inline-flex w-full items-center gap-1.5 rounded-md border px-1.5 py-1 text-left text-[11.5px] transition-colors",
-                  b.continueAuto ? "border-app-primary/40 bg-app-primary/5 text-app-fg" : "border-app-line/15 text-app-muted hover:text-app-fg",
-                  FOCUS,
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn("relative inline-flex h-3 w-5 shrink-0 items-center rounded-full transition-colors", b.continueAuto ? "bg-app-primary" : "bg-app-muted/30")}
-                >
-                  <span className={cn("absolute h-2 w-2 rounded-full bg-app-bg transition-transform", b.continueAuto ? "translate-x-2.5" : "translate-x-0.5")} />
-                </span>
-                {b.continueAuto ? (
-                  <Zap className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" />
-                ) : (
-                  <Flag className="h-3 w-3 shrink-0" aria-hidden="true" />
-                )}
-                <span className="min-w-0 flex-1 truncate font-medium">{t.m1Auto}</span>
-              </button>
+              {autoAdvance}
             </>
           )}
           <AppButton onClick={() => act({ type: "openProject" })} className="h-8 w-full justify-center">
@@ -1976,7 +2003,7 @@ function CommitView({ state, act, live }: { state: State; act: (action: Action) 
     cn(
       "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[12px] font-medium transition-colors",
       FOCUS,
-      on ? "border-app-primary/60 bg-app-primary/10 text-app-fg" : "border-app-line/15 text-app-muted hover:text-app-fg",
+      on ? "border-app-primary/60 bg-app-primary/10 text-app-fg" : "border-app-line/[0.03] text-app-muted",
     );
   const onKey = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Escape") {
@@ -2018,7 +2045,7 @@ function CommitView({ state, act, live }: { state: State; act: (action: Action) 
           </button>
         </div>
       </div>
-      <label className="flex items-center gap-2 rounded-md border border-app-line/15 px-3 py-2 text-[12px] text-app-fg">
+      <label className="flex items-center gap-2 rounded-md border border-app-line/[0.03] px-3 py-2 text-[12px] text-app-fg">
         <input type="checkbox" checked={b.github} onChange={() => act({ type: "cGithub" })} className="h-3.5 w-3.5 accent-app-primary" />
         <Github className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="min-w-0">{t.commitGithub}</span>
@@ -2125,7 +2152,10 @@ function BuilderView({ state, act, live, reducedMotion, onAdd }: { state: State;
                   <h4 className="mt-2 text-[13.5px] font-medium text-app-fg">{t.builderEmptyTitle}</h4>
                   <p className="mx-auto mt-1 max-w-sm text-[12px] leading-relaxed text-app-muted">{t.builderEmptyHint}</p>
                 </div>
-                {composer}
+                <div className="relative">
+                  <Halo spin={live} className="-inset-[3px] rounded-[1rem]" />
+                  {composer}
+                </div>
                 {/* Demo-only shortcut: a sample idea to send. */}
                 <div className="mt-3 flex justify-center">
                   <button
@@ -2197,15 +2227,15 @@ function BuilderView({ state, act, live, reducedMotion, onAdd }: { state: State;
 function OpeningCard({ waiting, live }: { waiting: boolean; live: boolean }) {
   const t = useText();
   return (
-    <section
-      aria-labelledby="projects-demo-opening"
-      className={cn(
-        "relative overflow-hidden rounded-2xl border bg-app-card/85 px-4 py-4 transition-colors duration-700 sm:px-5",
-        waiting ? "border-app-primary/30 shadow-glow-brand" : "border-app-line/15",
-        ENTER,
-      )}
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[120%] -translate-x-1/2 rounded-full bg-app-primary/10 blur-3xl" />
+    <section aria-labelledby="projects-demo-opening" className={cn("relative rounded-[14px]", ENTER)}>
+      {/* The agent halo orbits the card while it waits for the idea. */}
+      {waiting && <Halo spin={live} className="-inset-px rounded-[14px]" />}
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-[14px] border bg-app-card/85 px-4 py-4 shadow-glow-elevated transition-colors duration-700 sm:px-5",
+          waiting ? "border-app-primary/30" : "border-app-line/[0.055]",
+        )}
+      >
       <div className="relative space-y-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-app-primary/15 text-app-primary ring-1 ring-app-primary/30">
@@ -2224,7 +2254,7 @@ function OpeningCard({ waiting, live }: { waiting: boolean; live: boolean }) {
         </div>
         <ol className="grid gap-2 sm:grid-cols-3" aria-label={t.openingNext}>
           {OPENING_STEPS.map(({ icon: Icon, title, hint }) => (
-            <li key={title} className="flex items-start gap-2 rounded-lg border border-app-line/10 bg-app-surface/40 px-2.5 py-2">
+            <li key={title} className="flex items-start gap-2 rounded-lg border border-app-line/[0.045] bg-app-card/40 px-2.5 py-2">
               <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-primary" aria-hidden="true" />
               <span className="min-w-0 space-y-0.5">
                 <span className="block text-[12px] font-medium text-app-fg">{t[title]}</span>
@@ -2239,10 +2269,11 @@ function OpeningCard({ waiting, live }: { waiting: boolean; live: boolean }) {
         </p>
         {waiting && (
           <p className="flex items-center gap-1.5 text-[12px] font-medium text-app-primary">
-            <ArrowDown className="h-3.5 w-3.5 shrink-0 motion-safe:animate-bounce" aria-hidden="true" />
+            <ArrowDown className={cn("h-3.5 w-3.5 shrink-0", live && "motion-safe:animate-bounce")} aria-hidden="true" />
             {t.openingWrite}
           </p>
         )}
+      </div>
       </div>
     </section>
   );
@@ -2296,9 +2327,9 @@ function PlanCard({ m, act }: { m: MissionState; act: (action: Action) => void }
       role="group"
       aria-labelledby={`${id}-label`}
       aria-busy={busy || undefined}
-      className={cn("overflow-hidden rounded-xl border border-app-line/15 bg-app-card/80 shadow-sm", ENTER)}
+      className={cn("overflow-hidden rounded-[14px] border border-app-line/[0.055] bg-app-card/80 shadow-sm", ENTER)}
     >
-      <div className="flex items-center gap-2 border-b border-app-line/10 bg-app-surface/40 px-3.5 py-2">
+      <div className="flex items-center gap-2 border-b border-app-line/[0.04] bg-app-card/40 px-3.5 py-2">
         <FolderGit2 className="h-3.5 w-3.5 text-app-primary" aria-hidden="true" />
         <span id={`${id}-label`} className="text-[13px] font-semibold text-app-fg">
           {t.planHeading}
@@ -2345,7 +2376,7 @@ function PlanCard({ m, act }: { m: MissionState; act: (action: Action) => void }
             {applying ? t.planApplying : null}
           </p>
           <div className="flex shrink-0 items-center gap-1.5">
-            <AppButton variant="ghost" disabled={busy} onClick={() => act({ type: "mDismiss" })}>
+            <AppButton variant="ghost" className={GHOST} disabled={busy} onClick={() => act({ type: "mDismiss" })}>
               {t.planNotNow}
             </AppButton>
             <AppButton variant="primary" disabled={busy || chosen.length === 0 || !m.projectName.trim()} onClick={() => act({ type: "mApprove" })}>
@@ -2392,7 +2423,7 @@ function PlanRow({
           : t.planActionNew;
   const ActionIcon = repo.action === "local_folder" ? FolderOpen : GitBranch;
   return (
-    <li className={cn("rounded-lg border border-app-line/10 bg-app-surface/30 px-2.5 py-2 transition-opacity", !checked && "opacity-60")}>
+    <li className={cn("rounded-lg border border-app-line/[0.045] bg-app-card/30 px-2.5 py-2", !checked && "opacity-60")}>
       <div className="flex items-start gap-2">
         <input
           id={`${id}-check`}
@@ -2434,6 +2465,7 @@ function PlanRow({
   );
 }
 
+/** Desktop `AgentIntentDraftCard`, settled: the intent, the confirmed reading and the two paths with equal weight. */
 function IntentCard({ m, onChoose }: { m: MissionState; onChoose: (path: "explore" | "delegate") => void }) {
   const t = useText();
   const open = m.stage === "intent";
@@ -2441,71 +2473,77 @@ function IntentCard({ m, onChoose }: { m: MissionState; onChoose: (path: "explor
     { id: "explore" as const, icon: Waves, label: t.intentExplore, hint: t.intentExploreHint },
     { id: "delegate" as const, icon: FileText, label: t.intentDelegate, hint: t.intentDelegateHint },
   ];
+  const label = "text-[12px] font-medium text-app-muted";
   return (
-    <section aria-label={t.intentLabel} className={cn("overflow-hidden rounded-xl border border-app-intent/25 bg-app-card/80 shadow-sm", ENTER)}>
-      <div className="flex items-center gap-1.5 border-b border-app-line/10 bg-app-intent/[0.06] px-3.5 py-2 text-[12px] font-semibold text-app-intent">
+    <section aria-label={t.intentLabel} className={cn("overflow-hidden rounded-[14px] border border-app-intent/25 bg-app-card/80 shadow-sm", ENTER)}>
+      <div className="flex items-center gap-1.5 border-b border-app-line/[0.04] bg-app-intent/[0.06] px-3.5 py-2 text-[12px] font-semibold text-app-intent">
         <Compass className="h-3 w-3" aria-hidden="true" />
         {t.intentLabel}
-        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-app-intent/30 px-2 py-0.5 text-[11px] font-medium">
+        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-app-intent/30 px-2 py-0.5 text-[11px] font-medium">
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-app-intent" />
           {t.intentAgreed}
         </span>
       </div>
       <div className="flex flex-col gap-2.5 px-3.5 py-3">
         <p className="text-[14px] font-semibold leading-snug text-app-fg">{t.missionTitle}</p>
-        <div>
-          <p className="text-[11px] text-app-muted">{t.intentProblem}</p>
-          <p className="text-[13px] leading-snug text-app-fg">{t.sampleProblem}</p>
+        <div className="flex flex-col gap-0.5">
+          <p className={label}>{t.intentProblem}</p>
+          <p className="text-[13px] leading-5 text-app-fg">{t.sampleProblem}</p>
         </div>
-        <div>
-          <p className="text-[11px] text-app-muted">{t.intentOutcome}</p>
-          <p className="text-[13px] leading-snug text-app-fg">{t.sampleOutcome}</p>
+        <div className="flex flex-col gap-0.5">
+          <p className={label}>{t.intentOutcome}</p>
+          <p className="text-[13px] leading-5 text-app-fg">{t.sampleOutcome}</p>
         </div>
-        <div>
-          <p className="text-[11px] text-app-muted">{t.intentSignals}</p>
+        <div className="flex flex-col gap-0.5">
+          <p className={label}>{t.intentSignals}</p>
           <ul className="flex flex-col gap-0.5">
-            {[t.sampleSignal1, t.sampleSignal2, t.sampleSignal3].map(
-              (signal) => (
-                <li key={signal} className="flex items-start gap-1.5 text-[13px] leading-snug text-app-fg">
-                  <span aria-hidden="true" className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-app-fg/30" />
-                  <span className="min-w-0">{signal}</span>
-                </li>
-              ),
-            )}
+            {[t.sampleSignal1, t.sampleSignal2, t.sampleSignal3].map((signal) => (
+              <li key={signal} className="flex items-start gap-1.5 text-[13px] leading-5 text-app-fg">
+                <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-app-fg/30" />
+                <span className="min-w-0">{signal}</span>
+              </li>
+            ))}
           </ul>
         </div>
-        <div role="group" aria-label={t.intentContinue} className="flex flex-col gap-2 border-t border-app-line/10 pt-2.5">
-          <p className="text-[11px] text-app-muted">{t.intentContinue}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {paths.map(({ id, icon: Icon, label, hint }) => {
-              const chosen = m.path === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  disabled={!open}
-                  aria-pressed={chosen}
-                  onClick={() => onChoose(id)}
-                  className={cn(
-                    "flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-colors",
-                    FOCUS,
-                    chosen
-                      ? "border-app-intent/45 bg-app-intent/[0.08]"
-                      : open
-                        ? "border-app-line/15 bg-app-surface/50 hover:border-app-primary/45 hover:bg-app-primary/[0.06]"
-                        : "cursor-default border-app-line/10 bg-app-surface/30 opacity-70",
-                  )}
-                >
-                  <span className="flex w-full items-center gap-1.5 text-[12px] font-semibold text-app-fg">
-                    <Icon className={cn("h-3.5 w-3.5", chosen && "text-app-intent")} aria-hidden="true" />
-                    {label}
-                    {chosen && <Check className="ml-auto h-3.5 w-3.5 text-app-intent" aria-hidden="true" />}
-                  </span>
-                  <span className="text-[11.5px] leading-snug text-app-muted">{hint}</span>
-                </button>
-              );
-            })}
-          </div>
+        <p className="text-[11px] leading-4 text-app-muted">
+          {t.intentReadingConfirmed}: {t.sampleReading}
+        </p>
+        <div role="group" aria-label={t.intentContinue} className="flex flex-col gap-2 border-t border-app-line/[0.04] pt-2.5">
+          {m.path === "explore" ? (
+            // The mission is in Intent: the choice is gone, the spec will come from the hand-off.
+            <p className="flex items-center gap-1.5 rounded-lg border border-app-line/[0.045] bg-app-card/40 p-2.5 text-[11px] leading-4 text-app-muted">
+              <Waves className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {t.intentInIntent}
+            </p>
+          ) : (
+            <>
+              <p className={label}>{t.intentContinue}</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {paths.map(({ id, icon: Icon, label: name, hint }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={!open}
+                    onClick={() => onChoose(id)}
+                    className={cn(
+                      "flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-colors",
+                      FOCUS,
+                      // A disabled path reads muted with a faint border, never through opacity.
+                      open
+                        ? "border-app-line/[0.055] bg-app-card/50 text-app-fg hover:border-app-primary/45 hover:bg-app-primary/[0.06]"
+                        : "cursor-default border-app-line/[0.04] bg-app-card/30 text-app-muted",
+                    )}
+                  >
+                    <span className="flex items-center gap-1.5 text-[12px] font-semibold">
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      {name}
+                    </span>
+                    <span className="text-[11px] leading-4 text-app-muted">{hint}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>
@@ -2564,10 +2602,15 @@ function MissionView({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-app-line/10 px-3 text-[13px] sm:px-4">
-        <span className="hidden shrink-0 text-app-muted sm:inline">{project ? project.name : t.missionHome}</span>
-        <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-app-muted sm:inline" aria-hidden="true" />
-        <span className="min-w-0 truncate text-app-fg">{m.items.length > 0 ? t.missionTitle : t.newMission}</span>
+      <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-app-line/[0.09] px-3 text-[13px] sm:px-4">
+        {/* The crumb names the mission's project; an unassigned mission has none. */}
+        {project && (
+          <>
+            <span className="hidden max-w-[42%] shrink-0 truncate text-[12px] font-medium text-app-muted sm:inline">{project.name}</span>
+            <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-app-muted sm:inline" aria-hidden="true" />
+          </>
+        )}
+        <span className="min-w-0 truncate font-medium text-app-fg">{m.items.length > 0 ? t.missionTitle : t.newMission}</span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
           <MobileAdd onAdd={onAdd} />
         </span>
@@ -2582,7 +2625,7 @@ function MissionView({
         {m.items.map((item) => {
           switch (item.kind) {
             case "user":
-              return <UserBubble key={item.id} text={item.text ?? t.missionMessage} />;
+              return <UserBubble key={item.id} text={item.text ?? (item.reply ? t[item.reply] : t.missionMessage)} />;
             case "agent":
               return <AgentText key={item.id} text={missionText(item.msg, m, t)} />;
             case "search":
@@ -2593,7 +2636,7 @@ function MissionView({
               return <IntentCard key={item.id} m={m} onChoose={(path) => act({ type: "mChoose", path })} />;
           }
         })}
-        {thinking && <Thinking live={live} />}
+        {thinking && <Thinking live={live} log />}
       </div>
       <form onSubmit={submit} className="shrink-0 px-3 pb-3 pt-1 sm:px-4">
         <div className={THREAD}>
@@ -2693,7 +2736,7 @@ export default function ProjectsDemo() {
             />
           }
         >
-          <div className="h-[540px] md:h-[560px]">
+          <div className="h-[540px] md:h-[560px] short:h-[var(--stage-h)]">
             {state.surface === "home" && <ProjectHome key={activeProject.key} project={activeProject} onAdd={openChooser} />}
             {state.surface === "builder" && <BuilderView state={state} act={act} live={live} reducedMotion={reducedMotion} onAdd={openChooser} />}
             {state.surface === "mission" && <MissionView state={state} act={act} live={live} reducedMotion={reducedMotion} onAdd={openChooser} />}
@@ -2714,7 +2757,7 @@ export default function ProjectsDemo() {
             <div
               key={state.toast.id}
               role="status"
-              className="absolute bottom-3 right-3 z-40 flex w-[356px] max-w-[calc(100%-1.5rem)] items-start gap-2 overflow-hidden rounded-lg border border-app-success/30 bg-app-card/90 p-3 pr-8 text-[12px] text-app-fg shadow-glow-elevated backdrop-blur motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300"
+              className="absolute bottom-3 right-3 z-40 flex w-[356px] max-w-[calc(100%-1.5rem)] items-start gap-2 overflow-hidden rounded-lg border border-app-success/[0.38] bg-app-card/30 p-3 pr-8 text-[12px] text-app-fg shadow-glow-elevated backdrop-blur-md motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300"
             >
               <CircleCheck className="mt-[2px] h-4 w-4 shrink-0 fill-app-fg text-app-card" aria-hidden="true" />
               <span className="min-w-0 flex-1 text-[13px] font-medium leading-snug">{fmt(t.toastRegistered, { name: state.toast.name })}</span>

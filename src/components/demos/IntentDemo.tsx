@@ -11,7 +11,9 @@ import {
   type ReactNode,
 } from "react";
 import {
+  SquareSplitHorizontal,
   Activity,
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Ban,
@@ -22,26 +24,31 @@ import {
   ChevronRight,
   ChevronUp,
   Circle,
+  CircleDollarSign,
   CircleHelp,
+  CircleSlash,
   Clock3,
   Compass,
   Copy,
   CornerDownLeft,
   ExternalLink,
   Eye,
-  FileCode2,
+  File as FileIcon,
   FileDiff,
   FilePen,
   FilePlus2,
   FileText,
+  Files,
   Gauge,
   GitBranch,
   GitMerge,
   GitPullRequest,
+  History,
   Info,
   LogIn,
   LogOut,
   Maximize2,
+  MessageCircleQuestion,
   MessageSquare,
   MoreHorizontal,
   MoreVertical,
@@ -51,6 +58,7 @@ import {
   RefreshCw,
   Rocket,
   ScrollText,
+  Search,
   Send,
   ShieldCheck,
   Sparkles,
@@ -60,12 +68,14 @@ import {
   Waves,
   Workflow,
   X,
+  type LucideIcon,
 } from "lucide-react";
-import { AppWindow, LiveDot, RailTrack, StatusPill } from "@/components/demos/AppFrame";
+import { AppWindow, LiveDot, RailMark, RailTrack } from "@/components/demos/AppFrame";
 import { MissionComposer } from "@/components/demos/MissionComposer";
+import { en as chromeEn, loaders as chromeLoaders } from "@/components/demos/i18n/chrome";
 import { en, loaders, type IntentText } from "@/components/demos/i18n/intent";
 import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
-import { WORLD_PROJECT, useDemoWorld, worldSpec, type DemoWorldApi, type WorldRun, type WorldRunState } from "@/components/demos/world";
+import { WORLD_PROJECT, WORLD_SPECS, useDemoWorld, worldSpec, type DemoWorldApi, type WorldRun, type WorldRunState } from "@/components/demos/world";
 import { useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
@@ -331,6 +341,18 @@ function visibleFiles(step: number): ChangedFile[] {
 const runSteps = (t: IntentText) => [t.runStep1, t.runStep2, t.runStep3, t.runStep4, t.runStep5];
 const RUN_STEP_COUNT = 5;
 const runStepAt = (t: IntentText, step: number) => runSteps(t)[Math.min(step, RUN_STEP_COUNT - 1)];
+
+/** Elapsed time and billed cost of the hand-off run after each step (the strip's meta). */
+const RUN_VITALS: ReadonlyArray<{ seconds: number; cost: number }> = [
+  { seconds: 9, cost: 0.08 },
+  { seconds: 52, cost: 0.47 },
+  { seconds: 118, cost: 0.96 },
+  { seconds: 171, cost: 1.42 },
+  { seconds: 214, cost: 1.73 },
+  { seconds: 236, cost: 1.84 },
+];
+/** Desktop formatRunElapsed: "52s", "3m56s". */
+const runElapsed = (seconds: number) => (seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m${String(seconds % 60).padStart(2, "0")}s`);
 
 const filesLabel = (t: IntentText, n: number) => fmt(n === 1 ? t.filesOne : t.filesOther, { count: n });
 const usd = (n: number) => `$${n.toFixed(2)}`;
@@ -842,27 +864,15 @@ const PRIMARY =
   "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-app-primary px-2.5 text-[12px] font-semibold text-app-bg shadow-sm transition-colors hover:bg-app-primary/90";
 const QUIET =
   "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-app-fg transition-colors hover:bg-app-surface";
+/** Desktop `Button size="sm"` (default variant): the filled action of a card that is not a run's primary. */
+const BUTTON_SM =
+  "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-app-primary px-2 text-[12px] font-medium text-app-bg transition-colors hover:bg-app-primary/90";
 /** Neutral chip of a run card (loop, spec count, base branch). */
 const CHIP =
-  "inline-flex min-w-0 items-center gap-1 rounded-full border border-app-line/15 bg-app-surface/60 px-2 py-0.5 text-[11px] text-app-muted";
-
-/** The Specrails mark (two rails and the travelling pill), as on the desktop mission home. */
-function RailMarkMini() {
-  const grad = `intent-railmark-${useId().replace(/:/g, "")}`;
-  return (
-    <svg viewBox="64 166 384 182" width={40} height={19} aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id={grad} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" className="[stop-color:hsl(var(--app-rail))]" />
-          <stop offset="100%" className="[stop-color:hsl(var(--app-violet))]" />
-        </linearGradient>
-      </defs>
-      <rect x="80" y="182" width="352" height="18" rx="9" className="fill-app-line/20" />
-      <rect x="80" y="314" width="352" height="18" rx="9" className="fill-app-line/20" />
-      <rect x="304" y="220" width="128" height="72" rx="36" fill={`url(#${grad})`} />
-    </svg>
-  );
-}
+  "inline-flex min-w-0 items-center gap-1 rounded-full border border-app-line/[0.06] bg-app-surface/60 px-2 py-0.5 text-[11px] text-app-muted";
+/** The run strip's bar and panel shadows (desktop AgentRunStrip). */
+const STRIP_BAR_SHADOW = "shadow-[0_6px_18px_-12px_rgb(0_0_0/0.45)]";
+const STRIP_PANEL_SHADOW = "shadow-[0_-12px_32px_-10px_rgb(0_0_0/0.55),0_14px_36px_-14px_rgb(0_0_0/0.5)]";
 
 /** The one activity chip of a live turn: "Thinking…" until a tool fires, then the tool (desktop AgentActivityChip). */
 function ActivityChip({ label, live }: { label: string; live: boolean }) {
@@ -870,7 +880,7 @@ function ActivityChip({ label, live }: { label: string; live: boolean }) {
     <div
       role="status"
       className={cn(
-        "inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-app-line/10 bg-app-surface/60 px-3 py-1 text-[12px] text-app-fg",
+        "inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-app-line/5 bg-app-surface/60 px-3 py-1 text-[12px] font-medium text-app-fg",
         ENTER,
       )}
     >
@@ -886,7 +896,7 @@ function ActivityChip({ label, live }: { label: string; live: boolean }) {
 function UserBubble({ text }: { text: string }) {
   return (
     <div className={cn("flex justify-end", ENTER)}>
-      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm border border-app-line/10 bg-app-fg/[0.06] px-3.5 py-2 text-[13px] text-app-fg">
+      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm border border-app-line/5 bg-app-fg/[0.06] px-3.5 py-2 text-[14px] leading-5 text-app-fg">
         {text}
       </p>
     </div>
@@ -950,7 +960,7 @@ function EventLine({
       )}
     </>
   );
-  const base = "flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left text-[12px] leading-4";
+  const base = "flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left text-[12px] font-medium leading-4";
   if (!onActivate) return <div className={cn(base, ENTER)}>{body}</div>;
   return (
     <button
@@ -1000,16 +1010,16 @@ function BoundaryLine({ event }: { event: BoundaryEvent }) {
 function Section({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-0.5", className)}>
-      <div className="text-[12px] text-app-muted">{label}</div>
+      <div className="text-[12px] font-medium text-app-muted">{label}</div>
       {children}
     </div>
   );
 }
 
 const CHOICE =
-  "group/choice flex min-w-0 flex-col gap-1.5 rounded-lg border border-app-line/10 bg-app-surface/50 p-2.5 text-left transition-colors";
+  "group/choice flex min-w-0 flex-col gap-1.5 rounded-lg border border-app-line/5 bg-app-surface/50 p-2.5 text-left transition-colors";
 const CHOICE_HINT =
-  "mt-0.5 inline-flex items-center gap-1 text-[12px] text-app-primary opacity-0 transition-opacity group-hover/choice:opacity-100 group-focus-visible/choice:opacity-100 [@media(hover:none)]:opacity-100";
+  "mt-0.5 inline-flex items-center gap-1 text-[12px] font-medium text-app-primary opacity-0 transition-opacity group-hover/choice:opacity-100 group-focus-visible/choice:opacity-100 [@media(hover:none)]:opacity-100";
 
 function ReadingTile({ label, reading, onPick }: { label: string; reading: Reading; onPick: (reading: Reading) => void }) {
   const t = useText();
@@ -1019,8 +1029,8 @@ function ReadingTile({ label, reading, onPick }: { label: string; reading: Readi
       onClick={() => onPick(reading)}
       className={cn(CHOICE, FOCUS, "cursor-pointer hover:border-app-primary/45 hover:bg-app-primary/[0.09]")}
     >
-      <span className="text-[12px] text-app-muted">{label}</span>
-      <span className="text-[13px] leading-snug text-app-fg">{readingText(t, reading)}</span>
+      <span className="text-[12px] font-medium text-app-muted">{label}</span>
+      <span className="text-[13px] leading-5 text-app-fg">{readingText(t, reading)}</span>
       <span aria-hidden="true" className={CHOICE_HINT}>
         <CornerDownLeft className="h-2.5 w-2.5" />
         {t.replyWithThis}
@@ -1052,15 +1062,15 @@ function PathTile({
         "flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-colors",
         FOCUS,
         enabled
-          ? "border-app-line/15 bg-app-surface/50 text-app-fg hover:border-app-primary/45 hover:bg-app-primary/[0.06]"
-          : "cursor-default border-app-line/10 bg-app-surface/30 text-app-muted",
+          ? "border-app-line/[0.06] bg-app-surface/50 text-app-fg hover:border-app-primary/45 hover:bg-app-primary/[0.06]"
+          : "cursor-default border-app-line/[0.04] bg-app-surface/30 text-app-muted",
       )}
     >
       <span className="flex items-center gap-1.5 text-[12px] font-semibold">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </span>
-      <span className="text-[11px] leading-snug text-app-muted">{hint}</span>
+      <span className="text-[11px] leading-4 text-app-muted">{hint}</span>
     </button>
   );
 }
@@ -1070,19 +1080,19 @@ function EntryCard({ onCancel, onStart }: { onCancel: () => void; onStart: () =>
   const t = useText();
   const titleId = useId();
   return (
-    <div role="group" aria-labelledby={titleId} className={cn("border-t border-app-line/10 pt-2.5", ENTER)}>
+    <div role="group" aria-labelledby={titleId} className={cn("border-t border-app-line/[0.04] pt-2.5", ENTER)}>
       <div className="flex items-center gap-2 pb-1">
         <Waves className="h-3.5 w-3.5 text-app-intent" aria-hidden="true" />
-        <span id={titleId} className="text-[14px] font-semibold text-app-fg">
+        <span id={titleId} className="text-[14px] font-semibold leading-5 tracking-[-0.005em] text-app-fg">
           {t.entryTitle}
         </span>
       </div>
       <div className="flex flex-col gap-3 py-2">
-        <p className="flex items-start gap-2 text-[13px] leading-snug text-app-fg">
+        <p className="flex items-start gap-2 text-[13px] leading-5 text-app-fg">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-success" aria-hidden="true" />
           <span>{t.entryBody}</span>
         </p>
-        <blockquote className="rounded-lg border border-app-line/10 bg-app-surface/40 px-3 py-2 text-[13px] italic leading-snug text-app-fg">
+        <blockquote className="line-clamp-4 rounded-lg border border-app-line/[0.04] bg-app-surface/40 px-3 py-2 text-[13px] italic leading-5 text-app-fg">
           <span className="mb-0.5 block font-medium not-italic">{t.specTitle_142}</span>
           {t.problem}
         </blockquote>
@@ -1098,7 +1108,7 @@ function EntryCard({ onCancel, onStart }: { onCancel: () => void; onStart: () =>
           <button
             type="button"
             onClick={onCancel}
-            className={cn("rounded-md px-2.5 py-1 text-[12px] text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
+            className={cn("rounded-md px-2.5 py-1 text-[12px] font-medium text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
           >
             {t.cancel}
           </button>
@@ -1172,7 +1182,7 @@ function QuestionAnswer({
     return (
       <div className="flex min-w-0 flex-col gap-1.5 rounded-lg border border-app-primary/50 bg-app-primary/[0.06] p-2.5 ring-1 ring-app-primary/20">
         <label htmlFor={fieldId} className="flex items-start justify-between gap-2">
-          <span className="min-w-0 break-words text-[13px] leading-snug text-app-fg">{question}</span>
+          <span className="min-w-0 break-words text-[13px] leading-5 text-app-fg">{question}</span>
           <OpenPill />
         </label>
         <textarea
@@ -1184,7 +1194,7 @@ function QuestionAnswer({
           aria-describedby={`${fieldId}-keys`}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
-          className="w-full resize-none rounded-md border border-app-line/15 bg-app-bg px-2.5 py-1.5 text-[13px] text-app-fg outline-none transition-colors placeholder:text-app-muted focus-visible:border-app-primary/60 focus-visible:ring-2 focus-visible:ring-app-primary/20"
+          className="w-full resize-none rounded-md border border-app-line/10 bg-app-bg px-2.5 py-1.5 text-[13px] leading-5 text-app-fg outline-none transition-colors placeholder:text-app-muted focus-visible:border-app-primary/60 focus-visible:ring-2 focus-visible:ring-app-primary/20"
         />
         <span id={`${fieldId}-keys`} className="text-[11px] text-app-muted">
           {t.answerKeys}
@@ -1206,7 +1216,7 @@ function QuestionAnswer({
       )}
     >
       <span className="flex items-start justify-between gap-2">
-        <span className="min-w-0 break-words text-[13px] leading-snug text-app-fg">{question}</span>
+        <span className="min-w-0 break-words text-[13px] leading-5 text-app-fg">{question}</span>
         {answered ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-app-success/35 px-1.5 py-px text-[11px] font-medium text-app-success">
             <Check className="h-2.5 w-2.5" aria-hidden="true" />
@@ -1277,7 +1287,7 @@ function IntentCard({
       aria-label={INTENT}
       className={cn("overflow-hidden rounded-xl border border-app-intent/25 bg-app-card/80 shadow-sm", ENTER)}
     >
-      <div className="flex items-center gap-1.5 border-b border-app-line/10 bg-app-intent/[0.06] px-3.5 py-2 text-[12px] font-semibold text-app-intent">
+      <div className="flex items-center gap-1.5 border-b border-app-line/[0.04] bg-app-intent/[0.06] px-3.5 py-2 text-[12px] font-semibold text-app-intent">
         <Compass className="h-3 w-3" aria-hidden="true" />
         <span>{INTENT}</span>
         <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-app-intent/30 px-2 py-0.5 text-[11px] font-medium">
@@ -1287,17 +1297,17 @@ function IntentCard({
       </div>
 
       <div className="flex flex-col gap-2.5 px-3.5 py-3">
-        <div className={cn("text-[14px] font-semibold leading-snug text-app-fg", enter(0))}>{t.specTitle_142}</div>
+        <div className={cn("text-[14px] font-semibold leading-snug tracking-[-0.005em] text-app-fg", enter(0))}>{t.specTitle_142}</div>
         <Section label={t.cardProblem} className={enter(1)}>
-          <p className="text-[13px] leading-snug text-app-fg">{t.problem}</p>
+          <p className="text-[13px] leading-5 text-app-fg">{t.problem}</p>
         </Section>
         <Section label={t.cardOutcome} className={enter(2)}>
-          <p className="text-[13px] leading-snug text-app-fg">{t.outcome}</p>
+          <p className="text-[13px] leading-5 text-app-fg">{t.outcome}</p>
         </Section>
         <Section label={t.cardSignals} className={enter(3)}>
           <ul className="flex flex-col gap-0.5">
             {signals(t).map((signal) => (
-              <li key={signal} className="flex items-start gap-1.5 text-[13px] leading-snug text-app-fg">
+              <li key={signal} className="flex items-start gap-1.5 text-[13px] leading-5 text-app-fg">
                 <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-app-fg/30" />
                 <span className="min-w-0">{signal}</span>
               </li>
@@ -1324,13 +1334,13 @@ function IntentCard({
               ) : (
                 <li key={i} className="flex flex-col gap-0.5">
                   <span className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 break-words text-[13px] leading-snug text-app-fg">{question}</span>
+                    <span className="min-w-0 break-words text-[13px] leading-5 text-app-fg">{question}</span>
                     {!settled && <OpenPill />}
                   </span>
                   {settled && (
                     <span className="flex min-w-0 items-baseline gap-1.5 pl-3">
                       <span className="shrink-0 text-[11px] text-app-muted">{t.cardAnswer}</span>
-                      <span className="min-w-0 break-words text-[13px] leading-snug text-app-fg">
+                      <span className="min-w-0 break-words text-[13px] leading-5 text-app-fg">
                         {sentAnswers?.[i]?.trim() || answer}
                       </span>
                     </span>
@@ -1344,7 +1354,7 @@ function IntentCard({
             <div
               className={cn(
                 "flex flex-wrap items-center justify-between gap-2",
-                answeredCount > 0 ? "mt-2.5 border-t border-app-line/10 pt-2.5" : "mt-1",
+                answeredCount > 0 ? "mt-2.5 border-t border-app-line/[0.04] pt-2.5" : "mt-1",
               )}
             >
               <p id={hintId} className="text-[11px] text-app-muted">
@@ -1362,7 +1372,7 @@ function IntentCard({
                   >
                     {t.clear}
                   </button>
-                  <button type="button" onClick={() => onAnswer(answers)} className={cn(PRIMARY, FOCUS, "px-2")}>
+                  <button type="button" onClick={() => onAnswer(answers)} className={cn(BUTTON_SM, FOCUS)}>
                     <Send className="h-3 w-3" aria-hidden="true" />
                     {answeredCount === 1 ? t.sendAnswerOne : fmt(t.sendAnswerOther, { count: answeredCount })}
                   </button>
@@ -1373,7 +1383,7 @@ function IntentCard({
         </Section>
 
         {settled ? (
-          <p className="text-[11px] leading-snug text-app-muted">
+          <p className="text-[11px] leading-4 text-app-muted">
             {t.readingConfirmed}: {readingText(t, reading ?? "understood")}
           </p>
         ) : (
@@ -1387,8 +1397,8 @@ function IntentCard({
               ) : (
                 (["understood", "alternative"] as const).map((key) => (
                   <div key={key} className={CHOICE}>
-                    <span className="text-[12px] text-app-muted">{key === "understood" ? t.readingUnderstood : t.readingAlternative}</span>
-                    <span className="text-[13px] leading-snug text-app-fg">{readingText(t, key)}</span>
+                    <span className="text-[12px] font-medium text-app-muted">{key === "understood" ? t.readingUnderstood : t.readingAlternative}</span>
+                    <span className="text-[13px] leading-5 text-app-fg">{readingText(t, key)}</span>
                   </div>
                 ))
               )}
@@ -1396,14 +1406,14 @@ function IntentCard({
             <div
               className={cn(
                 "flex items-start gap-2 rounded-lg border px-2.5 py-2",
-                answerable ? "border-app-primary/25 bg-app-primary/[0.07]" : "border-app-line/10 bg-app-surface/40 text-app-muted",
+                answerable ? "border-app-primary/25 bg-app-primary/[0.07]" : "border-app-line/[0.04] bg-app-surface/40 text-app-muted",
                 enter(5),
               )}
             >
               <CircleHelp className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", answerable ? "text-app-primary" : "text-app-muted")} aria-hidden="true" />
               <div className="min-w-0">
                 <div className={cn("text-[12px] font-semibold", answerable ? "text-app-primary" : "text-app-muted")}>{t.whichIsIt}</div>
-                <div className={cn("mt-0.5 text-[13px] leading-snug", answerable ? "text-app-fg" : "text-app-muted")}>{t.discriminator}</div>
+                <div className={cn("mt-0.5 text-[13px] leading-5", answerable ? "text-app-fg" : "text-app-muted")}>{t.discriminator}</div>
               </div>
             </div>
           </>
@@ -1413,12 +1423,12 @@ function IntentCard({
           <div
             role="group"
             aria-label={t.pathsTitle}
-            className="flex flex-col gap-2 border-t border-app-line/10 pt-2.5"
+            className="flex flex-col gap-2 border-t border-app-line/[0.04] pt-2.5"
           >
-            {!inIntent && <div className="text-[12px] text-app-muted">{t.pathsTitle}</div>}
+            {!inIntent && <div className="text-[12px] font-medium text-app-muted">{t.pathsTitle}</div>}
             {inIntent ? (
               // Once the mission is in Intent, Explore occupies the whole paths block.
-              <div className="flex items-center gap-1.5 rounded-lg border border-app-line/10 bg-app-surface/40 p-2.5 text-[11px] text-app-muted motion-safe:animate-in fade-in">
+              <div className="flex items-center gap-1.5 rounded-lg border border-app-line/5 bg-app-surface/40 p-2.5 text-[11px] text-app-muted motion-safe:animate-in fade-in">
                 <Waves className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="min-w-0">{t.pathsInIntent}</span>
               </div>
@@ -1453,17 +1463,21 @@ function IntentCard({
 
 // ─── Code pane (Files) ───────────────────────────────────────────────────────
 
+/** The explorer's views (desktop CodePage): Files is the one this replica shows. */
+const CODE_VIEWS = [
+  ["files", Files],
+  ["codeSearch", Search],
+  ["codeActivity", History],
+] as const;
+
 function CodePane({
   step,
-  started,
   selected,
   split,
   onSelect,
   onClose,
 }: {
   step: number;
-  /** The Intent session exists: its branch is the checkout shown. */
-  started: boolean;
   selected: string | null;
   /** Beside the conversation (room enough) or over it (narrow replicas). */
   split: boolean;
@@ -1475,16 +1489,18 @@ function CodePane({
   const total = totalsAt(step).files;
   const current = files.find((file) => file.path === selected) ?? files[files.length - 1] ?? null;
   const more = Math.max(0, total - files.length);
+  const crumbs = current ? current.path.split("/") : [];
   return (
     <section
       aria-label={t.codeLabel}
       className={cn(
         "z-10 flex min-h-0 min-w-0 flex-col overflow-hidden border-app-line/10 bg-app-bg motion-safe:animate-in fade-in slide-in-from-right-4 duration-300",
-        split ? "col-start-2 row-start-1 row-end-4 border-l" : "col-start-1 row-start-1 border-b",
+        split ? "col-start-2 row-span-full row-start-1 border-l" : "col-start-1 row-start-1 border-b",
       )}
     >
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-app-line/10 bg-app-surface/40 px-3">
-        <span className="min-w-0 truncate text-[12px] text-app-muted">{t.files}</span>
+      {/* Desktop AgentModeCodePane header. */}
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-app-line/10 bg-app-surface/40 px-3">
+        <span className="min-w-0 truncate text-[12px] font-medium text-app-muted">{t.files}</span>
         <span className="ml-auto flex items-center gap-1">
           <span className="rounded-md p-1 text-app-muted" aria-hidden="true">
             <Maximize2 className="h-4 w-4" />
@@ -1501,70 +1517,97 @@ function CodePane({
         </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 border-b border-app-line/10 px-2 py-1.5 text-[11.5px]" aria-hidden="true">
-        <span className="shrink-0 rounded-md bg-app-surface px-2 py-0.5 text-app-fg">{t.files}</span>
-        <span className="shrink-0 px-2 py-0.5 text-app-muted">{t.codeSearch}</span>
-        <span className="shrink-0 px-2 py-0.5 text-app-muted">{t.codeActivity}</span>
-        {started && (
-          <span className="ml-auto inline-flex min-w-0 items-center gap-1 truncate font-mono text-[11px] text-app-muted">
-            <GitBranch className="h-3 w-3 shrink-0 text-app-intent" />
-            <span className="truncate">{BRANCH}</span>
+      {/* Desktop CodePage: the explorer's views, the selected one underlined. */}
+      <div className="flex shrink-0 gap-0.5 border-b border-app-line/10 px-2 pt-2" aria-hidden="true">
+        {CODE_VIEWS.map(([key, Icon], i) => (
+          <span
+            key={key}
+            className={cn(
+              "flex min-w-0 flex-1 items-center justify-center gap-1.5 border-b-2 px-1 py-2 text-[12px]",
+              i === 0 ? "border-app-primary text-app-primary" : "border-transparent text-app-muted",
+            )}
+          >
+            <Icon className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t[key]}</span>
           </span>
-        )}
+        ))}
       </div>
 
+      {/* Desktop FileTree: the "Touched by AI" filter, its count and the rows. */}
       <div className="flex shrink-0 flex-col border-b border-app-line/10">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-1 pt-2 text-[11px] text-app-muted">
-          <span className="shrink-0 rounded-full border border-app-intent/30 px-1.5 py-px text-app-intent">{t.touchedByAi}</span>
-          <span className="min-w-0 truncate tabular-nums">{fmt(total === 1 ? t.aiTouchedOne : t.aiTouchedOther, { count: total })}</span>
+        <div className="flex flex-col gap-2 border-b border-app-line/10 px-2 py-2 text-[12px]">
+          <div className="flex items-center gap-1" aria-hidden="true">
+            <span className="rounded-md bg-app-primary/20 px-2 py-1 text-app-primary">{t.touchedByAi}</span>
+            <span className="rounded-md px-2 py-1 text-app-muted">{t.codeAllFiles}</span>
+            <span className="flex-1" />
+            <span className="rounded p-1 text-app-muted">
+              <RefreshCw className="h-3.5 w-3.5" />
+            </span>
+            <span className="rounded-md px-1.5 py-1 text-app-muted">
+              <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+            <span className="rounded-md px-1.5 py-1 text-app-muted">
+              <ChevronDown className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="text-[11px] tabular-nums text-app-muted">
+            {fmt(total === 1 ? t.aiTouchedOne : t.aiTouchedOther, { count: total })}
+          </div>
         </div>
-        <ul aria-label={t.touchedByAi} className="max-h-[132px] overflow-y-auto px-1.5 pb-1.5 [scrollbar-width:thin]">
-          {files.length === 0 && (
-            <li className="px-1.5 py-1 text-[11.5px] text-app-muted">{t.aiTouchedEmpty}</li>
-          )}
+        <ul aria-label={t.touchedByAi} className="max-h-[132px] overflow-y-auto py-1 [scrollbar-width:thin]">
+          {files.length === 0 && <li className="px-4 py-3 text-center text-[12px] text-app-muted">{t.aiTouchedEmpty}</li>}
           {files.map((file) => {
             const active = current?.path === file.path;
+            const added = file.kind === "added";
             return (
               <li key={file.path} className="motion-safe:animate-in fade-in slide-in-from-left-1 duration-300">
                 <button
                   type="button"
                   onClick={() => onSelect(file.path)}
                   aria-current={active ? "true" : undefined}
+                  title={file.path}
                   className={cn(
-                    "flex w-full min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 text-left font-mono text-[11.5px] transition-colors",
+                    "flex h-6 w-full min-w-0 items-center gap-2 px-2 text-left text-[12px] transition-colors",
                     FOCUS,
-                    active ? "bg-app-primary/10 text-app-fg" : "text-app-soft hover:bg-app-surface",
+                    active ? "bg-app-primary/10 text-app-fg" : "text-app-fg hover:bg-app-segment/50",
                   )}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={cn("w-3 shrink-0 text-center font-semibold", file.kind === "added" ? "text-app-success" : "text-app-warning")}
-                  >
-                    {file.kind === "added" ? "A" : "M"}
-                  </span>
+                  <FileIcon className="h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate">{file.path}</span>
-                  <span className="sr-only"> ({file.kind === "added" ? t.fileAdded : t.fileChanged})</span>
-                  <span className="shrink-0 tabular-nums text-app-success">+{file.additions}</span>
-                  {file.deletions > 0 && <span className="shrink-0 tabular-nums text-app-danger">−{file.deletions}</span>}
+                  {/* The latest AI change: created (success) or modified (info), as a lamp. */}
+                  <span aria-hidden="true" className={cn("h-1.5 w-1.5 shrink-0 rounded-full", added ? "bg-app-success" : "bg-app-info")} />
+                  <span className="sr-only"> ({added ? t.fileAdded : t.fileChanged})</span>
                 </button>
               </li>
             );
           })}
-          {more > 0 && <li className="px-1.5 py-0.5 text-[11px] text-app-muted">{fmt(t.moreFiles, { count: more })}</li>}
+          {more > 0 && <li className="px-2 py-0.5 text-[11px] text-app-muted">{fmt(t.moreFiles, { count: more })}</li>}
         </ul>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">
         {current ? (
           <>
-            <div className="flex shrink-0 items-center gap-2 px-3 py-1.5 text-[11px]">
-              <span className="min-w-0 truncate font-mono text-app-soft">{current.path}</span>
-              <span className="ml-auto shrink-0 text-app-muted">{t.currentFile}</span>
+            {/* Desktop CodePage breadcrumb. */}
+            <div className="flex shrink-0 items-center gap-1 overflow-hidden border-b border-app-line/[0.06] px-3 py-2 text-[11px]">
+              <FileText className="mr-1 h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
+              {crumbs.map((part, i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    "flex items-center gap-1",
+                    i === crumbs.length - 1 ? "min-w-0 font-medium text-app-fg" : "shrink-0 text-app-muted",
+                  )}
+                >
+                  {i > 0 && <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                  <span className="truncate">{part}</span>
+                </span>
+              ))}
             </div>
             <pre
               key={current.path}
               aria-label={fmt(t.changesIn, { path: current.path })}
-              className="min-h-0 flex-1 overflow-auto px-0 pb-3 font-mono text-[11px] leading-[1.6] [scrollbar-width:thin] motion-safe:animate-in fade-in duration-300"
+              className="min-h-0 flex-1 overflow-auto px-0 py-2 font-mono text-[11px] leading-[1.6] [scrollbar-width:thin] motion-safe:animate-in fade-in duration-300"
             >
               {current.lines.map((line, i) => (
                 <div
@@ -1598,28 +1641,47 @@ function CodePane({
 // ─── Run strip (the mission's live runs) ─────────────────────────────────────
 
 /** The states of the status vocabulary the strip shows (desktop run-state.ts). */
-type RunState = "working" | "idle" | "paused" | "review" | "queued";
+type RunState = "working" | "idle" | "paused" | "review" | "queued" | "stopped";
 
-/** A state's shape in its tone: the info lamp for working, never colour alone for the rest. */
-function StateGlyph({ state, live, badge = false }: { state: RunState; live: boolean; badge?: boolean }) {
-  const size = badge ? "h-2 w-2" : "h-3.5 w-3.5";
+/** Desktop RUN_STATE_LOOK: each state's icon (none: the working lamp), tone and pill border. */
+const RUN_STATE_LOOK: Record<Exclude<RunState, "working" | "idle">, { icon: LucideIcon; text: string; border: string }> = {
+  paused: { icon: PauseCircle, text: "text-app-warning", border: "border-app-warning/30" },
+  review: { icon: Eye, text: "text-app-review", border: "border-app-review/30" },
+  queued: { icon: Circle, text: "text-app-muted", border: "border-app-line/10" },
+  stopped: { icon: CircleSlash, text: "text-app-muted", border: "border-app-line/10" },
+};
+
+/**
+ * A state's shape in its tone (desktop RunStateGlyph): the info lamp for
+ * working, an icon for the rest — never colour alone. `xs` is the pill and
+ * badge size, `sm` the strip's mark.
+ */
+function StateGlyph({ state, live, size = "sm", badge = false }: { state: RunState; live: boolean; size?: "xs" | "sm"; badge?: boolean }) {
+  const box = badge ? "h-2 w-2" : size === "xs" ? "h-3 w-3" : "h-3.5 w-3.5";
   if (state === "working" || state === "idle") {
     return (
-      <span className={cn("inline-flex shrink-0 items-center justify-center", size)}>
-        <LiveDot tone="info" live={live && state === "working"} small />
+      <span className={cn("inline-flex shrink-0 items-center justify-center", box)}>
+        <LiveDot tone="info" live={live && state === "working"} small={badge || size === "xs"} />
       </span>
     );
   }
-  const Icon = state === "paused" ? PauseCircle : state === "review" ? Eye : Circle;
+  const look = RUN_STATE_LOOK[state];
+  return <look.icon className={cn("shrink-0", box, look.text)} />;
+}
+
+/** Desktop RunStatePill: the state's glyph and the card's words, transparent fill, 30% border. */
+function RunStatePill({ state, live, children }: { state: RunState; live: boolean; children: ReactNode }) {
+  const working = state === "working" || state === "idle";
   return (
-    <Icon
+    <span
       className={cn(
-        "shrink-0",
-        size,
-        state === "paused" ? "text-app-warning" : state === "review" ? "text-app-review" : "text-app-muted",
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border bg-transparent px-2 py-0.5 text-[11px] font-medium",
+        working ? "border-app-info/30 text-app-info" : cn(RUN_STATE_LOOK[state].border, RUN_STATE_LOOK[state].text),
       )}
-      strokeWidth={badge ? 3 : 2}
-    />
+    >
+      <StateGlyph state={state} live={live} size="xs" />
+      {children}
+    </span>
   );
 }
 
@@ -1669,8 +1731,8 @@ function StripButton({
 
 function PanelRow({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 items-center gap-2 text-[12px]", className)}>
-      <span className="w-24 shrink-0 break-words leading-4 text-app-muted">{label}</span>
+    <div className={cn("flex min-w-0 items-center gap-2 text-[12px] font-medium", className)}>
+      <span className="w-20 shrink-0 break-words leading-4 text-app-muted">{label}</span>
       {children}
     </div>
   );
@@ -1732,7 +1794,7 @@ function IntentPanel({ step, paused, onViewChanges }: { step: number; paused: bo
         )}
       </PanelRow>
       {paused && (
-        <p className="text-[12px] leading-4 text-app-muted">{t.pausedNote}</p>
+        <p className="text-[12px] font-medium leading-4 text-app-muted">{t.pausedNote}</p>
       )}
       <div className="flex items-center gap-1 pt-0.5" role="toolbar" aria-label={t.moreIntentActions}>
         <span className="flex-1" aria-hidden="true" />
@@ -1794,12 +1856,12 @@ function HandOffPanel({
   });
   return (
     <div role="group" aria-label={t.handOffLabel} className="flex flex-col gap-2 px-0.5 text-[12px]">
-      <p className="text-[13px] leading-snug text-app-fg">
+      <p className="text-[13px] leading-5 text-app-fg">
         <span>{line}</span>
         <span className="tabular-nums text-app-muted"> · {costWords}</span>
       </p>
       {totals.cost > 0 && totals.unpriced > 0 && (
-        <p className="text-[12px] leading-4 text-app-muted">* {partialNote(t, totals.unpriced)}</p>
+        <p className="text-[12px] font-medium leading-4 text-app-muted">* {partialNote(t, totals.unpriced)}</p>
       )}
       <p className="flex items-center gap-1 text-[11px] tabular-nums text-app-muted">
         <Clock3 className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -1811,7 +1873,7 @@ function HandOffPanel({
           onClick={onToggleHow}
           aria-expanded={howOpen}
           aria-controls={howId}
-          className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[12px] text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
+          className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[12px] font-medium text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
         >
           <ChevronRight
             className={cn("h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none", howOpen && "rotate-90")}
@@ -1838,9 +1900,9 @@ function HandOffPanel({
       <div
         id={howId}
         hidden={!howOpen}
-        className="flex flex-col gap-2 rounded-lg border border-app-line/10 bg-app-surface/30 p-2.5"
+        className="flex flex-col gap-2 rounded-lg border border-app-line/5 bg-app-surface/30 p-2.5"
       >
-        <p className="text-[12px] leading-4 tabular-nums text-app-muted">
+        <p className="text-[12px] font-medium leading-4 tabular-nums text-app-muted">
           {filesLabel(t, totals.files)}
           {totals.files > 0 && (
             <>
@@ -1852,7 +1914,7 @@ function HandOffPanel({
           {" · "}
           {costWords}
         </p>
-        <label className="flex items-start gap-2 text-[12px] leading-4 text-app-muted">
+        <label className="flex items-start gap-2 text-[12px] font-medium leading-4 text-app-muted">
           <input
             type="checkbox"
             checked={verifyInCi}
@@ -1878,10 +1940,41 @@ function HandOffPanel({
 
 // ─── The rail's run card (Intent hand-off) ───────────────────────────────────
 
+/** Deliveries whose arrival already played (keyed by the delivery's item in the history). */
+const ARRIVED = new WeakSet<object>();
+
+/**
+ * Desktop DeliveryArrival, the peak of a delivery: the mark runs its arrow into
+ * rest, a check follows and the PR number becomes the link.
+ */
+function DeliveryArrival({ delivery, announcement, title }: { delivery: object | undefined; announcement: string; title: string }) {
+  // The arrival plays once per delivery, never again on a remount (the panel reopening).
+  const [animate] = useState(() => !!delivery && !ARRIVED.has(delivery));
+  useEffect(() => {
+    if (delivery) ARRIVED.add(delivery);
+  }, [delivery]);
+  return (
+    <div className="mt-2 inline-flex items-center gap-2.5">
+      <span className="sr-only">{announcement}</span>
+      <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+        <RailMark size={34} state={animate ? "arrive" : "idle"} />
+        <Check
+          className={cn("h-3.5 w-3.5 text-app-success", animate && "motion-safe:animate-in fade-in fill-mode-both duration-500 [animation-delay:450ms]")}
+          strokeWidth={2.5}
+        />
+      </span>
+      <span title={title} className="text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-app-info">
+        #{PR_NUMBER}
+      </span>
+    </div>
+  );
+}
+
 /** The run's card (desktop AgentPrDecisionCard): in the strip's panel, and in place under its settled line. */
 function RunCard({
   state,
   embedded,
+  live,
   onReview,
   onCreatePr,
   onPublish,
@@ -1889,6 +1982,7 @@ function RunCard({
   state: State;
   /** Inside the strip's panel: the panel is the card. */
   embedded: boolean;
+  live: boolean;
   onReview: () => void;
   onCreatePr: () => void;
   onPublish: () => void;
@@ -1903,61 +1997,54 @@ function RunCard({
       <span className="min-w-0 truncate">{t.loopIntentHandOff}</span>
     </span>
   );
+  // Desktop AgentRefChip (a spec): the primary-tinted reference chip.
   const specChip = (
-    <span className="inline-flex items-center gap-1 rounded-full border border-app-line/15 bg-app-surface/60 px-2 py-0.5 text-[11px] font-medium text-app-fg">
+    <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-app-primary/35 bg-app-primary/10 px-1.5 text-[11px] leading-[1.45] text-app-primary">
       <Ticket className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
       <span className="font-mono">#{SPEC_ID}</span>
     </span>
   );
   const railBadge = (
-    <span className="shrink-0 rounded-full border border-app-line/15 bg-app-surface/60 px-2 py-0.5 text-[11px] font-medium text-app-muted">
+    <span className="shrink-0 rounded-full border border-app-line/[0.06] bg-app-surface/60 px-2 py-0.5 text-[11px] font-medium text-app-muted">
       {railName}
     </span>
   );
   const title = merged ? t.runMerged : published ? t.runPublished : t.runDelivered;
+  // Desktop deliveryLook: the object of the delivery in its state's tone.
+  const HeaderIcon = merged ? GitMerge : prCreated ? GitPullRequest : GitBranch;
 
   return (
     <section
       aria-label={fmt(t.runCardLabel, { rail: railName, tickets: `#${SPEC_ID}` })}
       className={cn(
         "text-[12px]",
-        !embedded && "rounded-xl border border-app-line/15 bg-app-card px-3.5 py-3 shadow-sm",
+        !embedded && "rounded-xl border bg-app-card px-3.5 py-3 shadow-sm",
+        !embedded && (merged ? "border-app-success/30" : "border-app-line/[0.06]"),
         !embedded && ENTER,
       )}
     >
       {settled ? (
         <>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {merged ? (
-              <GitMerge className="h-4 w-4 shrink-0 text-app-success" aria-hidden="true" />
-            ) : prCreated ? (
-              <GitPullRequest className="h-4 w-4 shrink-0 text-app-review" aria-hidden="true" />
-            ) : (
-              <Eye className="h-4 w-4 shrink-0 text-app-review" aria-hidden="true" />
-            )}
-            <span key={title} className="min-w-0 flex-1 basis-[12rem] truncate text-[13px] font-medium text-app-fg motion-safe:animate-in fade-in">
+            <HeaderIcon className={cn("h-4 w-4 shrink-0", merged ? "text-app-success" : "text-app-review")} aria-hidden="true" />
+            <span key={title} className="min-w-0 flex-1 basis-[12rem] truncate text-[14px] font-medium leading-5 text-app-fg motion-safe:animate-in fade-in">
               {title}
             </span>
-            <span className="inline-grid h-6 w-6 shrink-0 place-items-center text-app-muted" aria-hidden="true">
-              <Info className="h-3.5 w-3.5" />
-            </span>
-            <span className="max-w-[140px] shrink truncate text-[12px] text-app-muted">{PROJECT}</span>
+            {!merged && (
+              <span className="inline-grid h-6 w-6 shrink-0 place-items-center text-app-muted" aria-hidden="true">
+                <Info className="h-3.5 w-3.5" />
+              </span>
+            )}
+            <span className="max-w-[140px] shrink truncate text-[12px] font-medium text-app-muted">{PROJECT}</span>
             {railBadge}
           </div>
-          {prCreated && (
-            <div className="mt-2 inline-flex items-center gap-2.5 motion-safe:animate-in fade-in zoom-in-95">
-              <span className="inline-flex items-center gap-1.5" aria-hidden="true">
-                <RailTrack running={false} progress={1} className="w-8 shrink-0" />
-                <Check className="h-3.5 w-3.5 text-app-success" />
-              </span>
-              <span className="sr-only">{fmt(t.arrivedAtReview, { number: PR_NUMBER })}</span>
-              <span className="inline-flex items-center gap-1 font-mono text-[12px] font-medium text-app-info" title={t.openPr}>
-                <GitPullRequest className="h-3 w-3" aria-hidden="true" />#{PR_NUMBER}
-                <ExternalLink className="h-2.5 w-2.5 opacity-60" aria-hidden="true" />
-              </span>
-            </div>
+          {prCreated && !merged && (
+            <DeliveryArrival
+              delivery={state.items.find((item) => item.kind === "delivered")}
+              announcement={fmt(t.arrivedAtReview, { number: PR_NUMBER })}
+              title={t.openPr}
+            />
           )}
-          {merged && <p className="mt-1.5 text-[12px] leading-4 text-app-muted">{t.runMergedNote}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span title={t.baseBranch} className={cn(CHIP, "font-mono")}>
               <GitBranch className="h-3 w-3 text-app-primary" aria-hidden="true" />
@@ -1971,7 +2058,14 @@ function RunCard({
               {fmt(t.specCountOne, { count: 1 })}
             </span>
             {specChip}
+            {merged && (
+              <span title={t.openPr} className="inline-flex items-center gap-1 rounded-full border border-app-line/[0.06] bg-app-surface/60 px-2 py-0.5 font-mono text-[11px] text-app-info">
+                <GitPullRequest className="h-3 w-3" aria-hidden="true" />#{PR_NUMBER}
+                <ExternalLink className="h-2.5 w-2.5 opacity-60" aria-hidden="true" />
+              </span>
+            )}
           </div>
+          {merged && <p className="mt-2 text-[12px] font-medium text-app-muted">{t.runMergedNote}</p>}
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             {!prCreated ? (
               <>
@@ -2010,23 +2104,24 @@ function RunCard({
           </div>
         </>
       ) : (
-        <>
+        // Desktop BuildingRunBody: the card's own text is muted; a paused run names itself in amber.
+        <div className="text-app-muted">
           <div className="flex items-center gap-2">
-            <RailTrack running={!runHold} className="w-16 shrink-0" />
-            <span className="min-w-0 flex-1 truncate text-[12px] text-app-fg">{t.runWorking}</span>
-            {runHold ? (
-              <StatusPill tone={runHold === "held" ? "warning" : "muted"} className="gap-1 bg-transparent">
-                {runHold === "held" ? t.statusPaused : t.statusStopped}
-              </StatusPill>
+            {runHold === "held" ? (
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-app-warning" aria-hidden="true" />
             ) : (
-              <StatusPill tone="info" live className="gap-1 bg-transparent">
-                {t.statusRunning}
-              </StatusPill>
+              <RailTrack running={!runHold} className="w-16 shrink-0" />
             )}
+            <span className={cn("min-w-0 flex-1 truncate text-[12px]", runHold === "held" && "text-app-warning")}>
+              {runHold === "held" ? t.runPaused : t.runWorking}
+            </span>
+            <RunStatePill state={runHold === "held" ? "paused" : runHold === "stopped" ? "stopped" : "working"} live={live}>
+              {runHold === "held" ? t.statusPaused : runHold === "stopped" ? t.statusStopped : t.statusRunning}
+            </RunStatePill>
             {railBadge}
           </div>
           <div className="mt-1 flex items-center pl-[22px]">
-            <span key={runStep} className="inline-flex min-w-0 items-center gap-1 truncate text-[12px] text-app-muted motion-safe:animate-in fade-in">
+            <span key={runStep} className="inline-flex min-w-0 items-center gap-1 truncate text-[12px] font-medium text-app-muted motion-safe:animate-in fade-in">
               <Activity className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
               <span className="truncate">{runHold === "held" ? t.stripHeld : runHold === "stopped" ? t.runStopped : runStepAt(t, runStep)}</span>
             </span>
@@ -2035,7 +2130,7 @@ function RunCard({
             {loopChip}
             {specChip}
           </div>
-        </>
+        </div>
       )}
     </section>
   );
@@ -2083,7 +2178,7 @@ function RunHistoryLine({
       {/* One card at a time: while the strip's panel shows it, the line stays a line. */}
       {runLineOpen && !state.panelOpen && (
         <div className="mt-1">
-          <RunCard state={state} embedded={false} onReview={onReview} onCreatePr={onCreatePr} onPublish={onPublish} />
+          <RunCard state={state} embedded={false} live={false} onReview={onReview} onCreatePr={onCreatePr} onPublish={onPublish} />
         </div>
       )}
     </div>
@@ -2095,7 +2190,7 @@ function StoryLine({ icon: Icon, children }: { icon: ComponentType<{ className?:
   return (
     <li className="flex min-w-0 items-start gap-2 leading-4 text-app-fg">
       <span className="mt-1 flex h-2 w-2 shrink-0 items-center justify-center" aria-hidden="true">
-        <span className="h-1.5 w-1.5 rounded-full bg-app-success" />
+        <LiveDot tone="success" live={false} small />
       </span>
       <Icon className="mt-px h-3 w-3 shrink-0 text-app-success" />
       <span className="min-w-0 break-words">{children}</span>
@@ -2108,7 +2203,7 @@ function DeliveredCard({ published, merged }: { published: boolean; merged: bool
   const t = useText();
   const totals = totalsAt(EXPLORE_TICKS);
   const chip =
-    "inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md border border-app-line/15 px-2.5 text-[12px] text-app-fg";
+    "inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md border border-app-line/[0.06] px-2.5 text-[12px] font-medium text-app-fg";
   const eyebrow = merged ? t.deliveredDone : t.deliveredReview;
   return (
     <section
@@ -2120,10 +2215,10 @@ function DeliveredCard({ published, merged }: { published: boolean; merged: bool
         <div className="min-w-0">
           <p className="text-[11px] font-medium uppercase tracking-wide text-app-success">{eyebrow}</p>
           <h3 className="mt-0.5 break-words text-[13px] font-semibold leading-5 text-app-fg">{t.specTitle_142}</h3>
-          <p className="mt-0.5 text-[12px] leading-4 text-app-muted">{merged ? t.deliveredDoneSubtitle : t.deliveredReviewSubtitle}</p>
+          <p className="mt-0.5 text-[12px] font-medium leading-4 text-app-muted">{merged ? t.deliveredDoneSubtitle : t.deliveredReviewSubtitle}</p>
         </div>
       </header>
-      <p className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] leading-4 tabular-nums text-app-muted">
+      <p className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] font-medium leading-4 tabular-nums text-app-muted">
         <span>
           {filesLabel(t, totals.files)} <span className="text-app-success">+{totals.additions}</span>{" "}
           <span className="text-app-danger">−{totals.deletions}</span>
@@ -2137,7 +2232,7 @@ function DeliveredCard({ published, merged }: { published: boolean; merged: bool
         <span className="min-w-0 break-all font-mono">{DELIVERY_BRANCH}</span>
       </p>
       {totals.unpriced > 0 && <p className="mt-0.5 text-[11px] leading-4 text-app-muted">* {partialNote(t, totals.unpriced)}</p>}
-      <ul className="mt-2.5 flex flex-col gap-1.5 text-[12px]">
+      <ul className="mt-2.5 flex flex-col gap-1.5 text-[12px] font-medium">
         <StoryLine icon={merged ? GitMerge : GitPullRequest}>
           {merged ? t.deliveredPrMerged : published ? t.deliveredPrOpen : t.deliveredPrDraft}{" "}
           <span className="inline-flex items-center gap-1 font-medium text-app-info">
@@ -2148,7 +2243,7 @@ function DeliveredCard({ published, merged }: { published: boolean; merged: bool
         <StoryLine icon={FileText}>
           <span className="font-medium text-app-info">{fmt(t.specRewritten, { id: SPEC_ID })}</span>
         </StoryLine>
-        <StoryLine icon={CircleHelp}>{fmt(t.questionsAnswered, { count: QUESTION_COUNT })}</StoryLine>
+        <StoryLine icon={MessageCircleQuestion}>{fmt(t.questionsAnswered, { count: QUESTION_COUNT })}</StoryLine>
       </ul>
       <div className="mt-3 flex flex-wrap items-center gap-1.5" aria-hidden="true">
         <span className={chip}>
@@ -2238,7 +2333,7 @@ function RunStrip({
         : paused || runHold === "held"
           ? "paused"
           : runHold === "stopped"
-            ? "queued"
+            ? "stopped"
             : working || stage === "running"
               ? "working"
               : "idle";
@@ -2268,6 +2363,15 @@ function RunStrip({
       {headline}
     </span>
   );
+  // A rail's run shows its elapsed time and billed cost beside the step (the Intent keeps them in its panel).
+  const vitals = stage === "running" || stage === "delivered" ? RUN_VITALS[Math.min(runStep, RUN_VITALS.length - 1)] : null;
+  const metaEl = vitals && (
+    <span className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium tabular-nums text-app-muted" aria-hidden="true">
+      <span>{runElapsed(vitals.seconds)}</span>
+      <span>·</span>
+      <span>{usd(vitals.cost)}</span>
+    </span>
+  );
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== "Escape" || !panelOpen) return;
@@ -2292,7 +2396,10 @@ function RunStrip({
           id={panelId}
           role="region"
           aria-label={fmt(t.runDetails, { run: label })}
-          className="absolute inset-x-0 bottom-full z-20 mb-2 max-h-[300px] overflow-y-auto overscroll-contain rounded-xl border border-app-line/15 bg-app-card p-3 text-[12px] shadow-lg [scrollbar-width:thin] motion-safe:animate-in fade-in slide-in-from-bottom-1 duration-200"
+          className={cn(
+            "absolute inset-x-0 bottom-full z-20 mb-2 max-h-[300px] overflow-y-auto overscroll-contain rounded-xl border border-app-line/10 bg-app-card p-3 text-[12px] [scrollbar-width:thin] motion-safe:animate-in fade-in slide-in-from-bottom-1 duration-200",
+            STRIP_PANEL_SHADOW,
+          )}
         >
           {stage === "handoff" ? (
             <HandOffPanel
@@ -2308,16 +2415,17 @@ function RunStrip({
           ) : stage === "exploring" ? (
             <IntentPanel step={exploreStep} paused={paused} onViewChanges={onViewChanges} />
           ) : (
-            <RunCard state={state} embedded onReview={onReview} onCreatePr={onCreatePr} onPublish={onPublish} />
+            <RunCard state={state} embedded live={live} onReview={onReview} onCreatePr={onCreatePr} onPublish={onPublish} />
           )}
         </div>
       )}
 
       <div
         className={cn(
-          "flex min-h-10 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border bg-app-card px-1.5 py-1 shadow-sm motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300",
+          "flex min-h-10 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border bg-app-card px-1.5 py-1 motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300",
+          STRIP_BAR_SHADOW,
           // A run waiting for the person outlines the bar in its state's tone.
-          stage === "delivered" && !published ? "border-app-review/30" : "border-app-line/15",
+          stage === "delivered" && !merged ? "border-app-review/30" : "border-app-line/[0.06]",
         )}
       >
         {expandable ? (
@@ -2334,6 +2442,7 @@ function RunStrip({
           >
             {mark}
             {headlineEl}
+            {metaEl}
             {/* One disclosure cue: when the primary opens the card it carries the chevron. */}
             {!primaryLabel && (
               <ChevronUp
@@ -2377,8 +2486,8 @@ function RunStrip({
         )}
 
         {/* Narrow replicas give the headline the room (the name stays for assistive tech). */}
-        <div className="sr-only shrink-0 items-center border-l border-app-line/10 pl-1.5 sm:not-sr-only sm:flex">
-          <span className="max-w-[11rem] truncate px-1 text-[12px] text-app-muted">{label}</span>
+        <div className="sr-only shrink-0 items-center border-l border-app-line/5 pl-1.5 sm:not-sr-only sm:flex">
+          <span className="max-w-[11rem] truncate px-1 text-[12px] font-medium text-app-muted">{label}</span>
         </div>
       </div>
     </section>
@@ -2412,31 +2521,31 @@ function SpecDraftCard({ created, onCreate }: { created: boolean; onCreate: () =
   return (
     <section
       aria-label={heading}
-      className="overflow-hidden rounded-xl border border-app-primary/25 bg-app-card shadow-sm motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500"
+      className={cn("overflow-hidden rounded-xl border border-app-primary/25 bg-app-card shadow-sm", ENTER)}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-app-line/10 bg-app-primary/[0.06] px-3.5 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-app-line/[0.04] bg-app-primary/[0.06] px-3.5 py-2">
         <h3 key={created ? "created" : "draft"} className="m-0 flex items-center gap-1.5 text-[12px] font-semibold text-app-primary motion-safe:animate-in fade-in">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
           {heading}
         </h3>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-app-line/15 px-2 py-0.5 text-[11px] font-medium text-app-muted">
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-app-warning" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-app-line/[0.06] px-2 py-0.5 text-[11px] font-medium text-app-fg">
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-app-fg" />
           <span className="sr-only">{t.priority}: </span>
           {t.priorityHigh}
         </span>
       </div>
       <div className="flex flex-col gap-2.5 px-3.5 py-3">
-        <div className="min-w-0 break-words text-[14px] font-semibold leading-snug text-app-fg">{t.specTitle_142}</div>
+        <div className="min-w-0 break-words text-[14px] font-semibold leading-snug tracking-[-0.005em] text-app-fg">{t.specTitle_142}</div>
         <div className="flex flex-wrap gap-1">
           {SPEC_LABELS.map((label) => (
-            <span key={label} className="rounded-full border border-app-line/15 bg-app-surface/70 px-2 py-0.5 text-[11px] text-app-muted">
+            <span key={label} className="rounded-full border border-app-line/[0.06] bg-app-surface/70 px-2 py-0.5 text-[11px] text-app-muted">
               {label}
             </span>
           ))}
         </div>
         <p className="text-[13px] leading-relaxed text-app-fg">{t.specDescription}</p>
         <div>
-          <div className="mb-1 text-[12px] text-app-muted">
+          <div className="mb-1 text-[12px] font-medium text-app-muted">
             {t.criteria} · <span className="tabular-nums">{criteria(t).length}</span>
           </div>
           <ul aria-label={t.criteria} className="flex flex-col gap-1">
@@ -2450,8 +2559,8 @@ function SpecDraftCard({ created, onCreate }: { created: boolean; onCreate: () =
         </div>
       </div>
       {!created && (
-        <footer className="flex flex-col items-start gap-2 border-t border-app-line/10 px-3.5 py-2.5">
-          <button type="button" onClick={onCreate} className={cn(PRIMARY, FOCUS, "self-end px-2")}>
+        <footer className="flex flex-col items-start gap-2 border-t border-app-line/[0.04] px-3.5 py-2.5">
+          <button type="button" onClick={onCreate} className={cn(BUTTON_SM, FOCUS, "self-end")}>
             {t.create}
           </button>
         </footer>
@@ -2473,7 +2582,7 @@ function SpecCreatedCard({ onDecide }: { onDecide: (decision: "assigned" | "dism
           <span className="min-w-0 break-words">{fmt(t.assignQuestion, { id: SPEC_ID })}</span>
         </h3>
         <div className="flex flex-wrap justify-end gap-1.5">
-          <button type="button" onClick={() => onDecide("assigned")} className={cn(PRIMARY, FOCUS, "px-2")}>
+          <button type="button" onClick={() => onDecide("assigned")} className={cn(BUTTON_SM, FOCUS)}>
             {t.assign}
           </button>
           <button type="button" onClick={() => onDecide("dismissed")} className={cn(QUIET, FOCUS)}>
@@ -2502,7 +2611,7 @@ function RailLaunchCard({
       <div
         className={cn(
           "flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-[12px]",
-          launched ? "border-app-success/30 bg-app-success/[0.06] text-app-fg" : "border-app-line/10 bg-app-surface/40 text-app-muted",
+          launched ? "border-app-success/30 bg-app-success/[0.06] text-app-fg" : "border-app-line/5 bg-app-surface/40 text-app-muted",
           ENTER,
         )}
       >
@@ -2518,13 +2627,13 @@ function RailLaunchCard({
     );
   }
   const field =
-    "h-7 rounded-md border border-app-line/15 bg-app-surface/50 px-2 text-[12px] text-app-fg outline-none placeholder:text-app-muted focus:border-app-primary/50";
+    "h-7 rounded-md border border-app-line/[0.06] bg-app-surface/50 px-2 text-[12px] text-app-fg outline-none placeholder:text-app-muted focus:border-app-primary/50";
   return (
     <section
       aria-label={t.railLaunch}
       className={cn("overflow-hidden rounded-xl border border-app-primary/25 bg-app-card shadow-sm", ENTER)}
     >
-      <div className="flex items-center gap-2 border-b border-app-line/10 bg-app-primary/[0.06] px-3.5 py-2">
+      <div className="flex items-center gap-2 border-b border-app-line/[0.04] bg-app-primary/[0.06] px-3.5 py-2">
         <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-app-primary">
           <Rocket className="h-3 w-3" aria-hidden="true" />
           {t.railLaunch}
@@ -2628,18 +2737,18 @@ function ChangesDialog({ step, onClose }: { step: number; onClose: () => void })
         aria-describedby={descId}
         tabIndex={-1}
         onKeyDown={surface.onKeyDown}
-        className="relative flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-xl border border-app-line/15 bg-app-card shadow-lg outline-none motion-safe:animate-in fade-in zoom-in-95 duration-200"
+        className="relative flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-app-line/[0.03] bg-app-card shadow-2xl outline-none motion-safe:animate-in fade-in zoom-in-95 duration-200"
       >
-        <div className="flex items-start gap-2 border-b border-app-line/10 px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <h3 id={titleId} className="text-[14px] font-semibold text-app-fg">
+        <div className="flex shrink-0 items-start gap-3 border-b border-app-line/[0.04] px-5 py-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h3 id={titleId} className="text-[16px] font-semibold leading-snug tracking-tight text-app-fg">
               {t.changesDialogTitle}
             </h3>
-            <p id={descId} className="mt-0.5 break-words text-[12px] text-app-muted">
+            <p id={descId} className="break-words text-[13px] leading-relaxed text-app-muted">
               {fmt(t.changesDialogDesc, { branch: BRANCH })}
             </p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[12px] text-app-muted" aria-hidden="true">
+          <span className="-mt-1 inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-app-muted" aria-hidden="true">
             <RefreshCw className="h-3 w-3" />
             {t.refresh}
           </span>
@@ -2647,26 +2756,26 @@ function ChangesDialog({ step, onClose }: { step: number; onClose: () => void })
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className={cn("shrink-0 rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
+            className={cn("-mr-1.5 -mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-app-muted transition-colors hover:bg-app-segment hover:text-app-fg", FOCUS)}
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 py-3 [scrollbar-width:thin]">
-          <p className="text-[12px] tabular-nums text-app-muted">
+        <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-5 py-4 [scrollbar-width:thin]">
+          <p className="text-[12px] font-medium tabular-nums text-app-muted">
             {filesLabel(t, totals.files)}
             {" · "}
             <span className="text-app-success">+{totals.additions}</span> <span className="text-app-danger">−{totals.deletions}</span>
           </p>
           {files.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-app-line/15 px-3 py-6 text-center text-[12px] text-app-muted">{t.noChanges}</p>
+            <p className="rounded-lg border border-dashed border-app-line/[0.06] px-3 py-6 text-center text-[12px] font-medium text-app-muted">{t.noChanges}</p>
           ) : (
-            <ul aria-label={t.changesDialogTitle} className="divide-y divide-app-line/10 rounded-lg border border-app-line/10">
+            <ul aria-label={t.changesDialogTitle} className="divide-y divide-app-line/[0.04] rounded-lg border border-app-line/5">
               {files.map((file) => {
                 const added = file.kind === "added";
                 const Icon = added ? FilePlus2 : FilePen;
                 return (
-                  <li key={file.path} className="flex items-center gap-2 px-3 py-1.5 text-[12px]">
+                  <li key={file.path} className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-medium">
                     <Icon className={cn("h-3.5 w-3.5 shrink-0", added ? "text-app-success" : "text-app-muted")} aria-hidden="true" />
                     <span className="sr-only">{added ? t.statusAdded : t.statusModified}</span>
                     <span className="min-w-0 flex-1 truncate font-mono text-app-fg" title={file.path}>
@@ -2677,7 +2786,7 @@ function ChangesDialog({ step, onClose }: { step: number; onClose: () => void })
                   </li>
                 );
               })}
-              {more > 0 && <li className="px-3 py-1.5 text-[12px] text-app-muted">{fmt(t.moreFiles, { count: more })}</li>}
+              {more > 0 && <li className="px-3 py-1.5 text-[12px] font-medium text-app-muted">{fmt(t.moreFiles, { count: more })}</li>}
             </ul>
           )}
         </div>
@@ -2691,12 +2800,12 @@ function PacketSection({ title, defaultOpen = false, children }: { title: string
   const [open, setOpen] = useState(defaultOpen);
   const Chevron = open ? ChevronDown : ChevronRight;
   return (
-    <div className="rounded-lg border border-app-line/15 bg-app-surface/40">
+    <div className="rounded-lg border border-app-line/[0.06] bg-app-surface/40">
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className={cn("flex w-full items-center gap-2 rounded-lg px-4 py-3 text-left", FOCUS)}>
         <Chevron className="h-4 w-4 shrink-0 text-app-muted" aria-hidden="true" />
-        <span className="flex-1 text-[13px] font-medium text-app-fg">{title}</span>
+        <span className="flex-1 text-[14px] font-medium leading-5 text-app-fg">{title}</span>
       </button>
-      {open && <div className="border-t border-app-line/15 px-4 py-3">{children}</div>}
+      {open && <div className="border-t border-app-line/[0.06] px-4 py-3">{children}</div>}
     </div>
   );
 }
@@ -2716,14 +2825,14 @@ function ProofTier({
 }) {
   return (
     <div className={cn("rounded-md border px-3 py-2", tone)}>
-      <h4 className="mb-1 flex items-center gap-1.5 text-[12px]">
+      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] font-medium">
         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         {title}
       </h4>
       <p className="mb-2 text-[12px]">{caveat}</p>
       <ul className="flex flex-col gap-1">
         {rows.map((row) => (
-          <li key={row} className="text-[12px] text-app-fg">
+          <li key={row} className="py-1.5 text-[14px] leading-5 text-app-fg">
             {row}
           </li>
         ))}
@@ -2741,7 +2850,7 @@ function ReviewPacket({ onClose, onAccept }: { onClose: () => void; onAccept: ()
   const testFiles = FILES.filter((file) => file.path.startsWith("tests/")).length;
   const churn = { files: totals.files, added: totals.additions, removed: totals.deletions };
   const outline =
-    "inline-flex items-center gap-1.5 rounded-md border border-app-line/20 px-3 py-1.5 text-[13px] text-app-fg";
+    "inline-flex items-center gap-1.5 rounded-md border border-app-line/10 px-3 py-1.5 text-[14px] leading-5 text-app-fg";
   return (
     <div
       ref={surface.ref}
@@ -2760,21 +2869,24 @@ function ReviewPacket({ onClose, onAccept }: { onClose: () => void; onAccept: ()
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {t.backToBoard}
         </button>
-        <div className="rounded-lg border border-app-line/15 bg-app-surface/40 p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 id={titleId} className="text-[17px] font-semibold leading-snug text-app-fg">
-              {t.packetTitle}
-            </h3>
+        <div className="rounded-xl border border-app-line/[0.07] bg-app-surface/60 p-5 shadow-sm">
+          <h3 id={titleId} className="text-[18px] font-semibold leading-7 text-app-fg">
+            {t.packetTitle}
+          </h3>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
             <span
               title={t.packetScoreTitle}
-              className="inline-flex min-h-5 items-center rounded-full border border-app-info/30 px-2 text-[11px] font-medium text-app-info"
+              className="inline-flex items-center gap-1 rounded-full border border-app-info/30 bg-app-info/10 px-2 py-0.5 text-app-info"
             >
               {fmt(t.packetConfidence, { overall: 92 })}
             </span>
+            <span className="inline-flex items-center gap-1 tabular-nums text-app-muted">
+              <CircleDollarSign className="h-3.5 w-3.5" aria-hidden="true" />
+              {fmt(t.packetCost, { amount: usd(RUN_VITALS[RUN_VITALS.length - 1].cost) })}
+            </span>
           </div>
-          <p className="mt-1 text-[12px] tabular-nums text-app-muted">{fmt(t.packetCost, { amount: usd(1.84) })}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={onAccept} className={cn("inline-flex min-h-8 items-center gap-1.5 rounded-md bg-app-primary px-3 py-1 text-left text-[13px] font-medium text-app-bg transition-colors hover:bg-app-primary/90", FOCUS)}>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={onAccept} className={cn("inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md bg-app-primary px-3 py-1.5 text-left text-[14px] font-medium leading-5 text-app-bg transition-colors hover:bg-app-primary/90", FOCUS)}>
               <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               {t.packetAccept}
             </button>
@@ -2789,28 +2901,28 @@ function ReviewPacket({ onClose, onAccept }: { onClose: () => void; onAccept: ()
           </div>
         </div>
 
-        <div role="tablist" aria-label={t.packetViews} className="flex gap-1 border-b border-app-line/15">
-          <span role="tab" aria-selected="true" className="-mb-px border-b-2 border-app-primary px-3 py-2 text-[12px] text-app-fg">
+        <div role="tablist" aria-label={t.packetViews} className="flex gap-1 border-b border-app-line/[0.06]">
+          <span role="tab" aria-selected="true" className="-mb-px border-b-2 border-app-primary px-3 py-2 text-[12px] font-medium text-app-fg">
             {t.packetOverview}
           </span>
-          <span role="tab" aria-selected="false" aria-disabled="true" className="-mb-px border-b-2 border-transparent px-3 py-2 text-[12px] text-app-muted">
+          <span role="tab" aria-selected="false" aria-disabled="true" className="-mb-px border-b-2 border-transparent px-3 py-2 text-[12px] font-medium text-app-muted">
             {t.packetChanges}
           </span>
         </div>
 
         <PacketSection title={t.packetAsked} defaultOpen>
-          <p className="text-[13px]">
+          <p className="text-[14px] leading-5">
             <span className="text-app-primary">
               #{SPEC_ID} {t.specTitle_142}
             </span>
           </p>
-          <p className="mt-1 text-[13px] leading-snug text-app-muted">{t.problem}</p>
+          <p className="mt-1 text-[14px] leading-relaxed text-app-muted">{t.problem}</p>
         </PacketSection>
-        <PacketSection title={t.packetDone} defaultOpen>
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <PacketSection title={t.packetDone}>
+          <div className="flex flex-wrap items-center gap-2 text-[14px] leading-5">
             <span className="font-medium text-app-fg">#{SPEC_ID}</span>
             <span className="min-w-0 text-app-fg">{t.specTitle_142}</span>
-            <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-app-success/30 px-2 text-[11px] font-medium text-app-success">
+            <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-app-success/40 bg-app-success/10 px-2 text-[11px] font-medium text-app-success">
               {t.packetImplemented}
             </span>
           </div>
@@ -2818,7 +2930,7 @@ function ReviewPacket({ onClose, onAccept }: { onClose: () => void; onAccept: ()
             {fmt(t.packetChurn, churn)} · {fmt(t.packetChurnTests, { count: testFiles })}
           </p>
         </PacketSection>
-        <PacketSection title={t.packetChecked} defaultOpen>
+        <PacketSection title={t.packetChecked}>
           <div className="flex flex-col gap-4">
             <ProofTier
               icon={ShieldCheck}
@@ -2886,6 +2998,7 @@ function DelegateRunLine({ run, rail }: { run: WorldRunState; rail: number }) {
 
 export default function IntentDemo() {
   const t = useReplicaText(en, loaders);
+  const chrome = useReplicaText(chromeEn, chromeLoaders);
   const { world, reportRun } = useDemoWorld();
   // The mission opens where the world says spec #142 is (once, at mount).
   const [opening] = useState(() => {
@@ -2896,7 +3009,9 @@ export default function IntentDemo() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const composerId = useId();
+  const composerRef = useRef<HTMLInputElement>(null);
   const [wide, setWide] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const { stage, items, exploreStep, paused, runStep, pending, replies, codeOpen } = state;
 
   // Tell the world where spec #142 stands as it moves: launched on its rail,
@@ -2975,6 +3090,17 @@ export default function IntentDemo() {
   const inIntent = inIntentStage(stage);
   const working = stage === "exploring" && !paused && exploreStep < EXPLORE_TICKS;
   const unstarted = stage === "idle" && items.length === 0;
+  // The mission home: mark, greeting and composer centred, starters under it (desktop MissionHome).
+  const home = unstarted && !codeOpen;
+  // The project's backlog, as the home's caption counts it: specs no rail has taken yet.
+  const todo = WORLD_SPECS.filter((spec) => spec.id !== SPEC_ID && !world.runs[spec.id]).length;
+  /** A starter writes into the composer and hands it the focus, as if typed. */
+  const starter = (action: Action) => {
+    act(action);
+    composerRef.current?.focus({ preventScroll: true });
+  };
+  const STARTER =
+    "inline-flex h-8 items-center gap-1.5 rounded-md border border-app-line/[0.06] px-3 text-[12px] font-medium text-app-fg transition-colors duration-150 hover:bg-app-surface motion-safe:animate-in fade-in slide-in-from-bottom-1 fill-mode-both duration-200";
   // The scripted first message types itself in the active language.
   const draft = state.typed > 0 ? typedText(t.firstMessage, state.typed) : state.draft;
   const canSend = draft.trim().length > 0;
@@ -2994,12 +3120,21 @@ export default function IntentDemo() {
   return (
     <TextContext.Provider value={t}>
     <div ref={ref} role="group" aria-label={t.demoLabel}>
-      <AppWindow mission={t.mission}>
-        <div className="relative flex h-[540px] flex-col md:h-[520px] [@media(max-height:820px)]:md:h-[440px]">
-          <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-app-line/10 px-4 text-[13px]">
-            <span className="hidden max-w-[42%] shrink-0 truncate text-[12px] text-app-muted sm:inline">{PROJECT}</span>
+      <AppWindow
+        mission={unstarted ? undefined : t.mission}
+        workspace={{
+          open: toolsOpen,
+          onToggle: () => setToolsOpen((value) => !value),
+          active: codeOpen ? "files" : null,
+          onTool: { files: () => act(codeOpen ? { type: "closeCode" } : { type: "openCode" }) },
+        }}
+      >
+        <div className="relative flex h-[540px] flex-col md:h-[520px] lg:h-[clamp(520px,calc(100svh-24rem),680px)] short:h-[var(--stage-h)]">
+          <div className="flex h-12 shrink-0 items-center gap-1.5 border-b border-app-line/10 px-4 text-[14px]">
+            <span className="hidden max-w-[42%] shrink-0 truncate text-[12px] font-medium text-app-muted sm:inline">{PROJECT}</span>
             <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-app-muted sm:inline" aria-hidden="true" />
-            <span className="min-w-0 truncate font-medium text-app-fg">{t.specTitle_142}</span>
+            {/* A mission nobody has written in yet is "New mission"; then it carries its own title. */}
+            <span className="min-w-0 truncate font-medium text-app-fg">{unstarted ? chrome.newMission : t.mission}</span>
             {inIntent && (
               <span
                 title={t.intentModeTitle}
@@ -3009,30 +3144,22 @@ export default function IntentDemo() {
                 {t.inIntent}
               </span>
             )}
-            <span className="ml-auto flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => act(codeOpen ? { type: "closeCode" } : { type: "openCode" })}
-                aria-pressed={codeOpen}
-                aria-label={t.files}
-                title={t.files}
-                className={cn(
-                  "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] transition-colors",
-                  FOCUS,
-                  codeOpen ? "bg-app-surface text-app-fg" : "text-app-muted hover:bg-app-surface/60 hover:text-app-fg",
-                )}
-              >
-                <FileCode2 className={cn("h-4 w-4", codeOpen && "text-app-primary")} aria-hidden="true" />
-                <span className="hidden sm:inline">{t.files}</span>
-              </button>
-              <MoreVertical className="h-4 w-4 text-app-muted" aria-hidden="true" />
+            {/* Desktop AgentConversationHeader: the pane-layout menu and ⋮. The code pane opens from the right sidebar. */}
+            <span className="ml-auto flex shrink-0 items-center gap-1">
+              <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-app-muted sm:flex" aria-hidden="true">
+                <SquareSplitHorizontal className="h-4 w-4" />
+              </span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-app-muted" aria-hidden="true">
+                <MoreVertical className="h-4 w-4" />
+              </span>
             </span>
           </div>
 
           <div
             ref={bodyRef}
             className={cn(
-              "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto_auto] overflow-hidden",
+              "grid min-h-0 flex-1 overflow-hidden",
+              home ? "grid-rows-[auto_auto_auto] content-center" : "grid-rows-[minmax(0,1fr)_auto_auto]",
               split ? "grid-cols-[minmax(0,1fr)_44%]" : "grid-cols-1",
             )}
           >
@@ -3043,28 +3170,13 @@ export default function IntentDemo() {
               className="relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto px-3 py-4 [scrollbar-width:thin] sm:px-4 [&>*]:shrink-0"
             >
               {unstarted && (
-                <div className="m-auto flex max-w-sm flex-col items-center gap-3 py-6 text-center">
-                  <RailMarkMini />
-                  <h3 className="text-balance text-[17px] font-semibold leading-snug text-app-fg">
+                // Desktop MissionHomeHeader: the mark, the greeting that names the project, its backlog.
+                <div className={cn("mx-auto flex flex-col items-center gap-3 pb-2 text-center motion-safe:animate-in fade-in slide-in-from-bottom-1 duration-200", !home && "my-auto")}>
+                  <RailMark size={40} />
+                  <h3 className="text-balance text-[20px] font-semibold leading-[26px] tracking-[-0.015em] text-app-fg">
                     {fmt(t.homeTitle, { project: PROJECT })}
                   </h3>
-                  <button
-                    type="button"
-                    onClick={() => act({ type: "submit", first: true })}
-                    className={cn(
-                      "inline-flex items-start gap-2 rounded-xl border border-app-line/15 bg-app-card px-3 py-2 text-left text-[12.5px] text-app-fg transition-colors hover:border-app-primary/50 hover:bg-app-primary/[0.06]",
-                      FOCUS,
-                    )}
-                  >
-                    <Compass className="mt-0.5 h-3.5 w-3.5 shrink-0 text-app-intent" aria-hidden="true" />
-                    <span>
-                      <span className="sr-only">{t.tryPrefix}</span>
-                      {t.firstMessage}
-                    </span>
-                  </button>
-                  <p className="text-[12px] text-app-muted" aria-hidden="true">
-                    {t.homeHint}
-                  </p>
+                  <p className="min-h-4 text-[11px] leading-4 tabular-nums text-app-muted">{todo > 0 ? fmt(t.homeTodo, { count: todo }) : null}</p>
                 </div>
               )}
 
@@ -3151,7 +3263,6 @@ export default function IntentDemo() {
             {codeOpen && (
               <CodePane
                 step={exploreStep}
-                started={started}
                 selected={state.selectedFile}
                 split={split}
                 onSelect={(path) => act({ type: "selectFile", path })}
@@ -3213,9 +3324,37 @@ export default function IntentDemo() {
                     inIntent ? t.placeholderIntent : unstarted ? t.placeholderNew : t.placeholderReply
                   }
                   autoComplete="off"
+                  ref={composerRef}
                   className="h-10 w-full bg-transparent text-[13px] text-app-fg outline-none placeholder:text-app-muted"
                 />
               </MissionComposer>
+              {unstarted && (
+                // Desktop MissionStarters: the composer's three moves and its two shortcuts.
+                <div className="mt-3 flex flex-col items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" onClick={() => starter({ type: "draft", text: `${draft}@` })} className={cn(STARTER, FOCUS)}>
+                      <span aria-hidden="true" className="font-mono text-app-primary">
+                        @
+                      </span>
+                      {t.starterReference}
+                    </button>
+                    <button type="button" onClick={() => starter({ type: "draft", text: `${draft}/` })} className={cn(STARTER, FOCUS, "[animation-delay:24ms]")}>
+                      <span aria-hidden="true" className="font-mono text-app-highlight">
+                        /
+                      </span>
+                      {t.starterAction}
+                    </button>
+                    {/* The app's starter writes the opening of a problem; here it writes the sample one, ready to send. */}
+                    <button type="button" onClick={() => starter({ type: "type", step: TYPE_STEPS })} className={cn(STARTER, FOCUS, "[animation-delay:48ms]")}>
+                      <Compass className="h-3 w-3 text-app-intent" aria-hidden="true" />
+                      {t.starterPlan}
+                    </button>
+                  </div>
+                  <p className="text-center text-[12px] text-app-muted" aria-hidden="true">
+                    {t.homeHint}
+                  </p>
+                </div>
+              )}
             </form>
           </div>
 

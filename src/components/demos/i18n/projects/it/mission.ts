@@ -3,7 +3,6 @@ import type { ProjectsMissionText } from "@/components/demos/i18n/projects/en/mi
 const mission: ProjectsMissionText = {
   missionTitle: "Checkout per il negozio",
   missionMessage: "Aggiungi il checkout al negozio: vanno modificati sia il negozio web sia l'API.",
-  missionHome: "Home",
   missionConversation: "Conversazione della missione",
   missionMessageLabel: "Scrivi all'agente",
   missionReplyPlaceholder: "Rispondi, o usa @ per fare riferimento…",
@@ -47,6 +46,9 @@ const mission: ProjectsMissionText = {
   intentExploreHint: "Costruiscilo insieme in una sessione Intent isolata; la spec nasce da ciò che costruisci.",
   intentDelegate: "Delega",
   intentDelegateHint: "L’agente scrive la spec da questo intent perché tu la riveda, poi un rail la costruisce.",
+  intentReadingConfirmed: "Lettura confermata",
+  intentInIntent: "Questa missione sta esplorando sul suo branch Intent. Continua nella barra di esecuzione.",
+  intentDelegateReply: "Scrivi la spec a partire da questo intent, così la rivedo.",
   // Sample content, translated for the site.
   sampleSearch1: "Cerco su questo computer…",
   sampleSearch1Done: "Trovato shop-web su questo computer",
@@ -67,6 +69,7 @@ const mission: ProjectsMissionText = {
   sampleAgentReply: "Annotato. Ne terrò conto strada facendo.",
   sampleProblem: "I clienti possono riempire il carrello ma non pagare: il negozio non ha un checkout e l'API non ha ordini.",
   sampleOutcome: "Un cliente passa dal carrello a un ordine pagato e confermato senza uscire dal negozio.",
+  sampleReading: "I clienti devono poter pagare il carrello senza uscire dal negozio.",
   sampleSignal1: "Un cliente paga il carrello e vede la conferma dell'ordine",
   sampleSignal2: "L'ordine viene salvato una sola volta, anche se il pagamento viene ritentato",
   sampleSignal3: "Il magazzino cala quando il pagamento è confermato",

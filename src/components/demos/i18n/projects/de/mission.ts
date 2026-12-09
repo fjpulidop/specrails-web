@@ -3,7 +3,6 @@ import type { ProjectsMissionText } from "@/components/demos/i18n/projects/en/mi
 const mission: ProjectsMissionText = {
   missionTitle: "Checkout für den Shop",
   missionMessage: "Füge dem Shop einen Checkout hinzu: Der Web-Shop und die API müssen beide geändert werden.",
-  missionHome: "Start",
   missionConversation: "Missionsunterhaltung",
   missionMessageLabel: "Nachricht an den Agenten",
   missionReplyPlaceholder: "Antworten oder mit @ verweisen…",
@@ -47,6 +46,9 @@ const mission: ProjectsMissionText = {
   intentExploreHint: "Gemeinsam in einer isolierten Intent-Sitzung bauen; die Spec entsteht aus dem Gebauten.",
   intentDelegate: "Delegieren",
   intentDelegateHint: "Der Agent schreibt die Spec aus diesem Intent zur Prüfung, dann baut ein Rail sie.",
+  intentReadingConfirmed: "Lesart bestätigt",
+  intentInIntent: "Diese Mission erkundet auf ihrem Intent-Branch. Mach in der Laufleiste weiter.",
+  intentDelegateReply: "Schreib die Spec aus diesem Intent, damit ich sie prüfen kann.",
   // Sample content, translated for the site.
   sampleSearch1: "Suche auf diesem Computer…",
   sampleSearch1Done: "shop-web auf diesem Computer gefunden",
@@ -67,6 +69,7 @@ const mission: ProjectsMissionText = {
   sampleAgentReply: "Notiert. Ich behalte das im Blick.",
   sampleProblem: "Kunden können den Warenkorb füllen, aber nicht bezahlen: Der Web-Shop hat keinen Checkout und die API keine Bestellungen.",
   sampleOutcome: "Ein Kunde kommt vom Warenkorb zu einer bezahlten, bestätigten Bestellung, ohne den Shop zu verlassen.",
+  sampleReading: "Kunden sollen ihren Warenkorb bezahlen können, ohne den Shop zu verlassen.",
   sampleSignal1: "Ein Kunde bezahlt den Warenkorb und sieht eine Bestellbestätigung",
   sampleSignal2: "Die Bestellung wird nur einmal gespeichert, auch wenn die Zahlung wiederholt wird",
   sampleSignal3: "Der Bestand sinkt, sobald die Zahlung bestätigt ist",

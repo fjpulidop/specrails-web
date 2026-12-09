@@ -3,12 +3,22 @@ import {
   ChartNoAxesColumn,
   CheckCircle2,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Circle,
+  Copy,
+  Crosshair,
   GitBranch,
+  Maximize,
+  Maximize2,
+  Minus,
   Play,
+  Plus,
   RefreshCw,
   Route,
+  Scan,
   ScrollText,
+  Search,
   Sparkles,
   Square,
   TrendingUp,
@@ -16,7 +26,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { AppButton, AppWindow, LiveDot, RailTrack } from "@/components/demos/AppFrame";
+import { AppButton, AppWindow, LiveDot, RailMark, RailTrack } from "@/components/demos/AppFrame";
 import { en, loaders, type ObservabilityText } from "@/components/demos/i18n/observability";
 import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
 import { useDemoWorld, WORLD_PROJECT, WORLD_SPECS, worldSpec, type DemoWorld, type WorldRun, type WorldSpec } from "@/components/demos/world";
@@ -31,9 +41,10 @@ import { cn } from "@/lib/utils";
  *
  *  - "Desktop analytics": the all-projects analytics dialog the title bar's
  *    Analytics tool opens over the app (`?overlay=analytics`, App.tsx →
- *    features/analytics/pages/DesktopAnalyticsPage `inDialog`).
- *  - The run window: a job's detail, opened here from its "Job failed"
- *    notification (hooks/useOsNotifications → `?job=<id>`), which the desktop
+ *    features/analytics/pages/DesktopAnalyticsPage `inDialog`): a `workspace`
+ *    dialog centred on the whole window, over the scrim.
+ *  - The run window: a job's detail, opened here from the "Job failed" toast
+ *    (hooks/useOsNotifications → lib/attention → `?job=<id>`), which the desktop
  *    app shows in its own window (features/jobs JobDetailModal as the
  *    `job-detail` native surface) with JobRunHeader + RunDetailTabs: Failure
  *    reasons, Execution graph, Log detail.
@@ -97,24 +108,28 @@ const PERIODS: { id: Period; label: TextKey; window: TextKey }[] = [
   { id: "all", label: "periodAll", window: "windowAll" },
 ];
 
-/** Category colours follow the theme's chart palette, in canonical order. */
+/**
+ * The graphite theme's Recharts palette (features/settings/lib/themes.ts `chart`):
+ * cyan, violet, green, blue, amber. The cost line is the first colour, the
+ * per-project bars the second; categories and project rows take it by position.
+ */
+const CHART = ["bg-app-chart", "bg-app-violet", "bg-app-success", "bg-app-info", "bg-app-warning"] as const;
+
+/** Category colours follow the chart palette, in canonical order (lib/category-colors). */
 const CATEGORIES: { id: Category; label: TextKey; why: TextKey; fill: string }[] = [
-  { id: "implementation", label: "catImplementation", why: "catImplementationWhy", fill: "bg-app-primary" },
-  { id: "missions", label: "catMissions", why: "catMissionsWhy", fill: "bg-app-violet" },
-  { id: "specs", label: "catSpecs", why: "catSpecsWhy", fill: "bg-app-success" },
-  { id: "code", label: "catCode", why: "catCodeWhy", fill: "bg-app-info" },
-  { id: "support", label: "catSupport", why: "catSupportWhy", fill: "bg-app-warning" },
+  { id: "implementation", label: "catImplementation", why: "catImplementationWhy", fill: CHART[0] },
+  { id: "missions", label: "catMissions", why: "catMissionsWhy", fill: CHART[1] },
+  { id: "specs", label: "catSpecs", why: "catSpecsWhy", fill: CHART[2] },
+  { id: "code", label: "catCode", why: "catCodeWhy", fill: CHART[3] },
+  { id: "support", label: "catSupport", why: "catSupportWhy", fill: CHART[4] },
 ];
 
-/** Project rows take the chart palette by position, like the app. */
-const PROJECTS: { name: string; share: number; success: number; app?: boolean; fill: string }[] = [
-  { name: WORLD_PROJECT, share: 0.58, success: 0.93, fill: "bg-app-primary" },
-  { name: "mobile-app", share: 0.24, success: 0.9, fill: "bg-app-violet" },
-  { name: "docs-site", share: 0.12, success: 0.88, fill: "bg-app-success" },
-  { name: "Home & Blueprint", share: 0.06, success: 1, app: true, fill: "bg-app-info" },
+const PROJECTS: { name: string; share: number; success: number; app?: boolean }[] = [
+  { name: WORLD_PROJECT, share: 0.58, success: 0.93 },
+  { name: "mobile-app", share: 0.24, success: 0.9 },
+  { name: "docs-site", share: 0.12, success: 0.88 },
+  { name: "Home & Blueprint", share: 0.06, success: 1, app: true },
 ];
-/** Projects the visitor added elsewhere continue the palette. */
-const ADDED_FILLS = ["bg-app-warning", "bg-app-danger", "bg-app-violet", "bg-app-success"];
 
 interface ProjectRow {
   name: string;
@@ -123,7 +138,6 @@ interface ProjectRow {
   /** Null until the project has run a job. */
   success: number | null;
   app?: boolean;
-  fill: string;
 }
 
 interface Day {
@@ -466,7 +480,8 @@ function reducer(state: State, action: Action): State {
     case "hover":
       return { ...state, hover: action.index };
     case "openRun":
-      return { ...state, runOpen: true, hover: null };
+      // A failed run asks for its AI reading on open (useFailureAnalysis `auto`), once.
+      return { ...state, runOpen: true, hover: null, analysis: state.job === "failed" && state.analysis === "idle" ? "running" : state.analysis };
     case "closeRun":
       return { ...state, runOpen: false };
     case "tab":
@@ -493,7 +508,6 @@ const SCRIPT: DemoStep<Action>[] = [
   { at: 2400, action: { type: "hover", index: 26 } },
   { at: 3600, action: { type: "hover", index: null } },
   { at: 4200, action: { type: "openRun" } },
-  { at: 5400, action: { type: "analyze" } },
   { at: 9400, action: { type: "retry", fix: "wait" } },
 ];
 
@@ -571,6 +585,7 @@ export default function ObservabilityDemo() {
   const [setup] = useState(() => hydrate(world));
   const { ref, state, act, dispatch, mode, reducedMotion } = useScriptedDemo(reducer, setup.initial, SCRIPT);
   const specId = setup.run.spec.id;
+  const toastId = useId();
 
   // The AI reads the log, then the continued attempt runs step by step.
   useEffect(() => {
@@ -618,31 +633,37 @@ export default function ObservabilityDemo() {
     <ReplicaContext.Provider value={replica}>
       <div ref={ref} role="region" aria-label={t.regionLabel}>
         <AppWindow active="Analytics">
-          {/* The app behind its overlays: the dialog covers it, the run window floats above both. */}
-          <div className="relative h-[620px] overflow-hidden bg-app-bg">
-            <AnalyticsDialog state={state} days={days} extra={extra} added={world.projects} act={act} dispatch={dispatch} reducedMotion={reducedMotion} />
-            {!state.runOpen && state.job !== "retrying" && (
+          {/* The work area gives the window its height; the overlays below are positioned on the window itself. */}
+          <div className="h-[620px] bg-app-bg short:h-[var(--stage-h)]" />
+          {/* The dialog's scrim covers the whole app: title bar, sidebar and work area. */}
+          <div className="absolute inset-0 z-10 bg-app-chrome/60 backdrop-blur-sm" aria-hidden="true" />
+          <AnalyticsDialog state={state} days={days} extra={extra} added={world.projects} act={act} dispatch={dispatch} reducedMotion={reducedMotion} />
+          {!state.runOpen && state.job !== "retrying" && (
+            /* The app's toast (lib/toast-class-names): title, the command, and the action that opens the run. */
+            <div
+              role="status"
+              className="absolute bottom-4 right-4 z-30 flex w-[320px] max-w-[calc(100%-2rem)] items-start gap-2 overflow-hidden rounded-lg border border-app-line/10 bg-app-card/95 p-3 pr-8 text-[12px] text-app-fg shadow-glow-elevated backdrop-blur"
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p id={toastId} className="text-[13px] font-medium">
+                  {settled ? t.notifCompleted : t.notifFailed}
+                </p>
+                <p className="mt-0.5 min-w-0 whitespace-pre-wrap text-[11px] text-app-muted [overflow-wrap:anywhere]">{command}</p>
+              </div>
               <button
                 type="button"
+                aria-describedby={toastId}
                 onClick={() => act({ type: "openRun" })}
-                className={cn(
-                  "absolute bottom-4 right-4 z-20 flex w-[248px] max-w-[calc(100%-2rem)] flex-col gap-0.5 rounded-lg border border-app-line/15 bg-app-surface px-3 py-2.5 text-left shadow-glow-elevated transition-colors hover:border-app-line/30",
-                  FOCUS,
-                )}
+                className={cn("shrink-0 self-start rounded-md bg-app-primary px-2.5 py-1 text-[12px] text-app-bg transition-colors hover:bg-app-primary/90", FOCUS)}
               >
-                <span className="flex items-center gap-1.5 text-[12px] font-semibold text-app-fg">
-                  {settled ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-app-success" aria-hidden="true" />
-                  ) : (
-                    <XCircle className="h-3.5 w-3.5 shrink-0 text-app-danger" aria-hidden="true" />
-                  )}
-                  <span className="min-w-0 truncate">{settled ? t.notifCompleted : t.notifFailed}</span>
-                </span>
-                <span className="truncate text-[11.5px] text-app-muted">{command}</span>
+                {t.notifView}
               </button>
-            )}
-            {state.runOpen && <RunWindow state={state} run={setup.run} act={act} reducedMotion={reducedMotion} />}
-          </div>
+              <span className="absolute right-1.5 top-1.5 rounded-md p-0.5 text-app-muted" aria-hidden="true">
+                <X className="h-3 w-3" />
+              </span>
+            </div>
+          )}
+          {state.runOpen && <RunWindow state={state} run={setup.run} act={act} reducedMotion={reducedMotion} />}
         </AppWindow>
       </div>
     </ReplicaContext.Provider>
@@ -650,6 +671,9 @@ export default function ObservabilityDemo() {
 }
 
 // ── Desktop analytics dialog ─────────────────────────────────────────────────
+
+/** Estimated part of a category: its colour, hatched with the card colour (DesktopCategorySplit `HATCH`). */
+const HATCH = "bg-[image:repeating-linear-gradient(135deg,transparent_0_2px,hsl(var(--app-card))_2px_4px)]";
 
 function AnalyticsDialog({
   state,
@@ -677,7 +701,8 @@ function AnalyticsDialog({
   const baseJobs = Math.round(baseTotal * JOBS_PER_USD);
   const jobs = baseJobs + extra.jobs;
   const succeeded = Math.round(baseJobs * 0.917) + extra.succeeded;
-  const estimated = total * ESTIMATED_SHARE[state.period];
+  const estimatedShare = ESTIMATED_SHARE[state.period];
+  const estimated = total * estimatedShare;
   const today = sum(days[days.length - 1].values);
   const spend = useTween(total, reducedMotion);
   const jobCount = useTween(jobs, reducedMotion);
@@ -697,30 +722,27 @@ function AnalyticsDialog({
       jobs: Math.round(baseJobs * p.share) + (here ? extra.jobs : 0),
       success: p.success,
       app: p.app,
-      fill: p.fill,
     };
   });
-  const fresh: ProjectRow[] = added
-    .filter((name) => !PROJECTS.some((p) => p.name === name))
-    .map((name, i) => ({ name, cost: 0, jobs: 0, success: null, fill: ADDED_FILLS[i % ADDED_FILLS.length] }));
+  const fresh: ProjectRow[] = added.filter((name) => !PROJECTS.some((p) => p.name === name)).map((name) => ({ name, cost: 0, jobs: 0, success: null }));
   const projects = [...sample.filter((p) => !p.app), ...fresh, ...sample.filter((p) => p.app)];
-  const maxProject = Math.max(...projects.map((p) => p.cost));
+  const maxProject = Math.max(...projects.map((p) => p.cost), 0.0001);
 
   return (
     <section
       aria-labelledby={titleId}
-      className="absolute inset-2 flex flex-col overflow-hidden rounded-xl border border-app-line/15 bg-app-card shadow-glow-elevated sm:inset-3"
+      className="absolute inset-2 z-20 flex flex-col overflow-hidden rounded-[14px] border border-app-line/10 bg-app-card shadow-glow-elevated sm:inset-x-[4%] sm:inset-y-[8%]"
     >
-      {/* The standard dialog header: icon, title + window, the period controls, close. */}
-      <header className="flex shrink-0 flex-wrap items-start gap-x-3 gap-y-2 border-b border-app-line/10 px-4 py-3">
+      {/* The standard dialog header: icon, title + window, the period controls, refresh, close. */}
+      <header className="flex shrink-0 flex-wrap items-start gap-x-3 gap-y-2 border-b border-app-line/10 px-4 py-3.5">
         <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-app-primary" aria-hidden="true" />
-        <div className="flex min-w-[8.5rem] flex-1 flex-col gap-0.5">
-          <h3 id={titleId} className="text-[14px] font-semibold leading-tight text-app-fg">
+        <div className="flex min-w-[8.5rem] flex-1 flex-col gap-1">
+          <h3 id={titleId} className="text-[14.5px] font-semibold leading-snug tracking-tight text-app-fg">
             {t.title}
           </h3>
-          <p className="text-[11.5px] text-app-muted">{t[PERIODS.find((p) => p.id === state.period)?.window ?? "windowD7"]}</p>
+          <p className="text-[12px] text-app-muted">{t[PERIODS.find((p) => p.id === state.period)?.window ?? "windowD7"]}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="-mt-1 flex shrink-0 items-center gap-2">
           <div role="group" aria-label={t.period} className="flex items-center gap-1">
             {PERIODS.map((p) => (
               <button
@@ -729,7 +751,7 @@ function AnalyticsDialog({
                 aria-pressed={state.period === p.id}
                 onClick={() => act({ type: "period", period: p.id })}
                 className={cn(
-                  "h-7 rounded-md px-2.5 text-[11.5px] transition-colors sm:px-3",
+                  "h-7 rounded-md px-2.5 text-[12px] font-medium transition-colors sm:px-3",
                   FOCUS,
                   state.period === p.id ? "bg-app-primary text-app-bg" : "text-app-muted hover:bg-app-surface hover:text-app-fg",
                 )}
@@ -737,93 +759,147 @@ function AnalyticsDialog({
                 {t[p.label]}
               </button>
             ))}
+            {/* The custom range, refresh and close are part of the header; the replica keeps them as chrome. */}
+            <span className="hidden h-7 items-center rounded-md px-3 text-[12px] font-medium text-app-muted lg:inline-flex" aria-hidden="true">
+              {t.periodCustom}
+            </span>
           </div>
-          {/* Refresh and close are part of the header; the replica keeps them as chrome. */}
           <span className="hidden h-7 items-center px-2 text-app-muted sm:flex" aria-hidden="true">
             <RefreshCw className="h-3 w-3" />
           </span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-md text-app-muted" aria-hidden="true">
+          <span className="-mr-1.5 grid h-7 w-7 place-items-center rounded-md text-app-muted" aria-hidden="true">
             <X className="h-4 w-4" />
           </span>
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-app-bg px-4 py-3">
-        <div className="space-y-2">
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {kpis.map((kpi) => (
-              <div key={kpi.label} className={cn(CARD, "p-3")}>
-                <dt className="mb-1 text-[11.5px] text-app-muted">{kpi.label}</dt>
-                <dd className="text-[19px] font-semibold leading-tight tabular-nums text-app-fg">{kpi.value}</dd>
-                <dd className="mt-1 text-[11.5px] tabular-nums text-app-muted">{kpi.sub}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="text-[11.5px] italic text-app-muted">{fmt(t.includesEstimated, { amount: money(estimated) })}</p>
-        </div>
+      <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain bg-app-bg px-4 py-3.5">
+        <div className="space-y-3">
+          <div className="space-y-2">
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {kpis.map((kpi) => (
+                <div key={kpi.label} className={cn(CARD, "p-3.5")}>
+                  <dt className="mb-1 text-[12px] text-app-muted">{kpi.label}</dt>
+                  <dd className="text-[19px] font-semibold leading-7 tabular-nums text-app-fg">{kpi.value}</dd>
+                  <dd className="mt-1 text-[12px] tabular-nums text-app-muted">{kpi.sub}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-[12px] italic text-app-muted">{fmt(t.includesEstimated, { amount: money(estimated) })}</p>
+          </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <CostTimeline period={state.period} days={days} hover={state.hover} act={act} dispatch={dispatch} reducedMotion={reducedMotion} />
-          <section aria-label={t.costByProject} className={cn(CARD, "min-w-0 p-3.5")}>
-            <div className="mb-3 min-h-9">
-              <h4 className="text-[13px] font-semibold text-app-fg">{t.costByProject}</h4>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <CostTimeline period={state.period} days={days} hover={state.hover} act={act} dispatch={dispatch} reducedMotion={reducedMotion} />
+            <section aria-label={t.costByProject} className={cn(CARD, "min-w-0 p-3.5")}>
+              <div className="mb-3 min-h-9">
+                <h4 className="text-[13px] font-semibold text-app-fg">{t.costByProject}</h4>
+              </div>
+              <ProjectBars projects={projects} />
+            </section>
+          </div>
+
+          <section aria-label={t.breakdownTitle} className={cn(CARD, "p-3.5")}>
+            <h4 className="mb-3 text-[13px] font-semibold text-app-fg">{t.breakdownTitle}</h4>
+            {/* One stacked bar: each category in its colour, its estimated part hatched. */}
+            <div className="mb-3 flex h-2 w-full overflow-hidden rounded-full bg-app-line/[0.03]" aria-hidden="true">
+              {byCategory.map((c) => (
+                <span key={c.id} className="flex h-full" style={{ width: `${(c.cost / total) * 100}%` }}>
+                  <span className={cn("h-full", c.fill)} style={{ width: `${(1 - estimatedShare) * 100}%` }} />
+                  <span className={cn("h-full", c.fill, HATCH)} style={{ width: `${estimatedShare * 100}%` }} />
+                </span>
+              ))}
             </div>
-            <ProjectBars projects={projects} />
+            <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+              {byCategory.map((c) => (
+                <li key={c.id} className="flex items-center gap-2 text-[12px]" title={t[c.why]}>
+                  <span className={cn("h-2 w-2 shrink-0 rounded-full", c.fill)} aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate font-medium text-app-fg">{t[c.label]}</span>
+                  <span className="shrink-0 whitespace-nowrap tabular-nums text-app-muted">{plural(Math.round(c.cost * CALLS_PER_USD), t.callsOne, t.callsOther)}</span>
+                  <Cost usd={c.cost} estimated className="w-16 shrink-0 whitespace-nowrap text-right text-app-fg" />
+                  <span className="w-9 shrink-0 text-right tabular-nums text-app-muted">{sharePct(c.cost, total)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-label={t.projectComparison} className={cn(CARD, "p-3.5")}>
+            <h4 className="mb-3.5 text-[13px] font-semibold text-app-fg">{t.projectComparison}</h4>
+            <ul className="space-y-3">
+              {projects.map((p, index) => (
+                <li key={p.name} className="space-y-1">
+                  <div className="flex items-center justify-between gap-3 text-[12px]">
+                    <span className="min-w-0 max-w-[160px] truncate font-medium text-app-fg">{p.name}</span>
+                    <span className="flex shrink-0 items-center gap-3 text-app-muted sm:gap-4">
+                      {p.app ? (
+                        <span className="tabular-nums">{plural(Math.round(p.cost * 9), t.agentTurnsOne, t.agentTurnsOther)}</span>
+                      ) : (
+                        <>
+                          <span className="tabular-nums">{plural(p.jobs, t.jobsCountOne, t.jobsCountOther)}</span>
+                          {p.success !== null && <span className="hidden tabular-nums sm:inline">{fmt(t.successPct, { pct: (p.success * 100).toFixed(0) })}</span>}
+                        </>
+                      )}
+                      <Cost usd={p.cost} estimated className="whitespace-nowrap text-app-fg" />
+                    </span>
+                  </div>
+                  {/* Rows take the chart palette by position, like the app. */}
+                  <div className="h-1.5 overflow-hidden rounded-full bg-app-line/[0.03]" aria-hidden="true">
+                    <div className={cn("h-full rounded-full transition-[width] duration-200", CHART[index % CHART.length])} style={{ width: `${(p.cost / maxProject) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
-
-        <section aria-label={t.breakdownTitle} className={cn(CARD, "p-3.5")}>
-          <h4 className="mb-3 text-[13px] font-semibold text-app-fg">{t.breakdownTitle}</h4>
-          <div className="mb-3 flex h-2 w-full overflow-hidden rounded-full bg-app-line/10" aria-hidden="true">
-            {byCategory.map((c) => (
-              <span key={c.id} className={cn("h-full transition-[width] duration-500", c.fill)} style={{ width: `${(c.cost / total) * 100}%` }} />
-            ))}
-          </div>
-          <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
-            {byCategory.map((c) => (
-              <li key={c.id} className="flex items-center gap-1.5 text-[12px]" title={t[c.why]}>
-                <span className={cn("h-2 w-2 shrink-0 rounded-full", c.fill)} aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate font-medium text-app-fg">{t[c.label]}</span>
-                <span className="shrink-0 whitespace-nowrap tabular-nums text-app-muted">{plural(Math.round(c.cost * CALLS_PER_USD), t.callsOne, t.callsOther)}</span>
-                <Cost usd={c.cost} estimated className="w-[4.5rem] shrink-0 whitespace-nowrap text-right text-app-fg" />
-                <span className="w-7 shrink-0 text-right tabular-nums text-app-muted">{sharePct(c.cost, total)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-label={t.projectComparison} className={cn(CARD, "p-3.5")}>
-          <h4 className="mb-3 text-[13px] font-semibold text-app-fg">{t.projectComparison}</h4>
-          <ul className="space-y-3">
-            {projects.map((p) => (
-              <li key={p.name} className="space-y-1">
-                <div className="flex items-center justify-between gap-3 text-[12px]">
-                  <span className="min-w-0 truncate font-medium text-app-fg">{p.name}</span>
-                  <span className="flex shrink-0 items-center gap-3 text-app-muted sm:gap-4">
-                    {p.app ? (
-                      <span className="tabular-nums">{plural(Math.round(p.cost * 9), t.agentTurnsOne, t.agentTurnsOther)}</span>
-                    ) : (
-                      <>
-                        <span className="tabular-nums">{plural(p.jobs, t.jobsCountOne, t.jobsCountOther)}</span>
-                        {p.success !== null && <span className="hidden tabular-nums sm:inline">{fmt(t.successPct, { pct: (p.success * 100).toFixed(0) })}</span>}
-                      </>
-                    )}
-                    <Cost usd={p.cost} estimated className="whitespace-nowrap text-app-fg" />
-                  </span>
-                </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-app-line/10" aria-hidden="true">
-                  <div className={cn("h-full rounded-full transition-[width] duration-500", p.fill)} style={{ width: `${maxProject > 0 ? (p.cost / maxProject) * 100 : 0}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </section>
   );
 }
 
-/** "Cross-project cost over time": one line, a tooltip per day. */
+const Y_TICKS = [1, 0.75, 0.5, 0.25, 0];
+
+/** The frame both Recharts charts share: a dashed grid on every tick and the amounts on the left. */
+function Plot({ max, columns, children }: { max: number; columns: number[]; children: ReactNode }) {
+  const { money } = useReplica();
+  return (
+    <div className="relative mt-2 h-[120px]">
+      <div className="pointer-events-none absolute inset-y-0 left-[60px] right-2" aria-hidden="true">
+        {Y_TICKS.map((f) => (
+          <div key={f} className="absolute inset-x-0 border-t border-dashed border-app-line/10" style={{ top: `${(1 - f) * 100}%` }}>
+            <span className="absolute -left-[60px] top-0 w-[54px] -translate-y-1/2 whitespace-nowrap text-right text-[11px] tabular-nums text-app-muted">{money(max * f)}</span>
+          </div>
+        ))}
+        {columns.map((left) => (
+          <div key={left} className="absolute inset-y-0 border-l border-dashed border-app-line/10" style={{ left: `${left}%` }} />
+        ))}
+      </div>
+      <div className="absolute inset-y-0 left-[60px] right-2">{children}</div>
+    </div>
+  );
+}
+
+/** A monotone cubic through the points, as Recharts' `type="monotone"` draws the line. */
+function monotonePath(points: [number, number][]): string {
+  const n = points.length;
+  if (n < 2) return "";
+  const dx: number[] = [];
+  const slope: number[] = [];
+  for (let i = 0; i < n - 1; i += 1) {
+    dx.push(points[i + 1][0] - points[i][0]);
+    slope.push((points[i + 1][1] - points[i][1]) / dx[i]);
+  }
+  const tangent = [slope[0]];
+  for (let i = 1; i < n - 1; i += 1) tangent.push(slope[i - 1] * slope[i] <= 0 ? 0 : (2 * slope[i - 1] * slope[i]) / (slope[i - 1] + slope[i]));
+  tangent.push(slope[n - 2]);
+  const r = (v: number) => Math.round(v * 100) / 100;
+  let d = `M${r(points[0][0])},${r(points[0][1])}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const h = dx[i] / 3;
+    d += `C${r(points[i][0] + h)},${r(points[i][1] + tangent[i] * h)} ${r(points[i + 1][0] - h)},${r(points[i + 1][1] - tangent[i + 1] * h)} ${r(points[i + 1][0])},${r(points[i + 1][1])}`;
+  }
+  return d;
+}
+
+/** "Cross-project cost over time": one line in the first chart colour, a tooltip per day. */
 function CostTimeline({
   period,
   days,
@@ -843,9 +919,10 @@ function CostTimeline({
   const totals = days.map((d) => sum(d.values));
   const max = niceMax(Math.max(0, ...totals));
   const n = days.length;
-  const x = (i: number) => ((i + 0.5) / n) * 100;
+  // The first day sits on the left edge of the plot and the last on the right one.
+  const x = (i: number) => (n > 1 ? (i / (n - 1)) * 100 : 50);
   const y = (v: number) => 100 - (v / max) * 100;
-  // The line draws in whenever the period changes.
+  // The line comes in whenever the period changes.
   const [drawn, setDrawn] = useState(reducedMotion);
   useEffect(() => {
     if (reducedMotion) {
@@ -864,13 +941,13 @@ function CostTimeline({
     e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("button[data-day]")[next]?.focus();
   };
 
-  // Half a dialog wide: fewer date ticks than the app, so they never collide.
-  const tickStep = Math.max(1, Math.ceil(n / 4));
+  // The app asks for a date tick every n/7 days; like the chart, the replica drops the ones that would collide.
+  const tickStep = Math.max(1, Math.floor(n / 7));
+  const ticks = days.map((_, i) => i).filter((i) => i % tickStep === 0);
   const active = hover !== null && hover < n ? hover : null;
   // One tab stop for the chart; the arrow keys walk the days.
   const tabStop = active ?? n - 1;
   const center = active !== null ? x(active) : 0;
-  const align = center < 30 ? "left" : center > 70 ? "right" : "center";
 
   return (
     <section aria-label={t.costOverTime} className={cn(CARD, "min-w-0 p-3.5")}>
@@ -878,31 +955,24 @@ function CostTimeline({
         <h4 className="text-[13px] font-semibold text-app-fg">{t.costOverTime}</h4>
         <p className="text-[11px] text-app-muted">{t.includesEstimatedShort}</p>
       </div>
-      <div className="relative flex h-[116px]">
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between pl-16" aria-hidden="true">
-          {[1, 0.5, 0].map((f) => (
-            <div key={f} className="relative border-t border-dashed border-app-line/10">
-              <span className="absolute -left-16 -top-[7px] w-[3.75rem] whitespace-nowrap text-right text-[9.5px] tabular-nums text-app-muted">{money(max * f)}</span>
-            </div>
-          ))}
-        </div>
-        <div className="relative ml-16 flex flex-1">
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className={cn("pointer-events-none absolute inset-0 h-full w-full overflow-visible transition-opacity duration-500", drawn ? "opacity-100" : "opacity-0")}
-            aria-hidden="true"
-          >
-            <polyline
-              points={totals.map((v, i) => `${x(i)},${y(v)}`).join(" ")}
-              fill="none"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              className="stroke-app-primary"
-            />
-          </svg>
+      <Plot max={max} columns={[...new Set([0, ...ticks.map(x), 100])]}>
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className={cn("pointer-events-none absolute inset-0 h-full w-full overflow-visible transition-opacity duration-500", drawn ? "opacity-100" : "opacity-0")}
+          aria-hidden="true"
+        >
+          <path
+            d={monotonePath(totals.map((v, i) => [x(i), y(v)]))}
+            fill="none"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            className="stroke-app-chart"
+          />
+        </svg>
+        <div className="absolute inset-0 flex">
           {days.map((day, i) => (
             <button
               key={`${period}-${day.date}`}
@@ -916,40 +986,47 @@ function CostTimeline({
               onBlur={() => dispatch({ type: "hover", index: null })}
               onClick={() => act({ type: "hover", index: active === i ? null : i })}
               onKeyDown={(e) => onKey(e, i)}
-              className={cn("relative h-full min-w-0 flex-1 rounded-sm", FOCUS)}
+              className={cn("relative h-full min-w-0 basis-0 rounded-sm", i === 0 || i === n - 1 ? "grow-[0.5]" : "grow", FOCUS)}
             />
           ))}
-          {active !== null && (
-            <>
-              <span
-                className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-app-primary"
-                style={{ left: `${center}%`, top: `${y(totals[active])}%` }}
-                aria-hidden="true"
-              />
-              <div
-                role="tooltip"
-                className={cn(
-                  "pointer-events-none absolute top-0 z-10 whitespace-nowrap rounded-lg border border-app-line/15 bg-app-surface p-2 text-[11.5px] shadow-glow-elevated",
-                  align === "center" && "-translate-x-1/2",
-                  align === "right" && "-translate-x-full",
-                )}
-                style={{ left: `${center}%` }}
-              >
-                <p className="mb-1 tabular-nums text-app-muted">{days[active].date}</p>
-                <p className="font-medium text-app-fg">
-                  <Cost usd={totals[active]} estimated />
-                </p>
-              </div>
-            </>
-          )}
         </div>
-      </div>
-      <div className="ml-16 mt-1 flex h-3" aria-hidden="true">
-        {days.map((day, i) => (
-          <span key={day.date} className="relative min-w-0 flex-1">
-            {i % tickStep === 0 && (
-              <span className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap text-[9.5px] tabular-nums text-app-muted">{dayLabel(day.time)}</span>
+        {active !== null && (
+          <>
+            {/* The chart's cursor and active dot (r=3 in the line's colour, ringed). */}
+            <span className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-app-soft" style={{ left: `${center}%` }} aria-hidden="true" />
+            <span
+              className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-app-primary bg-app-chart"
+              style={{ left: `${center}%`, top: `${y(totals[active])}%` }}
+              aria-hidden="true"
+            />
+            <div
+              role="tooltip"
+              className={cn(
+                "pointer-events-none absolute top-1 z-10 whitespace-nowrap rounded-lg border border-app-line/10 bg-app-card p-2 text-[12px] shadow-glow-elevated",
+                center > 60 ? "-ml-2.5 -translate-x-full" : "ml-2.5",
+              )}
+              style={{ left: `${center}%` }}
+            >
+              <p className="mb-1 tabular-nums text-app-muted">{days[active].date}</p>
+              <p className="font-medium text-app-fg">
+                <Cost usd={totals[active]} estimated />
+              </p>
+            </div>
+          </>
+        )}
+      </Plot>
+      <div className="relative ml-[60px] mr-2 mt-1.5 h-4" aria-hidden="true">
+        {ticks.map((i, rank) => (
+          <span
+            key={days[i].date}
+            className={cn(
+              "absolute top-0 whitespace-nowrap text-[11px] tabular-nums text-app-muted",
+              i === n - 1 ? "-translate-x-full" : "-translate-x-1/2",
+              rank % 2 === 1 && "hidden xl:inline",
             )}
+            style={{ left: `${x(i)}%` }}
+          >
+            {dayLabel(days[i].time)}
           </span>
         ))}
       </div>
@@ -957,31 +1034,24 @@ function CostTimeline({
   );
 }
 
-/** "Cost by project": one bar per project, named like the chart's axis (12 characters). */
+/** "Cost by project": one bar per project in the second chart colour, named like the chart's axis (12 characters). */
 function ProjectBars({ projects }: { projects: { name: string; cost: number }[] }) {
-  const { money } = useReplica();
   const max = niceMax(Math.max(...projects.map((p) => p.cost)));
+  const band = 100 / projects.length;
   return (
     <div aria-hidden="true">
-      <div className="relative flex h-[116px]">
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between pl-16">
-          {[1, 0.5, 0].map((f) => (
-            <div key={f} className="relative border-t border-dashed border-app-line/10">
-              <span className="absolute -left-16 -top-[7px] w-[3.75rem] whitespace-nowrap text-right text-[9.5px] tabular-nums text-app-muted">{money(max * f)}</span>
-            </div>
-          ))}
-        </div>
-        <div className="relative ml-16 flex flex-1 items-end gap-3 px-2">
+      <Plot max={max} columns={[0, ...projects.map((_, i) => (i + 0.5) * band)]}>
+        <div className="absolute inset-0 flex items-end">
           {projects.map((p) => (
             <span key={p.name} className="flex h-full min-w-0 flex-1 flex-col justify-end">
-              <span className="mx-auto block w-full max-w-[44px] rounded-t-[3px] bg-app-violet transition-[height] duration-500" style={{ height: `${(p.cost / max) * 100}%` }} />
+              <span className="mx-auto block w-4/5 rounded-t-[3px] bg-app-violet transition-[height] duration-500" style={{ height: `${(p.cost / max) * 100}%` }} />
             </span>
           ))}
         </div>
-      </div>
-      <div className="ml-16 mt-1 flex h-3 gap-3 px-2">
+      </Plot>
+      <div className="ml-[60px] mr-2 mt-1.5 flex h-4">
         {projects.map((p) => (
-          <span key={p.name} className="min-w-0 flex-1 truncate text-center text-[9.5px] text-app-muted">
+          <span key={p.name} className="min-w-0 flex-1 truncate px-0.5 text-center text-[11px] text-app-muted">
             {p.name.slice(0, 12)}
           </span>
         ))}
@@ -994,18 +1064,45 @@ function ProjectBars({ projects }: { projects: { name: string; cost: number }[] 
 
 const STATE_NAME: Record<StepState, TextKey> = { running: "stateRunning", ok: "stateOk", failed: "stateFailed", pending: "statePending" };
 
-/** A state's shape, never colour alone: running is the pulsing dot. */
-function StateGlyph({ state, className }: { state: StepState; className?: string }) {
-  if (state === "running") return <LiveDot tone="info" small />;
-  if (state === "ok") return <CheckCircle2 className={cn("h-3.5 w-3.5 shrink-0 text-app-success", className)} aria-hidden="true" />;
-  if (state === "failed") return <XCircle className={cn("h-3.5 w-3.5 shrink-0 text-app-danger", className)} aria-hidden="true" />;
-  return <Circle className={cn("h-3.5 w-3.5 shrink-0 text-app-muted", className)} aria-hidden="true" />;
+type GlyphSize = "xs" | "sm" | "md";
+const GLYPH_SIZE: Record<GlyphSize, string> = { xs: "h-3 w-3", sm: "h-3.5 w-3.5", md: "h-4 w-4" };
+
+/** A state's shape, never colour alone (run-state-glyph): running is the pulsing info lamp. */
+function StateGlyph({ state, size = "sm" }: { state: StepState; size?: GlyphSize }) {
+  const box = cn("shrink-0", GLYPH_SIZE[size]);
+  if (state === "running") {
+    return (
+      <span className={cn("inline-flex items-center justify-center", box)}>
+        <LiveDot tone="info" small={size === "xs"} />
+      </span>
+    );
+  }
+  if (state === "ok") return <CheckCircle2 className={cn(box, "text-app-success")} aria-hidden="true" />;
+  if (state === "failed") return <XCircle className={cn(box, "text-app-danger")} aria-hidden="true" />;
+  return <Circle className={cn(box, "text-app-muted")} aria-hidden="true" />;
 }
 
-const PILL: Record<JobPhase, { label: TextKey; state: StepState; look: string }> = {
-  failed: { label: "pillFailed", state: "failed", look: "border-app-danger/30 text-app-danger" },
-  retrying: { label: "pillRunning", state: "running", look: "border-app-info/30 text-app-info" },
-  completed: { label: "pillCompleted", state: "ok", look: "border-app-success/30 text-app-success" },
+const PILL_LOOK: Record<StepState, string> = {
+  failed: "border-app-danger/30 text-app-danger",
+  running: "border-app-info/30 text-app-info",
+  ok: "border-app-success/30 text-app-success",
+  pending: "border-app-line/10 text-app-muted",
+};
+
+/** A state's pill (run-state-pill): glyph and words in the state's tone on a tinted hairline, no fill. */
+function StatePill({ state, children }: { state: StepState; children: ReactNode }) {
+  return (
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium", PILL_LOOK[state])}>
+      <StateGlyph state={state} size="xs" />
+      {children}
+    </span>
+  );
+}
+
+const PILL: Record<JobPhase, { label: TextKey; state: StepState }> = {
+  failed: { label: "pillFailed", state: "failed" },
+  retrying: { label: "pillRunning", state: "running" },
+  completed: { label: "pillCompleted", state: "ok" },
 };
 
 /** What the provider reported for each attempt (the Details popover). */
@@ -1041,10 +1138,10 @@ function RunWindow({ state, run, act, reducedMotion }: { state: State; run: RunS
   return (
     <section
       aria-label={t.runWindow}
-      className="absolute inset-x-2 bottom-2 top-8 z-30 flex flex-col overflow-hidden rounded-xl border border-app-line/20 bg-app-bg shadow-glow-elevated sm:inset-x-6 sm:bottom-4 sm:top-12"
+      className="absolute inset-x-2 bottom-2 top-8 z-40 flex flex-col overflow-hidden rounded-xl border border-app-line/20 bg-app-card shadow-glow-elevated sm:inset-x-6 sm:bottom-4 sm:top-12"
     >
-      {/* Its own window: the title bar is the modal's one-line header (title · what ran · when). */}
-      <div className="flex shrink-0 items-center gap-3 border-b border-app-line/10 bg-app-chrome px-3 py-2">
+      {/* Its own native window: the dialog header is the title bar, under the traffic lights (title · what ran · when). */}
+      <div className="flex shrink-0 items-center gap-3 border-b border-app-line/10 px-3 py-2.5">
         <span className="flex shrink-0 items-center gap-2">
           <button
             type="button"
@@ -1056,8 +1153,8 @@ function RunWindow({ state, run, act, reducedMotion }: { state: State; run: RunS
           <span className="h-3 w-3 rounded-full bg-app-traffic-yellow" aria-hidden="true" />
           <span className="h-3 w-3 rounded-full bg-app-traffic-green" aria-hidden="true" />
         </span>
-        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-[11.5px] text-app-muted">
-          <h3 className="max-w-full shrink-0 truncate text-[13px] font-semibold text-app-fg">{fmt(t.titleLoop, { id: job === "failed" ? "8f3c2a1b" : "c41d7e90" })}</h3>
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-[12px] font-medium text-app-muted">
+          <h3 className="max-w-full shrink-0 truncate text-[14.5px] font-semibold leading-snug tracking-tight text-app-fg">{fmt(t.titleLoop, { id: job === "failed" ? "8f3c2a1b" : "c41d7e90" })}</h3>
           <span className="min-w-0 basis-full truncate text-app-fg sm:flex-1 sm:basis-0">
             {t.implement} · #{run.spec.id} {t[`specTitle_${run.spec.id}` as TextKey] ?? run.spec.title}
           </span>
@@ -1065,18 +1162,17 @@ function RunWindow({ state, run, act, reducedMotion }: { state: State; run: RunS
         </div>
       </div>
 
-      {/* State and time, the tabs and the recorded figures; a continued attempt adds its lineage and activity on a line of their own. */}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-app-line/10 px-3 py-1">
+      {/* One row: state and time, the tabs, the recorded figures, then lineage, activity and the run's controls. */}
+      <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-app-line/10 px-3 py-1">
         <div className="flex shrink-0 items-center gap-2" aria-live="polite">
-          <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium", pill.look)}>
-            <StateGlyph state={pill.state} className="h-3 w-3" />
-            {t[pill.label]}
-          </span>
+          <StatePill state={pill.state}>{t[pill.label]}</StatePill>
           {job === "completed" ? (
-            <span className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-app-success" aria-hidden="true" />
-              <span className="text-[17px] font-semibold leading-none tabular-nums text-app-fg">{elapsed}</span>
-              <span className="text-[11.5px] tabular-nums text-app-muted">{money(figures.cost)}</span>
+            // The run arrived: the mark's arrival plays once, then the final time and cost.
+            <span className="inline-flex items-center gap-2.5">
+              <RailMark size={34} state={reducedMotion ? "idle" : "arrive"} />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-app-success" aria-hidden="true" />
+              <span className="text-[25px] font-semibold leading-none tracking-tight tabular-nums text-app-fg">{elapsed}</span>
+              <span className="text-[12px] font-medium tabular-nums text-app-muted">{money(figures.cost)}</span>
               <span className="sr-only"> ({t.duration})</span>
             </span>
           ) : (
@@ -1103,11 +1199,7 @@ function RunWindow({ state, run, act, reducedMotion }: { state: State; run: RunS
                 tabIndex={selected ? 0 : -1}
                 onClick={() => act({ type: "tab", tab: id })}
                 onKeyDown={onTabKey}
-                className={cn(
-                  "rounded-md px-2.5 py-1.5 text-[12px] transition-colors",
-                  FOCUS,
-                  selected ? "bg-app-surface text-app-fg" : "text-app-muted hover:text-app-fg",
-                )}
+                className={cn("rounded-md px-2.5 py-1.5 text-[12px] transition-colors", FOCUS, selected ? "bg-app-segment text-app-fg" : "text-app-muted hover:text-app-fg")}
               >
                 {t[TAB_LABEL[id]]}
               </button>
@@ -1125,22 +1217,22 @@ function RunWindow({ state, run, act, reducedMotion }: { state: State; run: RunS
               if (e.key === "Escape") setDetailsOpen(false);
             }}
             className={cn(
-              "inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-app-surface hover:text-app-fg",
+              "inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-app-segment hover:text-app-fg",
               FOCUS,
-              detailsOpen ? "bg-app-surface text-app-fg" : "text-app-muted",
+              detailsOpen ? "bg-app-segment text-app-fg" : "text-app-muted",
             )}
           >
             <ChartNoAxesColumn className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           {detailsOpen && (
-            <div role="group" aria-label={t.details} className="absolute left-0 top-full z-20 mt-1 w-[264px] rounded-lg border border-app-line/15 bg-app-surface p-3 shadow-glow-elevated">
+            <div role="group" aria-label={t.details} className="absolute left-0 top-full z-20 mt-1 w-[280px] rounded-[14px] border border-app-line/10 bg-app-card p-3 shadow-glow-elevated">
               {job === "retrying" ? (
                 <>
                   <div className="grid grid-cols-2 gap-2">
                     <Metric label={t.turns} value={String(state.retryStep * 4)} />
                     <Metric label={t.tokens} value={compact(state.retryStep * 117_000)} />
                   </div>
-                  <p className="mt-1.5 text-[11px] text-app-muted">{t.liveReported}</p>
+                  <p className="mt-1 text-[12px] text-app-muted">{t.liveReported}</p>
                 </>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
@@ -1152,20 +1244,31 @@ function RunWindow({ state, run, act, reducedMotion }: { state: State; run: RunS
             </div>
           )}
         </div>
-        <div className={cn("flex flex-1 items-center gap-2 text-[12px] text-app-muted", job === "failed" ? "min-w-0" : "min-w-[13rem] basis-full")}>
+        <div className={cn("flex flex-1 items-center gap-2 text-[12px] text-app-muted", job === "failed" ? "min-w-0" : "min-w-[13rem]")}>
           {job !== "failed" && (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
+            <span className="inline-flex min-w-0 items-center gap-1.5 px-1">
               <GitBranch className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 {fmt(t.lineageAttempt, { attempt: 2, total: 2 })} · {fmt(t.lineageContinuedFromStep, { step: t.nodeVerify, attempt: 1 })}
               </span>
             </span>
           )}
-          {job === "retrying" && running && (
-            <span className="hidden min-w-0 flex-1 basis-32 items-center gap-1.5 sm:flex">
+          {job === "retrying" && running ? (
+            <span className="hidden min-w-0 flex-1 basis-40 items-center gap-1.5 sm:flex">
               <RailTrack running className="w-8 shrink-0" />
               <span className="truncate">{fmt(t.phaseActivity, { phase: t[NODES[running.node].label], activity: activityText(t, running.activity) })}</span>
             </span>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {job === "retrying" && (
+            <>
+              <span className="hidden shrink-0 tabular-nums md:inline">{plural(steps.length, t.stepsOne, t.stepsOther)}</span>
+              {/* The run's own Stop sits at the end of the row while it works; chrome here. */}
+              <span className="ml-auto hidden h-7 shrink-0 items-center rounded-md px-2 font-medium text-app-danger sm:inline-flex" aria-hidden="true">
+                {t.stop}
+              </span>
+            </>
           )}
         </div>
       </div>
@@ -1187,8 +1290,8 @@ function RunWindow({ state, run, act, reducedMotion }: { state: State; run: RunS
 
 function Metric({ label, value, valueClass }: { label: string; value: string; valueClass?: string }) {
   return (
-    <div className="rounded-lg bg-app-line/5 px-2.5 py-1.5">
-      <p className="text-[11px] text-app-muted">{label}</p>
+    <div className="rounded-lg bg-app-segment/20 px-2.5 py-1.5">
+      <p className="text-[12px] text-app-muted">{label}</p>
       <p className={cn("text-[13px] font-semibold tabular-nums text-app-fg", valueClass)}>{value}</p>
     </div>
   );
@@ -1205,9 +1308,9 @@ function FailurePanel({ state, run, act, reducedMotion }: { state: State; run: R
   const { t, stamp } = useReplica();
   const headingId = useId();
   const analysisRef = useRef<HTMLDivElement>(null);
-  // Bring the AI reading into view when it starts and when it lands.
+  // Bring the AI reading into view when it lands.
   useEffect(() => {
-    if (state.analysis === "idle") return;
+    if (state.analysis !== "ready") return;
     const el = analysisRef.current;
     const box = el?.closest<HTMLElement>("[data-run-panel]");
     if (el && box) box.scrollTop = Math.max(0, el.offsetTop - 8);
@@ -1235,7 +1338,7 @@ function FailurePanel({ state, run, act, reducedMotion }: { state: State; run: R
   return (
     <div className="space-y-3 p-3">
       {/* The app's own diagnosis: what failed, why, where, and what it can run. */}
-      <section aria-labelledby={headingId} className="space-y-2.5 rounded-lg border border-app-danger/40 bg-app-danger/5 px-3.5 py-3">
+      <section aria-labelledby={headingId} className="space-y-2.5 rounded-[10px] border border-app-danger/40 bg-app-danger/5 px-3.5 py-3">
         <div className="flex items-start gap-2.5">
           <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-danger" aria-hidden="true" />
           <div className="min-w-0 flex-1 space-y-0.5">
@@ -1263,7 +1366,7 @@ function FailurePanel({ state, run, act, reducedMotion }: { state: State; run: R
             const Icon = remedy.icon;
             return (
               <div key={remedy.id} className="flex max-w-[17rem] flex-col items-start gap-1">
-                <AppButton variant={remedy.primary ? "primary" : "outline"} aria-describedby={`${headingId}-${remedy.id}`} onClick={remedy.run}>
+                <AppButton variant={remedy.primary ? "primary" : "outline"} className="h-7 gap-1 px-2 py-0" aria-describedby={`${headingId}-${remedy.id}`} onClick={remedy.run}>
                   <Icon className="h-3 w-3" aria-hidden="true" />
                   {remedy.label}
                 </AppButton>
@@ -1276,31 +1379,22 @@ function FailurePanel({ state, run, act, reducedMotion }: { state: State; run: R
         </div>
       </section>
 
+      {/* The AI reading: asked for when the window opens, then shown with the ways to go on. */}
       <div ref={analysisRef}>
-        {state.analysis === "idle" && (
-          <section className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-app-line/15 px-3.5 py-2.5 text-[12px]">
-            <Sparkles className="h-4 w-4 shrink-0 text-app-primary" aria-hidden="true" />
-            <p className="min-w-[12rem] flex-1 text-app-muted">{t.analysisOffer}</p>
-            <AppButton onClick={() => act({ type: "analyze" })}>
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              {t.analysisRun}
-            </AppButton>
-          </section>
-        )}
-        {state.analysis === "running" && (
-          <section role="status" className="space-y-2 rounded-lg border border-app-line/10 px-3.5 py-3 text-[12px] text-app-muted">
+        {state.analysis !== "ready" && (
+          <section role="status" className="space-y-2 rounded-[10px] border border-app-line/10 px-3.5 py-3 text-[12px] text-app-muted">
             <RailTrack running={!reducedMotion} className="w-24" />
             <p>{t.analysisRunning}</p>
           </section>
         )}
         {state.analysis === "ready" && (
-          <section aria-label={t.analysisTitle} className="space-y-2.5 rounded-lg border border-app-line/10 bg-app-card px-3.5 py-3">
+          <section aria-label={t.analysisTitle} className="space-y-2.5 rounded-[10px] border border-app-line/10 bg-app-card px-3.5 py-3">
             <div className="flex items-start gap-2.5">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-app-primary" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="flex flex-wrap items-center gap-2 text-[11px] text-app-muted">
                   <span className="font-medium">{t.analysisTitle}</span>
-                  <span className="rounded-full border border-app-line/15 px-1.5">{t.analysisCategoryTests}</span>
+                  <span className="rounded-full border border-app-line/10 px-1.5">{t.analysisCategoryTests}</span>
                   <span>{fmt(t.analysisFailedStep, { step: "verify" })}</span>
                 </p>
                 <p className="text-[13px] font-semibold text-app-fg">{t.aiTitle}</p>
@@ -1323,7 +1417,7 @@ function FailurePanel({ state, run, act, reducedMotion }: { state: State; run: R
                         className={cn(
                           "flex w-full flex-col items-start gap-0.5 rounded-md border px-3 py-2 text-left transition-colors",
                           FOCUS,
-                          option.recommended ? "border-app-primary/50 bg-app-primary/5 hover:bg-app-primary/10" : "border-app-line/15 bg-app-bg hover:bg-app-surface",
+                          option.recommended ? "border-app-primary/50 bg-app-primary/5 hover:bg-app-primary/10" : "border-app-line/[0.06] bg-app-bg hover:bg-app-surface",
                         )}
                       >
                         <span className="flex w-full flex-wrap items-center gap-2">
@@ -1343,6 +1437,10 @@ function FailurePanel({ state, run, act, reducedMotion }: { state: State; run: R
                   );
                 })}
               </ul>
+              {/* The person's own words are one click away in the app; chrome here. */}
+              <span className="block text-[11px] text-app-muted" aria-hidden="true">
+                {t.resolutionOther}
+              </span>
             </section>
             <details className="pl-[26px]">
               <summary className="cursor-pointer text-[11px] font-medium text-app-muted hover:text-app-fg">{t.analysisEvidence}</summary>
@@ -1352,7 +1450,7 @@ function FailurePanel({ state, run, act, reducedMotion }: { state: State; run: R
             </details>
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-app-muted">
               <span className="min-w-[12rem] flex-1">{fmt(t.analysisBy, { model: "claude/sonnet" })}</span>
-              <AppButton variant="ghost" className="ml-auto h-6 px-2 py-0 font-medium" onClick={() => act({ type: "analyze" })}>
+              <AppButton variant="ghost" className="ml-auto h-6 gap-1 px-2 py-0 font-medium" onClick={() => act({ type: "analyze" })}>
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 {t.analysisRegenerate}
               </AppButton>
@@ -1389,14 +1487,15 @@ function graphStates(state: State): Record<NodeId, { state: StepState; attempts:
   };
 }
 
+/** A visited node: 2px in its state's colour over a 12% tint. Unvisited: a dashed hairline and muted text, never a faded node. */
 const NODE_LOOK: Record<StepState, { box: string; text: string }> = {
-  ok: { box: "border-2 border-app-success bg-app-success/10", text: "text-app-success" },
-  failed: { box: "border-2 border-app-danger bg-app-danger/10", text: "text-app-danger" },
-  running: { box: "border-2 border-app-info bg-app-info/10", text: "text-app-info" },
-  // Unvisited: a dashed hairline and muted text, never a faded node.
-  pending: { box: "border border-dashed border-app-line/25 bg-app-bg", text: "text-app-muted" },
+  ok: { box: "border-2 border-app-success bg-app-success/[0.12]", text: "text-app-success" },
+  failed: { box: "border-2 border-app-danger bg-app-danger/[0.12]", text: "text-app-danger" },
+  running: { box: "border-2 border-app-info bg-app-info/[0.12]", text: "text-app-info" },
+  pending: { box: "border border-dashed border-app-line/10 bg-app-bg", text: "text-app-muted" },
 };
 
+// Pending is what an unvisited node looks like; the legend names lamps only.
 const LEGEND: { state: StepState | "paused"; label: TextKey; dot: string }[] = [
   { state: "running", label: "stateRunning", dot: "bg-app-info" },
   { state: "ok", label: "stateOk", dot: "bg-app-success" },
@@ -1404,10 +1503,34 @@ const LEGEND: { state: StepState | "paused"; label: TextKey; dot: string }[] = [
   { state: "paused", label: "statePaused", dot: "bg-app-warning" },
 ];
 
-/** A walked edge is solid in the done colour, a live one in the running colour, an unwalked one dashed. */
-function edgeLook(from: StepState, to: StepState): string {
-  if (from === "pending" || to === "pending") return "border-dashed border-app-line/25";
-  return to === "running" ? "border-app-info" : "border-app-success";
+interface EdgeLook {
+  /** Stroke classes without the side: a walked edge is 2px solid, a live one dashed, an unwalked one a dashed hairline. */
+  stroke: string;
+  /** The arrowhead's colour. */
+  head: string;
+  walked: boolean;
+}
+
+/** A walked edge takes the done colour, the one into the running step the running colour, an unwalked one the hairline. */
+function edgeLook(from: StepState, to: StepState): EdgeLook {
+  if (from === "pending" || to === "pending") return { stroke: "border-dashed border-app-line/20", head: "border-app-line/20", walked: false };
+  return to === "running"
+    ? { stroke: "border-dashed border-app-info", head: "border-app-info", walked: true }
+    : { stroke: "border-app-success", head: "border-app-success", walked: true };
+}
+
+/** A branch names each way out on the edge, in a small bordered chip. */
+function EdgeLabel({ walked, children }: { walked: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border border-app-line/10 bg-app-bg px-1.5 text-[11px] leading-4",
+        walked ? "text-app-fg" : "text-app-muted",
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 function GraphNode({ id, node }: { id: NodeId; node: { state: StepState; attempts: number } }) {
@@ -1415,39 +1538,56 @@ function GraphNode({ id, node }: { id: NodeId; node: { state: StepState; attempt
   const look = NODE_LOOK[node.state];
   const visited = node.state !== "pending";
   return (
-    <div data-node={id} data-state={node.state} className={cn("w-[172px] shrink-0 rounded-[10px] px-2.5 py-1.5 transition-colors duration-500", look.box)}>
-      <strong className={cn("flex items-center gap-2 text-[12px] leading-tight", visited ? "font-semibold text-app-fg" : "font-medium text-app-muted")}>
-        <StateGlyph state={node.state} />
-        <span className="min-w-0 truncate">{t[NODES[id].label]}</span>
+    <div data-node={id} data-state={node.state} className={cn("w-[190px] shrink-0 rounded-[10px] px-2.5 py-2 transition-colors duration-500", look.box)}>
+      <strong className={cn("flex items-center gap-2 text-[12.5px] leading-tight", visited ? "font-bold text-app-fg" : "font-medium text-app-muted")}>
+        <StateGlyph state={node.state} size="md" />
+        <span className="min-w-0 break-words">{t[NODES[id].label]}</span>
       </strong>
-      <span className="mt-1 flex items-center gap-1.5 text-[10.5px] text-app-muted">
+      <span className="mt-1 flex items-center gap-1.5 text-[11px] font-normal text-app-muted">
         <span className="min-w-0 truncate">{t[NODES[id].kind]}</span>
         <span aria-hidden="true">·</span>
         <span className={cn("shrink-0", visited && look.text)}>{t[STATE_NAME[node.state]]}</span>
-        {node.attempts > 1 && <span className="ml-auto rounded-full bg-app-surface px-1.5 tabular-nums">×{node.attempts}</span>}
+        {node.attempts > 1 && <span className="ml-auto rounded-full bg-app-segment px-1.5 tabular-nums">×{node.attempts}</span>}
       </span>
     </div>
   );
 }
 
+const TOOL = "inline-flex h-7 items-center rounded-md px-2 text-[12px] font-medium transition-colors";
+
 function GraphPanel({ state }: { state: State }) {
   const { t } = useReplica();
   const [pathOnly, setPathOnly] = useState(false);
+  // The view follows the step that matters until the person moves it; "Fit all" shows the whole graph.
+  const [follow, setFollow] = useState(true);
   const canvas = useRef<HTMLDivElement>(null);
   const states = graphStates(state);
   const shown = (id: NodeId) => !pathOnly || states[id].state !== "pending";
   const path = MAIN_PATH.filter(shown);
-  // Follow the run: keep the step that is running (or failed) in view.
+  // The step to keep in view: the one running, else the one that failed.
   const focus = (Object.keys(states) as NodeId[]).find((id) => states[id].state === "running") ?? (Object.keys(states) as NodeId[]).find((id) => states[id].state === "failed");
   useEffect(() => {
+    if (!follow) return;
     const box = canvas.current;
     const el = focus ? box?.querySelector<HTMLElement>(`[data-node="${focus}"]`) : null;
     if (box) box.scrollTop = el ? Math.max(0, el.offsetTop - 44) : box.scrollHeight;
-  }, [focus, pathOnly]);
+  }, [focus, pathOnly, follow]);
+  const fixerEdge = edgeLook(states.fixer.state, states.fixer.state);
 
   return (
     <div className="flex h-full min-h-0 flex-col px-3 pb-3">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 py-1.5 text-[12px] text-app-fg">
+        {state.job === "completed" && (
+          /* The outcome shares the toolbar row: the verdicts only, the status pill already says how it ended. */
+          <section aria-label={t.completionTitle} className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <StatePill state="ok">
+              {t.acceptance}: {t.statusComplete}
+            </StatePill>
+            <StatePill state="ok">
+              {t.verifiedLabel}: {t.statusVerified}
+            </StatePill>
+          </section>
+        )}
         <ul className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-app-muted" aria-label={t.graphLegend}>
           {LEGEND.map((item) => (
             <li key={item.state} className="flex items-center gap-1.5">
@@ -1456,45 +1596,82 @@ function GraphPanel({ state }: { state: State }) {
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          aria-pressed={pathOnly}
-          onClick={() => setPathOnly((on) => !on)}
-          className={cn(
-            "inline-flex h-7 items-center rounded-md px-2 text-[11.5px] font-medium transition-colors",
-            FOCUS,
-            pathOnly ? "bg-app-surface text-app-fg" : "text-app-muted hover:bg-app-surface hover:text-app-fg",
-          )}
-        >
-          <Route className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-          {t.graphPathOnly}
-        </button>
+        <span className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-pressed={pathOnly}
+            onClick={() => setPathOnly((on) => !on)}
+            className={cn(TOOL, FOCUS, pathOnly ? "bg-app-surface" : "hover:bg-app-surface")}
+          >
+            <Route className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            {t.graphPathOnly}
+          </button>
+          <button type="button" aria-pressed={follow} onClick={() => setFollow(true)} className={cn(TOOL, FOCUS, "hidden sm:inline-flex", follow ? "bg-app-surface" : "hover:bg-app-surface")}>
+            <Crosshair className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            {t.graphFollow}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFollow(false);
+              if (canvas.current) canvas.current.scrollTop = 0;
+            }}
+            className={cn(TOOL, FOCUS, "hidden hover:bg-app-surface sm:inline-flex")}
+          >
+            <Scan className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            {t.graphFitAll}
+          </button>
+          {/* Full screen is the graph's own dialog in the app; chrome here. */}
+          <span className={cn(TOOL, "hidden md:inline-flex")} aria-hidden="true">
+            <Maximize2 className="h-4 w-4" />
+          </span>
+        </span>
       </div>
-      <div ref={canvas} className="relative min-h-0 flex-1 overflow-auto rounded-lg border border-app-line/10 bg-app-card/40 p-3">
-        <ol aria-label={t.runtimeGraph} className="flex w-max flex-col items-start lg:mx-auto">
-          {path.map((id, i) => (
-            <li key={id} className="flex flex-col items-start">
-              {i > 0 && (
-                <span className="ml-[85px] flex h-4 items-center" aria-hidden="true">
-                  <span className={cn("h-full border-l-2", edgeLook(states[path[i - 1]].state, states[id].state))} />
-                  {path[i - 1] === "verify" && <span className="ml-2 whitespace-nowrap text-[9.5px] text-app-muted">{t.outcomePass}</span>}
-                </span>
-              )}
-              <div className="flex items-center">
-                <GraphNode id={id} node={states[id]} />
-                {id === "verify" && shown("fixer") && (
-                  <>
-                    <span className="flex min-w-[68px] flex-col items-center" aria-hidden="true">
-                      <span className="whitespace-nowrap px-1 text-[9.5px] leading-none text-app-muted">{t.outcomeFail}</span>
-                      <span className={cn("mt-1 w-full border-t-2", edgeLook(states.fixer.state, states.fixer.state))} />
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-app-line/10 bg-app-bg/40">
+        <div
+          ref={canvas}
+          onWheel={() => setFollow(false)}
+          onTouchMove={() => setFollow(false)}
+          className="h-full overflow-auto bg-[image:radial-gradient(hsl(var(--app-line)/0.09)_1px,transparent_1px)] p-4 [background-size:20px_20px]"
+        >
+          <ol aria-label={t.runtimeGraph} className="flex w-max flex-col items-start lg:mx-auto">
+            {path.map((id, i) => {
+              const edge = i > 0 ? edgeLook(states[path[i - 1]].state, states[id].state) : null;
+              return (
+                <li key={id} className="flex flex-col items-start">
+                  {edge && (
+                    <span className="relative ml-[95px] flex h-9 w-0 flex-col items-center" aria-hidden="true">
+                      <span className={cn("w-0 flex-1", edge.walked ? "border-l-2" : "border-l", edge.stroke)} />
+                      <span className={cn("h-0 w-0 border-x-4 border-t-[6px] border-x-transparent", edge.head)} />
+                      {path[i - 1] === "verify" && <EdgeLabel walked={edge.walked}>{t.outcomePass}</EdgeLabel>}
                     </span>
-                    <GraphNode id="fixer" node={states.fixer} />
-                  </>
-                )}
-              </div>
-            </li>
+                  )}
+                  <div className="flex items-center">
+                    <GraphNode id={id} node={states[id]} />
+                    {id === "verify" && shown("fixer") && (
+                      <>
+                        <span className="relative flex h-0 w-[92px] items-center" aria-hidden="true">
+                          <span className={cn("h-0 flex-1", fixerEdge.walked ? "border-t-2" : "border-t", fixerEdge.stroke)} />
+                          <span className={cn("h-0 w-0 border-y-4 border-l-[6px] border-y-transparent", fixerEdge.head)} />
+                          <EdgeLabel walked={fixerEdge.walked}>{t.outcomeFail}</EdgeLabel>
+                        </span>
+                        <GraphNode id="fixer" node={states.fixer} />
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        {/* The canvas controls (zoom in, zoom out, fit view); chrome here. */}
+        <span className="absolute bottom-2 left-2 hidden flex-col overflow-hidden rounded-md border border-app-line/10 bg-app-card text-app-fg lg:flex" aria-hidden="true">
+          {[Plus, Minus, Maximize].map((Icon, i) => (
+            <span key={i} className={cn("grid h-6 w-6 place-items-center", i > 0 && "border-t border-app-line/10")}>
+              <Icon className="h-3 w-3" />
+            </span>
           ))}
-        </ol>
+        </span>
       </div>
     </div>
   );
@@ -1502,85 +1679,166 @@ function GraphPanel({ state }: { state: State }) {
 
 // ── Log detail ───────────────────────────────────────────────────────────────
 
-const LINE_TONE: Record<LineTone, string> = { info: "text-app-soft", error: "text-app-danger", success: "text-app-success" };
+/** Log lines read as the app prints them: plain output muted, stderr amber (LogViewer `LogLine`). */
+const LINE_TONE: Record<LineTone, string> = { info: "text-app-muted", error: "text-app-warning", success: "text-app-muted" };
 
 const STEP_BORDER: Record<StepState, string> = {
   running: "border-app-info/40",
   failed: "border-app-danger/30",
-  ok: "border-app-line/10",
-  pending: "border-app-line/10",
+  ok: "border-app-line/[0.03]",
+  pending: "border-app-line/[0.03]",
 };
 
 function LogDetailPanel({ steps, live }: { steps: LogStep[]; live: boolean }) {
   const { t } = useReplica();
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  const lineCount = sum(steps.map((s) => s.lines.length));
-  const end = useRef<HTMLDivElement>(null);
+  const [filter, setFilter] = useState("");
+  const list = useRef<HTMLDivElement>(null);
+  const needle = filter.trim().toLowerCase();
+  const visible = (step: LogStep) => (needle ? step.lines.filter(([, , text]) => text.toLowerCase().includes(needle)) : step.lines);
+  const total = sum(steps.map((s) => s.lines.length));
+  const filtered = sum(steps.map((s) => visible(s).length));
   // Follow the live step.
   useEffect(() => {
-    const box = end.current?.closest<HTMLElement>("[data-run-panel]");
+    const box = list.current;
     if (box && live) box.scrollTop = box.scrollHeight;
-  }, [lineCount, live]);
+  }, [total, live]);
+  // The step that failed or is running, and the last one, start open.
+  const isOpen = (step: LogStep, i: number) => toggled[step.key] ?? (step.state !== "ok" || i === steps.length - 1);
+  const setAll = (open: boolean) => setToggled(Object.fromEntries(steps.map((s) => [s.key, open])));
+  const showStep = (key: string) => {
+    setToggled((prev) => ({ ...prev, [key]: true }));
+    const el = list.current?.querySelector<HTMLElement>(`[data-step="${key}"]`);
+    if (el && list.current) list.current.scrollTop = Math.max(0, el.offsetTop - list.current.offsetTop - 8);
+  };
+  // A step that ran more than once is one chip, showing its last attempt.
+  const chips = [...new Set(steps.map((s) => s.node))].map((node) => steps.filter((s) => s.node === node).pop() as LogStep);
+  const iconButton = cn("inline-flex h-7 shrink-0 items-center rounded-md px-2 text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS);
 
   return (
-    <div className="p-2 text-[12px]">
-      <p className="px-1 text-right text-[11px] tabular-nums text-app-muted">
-        {fmt(t.logLineCount, { filtered: lineCount, total: lineCount })}
-      </p>
-      {steps.map((step, i) => {
-        // The step that failed or is running, and the last one, start open.
-        const open = toggled[step.key] ?? (step.state !== "ok" || i === steps.length - 1);
-        const bodyId = `log-step-${step.key}`;
-        return (
-          <div key={step.key} className={cn("mt-2 overflow-hidden rounded-md border", STEP_BORDER[step.state])}>
+    <div className="flex h-full min-h-0 flex-col text-[12px]">
+      {/* The filter bar: the view switch, the filter, expand and collapse all, copy and the line count. */}
+      <div className="flex shrink-0 items-center gap-2 border-b border-app-line/10 px-3 py-1.5">
+        <span className="hidden shrink-0 items-center gap-0.5 rounded-md border border-app-line/10 p-0.5 sm:inline-flex" aria-hidden="true">
+          {[t.modeSteps, t.modeNarrated, t.modeLog].map((label, i) => (
+            <span key={label} className={cn("inline-flex h-6 items-center rounded px-2 font-medium", i === 0 ? "bg-app-segment text-app-fg" : "text-app-muted")}>
+              {label}
+            </span>
+          ))}
+        </span>
+        <div className="relative min-w-0 max-w-xs flex-1">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-app-muted" aria-hidden="true" />
+          <input
+            type="text"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder={t.filterPlaceholder}
+            aria-label={t.filterPlaceholder}
+            className={cn("h-7 w-full rounded-md border border-app-surface bg-app-bg py-1 pl-7 pr-3 text-[12px] text-app-fg placeholder:text-app-muted", FOCUS)}
+          />
+        </div>
+        <button type="button" aria-label={t.expandAll} title={t.expandAll} onClick={() => setAll(true)} className={iconButton}>
+          <ChevronsUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label={t.collapseAll} title={t.collapseAll} onClick={() => setAll(false)} className={iconButton}>
+          <ChevronsDownUp className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+        <span className="flex-1" />
+        <span className="hidden h-7 shrink-0 items-center px-2 text-app-muted sm:inline-flex" aria-hidden="true">
+          <Copy className="h-3.5 w-3.5" />
+        </span>
+        <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-app-muted">{fmt(t.logLineCount, { filtered, total })}</span>
+      </div>
+
+      {/* The step map: one chip per step the run reached, in its latest state. */}
+      <div role="list" aria-label={t.stepMapAria} className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-app-line/[0.03] bg-app-card/20 px-3 py-1.5">
+        {chips.map((step, i) => (
+          <span key={step.node} role="listitem" className="flex shrink-0 items-center gap-1">
+            {i > 0 && <ChevronRight className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />}
             <button
               type="button"
-              aria-expanded={open}
-              aria-controls={bodyId}
-              onClick={() => setToggled((prev) => ({ ...prev, [step.key]: !open }))}
-              className={cn(
-                "flex w-full min-w-0 items-center gap-2 border-b bg-app-primary/5 px-3 py-2 text-left transition-colors hover:bg-app-primary/10",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-primary/70",
-                step.state === "failed" ? "border-app-danger/20" : "border-app-primary/20",
-              )}
+              aria-label={`${t[NODES[step.node].label]} — ${t[STATE_NAME[step.state]]}`}
+              onClick={() => showStep(step.key)}
+              className={cn("relative flex shrink-0 items-center gap-1.5 rounded-full border border-app-line/[0.04] bg-app-card/40 px-2.5 py-1 text-[11px] transition-colors hover:bg-app-card/70", FOCUS)}
             >
-              <ChevronRight className={cn("h-3 w-3 shrink-0 text-app-muted transition-transform duration-150", open && "rotate-90")} aria-hidden="true" />
-              <span className="w-5 shrink-0 text-right font-mono text-[11px] tabular-nums text-app-muted">{i + 1}</span>
-              <Square className="h-3.5 w-3.5 shrink-0 text-app-fg" aria-hidden="true" />
-              <span className="truncate text-[12px] font-semibold leading-none text-app-fg">{t[NODES[step.node].label]}</span>
-              {step.state === "running" ? (
-                <span className="flex min-w-0 max-w-[40%] shrink-0 items-center gap-1.5">
+              {step.state === "running" && (
+                <span className="absolute -right-0.5 -top-0.5">
                   <LiveDot tone="info" small />
-                  <span className="truncate text-[11px] text-app-muted motion-safe:animate-pulse">{activityText(t, step.activity)}</span>
                 </span>
-              ) : (
-                <StateGlyph state={step.state} />
               )}
-              <span className="sr-only">{t[STATE_NAME[step.state]]}</span>
-              <span className="flex-1" />
-              {step.state !== "running" && step.duration && <span className="shrink-0 font-mono text-[11px] tabular-nums text-app-muted">{step.duration}</span>}
-              <span className="shrink-0 text-[11px] text-app-muted">{plural(step.lines.length, t.phaseLinesOne, t.phaseLinesOther)}</span>
+              <Square className="h-3 w-3 shrink-0 text-app-fg" aria-hidden="true" />
+              <span className="max-w-[120px] truncate font-medium text-app-fg">{t[NODES[step.node].label]}</span>
+              {step.state !== "running" && <StateGlyph state={step.state} size="xs" />}
             </button>
-            {open && (
-              <ol id={bodyId} className="space-y-0.5 bg-app-line/[0.03] px-3 py-2 font-mono text-[11px] leading-relaxed">
-                {step.lines.map(([time, tone, text]) => (
-                  <li key={time} className="flex gap-2">
-                    <span className="shrink-0 tabular-nums text-app-muted">{time}</span>
-                    <span className={cn("min-w-0 break-words", LINE_TONE[tone])}>{text}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        );
-      })}
-      {live && !steps.some((s) => s.state === "running") && (
-        <p className="mt-2 flex items-center gap-2 px-3 py-1 text-[11px] italic text-app-muted" aria-live="polite">
-          <LiveDot tone="info" small />
-          {t.waiting}
-        </p>
-      )}
-      <div ref={end} aria-hidden="true" />
+          </span>
+        ))}
+      </div>
+
+      <div ref={list} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+        {steps.map((step, i) => {
+          const open = isOpen(step, i);
+          const bodyId = `log-step-${step.key}`;
+          const lines = visible(step);
+          // A step that ran before in this attempt is on its next iteration.
+          const iteration = steps.slice(0, i + 1).filter((s) => s.node === step.node).length;
+          return (
+            <div key={step.key} data-step={step.key} className={cn("mt-3 overflow-hidden rounded-md border first:mt-0", STEP_BORDER[step.state])}>
+              <div className={cn("flex items-stretch border-b bg-app-primary/5", step.state === "failed" ? "border-app-danger/20" : "border-app-primary/20")}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={bodyId}
+                  onClick={() => setToggled((prev) => ({ ...prev, [step.key]: !open }))}
+                  className={cn(
+                    "flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-app-primary/10",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-primary/70",
+                  )}
+                >
+                  <ChevronRight className={cn("h-3 w-3 shrink-0 text-app-muted transition-transform duration-150", open && "rotate-90")} aria-hidden="true" />
+                  <span className="w-5 shrink-0 text-right font-mono text-[11px] tabular-nums text-app-muted">{i + 1}</span>
+                  <Square className="h-3.5 w-3.5 shrink-0 text-app-fg" aria-hidden="true" />
+                  {/* A Core step is titled by its id, as the run recorded it. */}
+                  <span className="truncate text-[12px] font-semibold leading-none text-app-fg">{step.node}</span>
+                  <span className="shrink-0 rounded-full bg-app-segment/60 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-app-muted">{fmt(t.iterationBadge, { count: iteration })}</span>
+                  {step.state === "running" ? (
+                    <span className="flex min-w-0 max-w-[40%] shrink-0 items-center gap-1.5">
+                      <StateGlyph state="running" />
+                      <span className="truncate text-[11px] text-app-muted motion-safe:animate-pulse">{activityText(t, step.activity)}</span>
+                    </span>
+                  ) : (
+                    <StateGlyph state={step.state} />
+                  )}
+                  <span className="sr-only">{t[STATE_NAME[step.state]]}</span>
+                  <span className="flex-1" />
+                  {step.state !== "running" && step.duration && <span className="shrink-0 font-mono text-[11px] tabular-nums text-app-muted">{step.duration}</span>}
+                  <span className="shrink-0 text-[11px] text-app-muted">{plural(step.lines.length, t.phaseLinesOne, t.phaseLinesOther)}</span>
+                </button>
+                {/* Copy step sits outside the toggle; chrome here. */}
+                <span className="flex items-center px-2.5 text-app-muted" aria-hidden="true">
+                  <Copy className="h-3 w-3" />
+                </span>
+              </div>
+              {open && (
+                <ol id={bodyId} className="bg-app-segment/5">
+                  {lines.length === 0 && <li className="px-4 py-2 text-[11px] italic text-app-muted">{t.noMatchingLines}</li>}
+                  {lines.map(([time, tone, text], row) => (
+                    <li key={time} className={cn("flex items-start gap-2 rounded-sm px-2 py-0.5", row % 2 === 0 && "bg-app-segment/20")}>
+                      <span className="mt-0.5 w-[52px] shrink-0 font-mono text-[11px] tabular-nums text-app-muted">{time}</span>
+                      <span className={cn("min-w-0 flex-1 whitespace-pre-wrap break-all font-mono leading-relaxed", LINE_TONE[tone])}>{text}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          );
+        })}
+        {live && !steps.some((s) => s.state === "running") && (
+          <p className="mt-3 flex items-center gap-2 px-3 py-2 text-[11px] italic text-app-muted" aria-live="polite">
+            <LiveDot tone="info" small />
+            {t.waiting}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

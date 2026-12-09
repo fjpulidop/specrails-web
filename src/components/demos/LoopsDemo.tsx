@@ -6,14 +6,15 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
 import {
   ArrowLeft,
   Brain,
-  Check,
+  CheckCircle2,
+  CircleCheck,
   Download,
-  ExternalLink,
   Eye,
   FileDown,
   FileUp,
@@ -21,6 +22,9 @@ import {
   GitPullRequest,
   Grid3x3,
   Info,
+  LockOpen,
+  Maximize,
+  Minus,
   MoreHorizontal,
   MoveHorizontal,
   MoveVertical,
@@ -34,32 +38,37 @@ import {
   Sparkles,
   Trash2,
   Upload,
-  Workflow,
   X,
+  XCircle,
   type LucideIcon,
 } from "lucide-react";
-import { AppButton, AppWindow, LiveDot, StatusPill } from "@/components/demos/AppFrame";
+import { AppWindow, LiveDot, StatusPill } from "@/components/demos/AppFrame";
 import { en, loaders, type LoopsText } from "@/components/demos/i18n/loops";
 import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
 import { useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
 /*
- * Interactive replica of the Specrails Desktop Loops surface: the dialog that
- * the sidebar's Loops entry opens. It starts on the Loops list (LoopsPage:
- * built-in loops and the template gallery); Edit on Implement opens the Loop
- * Builder (LoopBuilderPage) and its Back arrow returns to the list.
+ * Interactive replica of the Specrails Desktop Loops window: in the desktop
+ * app the sidebar's Loops entry opens its own window (a title bar over the
+ * Loops page; the in-page dialog only exists in the browser build). It starts
+ * on the Loops list (LoopsPage: built-in loops and the template gallery); Edit
+ * on Implement opens the Loop Builder (LoopBuilderPage) in place and its Back
+ * arrow returns to the list.
  * The builder shows the built-in Implement loop reduced to its main path: Architect →
  * Validate OpenSpec → Developer → Verify candidate → Reviewer → acceptance
  * policy → Archive OpenSpec → End, with a Fixer that sends failed checks and
  * rejected reviews back to Verify. Implement has no Loop Decider: correction
- * budgets bound it. Chrome, palette, node boxes, inspector and copy follow the
- * app; the strip above the canvas (Run loop, scenario, run state) is the demo's
- * own simulation. Everything is driven by one reducer.
+ * budgets bound it. Chrome, palette, node boxes, canvas, inspector and copy
+ * follow the app. The builder never runs a loop: the dashed "Demo" strip under
+ * the toolbar is the demo's own simulation, and while it runs the canvas borrows
+ * the looks of the app's run graph (running, done, failed). Everything is
+ * driven by one reducer.
  */
 
 // ── Graph model ──────────────────────────────────────────────────────────────
 
+/* `start` and `end` are the canvas's own node types; every catalog piece is a `core` node. */
 type NodeKind = "start" | "core" | "end";
 
 type TemplateKey =
@@ -73,14 +82,16 @@ type TemplateKey =
   | "openspec"
   | "archive"
   | "condition"
+  | "end"
   | "approval"
   | "question"
   | "gate"
+  | "assign"
+  | "component"
   | "map"
   | "join"
-  | "component"
-  | "assign"
-  | "end";
+  | "derive"
+  | "finish";
 
 interface Field {
   key: string;
@@ -89,27 +100,25 @@ interface Field {
 }
 
 interface Template {
-  type: string;
   kind: NodeKind;
-  /** Second line of the node box: roleId, ref, body, text or expr, as in the app. */
+  /** Second line of the node box: roleId, ref, body, text or expr of a piece; the outcome of an end node. */
   summary: string;
   ports: string[];
+  /** Required params with the defaults the catalog gives a new piece. */
   fields: Field[];
+  /** Optional params: a "+ name" chip until the visitor adds them. */
   params: string[];
-  retry: boolean;
 }
 
 interface LoopNode {
   id: string;
   template: TemplateKey;
-  type: string;
   kind: NodeKind;
   name: string;
   summary: string;
   ports: string[];
   fields: Field[];
   params: string[];
-  retry: boolean;
   /** Optional params / retry settings the visitor switched on in the inspector. */
   enabled: string[];
   x: number;
@@ -117,201 +126,190 @@ interface LoopNode {
   added: boolean;
 }
 
-type EdgeTone = "muted" | "danger" | "success";
-
 interface Edge {
   id: string;
   from: string;
   port: number;
   to: string;
   label: string;
-  tone: EdgeTone;
   /** x of a vertical channel the edge is routed through, clear of the nodes. */
   lane?: number;
 }
 
 const CHANGE = "{{run.changeId}}";
-const DECIDER_GOAL =
-  "Stop only when behavioral evidence proves every frozen acceptance criterion is implemented across every selected ticket and repository.";
 const AGENT_TASK = "Execute the task defined for this step using the workflow context.";
-const GATE_EXPR = "$run.costUsd <= 2";
 const ASSIGN_SET = "Set values";
 
-/* Piece names, groups and outcomes as the builder's catalog publishes them. */
+/*
+ * Pieces as the builder's catalog publishes them: outcomes, required params
+ * (empty until the person fills them in) and optional params.
+ */
 const TEMPLATES: Record<TemplateKey, Template> = {
-  start: { type: "Start", kind: "start", summary: "", ports: [""], fields: [], params: [], retry: false },
+  start: { kind: "start", summary: "", ports: [""], fields: [], params: [] },
   prompt: {
-    type: "Prompt",
     kind: "core",
     summary: "",
     ports: ["next", "failed"],
     fields: [
-      { key: "text", value: "", multiline: true },
-      { key: "provider", value: "claude" },
       { key: "access", value: "read" },
+      { key: "provider", value: "claude" },
+      { key: "text", value: "", multiline: true },
     ],
-    params: ["sentinel", "timeoutMs"],
-    retry: true,
+    params: ["appendHistory", "appendSteering", "captureVars", "idleTimeoutMs", "nativeCommand", "sentinel", "sessionContinuity", "timeoutMs"],
   },
   agent: {
-    type: "Agent step",
     kind: "core",
-    summary: "agent-step",
+    summary: "",
     ports: ["next", "failed"],
     fields: [
-      { key: "roleId", value: "agent-step" },
+      { key: "roleId", value: "" },
       { key: "prompt", value: AGENT_TASK, multiline: true },
     ],
-    params: ["timeoutMs", "idleTimeoutMs"],
-    retry: true,
+    params: [
+      "artifacts",
+      "decisions",
+      "idleTimeoutMs",
+      "machineInstalls",
+      "sessionContinuity",
+      "stance",
+      "structuredOutput",
+      "timeoutMs",
+      "verificationProposalsFrom",
+    ],
   },
   decision: {
-    type: "Decision",
     kind: "core",
-    summary: "loop-decider",
+    summary: "",
     ports: ["continue", "stop", "failed"],
     fields: [
-      { key: "roleId", value: "loop-decider" },
-      { key: "goal", value: DECIDER_GOAL, multiline: true },
+      { key: "roleId", value: "" },
+      { key: "goal", value: "", multiline: true },
     ],
-    params: ["timeoutMs", "idleTimeoutMs", "continueWhen"],
-    retry: true,
+    params: ["continueWhen", "idleTimeoutMs", "noProgress", "timeoutMs"],
   },
   verify: {
-    type: "Verify",
     kind: "core",
     summary: "",
     ports: ["pass", "fail", "failed"],
     fields: [{ key: "commands", value: "configured" }],
-    params: ["timeoutMs"],
-    retry: true,
+    params: ["additionalCommandsFrom", "hostBlockers", "machineInstalls", "maxConcurrency", "setup", "unverified"],
   },
   shell: {
-    type: "Shell",
     kind: "core",
     summary: "",
-    ports: ["next", "failed"],
-    fields: [{ key: "argv", value: "npm run build" }],
-    params: ["cwd", "timeoutMs"],
-    retry: true,
+    ports: ["ok", "fail", "failed"],
+    fields: [
+      { key: "argv", value: "" },
+      { key: "repositoryId", value: "" },
+    ],
+    params: ["captureVars", "commandLine", "cwd", "env", "evidence", "outputCapBytes", "timeoutMs"],
   },
   artifact: {
-    type: "Artifact contract",
     kind: "core",
     summary: "",
     ports: ["pass", "fail", "failed"],
     fields: [
-      { key: "change", value: CHANGE },
-      { key: "contractId", value: "plan" },
       { key: "action", value: "freeze" },
+      { key: "change", value: "" },
+      { key: "contractId", value: "" },
     ],
-    params: [],
-    retry: false,
+    params: ["requireCompletedTasks"],
   },
   openspec: {
-    type: "Validate OpenSpec",
     kind: "core",
     summary: "",
     ports: ["pass", "fail", "failed"],
-    fields: [{ key: "change", value: CHANGE }],
-    params: ["timeoutMs"],
-    retry: false,
+    fields: [{ key: "change", value: "" }],
+    params: ["allowArchived", "repositoryId"],
   },
   archive: {
-    type: "Archive OpenSpec",
     kind: "core",
     summary: "",
     ports: ["next", "failed"],
-    fields: [
-      { key: "change", value: CHANGE },
-      { key: "requiresVerified", value: "true" },
-    ],
-    params: ["timeoutMs"],
-    retry: false,
+    fields: [{ key: "change", value: "" }],
+    params: ["allowArchived", "approvedCandidate", "repositoryId", "requiresVerified", "reviewedCandidate"],
   },
   condition: {
-    type: "Condition",
     kind: "core",
-    summary: "$vars.attempts < $vars.limit",
+    summary: "",
     ports: ["true", "false"],
-    fields: [{ key: "expr", value: "$vars.attempts < $vars.limit", multiline: true }],
+    fields: [{ key: "expr", value: "", multiline: true }],
     params: [],
-    retry: false,
+  },
+  /* The catalog's End piece is a Core box like any other; it has no way out. */
+  end: {
+    kind: "core",
+    summary: "",
+    ports: [],
+    fields: [{ key: "outcome", value: "success" }],
+    params: ["blockerFrom", "exit", "reason", "requiresVerified"],
   },
   approval: {
-    type: "Approval",
     kind: "core",
     summary: "",
     ports: ["next"],
-    fields: [{ key: "reason", value: "Approve the release notes before publishing.", multiline: true }],
-    params: ["timeoutMs"],
-    retry: false,
+    fields: [{ key: "reason", value: "", multiline: true }],
+    params: ["bindCandidate", "enabled"],
   },
   question: {
-    type: "Question",
     kind: "core",
-    summary: "Which migration strategy should this change use?",
+    summary: "",
     ports: ["next"],
-    fields: [{ key: "text", value: "Which migration strategy should this change use?", multiline: true }],
-    params: ["timeoutMs"],
-    retry: false,
+    fields: [{ key: "text", value: "", multiline: true }],
+    params: ["asker", "bindCandidate", "enabled", "endsRun", "options", "optionsFrom", "recommended", "why"],
   },
   gate: {
-    type: "Gate",
-    kind: "core",
-    summary: GATE_EXPR,
-    ports: ["pass", "fail"],
-    fields: [{ key: "expr", value: GATE_EXPR, multiline: true }],
-    params: [],
-    retry: false,
-  },
-  map: {
-    type: "Map",
-    kind: "core",
-    summary: "per-repository",
-    ports: ["next", "failed"],
-    fields: [
-      { key: "body", value: "per-repository" },
-      { key: "items", value: "{{run.repositories}}" },
-    ],
-    params: ["concurrency"],
-    retry: false,
-  },
-  join: {
-    type: "Join",
     kind: "core",
     summary: "",
-    ports: ["next", "failed"],
-    fields: [{ key: "mode", value: "all" }],
-    params: [],
-    retry: false,
-  },
-  component: {
-    type: "Component",
-    kind: "core",
-    summary: "per-repository",
-    ports: ["next", "failed"],
-    fields: [{ key: "ref", value: "per-repository" }],
-    params: [],
-    retry: false,
+    ports: ["next"],
+    fields: [{ key: "reason", value: "", multiline: true }],
+    params: ["bindCandidate", "enabled"],
   },
   assign: {
-    type: "Set variables",
     kind: "core",
     summary: "",
     ports: ["next", "failed"],
-    fields: [{ key: ASSIGN_SET, value: "attempts: 0" }],
+    fields: [{ key: ASSIGN_SET, value: "" }],
     params: ["increment"],
-    retry: false,
   },
-  end: {
-    type: "End",
+  component: {
+    kind: "core",
+    summary: "",
+    ports: ["next", "failed"],
+    fields: [{ key: "ref", value: "" }],
+    params: ["inputs"],
+  },
+  map: {
+    kind: "core",
+    summary: "",
+    ports: ["next"],
+    fields: [
+      { key: "body", value: "" },
+      { key: "over", value: "tickets" },
+    ],
+    params: ["concurrency"],
+  },
+  join: {
+    kind: "core",
+    summary: "",
+    ports: ["next", "fail"],
+    fields: [{ key: "reduce", value: "collect" }],
+    params: [],
+  },
+  derive: {
+    kind: "core",
+    summary: "",
+    ports: ["pass", "fail"],
+    fields: [{ key: "change", value: "" }],
+    params: ["feedback", "idleTimeoutMs", "summaryPath", "timeoutMs"],
+  },
+  /* The end nodes of the built-in loop: the canvas's own End type (flag, outcome on the second line). */
+  finish: {
     kind: "end",
     summary: "success",
     ports: [],
     fields: [{ key: "outcome", value: "success" }],
     params: [],
-    retry: false,
   },
 };
 
@@ -327,14 +325,40 @@ const PIECE_TEXT: Record<TemplateKey, keyof LoopsText> = {
   openspec: "pieceOpenspec",
   archive: "pieceArchive",
   condition: "pieceCondition",
+  end: "pieceEnd",
   approval: "pieceApproval",
   question: "pieceQuestion",
   gate: "pieceGate",
+  assign: "pieceAssign",
+  component: "pieceComponent",
   map: "pieceMap",
   join: "pieceJoin",
-  component: "pieceComponent",
-  assign: "pieceAssign",
-  end: "pieceEnd",
+  derive: "pieceDerive",
+  finish: "pieceEnd",
+};
+
+/** Piece names as the run log writes them (the engine's English). */
+const PIECE_LOG_NAME: Record<TemplateKey, string> = {
+  start: "Start",
+  prompt: "Prompt",
+  agent: "Agent step",
+  decision: "Decision",
+  verify: "Verify",
+  shell: "Shell",
+  artifact: "Artifact contract",
+  openspec: "Validate OpenSpec",
+  archive: "Archive OpenSpec",
+  condition: "Condition",
+  end: "End",
+  approval: "Approval",
+  question: "Question",
+  gate: "Gate",
+  assign: "Set variables",
+  component: "Component",
+  map: "Map",
+  join: "Join",
+  derive: "Derive change",
+  finish: "End",
 };
 
 const pieceName = (t: LoopsText, template: TemplateKey): string => t[PIECE_TEXT[template]];
@@ -344,31 +368,52 @@ const stepTitle = (t: LoopsText, node: LoopNode): string => node.name.trim() || 
 const fieldLabel = (t: LoopsText, key: string): string => (key === ASSIGN_SET ? t.assignSet : key);
 const fieldValue = (t: LoopsText, value: string): string => (value === AGENT_TASK ? t.agentTaskDefault : value);
 
+/* The palette's groups and order, as the catalog lists them. */
 const PALETTE: { group: keyof LoopsText; items: TemplateKey[] }[] = [
   { group: "groupAi", items: ["prompt", "agent", "decision"] },
   { group: "groupVerification", items: ["verify", "shell"] },
   { group: "groupOpenspec", items: ["artifact", "openspec", "archive"] },
-  { group: "groupControl", items: ["condition", "approval", "question", "gate", "map", "join", "component", "assign", "end"] },
+  { group: "groupControl", items: ["condition", "end", "approval", "question", "gate", "assign", "component", "map", "join", "derive"] },
 ];
 
+/* What an optional param holds when it is added: the schema's default (a number's minimum, an enum's first value, else empty). */
 const PARAM_DEFAULTS: Record<string, string> = {
-  timeoutMs: "600000",
-  idleTimeoutMs: "120000",
-  continueWhen: "$vars.open > 0",
+  timeoutMs: "0",
+  idleTimeoutMs: "0",
+  noProgress: "1",
+  maxConcurrency: "1",
+  concurrency: "1",
+  outputCapBytes: "128",
   sentinel: "verification",
-  cwd: ".",
-  concurrency: "2",
-  increment: "attempts: 1",
-  maxAttempts: "3",
-  backoffMs: "2000",
-  retryOn: "failed",
+  sessionContinuity: "run",
+  artifacts: "test-evidence",
+  decisions: "ask",
+  machineInstalls: "ask",
+  stance: "fixer",
+  setup: "configured",
+  maxAttempts: "1",
+  backoffMs: "0",
 };
+/* Boolean params are a checkbox, as in the app's parameter form. */
+const BOOLEAN_PARAMS = new Set([
+  "appendHistory",
+  "appendSteering",
+  "hostBlockers",
+  "unverified",
+  "evidence",
+  "requireCompletedTasks",
+  "allowArchived",
+  "requiresVerified",
+  "bindCandidate",
+  "enabled",
+]);
 const RETRY_KEYS = ["maxAttempts", "backoffMs", "retryOn"];
 
 /* Node accents as in the builder: every Core piece is a primary box with the Brain glyph. */
 const KIND_STYLE: Record<NodeKind, { border: string; icon: LucideIcon }> = {
   start: { border: "border-app-success/60", icon: Play },
   core: { border: "border-app-primary/60", icon: Brain },
+  /* The canvas's own End node keeps the secondary accent (the rail's violet) and the flag. */
   end: { border: "border-app-violet/60", icon: Flag },
 };
 
@@ -389,14 +434,12 @@ function makeNode(
   return {
     id,
     template,
-    type: t.type,
     kind: t.kind,
     name: overrides.name ?? "",
     summary: overrides.summary ?? t.summary,
     ports: overrides.ports ?? t.ports,
     fields: overrides.fields ?? t.fields,
     params: t.params,
-    retry: t.retry,
     enabled: [],
     x,
     y,
@@ -404,8 +447,8 @@ function makeNode(
   };
 }
 
-/* Implement's role turns return structured output, so they also expose `invalid`. */
-function agentStep(id: string, name: string, role: string, prompt: string, x: number, y: number): LoopNode {
+/* Implement's role turns return structured output, so they also expose `invalid`. The prompts are the built-in's, cut short. */
+function agentStep(id: string, name: string, role: string, prompt: string, x: number, y: number, extra: Field[] = []): LoopNode {
   return makeNode(id, "agent", x, y, {
     name,
     summary: role,
@@ -414,12 +457,20 @@ function agentStep(id: string, name: string, role: string, prompt: string, x: nu
       { key: "roleId", value: role },
       { key: "prompt", value: prompt, multiline: true },
       { key: "sessionContinuity", value: "none" },
+      ...extra,
     ],
   });
 }
 
+/* The developer and the fixer may propose checks, ask the person and ask before installing. */
+const HANDS_ON: Field[] = [
+  { key: "verificationProposalsFrom", value: "architect" },
+  { key: "decisions", value: "ask" },
+  { key: "machineInstalls", value: "ask" },
+];
+
 const ACCEPTANCE_EXPR =
-  "$outputs.reviewer.structured.approved == true && $outputs.reviewer.structured.issues.length == 0 && $outputs.reviewer.structured.score >= 70 && $outputs.reviewer.structured.aspects.security >= 75";
+  "$outputs.reviewer.structured.approved == true && $outputs.reviewer.structured.issues.length == 0 && $outputs.reviewer.structured.score >= 70 && $outputs.reviewer.structured.aspects.type_correctness >= 60 && $outputs.reviewer.structured.aspects.pattern_adherence >= 60 && $outputs.reviewer.structured.aspects.test_coverage >= 60 && $outputs.reviewer.structured.aspects.security >= 75 && $outputs.reviewer.structured.aspects.architectural_alignment >= 60";
 
 /* Two columns: plan and build on the left, check and ship on the right. */
 const COL_L = 16;
@@ -431,39 +482,45 @@ const BASE_NODES: LoopNode[] = [
     "architect",
     "Architect",
     "plan",
-    `Plan the frozen ticket requirements for OpenSpec change ${CHANGE}. Author complete proposal, design, delta specs and actionable tasks.`,
+    `Plan the frozen ticket requirements for OpenSpec change ${CHANGE}. Use the bound official fast-forward skill. Author complete proposal, design, delta specs and actionable tasks. …`,
     COL_L,
     54,
   ),
-  makeNode("validate", "openspec", COL_L, 130),
+  makeNode("validate", "openspec", COL_L, 130, { name: "Validate OpenSpec", fields: [{ key: "change", value: CHANGE }] }),
   agentStep(
     "developer",
     "Developer",
     "build",
-    `Implement every approved task for change ${CHANGE}. Preserve proposal, design and specs; only tick tasks you completed.`,
+    `Implement every approved task for change ${CHANGE} using the bound official apply skill. Preserve proposal, design and specs; only tick tasks you completed. …`,
     COL_L,
     206,
+    HANDS_ON,
   ),
   agentStep(
     "fixer",
     "Fixer",
     "correct",
-    `Correct the reported implementation, test or review failure for change ${CHANGE}, preserving approved artifacts.`,
+    `Correct the reported implementation, test or review failure for change ${CHANGE} using the bound apply skill and preserving approved artifacts. …`,
     COL_L,
     300,
+    HANDS_ON,
   ),
   makeNode("verify", "verify", COL_R, 54, {
     name: "Verify candidate",
+    ports: ["pass", "fail", "failed", "blocked"],
     fields: [
       { key: "commands", value: "configured" },
       { key: "additionalCommandsFrom", value: "architect" },
+      { key: "setup", value: "configured" },
+      { key: "hostBlockers", value: "true" },
+      { key: "machineInstalls", value: "ask" },
     ],
   }),
   agentStep(
     "reviewer",
     "Reviewer",
     "assess",
-    `Review change ${CHANGE} read-only against all approved artifacts and frozen ticket acceptance criteria. Return approved, summary, issues, score (0-100), and aspects.`,
+    `Review change ${CHANGE} read-only against all approved artifacts and frozen ticket acceptance criteria. Inspect real code and the host verification evidence: {{outputs.verify}}. Return approved, summary, issues, score (0-100), and aspects. …`,
     COL_R,
     130,
   ),
@@ -472,24 +529,32 @@ const BASE_NODES: LoopNode[] = [
     summary: ACCEPTANCE_EXPR,
     fields: [{ key: "expr", value: ACCEPTANCE_EXPR, multiline: true }],
   }),
-  makeNode("archive", "archive", COL_R, 282),
-  makeNode("end", "end", COL_R, 358),
+  makeNode("archive", "archive", COL_R, 282, {
+    name: "Archive OpenSpec",
+    fields: [
+      { key: "change", value: CHANGE },
+      { key: "allowArchived", value: "true" },
+      { key: "requiresVerified", value: "true" },
+      { key: "reviewedCandidate", value: "{{outputs.reviewer.candidateHash}}" },
+      { key: "approvedCandidate", value: "{{outputs.approve.candidateHash}}" },
+    ],
+  }),
+  makeNode("end", "finish", COL_R, 358),
 ];
 
 const EDGES: Edge[] = [
-  { id: "e-start", from: "start", port: 0, to: "architect", label: "", tone: "muted" },
-  { id: "e-plan", from: "architect", port: 0, to: "validate", label: "next", tone: "muted" },
-  { id: "e-valid", from: "validate", port: 0, to: "developer", label: "pass", tone: "muted" },
-  { id: "e-build", from: "developer", port: 0, to: "verify", label: "next", tone: "muted", lane: 156 },
-  { id: "e-pass", from: "verify", port: 0, to: "reviewer", label: "pass", tone: "muted" },
-  { id: "e-verify-fail", from: "verify", port: 1, to: "fixer", label: "fail", tone: "danger", lane: 168 },
-  { id: "e-review", from: "reviewer", port: 0, to: "acceptance", label: "next", tone: "muted" },
-  { id: "e-reject", from: "acceptance", port: 1, to: "fixer", label: "false", tone: "danger", lane: 168 },
-  { id: "e-accept", from: "acceptance", port: 0, to: "archive", label: "true", tone: "success" },
-  { id: "e-archive", from: "archive", port: 0, to: "end", label: "next", tone: "success" },
-  { id: "e-retry", from: "fixer", port: 0, to: "verify", label: "next", tone: "muted", lane: 6 },
+  { id: "e-start", from: "start", port: 0, to: "architect", label: "" },
+  { id: "e-plan", from: "architect", port: 0, to: "validate", label: "next" },
+  { id: "e-valid", from: "validate", port: 0, to: "developer", label: "pass" },
+  { id: "e-build", from: "developer", port: 0, to: "verify", label: "next", lane: 156 },
+  { id: "e-pass", from: "verify", port: 0, to: "reviewer", label: "pass" },
+  { id: "e-verify-fail", from: "verify", port: 1, to: "fixer", label: "fail", lane: 168 },
+  { id: "e-review", from: "reviewer", port: 0, to: "acceptance", label: "next" },
+  { id: "e-reject", from: "acceptance", port: 1, to: "fixer", label: "false", lane: 168 },
+  { id: "e-accept", from: "acceptance", port: 0, to: "archive", label: "true" },
+  { id: "e-archive", from: "archive", port: 0, to: "end", label: "next" },
+  { id: "e-retry", from: "fixer", port: 0, to: "verify", label: "next", lane: 6 },
 ];
-const EDGE_BY_ID = new Map(EDGES.map((e) => [e.id, e]));
 
 function nodeHeight(node: Pick<LoopNode, "kind" | "ports" | "summary">): number {
   if (node.kind === "start") return 34;
@@ -539,7 +604,8 @@ function routeEdge(edge: Edge, nodes: LoopNode[]): { d: string; label: Pt } | nu
     const y2 = tl.y - 6;
     return {
       d: roundedPath([s, { x: s.x, y: y1 }, { x: edge.lane, y: y1 }, { x: edge.lane, y: y2 }, { x: tl.x, y: y2 }, tl], 5),
-      label: { x: edge.lane + (s.x - edge.lane) / 4, y: y1 },
+      // Leaving to the left, the label hugs the lane so it clears the label of the port beside it.
+      label: { x: s.x > edge.lane ? edge.lane + 4 : edge.lane + (s.x - edge.lane) / 4, y: y1 },
     };
   }
   // Land straight down when the port sits above the target; else on its centre.
@@ -589,7 +655,8 @@ function freeSpot(nodes: LoopNode[], h: number, count: number): Pt {
 
 type Scenario = "verify" | "pass" | "review";
 type NodeRun = "idle" | "running" | "ok" | "fail";
-type EdgeRun = "active" | "ok" | "fail";
+/** An edge of the run: `live` while the run moves along it, `walked` once taken. */
+type EdgeRun = "live" | "walked";
 
 interface Step {
   edge: string | null;
@@ -607,13 +674,12 @@ interface RunState {
   phase: "travel" | "active";
   iter: number;
   nodes: Record<string, NodeRun>;
-  notes: Record<string, string>;
   edges: Record<string, EdgeRun>;
   hop: number;
   log: string;
 }
 
-const TRAVEL_MS = 360;
+const TRAVEL_MS = 520;
 
 function buildPlan(scenario: Scenario): Step[] {
   const steps: Step[] = [
@@ -656,7 +722,6 @@ const IDLE_RUN: RunState = {
   phase: "active",
   iter: 1,
   nodes: {},
-  notes: {},
   edges: {},
   hop: 0,
   log: "",
@@ -669,7 +734,7 @@ type DocState = "clean" | "dirty" | "saved" | "published";
 type ArrangeMode = "manual" | "vertical" | "grid";
 
 interface State {
-  /** The Loops dialog shows the list first; Edit opens the builder in place. */
+  /** The Loops window shows the list first; Edit opens the builder in place. */
   view: "list" | "builder";
   /** Loops ticked on the list (they can be exported together). */
   picked: string[];
@@ -682,6 +747,8 @@ interface State {
   settings: boolean;
   /** Dry-run preview dialog. */
   preview: boolean;
+  /** "Save changes before leaving?": Back with unsaved edits asks first. */
+  confirmLeave: boolean;
   arrange: ArrangeMode;
   scenario: Scenario;
   run: RunState;
@@ -704,6 +771,9 @@ type Action =
   | { type: "publish" }
   | { type: "open" }
   | { type: "back" }
+  | { type: "stay" }
+  | { type: "discard" }
+  | { type: "saveLeave" }
   | { type: "pick"; id: string }
   | { type: "query"; query: string }
   | { type: "category"; category: string }
@@ -721,6 +791,7 @@ const INITIAL: State = {
   selected: null,
   settings: false,
   preview: false,
+  confirmLeave: false,
   arrange: "manual",
   scenario: "verify",
   run: IDLE_RUN,
@@ -730,7 +801,7 @@ const INITIAL: State = {
 
 /** The run log names a step as the engine does: its given name, else its piece type. */
 function nodeTitle(node: LoopNode): string {
-  return node.name.trim() || node.type;
+  return node.name.trim() || PIECE_LOG_NAME[node.template];
 }
 
 function updateNode(state: State, id: string, patch: (n: LoopNode) => LoopNode): LoopNode[] {
@@ -743,19 +814,15 @@ function advanceRun(run: RunState, nodes: LoopNode[]): RunState {
   const name = nodes.find((n) => n.id === step.node);
   const title = name ? nodeTitle(name) : step.node;
   if (run.phase === "travel") {
-    const notes = { ...run.notes };
-    delete notes[step.node];
     return {
       ...run,
       phase: "active",
       nodes: { ...run.nodes, [step.node]: "running" },
-      notes,
-      edges: step.edge ? { ...run.edges, [step.edge]: EDGE_BY_ID.get(step.edge)?.tone === "danger" ? "fail" : "ok" } : run.edges,
+      edges: step.edge ? { ...run.edges, [step.edge]: "walked" } : run.edges,
       log: `iter ${step.iter} · ${title} running…`,
     };
   }
   const nodesRun: Record<string, NodeRun> = { ...run.nodes, [step.node]: step.result };
-  const notes = step.note ? { ...run.notes, [step.node]: step.note } : run.notes;
   const log = step.note ? `iter ${step.iter} · ${title}: ${step.note}` : `iter ${step.iter} · ${title} done`;
   const next = run.plan[run.index + 1];
   if (!next) {
@@ -764,7 +831,6 @@ function advanceRun(run: RunState, nodes: LoopNode[]): RunState {
       ...run,
       status: "completed",
       nodes: nodesRun,
-      notes,
       log: `Loop finished in ${iterations} ${iterations === 1 ? "iteration" : "iterations"}`,
     };
   }
@@ -775,13 +841,12 @@ function advanceRun(run: RunState, nodes: LoopNode[]): RunState {
       phase: "travel",
       iter: next.iter,
       nodes: nodesRun,
-      notes,
-      edges: { ...run.edges, [next.edge]: "active" },
+      edges: { ...run.edges, [next.edge]: "live" },
       hop: run.hop + 1,
       log,
     };
   }
-  return { ...run, index: run.index + 1, phase: "active", iter: next.iter, nodes: { ...nodesRun, [next.node]: "running" }, notes, log };
+  return { ...run, index: run.index + 1, phase: "active", iter: next.iter, nodes: { ...nodesRun, [next.node]: "running" }, log };
 }
 
 function reducer(state: State, action: Action): State {
@@ -791,7 +856,27 @@ function reducer(state: State, action: Action): State {
     case "open":
       return { ...state, view: "builder", doc: state.doc === "published" ? "clean" : state.doc };
     case "back":
-      return { ...state, view: "list", preview: false, doc: state.doc === "saved" ? "clean" : state.doc };
+      // Unsaved edits: the builder asks before leaving, as in the app.
+      if (state.doc === "dirty") return { ...state, confirmLeave: true };
+      return { ...state, view: "list", preview: false, doc: "clean" };
+    case "stay":
+      return { ...state, confirmLeave: false };
+    case "discard":
+      // The edits are lost: the loop reopens as it was saved.
+      return {
+        ...state,
+        view: "list",
+        confirmLeave: false,
+        preview: false,
+        nodes: BASE_NODES,
+        selected: null,
+        settings: false,
+        arrange: "manual",
+        run: IDLE_RUN,
+        doc: "clean",
+      };
+    case "saveLeave":
+      return { ...state, view: "list", confirmLeave: false, preview: false, doc: "clean" };
     case "pick":
       return { ...state, picked: state.picked.includes(action.id) ? state.picked.filter((id) => id !== action.id) : [...state.picked, action.id] };
     case "query":
@@ -842,7 +927,13 @@ function reducer(state: State, action: Action): State {
       const id = `added-${state.addedCount + 1}`;
       const t = TEMPLATES[action.template];
       const pos = freeSpot(state.nodes, nodeHeight(t), state.addedCount);
-      const node = makeNode(id, action.template, pos.x, pos.y, {}, true);
+      // A new Agent step gets its own role, named after the node.
+      const role = `agent-${id}`;
+      const overrides =
+        action.template === "agent"
+          ? { summary: role, fields: t.fields.map((f) => (f.key === "roleId" ? { ...f, value: role } : f)) }
+          : {};
+      const node = makeNode(id, action.template, pos.x, pos.y, overrides, true);
       return { ...state, nodes: [...state.nodes, node], selected: id, settings: false, addedCount: state.addedCount + 1, doc: "dirty" };
     }
     case "remove": {
@@ -890,7 +981,7 @@ function reducer(state: State, action: Action): State {
       return { ...state, doc: "saved" };
     case "publish":
       // Publishing saves, confirms with a toast and returns to the list, as in the app.
-      return { ...state, doc: "published", view: "list", preview: false };
+      return { ...state, doc: "published", view: "list", preview: false, confirmLeave: false };
   }
 }
 
@@ -902,20 +993,21 @@ const SCRIPT: DemoStep<Action>[] = [
 
 // ── Layout measurement ───────────────────────────────────────────────────────
 
-function useSize(ref: RefObject<HTMLElement>, fallback: { w: number; h: number }) {
+/** Size of an element that may mount later: `mounted` re-attaches the observer when it does. */
+function useSize(ref: RefObject<HTMLElement>, fallback: { w: number; h: number }, mounted = true) {
   const [size, setSize] = useState(fallback);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    // Layout size, not the painted one: an entrance transform on the scene must not shrink the fit.
     const update = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0) setSize({ w: rect.width, h: rect.height });
+      if (el.clientWidth > 0) setSize({ w: el.clientWidth, h: el.clientHeight });
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [ref, mounted]);
   return size;
 }
 
@@ -930,12 +1022,14 @@ export default function LoopsDemo() {
   const boxRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const box = useSize(boxRef, { w: 800, h: 560 });
-  const viewport = useSize(viewportRef, { w: CANVAS_W + 24, h: CANVAS_H + 16 });
+  const viewport = useSize(viewportRef, { w: CANVAS_W + 24, h: CANVAS_H + 16 }, state.view === "builder");
   const layout: Layout = box.w >= 700 ? "wide" : box.w >= 470 ? "medium" : "narrow";
   const fitW = (viewport.w - 16) / CANVAS_W;
-  // Fixed-height panes also fit vertically (minus the canvas panels and the run log line).
-  const fitH = layout === "narrow" ? Infinity : (viewport.h - 70) / CANVAS_H;
+  // Fixed-height panes also fit vertically (minus the canvas panels).
+  const fitH = layout === "narrow" ? Infinity : (viewport.h - 52) / CANVAS_H;
   const scale = Math.max(0.55, Math.min(1, fitW, fitH));
+  // The zoom controls and the minimap sit in the canvas's bottom corners: only where the graph leaves them free.
+  const roomy = layout !== "narrow" && viewport.w - CANVAS_W * scale >= 232;
 
   // Advance the run: travel along an edge, then work on the node.
   useEffect(() => {
@@ -953,40 +1047,33 @@ export default function LoopsDemo() {
   return (
     <div ref={ref} aria-label={t.regionLabel} role="region">
       <AppWindow bare>
-        <div ref={boxRef} className="relative flex flex-col">
-          {/* Header of the full-screen Loops dialog: icon, title, close. */}
-          <div className="flex items-center gap-3 border-b border-app-line/10 px-4 py-2.5">
-            <Workflow className="h-4 w-4 shrink-0 text-app-primary" aria-hidden="true" />
-            <h2 className="min-w-0 flex-1 truncate text-[14px] font-semibold text-app-fg">{t.title}</h2>
-            <span className="flex h-6 w-6 items-center justify-center rounded-md text-app-muted" aria-hidden="true">
-              <X className="h-4 w-4" />
-            </span>
-          </div>
+        <div ref={boxRef} className="relative flex flex-col short:h-[var(--stage-h)]">
           {state.view === "list" ? (
             <LoopsList t={t} state={state} layout={layout} act={act} />
           ) : (
             <>
               <Toolbar t={t} state={state} layout={layout} act={act} />
-              <p role="note" className="border-b border-app-line/10 bg-app-info/10 px-3 py-1.5 text-[11px] leading-snug text-app-info">
+              <p role="note" className="border-b border-app-line/10 bg-app-info/10 px-4 py-1.5 text-[12px] leading-snug text-app-info">
                 {t.builtinNote}
               </p>
-              <div className={cn("flex", layout === "narrow" ? "flex-col" : "h-[496px]")}>
+              <DemoStrip
+                t={t}
+                scenario={state.scenario}
+                run={run}
+                onRun={() => act({ type: "run" })}
+                onScenario={(s) => act({ type: "scenario", scenario: s })}
+              />
+              <div className={cn("flex", layout === "narrow" ? "flex-col" : "h-[496px] short:h-auto short:min-h-0 short:flex-1")}>
                 {layout === "wide" && <Palette t={t} onAdd={(t) => act({ type: "add", template: t })} />}
                 <div className="flex min-w-0 flex-1 flex-col">
                   {layout !== "wide" && <PaletteChips t={t} onAdd={(t) => act({ type: "add", template: t })} />}
-                  <CanvasBar
-                    t={t}
-                    scenario={state.scenario}
-                    run={run}
-                    onRun={() => act({ type: "run" })}
-                    onScenario={(s) => act({ type: "scenario", scenario: s })}
-                  />
                   <Canvas
                     t={t}
                     viewportRef={viewportRef}
                     state={state}
                     scale={scale}
                     fixedHeight={layout !== "narrow"}
+                    roomy={roomy}
                     reducedMotion={reducedMotion}
                     act={act}
                   />
@@ -995,21 +1082,31 @@ export default function LoopsDemo() {
               </div>
             </>
           )}
-          {toast && (
-            <p
-              role="status"
-              className="pointer-events-none absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-lg border border-app-line/10 bg-app-card px-3 py-2 text-[12px] text-app-fg shadow-lg"
-            >
-              <Check className="h-3.5 w-3.5 text-app-success" aria-hidden="true" />
-              {toast}
-            </p>
-          )}
+          {toast && <Toast>{toast}</Toast>}
           {state.view === "builder" && state.preview && (
             <PreviewDialog t={t} nodes={state.nodes} onClose={() => act({ type: "preview", open: false })} />
           )}
+          {state.view === "builder" && state.confirmLeave && <LeaveDialog t={t} act={act} />}
         </div>
       </AppWindow>
     </div>
+  );
+}
+
+/*
+ * The app's toast (bottom right): a translucent card with the tinted hairline
+ * of its kind, the filled check and a close button.
+ */
+function Toast({ children }: { children: ReactNode }) {
+  return (
+    <p
+      role="status"
+      className="pointer-events-none absolute bottom-3 right-3 z-10 flex max-w-[calc(100%-1.5rem)] items-start gap-2 rounded-lg border border-app-success/40 bg-app-card/90 p-3 pr-8 text-[13px] font-medium text-app-fg shadow-lg backdrop-blur"
+    >
+      <CircleCheck className="mt-[2px] h-4 w-4 shrink-0 fill-app-fg text-app-card" aria-hidden="true" />
+      <span className="min-w-0">{children}</span>
+      <X className="absolute right-2 top-2 h-3.5 w-3.5 text-app-muted" aria-hidden="true" />
+    </p>
   );
 }
 
@@ -1148,7 +1245,7 @@ const CATEGORY_COUNTS = CATEGORY_ORDER.map((category) => ({
 }));
 
 const CHIP = "inline-flex h-5 shrink-0 items-center rounded px-1.5 text-[11px]";
-const OUTLINE_SM = "inline-flex h-7 items-center gap-1.5 rounded-md border border-app-line/15 px-2.5 text-[12px] text-app-fg";
+const OUTLINE_SM = "inline-flex h-7 items-center gap-1.5 rounded-md border border-app-line/10 px-2.5 text-[12px] text-app-fg";
 const GHOST_SM = "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] text-app-muted";
 
 function LoopsList({ t, state, layout, act }: { t: LoopsText; state: State; layout: Layout; act: (a: Action) => void }) {
@@ -1164,14 +1261,14 @@ function LoopsList({ t, state, layout, act }: { t: LoopsText; state: State; layo
           .includes(query)),
   );
   return (
-    <div className={cn("overflow-y-auto px-4 py-5", layout === "narrow" ? "max-h-[620px]" : "h-[584px]")}>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="min-w-0 text-[11px] text-app-muted">{t.subtitle}</p>
+    <div className={cn("overflow-y-auto px-4 py-6", layout === "narrow" ? "max-h-[620px]" : "h-[628px] short:h-[var(--stage-h)]")}>
+      {/* The Loops window titles its own page; "Open in window" only exists in the in-app dialog. */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[20px] font-semibold leading-[26px] tracking-[-0.015em] text-app-fg">{t.title}</h2>
+          <p className="mt-0.5 text-[11px] text-app-muted">{t.subtitle}</p>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className={cn(OUTLINE_SM, "h-8 px-3")}>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.openInWindow}
-          </span>
           {state.picked.length > 0 && (
             <span className={cn(OUTLINE_SM, "h-8 px-3 font-medium")}>
               <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1189,7 +1286,7 @@ function LoopsList({ t, state, layout, act }: { t: LoopsText; state: State; layo
         </div>
       </div>
 
-      <div className="space-y-7">
+      <div className="space-y-8">
         <section>
           <h3 className="mb-2 text-[12px] font-semibold text-app-muted">{t.sectionBuiltIn}</h3>
           <div className={grid}>
@@ -1210,7 +1307,7 @@ function LoopsList({ t, state, layout, act }: { t: LoopsText; state: State; layo
                       <span className="truncate text-[13px] font-medium text-app-fg">{name}</span>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <span className={cn(CHIP, "bg-app-surface text-app-muted")}>{t.builtInBadge}</span>
+                      <span className={cn(CHIP, "bg-app-segment text-app-muted")}>{t.builtInBadge}</span>
                       <span className={cn(CHIP, "bg-app-success/15 font-medium text-app-success ring-1 ring-inset ring-app-success/40")}>
                         {t.statusPublished}
                       </span>
@@ -1297,8 +1394,15 @@ function LoopsList({ t, state, layout, act }: { t: LoopsText; state: State; layo
             )}
           </div>
           {templates.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-app-line/15 p-6 text-center">
+            <div className="rounded-lg border border-dashed border-app-line/10 p-6 text-center">
               <p className="text-[12px] text-app-muted">{t.galleryNoResults}</p>
+              <button
+                type="button"
+                onClick={() => act({ type: "clearFilter" })}
+                className="mt-2 rounded text-[12px] text-app-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+              >
+                {t.galleryClear}
+              </button>
             </div>
           ) : (
             <div className={grid}>
@@ -1307,15 +1411,15 @@ function LoopsList({ t, state, layout, act }: { t: LoopsText; state: State; layo
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
                     <span className="truncate text-[13px] font-medium text-app-fg">{t[tmpl.name]}</span>
-                    <span className={cn(CHIP, "ml-auto bg-app-surface text-app-muted")}>{t[CATEGORY_TEXT[tmpl.category]]}</span>
+                    <span className={cn(CHIP, "ml-auto bg-app-segment text-app-muted")}>{t[CATEGORY_TEXT[tmpl.category]]}</span>
                   </div>
                   <p className="flex-1 text-[12px] text-app-muted">{t[tmpl.description]}</p>
                   <div className="flex flex-wrap items-center gap-1">
-                    <span className={cn(CHIP, tmpl.needsSpec ? "bg-app-surface text-app-muted" : "bg-app-success/15 text-app-success")}>
+                    <span className={cn(CHIP, tmpl.needsSpec ? "bg-app-segment text-app-muted" : "bg-app-success/15 text-app-success")}>
                       {tmpl.needsSpec ? t.needsSpec : t.standalone}
                     </span>
                     {tmpl.tags.map((tag) => (
-                      <span key={tag} className={cn(CHIP, "bg-app-surface text-app-muted")}>
+                      <span key={tag} className={cn(CHIP, "bg-app-segment text-app-muted")}>
                         {tag}
                       </span>
                     ))}
@@ -1342,17 +1446,24 @@ function LoopsList({ t, state, layout, act }: { t: LoopsText; state: State; layo
 
 // ── Toolbar ──────────────────────────────────────────────────────────────────
 
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70";
+/* The builder's toolbar buttons: 28px, hairline border, regular weight. */
+const TOOL = cn(
+  "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-app-line/10 px-2.5 text-[12px] text-app-fg transition-colors hover:bg-app-segment",
+  FOCUS,
+);
+
 function Toolbar({ t, state, layout, act }: { t: LoopsText; state: State; layout: Layout; act: (a: Action) => void }) {
   const compact = layout === "narrow";
   const icon = "h-3 w-3";
   return (
-    <div className="flex h-11 items-center justify-between gap-2 border-b border-app-line/10 px-3">
+    <div className="flex h-12 items-center justify-between gap-3 border-b border-app-line/10 px-4">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
           onClick={() => act({ type: "back" })}
           aria-label={t.back}
-          className="shrink-0 rounded text-app-muted transition-colors hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+          className={cn("shrink-0 rounded text-app-muted transition-colors hover:text-app-fg", FOCUS)}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -1360,37 +1471,45 @@ function Toolbar({ t, state, layout, act }: { t: LoopsText; state: State; layout
           key={t.builtinImplement}
           defaultValue={t.builtinImplement}
           aria-label={t.nameLabel}
-          className="w-full min-w-0 max-w-[160px] border-b border-transparent bg-transparent text-[13px] font-semibold text-app-fg focus-visible:border-app-line/30 focus-visible:outline-none"
+          className="w-full min-w-0 max-w-[166px] border-b border-transparent bg-transparent text-[14px] font-semibold tracking-[-0.005em] text-app-fg focus-visible:border-app-line/10 focus-visible:outline-none"
         />
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
-        <AppButton
-          variant="outline"
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
           aria-pressed={state.settings}
           aria-label={t.advancedSettings}
           onClick={() => act({ type: "settings" })}
-          className={cn(state.settings && "bg-app-line/10")}
+          className={cn(TOOL, state.settings && "bg-app-segment")}
         >
           <Settings className={icon} aria-hidden="true" />
           {layout === "wide" && t.advancedSettings}
-        </AppButton>
-        <AppButton variant="outline" onClick={() => act({ type: "preview", open: true })} aria-label={t.preview}>
+        </button>
+        <button type="button" onClick={() => act({ type: "preview", open: true })} aria-label={t.preview} className={TOOL}>
           <Eye className={icon} aria-hidden="true" />
           {!compact && t.preview}
-        </AppButton>
+        </button>
         {/* The app keeps both labels and confirms with a toast. */}
-        <AppButton variant="outline" onClick={() => act({ type: "save" })} aria-label={t.save}>
+        <button type="button" onClick={() => act({ type: "save" })} aria-label={t.save} className={TOOL}>
           <Save className={icon} aria-hidden="true" />
           {!compact && t.save}
-        </AppButton>
-        <AppButton variant="primary" onClick={() => act({ type: "publish" })} aria-label={t.publish}>
+        </button>
+        <button
+          type="button"
+          onClick={() => act({ type: "publish" })}
+          aria-label={t.publish}
+          className={cn(
+            "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-app-primary px-2.5 text-[12px] text-app-bg transition-colors hover:bg-app-primary/90",
+            FOCUS,
+          )}
+        >
           <Upload className={icon} aria-hidden="true" />
           {!compact && t.publish}
-        </AppButton>
+        </button>
         {layout === "wide" && (
           <span
             title={t.more}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-app-line/15 text-app-muted"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-app-line/10 text-app-muted"
             aria-hidden="true"
           >
             <MoreHorizontal className="h-3.5 w-3.5" />
@@ -1438,7 +1557,7 @@ function Palette({ t, onAdd }: { t: LoopsText; onAdd: (template: TemplateKey) =>
 }
 
 function PaletteChips({ t, onAdd }: { t: LoopsText; onAdd: (template: TemplateKey) => void }) {
-  const items: TemplateKey[] = ["agent", "verify", "shell", "condition", "approval", "question", "gate", "end"];
+  const items: TemplateKey[] = ["agent", "verify", "shell", "condition", "end", "approval", "question", "gate"];
   return (
     <nav aria-label={t.addNode} className="flex items-center gap-1.5 overflow-x-auto border-b border-app-line/10 px-2.5 py-1.5">
       <span className="shrink-0 text-[12px] font-medium text-app-muted">{t.addNode}</span>
@@ -1457,7 +1576,7 @@ function PaletteChips({ t, onAdd }: { t: LoopsText; onAdd: (template: TemplateKe
   );
 }
 
-// ── Canvas ───────────────────────────────────────────────────────────────────
+// ── Demo strip ───────────────────────────────────────────────────────────────
 
 const SCENARIOS: { id: Scenario; label: keyof LoopsText }[] = [
   { id: "verify", label: "scenarioVerify" },
@@ -1481,8 +1600,19 @@ function RunPill({ t, run }: { t: LoopsText; run: RunState }) {
   );
 }
 
-/* The demo's own strip: the builder edits a loop, a rail runs it. Here the visitor can watch it run. */
-function CanvasBar({
+/* The demos' own controls are dashed, never the app's solid buttons. */
+const DEMO_CONTROL = cn(
+  "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-dashed border-app-line/30 px-2 text-[11px] font-medium text-app-soft transition-colors",
+  "hover:border-app-line/50 hover:text-app-fg",
+  FOCUS,
+);
+
+/*
+ * Not part of the app: the builder edits a loop and a rail runs it elsewhere.
+ * This dashed strip is the demo's own, so a visitor can watch the loop run on
+ * the canvas: start a run, pick how it goes, read its state and its last log line.
+ */
+function DemoStrip({
   t,
   scenario,
   run,
@@ -1498,17 +1628,16 @@ function CanvasBar({
   const running = run.status === "running";
   const completed = run.status === "completed";
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-app-line/10 px-2.5 py-1.5">
-      <AppButton variant={running ? "outline" : "primary"} onClick={onRun} className="py-1">
-        {running || completed ? (
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-        ) : (
-          <Play className="h-3.5 w-3.5" aria-hidden="true" />
-        )}
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-dashed border-app-line/25 px-4 py-1.5">
+      <span className="text-[10px] font-medium uppercase tracking-wide text-app-muted" aria-hidden="true">
+        {t.demoLabel}
+      </span>
+      <button type="button" onClick={onRun} className={DEMO_CONTROL}>
+        {running || completed ? <RotateCcw className="h-3 w-3" aria-hidden="true" /> : <Play className="h-3 w-3" aria-hidden="true" />}
         {running ? t.restartRun : completed ? t.runAgain : t.runLoop}
-      </AppButton>
-      <div role="radiogroup" aria-label={t.scenario} className="flex flex-wrap items-center rounded-md border border-app-line/10 p-0.5">
-        <span className="px-1.5 text-[11px] text-app-muted" aria-hidden="true">
+      </button>
+      <div role="radiogroup" aria-label={t.scenario} className="flex flex-wrap items-center gap-1">
+        <span className="px-0.5 text-[11px] text-app-muted" aria-hidden="true">
           {t.scenario}
         </span>
         {SCENARIOS.map((s) => (
@@ -1518,15 +1647,15 @@ function CanvasBar({
             role="radio"
             aria-checked={scenario === s.id}
             onClick={() => onScenario(s.id)}
-            className={cn(
-              "rounded px-1.5 py-0.5 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70",
-              scenario === s.id ? "bg-app-surface text-app-fg" : "text-app-muted hover:text-app-fg",
-            )}
+            className={cn(DEMO_CONTROL, scenario === s.id && "border-app-line/60 bg-app-line/5 text-app-fg")}
           >
             {t[s.label]}
           </button>
         ))}
       </div>
+      <p aria-live="polite" className="min-w-0 flex-1 basis-24 truncate font-mono text-[11px] text-app-muted">
+        {run.log}
+      </p>
       <span aria-live="polite" className="ml-auto">
         <RunPill t={t} run={run} />
       </span>
@@ -1534,6 +1663,9 @@ function CanvasBar({
   );
 }
 
+// ── Canvas ───────────────────────────────────────────────────────────────────
+
+/* Arrange: Reset is the pressed one while the layout is the person's own. */
 const ARRANGE: { label: keyof LoopsText; icon: LucideIcon; mode?: ArrangeMode }[] = [
   { label: "arrangeVertical", icon: MoveVertical, mode: "vertical" },
   { label: "arrangeHorizontal", icon: MoveHorizontal },
@@ -1544,7 +1676,7 @@ const ARRANGE: { label: keyof LoopsText; icon: LucideIcon; mode?: ArrangeMode }[
 /* The canvas panels of the builder: arrange, the workflow breadcrumb and the edges help. */
 function CanvasPanels({ t, arrange, act }: { t: LoopsText; arrange: ArrangeMode; act: (a: Action) => void }) {
   return (
-    <div className="sticky left-0 top-0 z-10 flex items-start justify-between gap-1.5 p-1.5">
+    <div className="sticky left-0 top-0 z-10 flex items-start justify-between gap-1.5 p-2">
       <div role="group" aria-label={t.arrange} className="flex shrink-0 items-center gap-0.5 rounded-md border border-app-line/10 bg-app-card p-0.5">
         {ARRANGE.map(({ label, icon: Icon, mode }) => {
           const active = mode !== undefined && arrange === mode;
@@ -1555,11 +1687,13 @@ function CanvasPanels({ t, arrange, act }: { t: LoopsText; arrange: ArrangeMode;
               title={t[label]}
               aria-label={t[label]}
               aria-pressed={active}
-              disabled={mode === undefined}
+              /* The replica's canvas is a portrait column: it has no horizontal arrangement. */
+              aria-disabled={mode === undefined || undefined}
               onClick={() => mode !== undefined && act({ type: "arrange", mode })}
               className={cn(
-                "inline-flex h-6 w-6 items-center justify-center rounded transition-colors hover:bg-app-line/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:opacity-50",
-                active ? "bg-app-line/10 text-app-primary" : "text-app-muted hover:text-app-fg",
+                "inline-flex h-6 w-6 items-center justify-center rounded transition-colors hover:bg-app-segment",
+                FOCUS,
+                active ? "bg-app-segment text-app-primary" : "text-app-muted hover:text-app-fg",
               )}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1567,13 +1701,16 @@ function CanvasPanels({ t, arrange, act }: { t: LoopsText; arrange: ArrangeMode;
           );
         })}
       </div>
-      <nav aria-label={t.breadcrumbs} className="min-w-0 rounded border border-app-line/10 bg-app-card p-1 text-[12px] text-app-fg">
-        <span className="block truncate px-1.5">{t.builtinImplement}</span>
+      <nav aria-label={t.breadcrumbs} className="min-w-0 rounded border border-app-line/10 bg-app-card/95 p-1 text-[12px] text-app-fg">
+        <span className="block truncate px-2 py-0.5">{t.builtinImplement}</span>
       </nav>
       <button
         type="button"
         title={t.edgesHelpBody}
-        className="inline-flex h-6 min-w-0 items-center gap-1 rounded-md border border-app-line/10 bg-app-card px-2 text-[12px] text-app-muted transition-colors hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+        className={cn(
+          "inline-flex h-6 min-w-0 items-center gap-1 rounded-md border border-app-line/10 bg-app-card px-2 text-[12px] text-app-muted transition-colors hover:text-app-fg",
+          FOCUS,
+        )}
       >
         <Info className="h-3 w-3 shrink-0" aria-hidden="true" />
         <span className="truncate">{t.edgesHelpLabel}</span>
@@ -1582,28 +1719,60 @@ function CanvasPanels({ t, arrange, act }: { t: LoopsText; arrange: ArrangeMode;
   );
 }
 
-function edgeStroke(edge: Edge, status: EdgeRun | undefined): string {
-  if (status === "active") return "stroke-app-primary";
-  if (status === "fail") return "stroke-app-danger";
-  if (status === "ok") return edge.tone === "success" ? "stroke-app-success" : "stroke-app-primary/80";
-  return "stroke-app-line/25";
-}
+/*
+ * Edge looks. At rest they are the builder's: a 1px grey line with a closed
+ * arrowhead. During the demo's run they take the run graph's vocabulary: the
+ * edge being taken is the running tone with marching dashes, a walked one is
+ * the done tone, both 2px.
+ */
+type Marker = "idle" | "live" | "walked";
 
-type Marker = "idle" | "primary" | "danger" | "success";
-
-function edgeMarker(edge: Edge, status: EdgeRun | undefined): Marker {
-  if (status === "active") return "primary";
-  if (status === "fail") return "danger";
-  if (status === "ok") return edge.tone === "success" ? "success" : "primary";
-  return "idle";
-}
-
-const MARKER_FILL: Record<Marker, string> = {
-  idle: "fill-app-line/30",
-  primary: "fill-app-primary",
-  danger: "fill-app-danger",
-  success: "fill-app-success",
+const EDGE_STROKE: Record<Marker, string> = {
+  idle: "stroke-app-line/20",
+  live: "stroke-app-info",
+  walked: "stroke-app-success",
 };
+const MARKER_FILL: Record<Marker, string> = {
+  idle: "fill-app-muted",
+  live: "fill-app-info",
+  walked: "fill-app-success",
+};
+
+/* Canvas zoom controls and minimap, as the builder's canvas shows them (bottom corners). */
+const ZOOM_CONTROLS: LucideIcon[] = [Plus, Minus, Maximize, LockOpen];
+const MAP_PAD = 56;
+
+function CanvasCorners({ nodes }: { nodes: LoopNode[] }) {
+  return (
+    <>
+      <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col shadow-sm" aria-hidden="true">
+        {ZOOM_CONTROLS.map((Icon, i) => (
+          <span
+            key={i}
+            className={cn("flex h-[22px] w-[22px] items-center justify-center bg-app-segment text-app-fg", i < ZOOM_CONTROLS.length - 1 && "border-b border-app-line/25")}
+          >
+            <Icon className="h-3 w-3" />
+          </span>
+        ))}
+      </div>
+      <svg
+        className="pointer-events-none absolute bottom-3 right-3 z-10 h-[72px] w-[96px] bg-app-chrome"
+        viewBox={`${-MAP_PAD} ${-MAP_PAD / 2} ${CANVAS_W + MAP_PAD * 2} ${CANVAS_H + MAP_PAD}`}
+        aria-hidden="true"
+      >
+        {nodes.map((n) => (
+          <rect key={n.id} x={n.x} y={n.y} width={NODE_W} height={nodeHeight(n)} rx={5} className="fill-app-segment" />
+        ))}
+        {/* Everything outside the part of the canvas in view is veiled. */}
+        <path
+          fillRule="evenodd"
+          className="fill-app-line/10"
+          d={`M${-MAP_PAD - 40},${-MAP_PAD - 40}h${CANVAS_W + MAP_PAD * 2 + 80}v${CANVAS_H + MAP_PAD * 2 + 80}h${-(CANVAS_W + MAP_PAD * 2 + 80)}z M${-MAP_PAD + 14},${-MAP_PAD / 2 + 10}h${CANVAS_W + MAP_PAD * 2 - 28}v${CANVAS_H + MAP_PAD - 20}h${-(CANVAS_W + MAP_PAD * 2 - 28)}z`}
+        />
+      </svg>
+    </>
+  );
+}
 
 function Canvas({
   t,
@@ -1611,6 +1780,7 @@ function Canvas({
   state,
   scale,
   fixedHeight,
+  roomy,
   reducedMotion,
   act,
 }: {
@@ -1619,6 +1789,8 @@ function Canvas({
   state: State;
   scale: number;
   fixedHeight: boolean;
+  /** There are free margins around the graph for the zoom controls and the minimap. */
+  roomy: boolean;
   reducedMotion: boolean;
   act: (a: Action) => void;
 }) {
@@ -1627,8 +1799,6 @@ function Canvas({
   const drag = useRef<{ id: string; px: number; py: number; ox: number; oy: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const routes = EDGES.map((e) => ({ edge: e, route: routeEdge(e, nodes) }));
-  const travelStep = run.status === "running" && run.phase === "travel" ? run.plan[run.index] : undefined;
-  const travelRoute = travelStep?.edge ? routes.find((r) => r.edge.id === travelStep.edge)?.route ?? null : null;
 
   const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>, node: LoopNode) => {
     if (e.button !== 0) return;
@@ -1638,8 +1808,11 @@ function Canvas({
   const onPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
     if (!d) return;
-    const dx = (e.clientX - d.px) / scale;
-    const dy = (e.clientY - d.py) / scale;
+    // On-screen pixels per canvas unit: the canvas fit times the stage's own scale.
+    const el = e.currentTarget;
+    const perUnit = (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 0) || scale;
+    const dx = (e.clientX - d.px) / perUnit;
+    const dy = (e.clientY - d.py) / perUnit;
     if (!d.moved && Math.hypot(dx, dy) < 3) return;
     if (!d.moved) act({ type: "select", id: d.id });
     d.moved = true;
@@ -1681,22 +1854,23 @@ function Canvas({
   return (
     <div
       ref={viewportRef}
-      className={cn("relative min-h-0 overflow-auto bg-app-bg", fixedHeight ? "flex-1" : "")}
+      className={cn("relative min-h-0 overflow-auto bg-app-chrome", fixedHeight ? "flex-1" : "")}
       onPointerDown={(e) => {
         if ((state.selected || state.settings) && !(e.target as Element).closest("button")) act({ type: "select", id: null });
       }}
     >
+      {/* The canvas's dotted background. */}
       <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
-          <pattern id={`${uid}-dots`} width="16" height="16" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1" r="0.9" className="fill-app-line/10" />
+          <pattern id={`${uid}-dots`} width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.6" className="fill-app-line/30" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${uid}-dots)`} />
       </svg>
       <CanvasPanels t={t} arrange={state.arrange} act={act} />
       <div
-        className="relative mx-auto mb-1.5"
+        className="relative mx-auto mb-2"
         style={{ width: CANVAS_W * scale, height: CANVAS_H * scale }}
       >
         <div
@@ -1718,8 +1892,9 @@ function Canvas({
                   viewBox="0 0 8 8"
                   refX="7"
                   refY="4"
-                  markerWidth="7"
-                  markerHeight="7"
+                  markerWidth="8"
+                  markerHeight="8"
+                  markerUnits="userSpaceOnUse"
                   orient="auto-start-reverse"
                 >
                   <path d="M0,0 L8,4 L0,8 z" className={MARKER_FILL[m]} />
@@ -1728,24 +1903,25 @@ function Canvas({
             </defs>
             {routes.map(({ edge, route }) => {
               if (!route) return null;
-              const status = run.edges[edge.id];
+              const look: Marker = run.edges[edge.id] ?? "idle";
               return (
                 <g key={edge.id}>
                   <path
                     d={route.d}
                     fill="none"
-                    className={cn("transition-[stroke] duration-300", edgeStroke(edge, status))}
-                    strokeWidth={status ? 1.75 : 1.25}
-                    markerEnd={`url(#${uid}-arrow-${edgeMarker(edge, status)})`}
-                  />
+                    className={EDGE_STROKE[look]}
+                    strokeWidth={look === "idle" ? 1 : 2}
+                    strokeDasharray={look === "live" ? 5 : undefined}
+                    markerEnd={`url(#${uid}-arrow-${look})`}
+                  >
+                    {look === "live" && !reducedMotion && (
+                      <animate attributeName="stroke-dashoffset" from="10" to="0" dur="0.5s" repeatCount="indefinite" />
+                    )}
+                  </path>
                   {edge.label && (
                     <g transform={`translate(${route.label.x} ${route.label.y})`}>
-                      <rect x={-edge.label.length * 2.6 - 4} y={-6.5} width={edge.label.length * 5.2 + 8} height={13} rx={3} className="fill-app-bg" />
-                      <text
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        className={cn("text-[8.5px]", status === "fail" ? "fill-app-danger" : status ? "fill-app-soft" : "fill-app-muted")}
-                      >
+                      <rect x={-edge.label.length * 2.6 - 4} y={-6.5} width={edge.label.length * 5.2 + 8} height={13} rx={2} className="fill-app-chrome" />
+                      <text textAnchor="middle" dominantBaseline="central" className="fill-app-fg text-[8.5px]">
                         {edge.label}
                       </text>
                     </g>
@@ -1753,7 +1929,6 @@ function Canvas({
                 </g>
               );
             })}
-            {travelRoute && !reducedMotion && <Token key={run.hop} d={travelRoute.d} />}
           </svg>
           {nodes.map((node) => (
             <NodeBox
@@ -1762,7 +1937,6 @@ function Canvas({
               node={node}
               selected={state.selected === node.id}
               status={run.nodes[node.id] ?? "idle"}
-              note={run.notes[node.id]}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -1772,38 +1946,34 @@ function Canvas({
           ))}
         </div>
       </div>
-      <p
-        aria-live="polite"
-        className="pointer-events-none sticky bottom-0 left-0 truncate px-2.5 pb-1.5 font-mono text-[11px] text-app-muted"
-      >
-        {run.log}
-      </p>
+      {roomy && <CanvasCorners nodes={nodes} />}
     </div>
   );
 }
 
-/** Glowing token that travels along the edge being taken. */
-function Token({ d }: { d: string }) {
-  const motion = useRef<SVGAnimateMotionElement>(null);
-  useLayoutEffect(() => {
-    const el = motion.current as (SVGAnimateMotionElement & { beginElement?: () => void }) | null;
-    if (el && typeof el.beginElement === "function") el.beginElement();
-  }, []);
-  return (
-    <g>
-      <circle r="7" className="fill-app-primary/25" />
-      <circle r="3.5" className="fill-app-primary" />
-      <animateMotion ref={motion} path={d} dur={`${TRAVEL_MS}ms`} begin="indefinite" fill="freeze" calcMode="paced" />
-    </g>
-  );
+/* A step's run mark, in the app's run-state vocabulary: the live dot while it works, then the done or failed glyph. */
+function RunMark({ status }: { status: NodeRun }) {
+  if (status === "running") return <LiveDot tone="info" small />;
+  if (status === "ok") return <CheckCircle2 className="h-3.5 w-3.5 text-app-success" />;
+  if (status === "fail") return <XCircle className="h-3.5 w-3.5 text-app-danger" />;
+  return null;
 }
+
+/* During the demo's run a box takes its state's tone on the border, as a node of the app's run graph does. */
+const RUN_BORDER: Record<Exclude<NodeRun, "idle">, string> = {
+  running: "border-app-info",
+  ok: "border-app-success",
+  fail: "border-app-danger",
+};
+
+/* A connection handle: the small dot a node carries on its way in (top) and on each way out (bottom). */
+const HANDLE = "pointer-events-none absolute h-1.5 w-1.5 -translate-x-1/2 rounded-full border border-app-chrome bg-app-soft";
 
 function NodeBox({
   t,
   node,
   selected,
   status,
-  note,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -1814,7 +1984,6 @@ function NodeBox({
   node: LoopNode;
   selected: boolean;
   status: NodeRun;
-  note: string | undefined;
   onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>, node: LoopNode) => void;
   onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => void;
   onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => void;
@@ -1828,12 +1997,11 @@ function NodeBox({
   const statusText =
     status === "running" ? `, ${t.stateRunning}` : status === "ok" ? `, ${t.stateDone}` : status === "fail" ? `, ${t.stateFailed}` : "";
   const title = stepTitle(t, node);
-  const summary = note ?? node.summary;
   return (
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={`${fmt(t.stepLabel, { name: title })}${node.summary ? `: ${node.summary}` : ""}${statusText}${note ? ` (${note})` : ""}`}
+      aria-label={`${fmt(t.stepLabel, { name: title })}${node.summary ? `: ${node.summary}` : ""}${statusText}`}
       onPointerDown={(e) => onPointerDown(e, node)}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -1844,42 +2012,35 @@ function NodeBox({
         "absolute flex touch-none select-none flex-col justify-between rounded-md border-2 bg-app-card px-2.5 py-1.5 text-left shadow-sm",
         "cursor-grab transition-[border-color,box-shadow] duration-300 active:cursor-grabbing",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-fg/60",
-        status === "fail" ? "border-app-danger" : style.border,
+        status === "idle" ? style.border : RUN_BORDER[status],
         selected && "ring-2 ring-app-primary",
       )}
       style={{ left: node.x, top: node.y, width: NODE_W, height: h }}
     >
-      {status === "running" && (
-        <span className="pointer-events-none absolute -inset-[5px] rounded-lg border border-app-info/50 motion-safe:animate-pulse" aria-hidden="true" />
-      )}
+      {node.kind !== "start" && <span className={cn(HANDLE, "-top-1 left-1/2")} aria-hidden="true" />}
       <span className="flex items-center gap-1.5">
         <Icon className="h-3.5 w-3.5 shrink-0 text-app-fg" aria-hidden="true" />
         {/* The given name keeps its room; the piece type takes what is left, and neither pushes the run mark out. */}
         <span className="min-w-0 truncate text-[12px] font-semibold text-app-fg">{title}</span>
         {node.name.trim() && <span className="min-w-0 flex-1 basis-0 truncate text-[11px] text-app-muted">{pieceName(t, node.template)}</span>}
         <span className="ml-auto flex shrink-0 items-center" aria-hidden="true">
-          {status === "running" && <LiveDot tone="info" />}
-          {status === "ok" && <Check className="h-3.5 w-3.5 text-app-success" />}
-          {status === "fail" && <X className="h-3.5 w-3.5 text-app-danger" />}
+          <RunMark status={status} />
         </span>
       </span>
-      {summary && (
-        <span
-          className={cn(
-            "truncate text-[11px] transition-colors",
-            note ? (status === "fail" ? "text-app-danger" : "text-app-success") : "text-app-muted",
-          )}
-        >
-          {summary}
-        </span>
-      )}
+      {node.summary && <span className="truncate text-[11px] text-app-muted">{node.summary}</span>}
       {showPorts && (
-        <span className="flex justify-around gap-2 text-[11px] text-app-primary" aria-hidden="true">
+        <span
+          className={cn("flex justify-around text-app-primary", node.ports.length > 3 ? "gap-1 text-[10px] tracking-tight" : "gap-2 text-[11px]")}
+          aria-hidden="true"
+        >
           {node.ports.map((p) => (
             <span key={p}>{p}</span>
           ))}
         </span>
       )}
+      {node.ports.map((p, i) => (
+        <span key={p} className={cn(HANDLE, "-bottom-1")} style={{ left: `${((i + 1) * 100) / (node.ports.length + 1)}%` }} aria-hidden="true" />
+      ))}
     </button>
   );
 }
@@ -1983,29 +2144,41 @@ function Inspector({
       {core && (
         <>
           <p className="mt-3 text-[12px] font-semibold text-app-fg">params</p>
-          {node.fields.map((f) => (
+          {node.fields.map((f) =>
+            BOOLEAN_PARAMS.has(f.key) ? (
+              <BooleanParam key={f.key} name={f.key} checked={f.value === "true"} />
+            ) : (
             <div key={f.key} className="mt-2 border-l border-app-line/10 pl-2">
               <p className="text-app-fg">{fieldLabel(t, f.key)}</p>
               <div
                 className={cn(
                   FIELD_BOX,
+                  "min-h-[26px]",
                   f.multiline ? "max-h-[92px] min-h-[52px] overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed" : "truncate",
                 )}
               >
                 {fieldValue(t, f.value)}
               </div>
             </div>
-          ))}
-          {optional.length > 0 && <ChipRow t={t} node={node} keys={optional} act={act} />}
-          {node.retry && (
-            <>
-              <p className="mt-3 text-[12px] font-semibold text-app-fg">retry</p>
-              <ChipRow t={t} node={node} keys={RETRY_KEYS} act={act} />
-            </>
+            ),
           )}
+          {optional.length > 0 && <ChipRow t={t} node={node} keys={optional} act={act} />}
+          {/* Every piece can retry. */}
+          <p className="mt-3 text-[12px] font-semibold text-app-fg">retry</p>
+          <ChipRow t={t} node={node} keys={RETRY_KEYS} act={act} />
         </>
       )}
     </aside>
+  );
+}
+
+/* A boolean param: a checkbox with its name, as the app's parameter form draws it. */
+function BooleanParam({ name, checked, bare = false }: { name: string; checked: boolean; bare?: boolean }) {
+  return (
+    <label className={cn("flex items-center gap-2 text-app-fg", !bare && "mt-2 border-l border-app-line/10 pl-2")}>
+      <input type="checkbox" checked={checked} readOnly tabIndex={-1} className="accent-app-primary" />
+      {name}
+    </label>
   );
 }
 
@@ -2018,7 +2191,7 @@ function ChipRow({ t, node, keys, act }: { t: LoopsText; node: LoopNode; keys: s
       {on.map((k) => (
         <div key={k} className="mt-2 border-l border-app-line/10 pl-2">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-app-fg">{k}</p>
+            <p className="text-app-fg">{BOOLEAN_PARAMS.has(k) ? "" : k}</p>
             <button
               type="button"
               aria-label={fmt(t.removeField, { name: k })}
@@ -2028,7 +2201,11 @@ function ChipRow({ t, node, keys, act }: { t: LoopsText; node: LoopNode; keys: s
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
-          <div className={cn(FIELD_BOX, "truncate tabular-nums")}>{PARAM_DEFAULTS[k] ?? ""}</div>
+          {BOOLEAN_PARAMS.has(k) ? (
+            <BooleanParam name={k} checked={false} bare />
+          ) : (
+            <div className={cn(FIELD_BOX, "min-h-[26px] truncate tabular-nums")}>{PARAM_DEFAULTS[k] ?? ""}</div>
+          )}
         </div>
       ))}
       {off.length > 0 && (
@@ -2059,6 +2236,14 @@ function previewText(t: LoopsText, node: LoopNode): string {
   return field?.value ? fieldValue(t, field.value) : "—";
 }
 
+/* The app's dialog chrome, drawn over the replica window: scrim, panel and default-size buttons. */
+const SCRIM = "absolute inset-0 z-20 flex items-center justify-center bg-app-chrome/70 p-4 backdrop-blur-sm";
+const PANEL = "flex max-h-full w-full flex-col overflow-hidden rounded-[14px] border border-app-line/[0.03] bg-app-card shadow-lg";
+const DIALOG_BUTTON = cn(
+  "inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors",
+  FOCUS,
+);
+
 function PreviewDialog({ t, nodes, onClose }: { t: LoopsText; nodes: LoopNode[]; onClose: () => void }) {
   const titleId = useId();
   const descId = useId();
@@ -2067,7 +2252,7 @@ function PreviewDialog({ t, nodes, onClose }: { t: LoopsText; nodes: LoopNode[];
     closeRef.current?.focus();
   }, []);
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-app-bg/70 p-4">
+    <div className={SCRIM}>
       <div
         role="dialog"
         aria-labelledby={titleId}
@@ -2075,17 +2260,17 @@ function PreviewDialog({ t, nodes, onClose }: { t: LoopsText; nodes: LoopNode[];
         onKeyDown={(e) => {
           if (e.key === "Escape") onClose();
         }}
-        className="flex max-h-full w-full max-w-[460px] flex-col rounded-lg border border-app-line/10 bg-app-card shadow-lg"
+        className={cn(PANEL, "max-w-[520px]")}
       >
-        <div className="border-b border-app-line/10 px-4 py-3">
-          <h3 id={titleId} className="text-[14px] font-semibold text-app-fg">
+        <div className="border-b border-app-line/10 px-5 py-4">
+          <h3 id={titleId} className="text-[15px] font-semibold leading-snug tracking-tight text-app-fg">
             {t.previewTitle}
           </h3>
-          <p id={descId} className="mt-1 text-[12px] text-app-muted">
+          <p id={descId} className="mt-1 text-[13px] leading-relaxed text-app-muted">
             {t.previewSampleNote}
           </p>
         </div>
-        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3">
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-5 py-4">
           {nodes.map((node) => (
             <div key={node.id} className="rounded-md border border-app-line/10">
               <div className="flex items-center gap-1.5 border-b border-app-line/10 px-2.5 py-1 text-[12px]">
@@ -2096,14 +2281,63 @@ function PreviewDialog({ t, nodes, onClose }: { t: LoopsText; nodes: LoopNode[];
             </div>
           ))}
         </div>
-        <div className="flex justify-end border-t border-app-line/10 px-4 py-3">
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-app-muted transition-colors hover:bg-app-line/5 hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
-          >
+        <div className="flex justify-end border-t border-app-line/10 px-5 py-3">
+          <button ref={closeRef} type="button" onClick={onClose} className={cn(DIALOG_BUTTON, "text-app-fg hover:bg-app-segment")}>
             {t.close}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Unsaved edits ────────────────────────────────────────────────────────────
+
+/* The app's confirm dialog: title, consequence, then Cancel (ghost), Save and leave (outline) and the destructive confirm. */
+function LeaveDialog({ t, act }: { t: LoopsText; act: (a: Action) => void }) {
+  const titleId = useId();
+  const descId = useId();
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    confirmRef.current?.focus();
+  }, []);
+  return (
+    <div className={SCRIM}>
+      <div
+        role="alertdialog"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") act({ type: "stay" });
+        }}
+        className={cn(PANEL, "max-w-[448px]")}
+      >
+        <div className="border-b border-app-line/10 px-5 py-4">
+          <h3 id={titleId} className="text-[15px] font-semibold leading-snug tracking-tight text-app-fg">
+            {t.unsavedTitle}
+          </h3>
+          <p id={descId} className="mt-1 text-[13px] leading-relaxed text-app-muted">
+            {t.unsavedBody}
+          </p>
+        </div>
+        <div className="flex flex-col-reverse gap-2 px-5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+          <button type="button" onClick={() => act({ type: "stay" })} className={cn(DIALOG_BUTTON, "text-app-fg hover:bg-app-segment")}>
+            {t.cancel}
+          </button>
+          <button
+            type="button"
+            onClick={() => act({ type: "saveLeave" })}
+            className={cn(DIALOG_BUTTON, "border border-app-line/10 text-app-fg hover:bg-app-segment")}
+          >
+            {t.unsavedSave}
+          </button>
+          <button
+            ref={confirmRef}
+            type="button"
+            onClick={() => act({ type: "discard" })}
+            className={cn(DIALOG_BUTTON, "bg-app-danger text-app-bg hover:bg-app-danger/90")}
+          >
+            {t.unsavedDiscard}
           </button>
         </div>
       </div>

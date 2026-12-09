@@ -3,7 +3,6 @@ import type { ProjectsMissionText } from "@/components/demos/i18n/projects/en/mi
 const mission: ProjectsMissionText = {
   missionTitle: "Paiement pour la boutique",
   missionMessage: "Ajoutez le paiement à la boutique : la vitrine web et l'API doivent toutes deux changer.",
-  missionHome: "Accueil",
   missionConversation: "Conversation de la mission",
   missionMessageLabel: "Écrire à l'agent",
   missionReplyPlaceholder: "Répondez, ou @ pour référencer…",
@@ -47,6 +46,9 @@ const mission: ProjectsMissionText = {
   intentExploreHint: "Construisez-le ensemble dans une session Intent isolée ; la spec naît de ce que vous construisez.",
   intentDelegate: "Déléguer",
   intentDelegateHint: "L’agent rédige la spec à partir de cet intent pour que vous la relisiez, puis un rail la construit.",
+  intentReadingConfirmed: "Lecture confirmée",
+  intentInIntent: "Cette mission explore sur sa branche Intent. Continuez dans la barre d’exécution.",
+  intentDelegateReply: "Rédige la spec à partir de cet intent pour que je la relise.",
   // Sample content, translated for the site.
   sampleSearch1: "Recherche sur cet ordinateur…",
   sampleSearch1Done: "shop-web trouvé sur cet ordinateur",
@@ -67,6 +69,7 @@ const mission: ProjectsMissionText = {
   sampleAgentReply: "C'est noté. J'en tiendrai compte au fil du travail.",
   sampleProblem: "Les clients peuvent remplir un panier mais pas payer : la vitrine n'a pas de paiement et l'API n'a pas de commandes.",
   sampleOutcome: "Un client passe du panier à une commande payée et confirmée sans quitter la boutique.",
+  sampleReading: "Les clients doivent pouvoir payer leur panier sans quitter la boutique.",
   sampleSignal1: "Un client paie son panier et voit une confirmation de commande",
   sampleSignal2: "La commande est enregistrée une seule fois, même si le paiement est retenté",
   sampleSignal3: "Le stock baisse quand le paiement est confirmé",

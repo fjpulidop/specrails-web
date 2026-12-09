@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { CompanionAppCopy } from "@/lib/companion-demo-copy";
-import { current, decided, momentOf, streamStep, type DemoState, type MomentId } from "./model";
+import { ANSWER_SCRIPTED, current, decided, momentOf, streamStep, type DemoState, type MomentId } from "./model";
 
 /*
  * What Specrails Desktop shows while the phone replica is played: a pure
@@ -50,7 +50,7 @@ export function deriveMirror(s: DemoState, t: CompanionAppCopy): MirrorState {
     focus: momentOf(current(s)),
     delivery: s.prCreated ? "draft" : "review",
     question: s.answer ? "running" : "waiting",
-    answer: s.answer === "a" ? t.answerA : s.answer === "b" ? t.answerB : null,
+    answer: s.answer === ANSWER_SCRIPTED ? t.answerA : s.answer,
     mission: {
       state: m.storefrontReady ? "ready" : m.working ? "working" : "idle",
       turn: lastUser?.id ?? 0,

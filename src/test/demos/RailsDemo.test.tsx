@@ -297,7 +297,7 @@ describe("RailsDemo", () => {
       // The held run is on its rail, waiting: it never settles on its own.
       expect(within(rail(2)).getAllByText("Usage limit").length).toBeGreaterThan(0);
       expect(within(rail(2)).getByText(/· waiting ·/)).toBeInTheDocument();
-      expect(screen.getByText("1 paused")).toBeInTheDocument();
+      expect(screen.getByText("1 blocked")).toBeInTheDocument();
       act(() => {
         vi.advanceTimersByTime(20000);
       });
@@ -449,7 +449,7 @@ describe("RailsDemo in the site's language", () => {
     expect(screen.getByText("1 listo")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Lanzar Rail 1" }));
     expect(screen.getByText("Rail 1 lanzado")).toBeInTheDocument();
-    expect(screen.getByText("Implement con 1 spec")).toBeInTheDocument();
+    expect(screen.getByText("implement con 1 spec")).toBeInTheDocument();
     expect(screen.getByText("1 en ejecución")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Detener Rail 1" })).toBeEnabled();
   });

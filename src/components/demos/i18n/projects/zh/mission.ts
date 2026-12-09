@@ -3,7 +3,6 @@ import type { ProjectsMissionText } from "@/components/demos/i18n/projects/en/mi
 const mission: ProjectsMissionText = {
   missionTitle: "商店结账功能",
   missionMessage: "给商店加上结账功能：Web 店面和 API 都需要改动。",
-  missionHome: "主页",
   missionConversation: "任务对话",
   missionMessageLabel: "给智能体发消息",
   missionReplyPlaceholder: "回复，或输入 @ 引用…",
@@ -47,6 +46,9 @@ const mission: ProjectsMissionText = {
   intentExploreHint: "在隔离的 Intent 会话中一起构建;规格来自你们构建的结果。",
   intentDelegate: "委派",
   intentDelegateHint: "智能体根据这个 Intent 撰写规格供你审阅,然后由 rail 实现。",
+  intentReadingConfirmed: "理解已确认",
+  intentInIntent: "此任务正在其 Intent 分支上探索。请在运行条中继续。",
+  intentDelegateReply: "根据这个 intent 撰写规格，我来审阅。",
   // Sample content, translated for the site.
   sampleSearch1: "正在这台电脑上查找…",
   sampleSearch1Done: "在这台电脑上找到了 shop-web",
@@ -67,6 +69,7 @@ const mission: ProjectsMissionText = {
   sampleAgentReply: "记下了。接下来我会留意这一点。",
   sampleProblem: "顾客可以把商品加入购物车，却无法付款：店面没有结账流程，API 也没有订单。",
   sampleOutcome: "顾客不用离开商店，就能从购物车走到已付款并确认的订单。",
+  sampleReading: "顾客应该不用离开商店就能为购物车付款。",
   sampleSignal1: "顾客为购物车付款并看到订单确认",
   sampleSignal2: "即使重试付款，订单也只保存一次",
   sampleSignal3: "付款确认后库存减少",

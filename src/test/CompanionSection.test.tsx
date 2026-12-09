@@ -158,7 +158,7 @@ describe("CompanionSection", () => {
     expect(phone.getByText(t.whatChanged)).toBeInTheDocument();
 
     fireEvent.click(phone.getByRole("button", { name: t.createPr }));
-    fireEvent.click(within(phone.getByRole("dialog", { name: t.confirmPrTitle })).getByRole("button", { name: t.createPr }));
+    fireEvent.click(within(phone.getByRole("dialog", { name: t.confirmPrTitle })).getByRole("button", { name: t.confirmYes }));
 
     expect(desktop.queryByText("Ready for review")).toBeNull();
     expect(desktop.getByText("Draft PR")).toBeInTheDocument();

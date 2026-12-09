@@ -36,6 +36,15 @@ const it: ChromeText = {
   gitDirty: "Modifiche non committate",
   contextUsed: "Contesto usato: {{percent}}%",
   effortMedium: "Medio",
+  workspaceTitle: "Nel workspace",
+  workspaceJobs: "Jobs",
+  workspaceSpecs: "Specs",
+  workspaceAnalytics: "Analytics",
+  workspaceBrowser: "Browser",
+  workspaceTerminal: "Terminale",
+  workspaceFiles: "File",
+  rightSidebarShow: "Mostra la barra laterale destra",
+  rightSidebarHide: "Nascondi la barra laterale destra",
 };
 
 export default it;

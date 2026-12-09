@@ -36,6 +36,15 @@ const de: ChromeText = {
   gitDirty: "Nicht committete Änderungen",
   contextUsed: "Kontext belegt: {{percent}} %",
   effortMedium: "Mittel",
+  workspaceTitle: "Im Workspace",
+  workspaceJobs: "Jobs",
+  workspaceSpecs: "Specs",
+  workspaceAnalytics: "Analytics",
+  workspaceBrowser: "Browser",
+  workspaceTerminal: "Terminal",
+  workspaceFiles: "Dateien",
+  rightSidebarShow: "Rechte Seitenleiste einblenden",
+  rightSidebarHide: "Rechte Seitenleiste ausblenden",
 };
 
 export default de;

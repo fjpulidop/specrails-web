@@ -41,9 +41,9 @@
     --app-warning:   36 85% 62%;
     --app-danger:    0 72% 68%;
     --app-review:    295 50% 74%;
-    --app-violet:    268 52% 72%;    /* rail end, brand violet */
+    --app-violet:    268 52% 72%;    /* rail pill end, brand violet */
+    --app-chart:     187 72% 52%;    /* graphite `chart[0]` (themes.ts): first Recharts series and first category/project colour. Charts only, never chrome */
     --app-highlight: 48 85% 64%;
-    --app-rail:      187 72% 52%;    /* rail start, brand cyan */
     --app-segment:   0 0% 17%;       /* selected segment / hovered row */
     --app-claude:    15 63% 60%;
     --app-high:      10 78% 60%;
@@ -58,6 +58,9 @@
     --companion-surface-alt: 0 0% 16%;     /* #292929 surfaceAlt     */
     --companion-primary:     0 0% 93%;     /* #ededed primary (white) */
     --companion-on-primary:  0 0% 10%;
+    --companion-on-danger:   0 0% 10%;
+    --companion-bg-deep:     0 0% 8%;      /* side menu / deep surface */
+    --companion-mark:        0 0% 100%;    /* brand mark: pure white  */
     --companion-secondary:   0 0% 70%;     /* #b3b3b3 secondary      */
     --companion-success:     145 52% 56%;  /* success                */
     --companion-warning:     36 85% 62%;   /* warning                */
@@ -167,7 +170,10 @@
     --companion-surface-alt: 216 24% 96%;  /* #F2F4F7 */
     --companion-primary:     0 0% 10%;     /* #1a1a1a (monochrome) */
     --companion-on-primary:  0 0% 100%;
-    --companion-secondary:   0 0% 38%;     /* #616161 */
+    --companion-on-danger:   0 0% 100%;
+    --companion-bg-deep:     216 24% 96%;
+    --companion-mark:        0 0% 7%;
+    --companion-secondary:   0 0% 36%;     /* #5C5C5C */
     --companion-success:     148 70% 30%;  /* #178249 */
     --companion-warning:     35 92% 38%;   /* #BA7008 */
     --companion-danger:      0 72% 44%;    /* #C11F1F */
@@ -224,6 +230,15 @@
 }
 
 @layer components {
+  /* A replica of the Desktop app keeps the app's radius scale (its
+     --radius-control / --radius-card / --radius-panel), not the site's. */
+  .app-replica {
+    --replica-radius-sm: 6px;
+    --replica-radius-md: 6px;
+    --replica-radius-lg: 10px;
+    --replica-radius-xl: 14px;
+  }
+
   .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }

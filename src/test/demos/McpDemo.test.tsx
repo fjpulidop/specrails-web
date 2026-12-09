@@ -35,11 +35,17 @@ describe("McpDemo", () => {
     expect(screen.getByText("claude — ~/my-saas-app")).toBeInTheDocument();
     expect(screen.getByText("Claude Code")).toBeInTheDocument();
     expect(screen.getByText("Specrails · Rails")).toBeInTheDocument();
-    expect(screen.getAllByText("Idle")).toHaveLength(3);
-    // The world's rails: specs 142–144 with their titles.
+    // The compact rail card names its state on its lamp; the toolbar sums the rails up.
+    expect(screen.getAllByRole("img", { name: "Idle" })).toHaveLength(3);
+    expect(screen.getByText("3 ready")).toBeInTheDocument();
+    expect(screen.getByText("3 rails")).toBeInTheDocument();
+    // The world's rails: specs 142–144 as id pills (the title is the pill's tooltip).
     const rails = screen.getByRole("list", { name: "Rails" });
-    for (const text of ["Rail 1", "#142", "Google sign-in + system theme", "#143", "Stream job events over WebSocket", "#144", "Cost breakdown by command"]) {
+    for (const text of ["Rail 1", "#142", "#143", "#144"]) {
       expect(within(rails).getByText(text)).toBeInTheDocument();
+    }
+    for (const title of ["#142 Google sign-in + system theme", "#143 Stream job events over WebSocket", "#144 Cost breakdown by command"]) {
+      expect(within(rails).getByTitle(title)).toBeInTheDocument();
     }
     for (const name of [LAUNCH, INBOX, SPEND]) {
       expect(screen.getByRole("button", { name })).toBeEnabled();
@@ -61,7 +67,9 @@ describe("McpDemo", () => {
     expect(within(terminal()).getByText("(launch_all)")).toBeInTheDocument();
     expect(within(terminal()).getByText(/Launches 3 rail\(s\) with their own settings\. .* Estimated cost 2\.40–5\.10 USD\. It starts 3 runs\. Go ahead\?/)).toBeInTheDocument();
     expect(within(terminal()).getByText(/Started 3 run\(s\)/)).toBeInTheDocument();
-    expect(screen.getAllByText("Running").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: "Running" }).length).toBeGreaterThan(0);
+    expect(screen.getByText("2 running")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Queued" })).toBeInTheDocument();
 
     advance(3500);
     expect(within(terminal()).getByText("specrails_wait")).toBeInTheDocument();
@@ -73,7 +81,10 @@ describe("McpDemo", () => {
     for (const pr of ["#214", "#215", "#216"]) {
       expect(screen.getByText(pr)).toBeInTheDocument();
     }
-    expect(screen.queryByText("Queued")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Queued" })).not.toBeInTheDocument();
+    // A delivered spec left its rail: the delivery strip carries it.
+    expect(screen.getAllByRole("img", { name: "Idle" })).toHaveLength(3);
+    expect(screen.queryByTitle(/^#142 /)).not.toBeInTheDocument();
     expect(within(terminal()).getByText(/Pushes feat\/142-google-sign-in and opens a draft pull request into main/)).toBeInTheDocument();
     expect(within(terminal()).getByText(/Create the pull request: done for Cost breakdown by command\. Now Ready for review\./)).toBeInTheDocument();
 
@@ -186,7 +197,8 @@ describe("McpDemo in the shared world", () => {
     expect(screen.getByText("Ready for review")).toBeInTheDocument();
     expect(screen.getByText("Draft PR")).toBeInTheDocument();
     expect(screen.getByText("#215")).toBeInTheDocument();
-    expect(screen.getAllByText("Idle")).toHaveLength(1);
+    expect(screen.getAllByRole("img", { name: "Idle" })).toHaveLength(3);
+    expect(screen.getByText("1 ready")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: LAUNCH }));
     advance(3200);
@@ -197,7 +209,9 @@ describe("McpDemo in the shared world", () => {
     advance(600);
     expect(within(terminal()).getByText("(until, refs: [run:my-saas-app/e51a…])")).toBeInTheDocument();
     advance(2600);
-    expect(within(terminal()).getByText("run:my-saas-app/e51a… is Ready for review.")).toBeInTheDocument();
+    // A finished run reads Done and names the delivery it produced.
+    expect(within(terminal()).getByText("run:my-saas-app/e51a… is Done.")).toBeInTheDocument();
+    expect(within(terminal()).getByText("delivery: delivery:my-saas-app/c3e7…, deliveryStatus: on_review")).toBeInTheDocument();
     expect(worldRuns()[144].state).toBe("review");
 
     advance(2500);
@@ -219,8 +233,11 @@ describe("McpDemo in the shared world", () => {
         <WorldProbe />
       </DemoWorldProvider>,
     );
-    expect(screen.getByText("Merged")).toBeInTheDocument();
-    expect(screen.getByText("Running")).toBeInTheDocument();
+    // A merged delivery left its rail idle and empty; the running one shows its live line.
+    expect(screen.getAllByRole("img", { name: "Idle" })).toHaveLength(2);
+    expect(screen.queryByTitle(/^#142 /)).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Running" })).toBeInTheDocument();
+    expect(screen.getByText("1 running")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: INBOX }));
     advance(4500);
@@ -258,8 +275,8 @@ describe("McpDemo in Spanish", () => {
       </I18nProvider>,
     );
     const chip = await screen.findByRole("button", { name: "Lanza las specs listas y avísame" });
-    expect(screen.getAllByText("Inactivo")).toHaveLength(3);
-    expect(screen.getByText("Inicio de sesión con Google + tema del sistema")).toBeInTheDocument();
+    expect(screen.getAllByRole("img", { name: "Inactivo" })).toHaveLength(3);
+    expect(screen.getByTitle("#142 Inicio de sesión con Google + tema del sistema")).toBeInTheDocument();
     expect(screen.getByLabelText("Prompt para Claude Code")).toBeInTheDocument();
 
     vi.useFakeTimers();
@@ -273,7 +290,7 @@ describe("McpDemo in Spanish", () => {
       expect(within(out).getByText(/Lanza 3 rail\(s\) con sus propios ajustes\. Inicia trabajo de IA que cuesta dinero\. .* ¿Adelante\?/)).toBeInTheDocument();
       expect(within(out).getByText("Sí, adelante")).toBeInTheDocument();
       expect(within(out).getByText(/Se iniciaron 3 ejecución\(es\)/)).toBeInTheDocument();
-      expect(screen.getAllByText("En ejecución").length).toBeGreaterThan(0);
+      expect(screen.getAllByRole("img", { name: "En ejecución" }).length).toBeGreaterThan(0);
       advance(600);
       // Only the session's first call sets the language.
       expect(within(out).getByText("(until, refs: [run:my-saas-app/8f3c…, +2])")).toBeInTheDocument();

@@ -1,12 +1,17 @@
+import { useId } from "react";
 import type { ComponentType, ReactNode } from "react";
 import {
   BarChart3,
   BookOpen,
+  Briefcase,
   ChevronDown,
   Columns3,
+  FileCode2,
   FolderOpen,
+  Globe,
   Inbox,
   LayoutGrid,
+  ListChecks,
   ListFilter,
   MessageSquare,
   MessagesSquare,
@@ -17,6 +22,7 @@ import {
   Search,
   Settings,
   Smartphone,
+  TerminalSquare,
   Workflow,
 } from "lucide-react";
 import { en, loaders, type ChromeText } from "@/components/demos/i18n/chrome";
@@ -48,9 +54,36 @@ export interface AppWindowProps {
    * tech (its decorative rows stay hidden) and the slot scrolls on its own.
    */
   projects?: ReactNode;
+  /**
+   * The right "On workspace" sidebar of Mission mode (desktop
+   * `AgentWorkspaceSidebar`): Jobs, Specs, Analytics, Browser, Terminal, Files.
+   * It is toggled from the title bar's right-sidebar button. Tools with a
+   * handler in `onTool` are real buttons; the others are drawn as the app shows
+   * them and stay inert.
+   */
+  workspace?: WorkspaceSidebarProps;
   className?: string;
   children: ReactNode;
 }
+
+export type WorkspaceTool = "jobs" | "specs" | "analytics" | "browser" | "terminal" | "files";
+
+export interface WorkspaceSidebarProps {
+  open: boolean;
+  onToggle: () => void;
+  /** The tool whose pane is open, if any. */
+  active?: WorkspaceTool | null;
+  onTool?: Partial<Record<WorkspaceTool, () => void>>;
+}
+
+const WORKSPACE_TOOLS: readonly (readonly [WorkspaceTool, keyof ChromeText, ComponentType<{ className?: string }>])[] = [
+  ["jobs", "workspaceJobs", Briefcase],
+  ["specs", "workspaceSpecs", ListChecks],
+  ["analytics", "workspaceAnalytics", BarChart3],
+  ["browser", "workspaceBrowser", Globe],
+  ["terminal", "workspaceTerminal", TerminalSquare],
+  ["files", "workspaceFiles", FileCode2],
+];
 
 /** Title-bar tools, in the desktop's order: Live board, Analytics, Companion, Docs, Settings. */
 const SHELL_TOOLS: readonly (readonly [string, keyof ChromeText, ComponentType<{ className?: string }>])[] = [
@@ -71,6 +104,7 @@ export function AppWindow({
   active = null,
   mission,
   projects,
+  workspace,
   className,
   children,
 }: AppWindowProps) {
@@ -79,7 +113,7 @@ export function AppWindow({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[14px] border border-app-line/15 bg-app-bg text-app-fg shadow-glow-brand",
+        "app-replica relative overflow-hidden rounded-[14px] border border-app-line/10 bg-app-bg text-app-fg shadow-glow-brand",
         "font-[system-ui] antialiased",
         className,
       )}
@@ -117,17 +151,65 @@ export function AppWindow({
             <span title={t.toolInbox} className={cn(tool, "ml-1")}>
               <Inbox className="h-3.5 w-3.5" />
             </span>
-            {view === "board" && (
+            {view === "board" && !workspace && (
               <span className={tool}>
                 <PanelRight className="h-3.5 w-3.5" />
               </span>
             )}
           </span>
         )}
+        {!bare && workspace && (
+          <button
+            type="button"
+            onClick={workspace.onToggle}
+            aria-pressed={workspace.open}
+            aria-label={workspace.open ? t.rightSidebarHide : t.rightSidebarShow}
+            title={workspace.open ? t.rightSidebarHide : t.rightSidebarShow}
+            className={cn(
+              tool,
+              "relative z-10 -ml-1.5 -mr-1 transition-colors hover:bg-app-segment hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70",
+              "hidden md:flex",
+              workspace.open && "text-app-fg",
+            )}
+          >
+            <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
       <div className="flex min-h-0">
         {!bare && <AppSidebar t={t} view={view} active={active} mission={mission} projects={projects} />}
         <div className="min-w-0 flex-1">{children}</div>
+        {!bare && workspace?.open && (
+          <aside aria-label={t.workspaceTitle} className="hidden w-[150px] shrink-0 border-l border-app-line/10 bg-app-sidebar md:block">
+            <nav aria-label={t.workspaceTitle} className="space-y-0.5 px-1.5 py-2">
+              {WORKSPACE_TOOLS.map(([id, label, Icon]) => {
+                const lit = workspace.active === id;
+                const run = workspace.onTool?.[id];
+                const row = cn(
+                  "flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-[12px] transition-colors",
+                  lit ? "bg-app-segment text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted",
+                );
+                return run ? (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={run}
+                    aria-pressed={lit}
+                    className={cn(row, "hover:bg-app-segment/50 hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-primary/70")}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t[label]}</span>
+                  </button>
+                ) : (
+                  <span key={id} className={row} aria-hidden="true">
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{t[label]}</span>
+                  </span>
+                );
+              })}
+            </nav>
+          </aside>
+        )}
       </div>
     </div>
   );
@@ -190,7 +272,7 @@ function AppSidebar({
       ] as const).map(([id, label, Icon]) => (
         <div
           key={id}
-          className={cn(row, active === id ? "bg-app-surface text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted")}
+          className={cn(row, active === id ? "bg-app-segment text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted")}
         >
           <Icon className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{t[label]}</span>
@@ -229,7 +311,7 @@ function AppSidebar({
       <div
         className={cn(
           row,
-          projectActive ? "bg-app-surface text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted",
+          projectActive ? "bg-app-segment text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted",
         )}
       >
         <FolderOpen className="h-3.5 w-3.5 shrink-0" />
@@ -286,7 +368,7 @@ const TONE: Record<Tone, { text: string; border: string; bg: string; dot: string
   review: { text: "text-app-review", border: "border-app-review/40", bg: "bg-app-review/10", dot: "bg-app-review" },
   violet: { text: "text-app-violet", border: "border-app-violet/40", bg: "bg-app-violet/10", dot: "bg-app-violet" },
   highlight: { text: "text-app-highlight", border: "border-app-highlight/40", bg: "bg-app-highlight/10", dot: "bg-app-highlight" },
-  muted: { text: "text-app-muted", border: "border-app-line/15", bg: "bg-app-line/5", dot: "bg-app-muted" },
+  muted: { text: "text-app-muted", border: "border-app-line/10", bg: "bg-app-line/5", dot: "bg-app-muted" },
 };
 
 /** Badge borders sit at 30% of the tone (desktop `badge.tsx`); neutral ones use the hairline. */
@@ -330,28 +412,80 @@ export function LiveDot({ tone, live = true, small = false }: { tone: Tone; live
   const size = small ? "h-1.5 w-1.5" : "h-2 w-2";
   return (
     <span className={cn("relative inline-flex", size)} aria-hidden="true">
-      {live && <span className={cn("absolute inset-0 rounded-full opacity-60 motion-safe:animate-ping", t.dot)} />}
+      {live && <span className={cn("absolute inset-0 hidden rounded-full motion-safe:block motion-safe:animate-[lamp-ring_2s_cubic-bezier(0.16,1,0.3,1)_infinite]", t.dot)} />}
       <span className={cn("relative inline-flex rounded-full", size, t.dot)} />
     </span>
   );
 }
 
-/** The travelling gradient pill of a running rail (desktop RailTrack). */
+/**
+ * Desktop `RailTrack`: a hairline with a gradient pill (white to the rail's
+ * violet in graphite). While running without `progress` the pill travels the
+ * line; with `progress` (0–1) it sits at that point of it.
+ */
 export function RailTrack({ running, progress, className }: { running: boolean; progress?: number; className?: string }) {
+  const determinate = progress !== undefined;
+  const pct = determinate ? Math.min(1, Math.max(0, progress)) * 100 : 0;
   return (
-    <div className={cn("relative h-1 overflow-hidden rounded-full bg-app-line/10", className)}>
-      {progress !== undefined && (
+    <div className={cn("relative h-3 w-full min-w-8 [container-type:inline-size]", className)}>
+      <div className="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 bg-app-line/10" aria-hidden="true" />
+      {determinate && (
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-app-rail to-app-violet transition-[width] duration-500"
-          style={{ width: `${Math.round(progress * 100)}%` }}
+          aria-hidden="true"
+          className="absolute top-1/2 h-1.5 w-8 -translate-y-1/2 rounded-full bg-gradient-to-r from-app-primary to-app-violet transition-[left] duration-200 ease-out"
+          style={{ left: `calc(${pct}% - ${pct / 100} * 2rem)` }}
         />
       )}
-      {running && progress === undefined && (
-        <div className="absolute inset-0 motion-safe:animate-[demo-rail-x_1.6s_cubic-bezier(0.22,0.9,0.25,1)_infinite]">
-          <div className="h-full w-10 rounded-full bg-gradient-to-r from-app-rail to-app-violet" />
-        </div>
+      {running && !determinate && (
+        <div
+          aria-hidden="true"
+          className="absolute left-0 top-1/2 -mt-[3px] h-1.5 w-8 rounded-full bg-gradient-to-r from-app-primary to-app-violet motion-safe:animate-[rail-travel_1.6s_cubic-bezier(0.22,0.9,0.25,1)_infinite]"
+        />
       )}
     </div>
+  );
+}
+
+export type RailMarkState = "idle" | "travel" | "arrive";
+
+/**
+ * Desktop `RailMark`, the Specrails mark inside the app: the spec pill with an
+ * arrow cut through it in negative space, flat in the foreground colour. At
+ * 28px or less it switches to the heavier geometry so the cut stays legible.
+ * `travel` loops the arrow through the pill; `arrive` runs it once into rest.
+ */
+export function RailMark({ size = 48, state = "idle", className }: { size?: number; state?: RailMarkState; className?: string }) {
+  const id = useId().replace(/:/g, "");
+  const maskId = `railmark-cut-${id}`;
+  const small = size <= 28;
+  const pill = small ? { y: 201, height: 112, rx: 56 } : { y: 217, height: 80, rx: 40 };
+  return (
+    <svg
+      viewBox="64 197 384 120"
+      width={size}
+      height={Math.round((size * 120) / 384)}
+      aria-hidden="true"
+      focusable="false"
+      data-state={state}
+      className={cn("shrink-0", className)}
+    >
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="64" y="197" width="384" height="120">
+          <rect x="80" y={pill.y} width="352" height={pill.height} rx={pill.rx} fill="#fff" />
+          <polyline
+            className={cn(
+              state === "travel" && "motion-safe:animate-[mark-travel_3.4s_linear_infinite]",
+              state === "arrive" && "motion-safe:animate-[mark-arrive_640ms_cubic-bezier(0.22,0.9,0.25,1)_forwards]",
+            )}
+            points="222,177 302,257 222,337"
+            fill="none"
+            stroke="#000"
+            strokeWidth={small ? 44 : 28}
+          />
+        </mask>
+      </defs>
+      <rect x="80" y={pill.y} width="352" height={pill.height} rx={pill.rx} className="fill-app-fg" mask={`url(#${maskId})`} />
+    </svg>
   );
 }
 
@@ -370,7 +504,7 @@ export function AppButton({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:cursor-not-allowed disabled:opacity-50",
         variant === "primary" && "bg-app-primary text-app-bg hover:bg-app-primary/90",
         variant === "outline" && "border border-app-line/10 text-app-fg hover:bg-app-surface",
-        variant === "ghost" && "text-app-muted hover:bg-app-line/5 hover:text-app-fg",
+        variant === "ghost" && "text-app-fg hover:bg-app-segment",
         className,
       )}
       {...props}

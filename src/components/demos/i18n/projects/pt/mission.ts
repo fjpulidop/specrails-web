@@ -3,7 +3,6 @@ import type { ProjectsMissionText } from "@/components/demos/i18n/projects/en/mi
 const mission: ProjectsMissionText = {
   missionTitle: "Checkout para a loja",
   missionMessage: "Adicione o checkout à loja: a loja web e a API precisam ambas de alterações.",
-  missionHome: "Início",
   missionConversation: "Conversa da missão",
   missionMessageLabel: "Escrever ao agente",
   missionReplyPlaceholder: "Responda, ou use @ para referenciar…",
@@ -47,6 +46,9 @@ const mission: ProjectsMissionText = {
   intentExploreHint: "Construa em conjunto numa sessão Intent isolada; a spec resulta do que construírem.",
   intentDelegate: "Delegar",
   intentDelegateHint: "O agente escreve a spec a partir deste intent para rever e depois um rail constrói-a.",
+  intentReadingConfirmed: "Leitura confirmada",
+  intentInIntent: "Esta missão está a explorar no seu branch Intent. Continue na barra de execução.",
+  intentDelegateReply: "Escreve a spec a partir deste intent para eu rever.",
   // Sample content, translated for the site.
   sampleSearch1: "A procurar neste computador…",
   sampleSearch1Done: "Encontrei shop-web neste computador",
@@ -67,6 +69,7 @@ const mission: ProjectsMissionText = {
   sampleAgentReply: "Anotado. Vou ter isso em conta ao longo do trabalho.",
   sampleProblem: "Os clientes conseguem encher o carrinho mas não pagar: a loja não tem checkout e a API não tem encomendas.",
   sampleOutcome: "Um cliente passa do carrinho a uma encomenda paga e confirmada sem sair da loja.",
+  sampleReading: "Os clientes devem poder pagar o carrinho sem sair da loja.",
   sampleSignal1: "Um cliente paga o carrinho e vê a confirmação da encomenda",
   sampleSignal2: "A encomenda é guardada uma só vez, mesmo que o pagamento seja repetido",
   sampleSignal3: "O stock desce quando o pagamento é confirmado",

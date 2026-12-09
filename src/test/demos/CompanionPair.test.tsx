@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanionPair } from "@/components/demos/companion/CompanionPair";
 import { deriveMirror } from "@/components/demos/companion/mirror";
 import {
+  ANSWER_SCRIPTED,
   decided,
   INITIAL_STATE,
   makeReducer,
@@ -68,7 +69,7 @@ describe("Companion mirror state", () => {
     const pr = deriveMirror(run([{ type: "push", screen: "review" }, { type: "confirmPr" }]), t);
     expect(pr).toMatchObject({ focus: "delivery", delivery: "draft", sent: { id: 1, moment: "delivery" } });
 
-    const answered = deriveMirror(run([{ type: "root", screen: "inbox" }, { type: "answer", option: "b" }]), t);
+    const answered = deriveMirror(run([{ type: "root", screen: "inbox" }, { type: "answerDraft", text: t.answerB }, { type: "answer" }]), t);
     expect(answered).toMatchObject({ focus: "inbox", question: "running", answer: t.answerB, sent: { moment: "inbox" } });
 
     const resumed = deriveMirror(run([{ type: "push", screen: "run" }, { type: "continueRun" }]), t);
@@ -99,7 +100,7 @@ describe("Companion mirror state", () => {
   });
 
   it("numbers every decision so each one travels once", () => {
-    const s = run([{ type: "confirmPr" }, { type: "answer", option: "a" }, { type: "continueRun" }]);
+    const s = run([{ type: "confirmPr" }, { type: "answerDraft", text: ANSWER_SCRIPTED }, { type: "answer" }, { type: "continueRun" }]);
     expect(s.sent).toEqual({ id: 3, moment: "recover" });
   });
 });
@@ -117,7 +118,7 @@ describe("Companion moments", () => {
   });
 
   it("a trigger puts a decision already made back, so it can be made again", () => {
-    const done = run([{ type: "confirmPr" }, { type: "answer", option: "a" }, { type: "continueRun" }]);
+    const done = run([{ type: "confirmPr" }, { type: "answerDraft", text: ANSWER_SCRIPTED }, { type: "answer" }, { type: "continueRun" }]);
     for (const moment of ["delivery", "inbox", "recover"] as const) {
       expect(decided(done, moment), moment).toBe(true);
       const again = run([{ type: "jump", moment }], done);
@@ -162,7 +163,7 @@ describe("CompanionPair", () => {
     const { phone, desktop, trigger } = renderPair();
     fireEvent.click(trigger(0));
     fireEvent.click(phone.getByRole("button", { name: t.createPr }));
-    fireEvent.click(within(phone.getByRole("dialog", { name: t.confirmPrTitle })).getByRole("button", { name: t.createPr }));
+    fireEvent.click(within(phone.getByRole("dialog", { name: t.confirmPrTitle })).getByRole("button", { name: t.confirmYes }));
     expect(desktop.getByText("Draft PR")).toBeInTheDocument();
     expect(desktop.getByText("Publish")).toBeInTheDocument();
     expect(desktop.queryByText("Create PR")).toBeNull();
@@ -176,7 +177,10 @@ describe("CompanionPair", () => {
     fireEvent.click(phone.getByRole("button", { name: t.answer }));
     const sheet = within(phone.getByRole("dialog", { name: "Add dark mode toggle · #12" }));
     expect(sheet.getByText(t.questionText)).toBeInTheDocument();
-    fireEvent.click(sheet.getByRole("button", { name: t.answerA }));
+    // The app's answer sheet: the person's own words, then Send.
+    expect(sheet.getByRole("button", { name: t.sendAnswer })).toBeDisabled();
+    fireEvent.change(sheet.getByRole("textbox", { name: t.yourAnswer }), { target: { value: t.answerA } });
+    fireEvent.click(sheet.getByRole("button", { name: t.sendAnswer }));
 
     expect(desktop.queryByText("Waiting for your answer")).toBeNull();
     expect(desktop.getByText("Running")).toBeInTheDocument();
@@ -189,9 +193,14 @@ describe("CompanionPair", () => {
     const { phone, trigger } = renderPair();
     fireEvent.click(trigger(1));
     fireEvent.click(phone.getByRole("button", { name: t.answer }));
-    fireEvent.click(phone.getByRole("button", { name: t.answerB }));
+    fireEvent.change(phone.getByRole("textbox", { name: t.yourAnswer }), { target: { value: t.answerB } });
+    fireEvent.click(phone.getByRole("button", { name: t.sendAnswer }));
     fireEvent.click(phone.getByRole("button", { name: t.createDraftPr }));
-    fireEvent.click(within(phone.getByRole("dialog", { name: t.confirmPrTitle })).getByRole("button", { name: t.createPr }));
+    // The inbox's one-tap action asks in its own words and reports with a toast.
+    const confirm = within(phone.getByRole("dialog", { name: t.draftPrTitle }));
+    expect(confirm.getByText(t.draftPrBody)).toBeInTheDocument();
+    fireEvent.click(confirm.getByRole("button", { name: t.confirmYes }));
+    expect(phone.getByRole("status")).toHaveTextContent(t.prCreated);
     expect(phone.getByText(t.allClear)).toBeInTheDocument();
   });
 
@@ -200,7 +209,9 @@ describe("CompanionPair", () => {
     fireEvent.click(trigger(2));
     expect(phone.getByText(t.queued)).toBeInTheDocument();
     expect(desktop.queryByText(t.queuedText)).toBeNull();
-    fireEvent.click(phone.getByRole("button", { name: t.steerNow }));
+    // A tap on the waiting bubble offers edit, steer now or remove.
+    fireEvent.click(phone.getByRole("button", { name: t.queuedText }));
+    fireEvent.click(within(phone.getByRole("dialog", { name: t.queued })).getByRole("button", { name: t.steerNow }));
     expect(desktop.getByText(t.queuedText)).toBeInTheDocument();
     advance(1200);
     advance(2500);

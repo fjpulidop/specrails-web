@@ -207,8 +207,10 @@ describe("ProjectsDemo", () => {
     until(() => !!screen.queryByRole("region", { name: "Intent" }));
     const intent = screen.getByRole("region", { name: "Intent" });
     fireEvent.click(within(intent).getByRole("button", { name: /Explore/ }));
-    expect(within(intent).getByRole("button", { name: /Explore/ })).toHaveAttribute("aria-pressed", "true");
-    expect(within(intent).getByRole("button", { name: /Delegate/ })).toBeDisabled();
+    // In Intent the choice leaves the card, as in the app: no chosen look, no Delegate.
+    expect(within(intent).getByText(/exploring on its Intent branch/)).toBeInTheDocument();
+    expect(within(intent).queryByRole("button", { name: /Explore/ })).not.toBeInTheDocument();
+    expect(within(intent).queryByRole("button", { name: /Delegate/ })).not.toBeInTheDocument();
     expect(screen.getByText(/Opening an Intent session/)).toBeInTheDocument();
   });
 

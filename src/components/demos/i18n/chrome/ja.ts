@@ -36,6 +36,15 @@ const ja: ChromeText = {
   gitDirty: "未コミットの変更あり",
   contextUsed: "使用中のコンテキスト: {{percent}}%",
   effortMedium: "中",
+  workspaceTitle: "ワークスペース",
+  workspaceJobs: "ジョブ",
+  workspaceSpecs: "スペック",
+  workspaceAnalytics: "アナリティクス",
+  workspaceBrowser: "ブラウザ",
+  workspaceTerminal: "ターミナル",
+  workspaceFiles: "ファイル",
+  rightSidebarShow: "右サイドバーを表示",
+  rightSidebarHide: "右サイドバーを隠す",
 };
 
 export default ja;

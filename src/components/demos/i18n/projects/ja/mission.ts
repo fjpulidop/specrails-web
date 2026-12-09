@@ -3,7 +3,6 @@ import type { ProjectsMissionText } from "@/components/demos/i18n/projects/en/mi
 const mission: ProjectsMissionText = {
   missionTitle: "ショップのチェックアウト",
   missionMessage: "ショップにチェックアウトを追加してください。Web ストアフロントと API の両方に変更が必要です。",
-  missionHome: "ホーム",
   missionConversation: "ミッションの会話",
   missionMessageLabel: "エージェントにメッセージ",
   missionReplyPlaceholder: "返信、または @ で参照…",
@@ -47,6 +46,9 @@ const mission: ProjectsMissionText = {
   intentExploreHint: "隔離された Intent セッションで一緒に作ります。spec は作ったものから生まれます。",
   intentDelegate: "委任する",
   intentDelegateHint: "エージェントがこの Intent から spec を書き、あなたがレビューした後にレールが実装します。",
+  intentReadingConfirmed: "解釈を確認済み",
+  intentInIntent: "このミッションは Intent ブランチで探索中です。実行ストリップで続けてください。",
+  intentDelegateReply: "この intent から spec を書いてください。確認します。",
   // Sample content, translated for the site.
   sampleSearch1: "このコンピューターを探しています…",
   sampleSearch1Done: "このコンピューターで shop-web を見つけました",
@@ -67,6 +69,7 @@ const mission: ProjectsMissionText = {
   sampleAgentReply: "承知しました。進めるうえで念頭に置いておきます。",
   sampleProblem: "買い物客はカートに商品を入れられますが、支払いができません。ストアフロントにチェックアウトがなく、API に注文がありません。",
   sampleOutcome: "買い物客がショップを離れずに、カートから支払い済みで確定した注文まで進めます。",
+  sampleReading: "買い物客がショップを離れずにカートの支払いを済ませられるようにする。",
   sampleSignal1: "買い物客がカートの支払いを済ませ、注文確認が表示される",
   sampleSignal2: "支払いを再試行しても、注文は 1 回だけ保存される",
   sampleSignal3: "支払いが確定すると在庫が減る",

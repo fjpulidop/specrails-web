@@ -8,7 +8,7 @@ import type { DemoStep } from "@/hooks/useScriptedDemo";
  */
 
 export type ScreenId = "home" | "inbox" | "mission" | "board" | "analytics" | "review" | "jobs" | "run";
-export type SheetId = "confirmPr" | "answer" | "missionActions" | "options" | null;
+export type SheetId = "confirmPr" | "answer" | "queued" | "missionActions" | "options" | null;
 export type ToastKey = "prCreated" | "answerSent" | "notInReplica";
 /** The four things the section is about: each is a phone screen and a row on the Desktop mirror. */
 export type MomentId = "delivery" | "inbox" | "mission" | "recover";
@@ -47,8 +47,10 @@ export interface DemoState {
   menu: boolean;
   sheet: SheetId;
   prCreated: boolean;
-  /** The agent's question (#12): which option the visitor answered with. */
-  answer: "a" | "b" | null;
+  /** The agent's question (#12): the answer that was sent (`ANSWER_SCRIPTED` stands for the tour's own). */
+  answer: string | null;
+  /** What is typed in the answer sheet. */
+  answerDraft: string;
   /** Last decision that left the phone for Desktop (drives the link between the two devices). */
   sent: { id: number; moment: MomentId } | null;
   diffOpen: boolean;
@@ -66,6 +68,9 @@ export interface DemoState {
   ended: boolean;
   seq: number;
 }
+
+/** The tour's own answer and the message it queues: the copy fills them in. */
+export const ANSWER_SCRIPTED = "__answer__";
 
 export const INITIAL_MISSION: MissionState = {
   working: true,
@@ -85,6 +90,7 @@ export const INITIAL_STATE: DemoState = {
   sheet: null,
   prCreated: false,
   answer: null,
+  answerDraft: "",
   sent: null,
   diffOpen: false,
   boardTab: "specs",
@@ -109,7 +115,8 @@ export type DemoAction =
   | { type: "sheet"; sheet: SheetId }
   | { type: "toggleDiff" }
   | { type: "confirmPr" }
-  | { type: "answer"; option: "a" | "b" }
+  | { type: "answerDraft"; text: string }
+  | { type: "answer" }
   | { type: "jump"; moment: MomentId }
   | { type: "boardTab"; tab: "specs" | "rails" }
   | { type: "runTab"; tab: "summary" | "log" }
@@ -192,7 +199,7 @@ function jump(s: DemoState, moment: MomentId): DemoState {
     case "delivery":
       return go({ ...base, prCreated: false, diffOpen: false }, "review", "push");
     case "inbox":
-      return go({ ...base, answer: null }, "inbox", "root");
+      return go({ ...base, answer: null, answerDraft: "" }, "inbox", "root");
     case "mission":
       return go({ ...base, mission: { ...INITIAL_MISSION, queued: { key: "queuedText" } } }, "mission", "root");
     case "recover":
@@ -233,13 +240,18 @@ export function reducer(s: DemoState, a: DemoAction): DemoState {
         sent: sent(s, "delivery"),
         sheet: null,
         pointer: null,
-        toast: { id: s.seq + 1, key: "prCreated" },
+        // From the inbox the outcome is a toast; a delivery says it on its own decision dock.
+        toast: current(s) === "inbox" ? { id: s.seq + 1, key: "prCreated" } : null,
         seq: s.seq + 1,
       };
+    case "answerDraft":
+      return { ...s, answerDraft: a.text, pointer: null };
     case "answer":
+      if (!s.answerDraft.trim()) return { ...s, pointer: null };
       return {
         ...s,
-        answer: a.option,
+        answer: s.answerDraft.trim(),
+        answerDraft: "",
         sent: sent(s, "inbox"),
         sheet: null,
         pointer: null,
@@ -290,12 +302,13 @@ export function reducer(s: DemoState, a: DemoAction): DemoState {
           turns: [...m.turns, { id: ++turnId, role: "user", ...m.queued }],
         })),
         sent: sent(s, "mission"),
+        sheet: null,
         pointer: null,
       };
     case "removeQueued":
-      return withMission(s, (m) => ({ ...m, queued: null }));
+      return { ...withMission(s, (m) => ({ ...m, queued: null })), sheet: null };
     case "editQueued":
-      return withMission(s, (m) => ({ ...m, queued: null, draft: m.queued?.text ?? "__queued__" }));
+      return { ...withMission(s, (m) => ({ ...m, queued: null, draft: m.queued?.text ?? "__queued__" })), sheet: null };
     case "stop":
       return withMission(s, (m) => ({ ...m, working: false, stream: null }));
     case "startStream": {
@@ -364,7 +377,7 @@ export function makeReducer(replyLength: (key: "replyA" | "replyB" | "replyC") =
  * The tour, ~44 s: Needs you → a ready review → what changed → Create the
  * pull request (confirmation) → back → the agent's question, answered from the
  * inbox → menu → a mission working: a message is queued, then steers the turn,
- * the reply streams and the Implementation card turns ready → Board → project
+ * (a tap on the waiting bubble offers edit, steer now or remove), the reply streams and the Implementation card turns ready → Board → project
  * options → Jobs → a failed run → Continue → swipe Back to Jobs, the Board and
  * the mission. Then it loops. Every decision also lands on the Desktop mirror.
  */
@@ -383,8 +396,10 @@ const T: [number, DemoAction][] = [
   [11600, { type: "root", screen: "inbox" }],
   [12800, { type: "point", target: "answer" }],
   [13200, { type: "sheet", sheet: "answer" }],
-  [14600, { type: "point", target: "answer-a" }],
-  [15000, { type: "answer", option: "a" }],
+  [13900, { type: "point", target: "answer-field" }],
+  [14200, { type: "answerDraft", text: ANSWER_SCRIPTED }],
+  [14800, { type: "point", target: "answer-send" }],
+  [15200, { type: "answer" }],
   [17000, { type: "point", target: "menu-button" }],
   [17400, { type: "menu", open: true }],
   [18500, { type: "point", target: "recent-0" }],
@@ -395,8 +410,10 @@ const T: [number, DemoAction][] = [
   [21600, { type: "draft", text: "__queued__" }],
   [22200, { type: "point", target: "send" }],
   [22600, { type: "send" }],
-  [24000, { type: "point", target: "steer-now" }],
-  [24400, { type: "steerNow" }],
+  [23600, { type: "point", target: "queued" }],
+  [24000, { type: "sheet", sheet: "queued" }],
+  [24800, { type: "point", target: "steer-now" }],
+  [25200, { type: "steerNow" }],
   [30000, { type: "point", target: "section-board" }],
   [30400, { type: "root", screen: "board" }],
   [31600, { type: "point", target: "project-options" }],

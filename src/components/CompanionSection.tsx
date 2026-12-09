@@ -74,31 +74,31 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
       aria-labelledby="companion-heading"
       className={
         standalone
-          ? "relative mx-auto max-w-6xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40"
-          : "relative mx-auto max-w-6xl scroll-mt-24 py-20 sm:py-28"
+          ? "relative mx-auto max-w-6xl px-5 pb-20 pt-28 sm:px-8 sm:pt-36 xl:px-0 short:pt-[6.5rem]"
+          : "relative mx-auto max-w-6xl scroll-mt-12 py-20 sm:py-24 short:scroll-mt-6 short:py-20"
       }
     >
       {/* Phone width: the pitch, then the replica (the hero), then the links. From lg: pitch and links beside it. */}
-      <div className="grid gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,39rem)] lg:gap-x-10 lg:gap-y-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,43.5rem)] xl:gap-x-14">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
-          <p className="mb-6 flex items-center gap-2.5 text-sm font-medium text-foreground">
+      <div className="grid gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,39rem)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,43.5rem)] xl:gap-x-14">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <p className="mb-6 flex items-center short:mb-4 gap-2.5 text-sm font-medium text-foreground">
             <SpecrailsLogo height={13} className="text-foreground" />
             <span>Companion</span>
           </p>
           <Heading
             id="companion-heading"
-            className="text-balance max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-4xl xl:text-5xl"
+            className="text-balance max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-4xl xl:text-5xl short:text-[2.5rem] short:leading-[1.12]"
           >
             {c.companionTitle}
           </Heading>
-          <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">
+          <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground short:mt-5 short:text-[15px]">
             {c.companionBody}
           </p>
           <p className="mt-4 max-w-xl text-pretty text-base font-medium text-foreground">{companion.caption}</p>
         </div>
 
         <CompanionPair
-          className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center"
+          className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
           labels={{
             phone: demo.phoneLabel,
             desktop: demo.desktopLabel,
@@ -112,7 +112,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
           tries={companion.moments.map((moment, index) => ({ title: moment.title, line: companion.tries[index] }))}
         />
 
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-8">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-8 short:mt-6">
           <div className="flex flex-wrap gap-3">
             <Button asChild className="h-12 rounded-full px-6">
               <a href="/companion-app/">

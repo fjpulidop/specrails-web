@@ -1,21 +1,19 @@
 import { useRef, useState, type ReactNode } from "react";
 import {
-  Check,
+  CheckCircle2,
   Eye,
   ExternalLink,
   FolderOpen,
   GitBranch,
   GitPullRequest,
-  LoaderCircle,
+  MessageCircleQuestion,
   MessagesSquare,
-  PauseCircle,
   Play,
   Smartphone,
-  Sparkles,
   Workflow,
-  X,
+  XCircle,
 } from "lucide-react";
-import { AppWindow, LiveDot, RailTrack, StatusPill, type Tone } from "@/components/demos/AppFrame";
+import { AppWindow, LiveDot, RailMark, RailTrack, StatusPill, type Tone } from "@/components/demos/AppFrame";
 import { en, loaders } from "@/components/demos/i18n/companion-mirror";
 import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -31,13 +29,22 @@ import { MISSION_TITLE, PR_ID, PROJECT } from "./screens";
  * derives from the phone replica's state, so a tap on the phone is a change
  * on Desktop. The window's chrome uses the Desktop client's own strings in the
  * site's language; what people wrote (messages, the question) follows the phone.
+ *
+ * Every state is drawn in the Desktop's run-state vocabulary (components/ui/
+ * run-state): running is the info lamp (a LiveDot, never a spinner), a question
+ * is `needs-input` (the white primary with its glyph), a delivery to decide is
+ * `review`, a failure is the destructive XCircle. Pills and buttons are the
+ * compact `RailPrDecisionStrip` ones.
  */
 
 const SWAP = "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-300";
-const pill = "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium";
-const chipPrimary = "inline-flex shrink-0 items-center gap-1 rounded-md bg-app-primary px-2 py-0.5 text-[11px] font-medium text-app-bg";
-const chipOutline =
-  "inline-flex shrink-0 items-center gap-1 rounded-md border border-app-line/15 px-2 py-0.5 text-[11px] font-medium text-app-muted";
+/** `pillBase` (compact): caption type in a hairline pill, no fill. */
+const pill = "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-medium leading-4";
+/** `primaryBtn` / `secondaryBtn` (compact): label type on the 6px control radius. */
+const button = "inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium leading-4";
+const chipPrimary = cn(button, "bg-app-primary text-app-bg");
+const chipOutline = cn(button, "border border-app-line/10 text-app-muted");
+const glyph = "h-2.5 w-2.5 shrink-0";
 
 function Row({
   moment,
@@ -81,7 +88,7 @@ function Row({
         )}
         aria-hidden="true"
       />
-      <span ref={flash} className="pointer-events-none absolute inset-0 bg-app-info/15 opacity-0" aria-hidden="true" />
+      <span ref={flash} className="pointer-events-none absolute inset-0 bg-app-line/10 opacity-0" aria-hidden="true" />
       <div className="relative">
         <p className="flex h-5 min-w-0 items-center gap-2 text-xs">
           {lead}
@@ -90,7 +97,7 @@ function Row({
           {mirror.decided[moment] ? (
             <span
               className={cn(
-                "inline-flex shrink-0 items-center gap-1 rounded-full border border-app-info/30 px-1.5 py-0.5 text-[10px] font-medium leading-none text-app-info",
+                "inline-flex shrink-0 items-center gap-1 rounded-full border border-app-line/10 px-1.5 py-0.5 text-[11px] font-medium leading-none text-app-muted",
                 "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 motion-safe:duration-300",
               )}
             >
@@ -108,14 +115,18 @@ function Row({
 /** Second line of a row: its state, at a fixed height so a change never moves the layout. */
 function Line({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
   return (
-    <div key={id} className={cn("mt-1.5 flex h-6 min-w-0 items-center gap-1.5 overflow-hidden", SWAP, className)}>
+    <div key={id} className={cn("mt-1.5 flex h-[26px] min-w-0 items-center gap-1 overflow-hidden", SWAP, className)}>
       {children}
     </div>
   );
 }
 
-function Lamp({ tone, live }: { tone: Tone | "idle"; live?: boolean }) {
+/** `RunStateDot`: a hollow ring while idle, the ringed primary lamp for a question, else the state's lamp. */
+function Lamp({ tone, live }: { tone: Tone | "idle" | "needs-input"; live?: boolean }) {
   if (tone === "idle") return <span className="h-1.5 w-1.5 shrink-0 rounded-full border border-app-muted" aria-hidden="true" />;
+  if (tone === "needs-input") {
+    return <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-app-primary ring-2 ring-app-primary/20" aria-hidden="true" />;
+  }
   return (
     <span className="inline-flex shrink-0 items-center">
       <LiveDot tone={tone} live={live} small />
@@ -127,11 +138,11 @@ function Step({ name, state }: { name: string; state: "done" | "failed" | "runni
   return (
     <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-app-muted">
       {state === "done" ? (
-        <Check className="h-3 w-3 text-app-success" aria-hidden="true" />
+        <CheckCircle2 className="h-3 w-3 text-app-success" aria-hidden="true" />
       ) : state === "failed" ? (
-        <X className="h-3 w-3 text-app-danger" aria-hidden="true" />
+        <XCircle className="h-3 w-3 text-app-danger" aria-hidden="true" />
       ) : (
-        <LoaderCircle className="h-3 w-3 text-app-info motion-safe:animate-spin" aria-hidden="true" />
+        <LiveDot tone="info" small />
       )}
       <span className={cn(state === "failed" && "text-app-danger", state === "running" && "text-app-info")}>{name}</span>
     </span>
@@ -140,7 +151,7 @@ function Step({ name, state }: { name: string; state: "done" | "failed" | "runni
 
 const LAMP_TONE: Record<MomentId, (mirror: MirrorState) => Tone> = {
   delivery: () => "review",
-  inbox: (mirror) => (mirror.question === "waiting" ? "warning" : "info"),
+  inbox: (mirror) => (mirror.question === "waiting" ? "primary" : "info"),
   mission: (mirror) => (mirror.mission.state === "ready" ? "review" : mirror.mission.state === "working" ? "info" : "muted"),
   recover: (mirror) => (mirror.run === "failed" ? "danger" : "info"),
 };
@@ -190,29 +201,29 @@ export function DesktopMirror({ mirror, label, fromPhone, className }: DesktopMi
             {mirror.delivery === "review" ? (
               <Line id="review">
                 <span className={cn(pill, "border-app-review/30 text-app-review")}>
-                  <GitBranch className="h-3 w-3" aria-hidden="true" />
+                  <GitBranch className={glyph} aria-hidden="true" />
                   <span className="tabular-nums">#14</span>
                   <span aria-hidden="true">·</span>
                   {d.readyForReview}
                 </span>
-                <span className="hidden shrink-0 items-center gap-1 rounded-md border border-app-primary/40 bg-app-primary/10 px-2 py-0.5 text-[11px] font-medium text-app-primary xl:inline-flex">
-                  <Eye className="h-3 w-3" aria-hidden="true" /> {d.review}
+                <span className={cn(button, "hidden border border-app-primary/40 bg-app-primary/10 text-app-primary xl:inline-flex")}>
+                  <Eye className={glyph} aria-hidden="true" /> {d.review}
                 </span>
                 <span className={chipOutline}>
-                  <GitPullRequest className="h-3 w-3" aria-hidden="true" /> {d.createPr}
+                  <GitPullRequest className={glyph} aria-hidden="true" /> {d.createPr}
                 </span>
               </Line>
             ) : (
               <Line id="draft">
                 <span className={cn(pill, "border-app-review/30 text-app-review")}>
-                  <GitPullRequest className="h-3 w-3" aria-hidden="true" />
+                  <GitPullRequest className={glyph} aria-hidden="true" />
                   <span className="tabular-nums">#14</span>
                   <span aria-hidden="true">·</span>
                   {d.draftPr}
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-app-info/30 bg-app-info/10 px-1.5 py-0.5 font-mono text-[11px] text-app-info">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-app-info/30 bg-app-info/10 px-1 py-0.5 font-mono text-[11px] leading-4 text-app-info">
                   #{PR_ID}
-                  <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                  <ExternalLink className="h-2 w-2" aria-hidden="true" />
                 </span>
                 <span className={chipPrimary}>{d.publish}</span>
               </Line>
@@ -222,14 +233,14 @@ export function DesktopMirror({ mirror, label, fromPhone, className }: DesktopMi
           <Row
             moment="inbox"
             {...row}
-            lead={<Lamp tone={mirror.question === "waiting" ? "warning" : "info"} live={mirror.question === "running" && !reducedMotion} />}
+            lead={<Lamp tone={mirror.question === "waiting" ? "needs-input" : "info"} live={mirror.question === "running" && !reducedMotion} />}
             name={fmt(d.railName, { n: 3 })}
             detail="Add dark mode toggle"
           >
             {mirror.question === "waiting" ? (
               <Line id="waiting">
-                <span className={cn(pill, "border-app-warning/30 text-app-warning")}>
-                  <PauseCircle className="h-3 w-3" aria-hidden="true" />
+                <span className={cn(pill, "border-app-primary/30 text-app-primary")}>
+                  <MessageCircleQuestion className={glyph} aria-hidden="true" />
                   <span className="tabular-nums">#12</span>
                   <span aria-hidden="true">·</span>
                   {d.waitingAnswer}
@@ -238,11 +249,12 @@ export function DesktopMirror({ mirror, label, fromPhone, className }: DesktopMi
             ) : (
               <Line id="running">
                 <span className={cn(pill, "border-app-info/30 text-app-info")}>
+                  <LiveDot tone="info" live={!reducedMotion} small />
                   <span className="tabular-nums">#12</span>
                   <span aria-hidden="true">·</span>
                   {d.running}
                 </span>
-                <RailTrack running={!reducedMotion} progress={reducedMotion ? 0.45 : undefined} className="w-12 shrink-0" />
+                <RailTrack running className="w-12 shrink-0" />
                 <span className="min-w-0 truncate text-[11px] text-app-muted">{mirror.answer}</span>
               </Line>
             )}
@@ -258,20 +270,21 @@ export function DesktopMirror({ mirror, label, fromPhone, className }: DesktopMi
             <div className="mt-1.5 space-y-1 text-[11px] leading-5">
               <p key={mission.turn} className={cn("flex h-5 min-w-0 items-center gap-1.5", mission.fromPhone && "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-3 motion-safe:duration-500")}>
                 {mission.fromPhone ? (
-                  <Smartphone className="h-3 w-3 shrink-0 text-app-info" aria-hidden="true" />
+                  <Smartphone className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
                 ) : (
                   <span className="shrink-0 text-app-muted">{d.you}</span>
                 )}
                 <span className="min-w-0 truncate rounded-md bg-app-surface px-1.5 text-app-fg">{mission.user}</span>
               </p>
               <p className="flex h-5 min-w-0 items-center gap-1.5">
+                {/* The agent's turn carries the mark, travelling while it works (`AgentBubble`). */}
+                <RailMark size={20} state={mission.live && !reducedMotion ? "travel" : "idle"} />
                 {mission.state === "ready" ? (
-                  <span className={cn(pill, "border-app-review/30 py-0 text-app-review")}>{d.readyForReview}</span>
-                ) : mission.live ? (
-                  <LoaderCircle className="h-3 w-3 shrink-0 text-app-info motion-safe:animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
-                )}
+                  <span className={cn(pill, "border-app-review/30 py-0 text-app-review")}>
+                    <Eye className={glyph} aria-hidden="true" />
+                    {d.readyForReview}
+                  </span>
+                ) : null}
                 <span className="min-w-0 truncate text-app-muted">{mission.agent}</span>
               </p>
             </div>
@@ -286,21 +299,27 @@ export function DesktopMirror({ mirror, label, fromPhone, className }: DesktopMi
           >
             {mirror.run === "failed" ? (
               <Line id="failed" className="gap-2.5">
-                <span className={cn(pill, "border-app-danger/30 text-app-danger")}>{d.failed}</span>
+                <span className={cn(pill, "border-app-danger/30 text-app-danger")}>
+                  <XCircle className={glyph} aria-hidden="true" />
+                  {d.failed}
+                </span>
                 <Step name="derive" state="done" />
                 <Step name="tag" state="done" />
                 <Step name="check" state="failed" />
                 <span className={cn(chipPrimary, "ml-auto")}>
-                  <Play className="h-3 w-3" aria-hidden="true" /> {d.continue}
+                  <Play className={glyph} aria-hidden="true" /> {d.continue}
                 </span>
               </Line>
             ) : (
               <Line id="resumed" className="gap-2.5">
-                <span className={cn(pill, "border-app-info/30 text-app-info")}>{d.running}</span>
+                <span className={cn(pill, "border-app-info/30 text-app-info")}>
+                  <LiveDot tone="info" live={!reducedMotion} small />
+                  {d.running}
+                </span>
                 <Step name="derive" state="done" />
                 <Step name="tag" state="done" />
                 <Step name="check" state="running" />
-                <RailTrack running={!reducedMotion} progress={reducedMotion ? 0.7 : undefined} className="min-w-6 flex-1" />
+                <RailTrack running className="min-w-6 flex-1" />
               </Line>
             )}
           </Row>

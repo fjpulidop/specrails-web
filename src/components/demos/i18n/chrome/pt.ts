@@ -36,6 +36,15 @@ const pt: ChromeText = {
   gitDirty: "Alterações sem commit",
   contextUsed: "Contexto usado: {{percent}}%",
   effortMedium: "Médio",
+  workspaceTitle: "No workspace",
+  workspaceJobs: "Jobs",
+  workspaceSpecs: "Specs",
+  workspaceAnalytics: "Analítica",
+  workspaceBrowser: "Browser",
+  workspaceTerminal: "Terminal",
+  workspaceFiles: "Ficheiros",
+  rightSidebarShow: "Mostrar barra lateral direita",
+  rightSidebarHide: "Ocultar barra lateral direita",
 };
 
 export default pt;

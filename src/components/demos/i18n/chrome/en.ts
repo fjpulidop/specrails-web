@@ -38,6 +38,15 @@ const en = {
   gitDirty: "Uncommitted changes",
   contextUsed: "Context used: {{percent}}%",
   effortMedium: "Medium",
+  workspaceTitle: "On workspace",
+  workspaceJobs: "Jobs",
+  workspaceSpecs: "Specs",
+  workspaceAnalytics: "Analytics",
+  workspaceBrowser: "Browser",
+  workspaceTerminal: "Terminal",
+  workspaceFiles: "Files",
+  rightSidebarShow: "Show right sidebar",
+  rightSidebarHide: "Hide right sidebar",
 };
 
 export default en;

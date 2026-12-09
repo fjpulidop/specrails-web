@@ -4,15 +4,18 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowRightCircle,
+  Bookmark,
+  Check,
   CheckCircle2,
   ChevronDown,
   Circle,
   CircleSlash,
   Clock3,
   DollarSign,
-  ExternalLink,
   Eye,
   FileText,
+  Hammer,
+  Repeat,
   GitBranch,
   GitPullRequest,
   GripVertical,
@@ -20,6 +23,8 @@ import {
   Layers,
   MessageSquare,
   MoreHorizontal,
+  CircleAlert,
+  Pause,
   Play,
   Plus,
   Rocket,
@@ -31,9 +36,10 @@ import {
   SlidersHorizontal,
   Square,
   Workflow,
+  X,
   type LucideIcon,
 } from "lucide-react";
-import { AppWindow, LiveDot, RailTrack } from "@/components/demos/AppFrame";
+import { AppWindow, LiveDot, RailMark, RailTrack } from "@/components/demos/AppFrame";
 import { en, loaders, type RailsText } from "@/components/demos/i18n/rails";
 import { fmt, useReplicaText } from "@/components/demos/i18n/replica";
 import { useDemoWorld, WORLD_SPECS, worldSpec, type DemoWorld, type SpecPriority, type WorldRun, type WorldRunState, type WorldSpec } from "@/components/demos/world";
@@ -44,10 +50,16 @@ import { cn } from "@/lib/utils";
  * Board mode replica (desktop DashboardPage: SpecsBoard | RailsBoard). Specs
  * move onto rails by drag and drop or through the card's "Move to rail"
  * popover; a rail stacks several specs and a drop on a running rail queues.
- * "Launch all" asks first (LaunchAllDialog). A launched rail shows the travelling RailTrack and its live
- * counters; when the run ends the rail goes back to idle, its spec returns to
- * Specs as "On review" and the rail carries the delivery strip
- * (Ready for review -> Draft PR -> PR ready -> merged into Done).
+ * "Launch all" asks first (LaunchAllDialog). A launched rail shows the travelling RailTrack and its
+ * live counters; when the run ends the rail goes back to idle, its spec returns to Specs
+ * as "On review" and the rail carries the delivery strip
+ * (Ready for review -> Draft PR -> PR ready -> merged into Done). A PR that
+ * awaits review arrives once: the mark runs into rest and a check draws in
+ * (DeliveryArrival).
+ *
+ * Hairlines: the app's `border` is white at 9%, and its `border-border/NN`
+ * utilities scale that alpha, so `/60` is ~5%, `/40` ~3.5% and `/30` ~3% here.
+ * Radii are the app's own scale, written out: control 6px, card 10px, panel 14px.
  *
  * The backlog is the shared world's (world.tsx): the board opens with whatever
  * the visitor already did in another scene (a run on its rail, a delivery
@@ -135,13 +147,41 @@ type ToastKind =
   | "launchAll"
   | "launchAllFailed"
   | "stopped"
+  | "completed"
   | "merged";
+
+/** The app's toast types (sonner): each carries its own glyph, and all but the plain one tint the border. */
+type ToastTone = "success" | "info" | "error";
+const TOAST_TONE: Record<ToastKind, ToastTone> = {
+  moved: "success",
+  queued: "info",
+  runningStopFirst: "error",
+  removed: "success",
+  launched: "success",
+  cap: "error",
+  launchAll: "success",
+  launchAllFailed: "error",
+  stopped: "info",
+  completed: "info",
+  merged: "success",
+};
+
+const TOAST_BORDER: Record<ToastTone, string> = {
+  success: "border-app-success/40",
+  info: "border-app-info/40",
+  error: "border-app-danger/40",
+};
+const TOAST_GLYPH: Record<ToastTone, LucideIcon> = { success: CheckCircle2, info: Info, error: CircleAlert };
+
+function ToastGlyph({ tone }: { tone: ToastTone }) {
+  const Icon = TOAST_GLYPH[tone];
+  return <Icon className="mt-[2px] h-4 w-4 shrink-0" aria-hidden="true" />;
+}
 
 /** What happened, not its words: the toast is worded in the site's language when it renders. */
 interface Toast {
   id: number;
   kind: ToastKind;
-  error?: boolean;
   /** Rail index the toast names. */
   rail?: number;
   count?: number;
@@ -330,7 +370,8 @@ function toastCopy(t: RailsText, toast: Toast): { text: string; description?: st
     case "launched":
       return {
         text: fmt(t.toastRailLaunched, { rail }),
-        description: plural(t, "toastLaunchDescription", count, { mode: t[`loopName_${toast.loop ?? "implement"}`] }),
+        // The app names the rail's mode here, as its raw value (`implement` or `loop`).
+        description: plural(t, "toastLaunchDescription", count, { mode: (toast.loop ?? "implement") === "implement" ? "implement" : "loop" }),
       };
     case "cap":
       return { text: fmt(t.toastLaunchCap, { count, max: MAX_SPECS_PER_LAUNCH }) };
@@ -340,6 +381,8 @@ function toastCopy(t: RailsText, toast: Toast): { text: string; description?: st
       return { text: t.toastLaunchAllFailed };
     case "stopped":
       return { text: fmt(t.toastRailStopped, { rail }) };
+    case "completed":
+      return { text: fmt(t.toastRailCompleted, { n: (toast.rail ?? 0) + 1 }) };
     case "merged":
       return { text: t.toastMerged };
   }
@@ -372,7 +415,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
     case "unassign": {
       const target = state.rails[action.rail];
       if (!target || !target.specs.includes(action.spec)) return state;
-      if (target.status === "running") return withToast(state, "runningStopFirst", { rail: action.rail, error: true });
+      if (target.status === "running") return withToast(state, "runningStopFirst", { rail: action.rail });
       return withToast(
         mapRail(state, action.rail, (rail) => ({ ...rail, specs: rail.specs.filter((id) => id !== action.spec) })),
         "removed",
@@ -384,7 +427,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
     case "launch": {
       const target = state.rails[action.rail];
       if (!target || !canLaunch(target)) return state;
-      if (!withinCap(target)) return withToast(state, "cap", { count: target.specs.length, error: true });
+      if (!withinCap(target)) return withToast(state, "cap", { count: target.specs.length });
       return withToast(mapRail(state, action.rail, launched), "launched", { rail: action.rail, loop: target.loop, count: target.specs.length });
     }
     case "openLaunchAll":
@@ -395,7 +438,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
       const starts = (rail: Rail) => canLaunch(rail) && withinCap(rail);
       const count = state.rails.filter(starts).length;
       const next = { ...state, rocketPressed: false, confirmingLaunchAll: false, rails: state.rails.map((rail) => (starts(rail) ? launched(rail) : rail)) };
-      return count > 0 ? withToast(next, "launchAll", { count }) : withToast(next, "launchAllFailed", { error: true });
+      return count > 0 ? withToast(next, "launchAll", { count }) : withToast(next, "launchAllFailed");
     }
     case "stop": {
       const target = state.rails[action.rail];
@@ -459,6 +502,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
       return { ...state, rocketPressed: true };
     case "tick": {
       let changed = false;
+      let completed = -1;
       const rails = state.rails.map((rail, i): Rail => {
         // A run held at its provider's limit is on the rail but not working.
         if (rail.status !== "running" || rail.held) return rail;
@@ -466,6 +510,7 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
         const progress = rail.progress + action.ms / RAIL_DURATION_MS[i % RAIL_DURATION_MS.length];
         if (progress < 1) return { ...rail, progress };
         // Run finished: the rail is idle again, its specs go back to Specs on review; queued specs stay.
+        completed = i;
         return {
           ...rail,
           specs: rail.specs.filter((id) => !rail.runSpecs.includes(id)),
@@ -476,7 +521,8 @@ function reducer(state: RailsState, action: RailsAction): RailsState {
           delivery: { specs: rail.runSpecs, stage: "on_review", pr: null, progress: 1 },
         };
       });
-      return changed ? { ...state, rails } : state;
+      if (!changed) return state;
+      return completed >= 0 ? withToast({ ...state, rails }, "completed", { rail: completed }) : { ...state, rails };
     }
     case "interact":
       return state;
@@ -514,7 +560,7 @@ const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible
 
 /** Neutral toolbar control (desktop `toolbarButtonClass`), shown here as a static affordance. */
 const toolbarButton =
-  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border border-app-line/15 bg-app-line/5 text-xs font-medium text-app-fg";
+  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-app-line/[0.055] bg-app-segment/20 text-xs font-medium text-app-fg";
 
 /**
  * Run-state lamp of a rail: hollow while idle (waiting for its next launch), the pulsing info dot
@@ -533,11 +579,14 @@ function RailLamp({ status, held, live, t }: { status: RailStatus; held: boolean
   );
 }
 
-const pillBase = "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium";
+/* The strip's pill and buttons at the rail's normal density (desktop RailPrDecisionStrip). */
+const pillBase = "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium leading-4";
 const stripPrimary =
-  "inline-flex items-center gap-1 rounded-md bg-app-primary px-2 py-0.5 text-xs font-medium text-app-bg transition-colors hover:bg-app-primary/90";
+  "inline-flex items-center gap-1 rounded-[6px] bg-app-primary px-2.5 py-1 text-xs font-medium leading-4 text-app-bg transition-colors hover:bg-app-primary/90";
 const stripOutline =
-  "inline-flex items-center gap-1 rounded-md border border-app-line/15 px-2 py-0.5 text-xs font-medium text-app-muted transition-colors hover:border-app-primary/40 hover:bg-app-primary/10";
+  "inline-flex items-center gap-1 rounded-[6px] border border-app-line/[0.055] px-2.5 py-1 text-xs font-medium leading-4 text-app-muted transition-colors hover:border-app-primary/40 hover:bg-app-primary/10";
+const stripGhost =
+  "inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1 text-xs leading-4 text-app-muted transition-colors hover:bg-app-danger/10 hover:text-app-danger";
 
 interface Box {
   x: number;
@@ -587,14 +636,14 @@ function FlyingCard({ flight, onDone, t }: { flight: Flight; onDone: (key: numbe
     <div
       ref={node}
       aria-hidden="true"
-      className="pointer-events-none absolute z-40 origin-top-left rounded-xl border border-app-primary/50 bg-app-card p-3 shadow-glow-elevated"
+      className="pointer-events-none absolute z-40 origin-top-left rounded-[14px] border border-app-info/40 bg-app-card p-3 shadow-md"
       style={{ left: flight.from.x, top: flight.from.y, width: flight.from.w, height: flight.from.h }}
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] tabular-nums text-app-muted">#{spec.id}</span>
         <PriorityBadge priority={spec.priority} t={t} />
       </div>
-      <p className="mt-2 line-clamp-2 text-[13px] font-semibold leading-snug text-app-fg">{specTitle(t, spec)}</p>
+      <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-app-fg">{specTitle(t, spec)}</p>
     </div>
   );
 }
@@ -647,12 +696,12 @@ function MoveMenu({ spec, rails, openUp, onPick, onClose, t }: MoveMenuProps) {
       aria-label={fmt(t.ariaMoveSpec, { id: spec.id })}
       onKeyDown={onKeyDown}
       className={cn(
-        "absolute left-2 z-30 w-56 max-w-[calc(100%-1rem)] rounded-xl border border-app-line/15 bg-app-surface p-1 shadow-xl shadow-black/40",
+        "absolute left-2 z-30 w-56 max-w-[calc(100%-1rem)] rounded-[14px] border border-app-line/[0.055] bg-app-card p-1 shadow-xl shadow-black/40",
         "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-150",
         openUp ? "bottom-10" : "top-[calc(100%+4px)]",
       )}
     >
-      {!openUp && <span className="absolute -top-[5px] left-24 h-2 w-2 rotate-45 border-l border-t border-app-line/15 bg-app-surface" aria-hidden="true" />}
+      {!openUp && <span className="absolute -top-[5px] left-24 h-2 w-2 rotate-45 border-l border-t border-app-line/[0.055] bg-app-card" aria-hidden="true" />}
       <div className="px-2 py-1.5 text-xs font-medium text-app-muted" aria-hidden="true">
         {t.moveMenuTitle}
       </div>
@@ -667,7 +716,7 @@ function MoveMenu({ spec, rails, openUp, onPick, onClose, t }: MoveMenuProps) {
           tabIndex={-1}
           onClick={() => onPick(i)}
           className={cn(
-            "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-app-fg transition-colors",
+            "flex w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-sm text-app-fg transition-colors",
             "hover:bg-app-info/10 hover:text-app-info focus-visible:bg-app-info/10 focus-visible:text-app-info focus-visible:outline-none",
           )}
         >
@@ -686,47 +735,100 @@ function MoveMenu({ spec, rails, openUp, onPick, onClose, t }: MoveMenuProps) {
 
 /* ---------- delivery strip ---------- */
 
+/**
+ * The stage in the app's run-state vocabulary (desktop `deliveryLook`): the three review stages
+ * take the review tone and the glyph of their object (a branch, then an open PR); a stopped run
+ * is neutral with the stopped glyph.
+ */
 const STAGE_PILL: Record<DeliveryStage, { label: keyof RailsText; icon: LucideIcon; tone: string }> = {
   on_review: { label: "prReadyForReview", icon: GitBranch, tone: "border-app-review/30 text-app-review" },
   pr_draft: { label: "prDraft", icon: GitPullRequest, tone: "border-app-review/30 text-app-review" },
   pr_ready: { label: "prReady", icon: GitPullRequest, tone: "border-app-review/30 text-app-review" },
-  stopped: { label: "prStopped", icon: CircleSlash, tone: "border-app-line/15 text-app-muted" },
+  stopped: { label: "prStopped", icon: CircleSlash, tone: "border-app-line/10 text-app-muted" },
 };
+
+/** Deliveries whose arrival already played (it never replays when the strip remounts). */
+const arrived = new Set<number>();
+
+/**
+ * Desktop DeliveryArrival (compact): the mark runs into rest, a check draws in after it and the
+ * PR number is the link. It plays once per delivery; afterwards, and without motion, it is still.
+ */
+function DeliveryArrival({ pr, animate, t }: { pr: number; animate: boolean; t: RailsText }) {
+  const [plays] = useState(() => animate && !arrived.has(pr));
+  useEffect(() => {
+    arrived.add(pr);
+  }, [pr]);
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span role="status" aria-live="polite" className="sr-only">
+        {fmt(t.prArrived, { number: pr })}
+      </span>
+      <span className="inline-flex items-center gap-1.5" aria-hidden="true">
+        <RailMark size={26} state={plays ? "arrive" : "idle"} />
+        <Check
+          strokeWidth={2.5}
+          className={cn(
+            "h-3 w-3 text-app-success",
+            plays && "motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both motion-safe:delay-500 motion-safe:duration-300",
+          )}
+        />
+      </span>
+      <span className="text-sm font-semibold leading-none tabular-nums text-app-info">#{pr}</span>
+    </span>
+  );
+}
 
 /** Desktop RailPrDecisionStrip: the state pill ("#142 · Ready for review") and that state's actions. */
 function DeliveryStrip({
   delivery,
+  loop,
   act,
+  animate,
   t,
 }: {
   delivery: Delivery;
+  /** The loop that ran (its chip shows on a stopped run). */
+  loop: Loop;
   act: (type: "createPr" | "publish" | "verify" | "continue" | "discard") => void;
+  /** Motion is allowed (the PR's arrival plays). */
+  animate: boolean;
   t: RailsText;
 }) {
   const pill = STAGE_PILL[delivery.stage];
   const Icon = pill.icon;
+  const LoopIcon = loop === "implement" ? Hammer : Repeat;
   const more = (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-app-line/15 text-app-muted" aria-hidden="true">
+    <span className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] border border-app-line/[0.055] text-app-muted" aria-hidden="true">
       <MoreHorizontal className="h-3 w-3" />
     </span>
   );
-  const link = delivery.pr !== null && (
-    <span className="inline-flex items-center gap-1 rounded-md border border-app-info/30 bg-app-info/10 px-1.5 py-0.5 font-mono text-[11px] text-app-info">
-      #{delivery.pr}
-      <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+  const link = delivery.pr !== null && <DeliveryArrival pr={delivery.pr} animate={animate} t={t} />;
+  /* The strip's help mark (HelpHint), after the actions. */
+  const help = (
+    <span className="inline-grid h-6 w-6 shrink-0 place-items-center text-app-muted" aria-hidden="true">
+      <Info className="h-3.5 w-3.5" />
     </span>
   );
   return (
-    <div className="flex flex-wrap items-center gap-1.5 px-3 pb-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1">
+    <div className="flex flex-wrap items-center gap-1.5 px-3 pb-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-200">
+      {/* The spec number leads the pill, then the state's glyph and its name. */}
       <span className={cn(pillBase, pill.tone)}>
-        <Icon className="h-3 w-3" aria-hidden="true" />
         <span className="tabular-nums">{delivery.specs.map((id) => `#${id}`).join(", ")}</span>
         <span aria-hidden="true">·</span>
+        <Icon className="h-3 w-3" aria-hidden="true" />
         <span>{t[pill.label]}</span>
       </span>
+      {/* Without the "More actions" menu the strip names the loop that produced the run (LoopChip). */}
+      {delivery.stage === "stopped" && (
+        <span className="inline-flex min-w-0 max-w-[180px] items-center gap-1 rounded-full border border-app-line/[0.055] bg-app-card/60 px-2 py-0.5 text-[11px] leading-4 text-app-muted">
+          <LoopIcon className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" />
+          <span className="min-w-0 truncate">{t[`loopName_${loop}`]}</span>
+        </span>
+      )}
       {delivery.stage === "on_review" && (
         <>
-          <span className="inline-flex items-center gap-1 rounded-md border border-app-primary/40 bg-app-primary/10 px-2 py-0.5 text-[11px] font-medium text-app-primary" aria-hidden="true">
+          <span className="inline-flex items-center gap-1 rounded-[6px] border border-app-primary/40 bg-app-primary/10 px-2 py-0.5 text-[11px] font-medium text-app-primary" aria-hidden="true">
             <Eye className="h-3 w-3" /> {t.prOpenReview}
           </span>
           <button type="button" onClick={() => act("createPr")} className={cn(stripOutline, focusRing)}>
@@ -758,14 +860,25 @@ function DeliveryStrip({
           <button type="button" onClick={() => act("continue")} className={cn(stripPrimary, focusRing)}>
             <Play className="h-3 w-3" aria-hidden="true" /> {t.prContinue}
           </button>
-          <button
-            type="button"
-            onClick={() => act("discard")}
-            className={cn("rounded-md px-2 py-0.5 text-xs text-app-muted transition-colors hover:bg-app-danger/10 hover:text-app-danger", focusRing)}
-          >
+          <button type="button" onClick={() => act("discard")} className={cn(stripGhost, focusRing)}>
             {t.prDiscard}
           </button>
+        </>
+      )}
+      {help}
+      {delivery.stage === "stopped" && (
+        <>
           <p className="basis-full text-[11px] leading-4 text-app-muted">{t.prStoppedHint}</p>
+          {/* The run's log, one chip per spec. */}
+          {delivery.specs.map((id) => (
+            <span
+              key={id}
+              className="inline-flex items-center gap-1 rounded-[6px] border border-app-info/30 bg-app-info/10 px-1.5 py-0.5 text-[11px] font-medium leading-4 tabular-nums text-app-info"
+              aria-hidden="true"
+            >
+              <ScrollText className="h-3 w-3" /> #{id}
+            </span>
+          ))}
         </>
       )}
     </div>
@@ -810,7 +923,7 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel, t }
 
   return (
     <div
-      className="absolute inset-0 z-40 flex items-center justify-center rounded-[14px] bg-app-bg/70 p-4 motion-safe:animate-in motion-safe:fade-in"
+      className="absolute inset-0 z-40 flex items-center justify-center rounded-[14px] bg-black/60 p-4 backdrop-blur-sm motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
@@ -821,17 +934,18 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel, t }
         aria-labelledby="rails-demo-launch-all-title"
         aria-describedby="rails-demo-launch-all-count"
         onKeyDown={onKeyDown}
-        className="w-full max-w-[400px] rounded-xl border border-app-line/15 bg-app-card text-app-fg shadow-xl shadow-black/40 motion-safe:animate-in motion-safe:zoom-in-95"
+        className="flex w-full max-w-md flex-col overflow-hidden rounded-[14px] border border-app-line/[0.03] bg-app-card text-app-fg shadow-2xl shadow-black/60 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-[0.98] motion-safe:duration-200"
       >
-        <div className="flex items-start gap-3 px-5 pt-5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-app-line/15 bg-app-line/5 text-app-fg" aria-hidden="true">
+        {/* DialogHeader: the icon sits bare beside the title, over a hairline. */}
+        <div className="flex items-start gap-3 border-b border-app-line/[0.035] px-5 py-4">
+          <span className="mt-0.5 shrink-0 text-app-primary" aria-hidden="true">
             <Rocket className="h-4 w-4" />
           </span>
-          <div className="min-w-0">
-            <h4 id="rails-demo-launch-all-title" className="text-sm font-semibold">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h4 id="rails-demo-launch-all-title" className="text-base font-semibold leading-snug tracking-tight">
               {t.dialogTitle}
             </h4>
-            <p id="rails-demo-launch-all-count" className="mt-0.5 text-xs tabular-nums text-app-muted">
+            <p id="rails-demo-launch-all-count" className="text-[13px] leading-relaxed text-app-muted">
               {`${plural(t, "dialogRailsCount", railCount)} · ${plural(t, "dialogSpecsCount", specCount)}`}
             </p>
           </div>
@@ -856,12 +970,12 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel, t }
             </span>
           </li>
         </ul>
-        <div className="flex items-center justify-end gap-2 border-t border-app-line/10 px-5 py-3">
+        <div className="flex flex-col-reverse gap-2 border-t border-app-line/[0.035] px-5 py-3 sm:flex-row sm:items-center sm:justify-end">
           <button
             ref={cancel}
             type="button"
             onClick={onCancel}
-            className={cn("h-8 rounded-md px-3 text-xs font-medium text-app-muted transition-colors hover:bg-app-line/10 hover:text-app-fg", focusRing)}
+            className={cn("inline-flex h-8 items-center justify-center rounded-[6px] px-3 text-xs font-medium text-app-fg transition-colors hover:bg-app-segment", focusRing)}
           >
             {t.dialogCancel}
           </button>
@@ -870,7 +984,7 @@ function LaunchAllDialog({ railCount, specCount, focus, onConfirm, onCancel, t }
             type="button"
             onClick={onConfirm}
             className={cn(
-              "inline-flex h-8 items-center gap-2 rounded-md bg-app-primary px-3 text-xs font-semibold text-app-bg transition-colors hover:bg-app-primary/90",
+              "inline-flex h-8 items-center justify-center gap-2 rounded-[6px] bg-app-primary px-3 text-xs font-medium text-app-bg transition-colors hover:bg-app-primary/90",
               focusRing,
             )}
           >
@@ -967,6 +1081,8 @@ export default function RailsDemo() {
     if (!root || !grid) return;
     const rootRect = root.getBoundingClientRect();
     const gridRect = grid.getBoundingClientRect();
+    // The stage may draw the window scaled down: rects are on screen, styles in the window's own pixels.
+    const zoom = root.offsetWidth ? rootRect.width / root.offsetWidth || 1 : 1;
     const motion = !reducedMotion;
     const old = positions.current;
     const prev = new Set(prevRailSpecs.current.flat());
@@ -983,12 +1099,12 @@ export default function RailsDemo() {
           key: ++flightKey.current,
           spec: id,
           from: {
-            x: gridRect.left - rootRect.left + from.x - grid.scrollLeft,
-            y: gridRect.top - rootRect.top + from.y - grid.scrollTop,
+            x: (gridRect.left - rootRect.left) / zoom + from.x - grid.scrollLeft,
+            y: (gridRect.top - rootRect.top) / zoom + from.y - grid.scrollTop,
             w: from.w,
             h: from.h,
           },
-          to: { x: to.left - rootRect.left, y: to.top - rootRect.top, w: to.width, h: to.height },
+          to: { x: (to.left - rootRect.left) / zoom, y: (to.top - rootRect.top) / zoom, w: to.width / zoom, h: to.height / zoom },
         });
       }),
     );
@@ -997,7 +1113,7 @@ export default function RailsDemo() {
     const next = new Map<number, Box>();
     cardEls.current.forEach((el, id) => {
       const r = el.getBoundingClientRect();
-      const box = { x: r.left - gridRect.left + grid.scrollLeft, y: r.top - gridRect.top + grid.scrollTop, w: r.width, h: r.height };
+      const box = { x: (r.left - gridRect.left) / zoom + grid.scrollLeft, y: (r.top - gridRect.top) / zoom + grid.scrollTop, w: r.width / zoom, h: r.height / zoom };
       next.set(id, box);
       const before = old.get(id);
       if (motion && before && before.w > 0 && (before.x !== box.x || before.y !== box.y) && typeof el.animate === "function") {
@@ -1082,7 +1198,7 @@ export default function RailsDemo() {
   };
 
   const running = state.rails.filter((rail) => rail.status === "running" && !rail.held).length;
-  const paused = state.rails.filter((rail) => rail.status === "running" && rail.held).length;
+  const blocked = state.rails.filter((rail) => rail.status === "running" && rail.held).length;
   // "Ready" is what Launch all would start right now.
   const ready = state.rails.filter(canLaunch).length;
   const launchable = ready > 0;
@@ -1103,30 +1219,34 @@ export default function RailsDemo() {
   return (
     <div ref={ref} role="region" aria-label={t.regionLabel} className="relative">
       <AppWindow view="board">
-        <div className="flex flex-col md:h-[524px] md:flex-row">
+        <div className="flex flex-col md:h-[620px] md:flex-row short:h-[var(--stage-h)]">
           {/* ---------------- Specs ---------------- */}
           <section aria-label={t.specsTitle} className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <header className="shrink-0 border-b border-app-line/10">
+            <header className="shrink-0 border-b border-app-line/[0.035] bg-app-bg/60">
               <div className="flex h-12 items-center gap-2 px-3 sm:px-4">
                 <FileText className="h-4 w-4 shrink-0 text-app-muted" aria-hidden="true" />
                 <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">{t.specsTitle}</h3>
                 <span
-                  className="relative hidden h-8 min-w-0 max-w-[320px] flex-1 items-center rounded-md border border-app-line/15 bg-app-line/5 pl-8 pr-7 text-xs text-app-muted sm:flex md:hidden lg:flex"
+                  className="relative hidden h-8 min-w-[96px] max-w-[320px] flex-1 items-center rounded-[6px] border border-app-line/[0.055] bg-app-segment/20 pl-8 pr-7 text-xs text-app-muted sm:flex md:hidden lg:flex short:hidden"
                   aria-hidden="true"
                 >
                   <Search className="absolute left-2.5 h-3.5 w-3.5" />
                   <span className="truncate">{t.searchSpecs}</span>
-                  <kbd className="absolute right-2 rounded border border-app-line/15 px-1 font-mono text-xs leading-4">/</kbd>
+                  <kbd className="absolute right-2 rounded border border-app-line/[0.055] px-1 font-mono text-xs leading-4">/</kbd>
                 </span>
                 <span className="min-w-0 flex-1" aria-hidden="true" />
+                {/* Filters, Views, Sort and view, in the toolbar's compact form (icon only, its look under 560px). */}
                 <span className={cn(toolbarButton, "px-2")} aria-hidden="true">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                 </span>
-                <span className={cn(toolbarButton, "hidden w-8 sm:inline-flex md:hidden lg:inline-flex")} aria-hidden="true">
+                <span className={cn(toolbarButton, "hidden w-8 sm:inline-flex md:hidden lg:inline-flex short:hidden")} aria-hidden="true">
+                  <Bookmark className="h-3.5 w-3.5" />
+                </span>
+                <span className={cn(toolbarButton, "hidden w-8 sm:inline-flex md:hidden lg:inline-flex short:hidden")} aria-hidden="true">
                   <ArrowDownUp className="h-3.5 w-3.5" />
                 </span>
                 <span
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-app-primary px-3 text-xs font-semibold text-app-bg"
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-app-primary px-3 text-xs font-semibold text-app-bg"
                   aria-hidden="true"
                 >
                   <Plus className="h-3.5 w-3.5" /> {t.newSpec}
@@ -1134,31 +1254,25 @@ export default function RailsDemo() {
               </div>
               <div className="flex h-10 items-center px-3 sm:px-4">
                 <div
-                  className="inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-lg border border-app-line/15 bg-app-line/5 p-0.5 text-xs font-medium"
+                  className="inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-[10px] border border-app-line/[0.055] bg-app-segment/20 p-0.5 text-xs font-medium"
                   aria-label={t.filterAria}
                 >
-                  <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-app-segment px-2.5 text-app-fg shadow-sm ring-1 ring-app-line/15">
+                  <span className="inline-flex h-7 items-center gap-1.5 rounded-[6px] bg-app-segment px-2.5 text-app-fg shadow-sm ring-1 ring-app-line/[0.065]">
                     {t.filterActive} <span className="font-normal tabular-nums text-app-muted">{SPECS.length - state.done.length}</span>
                   </span>
                   <span className="inline-flex h-7 items-center gap-1.5 px-2.5 text-app-muted">
                     {t.filterAll} <span className="font-normal tabular-nums">{BASE_ALL}</span>
                   </span>
-                  <span className="mx-0.5 h-4 w-px shrink-0 bg-app-line/15" aria-hidden="true" />
+                  <span className="mx-0.5 h-4 w-px shrink-0 bg-app-line/[0.055]" aria-hidden="true" />
                   <span className="inline-flex h-7 items-center gap-1.5 px-2.5 text-app-muted">
-                    <CheckCircle2 className="h-3 w-3 text-app-success" aria-hidden="true" />
+                    {/* A status segment carries its status lamp: done is the success dot. */}
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-app-success" aria-hidden="true" />
                     {t.filterDone}
-                    <span
-                      key={state.done.length}
-                      aria-live="polite"
-                      className={cn(
-                        "inline-block font-normal tabular-nums",
-                        state.done.length > 0 && "text-app-success motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in",
-                      )}
-                    >
+                    <span aria-live="polite" className="font-normal tabular-nums">
                       {BASE_DONE + state.done.length}
                     </span>
                   </span>
-                  <span className="hidden h-7 items-center gap-1.5 px-2.5 text-app-muted sm:inline-flex md:hidden lg:inline-flex" aria-hidden="true">
+                  <span className="hidden h-7 items-center gap-1.5 px-2.5 text-app-muted sm:inline-flex md:hidden lg:inline-flex short:hidden" aria-hidden="true">
                     {t.filterMore} <ChevronDown className="h-3.5 w-3.5" />
                   </span>
                 </div>
@@ -1173,7 +1287,7 @@ export default function RailsDemo() {
               onDrop={onGridDrop}
               className={cn(
                 "relative max-h-[420px] min-h-0 flex-1 overflow-y-auto px-3 py-3 transition-colors sm:px-4 md:max-h-none",
-                overGrid && "bg-app-info/[0.06]",
+                overGrid && "bg-app-primary/[0.04]",
               )}
             >
               {gridSpecs.length === 0 ? (
@@ -1183,7 +1297,7 @@ export default function RailsDemo() {
                   {!overGrid && onRail.size > 0 && <p className="mt-1 text-xs">{plural(t, "boardAllOnRailsHint", onRail.size)}</p>}
                 </div>
               ) : (
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
                   {gridSpecs.map((spec, index) => {
                     const menuOpen = menuFor === spec.id;
                     const reviewing = onReview(state.rails, spec.id);
@@ -1203,9 +1317,8 @@ export default function RailsDemo() {
                           reviewing ? t.statusOnReview : fmt(t.ariaPriority, { priority: t[`priority_${spec.priority}`] })
                         }`}
                         className={cn(
-                          "group relative flex min-h-[128px] flex-col gap-2 rounded-xl border border-app-line/10 bg-app-card p-3 transition-[border-color,opacity,box-shadow] duration-150 md:min-h-[116px]",
-                          "hover:border-app-info/40 hover:shadow-md motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300",
-                          !reviewing && "cursor-grab active:cursor-grabbing",
+                          "group relative flex min-h-[128px] cursor-pointer flex-col gap-2 rounded-[14px] border border-app-line/[0.035] bg-app-card p-3 transition-[transform,border-color,opacity,box-shadow] duration-150 ease-out md:min-h-[116px]",
+                          "hover:-translate-y-0.5 hover:border-app-info/40 hover:shadow-md motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300",
                           dragging === spec.id && "opacity-40",
                           menuOpen && "z-10 border-app-info/40",
                         )}
@@ -1213,7 +1326,7 @@ export default function RailsDemo() {
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-mono text-[11px] tabular-nums text-app-muted">#{spec.id}</span>
                           {reviewing ? (
-                            <span className="inline-flex h-5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-app-review/30 px-1.5 text-[11px] font-medium text-app-review motion-safe:animate-in motion-safe:fade-in">
+                            <span className="inline-flex h-5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-app-review/30 px-1.5 text-[11px] font-medium text-app-review">
                               <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                               {t.statusOnReview}
                             </span>
@@ -1221,8 +1334,8 @@ export default function RailsDemo() {
                             <PriorityBadge priority={spec.priority} t={t} />
                           )}
                         </div>
-                        <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-app-fg">{title}</p>
-                        <div className="mt-auto flex min-h-[29px] flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-app-line/10 pt-1 text-xs font-medium">
+                        <p className="line-clamp-2 text-sm font-semibold leading-snug text-app-fg">{title}</p>
+                        <div className="mt-auto flex min-h-[29px] flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-app-line/[0.03] pt-1 text-xs font-medium">
                           {!reviewing && (
                             <>
                               <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-1 text-app-primary">
@@ -1242,7 +1355,7 @@ export default function RailsDemo() {
                                   setMenuFor(menuOpen ? null : spec.id);
                                 }}
                                 className={cn(
-                                  "inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-app-fg transition-colors hover:bg-app-line/10",
+                                  "inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] px-2 py-1 text-app-fg transition-colors hover:bg-app-segment/50",
                                   focusRing,
                                 )}
                               >
@@ -1275,11 +1388,12 @@ export default function RailsDemo() {
           {/* ---------------- Rails ---------------- */}
           <section
             aria-label={t.railsTitle}
-            className="flex min-h-0 shrink-0 flex-col border-t border-app-line/10 bg-app-bg md:w-[280px] md:border-l md:border-t-0 xl:w-[300px]"
+            className="flex min-h-0 shrink-0 flex-col border-t border-app-line/10 bg-app-bg md:w-[280px] md:border-l md:border-t-0 lg:w-[320px]"
           >
-            <header className="shrink-0 border-b border-app-line/10">
+            <header className="shrink-0 border-b border-app-line/[0.035] bg-app-bg/60">
               <div className="flex h-12 items-center gap-2 px-4">
-                <Layers className="h-4 w-4 shrink-0 text-app-muted" aria-hidden="true" />
+                {/* Under 340px the toolbar drops the title's icon and the Launch all label. */}
+                <Layers className="h-4 w-4 shrink-0 text-app-muted md:hidden" aria-hidden="true" />
                 <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">{t.railsTitle}</h3>
                 <span className="min-w-0 flex-1" aria-hidden="true" />
                 <span className={cn(toolbarButton, "w-8 sm:w-auto sm:px-2.5 md:w-8 md:px-0")} aria-hidden="true">
@@ -1295,12 +1409,12 @@ export default function RailsDemo() {
                     disabled={!launchable}
                     onClick={openLaunchAll}
                     className={cn(
-                      "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-semibold transition-all duration-200",
+                      "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] text-xs transition-all duration-200",
                       "disabled:cursor-not-allowed",
                       focusRing,
                       launchable
-                        ? "bg-app-primary text-app-bg hover:bg-app-primary/90"
-                        : "border border-app-line/15 font-medium text-app-muted",
+                        ? "bg-app-primary px-3 font-semibold text-app-bg hover:bg-app-primary/90"
+                        : "border border-app-line/[0.055] px-2.5 font-medium text-app-muted",
                       state.rocketPressed && "scale-90",
                     )}
                   >
@@ -1310,7 +1424,7 @@ export default function RailsDemo() {
                     </span>
                     {ready > 0 && (
                       <span
-                        className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-app-bg/25 px-1 leading-none tabular-nums"
+                        className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-app-bg/25 px-1 font-semibold leading-none tabular-nums"
                         aria-hidden="true"
                       >
                         {ready}
@@ -1320,7 +1434,7 @@ export default function RailsDemo() {
                   <span
                     role="tooltip"
                     className={cn(
-                      "pointer-events-none absolute right-0 top-10 z-30 w-56 rounded-md border border-app-line/15 bg-app-surface px-2 py-1 text-[11px] leading-4 text-app-fg shadow-lg transition-opacity duration-150",
+                      "pointer-events-none absolute right-0 top-10 z-30 w-56 rounded-[6px] border border-app-line/10 bg-app-card px-2 py-1 text-[11px] leading-4 text-app-fg shadow-lg transition-opacity duration-150",
                       state.rocketPressed ? "opacity-100" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100",
                     )}
                   >
@@ -1335,10 +1449,10 @@ export default function RailsDemo() {
                     {plural(t, "summaryRunning", running)}
                   </span>
                 )}
-                {paused > 0 && (
+                {blocked > 0 && (
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-app-fg">
                     <LiveDot tone="warning" live={false} small />
-                    {plural(t, "summaryPaused", paused)}
+                    {plural(t, "summaryBlocked", blocked)}
                   </span>
                 )}
                 {ready > 0 && (
@@ -1350,7 +1464,7 @@ export default function RailsDemo() {
                 <span className="whitespace-nowrap">{plural(t, "summaryTotal", state.rails.length)}</span>
               </div>
             </header>
-            <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 py-3">
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-3">
               {state.rails.map((rail, i) => {
                 const specs = rail.specs.map((id) => SPEC_BY_ID.get(id)).filter((spec): spec is Spec => spec !== undefined);
                 const isOver = overRail === i;
@@ -1376,39 +1490,37 @@ export default function RailsDemo() {
                     }}
                     onDrop={(event) => onRailDrop(event, i)}
                     className={cn(
-                      "flex shrink-0 flex-col rounded-xl border bg-app-card transition-[border-color,box-shadow] duration-200",
-                      isOver ? "border-app-primary/50 shadow-lg" : "border-app-line/10 hover:border-app-line/20",
+                      "flex shrink-0 flex-col rounded-[14px] border bg-app-card transition-[border-color,box-shadow] duration-200",
+                      isOver ? "border-app-primary/50 shadow-lg" : "border-app-line/[0.035] hover:border-app-line/[0.055]",
                     )}
                   >
                     {/* header: name + Log / Play, then forecast, live run, delivery strip and the config strip */}
-                    <div className="flex flex-col rounded-t-xl border-b border-app-line/10 bg-app-line/5">
+                    {/* Clipped like the app's card: the track is full width plus its margin, so it runs out under the right edge. */}
+                    <div className="flex flex-col overflow-hidden rounded-t-[14px] border-b border-app-line/[0.03] bg-app-segment/20">
                       <div className="flex items-center justify-between gap-2 px-3 py-1.5">
                         <div className="flex min-w-0 items-center gap-2">
                           <GripVertical className="-ml-1 h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
                           <RailLamp status={rail.status} held={rail.held} live={!reducedMotion} t={t} />
                           <span className="truncate text-xs font-medium text-app-fg">{label}</span>
                           {specs.length > 0 && (
-                            <span className="rounded-full bg-app-line/10 px-1.5 py-0.5 text-[11px] leading-none tabular-nums text-app-muted">
+                            <span className="rounded-full bg-app-segment/30 px-1.5 py-0.5 text-[11px] leading-none tabular-nums text-app-muted">
                               {specs.length}
-                            </span>
-                          )}
-                          {isRunning && rail.held && (
-                            <span
-                              className="min-w-0 truncate rounded-full border border-app-warning/30 px-1.5 py-0.5 text-[11px] font-medium leading-none text-app-warning"
-                              title={t.heldTooltip}
-                              aria-hidden="true"
-                            >
-                              {t.heldLabel}
                             </span>
                           )}
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
                           {isRunning && (
                             <span
-                              className="inline-flex h-6 items-center gap-1 rounded-md border border-app-info/20 bg-app-info/5 px-2 text-[11px] font-semibold text-app-info"
+                              className="inline-flex h-6 items-center gap-1 rounded-[6px] border border-app-info/20 bg-app-info/5 px-2 text-[11px] font-semibold text-app-info"
                               aria-hidden="true"
                             >
                               <ScrollText className="h-3 w-3" /> {t.controlsLog}
+                            </span>
+                          )}
+                          {/* Pause of the running run (RunPauseIconControl); a held run is not working, so it has none. */}
+                          {isRunning && !rail.held && (
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-app-muted" aria-hidden="true">
+                              <Pause className="h-3.5 w-3.5 fill-current" />
                             </span>
                           )}
                           <button
@@ -1434,8 +1546,8 @@ export default function RailsDemo() {
                       </div>
 
                       {!isRunning && specs.length > 0 && (
-                        <p className="flex items-start gap-1 px-3.5 pb-1.5 text-[11px] leading-4 tabular-nums text-app-muted">
-                          <Clock3 className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                        <p className="flex items-center gap-1 px-3.5 pb-1.5 text-[11px] leading-4 tabular-nums text-app-muted">
+                          <Clock3 className="h-3 w-3 shrink-0" aria-hidden="true" />
                           <span>
                             {fmt(t.forecastUsuallyTime, { time: fmt(t.forecastMinutesRange, { low: 6, high: 9 }) })}
                             {specs.length > 1 && ` (${t.forecastPerSpec})`}
@@ -1445,23 +1557,31 @@ export default function RailsDemo() {
 
                       {isRunning && (
                         <>
-                          <RailTrack
-                            running={!reducedMotion && !rail.held}
-                            progress={reducedMotion || rail.held ? rail.progress : undefined}
-                            className="mx-3 mb-1"
-                          />
-                          <p className="px-3 pb-1.5 text-[11px] tabular-nums text-app-muted">{execInfo(t, rail.progress, rail.held)}</p>
+                          {/* The row's track only says "running": the pill travels the hairline, it never shows progress. */}
+                          <RailTrack running className="mx-3 mb-1" />
+                          <p className="mt-1 px-3 pb-1 text-[11px] leading-4 tabular-nums text-app-muted">{execInfo(t, rail.progress, rail.held)}</p>
                         </>
                       )}
 
-                      {rail.delivery && <DeliveryStrip key={rail.delivery.stage} delivery={rail.delivery} act={(type) => act({ type, rail: i })} t={t} />}
+                      {rail.delivery && (
+                        <DeliveryStrip
+                          key={rail.delivery.specs.join("+")}
+                          delivery={rail.delivery}
+                          loop={rail.loop}
+                          act={(type) => act({ type, rail: i })}
+                          animate={!reducedMotion}
+                          t={t}
+                        />
+                      )}
 
                       {!isRunning && (
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-app-line/10 bg-app-bg/20 px-3 py-1.5">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-app-line/[0.02] bg-app-bg/20 px-3 py-1.5">
                           <div className="flex min-w-0 flex-col gap-0.5">
                             <div className="inline-flex items-center">
                               <Workflow className="mr-1 h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
-                              <Info className="mr-1.5 h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
+                              <span className="mr-0.5 inline-grid h-5 w-5 shrink-0 place-items-center text-app-muted" aria-hidden="true">
+                                <Info className="h-3.5 w-3.5" />
+                              </span>
                               <span className="relative min-w-0">
                                 <select
                                   aria-label={fmt(t.ariaRailLoop, { rail: label })}
@@ -1469,7 +1589,7 @@ export default function RailsDemo() {
                                   value={rail.loop}
                                   onChange={(event) => act({ type: "setLoop", rail: i, loop: event.target.value as Loop })}
                                   className={cn(
-                                    "h-7 w-full max-w-40 appearance-none truncate rounded-md border border-app-line/15 bg-transparent pl-2 pr-6 text-xs text-app-muted hover:text-app-fg",
+                                    "h-7 w-full max-w-40 appearance-none truncate rounded-[6px] border border-app-line/[0.045] bg-transparent pl-2 pr-6 text-[11px] text-app-muted hover:text-app-fg",
                                     focusRing,
                                   )}
                                 >
@@ -1488,7 +1608,7 @@ export default function RailsDemo() {
                                     ))}
                                   </optgroup>
                                 </select>
-                                <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-app-muted" aria-hidden="true" />
+                                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-app-muted opacity-50" aria-hidden="true" />
                               </span>
                             </div>
                             <p className="max-w-[200px] truncate text-[11px] text-app-muted" title={loopDescription}>
@@ -1496,7 +1616,7 @@ export default function RailsDemo() {
                             </p>
                           </div>
                           <span
-                            className="inline-flex h-5 shrink-0 items-center gap-1 self-start whitespace-nowrap rounded border border-app-line/15 px-1.5 text-[11px] text-app-muted md:mt-1"
+                            className="inline-flex h-7 shrink-0 items-center gap-1 self-start whitespace-nowrap rounded-[6px] border border-app-line/[0.045] px-2 text-[11px] text-app-muted"
                             aria-hidden="true"
                           >
                             <GitPullRequest className="h-3 w-3" /> {t.targetPrNew}
@@ -1512,15 +1632,15 @@ export default function RailsDemo() {
                         else slotEls.current.delete(i);
                       }}
                       className={cn(
-                        "min-h-[56px] space-y-1.5 rounded-b-xl px-3 py-2 transition-colors duration-150",
+                        "min-h-[56px] space-y-1.5 rounded-b-[14px] px-3 py-2 transition-colors duration-150",
                         isOver ? "bg-app-info/[0.06]" : droppable && "bg-app-info/[0.02]",
                       )}
                     >
                       {specs.length === 0 && (
                         <div
                           className={cn(
-                            "flex h-10 items-center justify-center rounded-lg border-y text-xs transition-colors duration-150",
-                            isOver ? "border-app-info/60 text-app-info" : droppable ? "border-app-info/35 text-app-info" : "border-app-line/15 text-app-muted",
+                            "flex h-10 items-center justify-center rounded-[10px] border-y text-xs transition-colors duration-150",
+                            isOver ? "border-app-info/60 text-app-info" : droppable ? "border-app-info/35 text-app-info" : "border-app-line/10 text-app-muted",
                           )}
                         >
                           <span className="select-none">{isOver ? t.rowDropHere : droppable ? t.rowDropOnThisRail : t.rowDropHint}</span>
@@ -1563,8 +1683,8 @@ export default function RailsDemo() {
                                 }
                               }}
                               className={cn(
-                                "flex items-center gap-2 rounded-lg border border-app-line/10 bg-app-surface/60 px-3 py-2 transition-colors hover:border-app-line/20",
-                                focusRing,
+                                "flex items-center gap-2 rounded-[10px] border border-app-line/[0.035] bg-app-card/60 px-3 py-2.5 transition-colors hover:border-app-line/[0.055] hover:bg-app-card/80",
+                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-info/60",
                                 !isRunning && "cursor-grab active:cursor-grabbing",
                                 dragging === spec.id && "opacity-40",
                                 flights.some((f) => f.spec === spec.id)
@@ -1573,7 +1693,7 @@ export default function RailsDemo() {
                               )}
                             >
                               <span className="shrink-0 font-mono text-[11px] text-app-fg">#{spec.id}</span>
-                              <span className="min-w-0 flex-1 truncate text-[13px] text-app-fg" title={title}>
+                              <span className="min-w-0 flex-1 truncate text-sm text-app-fg" title={title}>
                                 {title}
                               </span>
                               <PriorityBadge priority={spec.priority} t={t} />
@@ -1590,7 +1710,7 @@ export default function RailsDemo() {
                                     railCardEls.current.get(spec.id)?.focus();
                                   }
                                 }}
-                                className="absolute left-2 top-[calc(100%-2px)] z-30 min-w-[160px] rounded-lg border border-app-line/15 bg-app-surface p-1 shadow-xl shadow-black/40"
+                                className="absolute left-2 top-[calc(100%-2px)] z-30 min-w-[160px] rounded-[10px] border border-app-line/[0.055] bg-app-card p-1 shadow-xl shadow-black/40"
                               >
                                 <button
                                   type="button"
@@ -1600,7 +1720,7 @@ export default function RailsDemo() {
                                     setRailMenu(null);
                                     act({ type: "unassign", rail: i, spec: spec.id });
                                   }}
-                                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-app-warning transition-colors hover:bg-app-warning/10 focus-visible:bg-app-warning/10 focus-visible:outline-none"
+                                  className="flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-xs text-app-warning transition-colors hover:bg-app-warning/10 focus-visible:bg-app-warning/10 focus-visible:outline-none"
                                 >
                                   <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                                   {t.rowMoveToSpecs}
@@ -1619,17 +1739,22 @@ export default function RailsDemo() {
         </div>
       </AppWindow>
       {toast && toastText && (
+        // The app's toast (sonner with SPECRAILS_TOAST_CLASS_NAMES): glass card, the type's glyph, a tinted hairline.
         <div
           key={toast.id}
           role="status"
           className={cn(
-            "pointer-events-none absolute bottom-3 right-3 z-50 max-w-[260px] rounded-lg border bg-app-surface px-3 py-2 text-xs text-app-fg shadow-xl shadow-black/40",
+            "pointer-events-none absolute bottom-3 right-3 z-50 flex w-[300px] max-w-[calc(100%-1.5rem)] items-start gap-2 overflow-hidden rounded-[10px] border bg-app-card/30 p-3 pr-8 text-xs text-app-fg shadow-lg backdrop-blur-md",
             "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2",
-            toast.error ? "border-app-danger/40" : "border-app-line/15",
+            TOAST_BORDER[TOAST_TONE[toast.kind]],
           )}
         >
-          <p className={cn("font-medium", toast.error && "text-app-danger")}>{toastText.text}</p>
-          {toastText.description && <p className="mt-0.5 text-app-muted">{toastText.description}</p>}
+          <ToastGlyph tone={TOAST_TONE[toast.kind]} />
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <p className="text-sm font-medium">{toastText.text}</p>
+            {toastText.description && <p className="mt-0.5 text-app-muted">{toastText.description}</p>}
+          </div>
+          <X className="absolute right-2 top-2 h-3 w-3 text-app-muted" aria-hidden="true" />
         </div>
       )}
       {state.confirmingLaunchAll && (

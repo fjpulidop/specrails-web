@@ -15,9 +15,14 @@ function estimated(amount: string) {
   return screen.getAllByText((_, el) => el?.textContent === `~${amount} estimated`);
 }
 
-/** The run window opens from the job's notification, over the analytics dialog. */
+/** The job's toast: its title, the command, and the action that opens the run. */
+function toast(title: string | RegExp) {
+  return screen.getByText(title).closest('[role="status"]') as HTMLElement;
+}
+
+/** The run window opens from the toast's action, over the analytics dialog. */
 function openRunWindow() {
-  fireEvent.click(screen.getByRole("button", { name: /Job failed/ }));
+  fireEvent.click(within(toast("Job failed")).getByRole("button", { name: "View" }));
   return screen.getByRole("region", { name: "Run window" });
 }
 
@@ -107,8 +112,9 @@ describe("ObservabilityDemo", () => {
     // The analytics dialog stays open behind the run window.
     expect(screen.getByRole("heading", { name: "Desktop analytics" })).toBeInTheDocument();
 
-    fireEvent.click(within(run).getByRole("button", { name: "Analyze with AI" }));
+    // A failed run asks for its AI reading as it opens; nobody has to click for it.
     expect(within(run).getByText("Reading the log to find why it stopped…")).toBeInTheDocument();
+    expect(within(run).queryByText("Pick how to go on")).not.toBeInTheDocument();
     tick(1400);
     expect(within(run).getByText("Pick how to go on")).toBeInTheDocument();
     expect(within(run).getByText("Make Playwright wait for the dev server and raise the page wait in job-events.spec.ts.")).toBeInTheDocument();
@@ -130,7 +136,7 @@ describe("ObservabilityDemo", () => {
     expect(estimated("$28.82").length).toBeGreaterThan(0);
     expect(screen.getByText("97")).toBeInTheDocument();
     expect(screen.getByText("91.8%")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Job completed/ })).toBeInTheDocument();
+    expect(within(toast("Job completed")).getByText("[my-saas-app] loop: Implement #143")).toBeInTheDocument();
   });
 
   it("opens the recorded figures from the Details button", () => {
@@ -239,7 +245,7 @@ describe("ObservabilityDemo", () => {
       </World>,
     );
     const before = worldRuns();
-    fireEvent.click(screen.getByRole("button", { name: /Job completed/ }));
+    fireEvent.click(within(toast("Job completed")).getByRole("button", { name: "View" }));
     const run = screen.getByRole("region", { name: "Run window" });
     expect(within(run).getByText("Implement · #143 Stream job events over WebSocket")).toBeInTheDocument();
     expect(within(run).getByText("Completed")).toBeInTheDocument();
@@ -299,7 +305,7 @@ describe("ObservabilityDemo", () => {
       // Amounts and dates follow the language; the currency stays USD.
       expect(screen.getByRole("button", { name: /^9 dic: 5,07\sUS\$/ })).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: /Trabajo fallido/ }));
+      fireEvent.click(within(toast("Trabajo fallido")).getByRole("button", { name: "Ver" }));
       const run = screen.getByRole("region", { name: "Ventana de la ejecución" });
       expect(within(run).getByText("Implement · #143 Emitir eventos de jobs por WebSocket")).toBeInTheDocument();
       expect(within(run).getByRole("tab", { name: "Motivos del fallo" })).toHaveAttribute("aria-selected", "true");

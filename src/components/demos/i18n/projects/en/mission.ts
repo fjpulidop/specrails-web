@@ -2,7 +2,6 @@
 const mission = {
   missionTitle: "Checkout for the shop",
   missionMessage: "Add checkout to the shop: the web storefront and the API both need changes.",
-  missionHome: "Home",
   missionConversation: "Mission conversation",
   missionMessageLabel: "Message the agent",
   missionReplyPlaceholder: "Reply, or @ to reference…",
@@ -46,6 +45,9 @@ const mission = {
   intentExploreHint: "Build it together in an isolated Intent session; the spec comes from what you build.",
   intentDelegate: "Delegate",
   intentDelegateHint: "The agent writes the spec from this intent for you to review, then a rail builds it.",
+  intentReadingConfirmed: "Reading confirmed",
+  intentInIntent: "This mission is exploring on its Intent branch. Continue in the run strip.",
+  intentDelegateReply: "Write the spec from this intent for me to review.",
   // Sample content (not in the app's locale files).
   sampleSearch1: "Looking on this computer…",
   sampleSearch1Done: "Found shop-web on this computer",
@@ -66,6 +68,7 @@ const mission = {
   sampleAgentReply: "Noted. I’ll keep that in mind as we go.",
   sampleProblem: "Shoppers can fill a cart but can’t pay: the storefront has no checkout and the API has no orders.",
   sampleOutcome: "A shopper goes from the cart to a paid, confirmed order without leaving the shop.",
+  sampleReading: "Shoppers should be able to pay for their cart without leaving the shop.",
   sampleSignal1: "A shopper pays for the cart and sees an order confirmation",
   sampleSignal2: "The order is stored once, even if payment is retried",
   sampleSignal3: "Stock goes down when the payment is confirmed",
