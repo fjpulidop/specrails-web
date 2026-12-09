@@ -89,6 +89,8 @@ export default {
           review: "hsl(var(--app-review))",
           violet: "hsl(var(--app-violet))",
           highlight: "hsl(var(--app-highlight))",
+          rail: "hsl(var(--app-rail))",
+          segment: "hsl(var(--app-segment))",
           claude: "hsl(var(--app-claude))",
           high: "hsl(var(--app-high))",
           // macOS window controls in the replica title bar

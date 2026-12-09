@@ -53,12 +53,51 @@ describe("RailsDemo", () => {
     expect(trigger).toHaveFocus();
   });
 
-  it("swaps the previous spec back to the grid when a rail is reused", () => {
+  it("stacks several specs on one rail and moves one back to Specs", () => {
     render(<RailsDemo />);
     moveToRail(142, 1);
     moveToRail(145, 1);
+    expect(within(rail(1)).getByText("Google sign-in + system theme")).toBeInTheDocument();
     expect(within(rail(1)).getByText("Drag-and-drop ticket order")).toBeInTheDocument();
+    expect(within(rail(1)).getByText("2")).toBeInTheDocument();
+    expect(screen.getByText("Moved to Rail 1")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Move #142 to a rail" })).not.toBeInTheDocument();
+
+    fireEvent.click(within(rail(1)).getByRole("button", { name: /Spec #142/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Move to Specs" }));
     expect(screen.getByRole("button", { name: "Move #142 to a rail" })).toBeInTheDocument();
+    expect(within(rail(1)).queryByText("Google sign-in + system theme")).not.toBeInTheDocument();
+  });
+
+  it("queues a spec dropped on a running rail behind its run", () => {
+    render(<RailsDemo />);
+    moveToRail(142, 1);
+    fireEvent.click(screen.getByRole("button", { name: "Launch Rail 1" }));
+    moveToRail(143, 1);
+    expect(screen.getByText("Queued on Rail 1")).toBeInTheDocument();
+    expect(screen.getByText("Rail is currently running")).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(8000);
+    });
+    // The run delivered #142 only; the queued spec is still on the (idle) rail.
+    expect(within(rail(1)).getByText("Ready for review")).toBeInTheDocument();
+    expect(within(rail(1)).getByText("Stream job events over WebSocket")).toBeInTheDocument();
+    expect(within(rail(1)).queryByText("Google sign-in + system theme")).not.toBeInTheDocument();
+  });
+
+  it("asks before launching all rails and can be cancelled", () => {
+    render(<RailsDemo />);
+    moveToRail(142, 1);
+    moveToRail(143, 2);
+    fireEvent.click(screen.getByRole("button", { name: "Launch all" }));
+    const dialog = screen.getByRole("dialog", { name: "Launch all rails" });
+    expect(within(dialog).getByText("2 rails · 2 specs")).toBeInTheDocument();
+    expect(within(dialog).getByText("Parallel & isolated.")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Launch 2 rails" })).toHaveFocus();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("2 running")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Launch all" })).toHaveFocus();
   });
 
   it("supports drag and drop onto a rail", () => {
@@ -73,16 +112,19 @@ describe("RailsDemo", () => {
     };
     fireEvent.dragStart(card, { dataTransfer });
     fireEvent.dragOver(rail(3), { dataTransfer });
-    expect(within(rail(3)).getByText("Release to add it to this rail")).toBeInTheDocument();
+    expect(within(rail(3)).getByText("Drop here")).toBeInTheDocument();
     fireEvent.drop(rail(3), { dataTransfer });
     expect(within(rail(3)).getByText("Export job reports")).toBeInTheDocument();
   });
 
-  it("launches every loaded rail with the rocket, reaches review and merges into Done", () => {
+  it("launches every loaded rail with the rocket, reaches review and delivers into Done", () => {
     render(<RailsDemo />);
     moveToRail(142, 1);
     moveToRail(143, 2);
+    expect(screen.getByText("2 ready")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Launch all" }));
+    fireEvent.click(screen.getByRole("button", { name: "Launch 2 rails" }));
+    expect(screen.getByText("2 rails launched in parallel")).toBeInTheDocument();
 
     expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
     expect(within(rail(2)).getByText("Running")).toBeInTheDocument();
@@ -91,20 +133,28 @@ describe("RailsDemo", () => {
     act(() => {
       vi.advanceTimersByTime(2000);
     });
-    expect(within(rail(1)).getByText("Building…")).toBeInTheDocument();
+    expect(within(rail(1)).getByText(/steps · \d+ lines/)).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(6000);
     });
     expect(within(rail(1)).getByText("Ready for review")).toBeInTheDocument();
     expect(within(rail(2)).getByText("Ready for review")).toBeInTheDocument();
-    expect(within(rail(1)).getByText("PR #214 ready")).toBeInTheDocument();
-    expect(screen.getByText("2 ready")).toBeInTheDocument();
+    // The rails are idle again; their specs are back in Specs, on review.
+    expect(screen.getAllByText("On review")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Move #142 to a rail" })).not.toBeInTheDocument();
+
+    fireEvent.click(within(rail(1)).getByRole("button", { name: "Create PR" }));
+    expect(within(rail(1)).getByText("Draft PR")).toBeInTheDocument();
+    expect(within(rail(1)).getByText("#214")).toBeInTheDocument();
+    fireEvent.click(within(rail(1)).getByRole("button", { name: "Publish" }));
+    expect(within(rail(1)).getByText("PR ready")).toBeInTheDocument();
 
     expect(screen.getByText("11")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Merge PR #214" }));
+    fireEvent.click(within(rail(1)).getByRole("button", { name: "Verify PR" }));
     expect(screen.getByText("12")).toBeInTheDocument();
-    expect(within(rail(1)).getByText(/#142 merged/)).toBeInTheDocument();
+    expect(screen.getByText("PR merged — specs moved to Done")).toBeInTheDocument();
+    expect(screen.getAllByText("On review")).toHaveLength(1);
   });
 
   it("stops a running rail", () => {
@@ -120,6 +170,11 @@ describe("RailsDemo", () => {
       vi.advanceTimersByTime(10000);
     });
     expect(within(rail(2)).queryByText("Ready for review")).not.toBeInTheDocument();
+    // The stopped run's spec is back in Specs; Continue picks the run up again.
+    expect(screen.getByRole("button", { name: "Move #147 to a rail" })).toBeInTheDocument();
+    fireEvent.click(within(rail(2)).getByRole("button", { name: "Continue" }));
+    expect(within(rail(2)).getByText("CI pipeline with GitHub Actions")).toBeInTheDocument();
+    expect(screen.getByText("1 running")).toBeInTheDocument();
   });
 
   it("autoplays the script once visible", () => {
@@ -139,6 +194,12 @@ describe("RailsDemo", () => {
     expect(within(rail(1)).getByText("Google sign-in + system theme")).toBeInTheDocument();
     expect(within(rail(2)).getByText("Stream job events over WebSocket")).toBeInTheDocument();
     expect(within(rail(3)).getByText("Cost breakdown by command")).toBeInTheDocument();
+    // The script opens the Launch all confirmation, then confirms it.
+    expect(within(screen.getByRole("dialog", { name: "Launch all rails" })).getByText("3 rails · 3 specs")).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByText("3 running")).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(8000);

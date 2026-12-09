@@ -12,17 +12,29 @@ import {
   ArrowLeft,
   Brain,
   Check,
+  Download,
+  ExternalLink,
   Eye,
+  FileDown,
+  FileUp,
   Flag,
-  GitBranch,
+  GitPullRequest,
+  Grid3x3,
+  Info,
+  MoreHorizontal,
+  MoveHorizontal,
+  MoveVertical,
+  Pencil,
   Play,
   Plus,
   RotateCcw,
   Save,
-  Settings2,
-  Terminal,
+  Settings,
+  Smartphone,
+  Sparkles,
   Trash2,
   Upload,
+  Workflow,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -31,18 +43,22 @@ import { useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
 /*
- * Interactive replica of the Specrails Desktop Loop Builder showing the
- * built-in Implement loop as Core runs it: Architect → Validate OpenSpec →
- * Developer → Verify candidate → Reviewer → acceptance policy → Archive
- * OpenSpec → End, with a Fixer that sends failed checks and rejected reviews
- * back to Verify. Implement has no Loop Decider: correction budgets bound it.
- * The visitor can run it under three scenarios, select, drag and nudge nodes,
- * and add new steps from the palette. Everything is driven by one reducer.
+ * Interactive replica of the Specrails Desktop Loops surface: the dialog that
+ * the sidebar's Loops entry opens. It starts on the Loops list (LoopsPage:
+ * built-in loops and the template gallery); Edit on Implement opens the Loop
+ * Builder (LoopBuilderPage) and its Back arrow returns to the list.
+ * The builder shows the built-in Implement loop reduced to its main path: Architect →
+ * Validate OpenSpec → Developer → Verify candidate → Reviewer → acceptance
+ * policy → Archive OpenSpec → End, with a Fixer that sends failed checks and
+ * rejected reviews back to Verify. Implement has no Loop Decider: correction
+ * budgets bound it. Chrome, palette, node boxes, inspector and copy follow the
+ * app; the strip above the canvas (Run loop, scenario, run state) is the demo's
+ * own simulation. Everything is driven by one reducer.
  */
 
 // ── Graph model ──────────────────────────────────────────────────────────────
 
-type NodeKind = "start" | "core" | "shell" | "decider" | "condition" | "end";
+type NodeKind = "start" | "core" | "end";
 
 type TemplateKey =
   | "start"
@@ -55,10 +71,14 @@ type TemplateKey =
   | "openspec"
   | "archive"
   | "condition"
-  | "end"
   | "approval"
   | "question"
-  | "gate";
+  | "gate"
+  | "map"
+  | "join"
+  | "component"
+  | "assign"
+  | "end";
 
 interface Field {
   key: string;
@@ -69,6 +89,7 @@ interface Field {
 interface Template {
   type: string;
   kind: NodeKind;
+  /** Second line of the node box: roleId, ref, body, text or expr, as in the app. */
   summary: string;
   ports: string[];
   fields: Field[];
@@ -94,7 +115,7 @@ interface LoopNode {
   added: boolean;
 }
 
-type EdgeTone = "muted" | "danger" | "highlight" | "success" | "warning";
+type EdgeTone = "muted" | "danger" | "success";
 
 interface Edge {
   id: string;
@@ -107,44 +128,48 @@ interface Edge {
   lane?: number;
 }
 
+const CHANGE = "{{run.changeId}}";
 const DECIDER_GOAL =
   "Stop only when behavioral evidence proves every frozen acceptance criterion is implemented across every selected ticket and repository.";
+const AGENT_TASK = "Execute the task defined for this step using the workflow context.";
+const GATE_EXPR = "$run.costUsd <= 2";
 
+/* Piece names, groups and outcomes as the builder's catalog publishes them. */
 const TEMPLATES: Record<TemplateKey, Template> = {
   start: { type: "Start", kind: "start", summary: "", ports: [""], fields: [], params: [], retry: false },
   prompt: {
     type: "Prompt",
     kind: "core",
-    summary: "{{cmd:review}}",
-    ports: ["next", "blocked", "failed"],
+    summary: "",
+    ports: ["next", "failed"],
     fields: [
-      { key: "roleId", value: "loop-implementer" },
-      { key: "body", value: "{{cmd:review}}" },
+      { key: "text", value: "", multiline: true },
+      { key: "provider", value: "claude" },
+      { key: "access", value: "read" },
     ],
-    params: ["timeoutMs", "idleTimeoutMs"],
+    params: ["sentinel", "timeoutMs"],
     retry: true,
   },
   agent: {
     type: "Agent step",
     kind: "core",
-    summary: "loop-agent",
-    ports: ["next", "invalid", "failed"],
+    summary: "agent-step",
+    ports: ["next", "failed"],
     fields: [
-      { key: "roleId", value: "loop-agent" },
-      { key: "goal", value: "Summarize the change for reviewers and list follow-ups.", multiline: true },
+      { key: "roleId", value: "agent-step" },
+      { key: "prompt", value: AGENT_TASK, multiline: true },
     ],
     params: ["timeoutMs", "idleTimeoutMs"],
     retry: true,
   },
   decision: {
     type: "Decision",
-    kind: "decider",
+    kind: "core",
     summary: "loop-decider",
     ports: ["continue", "stop", "failed"],
     fields: [
       { key: "roleId", value: "loop-decider" },
       { key: "goal", value: DECIDER_GOAL, multiline: true },
-      { key: "noProgress", value: "3" },
     ],
     params: ["timeoutMs", "idleTimeoutMs", "continueWhen"],
     retry: true,
@@ -152,61 +177,128 @@ const TEMPLATES: Record<TemplateKey, Template> = {
   verify: {
     type: "Verify",
     kind: "core",
-    summary: "tests · lint · types",
+    summary: "",
     ports: ["pass", "fail", "failed"],
-    fields: [
-      { key: "checks", value: "tests, lint, types" },
-      { key: "command", value: "npm test && npm run lint && tsc --noEmit" },
-    ],
+    fields: [{ key: "commands", value: "configured" }],
     params: ["timeoutMs"],
     retry: true,
   },
   shell: {
     type: "Shell",
-    kind: "shell",
-    summary: "npm run build",
+    kind: "core",
+    summary: "",
     ports: ["next", "failed"],
-    fields: [
-      { key: "command", value: "npm run build" },
-      { key: "cwd", value: "." },
-    ],
-    params: ["timeoutMs"],
+    fields: [{ key: "argv", value: "npm run build" }],
+    params: ["cwd", "timeoutMs"],
     retry: true,
   },
   artifact: {
     type: "Artifact contract",
     kind: "core",
-    summary: "freeze approved artifacts",
-    ports: ["next", "failed"],
-    fields: [{ key: "mode", value: "freeze" }],
+    summary: "",
+    ports: ["pass", "fail", "failed"],
+    fields: [
+      { key: "change", value: CHANGE },
+      { key: "contractId", value: "plan" },
+      { key: "action", value: "freeze" },
+    ],
     params: [],
     retry: false,
   },
   openspec: {
     type: "Validate OpenSpec",
     kind: "core",
-    summary: "openspec validate",
+    summary: "",
     ports: ["pass", "fail", "failed"],
-    fields: [{ key: "strict", value: "true" }],
+    fields: [{ key: "change", value: CHANGE }],
     params: ["timeoutMs"],
     retry: false,
   },
   archive: {
     type: "Archive OpenSpec",
     kind: "core",
-    summary: "openspec archive",
+    summary: "",
     ports: ["next", "failed"],
-    fields: [],
+    fields: [
+      { key: "change", value: CHANGE },
+      { key: "requiresVerified", value: "true" },
+    ],
     params: ["timeoutMs"],
     retry: false,
   },
   condition: {
     type: "Condition",
-    kind: "condition",
-    summary: "AND",
+    kind: "core",
+    summary: "$vars.attempts < $vars.limit",
     ports: ["true", "false"],
-    fields: [{ key: "expr", value: "vars.changedFiles > 0" }],
+    fields: [{ key: "expr", value: "$vars.attempts < $vars.limit", multiline: true }],
     params: [],
+    retry: false,
+  },
+  approval: {
+    type: "Approval",
+    kind: "core",
+    summary: "",
+    ports: ["next"],
+    fields: [{ key: "reason", value: "Approve the release notes before publishing.", multiline: true }],
+    params: ["timeoutMs"],
+    retry: false,
+  },
+  question: {
+    type: "Question",
+    kind: "core",
+    summary: "Which migration strategy should this change use?",
+    ports: ["next"],
+    fields: [{ key: "text", value: "Which migration strategy should this change use?", multiline: true }],
+    params: ["timeoutMs"],
+    retry: false,
+  },
+  gate: {
+    type: "Gate",
+    kind: "core",
+    summary: GATE_EXPR,
+    ports: ["pass", "fail"],
+    fields: [{ key: "expr", value: GATE_EXPR, multiline: true }],
+    params: [],
+    retry: false,
+  },
+  map: {
+    type: "Map",
+    kind: "core",
+    summary: "per-repository",
+    ports: ["next", "failed"],
+    fields: [
+      { key: "body", value: "per-repository" },
+      { key: "items", value: "{{run.repositories}}" },
+    ],
+    params: ["concurrency"],
+    retry: false,
+  },
+  join: {
+    type: "Join",
+    kind: "core",
+    summary: "",
+    ports: ["next", "failed"],
+    fields: [{ key: "mode", value: "all" }],
+    params: [],
+    retry: false,
+  },
+  component: {
+    type: "Component",
+    kind: "core",
+    summary: "per-repository",
+    ports: ["next", "failed"],
+    fields: [{ key: "ref", value: "per-repository" }],
+    params: [],
+    retry: false,
+  },
+  assign: {
+    type: "Set variables",
+    kind: "core",
+    summary: "",
+    ports: ["next", "failed"],
+    fields: [{ key: "Set values", value: "attempts: 0" }],
+    params: ["increment"],
     retry: false,
   },
   end: {
@@ -218,58 +310,33 @@ const TEMPLATES: Record<TemplateKey, Template> = {
     params: [],
     retry: false,
   },
-  approval: {
-    type: "Approval",
-    kind: "core",
-    summary: "human sign-off",
-    ports: ["approved", "rejected"],
-    fields: [{ key: "text", value: "Approve the release notes before publishing.", multiline: true }],
-    params: ["timeoutMs"],
-    retry: false,
-  },
-  question: {
-    type: "Question",
-    kind: "core",
-    summary: "ask the team",
-    ports: ["answered", "timeout"],
-    fields: [{ key: "text", value: "Which migration strategy should this change use?", multiline: true }],
-    params: ["timeoutMs"],
-    retry: false,
-  },
-  gate: {
-    type: "Gate",
-    kind: "core",
-    summary: "budget ≤ $2.00",
-    ports: ["pass", "fail"],
-    fields: [{ key: "expr", value: "run.estimatedCost <= 2.00" }],
-    params: [],
-    retry: false,
-  },
 };
 
 const PALETTE: { group: string; items: TemplateKey[] }[] = [
   { group: "AI", items: ["prompt", "agent", "decision"] },
   { group: "Verification", items: ["verify", "shell"] },
   { group: "OpenSpec", items: ["artifact", "openspec", "archive"] },
-  { group: "Control flow", items: ["condition", "end", "approval", "question", "gate"] },
+  { group: "Control flow", items: ["condition", "approval", "question", "gate", "map", "join", "component", "assign", "end"] },
 ];
 
 const PARAM_DEFAULTS: Record<string, string> = {
   timeoutMs: "600000",
   idleTimeoutMs: "120000",
-  continueWhen: "criteria.open > 0",
+  continueWhen: "$vars.open > 0",
+  sentinel: "verification",
+  cwd: ".",
+  concurrency: "2",
+  increment: "attempts: 1",
   maxAttempts: "3",
   backoffMs: "2000",
   retryOn: "failed",
 };
 const RETRY_KEYS = ["maxAttempts", "backoffMs", "retryOn"];
 
+/* Node accents as in the builder: every Core piece is a primary box with the Brain glyph. */
 const KIND_STYLE: Record<NodeKind, { border: string; icon: LucideIcon }> = {
   start: { border: "border-app-success/60", icon: Play },
   core: { border: "border-app-primary/60", icon: Brain },
-  shell: { border: "border-app-warning/60", icon: Terminal },
-  decider: { border: "border-app-highlight/60", icon: GitBranch },
-  condition: { border: "border-app-info/60", icon: GitBranch },
   end: { border: "border-app-violet/60", icon: Flag },
 };
 
@@ -283,7 +350,7 @@ function makeNode(
   template: TemplateKey,
   x: number,
   y: number,
-  overrides: Partial<Pick<LoopNode, "summary" | "fields" | "name">> = {},
+  overrides: Partial<Pick<LoopNode, "summary" | "fields" | "name" | "ports">> = {},
   added = false,
 ): LoopNode {
   const t = TEMPLATES[template];
@@ -294,7 +361,7 @@ function makeNode(
     kind: t.kind,
     name: overrides.name ?? "",
     summary: overrides.summary ?? t.summary,
-    ports: t.ports,
+    ports: overrides.ports ?? t.ports,
     fields: overrides.fields ?? t.fields,
     params: t.params,
     retry: t.retry,
@@ -305,16 +372,22 @@ function makeNode(
   };
 }
 
-function agentStep(id: string, name: string, role: string, goal: string, x: number, y: number): LoopNode {
+/* Implement's role turns return structured output, so they also expose `invalid`. */
+function agentStep(id: string, name: string, role: string, prompt: string, x: number, y: number): LoopNode {
   return makeNode(id, "agent", x, y, {
     name,
-    summary: `role · ${role}`,
+    summary: role,
+    ports: ["next", "invalid", "failed"],
     fields: [
       { key: "roleId", value: role },
-      { key: "goal", value: goal, multiline: true },
+      { key: "prompt", value: prompt, multiline: true },
+      { key: "sessionContinuity", value: "none" },
     ],
   });
 }
+
+const ACCEPTANCE_EXPR =
+  "$outputs.reviewer.structured.approved == true && $outputs.reviewer.structured.issues.length == 0 && $outputs.reviewer.structured.score >= 70 && $outputs.reviewer.structured.aspects.security >= 75";
 
 /* Two columns: plan and build on the left, check and ship on the right. */
 const COL_L = 16;
@@ -322,25 +395,53 @@ const COL_R = 176;
 
 const BASE_NODES: LoopNode[] = [
   makeNode("start", "start", COL_L, 8),
-  agentStep("architect", "Architect", "plan", "Plan the spec as OpenSpec artifacts: proposal, design and tasks.", COL_L, 54),
+  agentStep(
+    "architect",
+    "Architect",
+    "plan",
+    `Plan the frozen ticket requirements for OpenSpec change ${CHANGE}. Author complete proposal, design, delta specs and actionable tasks.`,
+    COL_L,
+    54,
+  ),
   makeNode("validate", "openspec", COL_L, 130),
-  agentStep("developer", "Developer", "build", "Implement every task of the frozen plan in the worktree.", COL_L, 206),
-  agentStep("fixer", "Fixer", "correct", "Fix the failing checks or the review findings, then hand back to Verify.", COL_L, 300),
-  makeNode("verify", "verify", COL_R, 54, { name: "Verify candidate" }),
-  agentStep("reviewer", "Reviewer", "assess", "Review the candidate against the spec's acceptance criteria and score it.", COL_R, 130),
-  makeNode("acceptance", "gate", COL_R, 206, {
-    name: "Acceptance",
-    summary: "score ≥ 70 · security ≥ 75",
-    fields: [{ key: "expr", value: "review.score >= 70 && review.security >= 75 && review.others >= 60" }],
-  }),
-  makeNode("archive", "archive", COL_R, 282),
-  makeNode("end", "end", COL_R, 358, {
-    summary: "success · verified",
+  agentStep(
+    "developer",
+    "Developer",
+    "build",
+    `Implement every approved task for change ${CHANGE}. Preserve proposal, design and specs; only tick tasks you completed.`,
+    COL_L,
+    206,
+  ),
+  agentStep(
+    "fixer",
+    "Fixer",
+    "correct",
+    `Correct the reported implementation, test or review failure for change ${CHANGE}, preserving approved artifacts.`,
+    COL_L,
+    300,
+  ),
+  makeNode("verify", "verify", COL_R, 54, {
+    name: "Verify candidate",
     fields: [
-      { key: "outcome", value: "success" },
-      { key: "requiresVerified", value: "true" },
+      { key: "commands", value: "configured" },
+      { key: "additionalCommandsFrom", value: "architect" },
     ],
   }),
+  agentStep(
+    "reviewer",
+    "Reviewer",
+    "assess",
+    `Review change ${CHANGE} read-only against all approved artifacts and frozen ticket acceptance criteria. Return approved, summary, issues, score (0-100), and aspects.`,
+    COL_R,
+    130,
+  ),
+  makeNode("acceptance", "condition", COL_R, 206, {
+    name: "Review acceptance policy",
+    summary: ACCEPTANCE_EXPR,
+    fields: [{ key: "expr", value: ACCEPTANCE_EXPR, multiline: true }],
+  }),
+  makeNode("archive", "archive", COL_R, 282),
+  makeNode("end", "end", COL_R, 358),
 ];
 
 const EDGES: Edge[] = [
@@ -351,10 +452,10 @@ const EDGES: Edge[] = [
   { id: "e-pass", from: "verify", port: 0, to: "reviewer", label: "pass", tone: "muted" },
   { id: "e-verify-fail", from: "verify", port: 1, to: "fixer", label: "fail", tone: "danger", lane: 168 },
   { id: "e-review", from: "reviewer", port: 0, to: "acceptance", label: "next", tone: "muted" },
-  { id: "e-reject", from: "acceptance", port: 1, to: "fixer", label: "fail", tone: "danger", lane: 168 },
-  { id: "e-accept", from: "acceptance", port: 0, to: "archive", label: "pass", tone: "success" },
+  { id: "e-reject", from: "acceptance", port: 1, to: "fixer", label: "false", tone: "danger", lane: 168 },
+  { id: "e-accept", from: "acceptance", port: 0, to: "archive", label: "true", tone: "success" },
   { id: "e-archive", from: "archive", port: 0, to: "end", label: "next", tone: "success" },
-  { id: "e-retry", from: "fixer", port: 0, to: "verify", label: "retry", tone: "warning", lane: 6 },
+  { id: "e-retry", from: "fixer", port: 0, to: "verify", label: "next", tone: "muted", lane: 6 },
 ];
 const EDGE_BY_ID = new Map(EDGES.map((e) => [e.id, e]));
 
@@ -502,16 +603,16 @@ function buildPlan(scenario: Scenario): Step[] {
   if (scenario === "review") {
     steps.push(
       { edge: "e-pass", node: "reviewer", result: "ok", note: "score 64", iter, ms: 800 },
-      { edge: "e-review", node: "acceptance", result: "fail", note: "64 < 70", iter, ms: 500 },
+      { edge: "e-review", node: "acceptance", result: "fail", note: "false · score 64", iter, ms: 500 },
       { edge: "e-reject", node: "fixer", result: "ok", note: "review notes addressed", iter: ++iter, ms: 800 },
       { edge: "e-retry", node: "verify", result: "ok", note: "24 passed", iter, ms: 700 },
     );
   }
   steps.push(
     { edge: "e-pass", node: "reviewer", result: "ok", note: "score 86", iter, ms: 800 },
-    { edge: "e-review", node: "acceptance", result: "ok", note: "accepted", iter, ms: 500 },
+    { edge: "e-review", node: "acceptance", result: "ok", note: "true", iter, ms: 500 },
     { edge: "e-accept", node: "archive", result: "ok", note: "change archived", iter, ms: 500 },
-    { edge: "e-archive", node: "end", result: "ok", note: "success · verified", iter, ms: 300 },
+    { edge: "e-archive", node: "end", result: "ok", note: "success", iter, ms: 300 },
   );
   return steps;
 }
@@ -532,10 +633,24 @@ const IDLE_RUN: RunState = {
 // ── State machine ────────────────────────────────────────────────────────────
 
 type DocState = "clean" | "dirty" | "saved" | "published";
+/** The loop's arrange decision; a hand drag drops it back to manual, as in the app. */
+type ArrangeMode = "manual" | "vertical" | "grid";
 
 interface State {
+  /** The Loops dialog shows the list first; Edit opens the builder in place. */
+  view: "list" | "builder";
+  /** Loops ticked on the list (they can be exported together). */
+  picked: string[];
+  /** Template gallery filter. */
+  query: string;
+  categories: string[];
   nodes: LoopNode[];
   selected: string | null;
+  /** Advanced settings replaces the node inspector until a node or the pane is clicked. */
+  settings: boolean;
+  /** Dry-run preview dialog. */
+  preview: boolean;
+  arrange: ArrangeMode;
   scenario: Scenario;
   run: RunState;
   doc: DocState;
@@ -554,11 +669,27 @@ type Action =
   | { type: "run" }
   | { type: "advance" }
   | { type: "save" }
-  | { type: "publish" };
+  | { type: "publish" }
+  | { type: "open" }
+  | { type: "back" }
+  | { type: "pick"; id: string }
+  | { type: "query"; query: string }
+  | { type: "category"; category: string }
+  | { type: "clearFilter" }
+  | { type: "settings" }
+  | { type: "preview"; open: boolean }
+  | { type: "arrange"; mode: ArrangeMode };
 
 const INITIAL: State = {
+  view: "list",
+  picked: [],
+  query: "",
+  categories: [],
   nodes: BASE_NODES,
   selected: null,
+  settings: false,
+  preview: false,
+  arrange: "manual",
   scenario: "verify",
   run: IDLE_RUN,
   doc: "clean",
@@ -623,18 +754,55 @@ function advanceRun(run: RunState, nodes: LoopNode[]): RunState {
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "select":
-      return { ...state, selected: action.id };
+      return { ...state, selected: action.id, settings: false };
+    case "open":
+      return { ...state, view: "builder", doc: state.doc === "published" ? "clean" : state.doc };
+    case "back":
+      return { ...state, view: "list", preview: false, doc: state.doc === "saved" ? "clean" : state.doc };
+    case "pick":
+      return { ...state, picked: state.picked.includes(action.id) ? state.picked.filter((id) => id !== action.id) : [...state.picked, action.id] };
+    case "query":
+      return { ...state, query: action.query.slice(0, 40) };
+    case "category":
+      return {
+        ...state,
+        categories: state.categories.includes(action.category)
+          ? state.categories.filter((c) => c !== action.category)
+          : [...state.categories, action.category],
+      };
+    case "clearFilter":
+      return { ...state, query: "", categories: [] };
+    case "settings":
+      return { ...state, settings: !state.settings };
+    case "preview":
+      return { ...state, preview: action.open };
+    case "arrange": {
+      const base = new Map(BASE_NODES.map((n) => [n.id, n]));
+      return {
+        ...state,
+        doc: "dirty",
+        arrange: action.mode,
+        nodes: state.nodes.map((n) => {
+          if (action.mode === "grid") return { ...n, ...clampPos(n, Math.round(n.x / 16) * 16, Math.round(n.y / 16) * 16) };
+          const home = base.get(n.id);
+          return home ? { ...n, x: home.x, y: home.y } : n;
+        }),
+      };
+    }
     case "move":
       return {
         ...state,
         doc: "dirty",
+        arrange: "manual",
         nodes: updateNode(state, action.id, (n) => ({ ...n, ...clampPos(n, action.x, action.y) })),
       };
     case "nudge":
       return {
         ...state,
         selected: action.id,
+        settings: false,
         doc: "dirty",
+        arrange: "manual",
         nodes: updateNode(state, action.id, (n) => ({ ...n, ...clampPos(n, n.x + action.dx, n.y + action.dy) })),
       };
     case "add": {
@@ -642,7 +810,7 @@ function reducer(state: State, action: Action): State {
       const t = TEMPLATES[action.template];
       const pos = freeSpot(state.nodes, nodeHeight(t), state.addedCount);
       const node = makeNode(id, action.template, pos.x, pos.y, {}, true);
-      return { ...state, nodes: [...state.nodes, node], selected: id, addedCount: state.addedCount + 1, doc: "dirty" };
+      return { ...state, nodes: [...state.nodes, node], selected: id, settings: false, addedCount: state.addedCount + 1, doc: "dirty" };
     }
     case "remove": {
       const target = state.nodes.find((n) => n.id === action.id);
@@ -688,13 +856,15 @@ function reducer(state: State, action: Action): State {
     case "save":
       return { ...state, doc: "saved" };
     case "publish":
-      return { ...state, doc: "published" };
+      // Publishing saves, confirms with a toast and returns to the list, as in the app.
+      return { ...state, doc: "published", view: "list", preview: false };
   }
 }
 
 const SCRIPT: DemoStep<Action>[] = [
-  { at: 1200, action: { type: "select", id: "verify" } },
-  { at: 2400, action: { type: "run" } },
+  { at: 1600, action: { type: "open" } },
+  { at: 2800, action: { type: "select", id: "verify" } },
+  { at: 4000, action: { type: "run" } },
 ];
 
 // ── Layout measurement ───────────────────────────────────────────────────────
@@ -729,8 +899,8 @@ export default function LoopsDemo() {
   const viewport = useSize(viewportRef, { w: CANVAS_W + 24, h: CANVAS_H + 16 });
   const layout: Layout = box.w >= 700 ? "wide" : box.w >= 470 ? "medium" : "narrow";
   const fitW = (viewport.w - 16) / CANVAS_W;
-  // Fixed-height panes also fit vertically (minus the run log line).
-  const fitH = layout === "narrow" ? Infinity : (viewport.h - 30) / CANVAS_H;
+  // Fixed-height panes also fit vertically (minus the canvas panels and the run log line).
+  const fitH = layout === "narrow" ? Infinity : (viewport.h - 70) / CANVAS_H;
   const scale = Math.max(0.55, Math.min(1, fitW, fitH));
 
   // Advance the run: travel along an edge, then work on the node.
@@ -745,46 +915,512 @@ export default function LoopsDemo() {
 
   const selected = state.nodes.find((n) => n.id === state.selected) ?? null;
   const running = run.status === "running";
+  const toast = state.doc === "saved" ? "Loop saved" : state.doc === "published" ? "Loop published" : null;
 
   return (
-    <div ref={ref} aria-label="Interactive Loop Builder demo" role="region">
-      <AppWindow active="Loops">
-        <div ref={boxRef} className="flex flex-col">
-          <Toolbar state={state} layout={layout} onRun={() => act({ type: "run" })} act={act} />
-          <div className={cn("flex", layout === "narrow" ? "flex-col" : "h-[508px]")}>
-            {layout === "wide" && <Palette onAdd={(t) => act({ type: "add", template: t })} />}
-            <div className="flex min-w-0 flex-1 flex-col">
-              {layout !== "wide" && <PaletteChips onAdd={(t) => act({ type: "add", template: t })} />}
-              <CanvasBar
-                scenario={state.scenario}
-                running={running}
-                completed={run.status === "completed"}
-                onRun={() => act({ type: "run" })}
-                onScenario={(s) => act({ type: "scenario", scenario: s })}
-              />
-              <Canvas
-                viewportRef={viewportRef}
-                state={state}
-                scale={scale}
-                fixedHeight={layout !== "narrow"}
-                reducedMotion={reducedMotion}
-                act={act}
-              />
-            </div>
-            <Inspector
-              node={selected}
-              run={run}
-              layout={layout}
-              act={act}
-            />
+    <div ref={ref} aria-label="Interactive Loops demo" role="region">
+      <AppWindow bare>
+        <div ref={boxRef} className="relative flex flex-col">
+          {/* Header of the full-screen Loops dialog: icon, title, close. */}
+          <div className="flex items-center gap-3 border-b border-app-line/10 px-4 py-2.5">
+            <Workflow className="h-4 w-4 shrink-0 text-app-primary" aria-hidden="true" />
+            <h2 className="min-w-0 flex-1 truncate text-[14px] font-semibold text-app-fg">Loops</h2>
+            <span className="flex h-6 w-6 items-center justify-center rounded-md text-app-muted" aria-hidden="true">
+              <X className="h-4 w-4" />
+            </span>
           </div>
+          {state.view === "list" ? (
+            <LoopsList state={state} layout={layout} act={act} />
+          ) : (
+            <>
+              <Toolbar state={state} layout={layout} act={act} />
+              <p role="note" className="border-b border-app-line/10 bg-app-info/10 px-3 py-1.5 text-[11px] leading-snug text-app-info">
+                {BUILTIN_NOTE}
+              </p>
+              <div className={cn("flex", layout === "narrow" ? "flex-col" : "h-[496px]")}>
+                {layout === "wide" && <Palette onAdd={(t) => act({ type: "add", template: t })} />}
+                <div className="flex min-w-0 flex-1 flex-col">
+                  {layout !== "wide" && <PaletteChips onAdd={(t) => act({ type: "add", template: t })} />}
+                  <CanvasBar
+                    scenario={state.scenario}
+                    run={run}
+                    onRun={() => act({ type: "run" })}
+                    onScenario={(s) => act({ type: "scenario", scenario: s })}
+                  />
+                  <Canvas
+                    viewportRef={viewportRef}
+                    state={state}
+                    scale={scale}
+                    fixedHeight={layout !== "narrow"}
+                    reducedMotion={reducedMotion}
+                    act={act}
+                  />
+                </div>
+                <Inspector node={state.settings ? null : selected} settings={state.settings} layout={layout} act={act} />
+              </div>
+            </>
+          )}
+          {toast && (
+            <p
+              role="status"
+              className="pointer-events-none absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-lg border border-app-line/10 bg-app-card px-3 py-2 text-[12px] text-app-fg shadow-lg"
+            >
+              <Check className="h-3.5 w-3.5 text-app-success" aria-hidden="true" />
+              {toast}
+            </p>
+          )}
+          {state.view === "builder" && state.preview && (
+            <PreviewDialog nodes={state.nodes} onClose={() => act({ type: "preview", open: false })} />
+          )}
         </div>
       </AppWindow>
     </div>
   );
 }
 
+// ── Loops list ───────────────────────────────────────────────────────────────
+
+interface BuiltInLoop {
+  id: string;
+  name: string;
+  nodes: number;
+  /** Built-ins that run as themselves get their own launcher next to Edit. */
+  runLabel?: string;
+  runIcon?: LucideIcon;
+}
+
+const BUILT_INS: BuiltInLoop[] = [
+  { id: "implement", name: "Implement", nodes: 68 },
+  { id: "pr-ci", name: "Fix PR CI", nodes: 43, runLabel: "Run on a PR…", runIcon: GitPullRequest },
+  { id: "mobile-test", name: "Test in Mobile Device", nodes: 9, runLabel: "Run on a device…", runIcon: Smartphone },
+];
+
+interface LoopTemplate {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  needsSpec: boolean;
+  tags: string[];
+}
+
+const LOOP_TEMPLATES: LoopTemplate[] = [
+  {
+    id: "ship-and-green",
+    name: "Ship & Green",
+    category: "CI",
+    description:
+      "Fully autonomous: implement the spec, verify, and refine (fix) on failure — looping verify → fix → verify until everything is green. No human intervention.",
+    needsSpec: true,
+    tags: ["CI", "testing"],
+  },
+  {
+    id: "verify-pass",
+    name: "Verify Pass",
+    category: "Testing",
+    description:
+      "Autonomous verify-and-fix: detect and run the project's build/lint/tests, then refine on failure — verify → fix → verify until green.",
+    needsSpec: false,
+    tags: ["testing", "quality"],
+  },
+  {
+    id: "ci-watch",
+    name: "CI Watch",
+    category: "CI",
+    description: "Poll CI checks on the open PR (the agent uses the repo's CI tooling) until every check is green.",
+    needsSpec: false,
+    tags: ["CI", "DevOps"],
+  },
+  {
+    id: "lint-and-fix",
+    name: "Lint & Fix",
+    category: "Quality",
+    description: "The agent detects and runs the project's linter and fixes every issue, iterating until the codebase is clean.",
+    needsSpec: false,
+    tags: ["quality", "lint"],
+  },
+  {
+    id: "type-safe",
+    name: "Type Safe",
+    category: "Quality",
+    description: "The agent detects and runs the project's type checker and resolves every error, iterating until it passes cleanly.",
+    needsSpec: false,
+    tags: ["quality", "types"],
+  },
+  {
+    id: "coverage-climb",
+    name: "Coverage Climb",
+    category: "Testing",
+    description: "The agent runs the project's coverage tooling and adds focused tests until the thresholds pass.",
+    needsSpec: false,
+    tags: ["testing", "coverage"],
+  },
+  {
+    id: "build-fix",
+    name: "Build Fix",
+    category: "CI",
+    description: "The agent detects and runs the project's production build and fixes compile/bundle errors until it is green.",
+    needsSpec: false,
+    tags: ["CI", "build"],
+  },
+  {
+    id: "deploy-check",
+    name: "Deploy Check",
+    category: "DevOps",
+    description: "The agent polls the deployment/health status (using the project's deploy tooling) until the service reports healthy.",
+    needsSpec: false,
+    tags: ["DevOps", "deploy"],
+  },
+  {
+    id: "drift-sweep",
+    name: "Drift sweep",
+    category: "Quality",
+    description:
+      "Read-only: compares what every capability's spec claims with what the code does and lists each contradiction with file:line. Changes nothing; run it on demand.",
+    needsSpec: false,
+    tags: ["specs", "drift", "read-only"],
+  },
+  {
+    id: "quick-sdd-openspec",
+    name: "SDD Quick (OpenSpec)",
+    category: "Planning",
+    description:
+      "Quick spec-driven OpenSpec lifecycle for small contract-governed changes: prepare artifacts, apply and test, validate through the CLI, then archive.",
+    needsSpec: true,
+    tags: ["openspec", "spec-driven"],
+  },
+  {
+    id: "freestyle",
+    name: "Freestyle",
+    category: "Automation",
+    description:
+      "Hands the spec straight to the model with full freedom — no pipeline, it works like a regular coding agent, then verify + refine until green.",
+    needsSpec: true,
+    tags: ["freestyle", "autonomous"],
+  },
+];
+
+const CATEGORY_ORDER = ["Automation", "CI", "DevOps", "Planning", "Quality", "Testing"];
+const CATEGORY_COUNTS = CATEGORY_ORDER.map((category) => ({
+  category,
+  count: LOOP_TEMPLATES.filter((t) => t.category === category).length,
+}));
+
+const CHIP = "inline-flex h-5 shrink-0 items-center rounded px-1.5 text-[11px]";
+const OUTLINE_SM = "inline-flex h-7 items-center gap-1.5 rounded-md border border-app-line/15 px-2.5 text-[12px] text-app-fg";
+const GHOST_SM = "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] text-app-muted";
+
+function LoopsList({ state, layout, act }: { state: State; layout: Layout; act: (a: Action) => void }) {
+  const grid = cn("grid gap-3", layout === "wide" ? "grid-cols-3" : layout === "medium" ? "grid-cols-2" : "grid-cols-1");
+  const query = state.query.trim().toLowerCase();
+  const filtering = query !== "" || state.categories.length > 0;
+  const templates = LOOP_TEMPLATES.filter(
+    (t) =>
+      (state.categories.length === 0 || state.categories.includes(t.category)) &&
+      (query === "" || `${t.name} ${t.description} ${t.category} ${t.tags.join(" ")}`.toLowerCase().includes(query)),
+  );
+  return (
+    <div className={cn("overflow-y-auto px-4 py-5", layout === "narrow" ? "max-h-[620px]" : "h-[584px]")}>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[11px] text-app-muted">Reusable automation loops — shared across all your projects.</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cn(OUTLINE_SM, "h-8 px-3")}>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            Open in window
+          </span>
+          {state.picked.length > 0 && (
+            <span className={cn(OUTLINE_SM, "h-8 px-3 font-medium")}>
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              Export ({state.picked.length})
+            </span>
+          )}
+          <span className={cn(OUTLINE_SM, "h-8 px-3 font-medium")}>
+            <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+            Import
+          </span>
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-app-primary px-3 text-[12px] font-medium text-app-bg">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            New loop
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-7">
+        <section>
+          <h3 className="mb-2 text-[12px] font-semibold text-app-muted">Built-in</h3>
+          <div className={grid}>
+            {BUILT_INS.map((loop) => {
+              const RunIcon = loop.runIcon;
+              return (
+                <div key={loop.id} className="flex flex-col gap-2 rounded-lg border border-app-line/10 bg-app-card p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={state.picked.includes(loop.id)}
+                        onChange={() => act({ type: "pick", id: loop.id })}
+                        aria-label={`Select ${loop.name}`}
+                        className="shrink-0 accent-app-primary"
+                      />
+                      <span className="truncate text-[13px] font-medium text-app-fg">{loop.name}</span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <span className={cn(CHIP, "bg-app-surface text-app-muted")}>Built-in</span>
+                      <span className={cn(CHIP, "bg-app-success/15 font-medium text-app-success ring-1 ring-inset ring-app-success/40")}>
+                        Published
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[12px] text-app-muted">{loop.nodes} nodes</p>
+                  <div className="flex items-center gap-1">
+                    {RunIcon && (
+                      <span className={cn(GHOST_SM, "min-w-0")}>
+                        <RunIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{loop.runLabel}</span>
+                      </span>
+                    )}
+                    {loop.id === "implement" ? (
+                      <button
+                        type="button"
+                        onClick={() => act({ type: "open" })}
+                        aria-label={`Edit ${loop.name}`}
+                        className={cn(
+                          GHOST_SM,
+                          "transition-colors hover:bg-app-line/10 hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70",
+                        )}
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        Edit
+                      </button>
+                    ) : (
+                      <span className={GHOST_SM}>
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        Edit
+                      </span>
+                    )}
+                    <span className="ml-auto inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-app-muted" aria-hidden="true">
+                      <MoreHorizontal className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-[12px] font-semibold text-app-muted">Templates</h3>
+            <input
+              type="search"
+              value={state.query}
+              onChange={(e) => act({ type: "query", query: e.target.value })}
+              placeholder="Search templates…"
+              aria-label="Search templates…"
+              className="h-7 w-48 max-w-full rounded-md border border-app-line/10 bg-app-surface/40 px-2.5 text-[12px] text-app-fg placeholder:text-app-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-app-primary"
+            />
+          </div>
+          <div className="mb-3 flex flex-wrap items-center gap-1.5">
+            {CATEGORY_COUNTS.map(({ category, count }) => {
+              const active = state.categories.includes(category);
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => act({ type: "category", category })}
+                  className={cn(
+                    "inline-flex h-6 items-center gap-1 rounded-full border px-2 text-[12px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70",
+                    active
+                      ? "border-app-primary bg-app-primary/15 text-app-primary"
+                      : "border-app-line/10 bg-app-surface/40 text-app-muted hover:bg-app-line/10 hover:text-app-fg",
+                  )}
+                >
+                  {category}
+                  <span className="tabular-nums opacity-60">{count}</span>
+                </button>
+              );
+            })}
+            {filtering && (
+              <button
+                type="button"
+                onClick={() => act({ type: "clearFilter" })}
+                className="inline-flex h-6 items-center rounded-full px-2 text-[12px] text-app-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+          {templates.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-app-line/15 p-6 text-center">
+              <p className="text-[12px] text-app-muted">No templates match your filters.</p>
+            </div>
+          ) : (
+            <div className={grid}>
+              {templates.map((tmpl) => (
+                <div key={tmpl.id} className="flex flex-col gap-2 rounded-lg border border-app-line/10 bg-app-card p-3">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
+                    <span className="truncate text-[13px] font-medium text-app-fg">{tmpl.name}</span>
+                    <span className={cn(CHIP, "ml-auto bg-app-surface text-app-muted")}>{tmpl.category}</span>
+                  </div>
+                  <p className="flex-1 text-[12px] text-app-muted">{tmpl.description}</p>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className={cn(CHIP, tmpl.needsSpec ? "bg-app-surface text-app-muted" : "bg-app-success/15 text-app-success")}>
+                      {tmpl.needsSpec ? "Needs spec" : "Standalone"}
+                    </span>
+                    {tmpl.tags.map((tag) => (
+                      <span key={tag} className={cn(CHIP, "bg-app-surface text-app-muted")}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className={OUTLINE_SM}>
+                      <Eye className="h-3 w-3" aria-hidden="true" />
+                      Preview
+                    </span>
+                    <span className={OUTLINE_SM}>
+                      <Download className="h-3 w-3" aria-hidden="true" />
+                      Use template
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+const BUILTIN_NOTE =
+  "Built-in loop. You are editing the built-in itself: once published, your changes apply to every rail, agent-chat launch and companion that uses it. Rails keep running the last published version while you edit. Use Restore original to go back to the default.";
+
 // ── Toolbar ──────────────────────────────────────────────────────────────────
+
+function Toolbar({ state, layout, act }: { state: State; layout: Layout; act: (a: Action) => void }) {
+  const compact = layout === "narrow";
+  const icon = "h-3 w-3";
+  return (
+    <div className="flex h-11 items-center justify-between gap-2 border-b border-app-line/10 px-3">
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={() => act({ type: "back" })}
+          aria-label="Back to Loops"
+          className="shrink-0 rounded text-app-muted transition-colors hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <input
+          defaultValue="Implement"
+          aria-label="Loop name"
+          className="w-full min-w-0 max-w-[160px] border-b border-transparent bg-transparent text-[13px] font-semibold text-app-fg focus-visible:border-app-line/30 focus-visible:outline-none"
+        />
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <AppButton
+          variant="outline"
+          aria-pressed={state.settings}
+          aria-label="Advanced settings"
+          onClick={() => act({ type: "settings" })}
+          className={cn(state.settings && "bg-app-line/10")}
+        >
+          <Settings className={icon} aria-hidden="true" />
+          {layout === "wide" && "Advanced settings"}
+        </AppButton>
+        <AppButton variant="outline" onClick={() => act({ type: "preview", open: true })} aria-label="Preview">
+          <Eye className={icon} aria-hidden="true" />
+          {!compact && "Preview"}
+        </AppButton>
+        {/* The app keeps both labels and confirms with a toast. */}
+        <AppButton variant="outline" onClick={() => act({ type: "save" })} aria-label="Save">
+          <Save className={icon} aria-hidden="true" />
+          {!compact && "Save"}
+        </AppButton>
+        <AppButton variant="primary" onClick={() => act({ type: "publish" })} aria-label="Publish">
+          <Upload className={icon} aria-hidden="true" />
+          {!compact && "Publish"}
+        </AppButton>
+        {layout === "wide" && (
+          <span
+            title="More actions"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-app-line/15 text-app-muted"
+            aria-hidden="true"
+          >
+            <MoreHorizontal className="h-3.5 w-3.5" />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Palette ──────────────────────────────────────────────────────────────────
+
+function Palette({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
+  return (
+    <nav aria-label="Add node" className="w-[138px] shrink-0 overflow-y-auto border-r border-app-line/10 p-2">
+      <p className="mb-1 px-1 text-[12px] font-medium text-app-muted">Add node</p>
+      {PALETTE.map((g) => (
+        <div key={g.group} className="pt-2">
+          <p className="px-1 text-[12px] font-medium text-app-muted">{g.group}</p>
+          {g.items.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => onAdd(key)}
+              className="flex min-h-7 w-full items-center gap-2 rounded px-2 text-left text-[12px] text-app-fg transition-colors hover:bg-app-line/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+            >
+              <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">{TEMPLATES[key].type}</span>
+            </button>
+          ))}
+        </div>
+      ))}
+      {/* A graph has one Start, so its entry stays disabled while one exists. */}
+      <button
+        type="button"
+        disabled
+        className="mt-1 flex h-7 w-full items-center gap-2 rounded-md px-2 text-[12px] text-app-muted disabled:opacity-60"
+      >
+        <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">Start</span>
+        <Plus className="ml-auto h-3 w-3 opacity-50" aria-hidden="true" />
+      </button>
+    </nav>
+  );
+}
+
+function PaletteChips({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
+  const items: TemplateKey[] = ["agent", "verify", "shell", "condition", "approval", "question", "gate", "end"];
+  return (
+    <nav aria-label="Add node" className="flex items-center gap-1.5 overflow-x-auto border-b border-app-line/10 px-2.5 py-1.5">
+      <span className="shrink-0 text-[12px] font-medium text-app-muted">Add node</span>
+      {items.map((key) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => onAdd(key)}
+          className="inline-flex shrink-0 items-center gap-1 rounded border border-app-line/10 px-2 py-0.5 text-[12px] text-app-fg transition-colors hover:bg-app-line/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+        >
+          <Plus className="h-3 w-3" aria-hidden="true" />
+          {TEMPLATES[key].type}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+// ── Canvas ───────────────────────────────────────────────────────────────────
+
+const SCENARIOS: { id: Scenario; label: string }[] = [
+  { id: "verify", label: "Tests fail" },
+  { id: "review", label: "Review rejects" },
+  { id: "pass", label: "Passes" },
+];
 
 function RunPill({ run }: { run: RunState }) {
   if (run.status === "running") {
@@ -802,127 +1438,20 @@ function RunPill({ run }: { run: RunState }) {
   );
 }
 
-function Toolbar({
-  state,
-  layout,
-  onRun,
-  act,
-}: {
-  state: State;
-  layout: Layout;
-  onRun: () => void;
-  act: (a: Action) => void;
-}) {
-  const compact = layout === "narrow";
-  return (
-    <div className="flex h-11 items-center gap-2 border-b border-app-line/10 px-3">
-      <span className="flex min-w-0 items-center gap-2">
-        <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
-        <span className="truncate text-[13px] font-semibold text-app-fg">Implement</span>
-      </span>
-      <span aria-live="polite">
-        <RunPill run={state.run} />
-      </span>
-      <div className="ml-auto flex items-center gap-1.5">
-        {layout === "wide" && (
-          <AppButton variant="outline" className="hidden xl:inline-flex" aria-label="Advanced settings">
-            <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Advanced settings
-          </AppButton>
-        )}
-        <AppButton variant="outline" onClick={onRun} aria-label="Preview (runs the loop)">
-          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          {!compact && "Preview"}
-        </AppButton>
-        <AppButton variant="outline" onClick={() => act({ type: "save" })} aria-label={state.doc === "saved" ? "Saved" : "Save"}>
-          {state.doc === "saved" || state.doc === "published" ? (
-            <Check className="h-3.5 w-3.5 text-app-success" aria-hidden="true" />
-          ) : (
-            <Save className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          {!compact && (state.doc === "saved" ? "Saved" : "Save")}
-        </AppButton>
-        <AppButton variant="primary" onClick={() => act({ type: "publish" })} aria-label={state.doc === "published" ? "Published" : "Publish"}>
-          {state.doc === "published" ? (
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          {!compact && (state.doc === "published" ? "Published" : "Publish")}
-        </AppButton>
-      </div>
-    </div>
-  );
-}
-
-// ── Palette ──────────────────────────────────────────────────────────────────
-
-function Palette({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
-  return (
-    <nav aria-label="Add node" className="w-[138px] shrink-0 overflow-y-auto border-r border-app-line/10 bg-app-sidebar px-2 py-2.5">
-      <p className="px-1.5 text-[11px] font-medium text-app-muted">Add node</p>
-      {PALETTE.map((g) => (
-        <div key={g.group} className="mt-2.5">
-          <p className="px-1.5 pb-0.5 text-[10px] text-app-muted">{g.group}</p>
-          {g.items.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onAdd(key)}
-              className="flex w-full items-center gap-1.5 rounded px-1.5 py-[3px] text-left text-[12px] text-app-soft transition-colors hover:bg-app-line/5 hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
-            >
-              <Plus className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
-              <span className="truncate">{TEMPLATES[key].type}</span>
-            </button>
-          ))}
-        </div>
-      ))}
-      <p className="mt-3 px-1.5 text-[10px] leading-snug text-app-muted">Click to drop a step on the canvas, then drag it into place.</p>
-    </nav>
-  );
-}
-
-function PaletteChips({ onAdd }: { onAdd: (t: TemplateKey) => void }) {
-  const items: TemplateKey[] = ["shell", "approval", "question", "gate", "agent", "condition", "end"];
-  return (
-    <nav aria-label="Add node" className="flex items-center gap-1.5 overflow-x-auto border-b border-app-line/10 px-2.5 py-1.5">
-      <span className="shrink-0 text-[11px] text-app-muted">Add node</span>
-      {items.map((key) => (
-        <button
-          key={key}
-          type="button"
-          onClick={() => onAdd(key)}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-app-line/10 px-2 py-0.5 text-[11px] text-app-soft transition-colors hover:border-app-primary/40 hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
-        >
-          <Plus className="h-3 w-3 text-app-muted" aria-hidden="true" />
-          {TEMPLATES[key].type}
-        </button>
-      ))}
-    </nav>
-  );
-}
-
-// ── Canvas ───────────────────────────────────────────────────────────────────
-
-const SCENARIOS: { id: Scenario; label: string }[] = [
-  { id: "verify", label: "Tests fail" },
-  { id: "review", label: "Review rejects" },
-  { id: "pass", label: "Passes" },
-];
-
+/* The demo's own strip: the builder edits a loop, a rail runs it. Here the visitor can watch it run. */
 function CanvasBar({
   scenario,
-  running,
-  completed,
+  run,
   onRun,
   onScenario,
 }: {
   scenario: Scenario;
-  running: boolean;
-  completed: boolean;
+  run: RunState;
   onRun: () => void;
   onScenario: (s: Scenario) => void;
 }) {
+  const running = run.status === "running";
+  const completed = run.status === "completed";
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-app-line/10 px-2.5 py-1.5">
       <AppButton variant={running ? "outline" : "primary"} onClick={onRun} className="py-1">
@@ -934,7 +1463,7 @@ function CanvasBar({
         {running ? "Restart run" : completed ? "Run again" : "Run loop"}
       </AppButton>
       <div role="radiogroup" aria-label="Scenario" className="flex items-center rounded-md border border-app-line/10 p-0.5">
-        <span className="px-1.5 text-[10px] text-app-muted" aria-hidden="true">
+        <span className="px-1.5 text-[11px] text-app-muted" aria-hidden="true">
           Scenario
         </span>
         {SCENARIOS.map((s) => (
@@ -953,6 +1482,60 @@ function CanvasBar({
           </button>
         ))}
       </div>
+      <span aria-live="polite" className="ml-auto">
+        <RunPill run={run} />
+      </span>
+    </div>
+  );
+}
+
+const EDGES_HELP =
+  "Arrows set the run ORDER, not data — boxes have no input ports and edges carry no parameters. Each AI Step automatically resumes its session (full prior context) plus a short summary of previous steps; nothing is wired by hand. The Loop Decider has two outputs: ↻ Continue (goal not met → loop back) and ✓ Stop (goal met → exit).";
+
+const ARRANGE: { label: string; icon: LucideIcon; mode?: ArrangeMode }[] = [
+  { label: "Vertical", icon: MoveVertical, mode: "vertical" },
+  { label: "Horizontal", icon: MoveHorizontal },
+  { label: "Grid", icon: Grid3x3, mode: "grid" },
+  { label: "Reset", icon: RotateCcw, mode: "manual" },
+];
+
+/* The canvas panels of the builder: arrange, the workflow breadcrumb and the edges help. */
+function CanvasPanels({ arrange, act }: { arrange: ArrangeMode; act: (a: Action) => void }) {
+  return (
+    <div className="sticky left-0 top-0 z-10 flex items-start justify-between gap-1.5 p-1.5">
+      <div role="group" aria-label="Arrange" className="flex shrink-0 items-center gap-0.5 rounded-md border border-app-line/10 bg-app-card p-0.5">
+        {ARRANGE.map(({ label, icon: Icon, mode }) => {
+          const active = mode !== undefined && arrange === mode;
+          return (
+            <button
+              key={label}
+              type="button"
+              title={label}
+              aria-label={label}
+              aria-pressed={active}
+              disabled={mode === undefined}
+              onClick={() => mode !== undefined && act({ type: "arrange", mode })}
+              className={cn(
+                "inline-flex h-6 w-6 items-center justify-center rounded transition-colors hover:bg-app-line/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:opacity-50",
+                active ? "bg-app-line/10 text-app-primary" : "text-app-muted hover:text-app-fg",
+              )}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
+      <nav aria-label="Workflow navigation" className="min-w-0 rounded border border-app-line/10 bg-app-card p-1 text-[12px] text-app-fg">
+        <span className="block truncate px-1.5">Implement</span>
+      </nav>
+      <button
+        type="button"
+        title={EDGES_HELP}
+        className="inline-flex h-6 min-w-0 items-center gap-1 rounded-md border border-app-line/10 bg-app-card px-2 text-[12px] text-app-muted transition-colors hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+      >
+        <Info className="h-3 w-3 shrink-0" aria-hidden="true" />
+        <span className="truncate">How steps connect</span>
+      </button>
     </div>
   );
 }
@@ -960,34 +1543,23 @@ function CanvasBar({
 function edgeStroke(edge: Edge, status: EdgeRun | undefined): string {
   if (status === "active") return "stroke-app-primary";
   if (status === "fail") return "stroke-app-danger";
-  if (status === "ok") {
-    if (edge.tone === "warning") return "stroke-app-warning";
-    if (edge.tone === "highlight") return "stroke-app-highlight";
-    if (edge.tone === "success") return "stroke-app-success";
-    return "stroke-app-primary/80";
-  }
-  if (edge.tone === "warning") return "stroke-app-warning/50";
+  if (status === "ok") return edge.tone === "success" ? "stroke-app-success" : "stroke-app-primary/80";
   return "stroke-app-line/25";
 }
 
-type Marker = "idle" | "primary" | "danger" | "warning" | "highlight" | "success";
+type Marker = "idle" | "primary" | "danger" | "success";
 
 function edgeMarker(edge: Edge, status: EdgeRun | undefined): Marker {
   if (status === "active") return "primary";
   if (status === "fail") return "danger";
-  if (status === "ok") {
-    if (edge.tone === "warning" || edge.tone === "highlight" || edge.tone === "success") return edge.tone;
-    return "primary";
-  }
-  return edge.tone === "warning" ? "warning" : "idle";
+  if (status === "ok") return edge.tone === "success" ? "success" : "primary";
+  return "idle";
 }
 
 const MARKER_FILL: Record<Marker, string> = {
   idle: "fill-app-line/30",
   primary: "fill-app-primary",
   danger: "fill-app-danger",
-  warning: "fill-app-warning",
-  highlight: "fill-app-highlight",
   success: "fill-app-success",
 };
 
@@ -1067,7 +1639,7 @@ function Canvas({
       ref={viewportRef}
       className={cn("relative min-h-0 overflow-auto bg-app-bg", fixedHeight ? "flex-1" : "")}
       onPointerDown={(e) => {
-        if (state.selected && !(e.target as Element).closest("button")) act({ type: "select", id: null });
+        if ((state.selected || state.settings) && !(e.target as Element).closest("button")) act({ type: "select", id: null });
       }}
     >
       <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
@@ -1078,8 +1650,9 @@ function Canvas({
         </defs>
         <rect width="100%" height="100%" fill={`url(#${uid}-dots)`} />
       </svg>
+      <CanvasPanels arrange={state.arrange} act={act} />
       <div
-        className="relative mx-auto my-1.5"
+        className="relative mx-auto mb-1.5"
         style={{ width: CANVAS_W * scale, height: CANVAS_H * scale }}
       >
         <div
@@ -1119,7 +1692,6 @@ function Canvas({
                     fill="none"
                     className={cn("transition-[stroke] duration-300", edgeStroke(edge, status))}
                     strokeWidth={status ? 1.75 : 1.25}
-                    strokeDasharray={edge.tone === "warning" && !status ? "4 3" : undefined}
                     markerEnd={`url(#${uid}-arrow-${edgeMarker(edge, status)})`}
                   />
                   {edge.label && (
@@ -1128,16 +1700,7 @@ function Canvas({
                       <text
                         textAnchor="middle"
                         dominantBaseline="central"
-                        className={cn(
-                          "text-[8.5px]",
-                          status === "fail"
-                            ? "fill-app-danger"
-                            : edge.tone === "warning"
-                              ? "fill-app-warning"
-                              : status
-                                ? "fill-app-soft"
-                                : "fill-app-muted",
-                        )}
+                        className={cn("text-[8.5px]", status === "fail" ? "fill-app-danger" : status ? "fill-app-soft" : "fill-app-muted")}
                       >
                         {edge.label}
                       </text>
@@ -1166,9 +1729,9 @@ function Canvas({
       </div>
       <p
         aria-live="polite"
-        className="pointer-events-none sticky bottom-0 left-0 truncate px-2.5 pb-1.5 font-mono text-[10px] text-app-muted"
+        className="pointer-events-none sticky bottom-0 left-0 truncate px-2.5 pb-1.5 font-mono text-[11px] text-app-muted"
       >
-        {run.log || "Drag nodes to rearrange · arrow keys nudge the focused node"}
+        {run.log}
       </p>
     </div>
   );
@@ -1243,7 +1806,7 @@ function NodeBox({
       <span className="flex items-center gap-1.5">
         <Icon className="h-3.5 w-3.5 shrink-0 text-app-fg" aria-hidden="true" />
         <span className="max-w-[92px] shrink-0 truncate text-[12px] font-semibold text-app-fg">{nodeTitle(node)}</span>
-        {node.name.trim() && <span className="min-w-0 truncate text-[10px] text-app-muted">{node.type}</span>}
+        {node.name.trim() && <span className="min-w-0 truncate text-[11px] text-app-muted">{node.type}</span>}
         <span className="ml-auto flex shrink-0 items-center" aria-hidden="true">
           {status === "running" && <LiveDot tone="info" />}
           {status === "ok" && <Check className="h-3.5 w-3.5 text-app-success" />}
@@ -1253,32 +1816,17 @@ function NodeBox({
       {summary && (
         <span
           className={cn(
-            "truncate font-mono text-[10.5px] transition-colors",
-            note
-              ? status === "fail"
-                ? "text-app-danger"
-                : "text-app-success"
-              : "text-app-muted",
+            "truncate text-[11px] transition-colors",
+            note ? (status === "fail" ? "text-app-danger" : "text-app-success") : "text-app-muted",
           )}
         >
           {summary}
         </span>
       )}
       {showPorts && (
-        <span className="flex justify-around text-[10px]" aria-hidden="true">
+        <span className="flex justify-around gap-2 text-[11px] text-app-primary" aria-hidden="true">
           {node.ports.map((p) => (
-            <span
-              key={p}
-              className={cn(
-                node.kind === "decider" && p === "continue"
-                  ? "text-app-highlight"
-                  : node.kind === "decider" && p === "stop"
-                    ? "text-app-success"
-                    : "text-app-primary",
-              )}
-            >
-              {p}
-            </span>
+            <span key={p}>{p}</span>
           ))}
         </span>
       )}
@@ -1288,112 +1836,132 @@ function NodeBox({
 
 // ── Inspector ────────────────────────────────────────────────────────────────
 
+const FIELD_BOX = "mt-1 rounded border border-app-line/10 bg-app-bg px-2 py-1 text-[12px] text-app-fg";
+
+const RUN_LIMITS: { label: string; value: string; hint: string }[] = [
+  {
+    label: "Max iterations",
+    value: "12",
+    hint: "Hard limit on Loop Decider iterations — the loop stops when it's reached even if the goal isn't met. Prevents runaway loops.",
+  },
+  {
+    label: "Timeout (min)",
+    value: "0",
+    hint: "Wall-clock limit for the whole run, in minutes. If exceeded, the run is stopped and marked failed — a safety net alongside max iterations. 0 disables this time limit; other limits and cancellation still apply.",
+  },
+  {
+    label: "Max cost ($)",
+    value: "",
+    hint: "Optional USD limit for the whole run. Checked BETWEEN steps (a step’s cost is only known once it finishes), so the loop stops before the next step once the total crosses it — may overshoot by one step. For non-Claude providers the cost is an estimate. Empty = no limit.",
+  },
+];
+
 function Inspector({
   node,
-  run,
+  settings,
   layout,
   act,
 }: {
   node: LoopNode | null;
-  run: RunState;
+  settings: boolean;
   layout: Layout;
   act: (a: Action) => void;
 }) {
   const nameId = useId();
   const container = cn(
-    "bg-app-sidebar text-[12px]",
-    layout === "narrow" ? "border-t border-app-line/10 px-3 py-3" : "w-[214px] shrink-0 overflow-y-auto border-l border-app-line/10 px-3 py-3",
+    "text-[12px]",
+    layout === "narrow" ? "border-t border-app-line/10 p-3" : "w-[214px] shrink-0 overflow-y-auto border-l border-app-line/10 p-3",
   );
-  if (!node) {
+  if (settings) {
     return (
       <aside aria-label="Inspector" className={container}>
-        <p className="text-[13px] font-semibold text-app-fg">Implement</p>
-        <p className="mt-1.5 leading-relaxed text-app-muted">
-          Built-in loop. Plans, builds and reviews each spec, then prepares the delivery. It has no Loop Decider:
-          correction budgets keep it bounded. Select a step to inspect it.
-        </p>
-        <dl className="mt-3 space-y-1.5">
-          {[
-            ["Steps", String(BASE_NODES.length)],
-            ["Corrections", "up to 3"],
-            ["Max iterations", "12"],
-            ["Exit", "End · verified"],
-          ].map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-2">
-              <dt className="text-app-muted">{k}</dt>
-              <dd className="text-app-soft">{v}</dd>
+        <section className="space-y-3 border-b border-app-line/10 pb-4">
+          <h3 className="text-[12px] font-semibold text-app-fg">Run limits</h3>
+          {RUN_LIMITS.map((row) => (
+            <div key={row.label} className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-medium text-app-fg">{row.label}</span>
+                <span className="flex h-7 w-20 items-center rounded border border-app-line/10 px-2 tabular-nums text-app-fg">
+                  {row.value || <span className="text-app-muted">∞</span>}
+                </span>
+              </div>
+              <p className="leading-relaxed text-app-muted">{row.hint}</p>
             </div>
           ))}
-        </dl>
+        </section>
+        <div className="mt-4 space-y-1">
+          <p className="text-app-fg">Review evidence node</p>
+          <div className={cn(FIELD_BOX, "mt-0 truncate")}>reviewer</div>
+          <p className="text-app-muted">
+            Choose the role turn that provides structured review evidence. AI review does not replace host verification.
+          </p>
+        </div>
       </aside>
     );
   }
-  const status = run.nodes[node.id] ?? "idle";
-  const note = run.notes[node.id];
+  if (!node) {
+    return (
+      <aside aria-label="Inspector" className={container}>
+        <p className="text-app-muted">Select a node to edit it.</p>
+      </aside>
+    );
+  }
+  const core = node.kind === "core";
   const optional = node.params.filter((p) => !node.fields.some((f) => f.key === p));
   return (
     <aside aria-label="Inspector" className={container}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-semibold text-app-fg">{node.type}</p>
+        <h3 className={cn("font-semibold text-app-fg", core ? "text-[13px]" : "text-[12px]")}>{node.type}</h3>
         <button
           type="button"
           onClick={() => act({ type: "remove", id: node.id })}
           disabled={!node.added}
           aria-label={node.added ? `Delete ${nodeTitle(node)}` : "Built-in steps cannot be deleted in this demo"}
-          title={node.added ? "Delete step" : "Built-in step"}
-          className="rounded p-1 text-app-muted transition-colors hover:text-app-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:opacity-40 disabled:hover:text-app-muted"
+          title={node.added ? (core ? "Delete" : "Delete node") : "Built-in step"}
+          className="rounded text-app-muted transition-colors hover:text-app-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:opacity-40 disabled:hover:text-app-muted"
         >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <Trash2 className={core ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden="true" />
         </button>
       </div>
-      {status !== "idle" && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {status === "running" && (
-            <StatusPill tone="info" live>
-              Running
-            </StatusPill>
-          )}
-          {status === "ok" && <StatusPill tone="success">Done</StatusPill>}
-          {status === "fail" && <StatusPill tone="danger">Failed</StatusPill>}
-          {note && <span className="font-mono text-[11px] text-app-soft">{note}</span>}
-        </div>
-      )}
-      <label htmlFor={nameId} className="mt-3 block text-[11px] text-app-soft">
+      <label htmlFor={nameId} className={cn("mt-3 block", core ? "text-app-fg" : "font-medium text-app-muted")}>
         Name
       </label>
       <input
         id={nameId}
         value={node.name}
-        placeholder={node.type}
+        placeholder={core ? undefined : node.type}
         onChange={(e) => act({ type: "rename", id: node.id, name: e.target.value })}
-        className="mt-1 w-full rounded-md border border-app-line/10 bg-app-bg px-2 py-1 text-[12px] text-app-fg placeholder:text-app-muted/70 focus-visible:border-app-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/40"
+        className="mt-1 w-full rounded border border-app-line/10 bg-app-bg px-2 py-1 text-[12px] text-app-fg placeholder:text-app-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/40"
       />
-      {node.kind === "start" ? (
-        <p className="mt-3 leading-relaxed text-app-muted">Every run enters the loop here. Connect it to the first step.</p>
-      ) : (
+      {node.kind === "start" && (
+        <p className="mt-3 text-app-muted">The entry point of the loop. Connect it to the first step.</p>
+      )}
+      {node.kind === "end" && (
+        <div className="mt-3">
+          <p className="font-medium text-app-muted">Outcome</p>
+          <div className={cn(FIELD_BOX, "truncate")}>{node.fields[0]?.value ?? "success"}</div>
+        </div>
+      )}
+      {core && (
         <>
-          {(optional.length > 0 || node.fields.length > 0) && (
-            <p className="mt-3 text-[11px] font-semibold text-app-fg">params</p>
-          )}
-          {optional.length > 0 && (
-            <ChipRow node={node} keys={optional} act={act} />
-          )}
+          <p className="mt-3 text-[12px] font-semibold text-app-fg">params</p>
           {node.fields.map((f) => (
-            <div key={f.key} className="mt-2">
-              <p className="text-[11px] text-app-soft">{f.key}</p>
+            <div key={f.key} className="mt-2 border-l border-app-line/10 pl-2">
+              <p className="text-app-fg">{f.key}</p>
               <div
                 className={cn(
-                  "mt-1 rounded-md border border-app-line/10 bg-app-bg px-2 py-1 font-mono text-[11px] text-app-fg",
-                  f.multiline ? "max-h-[92px] overflow-y-auto whitespace-pre-wrap leading-relaxed" : "truncate",
+                  FIELD_BOX,
+                  f.multiline ? "max-h-[92px] min-h-[52px] overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed" : "truncate",
                 )}
               >
                 {f.value}
               </div>
             </div>
           ))}
+          {optional.length > 0 && <ChipRow node={node} keys={optional} act={act} />}
           {node.retry && (
             <>
-              <p className="mt-3 text-[11px] font-semibold text-app-fg">retry</p>
+              <p className="mt-3 text-[12px] font-semibold text-app-fg">retry</p>
               <ChipRow node={node} keys={RETRY_KEYS} act={act} />
             </>
           )}
@@ -1403,30 +1971,104 @@ function Inspector({
   );
 }
 
+/* Optional fields of a piece: a "+ name" chip adds the field as a block, its X removes it again. */
 function ChipRow({ node, keys, act }: { node: LoopNode; keys: string[]; act: (a: Action) => void }) {
+  const on = keys.filter((k) => node.enabled.includes(k));
+  const off = keys.filter((k) => !node.enabled.includes(k));
   return (
-    <div className="mt-1.5 flex flex-wrap gap-1">
-      {keys.map((k) => {
-        const on = node.enabled.includes(k);
-        return (
+    <>
+      {on.map((k) => (
+        <div key={k} className="mt-2 border-l border-app-line/10 pl-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-app-fg">{k}</p>
+            <button
+              type="button"
+              aria-label={`Remove ${k}`}
+              onClick={() => act({ type: "toggleParam", id: node.id, key: k })}
+              className="rounded text-app-muted transition-colors hover:text-app-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className={cn(FIELD_BOX, "truncate tabular-nums")}>{PARAM_DEFAULTS[k] ?? ""}</div>
+        </div>
+      ))}
+      {off.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {off.map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-label={`Add ${k}`}
+              onClick={() => act({ type: "toggleParam", id: node.id, key: k })}
+              className="inline-flex items-center gap-1 rounded border border-app-line/10 px-2 py-0.5 text-[12px] text-app-fg transition-colors hover:bg-app-line/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
+            >
+              <Plus className="h-3 w-3" aria-hidden="true" />
+              {k}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+// ── Dry-run preview ──────────────────────────────────────────────────────────
+
+/** What the step would send or run; pieces with nothing to resolve show a dash, as in the app. */
+function previewText(node: LoopNode): string {
+  const field = node.fields.find((f) => ["prompt", "text", "goal", "expr", "argv", "reason"].includes(f.key));
+  return field?.value || "—";
+}
+
+function PreviewDialog({ nodes, onClose }: { nodes: LoopNode[]; onClose: () => void }) {
+  const titleId = useId();
+  const descId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+  return (
+    <div className="absolute inset-0 z-20 flex items-center justify-center bg-app-bg/70 p-4">
+      <div
+        role="dialog"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
+        }}
+        className="flex max-h-full w-full max-w-[460px] flex-col rounded-lg border border-app-line/10 bg-app-card shadow-lg"
+      >
+        <div className="border-b border-app-line/10 px-4 py-3">
+          <h3 id={titleId} className="text-[14px] font-semibold text-app-fg">
+            Dry-run preview
+          </h3>
+          <p id={descId} className="mt-1 text-[12px] text-app-muted">
+            Spec values use sample data; commands and constants resolve exactly as they will at run time.
+          </p>
+        </div>
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3">
+          {nodes.map((node) => (
+            <div key={node.id} className="rounded-md border border-app-line/10">
+              <div className="flex items-center gap-1.5 border-b border-app-line/10 px-2.5 py-1 text-[12px]">
+                <span className="font-medium text-app-fg">{nodeTitle(node)}</span>
+                <span className="text-app-muted">· {node.type}</span>
+              </div>
+              <pre className="whitespace-pre-wrap break-words px-2.5 py-2 font-mono text-[12px] text-app-fg">{previewText(node)}</pre>
+            </div>
+          ))}
+        </div>
+        <div className="flex justify-end border-t border-app-line/10 px-4 py-3">
           <button
-            key={k}
+            ref={closeRef}
             type="button"
-            aria-pressed={on}
-            onClick={() => act({ type: "toggleParam", id: node.id, key: k })}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70",
-              on
-                ? "border-app-primary/40 bg-app-primary/10 text-app-fg"
-                : "border-app-line/10 text-app-soft hover:border-app-primary/40 hover:text-app-fg",
-            )}
+            onClick={onClose}
+            className="inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-app-muted transition-colors hover:bg-app-line/5 hover:text-app-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70"
           >
-            {on ? <X className="h-2.5 w-2.5 text-app-muted" aria-hidden="true" /> : <Plus className="h-2.5 w-2.5" aria-hidden="true" />}
-            {k}
-            {on && <span className="font-mono text-app-primary">{PARAM_DEFAULTS[k] ?? ""}</span>}
+            Close
           </button>
-        );
-      })}
+        </div>
+      </div>
     </div>
   );
 }

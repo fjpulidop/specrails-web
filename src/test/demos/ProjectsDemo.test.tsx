@@ -72,7 +72,8 @@ describe("ProjectsDemo", () => {
   it("clones from GitHub into the project path", () => {
     render(<ProjectsDemo />);
     fireEvent.click(within(openChooser()).getByRole("button", { name: /Existing project/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Clone from GitHub" }));
+    // The first one sits under the project path; "Additional folders" has its own.
+    fireEvent.click(screen.getAllByRole("button", { name: "Clone from GitHub" })[0]);
     const clone = screen.getByRole("dialog", { name: "Clone from GitHub" });
     fireEvent.click(within(clone).getByRole("button", { name: "Clone repository" }));
     expect(clone).toHaveTextContent("Cloning… This may take a few minutes.");
@@ -110,7 +111,7 @@ describe("ProjectsDemo", () => {
     until(() => {
       if (screen.queryByText("Writing specs 1–2 of 6 in full…")) sawWriting = true;
       if (screen.queryByText("Auditing all 6 specs…")) sawAudit = true;
-      return !!screen.queryByText("Ready to create specs?");
+      return !!screen.queryByText("6 specs · complete");
     });
     expect(sawWriting).toBe(true);
     expect(sawAudit).toBe(true);
@@ -118,11 +119,11 @@ describe("ProjectsDemo", () => {
     expect(blueprint).toHaveTextContent("Complete");
 
     fireEvent.click(within(blueprint).getByRole("button", { name: "Create specs" }));
-    const commit = screen.getByRole("dialog", { name: "Create the project" });
+    const commit = screen.getByRole("region", { name: "Create the project" });
     expect(within(commit).getByLabelText(/Location/)).toHaveValue("~/projects/chore-board");
-    expect(within(commit).getByRole("button", { name: "Claude" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(within(commit).getByRole("button", { name: "Codex" }));
-    expect(within(commit).getByRole("button", { name: "Codex" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(commit).getByRole("checkbox", { name: "Claude" })).toBeChecked();
+    fireEvent.click(within(commit).getByRole("checkbox", { name: "Codex" }));
+    expect(within(commit).getByRole("checkbox", { name: "Codex" })).toBeChecked();
 
     fireEvent.click(within(commit).getByRole("button", { name: "Create project" }));
     expect(screen.getByText("Create project folder")).toBeInTheDocument();
@@ -131,9 +132,14 @@ describe("ProjectsDemo", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Launch Milestone 1/ }));
     expect(screen.queryByRole("dialog")).toBeNull();
+    // The done screen stays and shows the live Milestone-1 card.
+    expect(screen.getByText("0 of 6 delivered · 0 done")).toBeInTheDocument();
+    expect(screen.getByText("Running · 8s")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open the project" }));
     const nav = screen.getByRole("navigation", { name: "Projects" });
     expect(within(nav).getByRole("button", { name: "chore-board" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText("M1 · #1 running")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What should ship next in chore-board?" })).toBeInTheDocument();
+    expect(screen.getByText("5 to do")).toBeInTheDocument();
   });
 
   it("lets the Builder decide everything with Surprise me", () => {

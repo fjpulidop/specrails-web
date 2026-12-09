@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ProvidersDemo from "@/components/demos/ProvidersDemo";
 
 const rail = (n: number) => screen.getByRole("group", { name: `Rail ${n}` });
+const engine = (n: number) => within(rail(n)).getByRole("button", { name: new RegExp(`^Rail ${n} engine:`) });
 const advance = (ms: number) =>
   act(() => {
     vi.advanceTimersByTime(ms);
@@ -22,42 +23,71 @@ describe("ProvidersDemo", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders three rails on three engines with the plan meters", () => {
+  it("renders three rails, each on its own provider, with the plan-usage rings", () => {
     render(<ProvidersDemo />);
     expect(screen.getByRole("region", { name: /Claude Code, Codex and a local engine/ })).toBeInTheDocument();
-    expect(within(rail(1)).getByText("Claude Code")).toBeInTheDocument();
-    expect(within(rail(2)).getByText("Codex CLI")).toBeInTheDocument();
-    expect(within(rail(3)).getByText("Local engine")).toBeInTheDocument();
-    expect(screen.getByText("58%")).toBeInTheDocument();
-    expect(screen.getByText("28%")).toBeInTheDocument();
-    expect(screen.getByText("Local · $0")).toBeInTheDocument();
+    // A running rail names its provider read-only; the idle one can pick it.
+    expect(engine(1)).toHaveAccessibleName("Rail 1 engine: Claude");
+    expect(engine(1)).toBeDisabled();
+    expect(engine(2)).toHaveAccessibleName("Rail 2 engine: Codex");
+    expect(engine(2)).toBeDisabled();
+    expect(engine(3)).toHaveAccessibleName("Rail 3 engine: local · Local engine");
+    expect(engine(3)).toBeEnabled();
+    expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
+    expect(within(rail(3)).getByText("Idle")).toBeInTheDocument();
+    expect(screen.getByText("2 running")).toBeInTheDocument();
+    expect(screen.getByText("1 ready")).toBeInTheDocument();
+    expect(screen.getByText("3 rails")).toBeInTheDocument();
+    expect(screen.getByTestId("claude-usage")).toHaveTextContent("58%");
+    expect(screen.getByTestId("codex-usage")).toHaveTextContent("28%");
+    expect(screen.getByRole("button", { name: "Plan usage: Claude at 58%. Show details Plan usage: Codex at 28%. Show details" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("warns at 80% and 90% before the limit", () => {
+  it("announces 80% and 90% before the limit", () => {
     render(<ProvidersDemo />);
     fireEvent.click(screen.getByRole("button", { name: "Simulate heavy usage" }));
     advance(2300);
-    expect(screen.getByText(/80% of the Claude limit/)).toBeInTheDocument();
+    expect(screen.getByText("Claude usage at 80%")).toBeInTheDocument();
+    expect(screen.getByText("Claude has used 80% of its 5-hour limit. New runs may pause at the limit.")).toBeInTheDocument();
     advance(1000);
-    expect(screen.getByText(/90% of the Claude limit/)).toBeInTheDocument();
+    expect(screen.getByText("Claude usage at 90%")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByText("Claude usage at 90%")).not.toBeInTheDocument();
   });
 
-  it("pauses Claude rails at the limit and continues the run on Codex", () => {
+  it("pauses the Claude run at the limit and continues it on Codex from the pause card", () => {
     render(<ProvidersDemo />);
     pushClaudeToTheLimit();
 
     const toast = screen.getByRole("alert");
     expect(within(toast).getByText("Claude usage limit reached")).toBeInTheDocument();
-    expect(within(toast).getByText(/Resume at the reset \(2h 14m\)/)).toBeInTheDocument();
-    expect(within(rail(1)).getByText("Paused · usage limit")).toBeInTheDocument();
+    expect(within(toast).getByText("Claude refuses requests until 15:00. Runs paused at the limit resume then on their own.")).toBeInTheDocument();
+    expect(within(rail(1)).getByText("Usage limit")).toBeInTheDocument();
+    const card = within(rail(1)).getByRole("region", { name: "Paused at the Claude usage limit" });
+    expect(within(card).getByText(/^Resumes on its own at 15:00 \(in 2h 1\dm\)\.$/)).toBeInTheDocument();
     expect(within(rail(2)).getByText("Running")).toBeInTheDocument();
-    expect(within(rail(3)).getByText("Running")).toBeInTheDocument();
-    expect(screen.getByText("100%")).toBeInTheDocument();
+    expect(screen.getByText("1 blocked")).toBeInTheDocument();
+    expect(screen.getByTestId("claude-usage")).toHaveTextContent("100%");
+    expect(screen.getByRole("button", { name: /Plan usage: Claude limit reached\. Show details/ })).toBeInTheDocument();
 
-    fireEvent.click(within(toast).getByRole("button", { name: "Continue on Codex" }));
+    // The switch is folded until asked for; it offers provider, model and reasoning effort.
+    expect(within(card).queryByRole("button", { name: "Resume with Codex" })).not.toBeInTheDocument();
+    fireEvent.click(within(card).getByRole("button", { name: "Continue now with another provider" }));
+    expect(within(card).getByRole("button", { name: "Rail 1 provider: Codex" })).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole("button", { name: "Rail 1 model: GPT-6.2 Sol" }));
+    fireEvent.click(screen.getByRole("option", { name: "GPT-6.1 Terra" }));
+    fireEvent.click(within(card).getByRole("button", { name: "Rail 1 reasoning effort: Medium" }));
+    expect(within(screen.getByRole("listbox", { name: "Reasoning effort" })).getAllByRole("option")).toHaveLength(4);
+    fireEvent.keyDown(screen.getByRole("listbox", { name: "Reasoning effort" }), { key: "Escape" });
+    expect(within(card).getByText(/every later step that used Claude switch to Codex.*The project's settings don't change\./)).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole("checkbox", { name: "Remember for this project" }));
+    expect(within(card).getByText(/route these roles to Codex from now on\./)).toBeInTheDocument();
+
+    fireEvent.click(within(card).getByRole("button", { name: "Resume with Codex" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(within(rail(1)).getByText("Codex CLI")).toBeInTheDocument();
+    expect(within(rail(1)).queryByRole("region", { name: /Paused at/ })).not.toBeInTheDocument();
+    expect(engine(1)).toHaveAccessibleName("Rail 1 engine: Codex");
     expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
 
     const codexBefore = Number.parseInt(screen.getByTestId("codex-usage").textContent ?? "0", 10);
@@ -66,43 +96,97 @@ describe("ProvidersDemo", () => {
     expect(codexAfter).toBeGreaterThan(codexBefore);
   });
 
-  it("waits for the reset with a visible countdown, then resumes on Claude", () => {
+  it("a local engine is offered as a switch target and takes no reasoning effort", () => {
     render(<ProvidersDemo />);
     pushClaudeToTheLimit();
-    fireEvent.click(screen.getByRole("button", { name: "Wait for reset" }));
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    const card = within(rail(1)).getByRole("region", { name: "Paused at the Claude usage limit" });
+    fireEvent.click(within(card).getByRole("button", { name: "Continue now with another provider" }));
+    fireEvent.click(within(card).getByRole("button", { name: "Rail 1 provider: Codex" }));
+    fireEvent.click(within(screen.getByRole("listbox", { name: "Provider" })).getByRole("option", { name: "Local" }));
+    expect(within(card).getByRole("button", { name: "Rail 1 model: qwen3-coder" })).toBeInTheDocument();
+    expect(within(card).queryByRole("button", { name: /reasoning effort/ })).not.toBeInTheDocument();
+    fireEvent.click(within(card).getByRole("button", { name: "Resume with Local" }));
+    expect(engine(1)).toHaveAccessibleName("Rail 1 engine: local · Local engine");
+    expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
+  });
 
-    const countdown = within(rail(1)).getByText(/^Resumes in 2h 1\dm \d\ds$/);
-    const first = countdown.textContent;
-    advance(2000);
-    expect(within(rail(1)).getByText(/^Resumes in/).textContent).not.toBe(first);
-    expect(within(rail(1)).getByText("Paused · usage limit")).toBeInTheDocument();
+  it("Resume now retries; while the provider still refuses, the run waits again", () => {
+    render(<ProvidersDemo />);
+    pushClaudeToTheLimit();
+    fireEvent.click(within(rail(1)).getByRole("button", { name: "Resume now" }));
+    expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
+    advance(1500);
+    expect(within(rail(1)).getByText("Usage limit")).toBeInTheDocument();
+  });
+
+  it("waits for the reset and resumes on Claude, unless the automatic resume is off", () => {
+    render(<ProvidersDemo />);
+    pushClaudeToTheLimit();
+    fireEvent.click(within(rail(1)).getByRole("button", { name: "Don't resume on its own" }));
+    expect(within(rail(1)).getByText("The limit resets at 15:00. Automatic resume is off.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Skip ahead to the Claude reset" }));
     advance(3500);
+    // The limit lifted, the run still waits for the person.
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Skip ahead to the Claude reset" })).not.toBeInTheDocument();
+    expect(within(rail(1)).getByText("Usage limit")).toBeInTheDocument();
+    fireEvent.click(within(rail(1)).getByRole("button", { name: "Resume now" }));
+    advance(2000);
     expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
-    expect(within(rail(1)).getByText("Claude Code")).toBeInTheDocument();
-    expect(screen.queryByText(/resets in/)).not.toBeInTheDocument();
+    expect(engine(1)).toHaveAccessibleName("Rail 1 engine: Claude");
   });
 
-  it("lets the user switch engines by hand; a limited provider pauses, another resumes", () => {
+  it("resumes on its own at the reset", () => {
     render(<ProvidersDemo />);
     pushClaudeToTheLimit();
-    fireEvent.click(screen.getByRole("button", { name: "Wait for reset" }));
-
-    fireEvent.click(screen.getByRole("button", { name: /^Rail 3 engine:/ }));
-    const list = screen.getByRole("listbox", { name: "Rail 3 engine" });
-    expect(within(list).getByRole("option", { name: /Local engine/ })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(within(list).getByRole("option", { name: /Claude Code/ }));
-    expect(within(rail(3)).getByText("Paused · usage limit")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /^Rail 1 engine:/ }));
-    const list1 = screen.getByRole("listbox", { name: "Rail 1 engine" });
-    fireEvent.keyDown(list1, { key: "ArrowDown" });
-    fireEvent.keyDown(list1, { key: "ArrowDown" });
-    fireEvent.keyDown(list1, { key: "Enter" });
-    expect(within(rail(1)).getByText("Local engine")).toBeInTheDocument();
+    fireEvent.click(within(rail(1)).getByRole("button", { name: "Don't resume on its own" }));
+    fireEvent.click(within(rail(1)).getByRole("button", { name: "Resume at 15:00" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip ahead to the Claude reset" }));
+    advance(3500);
     expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
+    expect(within(rail(1)).queryByRole("region", { name: /Paused at/ })).not.toBeInTheDocument();
+  });
+
+  it("picks the provider on an idle rail; launched at the limit, the run waits", () => {
+    render(<ProvidersDemo />);
+    pushClaudeToTheLimit();
+
+    fireEvent.click(engine(3));
+    const list = screen.getByRole("listbox", { name: "Rail 3 engine" });
+    expect(within(list).getByRole("option", { name: "local · Local engine" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(list, { key: "Home" });
+    fireEvent.keyDown(list, { key: "Enter" });
+    expect(engine(3)).toHaveAccessibleName("Rail 3 engine: Claude");
+
+    fireEvent.click(screen.getByRole("button", { name: /^Launch all/ }));
+    expect(within(rail(3)).getByText("Usage limit")).toBeInTheDocument();
+    expect(engine(3)).toBeDisabled();
+    expect(screen.getByText("2 blocked")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Launch all/ })).toBeDisabled();
+  });
+
+  it("stops a rail to change its provider, then plays it", () => {
+    render(<ProvidersDemo />);
+    fireEvent.click(screen.getByRole("button", { name: "Stop Rail 1" }));
+    expect(within(rail(1)).getByText("Idle")).toBeInTheDocument();
+    fireEvent.click(engine(1));
+    fireEvent.click(within(screen.getByRole("listbox", { name: "Rail 1 engine" })).getByRole("option", { name: "Codex" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play Rail 1" }));
+    expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
+    expect(engine(1)).toHaveAccessibleName("Rail 1 engine: Codex");
+  });
+
+  it("opens the usage popover from the status-bar rings", () => {
+    render(<ProvidersDemo />);
+    fireEvent.focus(screen.getByRole("button", { name: /^Plan usage: Claude at 58%/ }));
+    const popover = screen.getByRole("dialog", { name: "Subscription usage" });
+    expect(within(popover).getAllByText("5 hours")).toHaveLength(2);
+    expect(within(popover).getAllByText("7 days")).toHaveLength(2);
+    expect(within(popover).getByRole("progressbar", { name: "claude 5 hours" })).toHaveAttribute("aria-valuenow", "58");
+    expect(within(popover).getByText("Spent today")).toBeInTheDocument();
+    fireEvent.keyDown(popover, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Subscription usage" })).not.toBeInTheDocument();
   });
 
   it("autoplays: Claude climbs to the limit and the run continues on Codex", () => {
@@ -118,9 +202,11 @@ describe("ProvidersDemo", () => {
     act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
     advance(4800);
     expect(screen.getByRole("alert")).toHaveTextContent("Claude usage limit reached");
-    advance(2000);
+    advance(800);
+    expect(within(rail(1)).getByRole("button", { name: "Resume with Codex" })).toBeInTheDocument();
+    advance(1200);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(within(rail(1)).getByText("Codex CLI")).toBeInTheDocument();
+    expect(engine(1)).toHaveAccessibleName("Rail 1 engine: Codex");
     expect(within(rail(1)).getByText("Running")).toBeInTheDocument();
   });
 });

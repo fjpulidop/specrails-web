@@ -7,16 +7,20 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  CircleCheck,
   CircleDashed,
   Code2,
   Compass,
   FileText,
+  Flag,
   Folder,
   FolderGit2,
   FolderOpen,
   Gauge,
   GitBranch,
+  Github,
   Hammer,
+  Home,
   Layers,
   ListChecks,
   Loader2,
@@ -32,8 +36,10 @@ import {
   Waves,
   X,
   XCircle,
+  Zap,
 } from "lucide-react";
-import { AppButton, AppWindow, LiveDot, StatusPill } from "@/components/demos/AppFrame";
+import { AppButton, AppWindow, LiveDot, RailTrack, StatusPill } from "@/components/demos/AppFrame";
+import { MissionComposer } from "@/components/demos/MissionComposer";
 import { useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +58,8 @@ import { cn } from "@/lib/utils";
  *
  *   New project → the Project Builder: a short interview fills the Blueprint,
  *   "Approve & generate specs" writes the Milestone-1 specs, "Create specs"
- *   opens the commit form, the creation steps tick and "Project created".
+ *   swaps the conversation for the commit form (same column, not a modal), the
+ *   creation steps tick, then "Project created" with the Milestone-1 launch.
  *
  * Strings are the desktop app's English locale. The autoplay script walks the
  * mission mode; every mode is reachable by clicking.
@@ -67,9 +74,8 @@ interface Project {
   setup: "running" | "done";
   /** The mission pinned to this project (shown nested in the sidebar). */
   mission?: string;
-  /** Created by the Project Builder: its Milestone-1 backlog is on the board. */
-  specs?: boolean;
-  launched?: boolean;
+  /** Backlog size shown under the greeting ("6 to do"); the Builder inserts the Milestone-1 specs. */
+  todo?: number;
 }
 
 const BASE_PROJECTS: Project[] = [
@@ -111,6 +117,7 @@ const M1_SPECS: BlueprintSpec[] = [
 ];
 
 const GEN_DONE = 6;
+const GEN_REPLY = "All six Milestone-1 specs are written in full and the audit found no issues. Create the specs when you’re ready.";
 
 const CREATE_STEPS = [
   "Create project folder",
@@ -175,12 +182,13 @@ const REPLY = "Noted. I’ll keep that in mind as we go.";
 // ─── State machine ────────────────────────────────────────────────────────────
 
 type Surface = "home" | "builder" | "mission";
-type Modal = null | "chooser" | "existing" | "clone" | "commit";
+type Modal = null | "chooser" | "existing" | "clone";
 
 type BuilderStage = "hero" | "thinking" | "asking" | "approve" | "generating" | "ready";
 type BItem =
   | { kind: "user"; id: number; text: string }
   | { kind: "agent"; id: number; text: string; options?: readonly string[] }
+  | { kind: "surprise"; id: number }
   | { kind: "approve"; id: number }
   | { kind: "gen"; id: number };
 
@@ -202,9 +210,15 @@ interface BuilderState {
   claude: boolean;
   codex: boolean;
   github: boolean;
+  /** The commit form / creation progress / done screen replaces the conversation. */
+  commit: boolean;
   /** -1 the form; 0…n-1 the running step; n created. */
   createStep: number;
   continueAuto: boolean;
+  /** The project this Builder session created. */
+  created: number | null;
+  /** Milestone 1 was launched from the done screen. */
+  launched: boolean;
 }
 
 type MissionStage =
@@ -254,6 +268,10 @@ interface State {
   cloneUrl: string;
   cloneDest: string;
   cloning: boolean;
+  /** The clone dialog was opened from "Additional folders". */
+  cloneExtra: boolean;
+  /** Additional folders of the existing-project form. */
+  folders: string[];
   b: BuilderState;
   m: MissionState;
   nextId: number;
@@ -274,8 +292,11 @@ const INITIAL_BUILDER: BuilderState = {
   claude: true,
   codex: false,
   github: false,
+  commit: false,
   createStep: -1,
   continueAuto: true,
+  created: null,
+  launched: false,
 };
 
 const INITIAL_MISSION: MissionState = {
@@ -306,6 +327,8 @@ const INITIAL: State = {
   cloneUrl: CLONE_URL,
   cloneDest: CLONE_DEST,
   cloning: false,
+  cloneExtra: false,
+  folders: [],
   b: INITIAL_BUILDER,
   m: INITIAL_MISSION,
   nextId: 1,
@@ -321,10 +344,11 @@ type Action =
   | { type: "openMission" }
   | { type: "setPath"; value: string }
   | { type: "setName"; value: string }
+  | { type: "setFolders"; value: string[] }
   | { type: "browse" }
   | { type: "refreshPrereq" }
   | { type: "prereqDone" }
-  | { type: "openClone" }
+  | { type: "openClone"; extra?: boolean }
   | { type: "setCloneUrl"; value: string }
   | { type: "setCloneDest"; value: string }
   | { type: "chooseParent" }
@@ -342,8 +366,8 @@ type Action =
   | { type: "bApprove" }
   | { type: "bGen" }
   | { type: "bPanel"; show: boolean }
-  | { type: "exitBuilder" }
   | { type: "createSpecs" }
+  | { type: "cBack" }
   | { type: "cName"; value: string }
   | { type: "cLocation"; value: string }
   | { type: "cProvider"; id: "claude" | "codex" }
@@ -416,17 +440,14 @@ function reducer(state: State, action: Action): State {
   switch (action.type) {
     // ── Chooser ──
     case "openChooser":
-      if (state.modal === "commit" && b.createStep >= 0 && b.createStep < createSteps(b.github).length) return state;
       return { ...state, modal: "chooser" };
     case "closeModal":
       if (state.adding || state.cloning) return state;
-      if (state.modal === "commit" && b.createStep >= 0 && b.createStep < createSteps(b.github).length) return state;
       if (state.modal === "clone") return { ...state, modal: "existing" };
-      if (state.modal === "commit" && b.createStep >= createSteps(b.github).length) return reducer(state, { type: "openProject" });
       return { ...state, modal: null };
     case "chooseExisting":
       if (state.modal !== "chooser") return state;
-      return { ...state, modal: "existing", path: "", displayName: "", cloneUrl: CLONE_URL, cloneDest: CLONE_DEST };
+      return { ...state, modal: "existing", path: "", displayName: "", folders: [], cloneUrl: CLONE_URL, cloneDest: CLONE_DEST };
     case "chooseNew":
       if (state.modal !== "chooser") return state;
       return { ...state, modal: null, surface: "builder", b: INITIAL_BUILDER };
@@ -443,6 +464,8 @@ function reducer(state: State, action: Action): State {
       return { ...state, path: action.value };
     case "setName":
       return { ...state, displayName: action.value };
+    case "setFolders":
+      return { ...state, folders: action.value };
     case "browse":
       // The native picker ("Select project folder") also pre-fills the display name.
       return { ...state, path: BROWSED_PATH, displayName: state.displayName || basename(BROWSED_PATH) };
@@ -452,7 +475,7 @@ function reducer(state: State, action: Action): State {
       return { ...state, prereqChecking: false };
     case "openClone":
       if (state.modal !== "existing" || state.adding) return state;
-      return { ...state, modal: "clone" };
+      return { ...state, modal: "clone", cloneExtra: !!action.extra };
     case "setCloneUrl":
       return { ...state, cloneUrl: action.value };
     case "setCloneDest":
@@ -464,6 +487,8 @@ function reducer(state: State, action: Action): State {
       return { ...state, cloning: true };
     case "cloned":
       if (!state.cloning) return state;
+      // Cloned from "Additional folders": the checkout joins that list instead of the project path.
+      if (state.cloneExtra) return { ...state, cloning: false, modal: "existing", folders: [...state.folders, state.cloneDest.trim()] };
       return { ...state, cloning: false, modal: "existing", path: state.cloneDest.trim() };
     case "backToExisting":
       if (state.cloning) return state;
@@ -488,17 +513,18 @@ function reducer(state: State, action: Action): State {
       return { ...state, b: { ...b, draft: action.text } };
     case "bSubmit": {
       const text = (action.text ?? b.draft).trim();
-      if (!text || b.stage === "thinking" || b.stage === "generating" || b.stage === "ready") return state;
+      if (!text || b.commit || b.stage === "thinking" || b.stage === "generating") return state;
       const patch: Partial<BuilderState> = { draft: "", stage: "thinking" };
       if (b.turn === 1) patch.audience = text;
       if (b.turn === 2) patch.platform = text;
       return bItem(state, (id) => ({ kind: "user", id, text }), patch);
     }
     case "bSurprise": {
-      if (b.stage !== "hero") return state;
+      // From the composer pill or the decision card: the decision stays in the thread as a settled card.
+      if (b.stage !== "hero" && b.stage !== "asking") return state;
       const text =
         "Here’s a blueprint I’d build: Chore Board, a web app where flatmates add chores, rotate them weekly and tick them off. TypeScript, React and SQLite, in 3 milestones.";
-      const next = bItem(state, (id) => ({ kind: "user", id, text: "Surprise me" }), { draft: "" });
+      const next = bItem(state, (id) => ({ kind: "surprise", id }), { draft: "", platform: null });
       const proposal = bItem(next, (id) => ({ kind: "agent", id, text }), { turn: 3 });
       return bItem(proposal, (id) => ({ kind: "approve", id }), { stage: "approve" });
     }
@@ -510,15 +536,17 @@ function reducer(state: State, action: Action): State {
     case "bGen": {
       if (b.stage !== "generating") return state;
       const gen = Math.min(GEN_DONE, b.gen + 1);
-      return { ...state, b: { ...b, gen, stage: gen >= GEN_DONE ? "ready" : "generating" } };
+      if (gen < GEN_DONE) return { ...state, b: { ...b, gen } };
+      return bItem(state, (id) => ({ kind: "agent", id, text: GEN_REPLY }), { gen, stage: "ready" });
     }
     case "bPanel":
       return { ...state, b: { ...b, showPanel: action.show } };
-    case "exitBuilder":
-      return { ...state, surface: "home" };
     case "createSpecs":
-      if (b.stage !== "ready" || state.modal) return state;
-      return { ...state, modal: "commit", b: { ...b, createStep: -1 } };
+      if (b.stage !== "ready" || b.commit) return state;
+      return { ...state, b: { ...b, commit: true, createStep: -1, showPanel: false } };
+    case "cBack":
+      if (!b.commit || b.createStep !== -1) return state;
+      return { ...state, b: { ...b, commit: false } };
     case "cName":
       return { ...state, b: { ...b, name: action.value } };
     case "cLocation":
@@ -530,33 +558,32 @@ function reducer(state: State, action: Action): State {
     case "cGithub":
       return { ...state, b: { ...b, github: !b.github } };
     case "cCreate":
-      if (state.modal !== "commit" || b.createStep !== -1 || !b.name.trim() || !commitLocation(b).trim()) return state;
+      if (!b.commit || b.createStep !== -1 || !b.name.trim() || !commitLocation(b).trim()) return state;
       return { ...state, b: { ...b, createStep: 0 } };
     case "cTick": {
       const total = createSteps(b.github).length;
-      if (state.modal !== "commit" || b.createStep < 0 || b.createStep >= total) return state;
+      if (!b.commit || b.createStep < 0 || b.createStep >= total) return state;
       const createStep = b.createStep + 1;
-      const next = { ...state, b: { ...b, createStep } };
       // "Register the project": the project appears in the sidebar, set up offline already.
-      if (createStep === CREATE_STEPS.length)
-        return { ...addProject(next, { name: slug(b.name.trim()), path: commitLocation(b), setup: "done", specs: true }), active: state.active };
-      return next;
+      if (createStep === CREATE_STEPS.length) {
+        const next = { ...state, b: { ...b, createStep, created: state.nextKey } };
+        return { ...addProject(next, { name: slug(b.name.trim()), path: commitLocation(b), setup: "done", todo: M1_SPECS.length }), active: state.active };
+      }
+      return { ...state, b: { ...b, createStep } };
     }
     case "cAuto":
       return { ...state, b: { ...b, continueAuto: !b.continueAuto } };
     case "launchM1":
-    case "openProject": {
-      if (state.modal !== "commit" || b.createStep < createSteps(b.github).length) return state;
-      const created = state.projects[state.projects.length - 1];
-      const launched = action.type === "launchM1";
+      // The done screen stays: the launch button becomes the live Milestone-1 card.
+      if (!b.commit || b.created === null || b.launched || b.createStep < createSteps(b.github).length) return state;
       return {
         ...state,
-        modal: null,
-        surface: "home",
-        active: created.key,
-        projects: state.projects.map((p) => (p.key === created.key ? { ...p, launched: p.launched || launched } : p)),
+        b: { ...b, launched: true },
+        projects: state.projects.map((p) => (p.key === b.created ? { ...p, todo: M1_SPECS.length - 1 } : p)),
       };
-    }
+    case "openProject":
+      if (!b.commit || b.created === null || b.createStep < createSteps(b.github).length) return state;
+      return { ...state, surface: "home", active: b.created };
 
     // ── Talk it through in a mission ──
     case "mType":
@@ -656,8 +683,7 @@ function modalStep(state: State): [number, Action] | null {
   if (state.cloning) return [CLONE_MS, { type: "cloned" }];
   if (state.prereqChecking) return [PREREQ_MS, { type: "prereqDone" }];
   const { b } = state;
-  if (state.modal === "commit" && b.createStep >= 0 && b.createStep < createSteps(b.github).length)
-    return [CREATE_STEP_MS, { type: "cTick" }];
+  if (b.commit && b.createStep >= 0 && b.createStep < createSteps(b.github).length) return [CREATE_STEP_MS, { type: "cTick" }];
   return null;
 }
 
@@ -709,7 +735,7 @@ const SCRIPT: DemoStep<Action>[] = [
 const ENTER = "motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300";
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/60";
 const INPUT =
-  "h-8 w-full min-w-0 rounded-md border border-app-line/15 bg-app-bg px-2.5 text-[12.5px] text-app-fg outline-none transition-colors placeholder:text-app-muted focus:border-app-primary/50 focus:ring-2 focus:ring-app-primary/20 disabled:opacity-60";
+  "h-8 w-full min-w-0 rounded-md border border-app-line/15 bg-app-bg px-3 text-[12.5px] text-app-fg outline-none transition-colors placeholder:text-app-muted focus:ring-2 focus:ring-app-primary/40 disabled:opacity-60";
 const LABEL = "text-[12px] font-medium text-app-fg";
 const HINT = "text-[11.5px] leading-snug text-app-muted";
 
@@ -756,9 +782,11 @@ function AgentText({ text }: { text: string }) {
 
 function Thinking({ live }: { live: boolean }) {
   return (
-    <div role="status" className={cn("flex items-center gap-2 text-[12.5px] text-app-muted", ENTER)}>
-      <LiveDot tone="primary" live={live} />
-      Thinking…
+    <div className={ENTER}>
+      <span role="status" className="inline-flex max-w-full items-center gap-2 rounded-full border border-app-line/15 bg-app-surface/60 px-3 py-1 text-[12px] text-app-fg">
+        <LiveDot tone="info" live={live} small />
+        Thinking…
+      </span>
     </div>
   );
 }
@@ -770,6 +798,7 @@ function Modal({
   title,
   description,
   onClose,
+  closable = true,
   footer,
   children,
 }: {
@@ -778,6 +807,8 @@ function Modal({
   title: string;
   description?: string;
   onClose: () => void;
+  /** The close button is hidden while the dialog is busy. */
+  closable?: boolean;
   footer?: ReactNode;
   children: ReactNode;
 }) {
@@ -799,35 +830,40 @@ function Modal({
         aria-labelledby={`${id}-title`}
         aria-describedby={description ? `${id}-desc` : undefined}
         className={cn(
-          "flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-app-line/15 bg-app-card shadow-glow-elevated motion-safe:animate-in zoom-in-95 duration-200",
+          "flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-app-line/20 bg-app-card shadow-glow-elevated motion-safe:animate-in zoom-in-95 duration-200",
           size === "wide" ? "max-w-2xl" : "max-w-lg",
         )}
       >
-        <div className="flex shrink-0 items-start gap-3 px-4 pb-3 pt-4 sm:px-5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-app-primary/10 text-app-primary" aria-hidden="true">
+        <div className="flex shrink-0 items-start gap-3 border-b border-app-line/10 px-4 py-3.5 text-left sm:px-5 sm:py-4">
+          <span className="mt-0.5 shrink-0 text-app-primary" aria-hidden="true">
             <Icon className="h-4 w-4" />
           </span>
-          <div className="min-w-0 flex-1">
-            <h3 id={`${id}-title`} className="text-[15px] font-semibold leading-tight text-app-fg">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h3 id={`${id}-title`} className="text-[15px] font-semibold leading-snug tracking-tight text-app-fg">
               {title}
             </h3>
             {description && (
-              <p id={`${id}-desc`} className="mt-1 text-[12.5px] leading-snug text-app-muted">
+              <p id={`${id}-desc`} className="text-[12.5px] leading-relaxed text-app-muted">
                 {description}
               </p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className={cn("-mr-1 rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg", FOCUS)}
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {closable && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className={cn(
+                "-mr-1.5 -mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-app-muted transition-colors hover:bg-app-surface hover:text-app-fg",
+                FOCUS,
+              )}
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:thin] sm:px-5">{children}</div>
-        {footer && <div className="flex shrink-0 items-center justify-end gap-2 border-t border-app-line/10 px-4 py-3 sm:px-5">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 [scrollbar-width:thin] sm:px-5">{children}</div>
+        {footer && <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-app-line/10 px-4 py-3 sm:px-5">{footer}</div>}
       </div>
     </div>
   );
@@ -841,6 +877,7 @@ function ProjectsNav({
   surface,
   live,
   chooserOpen,
+  homeMission,
   onSelect,
   onMission,
   onAdd,
@@ -850,51 +887,60 @@ function ProjectsNav({
   surface: Surface;
   live: boolean;
   chooserOpen: boolean;
+  /** A mission with no project yet: listed under "Unassigned missions". */
+  homeMission: string | null;
   onSelect: (key: number) => void;
   onMission: () => void;
   onAdd: () => void;
 }) {
   const row = cn("flex w-full min-w-0 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors", FOCUS);
+  const idle = "text-app-muted hover:bg-app-line/5 hover:text-app-fg";
+  const missionRow = (title: string) => (
+    <button
+      type="button"
+      onClick={onMission}
+      aria-current={surface === "mission" ? "page" : undefined}
+      className={cn(row, "py-1 pl-7 text-[12.5px]", surface === "mission" ? "bg-app-surface text-app-fg" : idle)}
+    >
+      <MessageSquare className={cn("h-3.5 w-3.5 shrink-0", surface === "mission" && "text-app-primary")} aria-hidden="true" />
+      <span className="truncate">{title}</span>
+    </button>
+  );
   return (
     <nav aria-label="Projects">
-      <p className="px-2.5 pb-1 text-[11px] text-app-muted">Projects</p>
       <ul className="flex flex-col gap-0.5">
+        {homeMission && (
+          <li className="motion-safe:animate-in fade-in slide-in-from-left-1 duration-300">
+            <p className={cn(row, "text-app-muted")}>
+              <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">Unassigned missions</span>
+            </p>
+            {missionRow(homeMission)}
+          </li>
+        )}
         {projects.map((project) => {
           const selected = surface === "home" && project.key === active;
+          const assembling = project.setup === "running";
           return (
             <li key={project.key} className="motion-safe:animate-in fade-in slide-in-from-left-1 duration-300">
               <button
                 type="button"
                 onClick={() => onSelect(project.key)}
                 aria-current={selected ? "page" : undefined}
-                title={project.setup === "running" ? "Setting up workspace…" : undefined}
-                className={cn(row, "relative", selected ? "bg-app-surface text-app-fg" : "text-app-soft hover:bg-app-line/5 hover:text-app-fg")}
+                title={assembling ? "Setting up workspace…" : undefined}
+                className={cn(row, "relative", selected ? "bg-app-surface text-app-fg" : idle)}
               >
-                {selected && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 rounded bg-app-primary" />}
-                <Folder className={cn("h-3.5 w-3.5 shrink-0", selected ? "text-app-primary" : "text-app-muted")} aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{project.name}</span>
-                  {project.setup === "running" && (
-                    <span className="block truncate text-[10.5px] leading-tight text-app-muted">Setting up workspace…</span>
-                  )}
-                </span>
-                {project.setup === "running" && <LiveDot tone="primary" live={live} small />}
+                {selected && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-app-primary" />}
+                <FolderOpen className={cn("h-3.5 w-3.5 shrink-0", selected && "text-app-primary")} aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate">{project.name}</span>
+                {assembling && (
+                  <>
+                    <LiveDot tone="info" live={live} small />
+                    <span className="sr-only">Setting up workspace…</span>
+                  </>
+                )}
               </button>
-              {project.mission && (
-                <button
-                  type="button"
-                  onClick={onMission}
-                  aria-current={surface === "mission" ? "page" : undefined}
-                  className={cn(
-                    row,
-                    "ml-2 w-[calc(100%-0.5rem)] py-1 text-[12.5px]",
-                    surface === "mission" ? "bg-app-line/5 text-app-fg" : "text-app-soft hover:bg-app-line/5 hover:text-app-fg",
-                  )}
-                >
-                  <MessageSquare className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" />
-                  <span className="truncate">{project.mission}</span>
-                </button>
-              )}
+              {project.mission && missionRow(project.mission)}
             </li>
           );
         })}
@@ -904,7 +950,7 @@ function ProjectsNav({
             onClick={onAdd}
             aria-haspopup="dialog"
             aria-expanded={chooserOpen}
-            className={cn(row, chooserOpen ? "bg-app-primary/10 text-app-primary" : "text-app-muted hover:bg-app-line/5 hover:text-app-fg")}
+            className={cn(row, chooserOpen ? "bg-app-line/5 text-app-fg" : idle)}
           >
             <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Add project
@@ -916,14 +962,15 @@ function ProjectsNav({
 }
 
 /** On narrow replicas the sidebar is hidden: the header carries the same entry point. */
-function MobileAdd({ onAdd }: { onAdd: () => void }) {
+function MobileAdd({ onAdd, className }: { onAdd: () => void; className?: string }) {
   return (
     <button
       type="button"
       onClick={onAdd}
       className={cn(
-        "inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-app-line/15 px-2 text-[12px] text-app-fg transition-colors hover:border-app-primary/50 md:hidden",
+        "inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-app-line/15 px-2 text-[12px] text-app-fg transition-colors hover:bg-app-line/5 md:hidden",
         FOCUS,
+        className,
       )}
     >
       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -935,16 +982,23 @@ function MobileAdd({ onAdd }: { onAdd: () => void }) {
 // ─── Chooser ─────────────────────────────────────────────────────────────────
 
 function Chooser({ onMission, onExisting, onNew, onClose }: { onMission: () => void; onExisting: () => void; onNew: () => void; onClose: () => void }) {
-  const card = cn("flex rounded-lg border p-3.5 text-left transition-colors sm:p-4", FOCUS);
+  const card = cn(
+    "group flex flex-col items-start gap-2 rounded-lg border border-app-line/15 p-3.5 text-left transition-colors hover:border-app-line/25 hover:bg-app-line/[0.03] sm:p-4",
+    FOCUS,
+  );
+  const icon = "h-5 w-5 text-app-muted transition-colors group-hover:text-app-fg";
   return (
     <Modal icon={FolderOpen} title="Add project" description="Bring an existing repository, or build a brand-new project from an idea." onClose={onClose}>
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={onMission}
-          className={cn(card, "col-span-2 items-start gap-3 border-app-primary/40 bg-app-primary/5 hover:border-app-primary/60 hover:bg-app-primary/10")}
+          className={cn(
+            "col-span-2 flex items-start gap-3 rounded-lg border border-app-line/25 bg-app-line/[0.03] p-3.5 text-left transition-colors hover:border-app-line/35 hover:bg-app-line/[0.06] sm:p-4",
+            FOCUS,
+          )}
         >
-          <MessagesSquare className="mt-0.5 h-5 w-5 shrink-0 text-app-primary" aria-hidden="true" />
+          <MessagesSquare className="mt-0.5 h-5 w-5 shrink-0 text-app-fg" aria-hidden="true" />
           <span className="flex flex-col gap-1">
             <span className="text-[13.5px] font-medium text-app-fg">Talk it through in a mission</span>
             <span className="text-[12px] leading-snug text-app-muted">
@@ -952,21 +1006,13 @@ function Chooser({ onMission, onExisting, onNew, onClose }: { onMission: () => v
             </span>
           </span>
         </button>
-        <button
-          type="button"
-          onClick={onExisting}
-          className={cn(card, "flex-col items-start gap-2 border-app-line/15 hover:border-app-primary/50 hover:bg-app-primary/5")}
-        >
-          <FolderGit2 className="h-5 w-5 text-app-info" aria-hidden="true" />
+        <button type="button" onClick={onExisting} className={card}>
+          <FolderGit2 className={icon} aria-hidden="true" />
           <span className="text-[13.5px] font-medium text-app-fg">Existing project</span>
           <span className="text-[12px] leading-snug text-app-muted">Use a local repository or clone one from GitHub.</span>
         </button>
-        <button
-          type="button"
-          onClick={onNew}
-          className={cn(card, "flex-col items-start gap-2 border-app-line/15 hover:border-app-highlight/50 hover:bg-app-highlight/5")}
-        >
-          <Sparkles className="h-5 w-5 text-app-highlight" aria-hidden="true" />
+        <button type="button" onClick={onNew} className={card}>
+          <Sparkles className={icon} aria-hidden="true" />
           <span className="text-[13.5px] font-medium text-app-fg">New project</span>
           <span className="text-[12px] leading-snug text-app-muted">Describe an idea and get a bootstrapped repo with a Milestone-1 backlog.</span>
         </button>
@@ -980,6 +1026,8 @@ function Chooser({ onMission, onExisting, onNew, onClose }: { onMission: () => v
 function ExistingForm({ state, act }: { state: State; act: (action: Action) => void }) {
   const id = useId();
   const { adding, prereqChecking } = state;
+  const { folders } = state;
+  const setFolders = (update: (all: string[]) => string[]) => act({ type: "setFolders", value: update(folders) });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     act({ type: "add" });
@@ -1003,20 +1051,21 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
       }
     >
       <form id={`${id}-form`} onSubmit={submit} className="flex flex-col gap-4">
-        <div className="flex items-center gap-2 rounded-md border border-app-success/30 bg-app-success/10 px-3 py-2 text-[12.5px] text-app-success">
-          {prereqChecking ? (
-            <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden="true" />
-          ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          )}
-          <span className="min-w-0 flex-1" role="status">
-            {prereqChecking ? "Checking developer tools…" : "All required tools detected"}
-          </span>
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-app-success/25 bg-app-success/5 px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-app-success" aria-hidden="true" />
+            <p className="text-[12px] font-medium text-app-fg" role="status">
+              All required tools detected
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => act({ type: "refreshPrereq" })}
             disabled={prereqChecking}
-            className={cn("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11.5px] text-app-success hover:bg-app-success/10", FOCUS)}
+            className={cn(
+              "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[11.5px] text-app-muted transition-colors hover:bg-app-line/5 hover:text-app-fg disabled:opacity-50",
+              FOCUS,
+            )}
           >
             <RefreshCw className={cn("h-3 w-3", prereqChecking && "motion-safe:animate-spin")} aria-hidden="true" />
             Refresh
@@ -1035,7 +1084,7 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
               placeholder="/Users/me/my-project"
               autoComplete="off"
               disabled={adding}
-              className={cn(INPUT, "font-mono text-[12px]")}
+              className={INPUT}
             />
             <button
               type="button"
@@ -1044,7 +1093,7 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
               aria-label="Browse for folder"
               title="Browse for folder"
               className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-app-line/15 text-app-fg transition-colors hover:border-app-primary/50 hover:bg-app-primary/5",
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-app-line/15 text-app-fg transition-colors hover:bg-app-line/5",
                 FOCUS,
               )}
             >
@@ -1053,8 +1102,8 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
           </div>
           <p className={HINT}>Absolute path to the project root</p>
           <div>
-            <AppButton onClick={() => act({ type: "openClone" })} disabled={adding} className="mt-0.5">
-              <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <AppButton onClick={() => act({ type: "openClone" })} disabled={adding}>
+              <FolderGit2 className="h-4 w-4" aria-hidden="true" />
               Clone from GitHub
             </AppButton>
           </div>
@@ -1062,7 +1111,7 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-name`} className={LABEL}>
-            Display name <span className="font-normal text-app-muted">(optional)</span>
+            Display name <span className="text-app-muted">(optional)</span>
           </label>
           <input
             id={`${id}-name`}
@@ -1076,37 +1125,63 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
           <p className={HINT}>Defaults to the directory name</p>
         </div>
 
-        <details className="group rounded-md border border-app-line/15 px-3 py-2">
-          <summary className={cn("flex cursor-pointer select-none list-none items-center [&::-webkit-details-marker]:hidden gap-1.5 rounded text-[12px] font-medium text-app-fg", FOCUS)}>
-            <ChevronRight className="h-3.5 w-3.5 text-app-muted transition-transform group-open:rotate-90" aria-hidden="true" />
-            Multi-repository setup
-          </summary>
-          <div className="mt-3 flex flex-col gap-3">
+        <details className="rounded-md border border-app-line/15 px-3 py-2">
+          <summary className={cn("cursor-pointer select-none rounded text-[12px] font-medium text-app-fg", FOCUS)}>Multi-repository setup</summary>
+          <div className="mt-3 flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
               <span className={LABEL}>Code workspace path</span>
               <textarea
-                rows={2}
-                placeholder={state.path || "/Users/me/my-project"}
-                className={cn(INPUT, "h-auto resize-none py-1.5 font-mono text-[12px]")}
+                placeholder={state.path}
+                disabled={adding}
+                className={cn(INPUT, "h-auto min-h-20 resize-none py-2 text-[12px]")}
               />
               <span className={HINT}>
                 Optional. One directory per line, absolute or relative to this repository. Empty uses the repository folder. Implement and loop
                 runs verify each listed code workspace.
               </span>
             </label>
-            <div className="flex flex-col gap-1.5">
-              <span className={LABEL}>Additional folders</span>
+            <fieldset className="flex flex-col gap-2" disabled={adding}>
+              <legend className={LABEL}>Additional folders</legend>
               <p className={HINT}>
                 A project has one shared backlog and one or more code workspaces. A workspace may be the project folder or a folder inside a
                 repository.
               </p>
+              {folders.map((folder, index) => (
+                <div key={index} className="flex gap-2">
+                  <input
+                    aria-label={`Folder ${index + 2}`}
+                    value={folder}
+                    placeholder="/Users/me/my-project"
+                    autoComplete="off"
+                    onChange={(event) => setFolders((all) => all.map((value, i) => (i === index ? event.target.value : value)))}
+                    className={INPUT}
+                  />
+                  <button
+                    type="button"
+                    aria-label="Remove folder"
+                    onClick={() => setFolders((all) => all.filter((_, i) => i !== index))}
+                    className={cn(
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-app-muted transition-colors hover:bg-app-line/5 hover:text-app-fg",
+                      FOCUS,
+                    )}
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
               <div>
-                <AppButton disabled>
+                <AppButton onClick={() => setFolders((all) => [...all, ""])}>
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   Add folder
                 </AppButton>
               </div>
-            </div>
+              <div>
+                <AppButton onClick={() => act({ type: "openClone", extra: true })}>
+                  <FolderGit2 className="h-4 w-4" aria-hidden="true" />
+                  Clone from GitHub
+                </AppButton>
+              </div>
+            </fieldset>
           </div>
         </details>
       </form>
@@ -1117,25 +1192,26 @@ function ExistingForm({ state, act }: { state: State; act: (action: Action) => v
 function CloneForm({ state, act }: { state: State; act: (action: Action) => void }) {
   const id = useId();
   const { cloning } = state;
+  const destination = state.cloneDest.trim();
   return (
     <Modal
       icon={FolderGit2}
       title="Clone from GitHub"
       description="Create a local copy, then add it to your project."
       onClose={() => act({ type: "backToExisting" })}
+      closable={!cloning}
       footer={
         <>
           <AppButton variant="ghost" onClick={() => act({ type: "backToExisting" })} disabled={cloning}>
             Cancel
           </AppButton>
-          <AppButton variant="primary" onClick={() => act({ type: "clone" })} disabled={cloning || !state.cloneUrl.trim() || !state.cloneDest.trim()}>
-            {cloning && <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />}
+          <AppButton variant="primary" onClick={() => act({ type: "clone" })} disabled={cloning || !state.cloneUrl.trim() || !destination}>
             Clone repository
           </AppButton>
         </>
       }
     >
-      <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-url`} className={LABEL}>
             GitHub repository
@@ -1147,112 +1223,93 @@ function CloneForm({ state, act }: { state: State; act: (action: Action) => void
             placeholder="https://github.com/owner/repo"
             disabled={cloning}
             autoComplete="off"
-            className={cn(INPUT, "font-mono text-[12px]")}
+            className={INPUT}
           />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-dest`} className={LABEL}>
             Destination (new folder)
           </label>
-          <div className="flex gap-2">
-            <input
-              id={`${id}-dest`}
-              value={state.cloneDest}
-              onChange={(event) => act({ type: "setCloneDest", value: event.target.value })}
-              placeholder="/Users/me/projects/repo"
-              disabled={cloning}
-              autoComplete="off"
-              className={cn(INPUT, "font-mono text-[12px]")}
-            />
-            <AppButton onClick={() => act({ type: "chooseParent" })} disabled={cloning} className="shrink-0">
-              <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Choose parent folder</span>
-              <span className="sr-only sm:hidden">Choose parent folder</span>
-            </AppButton>
-          </div>
-          <p className={HINT}>
-            The parent folder must exist; the new folder must not. Uses Git credentials configured on this computer. A completed clone stays on
-            disk even if you cancel adding it.
-          </p>
+          <input
+            id={`${id}-dest`}
+            value={state.cloneDest}
+            onChange={(event) => act({ type: "setCloneDest", value: event.target.value })}
+            placeholder="/Users/me/projects/repo"
+            disabled={cloning}
+            autoComplete="off"
+            className={INPUT}
+          />
         </div>
-        <p className="rounded-md border border-app-line/10 bg-app-surface/40 px-2.5 py-1.5 text-[12px] text-app-muted" role="status">
-          {cloning ? (
-            <span className="flex items-center gap-1.5">
-              <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />
-              Cloning… This may take a few minutes.
-            </span>
-          ) : (
-            <>
-              Clone into: <Mono>{state.cloneDest || "…"}</Mono>
-            </>
-          )}
+        <div>
+          <AppButton onClick={() => act({ type: "chooseParent" })} disabled={cloning}>
+            <FolderOpen className="h-4 w-4" aria-hidden="true" />
+            Choose parent folder
+          </AppButton>
+        </div>
+        <p className={HINT}>
+          The parent folder must exist; the new folder must not. Uses Git credentials configured on this computer. A completed clone stays on disk
+          even if you cancel adding it.
         </p>
+        {destination && <p className="break-all rounded-md bg-app-surface p-3 text-[12px] text-app-fg">Clone into: {destination}</p>}
+        {cloning && (
+          <p role="status" className="text-[13px] text-app-muted">
+            Cloning… This may take a few minutes.
+          </p>
+        )}
       </div>
     </Modal>
   );
 }
 
-// ─── Home (the selected project) ─────────────────────────────────────────────
+// ─── Home (the selected project: an empty mission) ───────────────────────────
 
-function ProjectHome({ project, live, onAdd }: { project: Project; live: boolean; onAdd: () => void }) {
+/** The Specrails mark: a pill with the travelling arrow cut out. */
+function BrandMark({ className }: { className?: string }) {
+  const id = useId().replace(/:/g, "");
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-app-line/10 px-4 text-[13px]">
-        <Folder className="h-3.5 w-3.5 shrink-0 text-app-primary" aria-hidden="true" />
-        <span className="min-w-0 truncate font-medium text-app-fg">{project.name}</span>
-        {project.setup === "running" && (
-          <StatusPill tone="primary" live={live} className="hidden sm:inline-flex">
-            Setting up workspace…
-          </StatusPill>
-        )}
-        <span className="ml-auto flex items-center gap-2">
-          <MobileAdd onAdd={onAdd} />
-        </span>
+    <svg viewBox="0 0 372 84" className={className} aria-hidden="true">
+      <defs>
+        <mask id={`projects-mark-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="372" height="84">
+          <rect width="372" height="84" fill="#fff" />
+          <polyline points="168,-24 234,42 168,108" fill="none" stroke="#000" strokeWidth="28" />
+        </mask>
+      </defs>
+      <rect width="372" height="84" rx="42" className="fill-app-fg" mask={`url(#projects-mark-${id})`} />
+    </svg>
+  );
+}
+
+function ProjectHome({ project, onAdd }: { project: Project; onAdd: () => void }) {
+  const chip = "inline-flex h-7 items-center gap-1.5 rounded-md border border-app-line/15 px-2.5 text-[12px] text-app-fg";
+  return (
+    <div className="relative flex h-full flex-col items-center justify-center overflow-y-auto px-4 py-6 [scrollbar-width:thin] sm:px-8">
+      <MobileAdd onAdd={onAdd} className="absolute right-3 top-2.5" />
+      <div className="w-full max-w-[520px]">
+        <div className="mb-5 flex flex-col items-center gap-3 text-center">
+          <BrandMark className="h-4 w-auto" />
+          <h4 className="text-balance text-[17px] font-semibold leading-snug text-app-fg">What should ship next in {project.name}?</h4>
+          <p className="min-h-4 text-[11.5px] tabular-nums text-app-muted">{project.todo ? `${project.todo} to do` : null}</p>
+        </div>
+        {/* The mission composer and its starters, as the app shows them; not wired in this demo. */}
+        <MissionComposer project={project.name} branch="main" />
+        <div aria-hidden="true">
+          <div className="mt-3 flex flex-col items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className={chip}>
+                <span className="font-mono text-app-primary">@</span>Reference a spec
+              </span>
+              <span className={chip}>
+                <span className="font-mono text-app-highlight">/</span>Run an action
+              </span>
+              <span className={chip}>
+                <Compass className="h-3 w-3 text-app-intent" />
+                Start from a problem
+              </span>
+            </div>
+            <p className="text-center text-[11.5px] text-app-muted">⇧⇥ changes what the agent may do · ↑ recalls your last prompt</p>
+          </div>
+        </div>
       </div>
-      {project.specs ? (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 [scrollbar-width:thin]">
-          <p className="flex items-center gap-2 text-[12px] text-app-muted">
-            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            Milestone 1 · {M1_SPECS.length} specs on the board
-          </p>
-          <ul className="mt-3 flex flex-col gap-2" aria-label="Milestone 1 specs">
-            {M1_SPECS.map((spec, i) => (
-              <li key={spec.title} className={cn("flex items-center gap-2.5 rounded-lg border border-app-line/10 bg-app-card px-3 py-2", ENTER)}>
-                <span className="w-6 shrink-0 font-mono text-[11px] text-app-muted">#{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-[13px] text-app-fg">{spec.title}</span>
-                <span className="hidden rounded bg-app-primary/10 px-1.5 py-px text-[11px] text-app-primary sm:inline">M1</span>
-                {project.launched &&
-                  (i === 0 ? (
-                    <StatusPill tone="primary" live={live}>
-                      M1 · #1 running
-                    </StatusPill>
-                  ) : (
-                    <StatusPill tone="muted" dot={false}>
-                      Queued
-                    </StatusPill>
-                  ))}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <div className="m-auto flex max-w-sm flex-col items-center gap-3 px-6 text-center">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-app-primary/10 text-app-primary" aria-hidden="true">
-            <FolderOpen className="h-5 w-5" />
-          </span>
-          <p className="text-[14px] font-medium text-app-fg">{project.name}</p>
-          <Mono>{project.path}</Mono>
-          <p className="text-[12.5px] leading-relaxed text-app-muted">
-            {project.setup === "running"
-              ? "Specrails is setting up this project’s workspace in the background. Your repository stays clean."
-              : "Bring in another repository, start one from an idea, or let a mission set it up for you."}
-          </p>
-          <AppButton variant="primary" onClick={onAdd} aria-haspopup="dialog">
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Add project
-          </AppButton>
-        </div>
-      )}
     </div>
   );
 }
@@ -1264,6 +1321,12 @@ const PRIORITY_TONE: Record<BlueprintSpec["priority"], string> = {
   medium: "border-app-info/35 bg-app-info/15 text-app-info",
   low: "border-app-line/20 bg-app-surface/70 text-app-muted",
 };
+
+const M1_TITLE = "The weekly chore loop";
+const LATER_MILESTONES = [
+  { title: "Reminders and swaps", planned: ["Email reminders", "Swap a chore", "Away mode"] },
+  { title: "Polish and sharing", planned: ["Activity feed", "Installable app", "Export history"] },
+] as const;
 
 /** Specs written in full at each generation phase (two per detail turn). */
 const writtenAt = (gen: number) => (gen <= 2 ? 0 : gen === 3 ? 2 : gen === 4 ? 4 : M1_SPECS.length);
@@ -1279,12 +1342,42 @@ function blueprintRows(b: BuilderState) {
   ];
 }
 
+type StepState = "done" | "pending" | "writing";
+
+/** The commit gate under the Blueprint: blueprint · specs · audit, and what is still missing. */
+function readiness(b: BuilderState) {
+  const rows = blueprintRows(b);
+  const filled = rows.filter((row) => row.value).length;
+  const total = M1_SPECS.length;
+  const done = b.stage === "ready";
+  const writing = b.stage === "generating";
+  const later: StepState = done ? "done" : writing ? "writing" : "pending";
+  const steps: { label: string; state: StepState; detail: string }[] = [
+    { label: "Blueprint approved", state: filled === rows.length ? "done" : "pending", detail: `${filled}/${rows.length} dimensions` },
+    {
+      label: "Milestone-1 specs generated",
+      state: later,
+      detail: done ? `${total} specs · complete` : writing ? `${writtenAt(b.gen)} of ${total} written` : "0 of 5–10",
+    },
+    { label: "Quality audit", state: later, detail: done ? "no issues" : writing ? "after the specs are written" : "waiting for specs" },
+  ];
+  const hint = done
+    ? null
+    : filled < rows.length
+      ? `Finish the interview or say "surprise me" — ${filled}/${rows.length} dimensions so far.`
+      : writing
+        ? "The Builder is writing every spec in full — the quality audit runs once the batch is complete."
+        : "Approve the blueprint and the Builder will generate the Milestone-1 backlog.";
+  return { steps, hint, ready: done };
+}
+
 function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; live: boolean; split: boolean; onCreateSpecs: () => void }) {
   const rows = blueprintRows(b);
   const written = writtenAt(b.gen);
-  const ready = b.stage === "ready";
+  const generating = b.stage === "generating";
+  const gate = readiness(b);
   return (
-    <aside aria-label="Blueprint" className={cn("flex min-h-0 flex-1 flex-col border-app-line/10 bg-app-sidebar/60", split && "border-l")}>
+    <aside aria-label="Blueprint" className={cn("flex min-h-0 flex-1 flex-col border-app-line/10 bg-app-sidebar", split && "border-l")}>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3.5 [scrollbar-width:thin]">
         <div className="space-y-1.5">
           <h4 className="text-[12px] font-semibold text-app-fg">Blueprint</h4>
@@ -1334,16 +1427,15 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
               <span
                 className={cn(
                   "ml-auto rounded-full border px-1.5 py-px text-[10.5px] font-medium",
-                  ready ? "border-app-success/35 bg-app-success/10 text-app-success" : "border-app-warning/35 bg-app-warning/10 text-app-warning",
+                  gate.ready ? "border-app-success/35 bg-app-success/10 text-app-success" : "border-app-warning/35 bg-app-warning/10 text-app-warning",
                 )}
               >
-                {ready ? "Complete" : "In progress"}
+                {gate.ready ? "Complete" : "In progress"}
               </span>
             </h4>
             <ul className="space-y-1.5">
               {M1_SPECS.map((spec, i) => {
                 const isWritten = i < written;
-                const writing = !isWritten && b.stage === "generating" && b.gen >= 2 && b.gen <= 4 && i < written + 2;
                 return (
                   <li key={spec.title} className={cn("rounded-lg border border-app-line/10 bg-app-surface/50 p-2.5", ENTER)}>
                     <div className="flex items-start gap-2">
@@ -1364,11 +1456,11 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
                             <span
                               className={cn(
                                 "inline-flex items-center gap-1 rounded-full border px-1.5 py-px",
-                                writing ? "border-app-info/35 bg-app-info/10 text-app-info" : "border-app-line/15 bg-app-surface/70 text-app-muted",
+                                generating ? "border-app-info/35 bg-app-info/10 text-app-info" : "border-app-line/15 bg-app-surface/70 text-app-muted",
                               )}
                             >
-                              {writing ? <LiveDot tone="info" live={live} small /> : <ListChecks className="h-2.5 w-2.5" aria-hidden="true" />}
-                              {writing ? "writing…" : "not written yet"}
+                              {generating ? <LiveDot tone="info" live={live} small /> : <ListChecks className="h-2.5 w-2.5" aria-hidden="true" />}
+                              {generating ? "writing…" : "not written yet"}
                             </span>
                           )}
                           {spec.label && <span className="rounded bg-app-primary/10 px-1.5 py-px text-app-primary">{spec.label}</span>}
@@ -1383,120 +1475,155 @@ function BlueprintPanel({ b, live, split, onCreateSpecs }: { b: BuilderState; li
           </div>
         )}
 
+        {b.turn >= 3 && (
+          <div className={cn("space-y-1", ENTER)}>
+            <h4 className="text-[12px] font-semibold text-app-fg">Later milestones</h4>
+            {LATER_MILESTONES.map((milestone) => (
+              <div key={milestone.title} className="rounded-md border border-app-line/10 px-2.5 py-1.5">
+                <p className="text-[11.5px] font-medium text-app-fg">{milestone.title}</p>
+                <p className="text-[11.5px] text-app-muted">{milestone.planned.join(" · ")}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
         {b.turn === 0 && <p className="text-[11.5px] italic text-app-muted">The blueprint fills in as you talk.</p>}
       </div>
-      <div className="shrink-0 border-t border-app-line/10 p-3">
-        <button
-          type="button"
-          onClick={onCreateSpecs}
-          disabled={!ready}
-          title={ready ? undefined : "Available once the Milestone-1 specs pass the audit"}
-          className={cn(
-            "inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-app-primary text-[12.5px] font-semibold text-app-bg transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-app-primary/20 disabled:text-app-primary",
-            FOCUS,
-          )}
-        >
-          <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-          Create specs
-        </button>
-      </div>
+      {!b.commit && (
+        <div className="shrink-0 space-y-2.5 border-t border-app-line/10 p-3">
+          <ol className="space-y-1" aria-label="Ready to create specs?">
+            {gate.steps.map((step) => (
+              <li key={step.label} className="flex items-start gap-2 text-[11.5px] leading-4">
+                <span className="mt-px flex h-3.5 w-3.5 shrink-0 items-center justify-center" aria-hidden="true">
+                  {step.state === "done" ? (
+                    <Check className="h-3.5 w-3.5 text-app-success" />
+                  ) : step.state === "writing" ? (
+                    <LiveDot tone="info" live={live} small />
+                  ) : (
+                    <CircleDashed className="h-3.5 w-3.5 text-app-muted" />
+                  )}
+                </span>
+                <span className={cn("min-w-0 font-medium", step.state === "pending" ? "text-app-muted" : step.state === "writing" ? "text-app-info" : "text-app-fg")}>
+                  {step.label}
+                </span>
+                <span className="ml-auto shrink-0 pl-1 text-right text-app-muted">
+                  {step.detail}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div>
+            <AppButton variant="primary" onClick={onCreateSpecs} disabled={!gate.ready} className="h-8 w-full justify-center">
+              <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
+              Create specs
+            </AppButton>
+            {gate.hint && <p className="mt-1.5 text-center text-[11.5px] leading-snug text-app-muted">{gate.hint}</p>}
+          </div>
+        </div>
+      )}
     </aside>
   );
 }
 
-function ApproveCard({ decided, onApprove }: { decided: boolean; onApprove: () => void }) {
-  if (decided) {
+const DECISION = {
+  surprise: {
+    icon: Wand2,
+    label: "Builder",
+    hint: "You can adjust any decision afterwards",
+    title: "Surprise me",
+    description: "Let the Builder decide the product, core flow, platform, stack and milestones, then present the blueprint for you to approve or tweak.",
+    cta: "Surprise me",
+    settledTitle: "Surprise me",
+    settledDescription: "You let the Builder decide every blueprint dimension.",
+  },
+  approve: {
+    icon: Rocket,
+    label: "Blueprint ready",
+    hint: "Or type what you want to change",
+    title: "Approve the blueprint",
+    description: "Every dimension is decided. Approve it and the Builder writes the Milestone-1 specs in full, two at a time, then audits the batch.",
+    cta: "Approve & generate specs",
+    settledTitle: "Blueprint approved",
+    settledDescription: "The Builder is generating the Milestone-1 backlog from this blueprint.",
+  },
+} as const;
+
+/**
+ * A Builder decision in the thread: offered as one clickable card after the
+ * Builder's reply; once taken it stays as a settled card on the person's side.
+ */
+function DecisionCard({ kind, settled, onAction }: { kind: keyof typeof DECISION; settled: boolean; onAction?: () => void }) {
+  const copy = DECISION[kind];
+  const Icon = settled ? Check : copy.icon;
+  const tone = settled ? "text-app-success" : "text-app-primary";
+  const body = (
+    <>
+      <span className={cn("flex items-center justify-between gap-2 border-b border-app-line/10 px-3.5 py-2", settled ? "bg-app-success/[0.05]" : "bg-app-primary/[0.06]")}>
+        <span className={cn("flex items-center gap-1.5 text-[12px] font-semibold", tone)}>
+          {settled ? <Check className="h-3 w-3" aria-hidden="true" /> : <Sparkles className="h-3 w-3" aria-hidden="true" />}
+          {settled ? "Decision taken" : copy.label}
+        </span>
+        <span className="hidden text-[11.5px] text-app-muted min-[420px]:inline">{settled ? "10:42 AM" : copy.hint}</span>
+      </span>
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-3">
+        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", settled ? "bg-app-success/15" : "bg-app-primary/15", tone)}>
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="min-w-[10rem] flex-1">
+          <span className="block text-[13.5px] font-semibold leading-snug text-app-fg">{settled ? copy.settledTitle : copy.title}</span>
+          <span className="mt-0.5 block text-[12px] leading-relaxed text-app-muted">{settled ? copy.settledDescription : copy.description}</span>
+        </span>
+        {!settled && (
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-app-primary/15 px-2.5 py-1 text-[11.5px] font-medium text-app-primary transition-colors group-hover:bg-app-primary/25">
+            {copy.cta}
+            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+        )}
+      </span>
+    </>
+  );
+  const shell = "w-full max-w-lg overflow-hidden rounded-xl border text-left shadow-sm";
+  if (settled) {
     return (
-      <div className={cn("rounded-xl border border-app-success/25 bg-app-success/5 px-3.5 py-2.5", ENTER)}>
-        <p className="flex items-center gap-1.5 text-[11px] text-app-muted">
-          <Check className="h-3 w-3 text-app-success" aria-hidden="true" />
-          Decision taken · just now
-        </p>
-        <p className="mt-1 text-[12.5px] leading-snug text-app-fg">
-          <span className="font-semibold">Blueprint approved</span> — The Builder is generating the Milestone-1 backlog from this blueprint.
-        </p>
+      <div className={cn("flex justify-end", ENTER)}>
+        <div className={cn(shell, "flex flex-col border-app-success/25 bg-app-card/60")}>{body}</div>
       </div>
     );
   }
   return (
-    <section aria-label="Approve the blueprint" className={cn("overflow-hidden rounded-xl border border-app-highlight/30 bg-app-card/80", ENTER)}>
-      <div className="flex items-center gap-1.5 border-b border-app-line/10 bg-app-highlight/[0.06] px-3.5 py-2 text-[11.5px] font-semibold text-app-highlight">
-        <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
-        Blueprint ready
-        <span className="ml-auto font-normal text-app-muted">Or type what you want to change</span>
-      </div>
-      <div className="flex flex-col gap-2.5 px-3.5 py-3">
-        <p className="text-[14px] font-semibold text-app-fg">Approve the blueprint</p>
-        <p className="text-[12.5px] leading-snug text-app-muted">
-          Every dimension is decided. Approve it and the Builder writes the Milestone-1 specs in full, two at a time, then audits the batch.
-        </p>
-        <div>
-          <AppButton variant="primary" onClick={onApprove}>
-            <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-            Approve &amp; generate specs
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </AppButton>
-        </div>
-      </div>
+    <section aria-label={copy.title} className={ENTER}>
+      <button
+        type="button"
+        onClick={onAction}
+        aria-label={copy.cta}
+        className={cn(shell, "group flex flex-col border-app-primary/25 bg-app-card/80 transition-colors hover:border-app-primary/50", FOCUS)}
+      >
+        {body}
+      </button>
     </section>
   );
 }
 
-function GenerationCard({ gen, live, inline, onCreateSpecs }: { gen: number; live: boolean; inline: boolean; onCreateSpecs: () => void }) {
+/** Live feedback while the Milestone-1 batch is written: phase, turn and a soft progress rail. */
+function GenerationProgress({ gen, live }: { gen: number; live: boolean }) {
   const total = M1_SPECS.length;
-  if (gen >= GEN_DONE) {
-    const steps = [
-      ["Blueprint approved", "5/5 dimensions"],
-      ["Milestone-1 specs generated", `${total} specs · complete`],
-      ["Quality audit", "no issues"],
-    ] as const;
-    return (
-      <section aria-label="Ready to create specs?" className={cn("rounded-xl border border-app-success/25 bg-app-card/80 px-3.5 py-3", ENTER)}>
-        <p className="text-[13px] font-semibold text-app-fg">Ready to create specs?</p>
-        <ul className="mt-2 flex flex-col gap-1.5">
-          {steps.map(([label, detail]) => (
-            <li key={label} className="flex items-center gap-2 text-[12.5px]">
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-app-success text-app-bg">
-                <Check className="h-2.5 w-2.5" strokeWidth={3} aria-hidden="true" />
-              </span>
-              <span className="text-app-fg">{label}</span>
-              <span className="ml-auto text-[11.5px] text-app-muted">{detail}</span>
-            </li>
-          ))}
-        </ul>
-        {inline && (
-          <div className="mt-3">
-            <AppButton variant="primary" onClick={onCreateSpecs}>
-              <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-              Create specs
-            </AppButton>
-          </div>
-        )}
-      </section>
-    );
-  }
-  const label =
-    gen <= 1
-      ? "Outlining the Milestone-1 specs…"
-      : gen <= 4
-        ? `Writing specs ${(gen - 2) * 2 + 1}–${(gen - 2) * 2 + 2} of ${total} in full…`
-        : `Auditing all ${total} specs…`;
+  const from = (gen - 2) * 2 + 1;
+  const label = gen <= 1 ? "Outlining the Milestone-1 specs…" : gen <= 4 ? `Writing specs ${from}–${from + 1} of ${total} in full…` : `Auditing all ${total} specs…`;
+  const ratio = gen <= 1 ? 0.06 : gen <= 4 ? Math.max(0.06, (from - 1) / total) : 0.95;
   return (
-    <div role="status" className={cn("rounded-xl border border-app-info/25 bg-app-info/[0.05] px-3.5 py-2.5", ENTER)}>
-      <div className="flex items-center gap-2 text-[12.5px] text-app-fg">
-        <LiveDot tone="info" live={live} />
-        <span key={label} className="min-w-0 flex-1 motion-safe:animate-in fade-in">
-          {label}
-        </span>
-        {gen >= 2 && gen <= 4 && (
-          <span className="shrink-0 rounded-full border border-app-info/30 px-1.5 py-px text-[10.5px] text-app-info">turn {gen - 1}/3</span>
-        )}
-      </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-app-line/10">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-app-info to-app-primary transition-[width] duration-700"
-          style={{ width: `${Math.round((gen / GEN_DONE) * 100)}%` }}
-        />
+    <div className={ENTER}>
+      <div role="status" className="inline-flex max-w-full flex-col gap-1.5 rounded-xl border border-app-line/15 bg-app-surface/60 px-3 py-2 text-[12px] text-app-fg">
+        <div className="flex items-center gap-2">
+          <LiveDot tone="info" live={live} small />
+          <Sparkles className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" />
+          <span key={label} className="min-w-0 font-medium motion-safe:animate-in fade-in">
+            {label}
+          </span>
+          {gen >= 2 && gen <= 4 && (
+            <span className="shrink-0 rounded-full bg-app-line/10 px-2 py-px font-mono text-[10.5px] text-app-muted">turn {gen - 1}/3</span>
+          )}
+        </div>
+        <RailTrack running={false} progress={ratio} className="w-56 max-w-full" />
       </div>
     </div>
   );
@@ -1512,7 +1639,7 @@ function OptionChips({ options, enabled, onPick }: { options: readonly string[];
           type="button"
           onClick={() => onPick(option)}
           className={cn(
-            "rounded-full border border-app-line/15 bg-app-card px-2.5 py-1 text-[12px] text-app-fg transition-colors hover:border-app-highlight/50 hover:bg-app-highlight/[0.06]",
+            "rounded-full border border-app-line/15 bg-app-card px-2.5 py-1 text-[12px] text-app-fg transition-colors hover:border-app-primary/50 hover:bg-app-primary/[0.06]",
             FOCUS,
           )}
         >
@@ -1523,9 +1650,16 @@ function OptionChips({ options, enabled, onPick }: { options: readonly string[];
   );
 }
 
+/** A toolbar selector trigger of the app (provider, model, effort): icon, value, chevron; no border. */
+const SELECTOR = "flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-[12.5px] font-medium text-app-fg";
+/** Each provider's default model, as the app labels it. */
+const DEFAULT_MODEL = { claude: "Claude Sonnet 5.5", codex: "GPT-6.2 Sol" } as const;
+
+/** The composer card of builder mode: identity row, provider · effort (+ Surprise me), then the input box. */
 function BuilderComposer({
   draft,
   hero,
+  surprise,
   disabled,
   onDraft,
   onSubmit,
@@ -1533,79 +1667,310 @@ function BuilderComposer({
 }: {
   draft: string;
   hero: boolean;
+  /** "Surprise me" is offered until the conversation gets going. */
+  surprise: boolean;
   disabled: boolean;
   onDraft: (text: string) => void;
   onSubmit: () => void;
   onSurprise: () => void;
 }) {
-  const id = useId();
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
   };
+  const onKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      onSubmit();
+    }
+  };
+  const selector = SELECTOR;
   return (
-    <form onSubmit={submit} className={cn("shrink-0", hero ? "w-full" : "px-3 pb-3 pt-1 sm:px-4")}>
-      <div
-        className={cn(
-          "rounded-[14px] border bg-app-card px-3 pb-2 pt-2.5 transition-colors focus-within:border-app-highlight/50 focus-within:ring-2 focus-within:ring-app-highlight/20",
-          hero ? "border-app-highlight/35 shadow-glow-violet" : "border-app-line/10",
-        )}
-      >
-        <label htmlFor={id} className="sr-only">
-          Describe your app idea
-        </label>
-        <input
-          id={id}
-          value={draft}
-          onChange={(event) => onDraft(event.target.value)}
-          placeholder="An app that…"
-          autoComplete="off"
-          disabled={disabled}
-          className="w-full bg-transparent text-[13px] text-app-fg outline-none placeholder:text-app-muted disabled:opacity-60"
-        />
-        <div className="mt-2.5 flex items-center gap-2 text-[12px]">
-          <span aria-hidden="true" className="flex min-w-0 items-center gap-2.5 text-app-muted">
-            <span className="flex items-center gap-1 text-app-fg">
-              <Bot className="h-3.5 w-3.5 text-app-claude" />
-              <span className="hidden sm:inline">Claude</span>
-            </span>
-            <span className="hidden items-center gap-1 sm:flex">
-              <Gauge className="h-3.5 w-3.5" />
-              High
-            </span>
-            <span className="flex items-center gap-1 text-app-highlight">
-              <Hammer className="h-3.5 w-3.5" />
-              Builder
-            </span>
+    <form
+      onSubmit={submit}
+      className={cn(
+        "w-full rounded-2xl border bg-app-card p-3 transition-colors",
+        hero ? "border-app-primary/30 shadow-glow-brand" : "border-app-line/15 shadow-glow-elevated",
+      )}
+    >
+      <div className="mb-2.5 flex items-center gap-2 px-1">
+        <Hammer className="h-4 w-4 shrink-0 text-app-primary" aria-hidden="true" />
+        <span className="text-[13px] font-medium text-app-fg">Project Builder</span>
+      </div>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <span aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className={selector}>
+            <Bot className="h-3.5 w-3.5 shrink-0 text-app-primary" />
+            Claude
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-app-muted" />
           </span>
-          {hero && (
-            <button
-              type="button"
-              onClick={onSurprise}
-              className={cn(
-                "ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-app-highlight/40 bg-app-highlight/10 px-2 py-0.5 text-[11.5px] text-app-highlight transition-colors hover:bg-app-highlight/20",
-                FOCUS,
-              )}
-            >
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Surprise me
-            </button>
-          )}
+          <span className={selector}>
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-app-primary" />
+            <span className="truncate">{DEFAULT_MODEL.claude}</span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-app-muted" />
+          </span>
+          <span className={cn(selector, "hidden min-[520px]:flex")}>
+            <Gauge className="h-3.5 w-3.5 shrink-0 text-app-primary" />
+            Medium
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-app-muted" />
+          </span>
+        </span>
+        {surprise && (
           <button
-            type="submit"
-            aria-label="Send"
-            disabled={disabled || !draft.trim()}
+            type="button"
+            onClick={onSurprise}
+            disabled={disabled}
             className={cn(
-              "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-app-primary text-app-bg transition hover:brightness-110 disabled:bg-app-primary/20 disabled:text-app-primary",
-              !hero && "ml-auto",
+              "ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-app-highlight/40 bg-app-highlight/10 px-3 py-1 text-[11.5px] text-app-highlight transition-colors hover:bg-app-highlight/20 disabled:opacity-40",
               FOCUS,
             )}
           >
-            <SendHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            Surprise me
+          </button>
+        )}
+      </div>
+      <div className="flex items-end gap-2 rounded-xl border border-app-line/15 bg-app-bg/60 px-3 py-2 transition-colors focus-within:border-app-primary/40">
+        <textarea
+          value={draft}
+          onChange={(event) => onDraft(event.target.value)}
+          onKeyDown={onKey}
+          rows={hero ? 2 : 1}
+          placeholder="An app that…"
+          aria-label="An app that…"
+          autoComplete="off"
+          className={cn(
+            "min-w-0 flex-1 resize-none bg-transparent text-[13px] text-app-fg outline-none placeholder:text-app-muted",
+            // The docked card is kept one line short so the thread stays readable in the small replica.
+            hero ? "min-h-[3.25rem]" : "min-h-[1.75rem]",
+          )}
+        />
+        <button
+          type="submit"
+          aria-label="Send"
+          disabled={disabled || !draft.trim()}
+          className={cn("shrink-0 rounded-md bg-app-primary p-1.5 text-app-bg transition-opacity disabled:opacity-40", FOCUS)}
+        >
+          <SendHorizontal className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** The commit phase, in the conversation column: the form, the creation steps, then "Project created". */
+function CommitView({ state, act, live }: { state: State; act: (action: Action) => void; live: boolean }) {
+  const id = useId();
+  const { b } = state;
+  const steps = createSteps(b.github);
+  const location = commitLocation(b);
+  const provider = b.claude ? "Claude" : "Codex";
+  const model = b.claude ? DEFAULT_MODEL.claude : DEFAULT_MODEL.codex;
+
+  if (b.createStep >= steps.length) {
+    return (
+      <div className={cn("mx-auto w-full max-w-md px-5 py-6 text-center sm:px-6 sm:py-8", ENTER)}>
+        <Check className="mx-auto h-10 w-10 rounded-full bg-app-success/15 p-2 text-app-success motion-safe:animate-in zoom-in-50" aria-hidden="true" />
+        <h4 className="mt-3 text-[14px] font-semibold text-app-fg">Project created</h4>
+        <p className="mt-1 text-[12px] text-app-muted">Your Milestone-1 backlog is on the board, labeled M1.</p>
+        {b.launched && (
+          <div className={cn("mt-4 rounded-md border border-app-line/10 bg-app-card/60 px-2.5 py-2 text-left", ENTER)} role="status">
+            <div className="flex items-center gap-2">
+              <span className="rounded bg-app-primary/10 px-1.5 py-px text-[10.5px] font-semibold text-app-primary">M1</span>
+              <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-app-fg">{M1_TITLE}</span>
+              <StatusPill tone="info" live={live}>
+                In progress
+              </StatusPill>
+            </div>
+            <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-app-line/10" aria-hidden="true">
+              <span className="h-full w-1/6 bg-app-info" />
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-2 text-[11px] tabular-nums text-app-muted">
+              <span>0 of {M1_SPECS.length} delivered · 0 done</span>
+              <span className="text-app-info">In progress · 1</span>
+            </div>
+            <div className="mt-2 rounded-md border border-app-info/30 bg-app-info/5 px-2 py-1.5 text-[11px]">
+              <div className="flex items-center gap-1.5">
+                <Layers className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
+                <span className="font-medium text-app-fg">Sequential chain</span>
+                <span className="text-app-muted">rail 1 of {M1_SPECS.length}</span>
+              </div>
+              <div className="mt-0.5 flex items-center gap-1 text-app-muted">
+                <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>waiting for rail 1 to settle{b.continueAuto ? "" : " · stops after this rail"}</span>
+              </div>
+            </div>
+            <div className="mt-2 flex items-center gap-2 rounded-md border border-app-line/10 bg-app-surface/40 px-2 py-1.5">
+              <span className="shrink-0 rounded bg-app-line/10 px-1 py-px font-mono text-[11px] tabular-nums text-app-muted">1</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-[11px] font-medium text-app-fg">Rail 1</span>
+                <span className="truncate text-[11px] text-app-muted">
+                  {provider} · {model}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1 text-[11px] text-app-info">
+                <LiveDot tone="info" live={live} small />
+                Running · 8s
+              </span>
+            </div>
+          </div>
+        )}
+        <div className="mt-5 flex flex-col gap-2">
+          {!b.launched && (
+            <>
+              <div className="space-y-2 text-left">
+                <p className="text-[12px] font-medium text-app-fg">AI for executing M1</p>
+                <p className="text-[12px] text-app-muted">Applies to every rail in this milestone, including retries.</p>
+                <div aria-hidden="true" className="flex flex-wrap items-center gap-1">
+                  <span className={SELECTOR}>
+                    <Bot className="h-3.5 w-3.5 shrink-0 text-app-primary" />
+                    {provider}
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-app-muted" />
+                  </span>
+                  <span className={SELECTOR}>
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-app-primary" />
+                    {model}
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-app-muted" />
+                  </span>
+                  <span className={SELECTOR}>
+                    <Gauge className="h-3.5 w-3.5 shrink-0 text-app-primary" />
+                    Provider default
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-app-muted" />
+                  </span>
+                </div>
+                <AppButton variant="primary" onClick={() => act({ type: "launchM1" })} className="h-8 w-full justify-center">
+                  <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
+                  Launch Milestone 1
+                </AppButton>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={b.continueAuto}
+                aria-label="Continue automatically"
+                title={b.continueAuto ? "Integrates each spec before creating the next worktree" : "Stop after each rail and ask before launching the next"}
+                onClick={() => act({ type: "cAuto" })}
+                className={cn(
+                  "inline-flex w-full items-center gap-1.5 rounded-md border px-1.5 py-1 text-left text-[11.5px] transition-colors",
+                  b.continueAuto ? "border-app-primary/40 bg-app-primary/5 text-app-fg" : "border-app-line/15 text-app-muted hover:text-app-fg",
+                  FOCUS,
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn("relative inline-flex h-3 w-5 shrink-0 items-center rounded-full transition-colors", b.continueAuto ? "bg-app-primary" : "bg-app-muted/30")}
+                >
+                  <span className={cn("absolute h-2 w-2 rounded-full bg-app-bg transition-transform", b.continueAuto ? "translate-x-2.5" : "translate-x-0.5")} />
+                </span>
+                {b.continueAuto ? (
+                  <Zap className="h-3 w-3 shrink-0 text-app-primary" aria-hidden="true" />
+                ) : (
+                  <Flag className="h-3 w-3 shrink-0" aria-hidden="true" />
+                )}
+                <span className="min-w-0 flex-1 truncate font-medium">Continue automatically</span>
+              </button>
+            </>
+          )}
+          <AppButton onClick={() => act({ type: "openProject" })} className="h-8 w-full justify-center">
+            Open the project
+          </AppButton>
+        </div>
+      </div>
+    );
+  }
+
+  if (b.createStep >= 0) {
+    return (
+      <div className={cn("mx-auto w-full max-w-md px-5 py-6 sm:px-6 sm:py-8", ENTER)}>
+        <h4 id={`${id}-progress`} className="text-[14px] font-semibold text-app-fg">
+          Creating your project…
+        </h4>
+        <ol className="mt-4 flex flex-col gap-2" aria-labelledby={`${id}-progress`}>
+          {steps.map((step, i) => {
+            const done = i < b.createStep;
+            const running = i === b.createStep;
+            return (
+              <li key={step} className="flex items-center gap-2 text-[12px]">
+                <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center" aria-hidden="true">
+                  {done ? (
+                    <Check className="h-3.5 w-3.5 text-app-success motion-safe:animate-in zoom-in-50" />
+                  ) : running ? (
+                    <LiveDot tone="info" live={live} small />
+                  ) : (
+                    <CircleDashed className="h-3.5 w-3.5 text-app-muted" />
+                  )}
+                </span>
+                <span className={done || running ? "text-app-fg" : "text-app-muted"}>{step}</span>
+                <span className="sr-only">{done ? "(done)" : running ? "(running)" : "(pending)"}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    );
+  }
+
+  const chip = (on: boolean) =>
+    cn(
+      "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[12px] font-medium transition-colors",
+      FOCUS,
+      on ? "border-app-primary/60 bg-app-primary/10 text-app-fg" : "border-app-line/15 text-app-muted hover:text-app-fg",
+    );
+  const onKey = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      act({ type: "cBack" });
+    }
+  };
+  return (
+    <section aria-labelledby={`${id}-title`} onKeyDown={onKey} className={cn("mx-auto flex w-full max-w-md flex-col gap-4 px-5 py-5 sm:p-6", ENTER)}>
+      <div>
+        <h4 id={`${id}-title`} className="text-[14px] font-semibold text-app-fg">
+          Create the project
+        </h4>
+        <p className="text-[12px] leading-snug text-app-muted">
+          Nothing touches disk until you confirm. The repo stays pristine — Specrails artifacts live outside it.
+        </p>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${id}-name`} className={LABEL}>
+          Project name <span className="text-app-danger">*</span>
+        </label>
+        <input id={`${id}-name`} value={b.name} onChange={(event) => act({ type: "cName", value: event.target.value })} className={INPUT} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${id}-location`} className={LABEL}>
+          Location <span className="text-app-danger">*</span>
+        </label>
+        <input id={`${id}-location`} value={location} onChange={(event) => act({ type: "cLocation", value: event.target.value })} className={INPUT} />
+        <p className={HINT}>A new folder will be created here (must be empty or absent).</p>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[12px] font-medium text-app-muted">AI providers</span>
+        <div className="flex gap-2" role="group" aria-label="AI providers">
+          <button type="button" role="checkbox" aria-checked={b.claude} onClick={() => act({ type: "cProvider", id: "claude" })} className={chip(b.claude)}>
+            <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Claude
+          </button>
+          <button type="button" role="checkbox" aria-checked={b.codex} onClick={() => act({ type: "cProvider", id: "codex" })} className={chip(b.codex)}>
+            <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Codex
           </button>
         </div>
       </div>
-    </form>
+      <label className="flex items-center gap-2 rounded-md border border-app-line/15 px-3 py-2 text-[12px] text-app-fg">
+        <input type="checkbox" checked={b.github} onChange={() => act({ type: "cGithub" })} className="h-3.5 w-3.5 accent-app-primary" />
+        <Github className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Create private GitHub repository</span>
+      </label>
+      <div className="flex justify-between pt-2">
+        <AppButton onClick={() => act({ type: "cBack" })}>Back</AppButton>
+        <AppButton variant="primary" onClick={() => act({ type: "cCreate" })} disabled={!b.name.trim() || !location.trim()}>
+          <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
+          Create project
+        </AppButton>
+      </div>
+    </section>
   );
 }
 
@@ -1617,9 +1982,9 @@ function BuilderView({ state, act, live, reducedMotion, onAdd }: { state: State;
   const logRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
-  useFollow(logRef, reducedMotion, b.stage !== "hero");
+  useFollow(logRef, reducedMotion, b.stage !== "hero" && !b.commit);
 
-  // The desktop shows the Blueprint beside the chat; narrow replicas switch between them.
+  // The desktop shows the Blueprint in the right sidebar; narrow replicas switch between it and the chat.
   useEffect(() => {
     const el = bodyRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -1633,77 +1998,78 @@ function BuilderView({ state, act, live, reducedMotion, onAdd }: { state: State;
   const panelShown = wide || b.showPanel;
   const hero = b.stage === "hero";
   const lastAgent = [...b.items].reverse().find((item) => item.kind === "agent");
-  const tab = cn("rounded px-2 py-0.5 text-[11.5px] transition-colors", FOCUS);
+  const tab = cn("inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11.5px] transition-colors", FOCUS);
+  const composer = (
+    <BuilderComposer
+      draft={b.draft}
+      hero={hero}
+      surprise={b.items.length <= 1}
+      disabled={b.stage === "thinking" || b.stage === "generating"}
+      onDraft={(text) => act({ type: "bDraft", text })}
+      onSubmit={() => act({ type: "bSubmit" })}
+      onSurprise={() => act({ type: "bSurprise" })}
+    />
+  );
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-app-line/10 px-3 sm:px-4">
-        <Hammer className="h-3.5 w-3.5 shrink-0 text-app-highlight" aria-hidden="true" />
-        <span className="min-w-0">
-          <span className="block truncate text-[13px] font-medium leading-tight text-app-fg">Project Builder</span>
-          <span className="hidden truncate text-[11px] leading-tight text-app-muted sm:block">The agent is building a new project</span>
+      {/* Demo-only strip: the sidebar entry point and the Blueprint, when the replica is too narrow to show them. */}
+      <div className={cn("flex h-10 shrink-0 items-center justify-end gap-1.5 border-b border-app-line/10 px-3", wide && "md:hidden")}>
+        <span role="group" aria-label="View" className={cn("mr-auto flex rounded-md border border-app-line/10 p-0.5", wide && "hidden")}>
+          <button
+            type="button"
+            aria-pressed={!b.showPanel}
+            onClick={() => act({ type: "bPanel", show: false })}
+            className={cn(tab, !b.showPanel ? "bg-app-surface text-app-fg" : "text-app-muted")}
+          >
+            Chat
+          </button>
+          <button
+            type="button"
+            aria-pressed={b.showPanel}
+            onClick={() => act({ type: "bPanel", show: true })}
+            className={cn(tab, b.showPanel ? "bg-app-surface text-app-fg" : "text-app-muted")}
+          >
+            Blueprint
+            {b.stage === "ready" && !b.commit && !b.showPanel && <span className="h-1.5 w-1.5 rounded-full bg-app-primary" aria-hidden="true" />}
+          </button>
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          <span role="group" aria-label="View" className={cn("flex rounded-md border border-app-line/10 p-0.5", wide && "hidden")}>
-            <button
-              type="button"
-              aria-pressed={!b.showPanel}
-              onClick={() => act({ type: "bPanel", show: false })}
-              className={cn(tab, !b.showPanel ? "bg-app-surface text-app-fg" : "text-app-muted")}
-            >
-              Chat
-            </button>
-            <button
-              type="button"
-              aria-pressed={b.showPanel}
-              onClick={() => act({ type: "bPanel", show: true })}
-              className={cn(tab, b.showPanel ? "bg-app-surface text-app-fg" : "text-app-muted")}
-            >
-              Blueprint
-            </button>
-          </span>
-          <MobileAdd onAdd={onAdd} />
-          <AppButton variant="ghost" onClick={() => act({ type: "exitBuilder" })}>
-            Exit
-          </AppButton>
-        </span>
+        <MobileAdd onAdd={onAdd} />
       </div>
 
       <div ref={bodyRef} className={cn("grid min-h-0 flex-1", wide ? "grid-cols-[minmax(0,1fr)_15rem]" : "grid-cols-1")}>
         <div className={cn("min-h-0 min-w-0 flex-col", chatShown ? "flex" : "hidden")}>
-          {hero ? (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-4 py-6 text-center sm:px-8">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-app-highlight/10 text-app-highlight" aria-hidden="true">
-                <Sparkles className="h-5 w-5" />
-              </span>
-              <div className="space-y-1.5">
-                <h4 className="text-[17px] font-semibold text-app-fg">Describe your app idea</h4>
-                <p className="mx-auto max-w-md text-[12.5px] leading-relaxed text-app-muted">
-                  One or two sentences are enough — the Builder will interview you briefly and propose a full blueprint. You can also ask it to
-                  decide everything for you.
-                </p>
+          {b.commit ? (
+            <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto [scrollbar-width:thin]">
+              <CommitView state={state} act={act} live={live} />
+            </div>
+          ) : hero ? (
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-5 [scrollbar-width:thin] sm:px-6">
+              <div className="w-full max-w-[520px]">
+                <div className="mb-4 text-center">
+                  <Sparkles className="mx-auto h-7 w-7 text-app-primary" aria-hidden="true" />
+                  <h4 className="mt-2 text-[13.5px] font-medium text-app-fg">Describe your app idea</h4>
+                  <p className="mx-auto mt-1 max-w-sm text-[12px] leading-relaxed text-app-muted">
+                    One or two sentences are enough — the Builder will interview you briefly and propose a full blueprint. You can also ask it to
+                    decide everything for you.
+                  </p>
+                </div>
+                {composer}
+                {/* Demo-only shortcut: a sample idea to send. */}
+                <div className="mt-3 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => act({ type: "bSubmit", text: IDEA })}
+                    className={cn(
+                      "inline-flex max-w-full items-start gap-2 rounded-md border border-app-line/15 px-3 py-1.5 text-left text-[12px] text-app-soft transition-colors hover:bg-app-line/5 hover:text-app-fg",
+                      FOCUS,
+                    )}
+                  >
+                    <span className="text-app-muted">Try:</span>
+                    {IDEA}
+                  </button>
+                </div>
               </div>
-              <div className="w-full max-w-md">
-                <BuilderComposer
-                  draft={b.draft}
-                  hero
-                  disabled={false}
-                  onDraft={(text) => act({ type: "bDraft", text })}
-                  onSubmit={() => act({ type: "bSubmit" })}
-                  onSurprise={() => act({ type: "bSurprise" })}
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => act({ type: "bSubmit", text: IDEA })}
-                className={cn(
-                  "inline-flex max-w-md items-start gap-2 rounded-xl border border-app-line/15 bg-app-card px-3 py-2 text-left text-[12px] text-app-soft transition-colors hover:border-app-highlight/50 hover:text-app-fg",
-                  FOCUS,
-                )}
-              >
-                <span className="text-app-muted">Try:</span>
-                {IDEA}
-              </button>
             </div>
           ) : (
             <>
@@ -1711,7 +2077,7 @@ function BuilderView({ state, act, live, reducedMotion, onAdd }: { state: State;
                 ref={logRef}
                 role="log"
                 aria-label="Builder conversation"
-                className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-3 py-4 [scrollbar-width:thin] sm:px-4 [&>*]:shrink-0"
+                className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4 [scrollbar-width:thin] sm:px-4 [&>*]:shrink-0"
               >
                 {b.items.map((item) => {
                   switch (item.kind) {
@@ -1730,24 +2096,18 @@ function BuilderView({ state, act, live, reducedMotion, onAdd }: { state: State;
                           )}
                         </div>
                       );
+                    case "surprise":
+                      return <DecisionCard key={item.id} kind="surprise" settled />;
                     case "approve":
-                      return <ApproveCard key={item.id} decided={b.approved} onApprove={() => act({ type: "bApprove" })} />;
+                      return <DecisionCard key={item.id} kind="approve" settled={b.approved} onAction={() => act({ type: "bApprove" })} />;
                     case "gen":
-                      return (
-                        <GenerationCard key={item.id} gen={b.gen} live={live} inline={!wide} onCreateSpecs={() => act({ type: "createSpecs" })} />
-                      );
+                      return b.stage === "generating" ? <GenerationProgress key={item.id} gen={b.gen} live={live} /> : null;
                   }
                 })}
+                {b.stage === "asking" && <DecisionCard kind="surprise" settled={false} onAction={() => act({ type: "bSurprise" })} />}
                 {b.stage === "thinking" && <Thinking live={live} />}
               </div>
-              <BuilderComposer
-                draft={b.draft}
-                hero={false}
-                disabled={b.stage === "thinking" || b.stage === "generating" || b.stage === "ready"}
-                onDraft={(text) => act({ type: "bDraft", text })}
-                onSubmit={() => act({ type: "bSubmit" })}
-                onSurprise={() => act({ type: "bSurprise" })}
-              />
+              <div className="shrink-0 px-3 pb-3 pt-1 sm:px-4">{composer}</div>
             </>
           )}
         </div>
@@ -1756,146 +2116,6 @@ function BuilderView({ state, act, live, reducedMotion, onAdd }: { state: State;
         </div>
       </div>
     </div>
-  );
-}
-
-function CommitForm({ state, act, live }: { state: State; act: (action: Action) => void; live: boolean }) {
-  const id = useId();
-  const { b } = state;
-  const steps = createSteps(b.github);
-  const location = commitLocation(b);
-
-  if (b.createStep >= steps.length) {
-    return (
-      <Modal icon={Rocket} title="Create the project" onClose={() => act({ type: "openProject" })}>
-        <div className="flex flex-col items-center gap-3 py-2 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-app-success/15 text-app-success motion-safe:animate-in zoom-in-50">
-            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-[15px] font-semibold text-app-fg">Project created</p>
-            <p className="mt-1 text-[12.5px] text-app-muted">Your Milestone-1 backlog is on the board, labeled M1.</p>
-          </div>
-          <div className="flex w-full max-w-xs items-center justify-between gap-2 rounded-lg border border-app-line/10 bg-app-surface/40 px-3 py-2 text-left">
-            <span className="text-[12px] text-app-muted">AI for executing M1</span>
-            <span className="inline-flex items-center gap-1 text-[12px] text-app-fg">
-              {b.claude ? <Bot className="h-3.5 w-3.5 text-app-claude" aria-hidden="true" /> : <Code2 className="h-3.5 w-3.5" aria-hidden="true" />}
-              {b.claude ? "Claude" : "Codex"}
-              <ChevronDown className="h-3 w-3 text-app-muted" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <AppButton variant="primary" onClick={() => act({ type: "launchM1" })}>
-              <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-              Launch Milestone 1
-            </AppButton>
-            <AppButton onClick={() => act({ type: "openProject" })}>Open the project</AppButton>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={b.continueAuto}
-            onClick={() => act({ type: "cAuto" })}
-            className={cn("inline-flex items-center gap-2 rounded text-[12px] text-app-muted", FOCUS)}
-          >
-            <span className={cn("relative h-4 w-7 rounded-full transition-colors", b.continueAuto ? "bg-app-primary" : "bg-app-line/20")} aria-hidden="true">
-              <span className={cn("absolute top-0.5 h-3 w-3 rounded-full bg-app-bg transition-all", b.continueAuto ? "left-3.5" : "left-0.5")} />
-            </span>
-            Continue automatically
-          </button>
-        </div>
-      </Modal>
-    );
-  }
-
-  if (b.createStep >= 0) {
-    return (
-      <Modal icon={Rocket} title="Creating your project…" onClose={() => act({ type: "closeModal" })}>
-        <ol className="flex flex-col gap-2 py-1" aria-label="Creating your project…">
-          {steps.map((step, i) => {
-            const done = i < b.createStep;
-            const running = i === b.createStep;
-            return (
-              <li key={step} className="flex items-center gap-2.5 text-[12.5px]">
-                <span className="flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
-                  {done ? (
-                    <Check className="h-3.5 w-3.5 text-app-success motion-safe:animate-in zoom-in-50" />
-                  ) : running ? (
-                    <LiveDot tone="info" live={live} />
-                  ) : (
-                    <CircleDashed className="h-3.5 w-3.5 text-app-muted" />
-                  )}
-                </span>
-                <span className={cn(done ? "text-app-fg" : running ? "text-app-fg" : "text-app-muted")}>{step}</span>
-                <span className="sr-only">{done ? "(done)" : running ? "(running)" : "(pending)"}</span>
-              </li>
-            );
-          })}
-        </ol>
-      </Modal>
-    );
-  }
-
-  const chip = (on: boolean) =>
-    cn(
-      "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[12px] transition-colors",
-      FOCUS,
-      on ? "border-app-primary/60 bg-app-primary/10 text-app-fg" : "border-app-line/15 text-app-muted hover:text-app-fg",
-    );
-  return (
-    <Modal
-      icon={Rocket}
-      title="Create the project"
-      description="Nothing touches disk until you confirm. The repo stays pristine — Specrails artifacts live outside it."
-      onClose={() => act({ type: "closeModal" })}
-      footer={
-        <>
-          <AppButton onClick={() => act({ type: "closeModal" })}>Back</AppButton>
-          <AppButton variant="primary" onClick={() => act({ type: "cCreate" })} disabled={!b.name.trim() || !location.trim()}>
-            <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-            Create project
-          </AppButton>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-3.5">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-name`} className={LABEL}>
-            Project name <span className="text-app-danger">*</span>
-          </label>
-          <input id={`${id}-name`} value={b.name} onChange={(event) => act({ type: "cName", value: event.target.value })} className={INPUT} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-location`} className={LABEL}>
-            Location <span className="text-app-danger">*</span>
-          </label>
-          <input
-            id={`${id}-location`}
-            value={location}
-            onChange={(event) => act({ type: "cLocation", value: event.target.value })}
-            className={cn(INPUT, "font-mono text-[12px]")}
-          />
-          <p className={HINT}>A new folder will be created here (must be empty or absent).</p>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className={LABEL}>AI providers</span>
-          <div className="flex gap-2" role="group" aria-label="AI providers">
-            <button type="button" aria-pressed={b.claude} onClick={() => act({ type: "cProvider", id: "claude" })} className={chip(b.claude)}>
-              <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-              Claude
-            </button>
-            <button type="button" aria-pressed={b.codex} onClick={() => act({ type: "cProvider", id: "codex" })} className={chip(b.codex)}>
-              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Codex
-            </button>
-          </div>
-        </div>
-        <label className="flex items-center gap-2 text-[12.5px] text-app-fg">
-          <input type="checkbox" checked={b.github} onChange={() => act({ type: "cGithub" })} className="h-3.5 w-3.5 accent-app-primary" />
-          Create private GitHub repository
-        </label>
-      </div>
-    </Modal>
   );
 }
 
@@ -2135,11 +2355,6 @@ function PlanRow({
               className={cn(INPUT, "mt-1 h-7 font-mono text-[11.5px]")}
             />
           )}
-          {applying && checked && repo.action === "clone" && (
-            <div className="mt-1 h-1 overflow-hidden rounded-full bg-app-line/10" aria-hidden="true">
-              <div className="h-full rounded-full bg-app-primary transition-[width] duration-200" style={{ width: `${percent}%` }} />
-            </div>
-          )}
         </div>
       </div>
     </li>
@@ -2167,6 +2382,10 @@ function IntentCard({ m, onChoose }: { m: MissionState; onChoose: (path: "explor
         <div>
           <p className="text-[11px] text-app-muted">Problem</p>
           <p className="text-[13px] leading-snug text-app-fg">Shoppers can fill a cart but can’t pay: the storefront has no checkout and the API has no orders.</p>
+        </div>
+        <div>
+          <p className="text-[11px] text-app-muted">Outcome sought</p>
+          <p className="text-[13px] leading-snug text-app-fg">A shopper goes from the cart to a paid, confirmed order without leaving the shop.</p>
         </div>
         <div>
           <p className="text-[11px] text-app-muted">How we will know</p>
@@ -2293,7 +2512,7 @@ function MissionView({
             </span>
           </button>
         )}
-        <div className="rounded-[14px] border border-app-line/10 bg-app-card px-3 pb-2 pt-2.5 transition-colors focus-within:border-app-primary/40 focus-within:ring-2 focus-within:ring-app-primary/20">
+        <MissionComposer canSend={!!m.draft.trim()} onSend={() => act({ type: "mSubmit" })} streaming={thinking || m.stage === "searching"}>
           <label htmlFor={id} className="sr-only">
             Message the agent
           </label>
@@ -2301,35 +2520,11 @@ function MissionView({
             id={id}
             value={m.draft}
             onChange={(event) => act({ type: "mDraft", text: event.target.value })}
-            placeholder={m.stage === "opening" ? "Tell me the idea or the goal…" : "Reply, or @ to reference…"}
+            placeholder="Reply, or @ to reference…"
             autoComplete="off"
             className="w-full bg-transparent text-[13px] text-app-fg outline-none placeholder:text-app-muted"
           />
-          <div className="mt-2.5 flex items-center gap-3 text-[12px]">
-            <span aria-hidden="true" className="flex min-w-0 flex-1 items-center gap-3 text-app-muted">
-              <Plus className="h-4 w-4 shrink-0" />
-              <span className="flex items-center gap-1 text-app-info">
-                <MessagesSquare className="h-3.5 w-3.5" />
-                Mission
-              </span>
-              <span className="ml-auto flex items-center gap-1 whitespace-nowrap text-app-fg">
-                Claude <span className="text-app-muted">High</span>
-                <ChevronDown className="h-3 w-3 text-app-muted" />
-              </span>
-            </span>
-            <button
-              type="submit"
-              aria-label="Send"
-              disabled={!m.draft.trim()}
-              className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-app-primary text-app-bg transition hover:brightness-110 disabled:bg-app-primary/20 disabled:text-app-primary",
-                FOCUS,
-              )}
-            >
-              <SendHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        </MissionComposer>
       </form>
     </div>
   );
@@ -2355,7 +2550,7 @@ export default function ProjectsDemo() {
   const { b, m } = state;
 
   const modal = modalStep(state);
-  useTimedStep(modal, dispatch, `${state.adding}|${state.cloning}|${state.prereqChecking}|${state.modal}|${b.createStep}|${b.github}`);
+  useTimedStep(modal, dispatch, `${state.adding}|${state.cloning}|${state.prereqChecking}|${b.commit}|${b.createStep}|${b.github}`);
   useTimedStep(builderStep(b), dispatch, `${b.stage}|${b.gen}|${b.items.length}`);
   useTimedStep(missionStep(m), dispatch, `${m.stage}|${m.search}|${m.percent}|${m.pending}|${m.items.length}`);
 
@@ -2380,6 +2575,7 @@ export default function ProjectsDemo() {
             surface={state.surface}
             live={live}
             chooserOpen={state.modal === "chooser"}
+            homeMission={m.project === null && (state.surface === "mission" || m.items.length > 0) ? (m.items.length > 0 ? MISSION_TITLE : "New mission") : null}
             onSelect={(key) => act({ type: "selectProject", key })}
             onMission={() => act({ type: "openMission" })}
             onAdd={openChooser}
@@ -2387,7 +2583,7 @@ export default function ProjectsDemo() {
         }
       >
         <div className="h-[540px] md:h-[560px]">
-          {state.surface === "home" && <ProjectHome project={activeProject} live={live} onAdd={openChooser} />}
+          {state.surface === "home" && <ProjectHome key={activeProject.key} project={activeProject} onAdd={openChooser} />}
           {state.surface === "builder" && <BuilderView state={state} act={act} live={live} reducedMotion={reducedMotion} onAdd={openChooser} />}
           {state.surface === "mission" && <MissionView state={state} act={act} live={live} reducedMotion={reducedMotion} onAdd={openChooser} />}
         </div>
@@ -2402,16 +2598,23 @@ export default function ProjectsDemo() {
         )}
         {state.modal === "existing" && <ExistingForm state={state} act={act} />}
         {state.modal === "clone" && <CloneForm state={state} act={act} />}
-        {state.modal === "commit" && <CommitForm state={state} act={act} live={live} />}
 
         {state.toast && (
           <div
             key={state.toast.id}
             role="status"
-            className="absolute bottom-3 right-3 z-40 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border border-app-success/30 bg-app-card px-3 py-2 text-[12.5px] text-app-fg shadow-glow-elevated motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300"
+            className="absolute bottom-3 right-3 z-40 flex w-[356px] max-w-[calc(100%-1.5rem)] items-start gap-2 overflow-hidden rounded-lg border border-app-success/30 bg-app-card/90 p-3 pr-8 text-[12px] text-app-fg shadow-glow-elevated backdrop-blur motion-safe:animate-in fade-in slide-in-from-bottom-2 duration-300"
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-app-success" aria-hidden="true" />
-            <span className="min-w-0 truncate">{state.toast.text}</span>
+            <CircleCheck className="mt-[2px] h-4 w-4 shrink-0 fill-app-fg text-app-card" aria-hidden="true" />
+            <span className="min-w-0 flex-1 text-[13px] font-medium leading-snug">{state.toast.text}</span>
+            <button
+              type="button"
+              aria-label="Close toast"
+              onClick={() => act({ type: "hideToast", id: state.toast!.id })}
+              className={cn("absolute right-1.5 top-1.5 rounded-md p-0.5 text-app-muted transition-colors hover:text-app-fg", FOCUS)}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         )}
       </AppWindow>
