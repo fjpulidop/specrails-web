@@ -2,6 +2,11 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+    # Minor and patch updates arrive together, as one PR; a major stays its own.
+    groups:
+      npm-compatible:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     schedule:
       interval: "weekly"
       day: "monday"
@@ -11,6 +16,11 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/"
+    # Minor and patch updates arrive together, as one PR; a major stays its own.
+    groups:
+      actions-compatible:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     schedule:
       interval: "weekly"
       day: "monday"
