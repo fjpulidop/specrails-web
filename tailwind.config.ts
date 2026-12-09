@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 export default {
   darkMode: ["class"],
@@ -13,11 +14,6 @@ export default {
       },
     },
     extend: {
-      screens: {
-        // A wide but low window (a laptop): the landing stage goes side by side
-        // so the app replica keeps a window's proportions above the fold.
-        short: { raw: "(min-width: 1024px) and (max-height: 999px)" },
-      },
       fontFamily: {
         sans: ["Inter", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
@@ -241,5 +237,12 @@ export default {
     },
   },
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // `short:` — a wide but low window (a laptop): the landing stage goes side
+    // by side so the app replica keeps a window's proportions above the fold.
+    // A variant and not a `screens` entry: a raw screen turns off every `max-*`
+    // variant. `:root` gives it the weight to win over `lg:` / `xl:`.
+    plugin(({ addVariant }) => addVariant("short", "@media (min-width: 1024px) and (max-height: 999px) { :root & }")),
+  ],
 } satisfies Config;

@@ -77,7 +77,7 @@ function SeeItLive({ scene, label }: { scene: DemoId; label: string }) {
  * next to everything that surrounds the agent. Rows are not a brochure: each
  * one opens the matching scene of the live replica, or its guide.
  */
-export function ProductIndex() {
+export function ProductIndex({ scenes }: { scenes?: readonly DemoId[] }) {
   const { languageId } = useI18n();
   const c = PRODUCT_COPY[languageId];
   const l = LANDING_COPY[languageId];
@@ -144,7 +144,9 @@ export function ProductIndex() {
           <ul className="mt-7 border-t border-border">
             {c.features.map((feature, index) => {
               const Icon = featureIcons[index];
-              const scene = featureScenes[index];
+              const mapped = featureScenes[index];
+              // A phone shows only some of the scenes.
+              const scene = mapped && (!scenes || scenes.includes(mapped)) ? mapped : null;
               return (
                 <li
                   key={index}

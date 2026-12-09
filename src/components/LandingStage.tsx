@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowDown,
@@ -16,7 +16,9 @@ import {
 } from "lucide-react";
 import { StageScale } from "@/components/StageScale";
 import { Button } from "@/components/ui/button";
+import { SCENE_LOADERS, SCENES } from "@/components/demos/scenes";
 import { DemoWorldProvider } from "@/components/demos/world";
+import { isPhoneLayout } from "@/hooks/usePhoneLayout";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { DEMO_COPY, STAGE_ORDER, type DemoId } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
@@ -35,28 +37,9 @@ import { cn } from "@/lib/utils";
  * requested as soon as the page script runs; the others once the page is idle. Restart remounts a scene,
  * which replays its script. `#demo-<id>` opens a scene from anywhere.
  */
-const LOADERS: Record<DemoId, () => Promise<{ default: ComponentType }>> = {
-  intent: () => import("@/components/demos/IntentDemo"),
-  rails: () => import("@/components/demos/RailsDemo"),
-  loops: () => import("@/components/demos/LoopsDemo"),
-  providers: () => import("@/components/demos/ProvidersDemo"),
-  observability: () => import("@/components/demos/ObservabilityDemo"),
-  mcp: () => import("@/components/demos/McpDemo"),
-  projects: () => import("@/components/demos/ProjectsDemo"),
-};
-
-// The hero scene starts downloading with the page, in parallel with the app shell.
-void LOADERS.intent().catch(() => undefined);
-
-const SCENES: Record<DemoId, ComponentType> = {
-  intent: lazy(LOADERS.intent),
-  rails: lazy(LOADERS.rails),
-  loops: lazy(LOADERS.loops),
-  providers: lazy(LOADERS.providers),
-  observability: lazy(LOADERS.observability),
-  mcp: lazy(LOADERS.mcp),
-  projects: lazy(LOADERS.projects),
-};
+// The hero scene starts downloading with the page, in parallel with the app shell
+// (a phone opens on Companion instead: see MobileLanding).
+if (!isPhoneLayout()) void SCENE_LOADERS.intent().catch(() => undefined);
 
 const ICONS: Record<DemoId, ComponentType<{ className?: string }>> = {
   intent: Compass,
@@ -105,7 +88,7 @@ export function LandingStage() {
 
   // The other scenes arrive while the visitor reads the first one.
   useEffect(() => {
-    const warm = () => Object.values(LOADERS).forEach((load) => void load().catch(() => undefined));
+    const warm = () => Object.values(SCENE_LOADERS).forEach((load) => void load().catch(() => undefined));
     const idle = window.requestIdleCallback;
     if (typeof idle === "function") {
       const id = idle(warm, { timeout: 4000 });

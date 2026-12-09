@@ -24,6 +24,7 @@ const loadCompanionPage = () => import("./pages/CompanionPage.tsx");
 const CompanionPage = lazy(loadCompanionPage);
 const loadVideosPage = () => import("./pages/VideosPage.tsx");
 const VideosPage = lazy(loadVideosPage);
+const ReplicaPage = lazy(() => import("./pages/ReplicaPage.tsx"));
 
 /** Loads a page's code ahead of the page-split transition into it. */
 function preloadPage(pathname: string): Promise<unknown> {
@@ -73,6 +74,8 @@ const App = () => (
             {/* Learn: the Specrails video series. /videos was its first name. */}
             <Route path="/learn" element={<VideosPage />} />
             <Route path="/videos" element={<Navigate to="/learn" replace />} />
+            {/* A Desktop replica alone: framed, scaled down, by the landing on a phone. */}
+            <Route path="/replica/:scene" element={<ReplicaPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -478,12 +478,17 @@ interface CompanionPhoneProps {
    * canvas down to it. For phone-width pages: in-app controls keep touch size.
    */
   native?: boolean;
+  /**
+   * On a real phone: no drawn device (no bezel, status bar or home indicator),
+   * the app fills the width and its scroll hands over to the page.
+   */
+  frameless?: boolean;
   /** Sizes the device (it keeps the phone's proportions at any width). */
   className?: string;
 }
 
 /** The phone itself: device frame, the app's screens and gestures. */
-export function CompanionPhone({ demo, label, native = false, className }: CompanionPhoneProps) {
+export function CompanionPhone({ demo, label, frameless = false, native = frameless, className }: CompanionPhoneProps) {
   const { ref, s, t, act, mode } = demo;
   const here = current(s);
 
@@ -644,24 +649,33 @@ export function CompanionPhone({ demo, label, native = false, className }: Compa
   );
 
   return (
-      <div ref={ref} className={cn("relative w-full max-w-[22rem]", className)}>
+      <div ref={ref} className={cn("relative w-full", !frameless && "max-w-[22rem]", className)}>
         {/* Side buttons */}
+        {!frameless && (
+          <>
         <span className="absolute -left-[3px] top-28 h-8 w-[3px] rounded-l bg-companion-bezel-edge" aria-hidden="true" />
         <span className="absolute -left-[3px] top-40 h-14 w-[3px] rounded-l bg-companion-bezel-edge" aria-hidden="true" />
         <span className="absolute -left-[3px] top-[14.5rem] h-14 w-[3px] rounded-l bg-companion-bezel-edge" aria-hidden="true" />
         <span className="absolute -right-[3px] top-44 h-20 w-[3px] rounded-r bg-companion-bezel-edge" aria-hidden="true" />
+          </>
+        )}
         <div
           role="group"
           aria-roledescription="phone"
           aria-label={label}
           onKeyDown={onKeyDown}
-          style={{ borderRadius: BEZEL_RADIUS * scale }}
-          className="relative w-full bg-companion-bezel p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)] ring-1 ring-companion-bezel-edge"
+          style={frameless ? undefined : { borderRadius: BEZEL_RADIUS * scale }}
+          className={cn(
+            "relative w-full ring-1 ring-companion-bezel-edge",
+            frameless
+              ? "overflow-hidden rounded-[22px]"
+              : "bg-companion-bezel p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)]",
+          )}
         >
           <div
             ref={screenRef}
-            style={{ borderRadius: SCREEN_RADIUS * scale }}
-            className={cn("relative w-full overflow-hidden bg-companion-bg", native ? "aspect-[9/16]" : "aspect-[402/874]")}
+            style={frameless ? undefined : { borderRadius: SCREEN_RADIUS * scale }}
+            className={cn("relative w-full overflow-hidden bg-companion-bg", frameless ? "h-[clamp(440px,calc(100svh-13.5rem),720px)]" : native ? "aspect-[9/16]" : "aspect-[402/874]")}
           >
             <div
               ref={canvasRef}
@@ -669,8 +683,8 @@ export function CompanionPhone({ demo, label, native = false, className }: Compa
               className="absolute left-0 top-0 origin-top-left select-none overflow-hidden bg-companion-bg font-sans text-companion-fg antialiased"
               style={{ width: canvasW, height: canvasH, transform: `scale(${scale})` }}
             >
-              <StatusBar />
-              <div className="absolute inset-x-0 bottom-0" style={{ top: STATUS_H }}>
+              {!frameless && <StatusBar />}
+              <div className="absolute inset-x-0 bottom-0" style={{ top: frameless ? 0 : STATUS_H }}>
                 {/* Sidebar, under the content */}
                 <div
                   className={cn("absolute inset-y-0 left-0", animating && "transition-[transform,opacity] [transition-duration:420ms] motion-reduce:transition-none", EASE)}
@@ -730,7 +744,8 @@ export function CompanionPhone({ demo, label, native = false, className }: Compa
                       aria-label={parts.label}
                       role="region"
                       className={cn(
-                        "absolute inset-0 overflow-y-auto overscroll-contain bg-companion-bg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                        "absolute inset-0 overflow-y-auto bg-companion-bg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                        !frameless && "overscroll-contain",
                         animating && "transition-transform [transition-duration:420ms] motion-reduce:transition-none",
                         EASE,
                         s.seq > 0 && "motion-safe:animate-in motion-safe:fade-in-30 motion-safe:duration-300",
@@ -799,7 +814,9 @@ export function CompanionPhone({ demo, label, native = false, className }: Compa
                 />
               ) : null}
 
-              <span className="pointer-events-none absolute bottom-[8px] left-1/2 z-50 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-companion-fg/70" aria-hidden="true" />
+              {!frameless && (
+                <span className="pointer-events-none absolute bottom-[8px] left-1/2 z-50 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-companion-fg/70" aria-hidden="true" />
+              )}
             </div>
           </div>
         </div>

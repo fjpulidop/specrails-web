@@ -31,7 +31,7 @@ export interface CompanionTry {
   line: string;
 }
 
-const ICONS: Record<MomentId, LucideIcon> = {
+export const MOMENT_ICONS: Record<MomentId, LucideIcon> = {
   delivery: GitPullRequestArrow,
   inbox: CircleHelp,
   mission: MessagesSquare,
@@ -117,7 +117,7 @@ export function CompanionPair({ labels, tries, className }: CompanionPairProps) 
           {MOMENTS.map((moment, index) => {
             const item = tries[index];
             if (!item) return null;
-            const Icon = ICONS[moment];
+            const Icon = MOMENT_ICONS[moment];
             const active = mirror.focus === moment;
             return (
               <li key={moment} className="flex">
