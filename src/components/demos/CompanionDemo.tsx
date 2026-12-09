@@ -78,6 +78,8 @@ import { cn } from "@/lib/utils";
 
 const CANVAS_W = 402;
 const CANVAS_H = 874;
+/** Without the drawn device (no status bar or home indicator) the screen is that much shorter. */
+const FRAMELESS_H = 800;
 const STATUS_H = 54;
 const MENU_W = 336;
 const SWIPE_COMMIT = 72;
@@ -479,8 +481,9 @@ interface CompanionPhoneProps {
    */
   native?: boolean;
   /**
-   * On a real phone: no drawn device (no bezel, status bar or home indicator),
-   * the app fills the width and its scroll hands over to the page.
+   * On a real phone: no drawn device (no bezel, status bar or home indicator).
+   * The whole app, in a phone's proportions, scaled to the height there is;
+   * its scroll hands over to the page.
    */
   frameless?: boolean;
   /** Sizes the device (it keeps the phone's proportions at any width). */
@@ -488,7 +491,7 @@ interface CompanionPhoneProps {
 }
 
 /** The phone itself: device frame, the app's screens and gestures. */
-export function CompanionPhone({ demo, label, frameless = false, native = frameless, className }: CompanionPhoneProps) {
+export function CompanionPhone({ demo, label, frameless = false, native = false, className }: CompanionPhoneProps) {
   const { ref, s, t, act, mode } = demo;
   const here = current(s);
 
@@ -505,14 +508,14 @@ export function CompanionPhone({ demo, label, frameless = false, native = framel
       const w = node.clientWidth;
       if (w <= 0) return;
       // Native: the app is laid out at the screen's own size, so its controls keep their real (touch) size.
-      setFrame(native ? { w, h: node.clientHeight || CANVAS_H, scale: 1 } : { w: CANVAS_W, h: CANVAS_H, scale: w / CANVAS_W });
+      setFrame(native ? { w, h: node.clientHeight || CANVAS_H, scale: 1 } : { w: CANVAS_W, h: frameless ? FRAMELESS_H : CANVAS_H, scale: w / CANVAS_W });
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [native]);
+  }, [native, frameless]);
 
   // ── Autoplay's finger ──
   const [finger, setFinger] = useState<{ x: number; y: number; key: string } | null>(null);
@@ -666,16 +669,16 @@ export function CompanionPhone({ demo, label, frameless = false, native = framel
           onKeyDown={onKeyDown}
           style={frameless ? undefined : { borderRadius: BEZEL_RADIUS * scale }}
           className={cn(
-            "relative w-full ring-1 ring-companion-bezel-edge",
+            "relative ring-1 ring-companion-bezel-edge",
             frameless
-              ? "overflow-hidden rounded-[22px]"
-              : "bg-companion-bezel p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)]",
+              ? "mx-auto w-fit max-w-full overflow-hidden rounded-[28px]"
+              : "w-full bg-companion-bezel p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)]",
           )}
         >
           <div
             ref={screenRef}
             style={frameless ? undefined : { borderRadius: SCREEN_RADIUS * scale }}
-            className={cn("relative w-full overflow-hidden bg-companion-bg", frameless ? "h-[clamp(440px,calc(100svh-13.5rem),720px)]" : native ? "aspect-[9/16]" : "aspect-[402/874]")}
+            className={cn("relative overflow-hidden bg-companion-bg", !frameless && "w-full", frameless ? "mx-auto aspect-[402/800] h-[clamp(480px,calc(100svh-13rem),700px)] w-auto max-w-full" : native ? "aspect-[9/16]" : "aspect-[402/874]")}
           >
             <div
               ref={canvasRef}
