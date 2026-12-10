@@ -1,41 +1,75 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Rivedi e accetta la consegna
+# Rivedere e consegnare la modifica
 
-Un’implementazione produce prove e una decisione di consegna. Esamina il diff reale e la verifica di ogni repository interessato prima di portare il lavoro nel tuo checkout abituale o in una pull request.
+Quando un’esecuzione finisce, il suo lavoro ti aspetta in una consegna. Guarda cosa è cambiato e come è stato controllato, poi decidi cosa farne. Nulla arriva al tuo progetto o a GitHub finché non lo dici tu.
 
-## Capire le azioni
+## Scegliere cosa succede a una consegna {#pr-decision}
 
-Un’esecuzione terminata chiede una sola cosa: cosa fare con il suo risultato. La scheda mostra un pulsante principale per il passo successivo (creare la PR, pubblicarla o verificarla) e **Rivedi**, che apre il pacchetto di revisione. Il resto si trova in **Altre azioni**.
+La scheda della consegna mostra un pulsante principale per il passaggio successivo e **Revisione**, che apre il pacchetto di revisione. Il resto è sotto **Altre azioni**.
 
-| Azione | Cosa controllare |
+| Azione | Cosa fa |
 | --- | --- |
-| **Crea PR** / **Pubblica** | Repository di destinazione, branch base, diff e autenticazione GitHub disponibile |
-| **Integra in locale** | Il branch di integrazione su questo computer; GitHub non serve e prima confermi |
-| **Passa al branch** | Il branch di revisione verificato verrà spostato nella cartella locale di quel repository |
-| **Scarta** | Il risultato e il suo branch vengono eliminati dopo la tua conferma |
-| **Chiedi modifiche** | L’ambito congelato originale e la consegna precedente restano il riferimento |
+| **Crea PR** | Esegue il push del branch e apre una pull request in bozza |
+| **Pubblica** | Apre la pull request in bozza per la revisione del tuo team |
+| **Integra in locale** | Unisce il risultato nel tuo branch di integrazione su questo computer. Non serve GitHub; prima confermi |
+| **Passa al branch** | Mette il branch nella cartella del tuo progetto così puoi provarlo |
+| **Scarta** | Chiude la consegna e riporta le sue spec nel backlog. Prima confermi |
 
-Specrails apre le PR come bozza e non le unisce mai: il merge lo fai tu o chi revisiona, su GitHub. Passare al branch non equivale ad accettare la spec condivisa. Un worktree è un checkout Git isolato, non uno spazio di lavoro ospitato da GitHub. Le azioni di consegna conservano il repository e la revisione per cui sono state preparate.
+Specrails non unisce mai una pull request: lo fai tu o i tuoi revisori su GitHub.
 
-**Integra in locale** non richiede un checkout pulito. Le modifiche non salvate in un commit che non toccano i file consegnati restano dove sono; quelle sovrapposte vengono salvate in uno stash Git con nome e ripristinate in seguito. Se il ripristino crea conflitti, l’integrazione resta com’è, lo stash viene conservato e la scheda offre **Ripristina le mie modifiche**. Con **Esegui il push dopo l’integrazione locale** attivo per il repository, viene fatto anche il push del branch di integrazione su `origin`, mai forzato.
+Di solito un’esecuzione apre una nuova pull request. Per aggiungere il suo lavoro a una già aperta, scegli **Nuova PR** sul rail prima di lanciare e seleziona la pull request, oppure digita il suo numero. L’esecuzione lavora su quel branch e vi fa il push. Le pull request da fork non si possono usare.
 
-## Leggi il pacchetto di revisione
+## Leggere il pacchetto di revisione
 
-Il pacchetto ha due viste. **Panoramica** contiene il verdetto, le prove e i pulsanti di decisione; si apre con **Cosa guardare**, il breve riepilogo del revisore sui punti più rischiosi, sui percorsi di codice che nessun test esercita e sui controlli che solo una persona può fare. **Modifiche** elenca ogni file modificato con i suoi conteggi `+`/`−` e ne mostra il diff in modalità **Unificato** o **Affiancato**, con le note del revisore sotto le righe a cui si riferiscono. Seleziona delle righe e scegli **Chiedi una modifica all'agente** per salvare un feedback di revisione sulla spec per la sua prossima esecuzione; **Apri nell'editor** apre il file nell’editor scelto in **Impostazioni ▸ Codice**.
+**Panoramica** contiene il verdetto, i pulsanti di decisione e queste sezioni, quando valgono:
 
-**Da guardare prima di accettare** elenca i punti di attenzione. Le installazioni di dipendenze fallite vengono per prime, per esempio un registry privato che risponde 401, perché i controlli che ne hanno bisogno non sono stati eseguiti. Il conteggio dei file di test copre tutti i repository della modifica. Se l’esecuzione [ha lasciato la verifica alla CI](/docs/missions-intent-mode), il pacchetto indica che la modifica non è stata verificata in locale: controlla la CI della PR prima del merge.
+- **Cosa guardare**: l’elenco breve del revisore IA con rischi, codice che nessun test copre e controlli che solo una persona può fare. Parti da qui.
+- **Anteprima del merge**: se la modifica si unisce ancora senza conflitti.
+- **Serve un occhio umano**: regole del progetto che nessun controllo automatico può verificare.
+- **Requisiti dimostrati**: quanti requisiti della spec sono provati da un test che passa.
+- **Derivazione**: per una modifica costruita in [Intent](6-intent-mode.md), quanta parte è spiegata dalla spec.
+- **Da guardare prima di accettare**: avvisi, come dipendenze non installate, un punteggio basso del revisore, codice senza test o **Non verificato in locale**.
+- **Cosa hai chiesto**, **Cosa è stato fatto**, **Cosa ha fatto l'agente** e **Come è stato verificato**. L’ultimo tiene separato ciò che Specrails ha misurato, ciò che l’IA ha riportato e ciò che il revisore ha valutato.
 
-Ogni consegna viene anche confrontata con il suo branch base così com’è ora, in memoria e senza toccare il tuo checkout: può segnalare **In conflitto con main**, una collisione con la consegna di un altro rail o che la base si è spostata da quando il branch è stato creato. Serve Git 2.38 o successivo.
+Leggi con attenzione **Non è una consegna pulita**: la modifica ha superato i controlli, ma su prove più deboli. Un controllo può essere fallito e poi passato alla riesecuzione, un controllo può essere stato escluso per tua decisione, oppure la modifica può essere stata integrata senza verificarla di nuovo.
 
-## Mantieni verde la pull request
+**Modifiche** mostra ogni file modificato, in layout **Unificato** o **Affiancato**, con le note del revisore sotto le righe a cui si riferiscono. Seleziona delle righe e scegli **Chiedi una modifica all'agente** per salvare la nota sulla spec per la sua prossima esecuzione. Il pulsante **Apri in** apre il file nell’editor scelto in **Impostazioni ▸ Codice**. Usa `j` / `k` per spostarti tra i file, `n` / `p` tra le note e `v` per segnare un file come visto.
 
-Dopo che hai creato una PR da una missione, la conversazione offre **Monitora e correggi la CI della PR #N**. Non parte mai da sola. Scegli **Avvia** e il loop integrato **Correggi CI della PR** attende i check, corregge quelli che falliscono, risolve i conflitti con il branch base facendone il merge, verifica in locale e fa il push sulla stessa PR finché i check non passano. Non fa mai push forzati, non indebolisce un check, non unisce né chiude la PR; se non riesce a finire, si ferma e spiega perché. Puoi avviarlo più tardi con **Correggi CI / conflitti** sulla scheda della PR.
+Per far cambiare qualcosa subito, scegli **Chiedi modifiche** nella Panoramica e descrivilo. L’agente continua sullo stesso branch e aggiorna questa consegna. **Butta via** la scarta.
 
-## Risolvere una consegna bloccata
+## Quando il branch di base si è spostato
 
-Leggi il conflitto segnalato o la spiegazione dello stato obsoleto. Conserva le modifiche locali, risolvi il problema specifico e ripeti l’azione pendente. Non eliminare un worktree solo per far sparire la scheda: potrebbe contenere il lavoro da revisionare.
+Specrails controlla ogni consegna rispetto al suo branch di base com’è adesso, senza toccare la tua cartella. Ti dice quando la modifica è in conflitto con la base, quando collide con la consegna di un altro rail e di quanti commit si è spostata la base. Serve Git 2.38 o successivo.
 
-Per una spec su più repository, ogni repository richiesto deve essere accettato, comprese le consegne esplicitamente senza modifiche. I repository accettati restano registrati se un’altra integrazione fallisce. Esamina il risultato finale invece di dare per scontato che i test di base o un riepilogo del modello dimostrino che la funzionalità è implementata.
+- **Conflitti.** Se il pacchetto offre **Risolvi e verifica**, un agente risolve il conflitto nella copia della consegna ed esegue di nuovo i controlli. La consegna originale resta disponibile, e decidi comunque tu se integrare.
+- **La base ha cambiato gli stessi file.** **Integra in locale** si ferma e dice che il risultato combinato non è mai stato verificato. Scegli **Aggiorna e verifica** per aggiornare la consegna e controllarla di nuovo, oppure **Integra comunque**.
 
-Per un Intent su più repository, fai il merge nell’ordine di lancio registrato. Fare il merge o pubblicare un repository prima di quelli da cui dipende viene rifiutato con **Prima unisci le pull request da cui dipende**; puoi comunque forzarlo dopo una conferma, con **Procedi comunque**.
+## Integrare in locale con modifiche non committate
+
+Non serve una cartella pulita. Le modifiche che non toccano i file consegnati restano dove sono. Quelle che si sovrappongono vengono salvate in uno stash Git e rimesse a posto dopo. Se rimetterle crea un conflitto, l’integrazione resta, lo stash viene conservato e la scheda offre **Ripristina le mie modifiche**.
+
+## Tenere verde la pull request {#pr-ci}
+
+Dopo che crei una pull request da una missione, la conversazione offre di seguire e correggere la sua CI. Scegli **Avvia**, oppure usa **Correggi CI / conflitti** sulla consegna più tardi. Il loop **Correggi CI della PR** aspetta i controlli, corregge quelli che falliscono, risolve i conflitti con il branch di base, verifica sul tuo computer ed esegue il push sulla stessa pull request finché i controlli non passano.
+
+Non fa mai un push forzato, non indebolisce un controllo, non pubblica, non unisce né chiude la pull request. Se non riesce a finire, si ferma e dice perché.
+
+## Quando un’esecuzione ti chiede qualcosa {#run-questions}
+
+Un’esecuzione può fermarsi a chiederti qualcosa invece di tirare a indovinare, nella missione, nell’inbox, sul rail e nella finestra dell’esecuzione. Non costa nulla mentre aspetta. Le domande più comuni:
+
+- **Un controllo continua a fallire**, o passa solo a volte: prova un’altra correzione, riesegui i controlli o fermati.
+- **Il revisore ha ancora obiezioni** dopo le correzioni automatiche: consenti un altro giro o fermati.
+- **La modifica fa qualcosa che nessuno ha chiesto** (Intent): tienila come requisito, annullala o torna in Intent.
+- **Un controllo non può essere eseguito su questo computer**: sistema il computer e riesegui, oppure lascia fuori quel controllo. Lasciarlo fuori fa contare la consegna come prova più debole.
+
+Scegli un’opzione o scrivi la tua risposta.
+
+## Più repository
+
+Ogni repository ha la propria consegna e la propria pull request, e decidi su ciascuna. Se una dipende da un’altra, consegna in ordine: andare per prima viene rifiutato con **Prima unisci le pull request da cui dipende**. Puoi comunque forzarlo con **Procedi comunque**.
+
+## Se una consegna è bloccata
+
+Leggi il motivo sulla scheda, risolvilo e usa il pulsante che offre, come **Riprova**. Non eliminare il worktree dell’esecuzione per far sparire la scheda: potrebbe contenere l’unica copia del lavoro.

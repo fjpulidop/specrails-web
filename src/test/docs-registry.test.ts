@@ -18,8 +18,8 @@ vi.mock('@/lib/docs-generated.json', async original => {
   return { default: data };
 });
 describe("docs-registry", () => {
-  it("has 42 English guide entries", () => {
-    expect(DOCS).toHaveLength(42);
+  it("has 47 English guide entries", () => {
+    expect(DOCS).toHaveLength(47);
   });
 
   it("getDocBySlug returns correct entry", () => {
@@ -35,7 +35,7 @@ describe("docs-registry", () => {
   });
 
   it("getAdjacentDocs: last entry has no next", () => {
-    expect(getAdjacentDocs("settings-project-environment").next).toBeNull();
+    expect(getAdjacentDocs("settings-server-recovery-and-problem-reports").next).toBeNull();
   });
 
   it("Installing & first run follows the first getting started page", () => {
@@ -55,7 +55,7 @@ describe("docs-registry", () => {
   it("does not serve a stale translation as current", async () => {
     const doc = getDocBySlug('pipeline-the-loop-builder', 'fr')!;
     expect(doc).toMatchObject({language:'fr',contentLanguage:'en',isFallback:true});
-    expect(await loadDocContent(doc)).toContain('Give every step a contract');
+    expect(await loadDocContent(doc)).toContain('# Build a reusable custom loop');
     for (const language of ['fr','de','pt','it','zh','ja'] as const) {
       for (const slug of ['getting-started','missions-first-mission','missions-review-and-delivery']) {
         const translated = getDocBySlug(slug, language)!;
@@ -74,7 +74,7 @@ describe("docs-registry", () => {
 
   it("returns localized entries", () => {
     const spanishDocs = getDocs("es");
-    expect(spanishDocs).toHaveLength(42);
+    expect(spanishDocs).toHaveLength(47);
     expect(getDocBySlug("getting-started", "es")?.title).toBe("Qué es Specrails");
   });
 

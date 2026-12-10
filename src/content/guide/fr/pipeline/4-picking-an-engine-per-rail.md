@@ -1,19 +1,21 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Choisir un fournisseur et ses capacités
+# Choisir un fournisseur et ses capacités {#provider-capabilities}
 
-Les paramètres d’exécution appartiennent au fournisseur choisi. Un nom de modèle familier n’implique pas que chaque fournisseur prenne en charge les mêmes réglages de raisonnement, de sortie structurée ou d’approbation.
+Chaque rail peut utiliser un fournisseur d'IA et un modèle différents. Tous ne proposent pas les mêmes options : les commandes que vous voyez dépendent donc de votre choix.
 
-## Vérifier d’abord la disponibilité
+## Vérifier qu'il est disponible
 
-Authentifiez la CLI du fournisseur et confirmez son statut dans Specrails. Choisissez parmi les modèles et les valeurs d’effort proposés par les réglages de ce fournisseur. Une CLI installée peut tout de même échouer parce que sa session, son quota ou son service distant est indisponible.
+Installez le fournisseur et connectez-vous, puis vérifiez son état dans **Paramètres ▸ Fournisseurs d'IA**. Un fournisseur installé peut quand même échouer si sa session a expiré ou si son quota est épuisé.
 
-Claude et Codex ont des adaptateurs différents. Les combinaisons non prises en charge doivent échouer avant le démarrage d’un loop ; par exemple, on ne peut pas supposer qu’une étape exigeant une réponse structurée sans outils fonctionne avec tous les fournisseurs.
+## Le choisir
 
-## Utiliser le bon niveau de contrôle
+Le rail affiche le sélecteur de moteur quand le projet a plus d'un fournisseur. Choisissez le moteur avant d'appuyer sur **Lancer** ; le modèle et l'effort de raisonnement apparaissent quand ils s'appliquent.
 
-Le choix de fournisseur et de modèle d’un rail contrôle son exécution. Les profils de rôles et le routage par agent dépendent du fournisseur et du workflow Core que Desktop a installé dans le projet ; examinez la configuration effective plutôt que de supposer qu’un profil modifie chaque appel.
+Un projet peut aussi donner à chaque rôle, comme développeur ou relecteur, son propre fournisseur et son propre modèle. Un loop peut les fixer pour ses propres étapes, et un lancement de mission utilise le fournisseur, le modèle et l'effort de la mission, sauf si vous les changez sur la carte de lancement.
 
-Le loop Freestyle de la galerie fonctionne avec toutes les CLI de fournisseurs et tous les moteurs locaux. Pour un lancement depuis une mission, les étapes du loop héritent du fournisseur, du modèle et de l’effort de la mission, sauf si une étape les remplace explicitement dans l’éditeur de loops. Les connexions aux fournisseurs se gèrent dans **Paramètres ▸ Fournisseurs d'IA**.
+Si une combinaison n'est pas possible, l'exécution ne démarre pas et dit pourquoi. Par exemple, tous les fournisseurs ne peuvent pas répondre dans le format dont une étape a besoin.
 
-Pour comparer des exécutions, gardez la même spec, la même révision du dépôt et les mêmes critères de vérification. Traitez séparément les coûts déclarés, estimés et indisponibles. Consultez les [profils](/docs/agents-profiles-and-the-balanced-default) et l’[usage](/docs/insights-analytics-and-cost-tracking).
+## Comparer équitablement
+
+Pour comparer deux fournisseurs, utilisez la même spec, le même code de départ et les mêmes vérifications. Séparez les coûts rapportés des coûts estimés. Voir les [profils d'agents](../agents/2-profiles-and-the-balanced-default.md) et les [coûts](../insights/1-analytics-and-cost-tracking.md).

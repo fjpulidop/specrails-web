@@ -1,7 +1,6 @@
 import {
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -15,6 +14,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  CircleHelp,
+  CirclePlay,
   Code,
   Folder,
   Inbox,
@@ -22,6 +23,7 @@ import {
   Pencil,
   RotateCcw,
   Search,
+  SendHorizontal,
   Settings,
   Signal,
   Split,
@@ -29,40 +31,37 @@ import {
   Star,
   Trash2,
   Wifi,
+  Zap,
 } from "lucide-react";
 import {
+  ANSWER_SCRIPTED,
   canBack,
   canForward,
   current,
-  INITIAL_STATE,
-  makeReducer,
   ROOT_SCREENS,
-  SCRIPT,
-  type DemoAction,
-  type DemoState,
   type SheetId,
 } from "@/components/demos/companion/model";
 import {
   CONFIRM_BRANCH,
   MISSION_TITLE,
   needCount,
-  PR_ID,
   PROJECT,
+  QUESTION_TITLE,
   screenParts,
   type ScreenCtx,
 } from "@/components/demos/companion/screens";
 import {
   Badge,
-  fmt,
+  FLOAT,
   FOCUS,
+  LinkDot,
   MenuGlyph,
-  OutlineButton,
   PrimaryButton,
   Tap,
 } from "@/components/demos/companion/ui";
-import { useInterval, useScriptedDemo } from "@/hooks/useScriptedDemo";
-import { COMPANION_DEMO_COPY, type CompanionAppCopy } from "@/lib/companion-demo-copy";
-import { useI18n } from "@/lib/i18n";
+import { useCompanionDemo, type CompanionDemoController } from "@/components/demos/companion/useCompanionDemo";
+import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
 /*
@@ -80,9 +79,14 @@ import { cn } from "@/lib/utils";
 
 const CANVAS_W = 402;
 const CANVAS_H = 874;
+/** Without the drawn device (no status bar or home indicator) the screen is that much shorter. */
+const FRAMELESS_H = 800;
 const STATUS_H = 54;
 const MENU_W = 336;
 const SWIPE_COMMIT = 72;
+/** Corner radii of the device and its screen, in canvas points (they scale with the phone). */
+const BEZEL_RADIUS = 61;
+const SCREEN_RADIUS = 52;
 
 interface CompanionDemoProps {
   className?: string;
@@ -115,108 +119,119 @@ function StatusBar() {
   );
 }
 
+/** `_MenuPanel`: what waits on the person, the projects, recent missions; settings, search and a new mission at its foot. */
 function SideMenu({ s, t, act, open }: ScreenCtx & { open: boolean }) {
   const here = current(s);
-  const row = "flex w-full items-center gap-[16px] rounded-[12px] px-[8px] text-left";
+  const row = "flex min-h-[48px] w-full items-center rounded-[12px] px-[12px] py-[10px] text-left text-[17px] tracking-[-0.4px] text-companion-fg";
+  const selected = "bg-companion-surface-alt";
+  const heading = "flex items-center justify-between pb-[8px] pl-[20px] pr-[16px] pt-[22px] text-[15px] font-semibold text-companion-muted";
+  const chevron = <ChevronRight className="h-[17px] w-[17px] shrink-0 text-companion-muted/70" aria-hidden="true" />;
   return (
     <nav
       aria-label="Specrails"
       aria-hidden={!open}
       {...({ inert: open ? undefined : "" } as Record<string, string | undefined>)}
-      className="flex h-full flex-col bg-app-sidebar pb-[22px] pl-[12px] pr-[16px] pt-[6px]"
+      className="relative flex h-full flex-col bg-companion-bg-deep"
     >
-      <div className="flex h-[52px] items-center px-[8px]">
-        <h3 className="text-[30px] font-bold tracking-[-0.02em] text-companion-fg">Specrails</h3>
+      <div className="flex items-center pl-[20px] pr-[12px] pt-[10px]">
+        <h3 className="min-w-0 flex-1 truncate text-[28px] font-bold leading-[1.2] tracking-[-0.6px] text-companion-fg">Specrails</h3>
+        <LinkDot />
       </div>
-      <Tap
-        tap="menu-needs-you"
-        aria-current={here === "inbox" ? "page" : undefined}
-        onClick={() => act({ type: "root", screen: "inbox" })}
-        className={cn(row, "mt-[14px] h-[48px] text-[18px] text-companion-fg")}
-      >
-        <Inbox className="h-[22px] w-[22px] text-companion-muted" strokeWidth={1.6} aria-hidden="true" />
-        <span className="flex-1">{t.needsYou}</span>
-        <Badge count={needCount(s)} />
-      </Tap>
-      <div className="mt-[18px] flex items-center justify-between px-[8px] text-[15px] font-semibold text-companion-muted">
+      <div className="px-[8px] pt-[14px]">
+        <Tap
+          tap="menu-needs-you"
+          aria-current={here === "inbox" ? "page" : undefined}
+          onClick={() => act({ type: "root", screen: "inbox" })}
+          className={cn(row, here === "inbox" && selected)}
+        >
+          <Inbox className="mr-[14px] h-[22px] w-[22px] shrink-0 text-companion-muted" strokeWidth={1.6} aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">{needCount(s) > 0 ? t.needsYou : t.inbox}</span>
+          {needCount(s) > 0 ? <Badge count={needCount(s)} /> : chevron}
+        </Tap>
+      </div>
+      <div className={heading}>
         <span>{t.projects}</span>
-        <ChevronUp className="h-[18px] w-[18px]" aria-hidden="true" />
+        <ChevronUp className="h-[16px] w-[16px]" aria-hidden="true" />
       </div>
-      <Tap
-        tap="menu-project"
-        aria-current={here === "board" ? "page" : undefined}
-        onClick={() => act({ type: "root", screen: "board" })}
-        className={cn(row, "mt-[6px] h-[48px] text-[18px] text-companion-fg")}
-      >
-        <Folder className="h-[22px] w-[22px] text-companion-muted" strokeWidth={1.6} aria-hidden="true" />
-        <span className="flex-1">{PROJECT}</span>
-        <ChevronRight className="h-[18px] w-[18px] text-companion-muted" aria-hidden="true" />
-      </Tap>
-      <div className="mt-[18px] px-[8px] text-[15px] font-semibold text-companion-muted">{t.recents}</div>
-      <Tap
-        tap="recent-0"
-        aria-current={here === "mission" ? "page" : undefined}
-        onClick={() => act({ type: "root", screen: "mission" })}
-        className={cn(row, "mt-[6px] h-[46px] text-[18px] text-companion-fg")}
-      >
-        <span className="flex-1 truncate">{MISSION_TITLE}</span>
-        {s.mission.working ? (
-          <span className="h-[9px] w-[9px] rounded-full bg-companion-info" aria-hidden="true" />
-        ) : null}
-      </Tap>
-      <Tap
-        onClick={() => act({ type: "toast", key: "notInReplica" })}
-        className={cn(row, "h-[46px] text-[18px] text-companion-fg")}
-      >
-        <span className="flex-1 truncate">Review the accessibility spec</span>
-      </Tap>
-      <Tap
-        onClick={() => act({ type: "toast", key: "notInReplica" })}
-        className={cn(row, "h-[46px] text-[18px] text-companion-muted")}
-      >
-        <span className="flex-1">{t.seeAll}</span>
-        <ChevronRight className="h-[18px] w-[18px]" aria-hidden="true" />
-      </Tap>
-      <div className="mt-auto flex items-center gap-[10px]">
+      <div className="px-[8px]">
+        <Tap
+          tap="menu-project"
+          aria-current={here === "board" ? "page" : undefined}
+          onClick={() => act({ type: "root", screen: "board" })}
+          className={cn(row, (here === "board" || here === "analytics") && selected)}
+        >
+          <Folder className="mr-[14px] h-[22px] w-[22px] shrink-0 text-companion-muted" strokeWidth={1.6} aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">{PROJECT}</span>
+          {chevron}
+        </Tap>
+      </div>
+      <div className={heading}>{t.recents}</div>
+      <div className="px-[8px]">
+        <Tap
+          tap="recent-0"
+          aria-current={here === "mission" ? "page" : undefined}
+          onClick={() => act({ type: "root", screen: "mission" })}
+          className={cn(row, here === "mission" && selected)}
+        >
+          <span className="min-w-0 flex-1 truncate">{MISSION_TITLE}</span>
+          {s.mission.working ? (
+            <span className="ml-[8px] h-[9px] w-[9px] shrink-0 rounded-full bg-companion-info" aria-hidden="true" />
+          ) : null}
+        </Tap>
+        <Tap onClick={() => act({ type: "toast", key: "notInReplica" })} className={row}>
+          <span className="min-w-0 flex-1 truncate">Review the accessibility spec</span>
+        </Tap>
+        <Tap onClick={() => act({ type: "toast", key: "notInReplica" })} className={row}>
+          <span className="min-w-0 flex-1 truncate text-companion-muted">{t.seeAll}</span>
+          {chevron}
+        </Tap>
+      </div>
+      <div className="absolute inset-x-[16px] bottom-[22px] flex items-center gap-[10px]">
         <Tap
           aria-label={t.settings}
           onClick={() => act({ type: "toast", key: "notInReplica" })}
-          className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-companion-surface text-companion-fg"
+          className={cn("flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-companion-surface-alt text-companion-fg", FLOAT)}
         >
-          <Settings className="h-[22px] w-[22px]" strokeWidth={1.7} aria-hidden="true" />
+          <Settings className="h-[23px] w-[23px]" strokeWidth={1.7} aria-hidden="true" />
         </Tap>
         <Tap
           onClick={() => act({ type: "toast", key: "notInReplica" })}
-          className="flex h-[52px] min-w-0 flex-1 items-center gap-[10px] rounded-full bg-companion-surface px-[16px] text-[17px] text-companion-muted"
+          className={cn(
+            "flex h-[52px] min-w-0 flex-1 items-center gap-[8px] rounded-[26px] bg-companion-surface-alt pl-[16px] pr-[6px] text-[17px] text-companion-muted",
+            FLOAT,
+          )}
         >
-          <Search className="h-[19px] w-[19px]" aria-hidden="true" />
-          {t.search}
+          <Search className="h-[19px] w-[19px] shrink-0" aria-hidden="true" />
+          <span className="truncate">{t.search}</span>
         </Tap>
         <Tap
           tap="new-mission"
           aria-label={t.newMission}
           onClick={() => act({ type: "root", screen: "home" })}
-          className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-companion-primary text-companion-on-primary"
+          className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-companion-primary text-companion-on-primary shadow-[0_4px_12px_rgb(0_0_0/0.18)]"
         >
-          <SquarePen className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden="true" />
+          <SquarePen className="h-[25px] w-[25px]" strokeWidth={1.8} aria-hidden="true" />
         </Tap>
       </div>
     </nav>
   );
 }
 
+/** Material's modal bottom sheet: the surface with 28-pt top corners, a drag handle when the app shows one. */
 function BottomSheet({
   open,
   title,
   onClose,
   children,
   closeLabel,
+  handle = false,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
   closeLabel: string;
+  handle?: boolean;
 }) {
   return (
     <div
@@ -236,16 +251,24 @@ function BottomSheet({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "absolute inset-x-0 bottom-0 rounded-t-[28px] bg-companion-surface px-[18px] pb-[34px] pt-[18px] shadow-[0_-8px_30px_rgb(0_0_0/0.35)] transition-transform [transition-duration:380ms] motion-reduce:transition-none",
+          "absolute inset-x-0 bottom-0 rounded-t-[28px] bg-companion-surface pb-[34px] transition-transform [transition-duration:380ms] motion-reduce:transition-none",
           EASE,
           open ? "translate-y-0" : "translate-y-full",
         )}
       >
+        {handle ? (
+          <span className="flex h-[48px] items-center justify-center" aria-hidden="true">
+            <span className="h-[4px] w-[32px] rounded-full bg-companion-muted/40" />
+          </span>
+        ) : null}
         {children}
       </div>
     </div>
   );
 }
+
+/** A sheet's rows (Material `ListTile`): a 24-pt icon, a 16-pt label. */
+const SHEET_ROW = "flex h-[56px] w-full items-center gap-[16px] px-[16px] text-left text-[16px]";
 
 function Sheets({ s, t, act }: ScreenCtx) {
   // Keep the last sheet's content while it slides away.
@@ -255,6 +278,11 @@ function Sheets({ s, t, act }: ScreenCtx) {
   const close = () => act({ type: "sheet", sheet: null });
   const comingSoon = () => act({ type: "toast", key: "notInReplica" });
   const branchParts = t.confirmPrBody.split("{branch}");
+  // The inbox's own one-tap action asks in its words; a delivery's decision shows Desktop's preview.
+  const fromInbox = current(s) === "inbox";
+  const confirmTitle = fromInbox ? t.draftPrTitle : t.confirmPrTitle;
+  const answerText = s.answerDraft === ANSWER_SCRIPTED ? t.answerA : s.answerDraft;
+  const queuedText = s.mission.queued ? (s.mission.queued.key ? t[s.mission.queued.key] : (s.mission.queued.text ?? "")) : "";
 
   const actions = [
     { label: t.branchMission, Icon: Split },
@@ -263,6 +291,11 @@ function Sheets({ s, t, act }: ScreenCtx) {
     { label: t.archive, Icon: Archive },
     { label: t.moveToTrash, Icon: Trash2, danger: true },
   ];
+  const queued = [
+    { label: t.edit, Icon: Pencil, onClick: () => act({ type: "editQueued" }) },
+    { label: t.steerNow, Icon: Zap, onClick: () => act({ type: "steerNow" }), tap: "steer-now" },
+    { label: t.removeQueued, Icon: Trash2, onClick: () => act({ type: "removeQueued" }), danger: true },
+  ];
   const options = [
     { label: t.deliveries, Icon: MessageSquareDiff, onClick: comingSoon, tap: "option-deliveries" },
     { label: t.jobs, Icon: Briefcase, onClick: () => act({ type: "push", screen: "jobs" }), tap: "option-jobs" },
@@ -270,54 +303,115 @@ function Sheets({ s, t, act }: ScreenCtx) {
     { label: t.code, Icon: Code, onClick: comingSoon, tap: "option-code" },
     { label: t.trash, Icon: Trash2, onClick: comingSoon, tap: "option-trash" },
   ];
+  const label = "text-[11px] font-bold uppercase tracking-[1.2px] text-companion-muted";
 
   const optionsOpen = s.sheet === "options";
   return (
     <>
       <BottomSheet
-        open={s.sheet === "confirmPr" || s.sheet === "missionActions"}
-        title={shown === "missionActions" ? MISSION_TITLE : t.confirmPrTitle}
+        open={s.sheet === "confirmPr" || s.sheet === "missionActions" || s.sheet === "answer" || s.sheet === "queued"}
+        title={
+          shown === "missionActions" ? MISSION_TITLE : shown === "answer" ? QUESTION_TITLE : shown === "queued" ? t.queued : confirmTitle
+        }
         onClose={close}
         closeLabel={t.cancel}
+        handle={shown !== "confirmPr"}
       >
         {shown === "missionActions" ? (
           <>
-            <h4 className="px-[4px] pb-[8px] text-[16px] font-semibold text-companion-fg">{MISSION_TITLE}</h4>
+            <p className="line-clamp-4 px-[20px] pb-[8px] text-[14px] leading-[1.3] text-companion-muted">{MISSION_TITLE}</p>
             <ul>
-              {actions.map(({ label, Icon, danger }) => (
-                <li key={label}>
-                  <Tap
-                    onClick={comingSoon}
-                    className={cn(
-                      "flex h-[50px] w-full items-center gap-[18px] rounded-[12px] px-[4px] text-left text-[18px]",
-                      danger ? "text-companion-danger" : "text-companion-fg",
-                    )}
-                  >
-                    <Icon className="h-[22px] w-[22px]" strokeWidth={1.7} aria-hidden="true" />
-                    {label}
+              {actions.map(({ label: text, Icon, danger }) => (
+                <li key={text}>
+                  <Tap onClick={comingSoon} className={cn(SHEET_ROW, "text-companion-fg")}>
+                    <Icon className={cn("h-[24px] w-[24px]", danger ? "text-companion-danger" : "text-companion-muted")} strokeWidth={1.7} aria-hidden="true" />
+                    <span className={cn(danger && "text-companion-danger")}>{text}</span>
                   </Tap>
                 </li>
               ))}
             </ul>
           </>
-        ) : (
+        ) : shown === "queued" ? (
           <>
-            <h4 className="text-[20px] font-semibold tracking-[-0.01em] text-companion-fg">{t.confirmPrTitle}</h4>
-            <p className="mt-[8px] text-[15.5px] leading-[1.45] text-companion-muted">
-              {branchParts[0]}
-              <code className="break-all font-mono text-[13.5px] text-companion-fg">{CONFIRM_BRANCH}</code>
-              {branchParts[1]}
-            </p>
-            <div className="mt-[18px] space-y-[8px]">
-              <PrimaryButton tap="confirm-pr" onClick={() => act({ type: "confirmPr" })}>
-                {t.createPr}
-              </PrimaryButton>
-              <OutlineButton onClick={close}>{t.cancel}</OutlineButton>
-            </div>
+            <p className="line-clamp-3 px-[20px] pb-[8px] text-[14px] leading-[1.3] text-companion-muted">{queuedText}</p>
+            <ul>
+              {queued.map(({ label: text, Icon, onClick, danger, tap }) => (
+                <li key={text}>
+                  <Tap tap={tap} onClick={onClick} className={cn(SHEET_ROW, "text-companion-fg")}>
+                    <Icon className={cn("h-[24px] w-[24px]", danger ? "text-companion-danger" : "text-companion-muted")} strokeWidth={1.7} aria-hidden="true" />
+                    <span className={cn(danger && "text-companion-danger")}>{text}</span>
+                  </Tap>
+                </li>
+              ))}
+            </ul>
           </>
+        ) : shown === "answer" ? (
+          /* `AnswerSheet`: the agent's question, the person's own words, Send. */
+          <form
+            className="px-[20px] pb-[16px]"
+            onSubmit={(e) => {
+              e.preventDefault();
+              act({ type: "answer" });
+            }}
+          >
+            <p className="flex items-center gap-[8px] text-[12px] font-semibold text-companion-muted">
+              <CircleHelp className="h-[18px] w-[18px] text-companion-primary" aria-hidden="true" />
+              {t.agentQuestion}
+            </p>
+            <h4 className="mt-[4px] text-[16px] font-semibold text-companion-fg">{QUESTION_TITLE}</h4>
+            <p className="mt-[14px] rounded-[12px] bg-companion-surface-alt p-[12px] text-[14px] leading-[1.4] text-companion-fg">
+              {t.questionText}
+            </p>
+            <textarea
+              data-tap="answer-field"
+              aria-label={t.yourAnswer}
+              placeholder={t.yourAnswer}
+              rows={2}
+              value={answerText}
+              onChange={(e) => act({ type: "answerDraft", text: e.target.value })}
+              className={cn(
+                "mt-[12px] block w-full resize-none rounded-[12px] border border-companion-border bg-companion-surface-alt px-[12px] py-[14px] text-[16px] leading-[1.5] text-companion-fg placeholder:text-companion-muted",
+                FOCUS,
+              )}
+            />
+            <div className="mt-[12px] flex justify-end">
+              <Tap
+                tap="answer-send"
+                type="submit"
+                disabled={!answerText.trim()}
+                className="flex h-[40px] items-center gap-[8px] rounded-full bg-companion-primary pl-[16px] pr-[24px] text-[14px] font-medium text-companion-on-primary disabled:bg-companion-fg/[0.12] disabled:text-companion-fg/40"
+              >
+                <SendHorizontal className="h-[18px] w-[18px]" aria-hidden="true" />
+                {t.sendAnswer}
+              </Tap>
+            </div>
+          </form>
+        ) : (
+          /* Desktop's preview of a held call (`showMcpConfirmSheet`): what it will do, then yes or cancel. */
+          <div className="px-[20px] pt-[20px]">
+            <h4 className="text-[17px] font-bold text-companion-fg">{confirmTitle}</h4>
+            <p className="mt-[10px] text-[15px] leading-[1.4] text-companion-fg">
+              {fromInbox ? (
+                t.draftPrBody
+              ) : (
+                <>
+                  {branchParts[0]}
+                  <code className="break-all font-mono text-[13.5px]">{CONFIRM_BRANCH}</code>
+                  {branchParts[1]}
+                </>
+              )}
+            </p>
+            <PrimaryButton tap="confirm-pr" onClick={() => act({ type: "confirmPr" })} className="mt-[18px] h-[40px] text-[14px] font-medium">
+              {t.confirmYes}
+            </PrimaryButton>
+            <Tap onClick={close} className="flex h-[40px] w-full items-center justify-center rounded-full text-[14px] font-medium text-companion-primary">
+              {t.cancel}
+            </Tap>
+          </div>
         )}
       </BottomSheet>
 
+      {/* `RightPanelDrawer`: the project's places and controls, from the far edge. */}
       <div
         className={cn("absolute inset-0 z-30", !optionsOpen && "pointer-events-none")}
         aria-hidden={!optionsOpen}
@@ -335,41 +429,38 @@ function Sheets({ s, t, act }: ScreenCtx) {
           aria-modal="true"
           aria-label={t.projectOptions}
           className={cn(
-            "absolute bottom-0 right-0 top-0 w-[88%] rounded-l-[26px] bg-companion-surface shadow-[-8px_0_30px_rgb(0_0_0/0.35)] transition-transform [transition-duration:380ms] motion-reduce:transition-none",
+            "absolute bottom-0 right-0 top-0 w-[360px] max-w-[90%] rounded-l-[16px] bg-companion-surface transition-transform [transition-duration:380ms] motion-reduce:transition-none",
             EASE,
             optionsOpen ? "translate-x-0" : "translate-x-full",
           )}
         >
-          <div className="border-b border-companion-border px-[20px] pb-[14px] pt-[16px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-companion-muted">{t.project}</p>
-            <p className="mt-[2px] text-[20px] font-semibold text-companion-fg">{PROJECT}</p>
+          <div className="px-[20px] pb-[6px] pt-[18px]">
+            <p className={label}>{t.project}</p>
+            <p className="mt-[2px] truncate text-[16px] font-bold text-companion-fg">{PROJECT}</p>
           </div>
-          <ul className="border-b border-companion-border px-[10px] py-[8px]">
-            {options.map(({ label, Icon, onClick, tap }) => (
-              <li key={label}>
-                <Tap
-                  tap={tap}
-                  onClick={onClick}
-                  className="flex h-[48px] w-full items-center gap-[16px] rounded-[12px] px-[8px] text-left text-[18px] text-companion-fg"
-                >
-                  <Icon className="h-[21px] w-[21px]" strokeWidth={1.7} aria-hidden="true" />
-                  <span className="flex-1">{label}</span>
-                  <ChevronRight className="h-[17px] w-[17px] text-companion-muted" aria-hidden="true" />
+          <div className="my-[6px] h-px bg-companion-border" aria-hidden="true" />
+          <ul>
+            {options.map(({ label: text, Icon, onClick, tap }) => (
+              <li key={text}>
+                <Tap tap={tap} onClick={onClick} className={cn(SHEET_ROW, "pr-[24px] text-companion-fg")}>
+                  <Icon className="h-[24px] w-[24px]" strokeWidth={1.7} aria-hidden="true" />
+                  <span className="flex-1">{text}</span>
+                  <ChevronRight className="h-[18px] w-[18px] text-companion-muted" aria-hidden="true" />
                 </Tap>
               </li>
             ))}
           </ul>
-          <div className="px-[20px] pt-[16px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-companion-muted">{t.projectControls}</p>
-            <div className="mt-[12px] flex items-center gap-[14px]">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[17px] text-companion-fg">{t.queue}</span>
-                <span className="block text-[14px] text-companion-success">{t.running}</span>
-              </span>
-              <Tap onClick={comingSoon} className="h-[36px] rounded-full border border-companion-border px-[18px] text-[15px] text-companion-fg">
-                {t.pause}
-              </Tap>
-            </div>
+          <div className="my-[10px] h-px bg-companion-border" aria-hidden="true" />
+          <p className={cn("px-[20px] py-[4px]", label)}>{t.projectControls}</p>
+          <div className="flex min-h-[72px] items-center gap-[16px] pl-[16px] pr-[24px]">
+            <CirclePlay className="h-[24px] w-[24px] shrink-0 text-companion-success" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] text-companion-fg">{t.queue}</span>
+              <span className="block text-[12px] text-companion-success">{t.running}</span>
+            </span>
+            <Tap onClick={comingSoon} className="h-[40px] rounded-full border border-companion-border px-[24px] text-[14px] font-medium text-companion-primary">
+              {t.pause}
+            </Tap>
           </div>
         </div>
       </div>
@@ -381,61 +472,52 @@ function Sheets({ s, t, act }: ScreenCtx) {
 
 type DragMode = "back" | "forward" | "menu" | "none";
 
-export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionDemoProps) {
-  const { languageId } = useI18n();
-  const t: CompanionAppCopy = (COMPANION_DEMO_COPY[languageId] ?? COMPANION_DEMO_COPY.en).app;
-  const reducer = useMemo(() => makeReducer((key) => Array.from(t[key]).length), [t]);
-  const { ref, state: s, act, dispatch, restart, mode } = useScriptedDemo<DemoState, DemoAction>(
-    reducer,
-    INITIAL_STATE,
-    SCRIPT,
-  );
-  const started = mode !== "idle";
+interface CompanionPhoneProps {
+  demo: CompanionDemoController;
+  /** Accessible name of the phone. */
+  label: string;
+  /**
+   * Lay the app out at the frame's own size instead of scaling the 402-pt
+   * canvas down to it. For phone-width pages: in-app controls keep touch size.
+   */
+  native?: boolean;
+  /**
+   * On a real phone: no drawn device (no bezel, status bar or home indicator).
+   * The whole app, in a phone's proportions, scaled to the height there is;
+   * its scroll hands over to the page.
+   */
+  frameless?: boolean;
+  /** Sizes the device (it keeps the phone's proportions at any width). */
+  className?: string;
+}
+
+/** The phone itself: device frame, the app's screens and gestures. */
+export function CompanionPhone({ demo, label, frameless = false, native = false, className }: CompanionPhoneProps) {
+  const theme = useTheme();
+  const { ref, s, t, act, mode } = demo;
   const here = current(s);
-  const m = s.mission;
-
-  // ── Agent timing: thinks while you watch, then streams its reply ──
-  const lastIsUser = m.turns.length > 0 && m.turns[m.turns.length - 1].role === "user";
-  const onMission = here === "mission";
-  useEffect(() => {
-    if (!started || !onMission || !m.working || m.stream) return;
-    const delay = m.steered ? 1100 : lastIsUser ? 1600 : 6500;
-    const id = window.setTimeout(() => dispatch({ type: "startStream" }), delay);
-    return () => window.clearTimeout(id);
-  }, [started, onMission, m.working, m.stream, m.steered, lastIsUser, m.turns.length, dispatch]);
-  useInterval(() => dispatch({ type: "streamTick" }), 55, started && m.stream !== null);
-
-  const toastId = s.toast?.id;
-  useEffect(() => {
-    if (toastId === undefined) return;
-    const id = window.setTimeout(() => dispatch({ type: "clearToast", id: toastId }), 2600);
-    return () => window.clearTimeout(id);
-  }, [toastId, dispatch]);
-
-  // The tour loops while it is autoplaying.
-  useEffect(() => {
-    if (!s.ended || mode !== "auto") return;
-    const id = window.setTimeout(restart, 2000);
-    return () => window.clearTimeout(id);
-  }, [s.ended, mode, restart]);
 
   // ── Scale the 402-pt canvas to the frame ──
   const screenRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.83);
+  const [frame, setFrame] = useState({ w: CANVAS_W, h: CANVAS_H, scale: 0.83 });
+  const { w: canvasW, h: canvasH, scale } = frame;
+  const menuW = Math.min(MENU_W, canvasW - 62);
   useLayoutEffect(() => {
     const node = screenRef.current;
     if (!node) return;
     const measure = () => {
       const w = node.clientWidth;
-      if (w > 0) setScale(w / CANVAS_W);
+      if (w <= 0) return;
+      // Native: the app is laid out at the screen's own size, so its controls keep their real (touch) size.
+      setFrame(native ? { w, h: node.clientHeight || CANVAS_H, scale: 1 } : { w: CANVAS_W, h: frameless ? FRAMELESS_H : CANVAS_H, scale: w / CANVAS_W });
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [native, frameless]);
 
   // ── Autoplay's finger ──
   const [finger, setFinger] = useState<{ x: number; y: number; key: string } | null>(null);
@@ -452,7 +534,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
     }
     const c = canvas.getBoundingClientRect();
     const r = target.getBoundingClientRect();
-    const k = c.width / CANVAS_W || 1;
+    const k = c.width / canvasW || 1;
     setFinger({ x: (r.left + r.width / 2 - c.left) / k, y: (r.top + r.height / 2 - c.top) / k, key: `${s.pointer}-${s.seq}` });
   }, [s.pointer, s.seq, mode]);
 
@@ -463,7 +545,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
   const suppressClick = useRef(false);
   const blocked = s.menu || s.sheet !== null;
 
-  const offset = dragging ? dx : s.ghostSwipe * CANVAS_W * 0.55;
+  const offset = dragging ? dx : s.ghostSwipe * canvasW * 0.55;
   const dragMode: DragMode =
     offset > 0 ? (canBack(s) ? "back" : ROOT_SCREENS.has(here) ? "menu" : "none") : offset < 0 && canForward(s) ? "forward" : "none";
   const progress = Math.min(1, Math.abs(offset) / 120);
@@ -534,7 +616,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
     const selector = s.sheet ? '[role="dialog"][aria-modal="true"]' : s.menu ? 'nav[aria-label="Specrails"]' : null;
     if (!selector) return;
     const containers = Array.from(canvas.querySelectorAll<HTMLElement>(selector)).filter((el) => !el.closest('[aria-hidden="true"]'));
-    containers[0]?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
+    containers[0]?.querySelector<HTMLElement>("button, input, textarea")?.focus({ preventScroll: true });
   }, [s.sheet, s.menu, mode]);
 
   const ctx: ScreenCtx = { s, t, act };
@@ -543,7 +625,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
     dragMode === "back" ? s.history[s.index - 1] : dragMode === "forward" ? s.history[s.index + 1] : null;
   const neighbourParts = neighbour ? screenParts(neighbour, { ...ctx, forward: 0 }) : null;
 
-  const menuShift = s.menu ? MENU_W : dragMode === "menu" ? Math.min(MENU_W, offset) : 0;
+  const menuShift = s.menu ? menuW : dragMode === "menu" ? Math.min(menuW, offset) : 0;
   const bodyShift = dragMode === "back" || dragMode === "forward" ? offset : dragMode === "none" ? offset * 0.2 : 0;
   const animating = !dragging;
   const viewKey = `${here}-${s.seq}`;
@@ -554,9 +636,9 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
       tap="header-back"
       aria-label={t.back}
       onClick={() => act({ type: "back" })}
-      className="flex h-[44px] w-[44px] items-center justify-center rounded-full text-companion-fg"
+      className="flex h-[44px] w-[44px] items-center justify-center rounded-full text-companion-primary"
     >
-      <ChevronLeft className="h-[28px] w-[28px]" strokeWidth={2.2} aria-hidden="true" />
+      <ChevronLeft className="h-[26px] w-[26px]" strokeWidth={2.2} aria-hidden="true" />
     </Tap>
   ) : (
     <Tap
@@ -564,7 +646,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
       aria-label={t.openMenu}
       aria-expanded={s.menu}
       onClick={() => act({ type: "menu", open: true })}
-      className="relative flex h-[44px] w-[44px] items-center justify-center rounded-full bg-companion-surface-alt text-companion-fg shadow-[0_2px_10px_rgb(0_0_0/0.35)]"
+      className={cn("relative flex h-[44px] w-[44px] items-center justify-center rounded-full bg-companion-surface-alt text-companion-fg", FLOAT)}
     >
       <MenuGlyph progress={backMorph} animate={animating} />
       <Badge count={needCount(s)} className="absolute -right-[3px] -top-[3px]" />
@@ -572,36 +654,49 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
   );
 
   return (
-    <div ref={ref} className={cn("flex w-full flex-col items-center", className)}>
-      <div className="relative w-full max-w-[22rem]">
+      <div ref={ref} className={cn("relative w-full", !frameless && "max-w-[22rem]", className)}>
         {/* Side buttons */}
+        {!frameless && (
+          <>
         <span className="absolute -left-[3px] top-28 h-8 w-[3px] rounded-l bg-companion-bezel-edge" aria-hidden="true" />
         <span className="absolute -left-[3px] top-40 h-14 w-[3px] rounded-l bg-companion-bezel-edge" aria-hidden="true" />
         <span className="absolute -left-[3px] top-[14.5rem] h-14 w-[3px] rounded-l bg-companion-bezel-edge" aria-hidden="true" />
         <span className="absolute -right-[3px] top-44 h-20 w-[3px] rounded-r bg-companion-bezel-edge" aria-hidden="true" />
+          </>
+        )}
         <div
           role="group"
           aria-roledescription="phone"
-          aria-label={labels.phone}
+          aria-label={label}
           onKeyDown={onKeyDown}
-          className="relative w-full rounded-[3.2rem] bg-companion-bezel p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)] ring-1 ring-companion-bezel-edge"
+          style={frameless ? undefined : { borderRadius: BEZEL_RADIUS * scale }}
+          className={cn(
+            "relative ring-1",
+            frameless
+              ? "mx-auto w-fit ring-border max-w-full overflow-hidden rounded-[28px]"
+              : "w-full bg-companion-bezel ring-companion-bezel-edge p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)]",
+          )}
         >
-          <div ref={screenRef} className="relative aspect-[402/874] w-full overflow-hidden rounded-[2.7rem] bg-companion-bg">
+          <div
+            ref={screenRef}
+            data-companion-theme={theme}
+            style={frameless ? undefined : { borderRadius: SCREEN_RADIUS * scale }}
+            className={cn("relative overflow-hidden bg-companion-bg", !frameless && "w-full", frameless ? "mx-auto aspect-[402/800] h-[clamp(480px,calc(100svh-13rem),700px)] w-auto max-w-full" : native ? "aspect-[9/16]" : "aspect-[402/874]")}
+          >
             <div
               ref={canvasRef}
-              data-companion-theme="dark"
               className="absolute left-0 top-0 origin-top-left select-none overflow-hidden bg-companion-bg font-sans text-companion-fg antialiased"
-              style={{ width: CANVAS_W, height: CANVAS_H, transform: `scale(${scale})` }}
+              style={{ width: canvasW, height: canvasH, transform: `scale(${scale})` }}
             >
-              <StatusBar />
-              <div className="absolute inset-x-0 bottom-0" style={{ top: STATUS_H }}>
+              {!frameless && <StatusBar />}
+              <div className="absolute inset-x-0 bottom-0" style={{ top: frameless ? 0 : STATUS_H }}>
                 {/* Sidebar, under the content */}
                 <div
                   className={cn("absolute inset-y-0 left-0", animating && "transition-[transform,opacity] [transition-duration:420ms] motion-reduce:transition-none", EASE)}
                   style={{
-                    width: MENU_W,
-                    transform: `translateX(${(menuShift / MENU_W - 1) * 30}%)`,
-                    opacity: 0.35 + (menuShift / MENU_W) * 0.65,
+                    width: menuW,
+                    transform: `translateX(${(menuShift / menuW - 1) * 30}%)`,
+                    opacity: 0.35 + (menuShift / menuW) * 0.65,
                   }}
                 >
                   <SideMenu {...ctx} open={s.menu} />
@@ -654,7 +749,8 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
                       aria-label={parts.label}
                       role="region"
                       className={cn(
-                        "absolute inset-0 overflow-y-auto overscroll-contain bg-companion-bg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                        "absolute inset-0 overflow-y-auto bg-companion-bg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                        !frameless && "overscroll-contain",
                         animating && "transition-transform [transition-duration:420ms] motion-reduce:transition-none",
                         EASE,
                         s.seq > 0 && "motion-safe:animate-in motion-safe:fade-in-30 motion-safe:duration-300",
@@ -675,13 +771,18 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
                   )}
 
                   {/* Toast */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-[130px] z-30 flex justify-center px-[20px]" role="status" aria-live="polite">
+                  {/* Material `SnackBar`: a bar across the foot of the screen, in the inverse surface. */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30" role="status" aria-live="polite">
                     {s.toast ? (
                       <span
                         key={s.toast.id}
-                        className="rounded-full bg-companion-fg px-[16px] py-[10px] text-center text-[14px] font-medium text-companion-bg shadow-[0_8px_24px_rgb(0_0_0/0.4)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300"
+                        className="block bg-companion-fg px-[16px] pb-[30px] pt-[14px] text-[14px] leading-[1.43] text-companion-bg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300"
                       >
-                        {s.toast.key === "prCreated" ? fmt(t.prCreated, { n: PR_ID }) : t.notInReplica}
+                        {s.toast.key === "prCreated"
+                          ? t.prCreated
+                          : s.toast.key === "answerSent"
+                            ? t.answerSent
+                            : t.notInReplica}
                       </span>
                     ) : null}
                   </div>
@@ -694,7 +795,7 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
                     aria-label={t.closeMenu}
                     onClick={() => act({ type: "menu", open: false })}
                     className={cn("absolute inset-y-0 right-0 z-20", FOCUS)}
-                    style={{ left: MENU_W }}
+                    style={{ left: menuW }}
                   />
                 ) : null}
 
@@ -713,39 +814,68 @@ export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionD
               {s.ghostSwipe > 0 && mode === "auto" ? (
                 <span
                   className="pointer-events-none absolute top-[440px] z-50 h-[46px] w-[46px] rounded-full bg-companion-fg/25 ring-2 ring-companion-fg/50 motion-safe:animate-in motion-safe:slide-in-from-left-[221px] motion-safe:[animation-duration:420ms] motion-safe:[animation-timing-function:cubic-bezier(0.22,1,0.36,1)]"
-                  style={{ left: 14 + CANVAS_W * 0.55 }}
+                  style={{ left: 14 + canvasW * 0.55 }}
                   aria-hidden="true"
                 />
               ) : null}
 
-              <span className="pointer-events-none absolute bottom-[8px] left-1/2 z-50 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-companion-fg/70" aria-hidden="true" />
+              {!frameless && (
+                <span className="pointer-events-none absolute bottom-[8px] left-1/2 z-50 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-companion-fg/70" aria-hidden="true" />
+              )}
             </div>
           </div>
         </div>
       </div>
-      <div className="mt-6 flex w-full max-w-[22rem] flex-col items-center gap-3 text-center">
-        <p className="text-sm text-muted-foreground">{labels.hint}</p>
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                mode === "auto" ? "bg-brand-cyan motion-safe:animate-pulse" : "bg-brand-violet",
-              )}
-              aria-hidden="true"
-            />
-            {mode === "auto" ? labels.auto : labels.manual}
-          </span>
-          <button
-            type="button"
-            onClick={restart}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs text-foreground transition-colors hover:border-brand-cyan hover:text-brand-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            {labels.replay}
-          </button>
-        </div>
+  );
+}
+
+type ControlLabels = Pick<NonNullable<CompanionDemoProps["labels"]>, "auto" | "manual" | "replay" | "hint">;
+
+/** Caption, tour status and Replay. */
+export function CompanionControls({
+  demo,
+  labels,
+  className,
+}: {
+  demo: CompanionDemoController;
+  labels: ControlLabels;
+  className?: string;
+}) {
+  const { mode, restart } = demo;
+  return (
+    <div className={cn("flex w-full flex-col items-center gap-3 text-center", className)}>
+      <p className="text-pretty text-sm text-muted-foreground">{labels.hint}</p>
+      <div className="flex items-center gap-3">
+        <span className="inline-flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+          <span
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              mode === "auto" ? "bg-foreground motion-safe:animate-pulse" : "bg-muted-foreground",
+            )}
+            aria-hidden="true"
+          />
+          {mode === "auto" ? labels.auto : labels.manual}
+        </span>
+        <button
+          type="button"
+          onClick={restart}
+          className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border px-4 text-xs text-foreground transition-colors hover:border-foreground/40 hover:bg-surface-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          {labels.replay}
+        </button>
       </div>
+    </div>
+  );
+}
+
+/** The phone replica on its own. */
+export function CompanionDemo({ className, labels = DEFAULT_LABELS }: CompanionDemoProps) {
+  const demo = useCompanionDemo();
+  return (
+    <div className={cn("flex w-full flex-col items-center", className)}>
+      <CompanionPhone demo={demo} label={labels.phone} />
+      <CompanionControls demo={demo} labels={labels} className="mt-6 max-w-[22rem]" />
     </div>
   );
 }

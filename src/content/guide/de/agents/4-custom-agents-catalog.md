@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Fokussierte eigene Agenten hinzufügen
+# Eigene Agenten hinzufügen
 
-Eigene Agenten bündeln eine wiederverwendbare Rolle oder einen Satz von Anweisungen. Geben Sie ihnen eine enge Verantwortung und ein klares Ergebnis, statt den gesamten Umsetzungsprozess zu duplizieren.
+Ein eigener Agent ist eine Rolle, die du selbst schreibst, zum Beispiel eine, die Sicherheits- oder Datenbankänderungen prüft. Füge ihn hinzu, wenn du immer wieder dieselbe spezialisierte Arbeit brauchst.
 
-## Die Rolle definieren
+## Einen erstellen
 
-Beschreiben Sie, welche Eingaben sie untersuchen darf, welche Arbeit sie leisten soll und welche Nachweise sie zurückgeben muss. Trennen Sie Projektfakten von Anweisungen und halten Sie Referenzen an das richtige Repository gebunden.
+Öffne die [Seite „Agenten“](1-meet-the-agents.md) und dann **Katalog**. Wähle, wie du anfangen willst:
 
-**Agenten ▸ Katalog** listet die von Core definierten Basisrollen und Ihre eigenen Agenten auf, die `custom-*` heißen. Eigene Agenten sind Dateien in Ihrem Repository (`.claude/agents/custom-*.md`); wenn Sie einen committen, teilen Sie ihn mit Ihrem Team. Ihr Modell wird pro Projekt in den Profilen festgelegt. Nutzen Sie den unterstützten Katalog und die Anbieterkonfiguration. Verfügbarkeit und Aufruf unterscheiden sich zwischen Anbietern; eine Markdown-Datei allein beweist nicht, dass eine Rolle installiert oder aufgerufen wurde.
+- **Vorlage**: eine Bibliothek fertiger Agenten für Entwicklung, Tests, Sicherheit, Produkt und mehr. Wähle **Im Studio öffnen →**, um einen anzupassen.
+- **Generieren**: Beschreibe den Agenten, und Claude entwirft ihn für dich.
+- **Leer**: Schreibe ihn von Grund auf.
 
-## Eine nützliche Übergabe testen
+Sein Name muss mit `custom-` beginnen. Prüfe den Text und speichere ihn. Später hilft dir **AI Edit**, ihn zu verbessern.
 
-Probieren Sie die Rolle an einer begrenzten Aufgabe aus und prüfen Sie ihr Ergebnis. Ein Vertragsprüfer kann zum Beispiel eine API-Änderung mit ihrer Nutzung im Client vergleichen und konkrete Inkompatibilitäten melden. Er sollte eine ganze Spec nicht allein aufgrund einer Zusammenfassung als erledigt markieren.
+Die drei eingebauten Rollen stehen ebenfalls im Katalog, schreibgeschützt. **Dupliziere** eine, um von ihr auszugehen.
 
-Nutzen Sie [eigene Loops](/docs/pipeline-the-loop-builder), um die Rolle mit deterministischen Prüfungen und ausdrücklichen Fortsetzungsbedingungen zu verbinden.
+## Einen guten schreiben
+
+Gib ihm genau eine enge Aufgabe. Sag, was er ansehen soll, was er tun muss und was er antworten muss. Zum Beispiel: „Vergleiche eine API-Änderung mit dem Code, der sie aufruft, und liste jede Inkompatibilität auf.“
+
+## Verwenden
+
+Füge den Agenten einem [Profil](2-profiles-and-the-balanced-default.md) hinzu und dazu eine Routing-Regel, die festlegt, welche Aufgaben er bekommt. Arbeit ohne passende Regel geht an den Entwickler. Zeigt keine Regel auf deinen Agenten, warnt dich Specrails beim Speichern.
+
+Eigene Agenten gehören zum Projekt und werden zusammen mit den eigenen Daten von Specrails gespeichert, nicht in deinem Repository. Nimm sie in dein [Backup](../settings/4-where-your-data-lives.md) auf.

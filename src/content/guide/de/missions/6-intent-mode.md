@@ -1,94 +1,90 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Intent: Sagen Sie das Problem, nicht die Lösung
+# Intent: nenne das Problem, nicht die Lösung {#intent-mode}
 
-**Intent** ist der Weg, in Specrails eine Arbeit zu beginnen. Statt eine Lösung zu schreiben, halten Sie den **Intent** fest: das Problem, das gewünschte Ergebnis, woran Sie erkennen, dass es funktioniert hat, wen und was es betrifft, die Grenzen und was noch niemand weiß. Specrails leitet daraus die Spec ab, und Sie prüfen die Spec, statt sie zu schreiben. (Intent ist der neue Name für das, was früher Flow hieß, und kann alles, was Flow konnte.)
+**Intent** ist der Weg, wie Arbeit in Specrails beginnt. Du beschreibst das Problem und das Ergebnis, das du willst; Specrails leitet daraus die Spec ab, und du prüfst sie.
 
 ## Der Intent
 
-Ein Intent hat sechs Teile und keinen für die Lösung:
+Ein Intent hat sechs Teile, und keiner davon ist die Lösung:
 
 | Teil | Was hineingehört |
 | --- | --- |
-| **Problem** | Was heute nicht stimmt, für wen und wann es weh tut |
-| **Angestrebtes Ergebnis** | Was gilt, wenn es gelöst ist, mit optionaler Hypothese |
-| **Woran wir es erkennen** | Beobachtbare Signale; sie werden zu Akzeptanzkriterien |
+| **Problem** | Was heute falsch ist, für wen und wann es wehtut |
+| **Angestrebtes Ergebnis** | Was gilt, sobald es gelöst ist |
+| **Woran wir es erkennen** | Zeichen, die du beobachten kannst; sie werden zu Abnahmekriterien |
 | **Wen und was es betrifft** | Menschen, Bildschirme oder Systeme |
 | **Rahmenbedingungen** | Grenzen, die jede Lösung einhalten muss |
-| **Offene Fragen** | Was noch niemand weiß; Agenten untersuchen es, statt zu raten |
+| **Offene Fragen** | Was noch niemand weiß |
 
-Nennen Sie eine Lösung („einen Redis-Cache hinzufügen“), behält der Intent deren Zweck („die API antwortet in unter 200 ms“) als Ergebnis. Ihre Lösung wird zur Rahmenbedingung, wenn Sie sie verlangen, oder zur offenen Frage, wenn sie nur eine Option ist. Ein Intent bleibt in Specrails und wird nie an Jira gesendet.
+Nennst du eine Lösung („einen Redis-Cache hinzufügen“), behält der Intent, wofür sie gedacht ist („die API antwortet in unter 200 ms“). Deine Lösung wird zur Rahmenbedingung, wenn du sie verlangst, oder zur offenen Frage, wenn sie nur eine Option ist.
 
 ## Woher ein Intent kommt
 
-- **In einer Mission.** Beschreiben Sie eine Arbeit, befragt Sie der Agent zu Nutzern, Grenzen und dazu, woran Sie den Erfolg erkennen, und zeigt eine **Intent**-Karte mit allen Teilen und, bei mehrdeutiger Anfrage, zwei Lesarten. Klicken Sie eine Lesart an oder antworten Sie mit eigenen Worten; jede offene Frage lässt sich direkt auf der Karte beantworten. Ist der Intent abgestimmt, zeigt die Karte **Abgestimmt** und fragt **Wie möchtest du weitermachen?**. Um den Intent-Schritt in einer Mission zu überspringen, senden Sie `#noframe`; `#frame` schaltet ihn wieder ein.
-- **In Spec hinzufügen.** **Intent** ist der erste Modus und wird standardmäßig geöffnet. Beschreiben Sie das Problem, drücken Sie **Intent und Spec schreiben** und prüfen Sie beides. Siehe die [Modi von Spec hinzufügen](/docs/specs-specs-and-the-backlog).
-- **An jeder Spec.** Der Intent steht in den Spec-Details über der Beschreibung, wo Sie jeden Teil bearbeiten können; eine Spec ohne Intent bietet **Intent hinzufügen** an.
+- **In einer Mission.** Der Agent befragt dich und zeigt eine **Intent**-Karte. Lässt sich deine Anfrage auf zwei Arten lesen, wähle mit **Damit antworten** eine aus. Beantworte jede offene Frage auf der Karte mit **Hier antworten** und sende dann alle Antworten gemeinsam mit der Schaltfläche unten. Ist er abgestimmt, steht auf der Karte **Abgestimmt**. Um diesen Schritt in einer Mission zu überspringen, sende `#noframe`; `#frame` holt ihn zurück.
+- **In Add Spec.** Beschreibe das Problem und drücke **Intent und Spec schreiben**.
+- **An jeder Spec.** Der Intent steht über der Beschreibung; eine Spec ohne Intent bietet **Intent hinzufügen** an.
 
-Jeder Agent, der an der Spec arbeitet, erhält zuerst den Intent, als Quelle der Wahrheit für das Warum und das Ergebnis, nie für das Wie. Liefert ein Rail eine Spec mit Intent aus, wird er als `intent.md` in die OpenSpec-Änderung geschrieben und liegt damit in Git neben dem Code.
+Jeder Agent, der an der Spec arbeitet, liest zuerst den Intent.
 
 ## Erkunden oder Delegieren
 
-Ein geklärter Intent bietet zwei gleichwertige Wege. Keiner wird empfohlen; Sie entscheiden.
+Ein abgestimmter Intent bietet zwei Wege, weiterzumachen:
 
-- **Erkunden** baut es gemeinsam mit einem Agenten in einer isolierten Intent-Sitzung. Stimmt das Ergebnis, leitet ein Rail die Spec aus dem Gebauten ab. Geeignet, wenn die Form noch unklar ist: etwas Exploratives oder Visuelles.
-- **Delegieren** lässt den Agenten die Spec aus dem Intent schreiben. Sie prüfen sie, und ein Rail baut sie mit [Implement](/docs/pipeline-rails-and-jobs). Geeignet, wenn klar ist, was Sie wollen.
+- **Erkunden** baut ihn gemeinsam mit einem Agenten, und die Spec entsteht aus dem, was du gebaut hast. Nutze es, wenn die Form noch unklar ist oder du sie sehen musst.
+- **Delegieren** lässt den Agenten die Spec zum Prüfen schreiben, und eine Rail baut sie mit [Implement](../pipeline/1-rails-and-jobs.md). Nutze es, wenn du schon weißt, was du willst.
 
 ## Eine Intent-Sitzung starten
 
-Wählen Sie **Erkunden**. Die Bestätigung **Mit dem Agenten erkunden** öffnet sich: Specrails legt einen isolierten Worktree auf einem eigenen Intent-Branch an, in dem der Agent Code schreiben kann, und Ihr Hauptbranch bleibt unberührt. Drücken Sie **Erkundung starten**. Eine Platzhalter-Spec mit Ihrem Intent erscheint auf dem Board mit dem Label **Im Intent**; ein Klick bringt Sie zurück zur Mission.
+Wähle **Erkunden** und dann **Erkundung starten**. Specrails legt eine getrennte Kopie des Projekts auf einem eigenen Branch an, in der der Agent Code schreiben kann. Dein Hauptbranch wird nicht angefasst. Auf dem Board erscheint eine Spec mit dem Label **Im Intent**; klicke das Label, um zur Mission zurückzukehren.
 
-Auch jede bestehende Spec lässt sich erkunden: Wählen Sie **Mit dem Agenten erkunden** im Menü der Spec auf dem Board, in den Spec-Details oder auf einer Startkarte einer Rail. Dieselbe Bestätigung zeigt die Spec, ihren Intent, die Engine und in einem Projekt mit mehreren Repositories eine Auswahl **Repository**. Die Spec selbst geht **Im Intent** (es wird kein Platzhalter angelegt). **Verwerfen** gibt sie genau so zurück, wie sie war; nach der Auslieferung wird die Spec aus dem Gebauten neu geschrieben, und ihr ursprünglicher Text bleibt als Kommentar erhalten.
+Du kannst auch eine Spec erkunden, die es schon gibt: Wähle in ihrem Menü **Mit dem Agenten erkunden**. Wird sie geliefert, wird die Spec aus dem Gebauten neu geschrieben, und ihr ursprünglicher Text bleibt als Kommentar erhalten.
 
-## In mehreren Repositories arbeiten
+## Die Kontrolle behalten, während du baust
 
-Ein Intent kann in mehreren Repositories des Projekts arbeiten. Die Intent-Karte nennt sie („Arbeitet in A, B, C“), und der Agent kann ein weiteres Repository hinzufügen, wenn er eines braucht.
+Eine Leiste über dem Nachrichtenfeld zeigt den Zustand des Intents. Öffne sie, um den Branch, die geänderten Dateien und die bisherigen echten Kosten zu sehen.
 
-- Jedes Repository bekommt einen eigenen Worktree, alle auf demselben Branch. Der Agent schreibt nur darin.
-- Die Startreihenfolge wird als Abhängigkeiten zwischen den PRs der Repositories festgehalten (A → B oder A & B → C) und in Wellen angezeigt, etwa „A → B & C“.
-- Jedes Repository hat seine eigene OpenSpec-Änderung.
+- **Änderungen ansehen** listet jede geänderte Datei.
+- **Intent pausieren** stoppt den Agenten und behält alles. **Intent fortsetzen** macht weiter, auch nach einem Neustart der App.
+- **Verwerfen** löscht die Kopie, ihren Branch und die dafür erstellte Spec, nachdem du bestätigt hast. Eine Spec, die es schon vorher gab, kehrt zu ihrem alten Stand zurück.
+- **Jederzeit schreiben**, um den Agenten zu unterbrechen und umzulenken.
+- **Vorschau** öffnet deine App, wenn der Agent sie gestartet hat. Bitte ihn, die App zu starten, wenn er es nicht angeboten hat.
 
-Siehe [Ein Projekt, mehrere Repositories](/docs/getting-started-multiple-repositories).
+Fehlt die Kopie des Intents, sagt die Leiste, dass er geprüft werden muss. **Diesen Intent schließen** verlässt Intent und behält seinen Branch.
 
-## Behalten Sie beim Bauen die Kontrolle
+Eine Mission hat jeweils einen Intent. Außerhalb von Intent schreibt der Agent in einer Mission nicht in deinen Code.
 
-Eine Leiste über dem Eingabefeld zeigt den Worktree-Branch, die geänderten Dateien mit hinzugefügten und entfernten Zeilen und die tatsächlichen Kosten laut Anbieter (nie eine Schätzung).
+## Über mehrere Repositorys arbeiten
 
-- **Änderungen ansehen** listet jede geänderte Datei mit Status und +/−, in allen Repositories, gemessen ab dem Commit, mit dem der Intent begonnen hat.
-- **Intent pausieren** hält den Agenten an und behält Worktree und Spec. Die Mission bietet dann **Intent fortsetzen**, auch nach einem Neustart der App.
-- **Verwerfen** löscht nach einer Bestätigung den Worktree, seinen Branch und die Platzhalter-Spec. Eine zuvor vorhandene Spec kommt genau so zurück, wie sie war.
-- **Jederzeit unterbrechen**: Schreiben Sie, während der Agent arbeitet, und Ihre Nachricht unterbricht den aktuellen Schritt.
-- **Die App ausprobieren**: Gibt es etwas zum Ausprobieren, bietet der Agent **App starten**, **Starten und im lokalen Netzwerk freigeben** oder **Nicht jetzt** an. Während sie läuft, öffnet **Vorschau** sie; sie läuft aus der Kopie des Intents, und Specrails beendet sie, wenn Sie pausieren, verwerfen oder übergeben.
+Ein Intent kann mehrere Repositorys ändern. Die Karte nennt sie, und der Agent kann ein weiteres hinzufügen, wenn er eines braucht. Jedes Repository bekommt seine eigene Kopie, alle auf demselben Branch-Namen, und beim Übergeben seinen eigenen Pull Request. Hängt eines von einem anderen ab, hält Specrails die Reihenfolge fest, in der sie zusammengeführt werden.
 
-Intent schreibt nur in seine Worktrees, einen pro Repository; außerhalb von Intent bleiben Missionen schreibgeschützt. Eine Mission hat jeweils einen Intent.
+Siehe [ein Projekt, mehrere Repositorys](../getting-started/6-multiple-repositories.md).
 
-## Übergeben
+## Übergeben {#intent-hand-off}
 
-Sind Sie mit dem Ergebnis zufrieden, drücken Sie **Übergeben**. Das wird abgelehnt, solange noch nichts gebaut wurde, also solange in keinem Repository eine Datei geändert ist. Die Zeile zeigt **Bereit, ein PR zu werden**, und die Karte **Mach aus diesem Intent einen geprüften PR** öffnet sich, mit bereits gewähltem Rail, Engine, Modell und Aufwand. Passen Sie sie bei Bedarf an und drücken Sie **Starten**, oder **Noch nicht**, um zurückzugehen. Ist das Review-Limit oder ein Budget erreicht, sagt die Zeile es und es wird nichts gestartet.
+Bist du mit dem Ergebnis zufrieden, drücke **Übergeben**. Das geht, sobald sich mindestens eine Datei geändert hat. Die Karte **Mach aus diesem Intent einen geprüften PR** öffnet sich mit schon gewählter Rail, Engine und Modell; mit **Vorgehen ändern** wählst du andere. Drücke **Starten** oder **Noch nicht**, um zurückzugehen.
 
-Das Rail leitet Spec und OpenSpec-Änderung aus dem Gebauten ab, verifiziert und prüft sie, archiviert die Änderung und liefert wie jeder Lauf aus. Die Auslieferungskarte erscheint in der Mission, und das [Review-Paket](/docs/missions-review-and-delivery) zeigt, wie viel der Änderung die abgeleitete Spec erklärt. Scheitert der Lauf aus technischen Gründen, kehrt die Arbeit unversehrt in den Intent zurück.
+Die Rail dann:
 
-Bei mehreren Repositories friert **Übergeben** alle Worktrees ein und startet eine einzige Auslieferung für die Gruppe, mit einem PR pro Repository. Jede PR-Beschreibung enthält einen Block „Part of a multi-repository change“, der die anderen Repositories mit den Links zu ihren PRs und „Merge after: …“ auflistet. Ist der Lauf erfolgreich, wird die OpenSpec-Änderung jedes Repositorys archiviert und seine Specs werden zusammengeführt; eine Änderung, die sich nicht archivieren lässt, bleibt in diesem PR aktiv. **Zurück zum Intent** und **Neu starten** wirken für alle Repositories.
+1. Schreibt die Spec aus dem, was du gebaut hast.
+2. Führt die Prüfungen des Projekts aus.
+3. Prüft die Änderung und korrigiert, was die Prüfungen oder der Reviewer gemeldet haben.
+4. Legt die fertige Spec ab und bereitet die Lieferung vor.
 
-## Wenn eine Prüfung hier nicht laufen kann
+Das Ergebnis erscheint in der Mission als Lieferung zum [Prüfen](3-review-and-delivery.md). Bei mehreren Repositorys gibt es für jedes eine Übergabe und einen Pull Request.
 
-Ein Lauf verifiziert die Änderung mit den Verifikationsbefehlen des Projekts oder, falls es keine gibt, mit der erkannten Prüfung jedes Repositorys (ein Test-Skript in package.json, pytest, go test oder cargo test). Außerdem führt er die Befehle aus, die die tasks.md der Änderung vorschlägt.
+Hält sie vor der Lieferung an, ist deine Arbeit sicher. Nutze **Zurück zum Intent**, um mit dem Agenten weiterzumachen, der erfährt, was schiefgelaufen ist, oder **Neu starten**, um es noch einmal zu versuchen. Der Lauf kann dir auch [etwas fragen](3-review-and-delivery.md#run-questions), zum Beispiel, ob eine Änderung bleiben soll, um die niemand gebeten hat.
 
-Kann eine Prüfung auf diesem Rechner nicht laufen, etwa weil es keine gibt, eine Toolchain fehlt oder eine private Registry mit 401 antwortet, hält der Lauf bei der Prüfung an und sagt, was zu ergänzen ist. Er scheitert nicht mit einer kryptischen Fehlermeldung.
+## Prüfungen vor dem Review {#checks}
 
-Wenn Ihre CI diese Prüfungen ausführt, öffnen Sie auf der Karte **Übergeben** den Bereich **Vorgehen ändern** und aktivieren **Verifikation der CI überlassen, wenn eine Prüfung hier nicht laufen kann**. Die Option ist standardmäßig aus.
+Die Änderung geht erst an den Reviewer, wenn die Prüfungen bestehen. Specrails führt die Befehle unter **Projekteinstellungen ▸ Verifikationsbefehle** aus oder, wenn es keine gibt, die Prüfungen, die es im Repository findet, plus die, die die Änderung selbst vorschlägt.
 
-- Eine Prüfung, die hier nicht laufen kann, stoppt den Lauf nicht mehr. Er geht weiter zum Review, in dem der Reviewer Code und Tests liest, archiviert dann die Änderung und liefert aus.
-- Prüfungen, die laufen können, entscheiden weiterhin.
-- Das Review-Paket warnt, dass die Änderung nicht lokal verifiziert wurde, und bittet Sie, vor dem Mergen die CI des PRs zu prüfen. Die PR-Beschreibung beginnt mit „Not verified locally.“
-- **Neu starten** behält Ihre Wahl bei.
+Kann eine Prüfung auf diesem Computer nicht laufen (ein Tool fehlt oder eine private Registry verweigert den Zugriff), hält der Lauf an oder fragt dich, was zu tun ist. Führt deine CI diese Prüfung aus, öffne vor dem Start **Vorgehen ändern** und schalte **Verifikation der CI überlassen, wenn eine Prüfung hier nicht laufen kann** ein. Der Lauf geht dann weiter, das Paket und der Pull Request sagen, dass **Lokal nicht verifiziert** wurde, und du solltest die CI prüfen, bevor du mergst. Prüfungen, die laufen können, müssen weiterhin bestehen.
 
-Kommt ein Lauf zurück, weil eine Prüfung nicht laufen konnte, bietet der Intent-Agent diese Option an.
+## Jira
 
-## Jira erst bei der Auslieferung
+Ein Intent wird nie an Jira gesendet, und solange du erkundest, erreicht nichts Jira. In einem Projekt, das mit [Jira](../integrations/3-jira-integration.md) verbunden ist, wird der Vorgang angelegt, wenn die Lieferung im Review ankommt.
 
-Jira erhält nichts, solange Sie im Intent sind oder wenn Sie ihn verwerfen. In mit [Jira](/docs/integrations-jira-integration) verbundenen Projekten wird das Issue erst angelegt, wenn die Auslieferung das Review erreicht, dann bereits vollständig mit der abgeleiteten Spec.
+## Wenn du nicht starten kannst
 
-## Voraussetzungen
-
-Intent setzt voraus, dass das in Desktop integrierte Specrails Core es unterstützt. Ist **Erkundung starten** deaktiviert, listet die Karte auf, was fehlt; aktualisieren Sie Specrails Core unter **Desktop-Einstellungen → Updates → Specrails Core**. Die Intent-Kosten erscheinen in Analytics als eigene Fläche **Intent**.
+Ist **Erkundung starten** deaktiviert, sagt die Karte, was fehlt. Aktualisiere Specrails Core unter **Einstellungen ▸ Updates**, wenn sie eine neuere Version verlangt.

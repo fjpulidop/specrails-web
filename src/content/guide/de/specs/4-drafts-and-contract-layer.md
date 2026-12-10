@@ -2,18 +2,28 @@
 
 # Entwürfe, Verträge und eingefrorener Umfang
 
-Entwürfe sind bearbeitbarer Planungsstand. Eine zugelassene Umsetzung behält eine Momentaufnahme ihrer Spec und ihres Repository-Umfangs, damit spätere Bearbeitungen bereits laufende Arbeit nicht neu definieren.
+Ein Entwurf ist eine Spec, an der du noch arbeitest. Sobald du eine Spec startest, behält der Lauf seine eigene Kopie, sodass eine spätere Bearbeitung der Spec bereits laufende Arbeit nicht ändert.
 
-## Vor dem Start prüfen
+## Entwürfe
 
-Entwürfe erscheinen auf dem Board mit einer Plakette **Entwurf** und haben eventuell noch keine Priorität; sie werden nie automatisch gelöscht. Der optionale Contract Layer fügt einer Spec fünf Abschnitte hinzu: Benennungsvertrag, Datenstrukturen, Zustandsautomat, Invarianten und Liste der betroffenen Dateien. Fügen Sie ihn in Quick, über die Voreinstellungen Max oder Desktop in Explore oder später in den Spec-Details hinzu, wo ein Badge zeigt, wie viele Abschnitte zutreffen.
+Wähle in einem [Explore](3-add-spec-explore-mode.md)-Gespräch **Als Entwurf speichern**, um es für später zu behalten. Der Entwurf erscheint auf dem Board mit einem Label **Entwurf** und hat vielleicht noch keine Priorität. **Weiter bearbeiten** öffnet das Gespräch dort wieder, wo du aufgehört hast. Entwürfe werden nie automatisch gelöscht.
 
-Halten Sie im Vertrag Schnittstellen, Datenstrukturen, Invarianten und Akzeptanzkriterien fest, wo sie wichtig sind. Bevorzugen Sie präzise Anforderungen gegenüber einer langen Liste vermuteter Dateien. Der Agent sollte Beziehungen am Quellcode überprüfen, statt eine vorgeschlagene Dateiliste als Tatsache zu behandeln.
+## Der Contract Layer
 
-Speichern Sie die vorgesehene Repository-Auswahl mit der Spec. Beim Start können notwendige Repositories hinzukommen, aber ein vom gespeicherten Vertrag benötigtes Ziel darf nicht stillschweigend wegfallen.
+Der Contract Layer ist eine optionale Ergänzung, die eine Spec für die Agenten präziser macht. Er hat fünf Abschnitte:
 
-## Bewusst überarbeiten
+- **Namensvertrag**: die genauen Namen, die zu verwenden sind.
+- **Datenformen**: wie die Daten aussehen.
+- **Zustandsautomat**: die Zustände, die das Feature durchläuft.
+- **Invarianten**: was immer gelten muss.
+- **Liste der berührten Dateien**: die Dateien, die es ändern soll.
 
-Wenn Sie den Backlog bearbeiten, während ein Lauf aktiv ist, ändert das künftige Arbeit, nicht die eingefrorene Anfrage dieses Laufs. Nutzen Sie **Änderungen erbitten** an der Auslieferung oder fügen Sie der Spec einen Nachtrag hinzu, um die geprüfte Umsetzung mit ihrem ursprünglichen Kontext und einer ausdrücklichen Korrektur fortzusetzen.
+Er hilft am meisten, wenn die Änderung eng zu bestehendem Code passen muss. Eine kleine, unabhängige Änderung braucht ihn nicht.
 
-Für einen neuen Umfang aktualisieren Sie die Spec und starten einen neuen Lauf. Vergleichen Sie das Ergebnis mit dem gespeicherten Vertrag und den [Liefernachweisen](/docs/missions-review-and-delivery), nicht nur mit der letzten Formulierung im Chat.
+Um ihn hinzuzufügen, schalte beim Erstellen der Spec in der **Feinabstimmung** **Mit Contract Layer anreichern** ein oder wähle **Max** oder **Desktop** im [Kontext-Regler](3-add-spec-explore-mode.md#context-scope). Schlägt es fehl, bietet eine Meldung **Erneut versuchen** an. In der Spec zeigt ein Block **Contract Layer**, wie viele der fünf Abschnitte Inhalt haben.
+
+Betrachte die Liste der Dateien als Vorschlag, nicht als Tatsache.
+
+## Eine Spec ändern, die schon läuft
+
+Die Spec zu bearbeiten ändert künftige Läufe, nicht den, der gerade läuft. Um bereits erledigte Arbeit zu korrigieren, nutze **Änderungen erbitten** an ihrer [Lieferung](../missions/3-review-and-delivery.md) oder [füge der Spec ein Addendum hinzu](1-specs-and-the-backlog.md). Für ein anderes Ziel aktualisiere die Spec und starte sie noch einmal.

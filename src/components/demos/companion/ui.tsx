@@ -12,6 +12,9 @@ export const INFO_TEXT = "text-companion-info";
 export const INFO_BG = "bg-companion-info/10";
 export const INFO_BORDER = "border-companion-info/30";
 
+/** Floating controls (round buttons, search, the header pill): hairline + soft drop, as `_RoundButton`. */
+export const FLOAT = "border-[0.5px] border-companion-border shadow-[0_4px_12px_rgb(0_0_0/0.18)]";
+
 export const FOCUS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-companion-fg/70 focus-visible:ring-offset-2 focus-visible:ring-offset-companion-bg";
 
@@ -19,7 +22,11 @@ export function fmt(text: string, vars: Record<string, string | number>): string
   return text.replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? `{${key}}`));
 }
 
-/** White pill with the travelling arrow cut out (brand mark N-a1). */
+/**
+ * The app's `SplashMark` at rest: a flat pill with the chevron cut through it
+ * (`MarkPainter`, viewBox 372 × 84). White on the dark theme, the icon tile's
+ * near-black on the light one.
+ */
 export function BrandMark({ className }: { className?: string }) {
   const id = useId().replace(/:/g, "");
   return (
@@ -27,26 +34,30 @@ export function BrandMark({ className }: { className?: string }) {
       <defs>
         <mask id={`cut-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="372" height="84">
           <rect width="372" height="84" fill="#fff" />
-          <polyline points="168,-24 234,42 168,108" fill="none" stroke="#000" strokeWidth="28" />
+          <polyline points="168,-24 234,42 168,108" fill="none" stroke="#000" strokeWidth="28" strokeLinejoin="miter" />
         </mask>
       </defs>
-      <rect width="372" height="84" rx="42" className="fill-companion-fg" mask={`url(#cut-${id})`} />
+      <rect width="372" height="84" rx="42" className="fill-companion-mark" mask={`url(#cut-${id})`} />
     </svg>
   );
 }
+
+/** A control shorter than 44 pt still takes touches over a 44-pt band, like the app's hit slop. */
+const TOUCH =
+  "relative after:absolute after:inset-x-0 after:top-1/2 after:h-[44px] after:-translate-y-1/2 after:content-['']";
 
 type TapProps = ButtonHTMLAttributes<HTMLButtonElement> & { tap?: string };
 
 /** A button the autoplay finger can find (`data-tap`). */
 export function Tap({ tap, className, type = "button", ...rest }: TapProps) {
-  return <button type={type} data-tap={tap} className={cn(FOCUS, className)} {...rest} />;
+  return <button type={type} data-tap={tap} className={cn(TOUCH, FOCUS, className)} {...rest} />;
 }
 
 export function PrimaryButton({ className, ...rest }: TapProps) {
   return (
     <Tap
       className={cn(
-        "flex h-[50px] w-full items-center justify-center rounded-full bg-companion-primary text-[17px] font-medium text-companion-on-primary transition-transform active:scale-[0.98]",
+        "flex h-[50px] w-full items-center justify-center rounded-full bg-companion-primary text-[16px] font-semibold text-companion-on-primary transition-transform active:scale-[0.98]",
         className,
       )}
       {...rest}
@@ -58,7 +69,7 @@ export function OutlineButton({ className, ...rest }: TapProps) {
   return (
     <Tap
       className={cn(
-        "flex h-[46px] w-full items-center justify-center rounded-full border border-companion-border text-[16px] text-companion-fg transition-colors hover:bg-companion-fg/5",
+        "flex h-[44px] w-full items-center justify-center rounded-full border border-companion-border text-[14px] font-medium text-companion-primary transition-colors hover:bg-companion-fg/5",
         className,
       )}
       {...rest}
@@ -89,12 +100,21 @@ export function MenuGlyph({ progress, animate }: { progress: number; animate: bo
   );
 }
 
+/** `LinkIndicator`, live: the link to Desktop as a lit green dot, no words. */
+export function LinkDot() {
+  return (
+    <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center" aria-hidden="true">
+      <span className="h-[10px] w-[10px] rounded-full bg-companion-success shadow-[0_0_6px_hsl(var(--companion-success)/0.45)]" />
+    </span>
+  );
+}
+
 export function Badge({ count, className }: { count: number; className?: string }) {
   if (count <= 0) return null;
   return (
     <span
       className={cn(
-        "flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-companion-danger px-1 text-[12px] font-medium tabular-nums text-companion-on-primary",
+        "flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-companion-danger px-[4px] text-[11px] font-medium tabular-nums text-companion-on-danger",
         className,
       )}
     >
@@ -104,18 +124,18 @@ export function Badge({ count, className }: { count: number; className?: string 
 }
 
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <h4 className={cn("text-[13px] font-semibold text-companion-muted", className)}>{children}</h4>;
+  return <h4 className={cn("text-[12px] font-bold tracking-[0.4px] text-companion-muted", className)}>{children}</h4>;
 }
 
 export function StatusChip({ tone, children }: { tone: "info" | "success" | "danger" | "muted"; children: ReactNode }) {
   return (
     <span
       className={cn(
-        "inline-flex h-[24px] shrink-0 items-center rounded-full px-[10px] text-[13px] font-semibold",
-        tone === "info" && cn(INFO_BG, INFO_TEXT),
-        tone === "success" && "bg-companion-success/15 text-companion-success",
-        tone === "danger" && "bg-companion-danger/15 text-companion-danger",
-        tone === "muted" && "bg-companion-surface-alt text-companion-muted",
+        "inline-flex shrink-0 items-center rounded-[20px] px-[8px] py-[3px] text-[11px] font-semibold leading-[1.3]",
+        tone === "info" && "bg-companion-info/[0.16] text-companion-info",
+        tone === "success" && "bg-companion-success/[0.16] text-companion-success",
+        tone === "danger" && "bg-companion-danger/[0.16] text-companion-danger",
+        tone === "muted" && "bg-companion-muted/[0.16] text-companion-muted",
       )}
     >
       {children}
@@ -123,7 +143,7 @@ export function StatusChip({ tone, children }: { tone: "info" | "success" | "dan
   );
 }
 
-/** Segmented control (Specs | Rails, Summary | Log). */
+/** The app's `AppSegmented` on iOS: a sliding segmented control (13 pt medium labels). */
 export function Segmented<T extends string>({
   value,
   options,
@@ -136,7 +156,7 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex rounded-[12px] bg-companion-surface-alt p-[2px]">
+    <div role="tablist" aria-label={label} className="flex rounded-[9px] bg-companion-fg/[0.12] p-[2px]">
       {options.map((o) => (
         <Tap
           key={o.id}
@@ -144,8 +164,8 @@ export function Segmented<T extends string>({
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
           className={cn(
-            "h-[32px] flex-1 rounded-[10px] text-[15px] transition-colors duration-200",
-            value === o.id ? "bg-companion-fg/25 text-companion-fg" : "text-companion-fg/80",
+            "h-[28px] flex-1 rounded-[7px] text-[13px] font-medium text-companion-fg transition-colors duration-200",
+            value === o.id && "bg-companion-fg/25 shadow-[0_3px_8px_rgb(0_0_0/0.12)]",
           )}
         >
           {o.label}

@@ -86,3 +86,9 @@ it('keeps wide tables inside their own scroll container and heading links keyboa
   expect(screen.getByRole('table').parentElement).toHaveClass('overflow-x-auto');
   expect(screen.getByRole('link',{name:'Link to this section'})).not.toHaveAttribute('tabindex','-1');
 });
+it('keeps a heading’s fixed anchor as its id, out of the title',()=>{
+  renderWithRouter(<MarkdownRenderer content={'## Límites de gasto {#daily-budget}'} />);
+  const heading = screen.getByRole('heading',{level:2});
+  expect(heading.id).toBe('daily-budget');
+  expect(heading).toHaveTextContent(/^Límites de gasto$/);
+});

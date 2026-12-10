@@ -2,18 +2,28 @@
 
 # Bozze, contratti e ambito congelato
 
-Le bozze sono uno stato di pianificazione modificabile. Un’implementazione ammessa conserva un’istantanea della sua spec e dell’ambito dei repository, così le modifiche successive non ridefiniscono il lavoro già in esecuzione.
+Una bozza è una spec su cui stai ancora lavorando. Una volta lanciata una spec, l’esecuzione ne tiene una copia propria, quindi modificare la spec più tardi non cambia il lavoro già in corso.
 
-Le bozze compaiono sul board con una pillola **Bozza** e possono non avere ancora una priorità; non vengono mai eliminate automaticamente. Il Contract Layer facoltativo aggiunge cinque sezioni a una spec: contratto dei nomi, forme dei dati, macchina a stati, invarianti ed elenco dei file da toccare. Aggiungilo da Quick, dai preset Max o Desktop in Esplora, oppure più tardi dal dettaglio della spec, dove un badge mostra quante sezioni si applicano.
+## Bozze
 
-## Rivedi prima dell’avvio
+Scegli **Salva come bozza** in una conversazione [Explore](3-add-spec-explore-mode.md) per conservarla per dopo. La bozza compare sul board con l’etichetta **Bozza** e può non avere ancora una priorità. **Continua a modificare** riapre la conversazione dove l’avevi lasciata. Le bozze non vengono mai eliminate automaticamente.
 
-Usa il contratto per registrare interfacce, forme dei dati, invarianti e criteri di accettazione dove contano. Preferisci requisiti precisi a un lungo elenco di file ipotizzati. L’agente dovrebbe verificare le relazioni rispetto al codice sorgente invece di trattare come un fatto un elenco di file proposto.
+## Il Contract Layer
 
-Salva con la spec la selezione dei repository prevista. L’avvio può aggiungere i repository necessari, ma non deve omettere in silenzio una destinazione richiesta dal contratto salvato.
+Il Contract Layer è un’aggiunta facoltativa che rende una spec più precisa per gli agenti. Ha cinque sezioni:
 
-## Rivedi con intenzione
+- **Naming contract**: i nomi esatti da usare.
+- **Data shapes**: com’è fatta la struttura dei dati.
+- **State machine**: gli stati che la funzionalità attraversa.
+- **Invariants**: ciò che deve essere sempre vero.
+- **File touch list**: i file che dovrebbe cambiare.
 
-Modificare il backlog mentre un’esecuzione è attiva cambia il lavoro futuro, non la richiesta congelata di quell’esecuzione. Usa **Chiedi modifiche** sulla consegna, oppure aggiungi un addendum alla spec, per continuare l’implementazione rivista con il suo contesto originale e una correzione esplicita.
+Aiuta di più quando la modifica deve combaciare strettamente con il codice esistente. Una modifica piccola e indipendente non ne ha bisogno.
 
-Per un nuovo ambito, aggiorna la spec e avvia una nuova esecuzione. Confronta il risultato con il contratto salvato e con le [prove di consegna](/docs/missions-review-and-delivery), non solo con l’ultima formulazione in chat.
+Per aggiungerlo, attiva **Arricchisci con Contract Layer** in **Affina** quando crei la spec, oppure scegli **Max** o **Desktop** nel [cursore del contesto](3-add-spec-explore-mode.md#context-scope). Se fallisce, un messaggio offre **Riprova**. Nella spec, un blocco **Contract Layer** mostra quante delle cinque sezioni hanno contenuto.
+
+Considera l’elenco dei file una proposta, non un fatto.
+
+## Cambiare una spec già in esecuzione
+
+Modificare la spec cambia le esecuzioni future, non quella in corso. Per correggere il lavoro già fatto, usa **Chiedi modifiche** sulla sua [consegna](../missions/3-review-and-delivery.md) oppure [aggiungi un addendum](1-specs-and-the-backlog.md) alla spec. Per un obiettivo diverso, aggiorna la spec e lanciala di nuovo.

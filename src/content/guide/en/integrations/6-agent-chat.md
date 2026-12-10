@@ -1,46 +1,62 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Use the mission conversation
+# Talk to the agent
 
-The mission conversation is the primary place to work with Specrails. It combines project context, references, tools and delivery decisions while Board remains available for direct organization.
+Talking to the agent is the main way to work with Specrails. Each conversation is a **mission**: you say what you want, and the agent reads your project, writes specs, launches work and brings you the decisions.
 
-## Begin with intent
+## Where the chat is
 
-Describe the outcome and constraints. Ask for investigation when the implementation is not yet clear, and review a spec before launching substantial work. Use `@` for relevant context and `#` for a spec or other recorded reference; spec results take priority in the picker. `@rail-N` references a rail with its specs and state.
+- **In Mission** (where you start), the mission is the chat. It fills the window, and the left sidebar lists your projects and missions.
+- **In the Board**, the agent waits in a floating bubble. Click it, or press **Cmd+Shift+A** (**Ctrl+Shift+A** on Windows and Linux), to talk while you look at the board.
 
-References belong where you insert them in the message. Check the selected repository when adding files with similar paths. Spec numbers and run ids in the agent's replies are clickable.
+## Ask for something
 
-## Set the agent's permission level
+Describe the result you want and the limits. Type `@` to add a file, a rail or other context, and `#` to add a spec. Spec numbers and run ids in the replies are links.
 
-The level beside the composer decides what the agent may do; press **Shift+Tab** to cycle it. Each level includes the ones before it:
+To build a change together with the agent, start from the problem: see [Intent](../missions/6-intent-mode.md).
+
+If the agent is busy, your message waits its turn. You can edit it, delete it or use **Steer** to deliver it without stopping the agent. See [steering](../missions/2-steering-and-receipts.md).
+
+## Choose what the agent may do
+
+The level beside the message box sets the limit. Press **Shift+Tab** to change it. Each level includes the ones before it:
 
 | Level | What it can do |
 | --- | --- |
 | **Observe** | Read only; nothing changes |
-| **Edit** | Create and edit specs, settings and rail configuration (reversible) |
+| **Edit** | Create and edit specs and settings |
 | **Operate** | Launch AI work that costs money |
-| **Autonomous** | Delete and stop things (irreversible) |
+| **Autonomous** | Delete and stop things |
 
-If an action needs a higher level, the agent stops and names it. Raising to **Autonomous** always asks you to confirm; lowering is immediate.
+Missions start in **Autonomous** until you choose another level; after that, Specrails remembers your choice. Going up to **Autonomous** asks you to confirm. If an action needs a higher level, the agent stops and tells you which one.
 
-## Keep control while work runs
+## Follow the work
 
-Sending during a turn queues a follow-up by default. Promote a pending message with **Steer** when it should reach the active agent without stopping it, or edit and delete messages that are still pending. Stop is a separate action.
+**Plan** shows the agent's task list as it advances. When it launches a run, a strip above the message box shows what the run is doing, the time and the cost so far, and offers what it needs from you. Click the strip to see the whole run.
 
-The **Work plan** follows the agent's own task list live, step by step: Claude's task list or Codex's plan. When the agent launches work, one strip above the composer follows the run (what it is doing, the time and the real cost so far) and offers the one action it needs from you. Actions that start a new paid run or that other people see open the run's card so you confirm there.
+## See how full the context is
 
-A ring next to the composer shows how full the provider's context is. From its popover, **Start fresh with a summary** begins a new provider session that knows only a written summary of the mission; the history stays.
+The small ring next to the message box shows how much of the mission the AI still has in view. Click it for the figures. When it is nearly full, **Start fresh with a summary** begins a new session that knows only a summary of the mission. Your history stays.
 
-## Arrange and reuse missions
+## Work in several missions side by side
 
-Right-click a mission in the sidebar for **Split view**, **Open to the right** or **Open below**, or drag one beside another. Each pane's **Split and arrange panes** menu moves, swaps, maximizes or closes it; closing a pane never stops the mission. **Archive** keeps a finished mission read-only until you **Restore** it; deleted missions stay in **Recently deleted** for 30 days.
+- **Open one next to another.** Drag a mission from the sidebar onto the one you are in. Or right-click it and choose **Split view**, **Open to the right** or **Open below**.
+- **Start a new one beside it.** Use the arrow next to **New mission**: **Open to the right**, **Open below** or **Open in a new window**.
+- **Arrange them.** **Split and arrange panes**, at the top of each mission, moves, swaps, maximizes or closes a pane. Drag the line between two panes to resize them. Closing a pane never stops the mission.
 
-Select text in a conversation for **Ask about this** (a side question that is not saved), **Add to mission**, or **Start a separate mission**, from scratch or as a fork with the conversation's context.
+## Keep your missions in order
 
-## Sub-agents and connectors
+- **Rename:** double-click the name in the sidebar.
+- **Filter:** the icon beside **Projects** shows **All**, **Active** (working right now) or **Archived** missions.
+- **Favorites:** **Add to favorites** keeps a mission at the top. Your phone shows [the same favorites](4-mobile-companion.md).
+- **Archive** keeps a finished mission read-only until you **Restore** it. Deleted missions stay in **Recently deleted** for 30 days.
 
-Some providers can hand parts of a task to sub-agents that work in parallel. They are on by default and multiply what one request costs: switch them off per project in **Project settings ▸ Sub-agents**, and choose under **Run sub-agents with** whether the mission's own CLI runs them or another provider and model. Running sub-agents appear as one compact line under the reply that launched them.
+Select text in a mission to use it again: **Ask about this** (a side question that is not saved), **Add to mission** or **Start a separate mission**.
 
-Missions can also use the connectors and MCP servers you already set up in each provider. **Settings ▸ AI providers ▸ Connectors in missions** lists them; switch off the ones your missions don't need, because each can add tokens to every request. **Measure sizes** estimates that cost. A change applies on the next turn.
+## Sub-agents
 
-Start with [your first mission](/docs/missions-first-mission), then read [receipts and steering](/docs/missions-steering-and-receipts) and [delivery actions](/docs/missions-review-and-delivery).
+Some providers split a task among sub-agents that work in parallel. They are on by default, and each one adds to the cost. Turn them off in **Project settings ▸ Sub-agents**, or choose there, under **Run sub-agents with**, another provider and model for them.
+
+## Connectors
+
+Missions can use the connectors and MCP servers you set up in Claude or Codex. They start on, and some add thousands of tokens to every request. **Settings ▸ AI providers ▸ Connectors in missions** lists them: switch off the ones you don't need. **Measure sizes** estimates how much each one adds.

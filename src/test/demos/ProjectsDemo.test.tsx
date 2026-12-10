@@ -1,5 +1,8 @@
+import { useEffect, useState, type ReactNode } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import ProjectsDemo from "@/components/demos/ProjectsDemo";
+import { DemoWorldProvider, useDemoWorld, type WorldRun } from "@/components/demos/world";
+import { I18nProvider } from "@/lib/i18n";
 
 function tick(ms: number) {
   act(() => {
@@ -21,6 +24,26 @@ function openChooser() {
   const nav = screen.getByRole("navigation", { name: "Projects" });
   fireEvent.click(within(nav).getByRole("button", { name: "Add project" }));
   return screen.getByRole("dialog", { name: "Add project" });
+}
+
+/** Puts earlier visits to other scenes into the world before the scene under test mounts. */
+function Seeded({ projects = [], runs = {}, children }: { projects?: string[]; runs?: Record<number, WorldRun>; children: ReactNode }) {
+  const { reportProject, reportRun } = useDemoWorld();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    projects.forEach(reportProject);
+    Object.entries(runs).forEach(([id, run]) => reportRun(Number(id), run));
+    setReady(true);
+    // Seeds once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return ready ? <>{children}</> : null;
+}
+
+/** The projects the world holds, as the other scenes read them. */
+function WorldProjects() {
+  const { world } = useDemoWorld();
+  return <output aria-label="world projects">{world.projects.join(",")}</output>;
 }
 
 describe("ProjectsDemo", () => {
@@ -162,7 +185,7 @@ describe("ProjectsDemo", () => {
     until(() => enabled("Create project"));
 
     const plan = screen.getByRole("group", { name: "Workspace for this work" });
-    expect(plan).toHaveTextContent("Already in Specrails at ~/code/shop-web");
+    expect(plan).toHaveTextContent("Folder on this computer: ~/code/shop-web");
     expect(plan).toHaveTextContent("Will be cloned here:");
     expect(plan).toHaveTextContent("Will be created here:");
     expect(within(plan).getByLabelText("Clone destination for shop-api")).toHaveValue("~/repos/shop-api");
@@ -184,8 +207,10 @@ describe("ProjectsDemo", () => {
     until(() => !!screen.queryByRole("region", { name: "Intent" }));
     const intent = screen.getByRole("region", { name: "Intent" });
     fireEvent.click(within(intent).getByRole("button", { name: /Explore/ }));
-    expect(within(intent).getByRole("button", { name: /Explore/ })).toHaveAttribute("aria-pressed", "true");
-    expect(within(intent).getByRole("button", { name: /Delegate/ })).toBeDisabled();
+    // In Intent the choice leaves the card, as in the app: no chosen look, no Delegate.
+    expect(within(intent).getByText(/exploring on its Intent branch/)).toBeInTheDocument();
+    expect(within(intent).queryByRole("button", { name: /Explore/ })).not.toBeInTheDocument();
+    expect(within(intent).queryByRole("button", { name: /Delegate/ })).not.toBeInTheDocument();
     expect(screen.getByText(/Opening an Intent session/)).toBeInTheDocument();
   });
 
@@ -198,5 +223,140 @@ describe("ProjectsDemo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Not now" }));
     expect(screen.getByText("Workspace plan dismissed.")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Workspace for this work" })).toBeNull();
+  });
+
+  it("shows the sample project with its backlog and nothing else in an empty world", () => {
+    render(<ProjectsDemo />);
+    const nav = screen.getByRole("navigation", { name: "Projects" });
+    expect(within(nav).getByRole("button", { name: "my-saas-app" })).toHaveAttribute("aria-current", "page");
+    // The sample project, then "Add project".
+    expect(within(nav).getAllByRole("button")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "What should ship next in my-saas-app?" })).toBeInTheDocument();
+    expect(screen.getByText("6 to do")).toBeInTheDocument();
+  });
+
+  it("starts from the world: projects added earlier are in the sidebar and launched specs left the backlog", () => {
+    render(
+      <DemoWorldProvider>
+        <Seeded projects={["billing-service", "chore-board"]} runs={{ 142: { state: "running", rail: 1 }, 143: { state: "merged", rail: 2 } }}>
+          <ProjectsDemo />
+        </Seeded>
+      </DemoWorldProvider>,
+    );
+    const nav = screen.getByRole("navigation", { name: "Projects" });
+    const rows = within(nav)
+      .getAllByRole("button")
+      .map((row) => row.textContent);
+    expect(rows).toEqual(["my-saas-app", "billing-service", "chore-board", "Add project"]);
+    expect(within(nav).queryByText("Setting up workspace…")).toBeNull();
+    expect(screen.getByText("4 to do")).toBeInTheDocument();
+
+    fireEvent.click(within(nav).getByRole("button", { name: "billing-service" }));
+    expect(screen.getByRole("heading", { name: "What should ship next in billing-service?" })).toBeInTheDocument();
+  });
+
+  it("reports each project the moment it is registered, and keeps it after the scene is reopened", () => {
+    function Stage({ visit }: { visit: number }) {
+      return (
+        <DemoWorldProvider>
+          <WorldProjects />
+          <ProjectsDemo key={visit} />
+        </DemoWorldProvider>
+      );
+    }
+    const { rerender } = render(<Stage visit={1} />);
+    const world = screen.getByRole("status", { name: "world projects" });
+    expect(world).toHaveTextContent("");
+
+    // An existing folder.
+    fireEvent.click(within(openChooser()).getByRole("button", { name: /Existing project/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Browse for folder" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Add project" })).getByRole("button", { name: "Add project" }));
+    expect(world).toHaveTextContent("");
+    tick(800);
+    expect(world).toHaveTextContent("billing-service");
+
+    // A mission-created project.
+    fireEvent.click(within(openChooser()).getByRole("button", { name: /Talk it through in a mission/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Try: Add checkout to the shop/ }));
+    until(() => enabled("Create project"));
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+    expect(world).toHaveTextContent(/^billing-service$/);
+    until(() => !!screen.queryByText(/Workspace ready/));
+    expect(world).toHaveTextContent("billing-service,shop");
+
+    // A Builder-created project: reported at "Register the project".
+    fireEvent.click(within(openChooser()).getByRole("button", { name: /New project/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Surprise me" }));
+    fireEvent.click(screen.getByRole("button", { name: /Approve & generate specs/ }));
+    until(() => enabled("Create specs"));
+    fireEvent.click(screen.getByRole("button", { name: "Create specs" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+    expect(world).toHaveTextContent(/^billing-service,shop$/);
+    until(() => !!screen.queryByText("Project created"));
+    expect(world).toHaveTextContent("billing-service,shop,chore-board");
+
+    // Reopening the scene (another tab and back, or Restart) starts from that world.
+    rerender(<Stage visit={2} />);
+    const nav = screen.getByRole("navigation", { name: "Projects" });
+    const rows = within(nav)
+      .getAllByRole("button")
+      .map((row) => row.textContent);
+    expect(rows).toEqual(["my-saas-app", "billing-service", "shop", "chore-board", "Add project"]);
+
+    // Adding the same folder again selects the project instead of listing it twice.
+    fireEvent.click(within(openChooser()).getByRole("button", { name: /Existing project/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Browse for folder" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Add project" })).getByRole("button", { name: "Add project" }));
+    tick(800);
+    expect(within(nav).getAllByRole("button", { name: /billing-service/ })).toHaveLength(1);
+    expect(within(nav).getByRole("button", { name: "billing-service" })).toHaveAttribute("aria-current", "page");
+    expect(world).toHaveTextContent("billing-service,shop,chore-board");
+  });
+
+  it("keeps a typed suggested answer equivalent to picking it", () => {
+    render(<ProjectsDemo />);
+    fireEvent.click(within(openChooser()).getByRole("button", { name: /New project/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Try: An app that splits household chores/ }));
+    tick(1000);
+    fireEvent.click(screen.getByRole("button", { name: "A family with kids" }));
+    tick(1000);
+    fireEvent.change(screen.getByPlaceholderText("An app that…"), { target: { value: "native mobile app" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    tick(1000);
+    expect(screen.getByText(/Chore Board, a mobile app where families add chores/)).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "Blueprint" })).toHaveTextContent("TypeScript · React Native · SQLite");
+  });
+});
+
+describe("ProjectsDemo in the site's language", () => {
+  afterEach(() => {
+    window.localStorage.removeItem("specrails-web:language");
+  });
+
+  it("speaks Spanish with the app's own strings", async () => {
+    window.localStorage.setItem("specrails-web:language", "es");
+    render(
+      <I18nProvider>
+        <ProjectsDemo />
+      </I18nProvider>,
+    );
+    const nav = await screen.findByRole("navigation", { name: "Proyectos" });
+    expect(screen.getByRole("heading", { name: "¿Qué debería salir a continuación en my-saas-app?" })).toBeInTheDocument();
+    expect(screen.getByText("6 por hacer")).toBeInTheDocument();
+
+    fireEvent.click(within(nav).getByRole("button", { name: "Añadir proyecto" }));
+    const chooser = screen.getByRole("dialog", { name: "Añadir proyecto" });
+    expect(chooser).toHaveTextContent("Trae un repositorio existente o construye un proyecto nuevo desde una idea.");
+    expect(within(chooser).getByRole("button", { name: /Hablarlo en una misión/ })).toBeInTheDocument();
+    expect(within(chooser).getByRole("button", { name: /Proyecto existente/ })).toBeInTheDocument();
+
+    fireEvent.click(within(chooser).getByRole("button", { name: /Proyecto nuevo/ }));
+    expect(screen.getByRole("heading", { name: "Describe tu idea de app" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sorpréndeme" }));
+    expect(screen.getByRole("region", { name: "Aprobar el blueprint" })).toBeInTheDocument();
+    // Sample content is translated too; the product keeps its name.
+    expect(screen.getByText(/Chore Board, una app web donde los compañeros de piso añaden tareas/)).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "Blueprint" })).toHaveTextContent("3 planificados");
   });
 });

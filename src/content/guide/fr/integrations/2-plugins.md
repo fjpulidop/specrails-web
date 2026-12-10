@@ -1,23 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Connecter les intégrations du projet
+# Ajouter des plugins {#plugins}
 
-Les plugins relient Specrails à des outils et aux systèmes du projet, comme des aides à la navigation dans le code ou un fournisseur de tickets externe. Chaque projet décide des plugins qu’il utilise ; en installer un dans un projet ne touche jamais aux autres.
+Les plugins relient Specrails à d'autres outils. Ouvrez **Plugins** dans la barre latérale gauche pour voir ceux que vous avez et ceux que vous pouvez ajouter. Ils sont tous fournis avec l'application.
 
-## Installer depuis le catalogue
+## Le catalogue
 
-Ouvrez **Plugins** depuis la barre latérale et choisissez le projet. Le catalogue ne contient que les plugins fournis avec l’application : il n’y a pas de registre distant ni de code tiers chargé à l’exécution. Chaque carte affiche son état (**Actif**, **Désactivé**, **Dégradé** ou **Orphelin**) et ce qu’il exige.
+| Plugin | Portée | Ce qu'il fait |
+| --- | --- | --- |
+| **Headroom AI** | Tout Specrails | Fait passer les requêtes Claude et Codex par un proxy local qui économise des tokens |
+| **Tapflow** | Tout Specrails | Fait tourner des simulateurs iPhone et des émulateurs Android, pour que vous et les agents puissiez [tester des applications mobiles](7-mobile-app-testing.md) |
+| **Jira** | Un projet | Garde les specs d'un projet synchronisées avec un [tableau Jira](3-jira-integration.md) |
+| **Serena** | Un projet | Aide l'agent à s'orienter dans le code par symboles et références, pas seulement par texte |
 
-**Installer** affiche d’abord les **Fichiers qui seront modifiés** et les éventuels prérequis, puis installe avec une progression visible. Un plugin n’ajoute que ses propres entrées à la configuration MCP du fournisseur pour ce projet, ne réécrit jamais le fichier et revient en arrière s’il ne peut pas vérifier qu’il est en bon état. **Désinstaller** ne retire que ce qui appartient au plugin, et **Supprimer l'orphelin** nettoie les entrées laissées par un changement interrompu.
+Un plugin **Global** s'applique partout. Un plugin **Projet** n'affecte que les projets où vous le configurez.
 
-## Vérifier l’appartenance et les identifiants
+Chaque carte a un seul bouton : **Installer**, **Gérer** une fois qu'il est là, ou **Examiner** quand quelque chose demande votre attention.
 
-Examinez la configuration requise par le plugin et utilisez le compte et la correspondance de projet prévus. Les identifiants et les règles d’accès appartiennent à cette intégration ; activer un plugin ne donne pas accès à toutes les ressources externes.
+## Headroom AI
 
-Avant qu’un rail s’exécute, Specrails donne à l’agent les outils des plugins installés et en bon état ; un plugin dégradé est ignoré pour cette exécution et le rail se lance quand même. Les missions reprennent aussi la configuration MCP du projet. Testez la connexion et examinez les données importées avant de vous y fier pour une implémentation. Conservez les identifiants externes pour que les mises à jour reviennent au bon système.
+Appuyez sur **Installer** sur la carte. Ouvrez ensuite **Gérer** et activez-le pour Codex, Claude ou les deux ; rien ne passe par lui tant que vous ne l'avez pas fait. Le panneau montre les tokens économisés en entrée et en sortie. **Désactiver toutes les routes** l'éteint, et **Désinstaller Headroom** le supprime. Si vous aviez déjà installé Headroom vous-même, **Détacher Headroom** cesse de l'utiliser et laisse votre copie intacte.
 
-## Ajouter des dépôts sans scinder le backlog
+## Serena
 
-Ajouter un autre dépôt ne crée pas un autre propriétaire d’intégration et ne fusionne pas un backlog étranger. Les specs peuvent cibler plusieurs dépôts tandis que l’intégration de tickets du projet reste partagée.
+1. Appuyez sur **Installer** sur la carte et choisissez le projet. Il faut Claude ou Codex dans ce projet.
+2. Choisissez le **Fournisseur d'IA**, puis vérifiez **Fichiers** (ce qui va changer dans le projet) et **Prérequis**. Serena a besoin de `uv`.
+3. Appuyez sur **Installer**.
 
-Si un plugin est indisponible ou signale une erreur, conservez l’erreur et évitez les écritures répétées qui pourraient créer des enregistrements en double. Consultez [Jira](/docs/integrations-jira-integration) pour la correspondance de projet et [MCP](/docs/integrations-mcp-server) pour les outils des agents.
+Les agents peuvent l'utiliser à la prochaine exécution ou au prochain tour de mission. S'il est installé mais ne fonctionne pas, une exécution l'ignore et continue.
+
+La ligne **Statut** indique l'état de Serena dans ce projet : *installé*, *désactivé* (installé, mais éteint), *dégradé* (installé, mais ne fonctionne pas), *orphelin* (restes d'une installation interrompue) ou *non installé*. Pour l'éteindre ou le désinstaller, demandez à l'agent dans une mission de ce projet.
+
+## Jira
+
+Appuyez sur **Installer** sur la carte, choisissez le projet et suivez les étapes. Chaque projet se connecte à son propre tableau. Voir [Jira](3-jira-integration.md).

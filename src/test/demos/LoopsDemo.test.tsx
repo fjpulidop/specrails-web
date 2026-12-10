@@ -1,5 +1,7 @@
 import { act, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import LoopsDemo from "@/components/demos/LoopsDemo";
+import { DemoWorldProvider } from "@/components/demos/world";
+import { I18nProvider } from "@/lib/i18n";
 
 function tick(ms: number) {
   act(() => {
@@ -14,7 +16,7 @@ function pointer(el: Element, type: "pointerDown" | "pointerMove" | "pointerUp",
   fireEvent(el, event);
 }
 
-/* The Loops dialog opens on the list; Edit on Implement enters the builder. */
+/* The Loops window opens on the list; Edit on Implement enters the builder. */
 function renderBuilder() {
   render(<LoopsDemo />);
   fireEvent.click(screen.getByRole("button", { name: "Edit Implement" }));
@@ -50,8 +52,12 @@ describe("LoopsDemo", () => {
     expect(screen.queryByText("Ship & Green")).toBeNull();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search templates…" }), { target: { value: "zzz" } });
     expect(screen.getByText("No templates match your filters.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    /* The empty gallery repeats Clear filters under its message, as in the app. */
+    const clear = screen.getAllByRole("button", { name: "Clear filters" });
+    expect(clear).toHaveLength(2);
+    fireEvent.click(clear[1]);
     expect(screen.getByText("Ship & Green")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
   });
 
   it("offers Export once a loop is ticked", () => {
@@ -88,7 +94,7 @@ describe("LoopsDemo", () => {
     for (let i = 0; i < 120 && !screen.queryByText("Completed"); i++) {
       tick(200);
       if (screen.queryAllByText(/iter 2/).length > 0) sawIter2 = true;
-      if (screen.queryByRole("button", { name: /^Verify candidate step.*failed/ })) sawFailure = true;
+      if (document.querySelector('button[aria-label^="Verify candidate step"][aria-label*="failed"]')) sawFailure = true;
     }
 
     expect(sawIter2).toBe(true);
@@ -106,7 +112,7 @@ describe("LoopsDemo", () => {
     let sawRejection = false;
     for (let i = 0; i < 120 && !screen.queryByText("Completed"); i++) {
       tick(200);
-      if (screen.queryByRole("button", { name: /^Review acceptance policy step.*failed/ })) sawRejection = true;
+      if (document.querySelector('button[aria-label^="Review acceptance policy step"][aria-label*="failed"]')) sawRejection = true;
     }
     expect(sawRejection).toBe(true);
     expect(screen.getByText(/Loop finished in 2 iterations/)).toBeInTheDocument();
@@ -143,7 +149,11 @@ describe("LoopsDemo", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /Shell/ }).find((b) => palette.contains(b))!);
     const shell = screen.getByRole("button", { name: /^Shell step/ });
     expect(shell).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("complementary", { name: "Inspector" })).toHaveTextContent("npm run build");
+    /* A new Shell piece starts empty: its required params and the outcomes the catalog gives it. */
+    const inspector = screen.getByRole("complementary", { name: "Inspector" });
+    expect(inspector).toHaveTextContent("argv");
+    expect(inspector).toHaveTextContent("repositoryId");
+    expect(shell).toHaveTextContent("okfailfailed");
   });
   it("saves and publishes the loop", () => {
     renderBuilder();
@@ -180,12 +190,35 @@ describe("LoopsDemo", () => {
     const inspector = screen.getByRole("complementary", { name: "Inspector" });
     fireEvent.click(screen.getByRole("button", { name: "Add timeoutMs" }));
     expect(screen.getByRole("button", { name: "Remove timeoutMs" })).toBeInTheDocument();
-    expect(inspector).toHaveTextContent("600000");
+    expect(inspector).toHaveTextContent("timeoutMs");
     fireEvent.click(screen.getByRole("button", { name: "Add maxAttempts" }));
     expect(screen.getByRole("button", { name: "Remove maxAttempts" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove maxAttempts" }));
     expect(screen.getByRole("button", { name: "Add maxAttempts" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove maxAttempts" })).toBeNull();
+  });
+
+  it("asks before leaving the builder with unsaved edits", () => {
+    renderBuilder();
+    fireEvent.keyDown(screen.getByRole("button", { name: /^Verify candidate step/ }), { key: "ArrowRight" });
+    fireEvent.click(screen.getByRole("button", { name: "Back to Loops" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Save changes before leaving?" });
+    expect(dialog).toHaveTextContent("This loop has unsaved edits.");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Loop name" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to Loops" }));
+    fireEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(screen.getByRole("heading", { name: "Built-in" })).toBeInTheDocument();
+
+    /* Saving first leaves without asking. */
+    fireEvent.click(screen.getByRole("button", { name: "Edit Implement" }));
+    fireEvent.keyDown(screen.getByRole("button", { name: /^Verify candidate step/ }), { key: "ArrowRight" });
+    fireEvent.click(screen.getByRole("button", { name: "Back to Loops" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and leave" }));
+    expect(screen.getByRole("heading", { name: "Built-in" })).toBeInTheDocument();
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("deletes an added step with the keyboard and keeps built-in steps", () => {
@@ -218,5 +251,58 @@ describe("LoopsDemo", () => {
     tick(2000);
     fireEvent.click(screen.getByRole("button", { name: /restart run/i }));
     expect(screen.getByText(/Running · iter 1/)).toBeInTheDocument();
+  });
+
+  it("behaves the same under a shared world: it has no project data to hydrate", () => {
+    render(
+      <DemoWorldProvider>
+        <LoopsDemo />
+      </DemoWorldProvider>,
+    );
+    expect(screen.getByText("68 nodes")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Implement" }));
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+  });
+});
+
+describe("LoopsDemo in the site's language", () => {
+  beforeEach(() => {
+    window.localStorage.setItem("specrails-web:language", "es");
+  });
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("shows the list and the builder with the app's Spanish strings", async () => {
+    render(
+      <I18nProvider>
+        <LoopsDemo />
+      </I18nProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Integrados" })).toBeInTheDocument();
+    expect(screen.getByText("Bucles de automatización reutilizables — compartidos entre todos tus proyectos.")).toBeInTheDocument();
+    expect(screen.getByText("68 nodos")).toBeInTheDocument();
+    expect(screen.getByText("Arreglar CI del PR")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Plantillas" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Pruebas/ })).toBeInTheDocument();
+
+    /* The gallery searches the translated names. */
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar plantillas…" }), { target: { value: "cobertura" } });
+    expect(screen.getByText("Subir cobertura")).toBeInTheDocument();
+    expect(screen.queryByText("Ship & Green")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Editar Implementar" }));
+    expect(screen.getByRole("textbox", { name: "Nombre del loop" })).toHaveValue("Implementar");
+    expect(screen.getByRole("note")).toHaveTextContent(/^Loop integrado\./);
+    /* Piece names follow the app; the names given to steps and their params are data. */
+    expect(screen.getByRole("button", { name: /^Paso Validate OpenSpec/ })).toHaveTextContent("Validar OpenSpec");
+    expect(screen.getByRole("button", { name: "Paso Fixer: correct" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Añadir nodo" })).toHaveTextContent("Control de flujo");
+    expect(screen.getByText("Listo")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ejecutar loop" }));
+    expect(screen.getByText("En ejecución · iter 1")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Loop guardado");
   });
 });

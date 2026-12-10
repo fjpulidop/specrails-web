@@ -85,9 +85,9 @@ npx playwright test
 
 ```
 src/
-├── App.tsx                 # Routes: /, /download, /companion, /privacy, /docs; /core redirects to the guide
+├── App.tsx                 # Routes: /, /download, /companion, /learn, /privacy, /docs, /replica; /core redirects to the guide
 ├── pages/                  # Index (landing), DownloadPage, CompanionPage, PrivacyPage, docs pages, NotFound
-├── components/             # Landing sections (ProductLanding, ProductRecordings), Navbar, FooterSection, docs UI
+├── components/             # Landing (LandingStage, MobileLanding, app replicas in demos/), Navbar, FooterSection, docs UI
 │   └── ui/                 # shadcn/ui primitives
 ├── content/
 │   ├── guide/<language>/   # Product guide articles (see src/content/guide/README.md)
@@ -101,9 +101,10 @@ openspec/                   # OpenSpec specs and change history for this site
 
 ## Features
 
-- **Mission-first landing** — Real recordings of Desktop's Mission Control, Board and Loop Builder
+- **Landing you can touch** — An interactive replica of Specrails Desktop; on phones, Companion first
+- **Light and dark** — Follows the visitor's system; the navigation's sun / moon button saves a choice
 - **Download page** — Installers and checksums read from Desktop's latest GitHub Release, with a link to all releases
-- **Product guide** — 42 articles in eight languages (English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese), with search and a generated sitemap
+- **Product guide** — 47 articles in eight languages (English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese), with search and a generated sitemap
 - **Companion** — Product page plus the hosted Companion web app at `/companion-app/`
 - **Agent-readable docs** — `/llms.txt` and `/for-agents/` as static files that need no JavaScript
 - **Light and dark themes, eight interface languages**
@@ -132,7 +133,7 @@ If Specrails is useful to you, you can donate on [Ko-fi](https://ko-fi.com/D1D81
 
 Agents asked to connect Claude or Codex to Specrails MCP should start at [the dedicated runbook](src/content/for-agents/mcp.md). The built site exposes `/llms.txt` (product facts for agents plus the runbook links), `/for-agents/index.html` and `/for-agents/mcp.md` as static files, without JavaScript. The docs index and MCP article link to this section.
 
-The canonical runbook lives in Specrails Desktop's `docs/agents/`; this repository commits a reviewed copy in `src/content/for-agents/`. From this Web checkout, run `npm run docs:sync -- --desktop-source` followed by the quoted path to the Desktop checkout to import only that runbook and regenerate public outputs. Use `npm run docs:check -- --desktop-source` followed by the same path to verify parity without writing. `npm run docs:sync` alone regenerates from the local copy; `npm run docs:check` (also run before builds) detects stale public content. Run `npm run test:docs-sync` after changing the generator.
+The user guide and the agent runbook are written once, in Specrails Desktop (`docs/guide/` and `docs/agents/`); this repository commits a copy in `src/content/guide/` and `src/content/for-agents/`. Change them there, never here. From this Web checkout, run `npm run docs:sync -- --desktop-source` followed by the quoted path to the Desktop checkout to import both and regenerate public outputs. Use `npm run docs:check -- --desktop-source` followed by the same path to verify parity without writing. `npm run docs:sync` alone regenerates from the local copy; `npm run docs:check` (also run before builds) detects stale public content. Run `npm run test:docs-sync` after changing the generator.
 
 The human guide in `src/content/guide/` is maintained independently of Desktop's `docs/guide/`; `docs:sync` generates its index, loaders and sitemap, not a cross-repository article import. Do not copy Desktop's entire docs tree into the Web guide, and do not import documentation from specrails-core: the website does not track Core releases.
 

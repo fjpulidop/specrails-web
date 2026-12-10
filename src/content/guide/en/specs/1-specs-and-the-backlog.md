@@ -1,29 +1,55 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Specs and the shared backlog
+# Specs and the shared backlog {#specs-backlog}
 
-A spec is the durable agreement for a change. It gives an implementation more than a chat request: an outcome, boundaries and evidence you can review.
+A spec is the agreement for a change: what should happen, where it ends and how you will check it. Your project's specs form one backlog, shared by missions and the Board.
 
-## Make the contract useful
+## Write a useful spec
 
-Describe the problem, expected behavior, acceptance criteria, constraints and affected repositories. Include concrete examples and failure cases. State what is outside scope so the agent can distinguish necessary work from adjacent ideas.
+Describe the problem, the behavior you expect, the acceptance criteria and the limits. Give examples and say what happens when something goes wrong. List what the spec leaves **Out of scope**, so the agent does not add nearby ideas.
 
-“Premium” describes the depth of the contract and authoring experience, not a guarantee that a model will implement it correctly. Review generated assumptions and make every important criterion observable.
+Each criterion should be something you can see or test.
+
+## Create one
+
+Click **New spec**. The window opens in **Intent**: describe the problem, and Specrails writes the [intent](../missions/6-intent-mode.md) and the spec for you to review. The other modes:
+
+- [Quick](2-add-spec-quick-mode.md), for a clear request.
+- [Explore](3-add-spec-explore-mode.md), to work it out in a conversation.
+- Raw, to write the spec yourself with no AI.
 
 ## Organize the board
 
-A spec moves through **Draft**, **Todo**, **In progress**, **On review**, **Done** and **Cancelled**, and carries a priority from **Critical** to **Low**. The board's status selector shows each status with a live count, plus **Active** (everything still moving, the default) and **All**. Search with `/`, filter by labels (and by epic, sprint or Jira status on Jira-connected projects) and save the arrangement as a named view with **Views**.
+A spec is **Draft**, **Todo**, **In progress**, **On review**, **Done** or **Cancelled**, and has a priority from **Critical** to **Low**. Choose a status above the board to see only those specs; **Active** shows everything still moving and **All** shows every one.
 
-Select several specs (`x`, Ctrl/Cmd-click or Shift-click) to move, label, prioritize, put on a rail, launch or delete them together. Deleting, moving and relabelling happen at once with an **Undo** toast (or **Cmd/Ctrl+Z**); a deleted spec stays in **Project settings ▸ Recently deleted** for 30 days.
+Search with `/`, narrow the list with **Filters** and save the arrangement with **Views**.
+
+Drag a card to move it to another status or rail. With the keyboard, press `M` on a focused card and pick where it goes.
+
+To work on several specs at once, select them with `x`, Ctrl/Cmd-click or Shift-click. A bar lets you move, label, prioritize, put on a rail, launch or delete them. **Launch selected** gives each spec its own free rail.
+
+## Triage: size, risk and loop {#triage}
+
+Specrails estimates each new or edited spec that is in **Draft** or **Todo**. The label on the card shows the size (XS to XL), the recommended loop and how sure it is. Hover over it to read why, whether the change touches public APIs, data or security, and which files it will probably change. **Recalculate** repeats the estimate; hover over a card without one and click **Triage**.
+
+A rail with no loop chosen starts with the recommended one. You can always pick another.
 
 ## Iterate with addenda
 
-When a spec already has work behind it and you want more, add an **addendum** instead of rewriting its description: a short note with a kind (change request, review feedback, clarification or constraint). Open addenda ride into the spec's next launch, so the run changes only what you asked, and the review packet reports each one as applied, partially applied or blocked. Every spec can also list what it deliberately leaves **Out of scope**.
+When a spec already has work behind it and you want more, use **Add addendum** instead of rewriting the description. It is a short note of one kind: change request, review feedback, clarification or constraint. Open addenda go with the spec's next launch, and the review packet says whether each one was applied.
 
-The spec's **Timeline** tab tells its whole story: edits and addenda, missions, runs, pull request events and review verdicts, with reported and estimated cost kept apart. **Export hand-off** writes it as Markdown or HTML.
+## The spec's timeline {#spec-timeline}
 
-## Keep one backlog
+Open a spec and choose **Timeline** to read its whole story: edits, addenda, missions, runs, pull requests and reviews, each with a link to where it happened. The cost appears next to what spent it; estimated amounts are marked “est.”.
 
-Missions and Board use the same project backlog. A multi-repository spec stays one spec with an explicit repository selection; it is not copied into unrelated backlogs. A spec without that selection uses the primary repository.
+**Export hand-off** saves that story as Markdown or HTML, or copies a pull request description. Anything that looks like a secret is hidden first.
 
-Add Spec opens in **Intent**, the default mode: describe the problem, not the solution, and Specrails writes the [intent](/docs/missions-intent-mode) and the spec derived from it for you to review. Then use [Quick](/docs/specs-add-spec-quick-mode) for a clear, focused request, [Explore](/docs/specs-add-spec-explore-mode) to work through uncertainty, or Raw to write the contract yourself. Review the draft before saving and launching it.
+## Recently deleted {#recently-deleted}
+
+Deleting, moving or relabelling a spec happens at once, with no confirmation. An **Undo** message appears for a few seconds, and **Cmd/Ctrl+Z** does the same.
+
+A deleted spec or mission stays in **Project settings ▸ Recently deleted** for 30 days. There you can restore it or delete it for good.
+
+## Several repositories
+
+A spec that changes several repositories is still one spec, with those repositories selected. Without a selection it uses the primary repository. See [one project, several repositories](../getting-started/6-multiple-repositories.md).

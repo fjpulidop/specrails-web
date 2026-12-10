@@ -2,18 +2,45 @@
 
 # Tu primera misión
 
-Empieza por el resultado que buscas y deja que la misión reúna el contexto del proyecto necesario para proponer un cambio preciso.
+Una misión es una conversación con un agente sobre tu proyecto. Di qué quieres conseguir; el agente mira el proyecto, acuerda contigo qué construir y se encarga de que se construya.
 
-## Da al agente un punto de partida útil
+## Dale al agente un encargo útil
 
-Por ejemplo: «Añade recuperación de contraseña al producto. Revisa API y frontend, propone los criterios de aceptación y espera a tener la spec antes de implementar». Incluye restricciones, comportamiento existente y cómo valorarás el resultado. Por defecto, el agente primero te entrevista sobre los usuarios, los límites y cómo sabrás que funcionó, y después muestra una tarjeta de [Intent](/docs/missions-intent-mode) para que lo acordéis. El chip **Partir de un problema** de la pantalla inicial de la misión inicia esa entrevista.
+Elige primero el proyecto y luego describe el resultado. Por ejemplo: «Añade la recuperación de contraseña. Revisa la API y el frontend, y acuerda conmigo qué cuenta como terminado antes de construir nada». Menciona los límites, el comportamiento existente y cómo vas a juzgar el resultado.
 
-Selecciona el proyecto correcto. Usa **#** para referenciar una spec y **@** para aportar contexto, como archivos. Las sugerencias priorizan las specs y las referencias mantienen su posición en el texto. Comprueba el repositorio cuando se repitan nombres de archivo. Adjunta capturas o archivos relevantes; no incluyas credenciales.
+El agente pregunta primero por los usuarios, los límites y cómo sabrás que funciona. Después te muestra una tarjeta de [Intent](6-intent-mode.md) para que la acuerdes. El chip **Partir de un problema** de la pantalla de inicio de la misión empieza esa entrevista.
+
+En el cuadro de mensaje:
+
+- **@** hace referencia a un proyecto, una spec o una misión. Si tu proyecto tiene varios repositorios, comprueba el nombre del repositorio cuando varios archivos se llamen igual.
+- **#** hace referencia a un trabajo, una ejecución o un ID, y también a specs.
+- **/** muestra las acciones del sitio donde estás.
+- **+** adjunta archivos o una captura del navegador. No adjuntes nunca contraseñas ni claves.
+
+## Elige qué puede hacer el agente {#permission-levels}
+
+El cuadro de mensaje muestra el nivel de permiso de la misión. **Las misiones nuevas empiezan en Autónomo**, el nivel más alto, hasta que eliges otro.
+
+| Nivel | Qué puede hacer el agente por sí solo |
+| --- | --- |
+| **Observa** | Solo leer. Nada cambia |
+| **Edita** | Además, crear y editar cosas que puedes deshacer, como specs |
+| **Opera** | Además, lanzar trabajo de IA, que cuesta dinero |
+| **Autónomo** | Además, borrar cosas y detener procesos, que no puedes deshacer |
+
+Haz clic en el nivel, o pulsa **Shift+Tab** en el cuadro de mensaje, para pasar al siguiente. Subir a Autónomo te pide confirmar con **Cambiar a Autónomo**; pulsa **Shift+Tab** otra vez para volver a **Observa** en su lugar. Puedes cambiarlo en cualquier momento, y el nivel que elijas pasa a ser el nivel inicial de tus próximas misiones.
+
+Si el agente necesita más de lo que permite el nivel, te pide que lo subas. Sea cual sea el nivel, el agente escribe código solo en una [sesión de Intent](6-intent-mode.md) o en un rail, nunca directamente en la carpeta de tu proyecto.
 
 ## De la conversación al trabajo
 
-Cuando el intent esté acordado, elige **Explorar** para construirlo con el agente en una sesión Intent aislada, o **Delegar** para que el agente escriba la spec y la lance en un rail. Revisa la spec propuesta y sus repositorios; el agente te entrega una tarjeta de lanzamiento con el rail, el motor, el modelo y el loop ya rellenos, y no se ejecuta nada hasta que pulses **Lanzar**. Sigue los pasos y las tarjetas de entrega. Que el modelo diga «terminado» no sustituye la verificación registrada ni tu decisión de entrega.
+Una vez acordado el intent, elige cómo seguir:
 
-Mientras trabaja, Enviar deja otro mensaje en cola por defecto. Usa **Guiar** en ese mensaje para transmitir una corrección sin detener la invocación. **Detener** es una acción separada.
+- **Explorar** lo construye con el agente en una sesión de Intent aislada.
+- **Delegar** hace que el agente escriba la spec para que la revises, y un rail la construye. El agente te da una tarjeta de lanzamiento con el rail, el motor, el modelo y el loop ya rellenados; ajústala y pulsa **Lanzar**.
 
-Continúa con [dirigir al agente](/docs/missions-steering-and-receipts) y [revisar la entrega](/docs/missions-review-and-delivery).
+Sigue los pasos sobre el cuadro de mensaje. Cuando el trabajo está listo, aparece una tarjeta de entrega. Que el agente diga «hecho» no es el final: mira qué se comprobó y decide.
+
+Mientras el agente trabaja, enviar un mensaje lo deja en cola para el siguiente turno. Para corregir al agente ahora, usa **Guiar** en el mensaje que espera. **Detener** termina el turno.
+
+Siguiente: [guía a un agente en marcha](2-steering-and-receipts.md) y después [revisa la entrega](3-review-and-delivery.md).

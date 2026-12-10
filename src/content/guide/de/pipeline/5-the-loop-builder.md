@@ -1,47 +1,55 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Einen wiederverwendbaren eigenen Loop bauen
+# Einen wiederverwendbaren eigenen Loop bauen {#loop-builder}
 
-Der Loop Builder macht aus einem Prozess verbundene Schritte, die Sie prüfen und wiederverwenden können. Beginnen Sie mit einem integrierten Loop, wenn er passt, und passen Sie dann die Prüfungen an, die Ihr Projekt tatsächlich braucht.
+Ein Loop ist der Ablauf, dem eine Rail folgt: verbundene Schritte, die sich wiederholen, bis die Arbeit erledigt ist. **Loops** enthält die, die zur App gehören, die, die du selbst baust, und eine Galerie mit Vorlagen. Sie werden von allen deinen Projekten gemeinsam genutzt.
 
-## Einen integrierten Loop bearbeiten
+## Von einem vorhandenen ausgehen
 
-Die integrierten Loops sind Implement und PR-CI reparieren (dazu Auf Mobilgerät testen, wenn ein Plugin für Mobilgeräte installiert ist). Öffnen Sie einen und bearbeiten Sie ihn direkt wie jeden anderen Loop. Nichts ändert sich, bevor Sie veröffentlichen; danach wird Ihre Version überall verwendet, wo dieser integrierte Loop läuft, auch in Rails, Missionsstarts und Companion. **Original wiederherstellen** setzt ihn auf die mit Desktop ausgelieferte Version zurück, und **Duplizieren** legt stattdessen eine separate Kopie an. Integrierte Loops lassen sich nicht löschen. **Auf einem PR ausführen…** startet PR-CI reparieren auf einem beliebigen offenen Pull Request des Projekts. Der Loop Intent → Spec ist nicht in der Bibliothek: Er läuft nur aus einer [Intent-Sitzung](/docs/missions-intent-mode).
+- **Integriert.** **Implement** und **PR-CI reparieren** gehören zur App, dazu **Auf Mobilgerät testen** mit dem Plugin für mobiles Testen. Du kannst sie bearbeiten: Nach dem Veröffentlichen wird deine Version überall genutzt. **Original wiederherstellen** geht zurück zu dem, der mit der App kam, und **Duplizieren** macht eine getrennte Kopie. Sie lassen sich nicht löschen.
+- **Vorlagen.** Klicke **Vorlage verwenden**, um eine Kopie zu bekommen, passe sie an und veröffentliche sie. **Freestyle** gibt die Spec zum Beispiel mit voller Freiheit ans Modell, **SDD Quick (OpenSpec)** folgt einem kurzen Spec-first-Ablauf, und **Drift-Prüfung** vergleicht deine Specs mit dem Code, ohne etwas zu ändern. Vorlagen mit der Markierung **Spec nötig** laufen auf einer Rail; solche mit **Eigenständig** laufen aus **Loops**.
+- **Von vorne.** Klicke **Neuer Loop**.
 
-Freestyle und SDD Quick (OpenSpec) sind fertige Loops in der Galerie **Vorlagen**. Fügen Sie einen bewusst hinzu, wenn Sie ihn möchten; Specrails legt sie nie von sich aus auf eine Rail. Eine Rail, die noch auf einen der alten integrierten Loops eingestellt war, fällt auf Implement zurück, und ein integrierter Loop, den Sie bearbeitet hatten, bleibt als gewöhnlicher Loop in Ihrer Bibliothek erhalten.
+## Ihn bauen
 
-## Jedem Schritt einen Vertrag geben
+Ziehe Schritte aus der Liste links und verbinde sie. Wähle einen Schritt, um ihn einzustellen. Die wichtigsten Arten sind:
 
-Nutzen Sie KI-Schritte für Untersuchung oder Umsetzung, Shell-Schritte für deterministische Befehle und Entscheider für ausdrückliche Fortsetzungsbedingungen. Verbinden Sie Erfolgs- und Fehlerpfade und legen Sie, wo verfügbar, Iterations-, Zeit- und Budgetlimits fest.
+- **KI**: ein Prompt oder eine Agentenrolle, die die Arbeit macht.
+- **Prüfen** und **Shell**: führen deine Prüfungen oder einen Befehl aus.
+- **Entscheidung** und **Bedingung**: wählen, wohin es als Nächstes geht. So wiederholt sich ein Loop.
+- **Freigabe** und **Frage**: warten auf dich.
+- **Ende**: endet mit Erfolg oder Fehler.
 
-Ein nützlicher Verifikationsschritt testet sowohl den Build als auch das gewünschte Verhalten. Eine Reparaturanweisung muss den gemeldeten Fehler angehen: Eine fehlende Umsetzung braucht Umsetzungsarbeit, während ein fehlgeschlagener Test eine gezielte Korrektur brauchen kann. Reduzieren Sie nicht jeden Fehler auf „mach die Tests grün“.
+Der Weg, den die Pfeile zeichnen, ist die Reihenfolge der Schritte. **Anordnen** räumt die Fläche auf. Ein Panel listet die Probleme, die du beheben musst, und **Vorschau** zeigt, was jeder Schritt senden wird, ohne etwas auszuführen.
 
-## Den Repository-Umfang festlegen
+Ein guter Loop prüft seine eigene Arbeit: Nach jeder Änderung führt er eine Prüfung aus, und schlägt sie fehl, schickt er den Fehler zur Korrektur zurück. Gib jeder Rolle nur den Zugriff, den sie braucht.
 
-Wählen Sie das Repository für Befehle, die von einem Arbeitsverzeichnis abhängen. Bei koordinierter Arbeit muss der Start jedes erforderliche Ziel enthalten. Vermeiden Sie Shell-Befehle, die über einen relativen Pfad außerhalb des ausgewählten Umfangs auf ein anderes Repository schließen.
+## Agenten, Modelle und Aufwand
 
-Prüfen Sie die Vorschau des Graphen, verifizieren Sie die Fähigkeiten des Anbieters und probieren Sie eine begrenzte Änderung aus, bevor Sie den Loop breit wiederverwenden. Der Ende-Knoten eines Graphen hält das konfigurierte Ergebnis fest; prüfen Sie seine Nachweise, bevor Sie [die Lieferung akzeptieren](/docs/missions-review-and-delivery).
+Wähle einen Agentenschritt, um seinen Anbieter, sein Modell und den Denkaufwand zu wählen, oder lass sie leer, um die der Mission oder der Rail zu verwenden. Schritte mit derselben Rolle in einem Loop teilen sich diese Einstellungen.
 
-## Den Graphen zusammensetzen und validieren
+## Limits setzen
 
-Nutzen Sie den Katalog, den Ihre Desktop-Version bereitstellt. Ziehen Sie Schritte auf die Arbeitsfläche, verbinden Sie ihre Ergebnisse und konfigurieren Sie jeden Schritt in seinem Inspektor. Validieren Sie den Graphen vor dem Veröffentlichen; beheben Sie die gemeldeten Knoten- und Parameterfehler vor dem Start. Specrails Core ist die in Desktop integrierte Engine, die diese Workflows ausführt. Verwalten Sie ihre Version unter Desktop-Einstellungen → Updates → Specrails Core.
+Öffne **Erweiterte Einstellungen ▸ Ausführungslimits**, damit ein Loop nie endlos läuft:
 
-Geben Sie jeder Rolle nur den Zugriff, den sie braucht. Trennen Sie lesende Untersuchung von Codeänderungen und verbinden Sie Änderungen mit ausdrücklicher Verifikation. Parallele Zweige teilen sich das Workflow-Budget; ein erfolgreicher Ende-Knoten allein belegt nicht, dass ein schreibender Workflow verifizierte Nachweise hat.
+| Limit | Was es tut |
+| --- | --- |
+| **Maximale Iterationen** | Wie oft er im Kreis laufen darf |
+| **Timeout (Min.)** | Wie lange der ganze Lauf dauern darf. 0 heißt kein Zeitlimit |
+| **Max. Kosten ($)** | Hält vor dem nächsten Schritt an, sobald der Lauf so viel gekostet hat. Es kann um einen Schritt überschritten werden |
 
-Wenn der ausgewählte Core Aufruflimits bereitstellt, bieten Prompt-, Rollen- und
-Entscheider-Bausteine `timeoutMs` und `idleTimeoutMs` an. Setzen Sie ein Limit auf `0`, um diesen
-Schritt-Timer zu deaktivieren, oder entfernen Sie das Feld, um den Standard zu übernehmen. Budgets
-und Abbruch für den gesamten Workflow gelten weiterhin. Ein Verifikationsschritt, der eine blockierende
-Frage stellt, wartet auf Ihre Antwort, bevor er ein Erfolgsergebnis akzeptiert.
+## Veröffentlichen und ausführen
 
-Wenn ein gespeicherter Legacy-Graph zum ersten Mal durch Core-Bausteine ersetzt wird, bleibt sein ursprünglicher Graph erhalten. Die Bibliothek bietet dann **Ursprünglichen Graphen exportieren** an. Der Export hat einen eigenen Namen, sodass Sie ihn als separaten Entwurf importieren können, ohne den aktuellen Workflow zu ersetzen. Umwandlung und spätere Bearbeitungen veröffentlichen einen Loop nie automatisch.
+Ein Loop ist ein **Entwurf**, bis du **Veröffentlichen** drückst. Während du einen veröffentlichten Loop bearbeitest, nutzen Rails weiter die zuletzt veröffentlichte Version. Einen Loop kannst du nicht ändern oder löschen, solange er läuft.
 
-Nutzen Sie **Variablen setzen** für Zustand, der eine Pause überstehen muss: Setzen Sie typisierte JSON-Werte oder passen Sie einen bestehenden Ganzzahlzähler an. Dieser Baustein ruft keine KI auf. Alle Aktualisierungen werden gemeinsam übernommen; ein ungültiger Zähler lässt alle Variablen unverändert. Variablen in einer gemappten Komponente bleiben lokal in dieser Komponente.
+Veröffentlichte Loops, die eine Spec brauchen, erscheinen in der Loop-Auswahl der Rail. Andere starten mit **Ausführen**, wo du Projekt, Anbieter und Modell wählst und optional **Pausieren und nachfragen bei (USD)**, einen Betrag, bei dem der Lauf dich fragt, ob er weitermachen soll.
 
-Bei einem Entscheider kann **Fortsetzen, solange diese Bedingung erfüllt ist** unfertige erforderliche Arbeit schützen. Zum Beispiel wandelt `$vars.failedPass == true` einen Stopp-Vorschlag in Fortsetzen um, bis der Workflow dieses Flag zurücksetzt. Die Entscheidung läuft trotzdem, und wiederholte unveränderte Arbeit unterliegt weiterhin dem Limit für fehlenden Fortschritt. Fragen an Menschen pausieren weiterhin für eine Antwort.
+Wähle in einem Projekt mit mehreren Repositorys das Repository jedes Befehls.
 
-Um einen gespeicherten Legacy-Loop zu migrieren, wählen Sie **In Core umwandeln** in der Loop-Bibliothek. Wählen Sie das ursprüngliche Repository, wenn ein Shell-Schritt keinen ausdrücklichen Umfang hat. Die Umwandlung validiert den Graphen und speichert einen Entwurf mit einer exportierbaren Kopie des Originals. Prüfen Sie die verbundenen Schritte und veröffentlichen Sie ausdrücklich. Laufende Loops lassen sich nicht umwandeln; widersprüchliche Bearbeitungen bleiben erhalten. Umgewandelte schreibende Schritte erfordern echte Verifikationsbefehle, und SDD Quick nutzt die in Core enthaltene OpenSpec-Version. Aktualisieren Sie Core, wenn die Umwandlung nicht verfügbar ist.
+Mit **Exportieren** und **Importieren** verschiebst du Loops zwischen Computern.
 
-Um zu sehen, welche gespeicherten Loops noch Aufmerksamkeit brauchen, öffnen Sie **Core-Migrationsprüfung** in der Loop-Bibliothek und wählen Sie **Prüfen**. Sie listet Loops auf, die der installierte Core ablehnt, Loops, die zur Umwandlung bereit sind, und Loops, die ein Repository oder eine andere Korrektur brauchen. Sie wandelt nie etwas von sich aus um und veröffentlicht nichts.
+## Ältere Loops umwandeln
 
-Ein künftiger Core, der nur Core-Workflows ausführt, weigert sich, einen nicht umgewandelten Loop auf einer Rail zu starten. Desktop zeigt dann eine Meldung, die Sie zu **In Core umwandeln** führt, statt einen Lauf zu starten, der mittendrin scheitern würde. Bereits gestartete Läufe behalten die Core-Version, mit der sie erstellt wurden.
+Loops, die mit der früheren Engine gemacht wurden, starten vielleicht nicht mehr. Sagt das eine Rail, öffne den Loop in **Loops** und wähle **In Core umwandeln**. Es speichert einen Entwurf; prüfe ihn und veröffentliche ihn. Das Original lässt sich weiterhin exportieren.
+
+**Core-Migrationsprüfung** erscheint, solange du ältere Loops hast. Drücke **Prüfen**, um zu sehen, welche Aufmerksamkeit brauchen. Es ändert nichts.

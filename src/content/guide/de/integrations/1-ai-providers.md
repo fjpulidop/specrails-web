@@ -1,25 +1,44 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Einen KI-Anbieter verbinden
+# Einen KI-Anbieter verbinden {#ai-providers}
 
-Specrails koordiniert eine Coding-CLI, die Sie installieren und bei der Sie sich anmelden (Claude Code, Codex CLI, Gemini CLI oder Kimi Code), oder eine lokale OpenAI-kompatible Engine, die Sie verbinden. Installation des Anbieters, Kontozugang und Modellabrechnung bleiben von der Anwendung getrennt.
+Specrails arbeitet mit der KI, die du schon hast: eine Coding-CLI, bei der du auf deinem Computer angemeldet bist, etwa Claude Code oder Codex, oder ein Modell, das du selbst betreibst. Dein Anbieterkonto und seine Abrechnung bleiben deine.
 
-## Verbinden und prüfen
+## Eine CLI verbinden
 
-Installieren Sie die gewünschte CLI nach deren offizieller Anleitung und melden Sie sich mit dem Konto an, das Sie nutzen möchten. Specrails erkennt installierte CLIs; prüfen Sie ihre Verfügbarkeit unter **Einstellungen ▸ KI-Anbieter** und wählen Sie dann ein unterstütztes Modell und passende Einstellungen für die Mission oder die Rail.
+1. Installiere die CLI nach ihrer offiziellen Anleitung und melde dich mit dem Konto an, das du nutzen willst.
+2. Öffne **Einstellungen ▸ KI-Anbieter**. Specrails findet die CLIs auf diesem Computer und zeigt, ob jede angemeldet ist.
+3. Wähle Anbieter und Modell in einer Mission oder auf einer Rail.
 
-Eine erfolgreiche Erkennung garantiert nicht, dass Kontingent oder Netzwerk beim nächsten Aufruf verfügbar sind. Beheben Sie Authentifizierungs- und Kompatibilitätsfehler, bevor Sie eine Umsetzung erneut versuchen.
+Angemeldet zu sein garantiert kein Kontingent für den nächsten Aufruf. Schlägt ein Aufruf wegen der Anmeldung oder einer alten Version fehl, behebe das, bevor du wieder Arbeit startest.
+
+## Sehen, wie viel von deinem Tarif übrig ist
+
+Die Statusleiste zeigt pro Anbieter einen kleinen Ring, der sich füllt, je mehr du von deinem Abo nutzt. Klicke darauf für jedes Nutzungsfenster und wann es zurückgesetzt wird. **Einstellungen ▸ Abonnementnutzung** zeigt dasselbe genauer. Die Zahlen enthalten auch, was du außerhalb von Specrails nutzt.
 
 ## Eine lokale Engine hinzufügen
 
-Um mit einem Modell zu arbeiten, das Sie selbst hosten, öffnen Sie **Einstellungen ▸ KI-Anbieter** und wählen **Anbieterverbindungen anzeigen** und **Lokale Engine hinzufügen**. Geben Sie eine ID und die OpenAI-kompatible Basis-URL des Servers ein (zum Beispiel `http://127.0.0.1:11434/v1`). Braucht der Server einen Schlüssel, geben Sie nur den **Namen** der Umgebungsvariable ein, die ihn enthält: Specrails speichert den Schlüssel nie. **Verbindung testen** listet die Modelle auf, die der Server anbietet; wählen Sie ein Standardmodell und speichern Sie. Die Engine steht sofort in Rails, Spec hinzufügen, Missionen und im Chat zur Verfügung.
+Eine lokale Engine ist jeder Server mit einem OpenAI-kompatiblen Endpunkt, zum Beispiel Ollama, llama.cpp, LM Studio oder vLLM.
 
-Stellen Sie das **Kontextfenster (Tokens)** auf die tatsächliche Größe Ihres Servers ein; Missionen brauchen ein großes (64k Tokens oder mehr). Kleine Modelle (7–14B) funktionieren am besten mit der kompakten Agentenschleife, die die Voreinstellung für kleine Modelle auswählt. Tokens werden erfasst, die Kosten bleiben aber unbekannt, solange Sie keine Preise eingeben; dann werden sie als geschätzt gekennzeichnet. Lokale Engines unterstützen keine Agentenprofile, eigenen Rollen oder Anhänge. Die Qualität hängt vom Modell ab: Probieren Sie eine Explore-Sitzung aus, bevor Sie einem neuen Modell eine vollständige Umsetzung anvertrauen.
+1. Wähle unter **Einstellungen ▸ KI-Anbieter** zuerst **Anbieterverbindungen anzeigen** und dann **Lokale Engine hinzufügen**.
+2. Gib eine ID und die **API-Basis-URL** ein, zum Beispiel `http://127.0.0.1:11434/v1`.
+3. Braucht der Server einen Schlüssel, gib den **Namen** der Umgebungsvariablen ein, die ihn enthält. Specrails speichert den Schlüssel nie.
+4. Drücke **Verbindung testen**. Die Liste zeigt die Modelle, die der Server anbietet.
+5. Wähle ein **Standardmodell** und speichere.
 
-Eine App, die über das Dock, den Finder oder das Startmenü geöffnet wird, erbt die Exporte Ihrer Shell nicht. Meldet die Karte, dass die Variable im App-Prozess nicht gesetzt ist, setzen Sie sie systemweit oder starten Sie die App aus einem Terminal, in dem sie gesetzt ist.
+Die Engine steht dann in Rails, Add Spec und Missionen zur Verfügung.
 
-## Die Grenze verstehen
+- Das **Kontextfenster (Tokens)** muss der echten Größe deines Servers entsprechen. Missionen brauchen ein großes: 64k Tokens oder mehr.
+- Die **Agenten-Schleife** ist **Kompakt** für kleine Modelle (unter etwa 30B) oder **Frei** für starke. **Empfohlen für kleine Modelle** setzt die Optionen, die mit 7–14B-Modellen am besten funktionieren.
+- Die **Kosten** bleiben unbekannt, solange du keine Preise einträgst; dann sind sie als geschätzt markiert.
+- Agentenprofile, eigene Rollen und Anhänge funktionieren mit lokalen Engines nicht.
 
-Die App speichert Projektdaten lokal, während Modellanfragen und konfigurierte Integrationen Kontext außerhalb Ihres Rechners senden können. Wählen Sie Referenzen und Anhänge mit diesem Wissen aus.
+Die Qualität hängt vom Modell ab. Probiere es in einer Explore-Sitzung aus, bevor du ihm eine ganze Umsetzung gibst.
 
-Die Fähigkeiten unterscheiden sich: Steuerung des Reasonings, strukturierte Antworten, Sub-Agenten und das Lenken eines aktiven Durchgangs sind zwischen Anbietern nicht austauschbar. Siehe [Ausführungseinstellungen des Anbieters](/docs/pipeline-picking-an-engine-per-rail), [Lenken](/docs/missions-steering-and-receipts) und [Sub-Agenten und Konnektoren in Missionen](/docs/integrations-agent-chat).
+Meldet die App, dass die Variable nicht gesetzt ist, liegt das daran, dass eine App, die aus dem Dock, dem Finder oder dem Startmenü geöffnet wurde, die Variablen deiner Shell nicht sieht. Setze sie systemweit oder starte Specrails aus einem Terminal, das sie hat.
+
+## Was deinen Computer verlässt
+
+Specrails speichert seine Aufzeichnungen auf deinem Computer. Der Anbieter, den du wählst, erhält die Nachrichten, Dateien und Verweise, die eine Anfrage braucht. Eine lokale Engine erhält sie auf deinem eigenen Server.
+
+Anbieter unterscheiden sich darin, was sie unterstützen, etwa Denkaufwand oder das Lenken einer Antwort während sie läuft. Siehe [eine Engine pro Rail wählen](../pipeline/4-picking-an-engine-per-rail.md) und [Konnektoren und Sub-Agenten in Missionen](6-agent-chat.md).

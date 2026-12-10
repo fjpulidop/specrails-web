@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Explore files and their evidence
+# Explore your code {#code-explorer}
 
-The **Code** explorer, and the **Files** pane in a mission, are read-only reading surfaces. Use them to understand source and recorded changes, rather than as a code editor.
+**Code** lets you read your project's files and see what Specrails changed in them, and why. It is read-only: to edit a file, use your editor or ask the agent. **Copy file path** copies where the file is. The **Files** pane in a mission works the same way.
 
-## Start from the right repository
+## Find your way
 
-Select the repository, search for a path and open the file. By default the tree shows the files touched by AI, marked with provenance chips that link them to the spec that changed them; switch to all files when you need the full tree. The same path in another repository is a different reference. Add useful files to the mission so the agent receives explicit context.
+The left side has three views:
 
-Read the source alongside its explanation. A plain-language summary above the code describes visible purpose, responsibilities and relationships; their model, generation time and freshness help you assess whether they still apply. Regenerate stale explanations when the source changes. Summaries and change explanations share a monthly limit set in **Settings ▸ Code**.
+- **Files**: the file tree. **Touched by AI** shows only the files Specrails changed; **All files** shows everything.
+- **Search**: finds files by name (**File names**) or text inside them (**Contents**), in one repository or all.
+- **Activity**: the changes each run made, grouped by repository and run. It includes work that is not merged yet.
 
-## Follow recorded work
+In a project with several repositories, check which one you are in: the same path can exist in two.
 
-The construction story under the code lists every spec and job that built the file; **Explain this change** writes a short explanation of one change. Provenance also runs the other way: a spec's detail lists the files it touched. A recorded diff describes that job's evidence, not necessarily every change ever made to the file. Missing history is different from a loading error.
+## Understand a file
 
-Truncated source or absent evidence limits the explanation. Check the actual code and related files before accepting an inferred relationship. Use [run details](/docs/pipeline-the-job-detail-view) for the broader implementation and verification context.
+A summary in plain language appears above the code. **Generate summary** writes it, and **Regenerate summary** updates it. A **Stale** mark means the file changed after the summary was written.
+
+Under the code, **Construction story** lists every spec that built the file. **Explain this change** writes a short explanation of one of them.
+
+Summaries and explanations use AI. **Settings ▸ Code** sets their language and a **Monthly limit (USD)**.
+
+## Follow a spec
+
+It also works the other way: open a spec to see the files it touched. Each recorded change shows what that run did, so it can differ from the file as it is today. See [the run's details](../pipeline/2-the-job-detail-view.md) for the rest.

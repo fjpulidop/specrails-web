@@ -1,12 +1,12 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Búsqueda, Pendientes y tablero en vivo
+# Búsqueda, pendientes y tablero en vivo
 
-Tres lugares te ayudan a seguir varios proyectos a la vez: la paleta de comandos encuentra cosas y ejecuta acciones, la bandeja **Pendientes** lista lo que te espera y el tablero en vivo muestra todas las ejecuciones en una sola vista.
+Tres lugares te ayudan a seguir varios proyectos a la vez: la paleta de comandos encuentra cosas y ejecuta acciones, la bandeja **Pendientes** lista lo que espera por ti, y el tablero en vivo muestra todas las ejecuciones en una sola vista.
 
 ## Busca y actúa con ⌘K
 
-Pulsa **Cmd+K** (**Ctrl+K** en Windows y Linux). Con la caja vacía, **Volver a** lista tus misiones y trabajos más recientes; **Cmd/Ctrl+1** a **6** abre uno directamente. Escribe para buscar misiones, proyectos, specs y trabajos recientes, o empieza con un prefijo para buscar en una sola fuente:
+Pulsa **Cmd+K** (**Ctrl+K** en Windows y Linux). Con el cuadro vacío, **Volver a** lista tus misiones y trabajos más recientes; **Cmd/Ctrl+1** a **6** abre uno directamente. Escribe para buscar misiones, proyectos, specs y trabajos recientes, o empieza con un prefijo para buscar en una sola fuente:
 
 | Prefijo | Busca |
 | --- | --- |
@@ -20,16 +20,32 @@ Pulsa **Cmd+K** (**Ctrl+K** en Windows y Linux). Con la caja vacía, **Volver a*
 
 La búsqueda ignora mayúsculas y acentos. Las acciones solo aparecen donde funcionan, y cada una muestra su atajo de teclado.
 
-## Atiende Pendientes
+## Responde a los pendientes {#inbox}
 
-El botón **Pendientes** de la barra de título (**Cmd+Shift+I**, **Ctrl+Alt+I** en Windows y Linux) abre la bandeja **Pendientes**: revisiones listas para decidir, preguntas a las que un agente espera respuesta, ejecuciones fallidas o bloqueadas, ejecuciones pausadas por un límite de gasto, actualizaciones de Jira que no se pudieron sincronizar, hitos en pausa y tarjetas de misión que esperan tu decisión, agrupadas por proyecto.
+El botón **Pendientes** de la barra de título (**Cmd+Shift+I**, **Ctrl+Alt+I** en Windows y Linux) abre la lista de lo que necesita tu atención: revisiones listas para decidir, preguntas que un agente espera que respondas, ejecuciones fallidas o bloqueadas, ejecuciones pausadas en un límite de gasto, actualizaciones de Jira que no se pudieron sincronizar, hitos en pausa y tarjetas de misión que esperan tu decisión, agrupadas por proyecto.
 
-Cada fila tiene un botón principal, como **Abrir revisión**, **Responder**, **Reanudar**, **Reintentar** o **Subir límite**. **Más acciones** ofrece **Posponer 1 hora**, **Posponer hasta mañana**, **Hecho**, **Marcar como leído** o **Marcar como no leído**, y silenciar el proyecto. Un elemento pospuesto o hecho vuelve por sí solo si cambia su estado.
+Cada fila tiene un botón principal, como **Abrir revisión**, **Responder**, **Reanudar**, **Reintentar** o **Subir límite**. **Más acciones** ofrece **Posponer 1 hora**, **Posponer hasta mañana**, **Hecho**, **Marcar como leído** o **Marcar como no leído**, y silenciar el proyecto. Un elemento pospuesto o hecho vuelve solo si cambia su estado.
 
-## Sigue todas las ejecuciones en el tablero en vivo
+## Vigila todas las ejecuciones en el tablero en vivo {#live-board}
 
-Abre el **Tablero en vivo** desde la barra de título o con **Cmd+Shift+B** (**Ctrl+Shift+B**). **Por estado** muestra **Requiere atención** (los mismos elementos y el mismo recuento que Pendientes), **En curso** y **Terminado hoy**; **Por misión** agrupa las ejecuciones bajo la misión que las lanzó. Cada tarjeta muestra el estado de la ejecución, el paso, el motor, el tiempo transcurrido, el coste cuando se conoce y la misma acción principal que Pendientes. Filtra por proyecto, tipo o motor. En la aplicación nativa el tablero se abre en su propia ventana, así que puedes dejarlo en una segunda pantalla.
+Abre el **Tablero en vivo** desde la barra de título o con **Cmd+Shift+B** (**Ctrl+Shift+B**). **Por estado** muestra **Requiere atención** (los mismos elementos y el mismo número que en Pendientes), **En curso** y **Terminado hoy**; **Por misión** agrupa las ejecuciones bajo la misión que las lanzó. Cada tarjeta muestra el estado de la ejecución, su paso, el motor, el tiempo transcurrido, el coste cuando se conoce y la misma acción principal que en Pendientes. El coste de una ejecución lleva **~** cuando es una estimación. Filtra por proyecto, tipo o motor. En la app nativa el tablero se abre en una ventana propia, así que puedes dejarlo en una segunda pantalla.
 
-## Elige tus notificaciones
+## Elige tus notificaciones {#attention}
 
-Specrails te avisa cuando algo te necesita: una pregunta o respuesta de una misión, una revisión lista, una ejecución fallida, bloqueada o detenida, un límite de gasto o un trabajo terminado. Si no estás en la app, recibes una notificación del sistema; en otra parte de la app, un pequeño aviso; si ya lo estás viendo, nada. Elige categorías, un sonido, la insignia del Dock o silencia un proyecto en **Ajustes ▸ Notificaciones**.
+Specrails te avisa cuando algo te necesita. Cómo lo hace depende de dónde estés:
+
+- **Fuera de la app**: una notificación del sistema.
+- **Dentro de la app, en otro sitio**: un aviso pequeño.
+- **Ya lo estás viendo**: nada. Una ejecución atascada es la excepción: siempre te avisa.
+
+En **Ajustes ▸ Notificaciones**, **Avisarme** activa o desactiva todo. En **Avisarme de**, elige qué quieres oír:
+
+| Categoría | Te avisa cuando |
+| --- | --- |
+| **Preguntas y respuestas** | Un agente espera tu respuesta, o una misión ha respondido |
+| **Revisiones listas** | Una entrega o una pull request espera tu decisión |
+| **Fallos** | Una ejecución falló, quedó bloqueada o dejó de avanzar |
+| **Límites de gasto** | Una ejecución se pausó en un límite de gasto o en el límite de uso del proveedor |
+| **Trabajos terminados** | Un trabajo terminó mientras estabas fuera de la app |
+
+También puedes añadir un sonido, ocultar la **Insignia del Dock** (cuántos elementos pendientes no has visto) o desactivar un proyecto. Los elementos de un proyecto silenciado siguen apareciendo en Pendientes.

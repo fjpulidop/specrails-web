@@ -2,52 +2,62 @@
 
 # Inspecionar uma execução antes de repetir
 
-O detalhe da execução reúne o progresso dos passos, os logs, a verificação e o contexto de entrega. Comece por aqui quando uma implementação para ou um resultado precisa de explicação.
+Abra uma execução a partir de **Jobs**, de um rail ou de uma missão para ver o que está a fazer, o que precisa de si e porque parou.
 
-## Encontrar o verdadeiro ponto de paragem
+## O que a página mostra
 
-Leia o passo que falhou e o respetivo erro antes de reiniciar. Distinga pré-requisitos em falta, quota ou autenticação do fornecedor, falhas de comandos, critérios da spec não cumpridos e conflitos de entrega. O parágrafo final de um modelo não substitui o resultado registado.
+A linha de cima mostra o estado, o tempo e o passo atual. Por baixo estão os separadores:
 
-Abra os logs relevantes e o diff do repositório. Procure os comandos que realmente correram, o seu código de saída e qualquer verificação ignorada. A informação de custos ou tokens pode ser estimada ou estar indisponível, consoante o fornecedor.
+- **Motivos da falha**, se a execução falhou. Diz **Continuar** se a parou.
+- **Grafo de execução**: o caminho que a execução seguiu. Escolha um passo para ver as suas tentativas; **Só o caminho percorrido** oculta o resto.
+- **Detalhe do registo**: cada passo com a sua saída. As vistas **Passos**, **História** e **Registo** mostram mais ou menos. Desloque-se para cima para ler e use **Retomar acompanhamento** para voltar ao passo em direto.
 
-## Ler o cartão de falha
+Um job simples tem um só separador **Registo** em vez do grafo. Junto aos separadores, **Detalhes** mostra o custo, os turnos e os tokens. O custo é o valor real do fornecedor, por isso pode aparecer só no fim.
 
-Uma execução falhada ou parada abre em **Motivos da falha**: um cartão de diagnóstico com a causa (testes falhados, limite do fornecedor, ambiente, porta em uso, tarefas por terminar, spec rejeitada, bloqueada, tempo esgotado ou desconhecida) e, quando registados, o passo e a tentativa em que parou. Seguem-se até três soluções, cada uma a dizer o que faz ao seu trabalho: **Continuar**, **Continuar para a revisão**, **Editar a spec e relançar**, **Corrigir o ambiente** ou abrir os logs no ponto da falha. **Começar de novo** está no menu **⋯** e executa de novo a partir da base, sem o trabalho desta tentativa.
+A página de uma execução terminada separa **Implementação**, **Validação**, **Arquivo** e **Entrega**. Uma execução pode terminar sem a spec ser cumprida, por isso olhe para a **Validação** e não apenas para saber se a execução teve êxito.
 
-**Continuar** mantém tudo o que a execução fez e prossegue no mesmo worktree como a sua tentativa seguinte. Quando a causa é conhecida e mais trabalho a pode resolver, o Specrails continua uma vez por si só e regista *O Specrails continuou automaticamente*; nunca o faz em caso de credenciais, recusas de política, limites de gasto ou de utilização, uma paragem que escolheu ou a mesma falha duas vezes. Desative isto em **Definições ▸ Fornecedores de IA ▸ Continuar execuções falhadas**.
+## Orientar uma execução
 
-Por baixo do cartão, uma **Análise de IA** lê o log com o mesmo fornecedor e modelo e cita as linhas em que se baseou. Está identificada como uma leitura de IA e nunca substitui o diagnóstico registado; verifique as citações antes de agir com base nela. Quando o limite do fornecedor causou a falha, inicie-a manualmente com **Analisar com IA**.
+- **Pausar** pára depois do passo atual; **Retomar** continua a mesma execução. Algumas execuções não podem pausar.
+- **Parar execução** termina-a. O trabalho é mantido e pode continuá-la mais tarde.
+- Se a execução aceitar instruções, escreva uma por baixo do registo. O agente lê-a no turno seguinte.
 
-Nas execuções de loops, **Grafo de execução** desenha o caminho que a execução seguiu (ative **Só o caminho percorrido** para esconder o resto) e **Detalhe do registo** mostra uma caixa recolhível por passo. **Repetir a partir daqui**, numa tentativa terminada, inicia uma execução ligada exatamente a partir desse ponto.
+Se a execução lhe perguntar algo, a pergunta aparece por cima dessa caixa e também nas pendências e na missão. Escolha uma opção ou escreva a sua resposta. Pode ser sobre uma [verificação que falha ou uma alteração que ninguém pediu](../missions/3-review-and-delivery.md#run-questions).
 
-## Continuar o trabalho certo
+Escolha o esforço de raciocínio antes de lançar, no cartão de lançamento da missão ou no rail, quando o loop e o motor o permitem.
 
-Use a solução que o cartão oferece para essa execução. Não lance várias implementações idênticas porque uma vista está lenta a voltar a ligar. Verifique primeiro o estado de referência.
+## Quando uma execução falha
 
-Uma revisão deve manter a spec congelada original e o contexto de entrega. Se pretende um âmbito diferente, atualize o backlog e lance uma nova execução. Guarde o identificador da execução de um relatório de erro e os logs relevantes quando [comunicar um problema](/docs/settings-pipeline-telemetry-and-diagnostics).
+Os **Motivos da falha** dizem o que aconteceu e onde, por exemplo testes falhados, um limite de utilização, uma ferramenta em falta, uma porta em uso, tarefas por terminar ou um tempo esgotado. Se os registos não o disserem, mostra **Causa desconhecida**. Por baixo estão os caminhos que podem funcionar, cada um com o que faz:
 
-## Ler o resultado da implementação
+| Ação | O que faz |
+| --- | --- |
+| **Continuar** | Mantém todo o trabalho e segue a partir do passo que falhou |
+| **Continuar para a revisão** | Envia-o para revisão, com o que falta como verificações para você fazer |
+| **Editar a spec e relançar** | Abre a spec; lance-a de novo depois de a alterar |
+| **Corrigir o ambiente** | Mostra o que o seu computador precisa e o comando a executar |
+| **Começar de novo** | Executa de novo desde o início, sem o trabalho desta tentativa. Está no menu **⋯** |
 
-Com um runtime do Core que suporte evidências de aceitação, a execução concluída mostra quatro estados separados: implementação, validação, arquivo e entrega. «Verificada com exceções» significa que continuam visíveis interpretações de requisitos aceites ou verificações complementares que falharam ou estavam indisponíveis. «Entrega pelo host pendente» significa que o Core não realizou o trabalho de entrega do host, mesmo que a alteração tenha sido arquivada.
+Uma **porta em uso** não é uma falha da alteração: pare o outro processo e execute de novo.
 
-Abra **Evidências, exceções e tempos por fase** para inspecionar decisões, referências de aprovação, âmbito e limitações das medições, conclusões da revisão e tempos de fase registados. As verificações obrigatórias e os requisitos por resolver bloqueiam a aceitação. Um benchmark de Node aprovado não estabelece o desempenho de renderização no navegador. As alterações materiais de requisitos precisam de uma autorização já existente do utilizador ou do host; as interpretações menores podem ser aceites pelo revisor com um motivo e um impacto registados.
+Por baixo do cartão, a **Análise de IA** lê o registo e explica a causa, citando as linhas que usou. Pode sugerir opções em **Escolha como seguir**; clique numa ou escreva a sua com **Outra instrução…**. É a opinião de uma IA, por isso verifique as linhas que cita.
 
-O êxito da execução descreve o processo. Se o runtime atual indicar uma implementação incompleta ou uma validação bloqueada ou pendente, o Desktop dá a execução como bloqueada e não conclui os seus tickets. Os runtimes mais antigos ou indisponíveis mostram as evidências de aceitação como indisponíveis; um processo bem-sucedido, por si só, não prova a aceitação. O resultado é um instantâneo captado no momento da conclusão, não uma nova validação de edições posteriores.
+Se uma execução parar da mesma forma várias vezes, a página diz-o. Escolha outro caminho em vez de repetir.
 
-Os contadores finais distinguem passos executados, avaliações do decisor e turnos do agente. Uma execução do loop incorporado Implementar pode ter um passo, zero avaliações do decisor e muitos turnos do agente. As durações e tentativas das fases do Core são mostradas quando estão registadas; os custos por fase não estão disponíveis porque o consumo do fornecedor é atribuído aos passos do loop. Os recibos válidos de testes completos são reutilizados até as suas entradas mudarem; cada fase não precisa de outra execução idêntica de toda a bateria de testes.
+## Tentativas
 
-## Retomar a execução original
+De cada vez que continua, a execução torna-se uma nova tentativa do mesmo trabalho. A página mostra qual está a ver e deixa-o abrir as outras; só a mais recente conta como pendente.
 
-As execuções guardadas mantêm o fluxo de trabalho, o âmbito de repositórios e o contexto de entrega originais. Responda a uma pergunta pendente ou aprove explicitamente a operação apresentada. Numa escrita interrompida, inspecione primeiro o diff do worktree e depois selecione as tentativas exatas a recuperar. O nó e o âmbito distinguem ramos separados que passaram pelo mesmo passo. Retomar mantém a execução existente e a sua contabilidade.
+Quando o Specrails sabe como corrigir uma falha, continua uma vez sozinho e diz-o. Nunca o faz com credenciais, limites de gasto ou de utilização, nem numa execução que parou. Desative-o em **Definições ▸ Fornecedores de IA ▸ Continuar execuções falhadas**.
 
-A confirmação de cancelamento significa que o pedido foi registado; aguarde que a execução assente antes de iniciar trabalho concorrente. As confirmações de orientação distinguem uma instrução aceite de uma consumida por uma tentativa posterior do agente. Nenhuma das confirmações prova que a alteração pedida foi concluída. Informação de custos em falta não significa custo zero.
+Para repetir parte de um loop, escolha uma tentativa terminada no grafo e **Repetir a partir daqui**.
 
-## Depois de reiniciar um fluxo de trabalho
+## Execuções guardadas
 
-Depois de uma falha, retome o fluxo de trabalho guardado com a configuração e os repositórios originais. Uma escrita interrompida exige selecionar a tentativa exata depois de inspecionar o diff do worktree. Os passos concluídos são reutilizados. Uma chamada ao fornecedor cuja resposta se perdeu continua contabilizada como interrompida, com consumo desconhecido; nunca é apresentada como gratuita. Se a entrega original não puder ser comprovada a partir dos registos guardados, a recuperação mostra um erro e preserva o worktree.
+Abra **Execuções guardadas** na página **Jobs** para continuar uma execução depois de a app fechar ou falhar. Se um passo foi interrompido enquanto alterava ficheiros, veja primeiro as alterações e escolha que passos continuar. Os passos concluídos não se repetem.
 
-Quando um passo de decisão pausa para fazer uma pergunta, retomar reutiliza a decisão guardada e envia a resposta humana para o passo seguinte. Não volta a chamar o modelo para essa mesma decisão. Um prompt em pausa pode precisar de outro turno do modelo para agir sobre a sua resposta.
+As execuções são guardadas sem limite de tempo. Para apagar as antigas, abra **Retenção do histórico**, defina os dias, guarde e use **Pré-visualizar limpeza** antes de **Eliminar histórico expirado**. As execuções ativas e as entregas pendentes nunca são apagadas. O registo do job e os custos ficam sempre.
 
-## Retenção do histórico
+## Comparar e comunicar
 
-As execuções guardadas são mantidas indefinidamente por omissão. Em **Execuções guardadas → Retenção do histórico**, um projeto pode, em vez disso, mantê-las entre 1 e 3650 dias. Nada é eliminado em segundo plano: guarde a política, escolha **Pré-visualizar limpeza** e reveja cada execução e o respetivo motivo antes de **Eliminar histórico expirado**. Uma execução fica protegida enquanto estiver ativa, à espera da sua resposta ou aprovação, tiver uma escrita interrompida, uma entrega aberta ou uma bifurcação que ainda dependa dela. Só é removido o histórico de runtime no armazenamento Specrails do projeto; o seu repositório, os worktrees, o log do job e os registos de custos mantêm-se. Uma execução expirada aparece como **Expirado** e já não pode ser retomada nem bifurcada. As versões do Core ainda usadas por uma execução que se mantém são sempre conservadas.
+Em **Jobs**, **Comparar 2 jobs** mostra duas execuções lado a lado. Para comunicar um problema, veja os [diagnósticos](../settings/3-pipeline-telemetry-and-diagnostics.md).

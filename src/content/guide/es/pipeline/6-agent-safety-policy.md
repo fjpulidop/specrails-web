@@ -30,4 +30,4 @@ El agente recibe el motivo y continúa sin esa acción, o explica lo que necesit
 - macOS y Linux; la política aún no se instala en Windows.
 - No cubre las ejecuciones que trabajan directamente en la carpeta del proyecto en lugar de en un worktree.
 
-Es una barandilla, no un sandbox: detiene los comandos destructivos habituales, pero no hace seguro a un agente hostil. Si la propia comprobación falla, una llamada que se parezca a algo de la lista se sigue bloqueando; las demás siguen adelante. Sigue revisando la [entrega](/docs/missions-review-and-delivery) antes de aceptarla.
+Es una barandilla, no un sandbox: detiene los comandos destructivos habituales, pero no hace seguro a un agente hostil. Si la propia comprobación falla, una llamada que se parezca a algo de la lista se sigue bloqueando; las demás siguen adelante. Sigue revisando la [entrega](../missions/3-review-and-delivery.md) antes de aceptarla.

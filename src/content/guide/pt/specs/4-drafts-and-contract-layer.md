@@ -2,18 +2,28 @@
 
 # Rascunhos, contratos e âmbito congelado
 
-Os rascunhos são estado de planeamento editável. Uma implementação admitida guarda um instantâneo da sua spec e do âmbito de repositórios, para que edições posteriores não redefinam trabalho que já está a correr.
+Um rascunho é uma spec em que ainda está a trabalhar. Quando lança uma spec, a execução guarda uma cópia própria, por isso editar a spec mais tarde não altera o trabalho já em curso.
 
-## Rever antes de lançar
+## Rascunhos
 
-Os rascunhos aparecem no Quadro com um indicador **Rascunho** e podem ainda não ter prioridade; nunca são apagados automaticamente. A Contract Layer opcional acrescenta cinco secções a uma spec: contrato de nomes, formatos de dados, máquina de estados, invariantes e lista de ficheiros a tocar. Acrescente-a a partir de Quick, a partir das predefinições Máx ou Desktop em Explore, ou mais tarde a partir do detalhe da spec, onde um distintivo mostra quantas secções se aplicam.
+Escolha **Guardar como rascunho** numa conversa [Explore](3-add-spec-explore-mode.md) para a guardar para mais tarde. O rascunho aparece no quadro com a etiqueta **Rascunho** e pode ainda não ter prioridade. **Continuar a editar** volta a abrir a conversa onde a deixou. Os rascunhos nunca são apagados automaticamente.
 
-Use o contrato para registar interfaces, formatos de dados, invariantes e critérios de aceitação quando forem importantes. Prefira requisitos precisos a uma longa lista de ficheiros adivinhados. O agente deve verificar as relações no código-fonte, em vez de tratar uma lista de ficheiros proposta como um facto.
+## A Contract Layer
 
-Guarde a seleção de repositórios pretendida com a spec. O lançamento pode acrescentar repositórios necessários, mas não deve omitir em silêncio um destino exigido pelo contrato guardado.
+A Contract Layer é um complemento opcional que torna uma spec mais precisa para os agentes. Tem cinco secções:
 
-## Rever de forma deliberada
+- **Contrato de nomes**: os nomes exatos a usar.
+- **Formatos de dados**: o aspeto dos dados.
+- **Máquina de estados**: os estados por que a funcionalidade passa.
+- **Invariantes**: o que tem de ser sempre verdade.
+- **Lista de ficheiros a alterar**: os ficheiros que deve mudar.
 
-Editar o backlog enquanto uma execução está ativa altera o trabalho futuro, não o pedido congelado dessa execução. Use **Pedir alterações** na entrega, ou acrescente um adendo à spec, para continuar a implementação revista com o seu contexto original e uma correção explícita.
+Ajuda mais quando a alteração tem de encaixar bem no código existente. Uma alteração pequena e independente não precisa dela.
 
-Para um novo âmbito, atualize a spec e inicie uma nova execução. Compare o resultado com o contrato guardado e com as [evidências da entrega](/docs/missions-review-and-delivery), não apenas com a formulação mais recente no chat.
+Para a acrescentar, ative **Enriquecer com Contract Layer** em **Ajuste fino** ao criar a spec, ou escolha **Máx** ou **Desktop** no [seletor de contexto](3-add-spec-explore-mode.md#context-scope). Se falhar, uma mensagem oferece **Repetir**. Na spec, um bloco **Contract Layer** mostra quantas das cinco secções têm conteúdo.
+
+Trate a lista de ficheiros como uma proposta, não como um facto.
+
+## Alterar uma spec que já está a correr
+
+Editar a spec altera as execuções futuras, não a que está em curso. Para corrigir trabalho já feito, use **Pedir alterações** na respetiva [entrega](../missions/3-review-and-delivery.md) ou [adicione um adendo](1-specs-and-the-backlog.md) à spec. Para um objetivo diferente, atualize a spec e lance-a de novo.

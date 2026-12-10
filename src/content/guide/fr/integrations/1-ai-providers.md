@@ -1,25 +1,44 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Connecter un fournisseur d’IA
+# Connecter un fournisseur d'IA {#ai-providers}
 
-Specrails coordonne une CLI de code que vous installez et à laquelle vous vous connectez (Claude Code, Codex CLI, Gemini CLI ou Kimi Code), ou un moteur local compatible OpenAI que vous connectez. L’installation du fournisseur, l’accès au compte et la facturation des modèles restent séparés de l’application.
+Specrails fonctionne avec l'IA que vous avez déjà : une CLI de code connectée sur votre ordinateur, comme Claude Code ou Codex, ou un modèle que vous faites tourner vous-même. Votre compte chez le fournisseur et sa facturation restent les vôtres.
 
-## Connecter et vérifier
+## Connecter une CLI
 
-Installez la CLI souhaitée en suivant ses instructions officielles et connectez-vous avec le compte que vous comptez utiliser. Specrails détecte les CLI installées ; vérifiez leur disponibilité dans **Paramètres ▸ Fournisseurs d'IA**, puis sélectionnez un modèle et des paramètres pris en charge pour la mission ou le rail.
+1. Installez la CLI en suivant ses instructions officielles et connectez-vous avec le compte que vous voulez utiliser.
+2. Ouvrez **Paramètres ▸ Fournisseurs d'IA**. Specrails trouve les CLI présentes sur cet ordinateur et indique si chacune est connectée.
+3. Choisissez le fournisseur et le modèle dans une mission ou sur un rail.
 
-Une détection réussie ne garantit ni le quota ni la disponibilité du réseau pour l’appel suivant. Résolvez les erreurs d’authentification et de compatibilité avant de relancer une implémentation.
+Être connecté ne garantit pas qu'il reste du quota pour le prochain appel. Si un appel échoue à cause de la connexion ou d'une ancienne version, corrigez cela avant de relancer du travail.
+
+## Voir ce qu'il reste de votre forfait
+
+La barre d'état affiche un petit anneau par fournisseur, qui se remplit à mesure que vous utilisez votre abonnement. Cliquez dessus pour voir chaque fenêtre d'usage et le moment de sa réinitialisation. **Paramètres ▸ Utilisation des abonnements** montre la même chose plus en détail. Les chiffres incluent ce que vous utilisez en dehors de Specrails.
 
 ## Ajouter un moteur local
 
-Pour travailler avec un modèle que vous hébergez vous-même, ouvrez **Paramètres ▸ Fournisseurs d'IA**, choisissez **Afficher les connexions aux fournisseurs** puis **Ajouter un moteur local**. Saisissez un identifiant et l’URL de base compatible OpenAI du serveur (par exemple `http://127.0.0.1:11434/v1`). Si le serveur demande une clé, saisissez uniquement le **nom** de la variable d’environnement qui la contient : Specrails ne stocke jamais la clé. **Tester la connexion** liste les modèles proposés par le serveur ; choisissez-en un par défaut et enregistrez. Le moteur est aussitôt disponible dans les rails, Ajouter une spec, les missions et le chat.
+Un moteur local est n'importe quel serveur doté d'un endpoint compatible OpenAI, comme Ollama, llama.cpp, LM Studio ou vLLM.
 
-Réglez la **Fenêtre de contexte (tokens)** sur la taille réelle de votre serveur ; les missions en demandent une grande (64k tokens ou plus). Les petits modèles (7–14B) fonctionnent mieux avec la boucle d’agent compacte que sélectionne le préréglage pour petits modèles. Les tokens sont enregistrés, mais le coût reste inconnu tant que vous ne saisissez pas de tarifs, et il est alors signalé comme estimé. Les moteurs locaux ne prennent en charge ni les profils d’agents, ni les rôles personnalisés, ni les pièces jointes. La qualité dépend du modèle : essayez une session Explore avant de confier une implémentation complète à un nouveau modèle.
+1. Dans **Paramètres ▸ Fournisseurs d'IA**, choisissez **Afficher les connexions aux fournisseurs** puis **Ajouter un moteur local**.
+2. Saisissez un identifiant et l'**URL de base de l'API**, par exemple `http://127.0.0.1:11434/v1`.
+3. Si le serveur demande une clé, saisissez le **nom** de la variable d'environnement qui la contient. Specrails ne stocke jamais la clé.
+4. Appuyez sur **Tester la connexion**. Elle liste les modèles que le serveur propose.
+5. Choisissez un **Modèle par défaut** et enregistrez.
 
-Une application ouverte depuis le Dock, le Finder ou le menu Démarrer n’hérite pas des exports de votre shell. Si la carte indique que la variable n’est pas définie dans le processus de l’application, définissez-la au niveau du système ou lancez l’application depuis un terminal qui la possède.
+Le moteur est alors disponible dans les rails, Add Spec et les missions.
 
-## Comprendre la frontière
+- **Fenêtre de contexte (tokens)** doit correspondre à la taille réelle de votre serveur. Les missions en demandent une grande : 64k tokens ou plus.
+- **Boucle de l'agent** vaut **Compact** pour les petits modèles (moins de 30B environ) ou **Libre** pour les modèles puissants. **Recommandé pour les petits modèles** applique les options qui marchent le mieux avec des modèles de 7 à 14B.
+- Le **Coût** reste inconnu tant que vous n'indiquez pas de tarifs ; il est alors signalé comme estimé.
+- Les profils d'agents, les rôles personnalisés et les pièces jointes ne fonctionnent pas avec les moteurs locaux.
 
-L’application conserve les données des projets en local, tandis que les requêtes aux modèles et les intégrations configurées peuvent envoyer du contexte en dehors de votre machine. Choisissez les références et les pièces jointes à fournir en gardant cela à l’esprit.
+La qualité dépend du modèle. Essayez-le dans une session Explorer avant de lui confier toute une implémentation.
 
-Les capacités diffèrent : les réglages de raisonnement, les réponses structurées, les sous-agents et l’orientation du tour actif ne sont pas interchangeables entre fournisseurs. Consultez les [paramètres d’exécution du fournisseur](/docs/pipeline-picking-an-engine-per-rail), l’[orientation](/docs/missions-steering-and-receipts) et [les sous-agents et connecteurs dans les missions](/docs/integrations-agent-chat).
+Si l'application dit que la variable n'est pas définie, c'est parce qu'une application ouverte depuis le Dock, le Finder ou le menu Démarrer ne voit pas les variables de votre shell. Définissez-la au niveau du système, ou lancez Specrails depuis un terminal qui l'a.
+
+## Ce qui quitte votre ordinateur
+
+Specrails garde ses enregistrements sur votre ordinateur. Le fournisseur que vous choisissez reçoit les messages, les fichiers et les références dont une requête a besoin. Un moteur local les reçoit sur votre propre serveur.
+
+Les fournisseurs diffèrent par ce qu'ils prennent en charge, comme l'effort de raisonnement ou l'orientation d'une réponse en cours. Voir [choisir un moteur par rail](../pipeline/4-picking-an-engine-per-rail.md), ainsi que [connecteurs et sous-agents dans les missions](6-agent-chat.md).

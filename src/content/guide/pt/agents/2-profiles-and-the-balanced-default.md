@@ -1,19 +1,28 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Usar perfis de forma deliberada
+# Usar perfis
 
-Os perfis são predefinições do fluxo de trabalho para distribuir a capacidade dos modelos pelos papéis. Só são úteis quando o fornecedor selecionado e o fluxo de trabalho instalado os suportam.
+Um perfil guarda o modelo que cada papel de agente usa, para poder escolher um conjunto de modelos por rail. Os perfis são opcionais: sem um, cada papel usa o seu modelo habitual.
 
-## Começar pelas definições efetivas
+## Criar o primeiro perfil
 
-Os perfis estão no separador **Agentes ▸ Perfis** do projeto. Enquanto não criar nenhum, o projeto usa um perfil `default` com os três papéis de base. Um rail usa o perfil escolhido no seu cabeçalho, depois a sua predefinição pessoal para o projeto e, por fim, `default`; a escolha fica congelada no lançamento, por isso alterar um perfil nunca reescreve uma execução já iniciada.
+Abra a [página Agentes](1-meet-the-agents.md) e o separador **Perfis**. Se ainda não houver perfis, escolha uma opção:
 
-Inspecione o perfil que o Specrails mostra em vez de assumir que uma predefinição histórica se aplica à sua instalação. Uma predefinição equilibrada procura distribuir o trabalho de forma sensata; não consegue prever a complexidade nem o custo de uma alteração concreta.
+- **Migrar a partir dos agentes atuais** cria um perfil chamado `default` com os três papéis e o modelo predefinido do seu fornecedor. Comece por aqui.
+- **Perfil em branco** começa vazio.
 
-O Claude tem caminhos que reconhecem perfis. O Codex expõe os seus próprios controlos de modelo e de capacidade, e os motores locais não usam perfis nem papéis personalizados. O nome de um perfil não deve ser interpretado como garantia de que todas as chamadas aninhadas usam o mesmo modelo.
+Os perfis funcionam com o Claude. O Codex e os motores locais não os usam.
 
-## Comparar com uma tarefa real
+## Usá-lo num rail
 
-Mantenha estáveis a spec e os critérios de verificação e depois compare a conclusão, as correções e o consumo medido. O separador **Utilização** mostra quantas execuções usaram cada perfil. Uma chamada individual mais barata pode mesmo assim levar a mais repetições. Altere apenas os papéis que tem razões para afinar e verifique a configuração resultante antes de lançar.
+Quando um projeto tem um perfil, os seus rails que executam o Implement com o Claude mostram um seletor de perfil. Escolha um perfil ou **Sem perfil**; o rail memoriza a escolha.
 
-Continue com [modelos por agente](/docs/agents-customizing-models-per-agent).
+A escolha fica fixa no lançamento. Editar ou apagar um perfil mais tarde não altera uma execução que já começou.
+
+Se não escolher nenhum, o Specrails usa o perfil chamado `default`, se existir.
+
+## Compará-los
+
+Execute specs parecidas com perfis diferentes e abra o separador **Utilização**. Mostra os jobs de cada perfil, quantos tiveram êxito, quanto tempo demoraram e os tokens que usaram. Um modelo mais barato que precise de mais repetições pode não poupar nada.
+
+A seguir: [escolher um modelo por papel](3-customizing-models-per-agent.md).

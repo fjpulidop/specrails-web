@@ -17,7 +17,7 @@ paths:
 
 ## Styling
 - Tailwind utility classes only — no inline styles, no CSS modules
-- Theme CSS custom properties (the `--dracula-*` tokens in `src/index.css`, defined for light and dark) for all colors
+- Theme CSS custom properties (`src/index.css`, defined for light and dark) for all colors; the `--dracula-*` names are old aliases
 - Use `cn()` from `@/lib/utils` for conditional class merging
 - Never use arbitrary Tailwind values for colors — use theme tokens
 

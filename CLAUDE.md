@@ -8,7 +8,7 @@ Website and product guide for [Specrails Desktop](https://github.com/fjpulidop/s
 |-------|------|
 | Framework | React 18 + TypeScript |
 | Build | Vite 7 + SWC |
-| Styling | Tailwind CSS, light and dark themes on the `--dracula-*` tokens in `src/index.css` |
+| Styling | Tailwind CSS, Graphite, light and dark (`src/index.css`, `src/lib/theme.ts`) |
 | Components | shadcn/ui + Radix UI |
 | Icons | Lucide React |
 | Routing | React Router 7 (declarative) |
@@ -64,7 +64,7 @@ Layer-specific conventions are in `.claude/rules/` (loaded conditionally per lay
 
 - **File naming**: PascalCase for components, camelCase for hooks/utils, lowercase for shadcn/ui
 - **Imports**: `@/` path alias for all src/ imports
-- **Styling**: Tailwind utility classes only, Dracula theme CSS custom properties
+- **Styling**: Tailwind utility classes only, on the theme's CSS custom properties
 - **Components**: shadcn/ui for standard elements, `cn()` for class merging
 - **Commits**: conventional commits (`feat:`, `fix:`, `docs:`, `chore:`)
 - **Branches**: `feat/<name>`, `fix/<name>`, `docs/<name>`

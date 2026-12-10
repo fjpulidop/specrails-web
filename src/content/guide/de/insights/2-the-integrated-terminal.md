@@ -1,21 +1,21 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Das Projektterminal nutzen
+# Das Projekt-Terminal verwenden {#integrated-terminal}
 
-Das integrierte Terminal stellt Ihnen neben der Mission eine lokale Shell bereit. Es ist ein Arbeitswerkzeug, getrennt vom aufgezeichneten Verlauf der Hintergrundprozesse des Agenten.
+Das integrierte Terminal gibt dir eine eigene Shell neben deinen Missionen und deinem Board.
 
-## Es öffnen
+## Öffnen
 
-Drücken Sie **Cmd+J** (**Strg+J** unter Windows und Linux) oder nutzen Sie den Schalter am rechten Ende der Statusleiste. Sie können bis zu zehn Sitzungen pro Projekt offen halten, jede in einem eigenen Tab, den Sie umbenennen können. Sie starten im Projektordner mit Ihrem Shell-Profil und laufen weiter, wenn Sie den Bereich ausblenden, den Tab oder das Projekt wechseln; nur das Schließen einer Sitzung beendet sie. Der Zustand des Bereichs wird pro Projekt gespeichert, und **Cmd+F** durchsucht den Verlauf der Ausgabe.
+Drücke **Cmd+J** (**Ctrl+J** unter Windows und Linux) oder nutze den Schalter am rechten Ende der Statusleiste. Du kannst bis zu zehn Sitzungen pro Projekt behalten, jede in einem eigenen Tab, den du umbenennen kannst. Sie starten im Projektordner mit deinem Shell-Profil und laufen weiter, wenn du das Panel ausblendest, Tabs oder das Projekt wechselst; nur das Schließen einer Sitzung beendet sie. Der Zustand des Panels wird pro Projekt gemerkt, und **Cmd+F** durchsucht den Scrollback.
 
 ## Das Verzeichnis bestätigen
 
-Prüfen Sie vor einem Befehl das ausgewählte Projekt, das Repository und das aktuelle Verzeichnis. In einem Projekt mit mehreren Repositories können ähnliche relative Pfade auf unterschiedlichen Code verweisen. Ein Terminal-Tab folgt nicht automatisch einem Liefer-Worktree oder einem anderswo ausgewählten Repository.
+Prüfe das gewählte Projekt, das Repository und das aktuelle Verzeichnis, bevor du einen Befehl ausführst. In einem Projekt mit mehreren Repositorys können ähnliche relative Pfade auf verschiedenen Code zeigen. Ein Terminal-Tab folgt nicht automatisch einem Lieferungs-Worktree oder einem anderen Repository, das du anderswo ausgewählt hast.
 
-Verwenden Sie die dokumentierten Entwicklungs- und Verifikationsbefehle des Projekts. Halten Sie lang laufende Dienste sichtbar und beenden Sie den gestarteten Prozess, wenn Sie ihn nicht mehr brauchen.
+Nutze die dokumentierten Entwicklungs- und Verifikationsbefehle des Projekts. Lass lang laufende Dienste sichtbar und beende den Prozess, den du gestartet hast, wenn du ihn nicht mehr brauchst.
 
-## Dienste des Agenten beobachten
+## Dienste beobachten, die ein Agent gestartet hat
 
-Für einen Server, der über die Hintergrundwerkzeuge der Mission gestartet wurde, öffnen Sie [Prozesse](/docs/insights-background-processes). Diese Ansicht behält begrenzte Logs und die Identität des Prozesses, auch wenn der Live-Chip verschwunden ist.
+Für einen Server, der über die Hintergrundwerkzeuge der Mission gestartet wurde, öffne [Prozesse](4-background-processes.md). Diese Ansicht behält begrenzte Logs und die Prozessidentität, auch wenn der Live-Chip verschwunden ist.
 
-Terminalausgaben und Prozesslogs können Anwendungsdaten oder Geheimnisse enthalten. Prüfen Sie sie, bevor Sie sie kopieren oder an einen anderen Dienst anhängen.
+Terminalausgaben und Prozess-Logs können Anwendungsdaten oder Geheimnisse enthalten. Prüfe sie, bevor du sie kopierst oder an einen anderen Dienst anhängst.

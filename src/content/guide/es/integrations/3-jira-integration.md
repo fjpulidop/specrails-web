@@ -1,23 +1,23 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Mantén Jira vinculado al proyecto
+# Mantén Jira unido al proyecto
 
-La integración con Jira vincula las specs de un proyecto con incidencias de un tablero de Jira y mantiene sus estados sincronizados mientras avanza el trabajo. La selección de repositorios indica dónde cambiar código; no redefine quién gestiona Jira.
+La integración con Jira enlaza las specs de un proyecto con las incidencias de un proyecto de Jira y mantiene sus estados sincronizados mientras avanza el trabajo. Un proyecto con varios repositorios sigue teniendo una sola conexión con Jira.
 
-## Configura la relación
+## Configura la correspondencia
 
-Abre **Plugins**, elige **Conectar** en la tarjeta de Jira y selecciona el proyecto. El asistente tiene cuatro pasos: conectar tu cuenta (la URL de Jira más el email de una cuenta y un token de API para Jira Cloud, o un token de acceso personal para Jira Data Center), elegir el proyecto de Jira, asignar estados (opcional; si no, se usa la detección automática por categoría) y **Conectar**. El token se guarda cifrado en tu equipo; la app solo muestra si hay uno.
+Abre **Plugins**, pulsa **Instalar** en la tarjeta de Jira (**Gestionar** si otro proyecto ya lo usa) y elige el proyecto. El asistente tiene cuatro pasos: conectar tu cuenta (la URL de Jira más un correo de cuenta y un token de API para Jira Cloud, o un token de acceso personal para Jira Data Center), elegir el proyecto de Jira, asignar estados (opcional; si no, se emparejan por categoría) y **Conectar**. El token se guarda cifrado en tu ordenador.
 
-Revisa identificadores, títulos y descripciones importados antes de ejecutar. Decide qué se mantiene en Jira y qué detalles se refinan en Specrails. No crees copias independientes de una incidencia solo para apuntar a otro repositorio. Un proyecto se sincroniza con un único tablero; proyectos distintos pueden usar tableros distintos.
+Revisa las specs importadas antes de lanzar trabajo. No copies un ticket de Jira solo para cambiar otro repositorio: una spec puede apuntar a varios. Un proyecto se sincroniza con un proyecto de Jira; proyectos distintos pueden usar otros diferentes.
 
 ## Sigue la sincronización
 
-Lanzar un rail pasa la incidencia vinculada a en curso. Una ejecución correcta la pasa a tu estado de revisión, y solo llega a hecho cuando se fusiona la pull request de la entrega o aceptas el resultado local; una ejecución fallida vuelve a pendiente con un comentario que incluye el resultado, el id de ejecución, el coste y la duración. Specrails consulta Jira periódicamente para recoger los cambios hechos en el tablero, así que aparecen dentro del intervalo de consulta, no al instante. Una spec creada en un [Intent](/docs/missions-intent-mode) solo llega a Jira cuando su entrega llega a revisión.
+Lanzar un rail mueve la incidencia enlazada a en curso. Una ejecución correcta la mueve a tu estado de revisión, y solo llega a hecho cuando se fusiona la pull request de la entrega o aceptas el resultado local; una ejecución fallida vuelve a por hacer con un comentario que incluye el resultado, el id de la ejecución, el coste y la duración. Specrails consulta Jira periódicamente para detectar los cambios hechos en el tablero, así que aparecen dentro del intervalo de consulta y no al instante. Una spec creada en un [Intent](../missions/6-intent-mode.md) llega a Jira solo cuando su entrega llega a revisión.
 
-Las specs respaldadas por Jira muestran su clave en la tarjeta, con **Abrir en Jira**. La tarjeta de conexión de Jira ofrece **Sincronizar ahora**, la lista **Actualizaciones pendientes de Jira** con **Reintentar**, el interruptor de sincronización y **Desconectar**. Al desconectar, el proyecto vuelve a specs locales; los metadatos de Jira existentes se conservan sin usar, no se borran.
+Las specs que vienen de Jira muestran su clave en la tarjeta, con **Abrir en Jira**. Para gestionar la conexión, abre **Plugins**, pulsa **Gestionar** en la tarjeta de Jira y elige el proyecto. Ahí encuentras **Sincronizar ahora**, el interruptor **Sincronización activada**, la lista **Actualizaciones pendientes de Jira** con **Reintentar**, y **Desconectar**. Desconectar detiene la sincronización y conserva las specs en tu tablero.
 
-## Revisa las actualizaciones
+Descartar una spec normalmente la borra. Para mover su ticket de Jira a un estado en su lugar, elige uno en el ajuste de Jira para descartar.
 
-Comprueba la clave antes de escribir en Jira. El estado local y el flujo de Jira son sistemas distintos: terminar una ejecución no demuestra que una transición remota haya funcionado. Las escrituras pasan por una cola con reintentos, y una actualización que sigue fallando aparece en Pendientes como fallo de sincronización con Jira en lugar de perderse.
+## Cuando falla una actualización
 
-Si falla la sincronización, inspecciona el error y reconcilia la incidencia antes de repetir. Añadir otra carpeta conserva el backlog y la integración del proyecto lógico.
+Una ejecución terminada no prueba que Jira aceptara el cambio. Specrails reintenta cada actualización, y una que sigue fallando aparece en Pendientes en lugar de perderse. Comprueba que Jira permite ese cambio de estado y pulsa **Reintentar**. Si dice **Jira desconectado**, tu token caducó: pulsa **Reconectar**.

@@ -2,70 +2,62 @@
 
 # Inspect a run before retrying
 
-The run detail brings together step progress, logs, verification and delivery context. Start here when an implementation stops or a result needs explanation.
+Open a run from **Jobs**, a rail or a mission to see what it is doing, what it needs from you and why it stopped.
 
-## Find the actual boundary
+## What the page shows
 
-Read the failed step and its error before restarting. Distinguish missing prerequisites, provider quota or authentication, command failures, unmet spec criteria and delivery conflicts. A model's final paragraph is not a substitute for the recorded outcome.
+The top line shows the status, the time and the current step. Below it are the tabs:
 
-Open the relevant logs and repository diff. Look for commands that actually ran, their exit status and any skipped verification. Cost or token information may be estimated or unavailable depending on the provider.
+- **Failure reasons**, if the run failed. It reads **Continue** if you stopped it.
+- **Execution graph**: the path the run took. Choose a step to see its attempts; **Only the path taken** hides the rest.
+- **Log detail**: each step with its output. The **Steps**, **Story** and **Log** views show more or less of it. Scroll up to read, and use **Resume follow** to go back to the live step.
 
-## Read the failure card
+A simple job has one **Log** tab instead of the graph. Next to the tabs, **Details** shows the cost, turns and tokens. The cost is the provider's real figure, so it may appear only at the end.
 
-A failed or stopped run opens on **Failure reasons**: a diagnosis card with the cause (tests failed, provider limit, environment, port in use, unfinished tasks, spec rejected, blocked, ran out of time or unknown) and, when recorded, the step and attempt where it stopped. Up to three remedies follow, each saying what it does to your work: **Continue**, **Continue to review**, **Edit spec and relaunch**, **Fix the environment** or opening the logs at the failure. **Start over** sits in the **⋯** menu and runs again from the base without this attempt's work.
+The page of a finished run separates **Implementation**, **Validation**, **Archive** and **Delivery**. A run can finish without its spec being met, so look at **Validation** and not only at whether the run succeeded.
 
-**Continue** keeps everything the run did and goes on in the same worktree as its next attempt. When the cause is known and more work can fix it, Specrails continues once by itself and records *Specrails continued automatically*; it never does so for credentials, policy denials, spend or usage limits, a stop you chose or the same failure twice. Turn this off in **Settings ▸ AI providers ▸ Continue failed runs**.
+## Guide a run
 
-Below the card, an **AI analysis** reads the log on the same provider and model and quotes the lines it relied on. It is labelled as an AI reading and never replaces the recorded diagnosis; check its quotes before acting on it. When the provider's limit caused the failure, start it yourself with **Analyze with AI**.
+- **Pause** stops after the current step; **Resume** continues the same run. Some runs cannot pause.
+- **Stop run** ends it. The work is kept and you can continue it later.
+- If the run accepts instructions, write one under the log. The agent reads it at its next turn.
 
-For loop runs, **Execution graph** draws the path the run took (turn on **Only the path taken** to hide the rest) and **Log detail** shows one collapsible box per step. **Repeat from here** on a finished attempt starts a linked run from exactly that point.
+If the run asks you something, the question appears above that box, and also in the inbox and the mission. Choose an option or write your answer. It may be about a [failing check or a change nobody requested](../missions/3-review-and-delivery.md#run-questions).
 
-## Continue the right work
+You choose the reasoning effort before launching, on the mission's launch card or on the rail, when the loop and the engine allow it.
 
-Use the remedy the card offers for that run. Do not launch several identical implementations because a view is slow to reconnect. Check the authoritative status first.
+## When a run fails
 
-A revision should retain the original frozen spec and delivery context. If you intend a different scope, update the backlog and launch a new run. Keep an error report's run identifier and relevant logs when [reporting a problem](/docs/settings-pipeline-telemetry-and-diagnostics).
+**Failure reasons** says what happened and where, for example failed tests, a usage limit, a missing tool, a port in use, unfinished tasks or a timeout. If the records do not say, it shows **Unknown cause**. Under it are the ways forward that can work, each with what it does:
 
-## Read the implementation result
+| Action | What it does |
+| --- | --- |
+| **Continue** | Keeps all the work and goes on from the step that failed |
+| **Continue to review** | Sends it to review, with what is left as checks for you to do |
+| **Edit spec and relaunch** | Opens the spec; launch it again after changing it |
+| **Fix the environment** | Shows what your computer needs and the command to run |
+| **Start over** | Runs again from the beginning, without this attempt's work. It is in the **⋯** menu |
 
-With a Core runtime that supports acceptance evidence, the completed run shows four
-separate states: implementation, validation, archive and delivery. “Verified with
-exceptions” means accepted requirement interpretations or failed/unavailable
-supplementary checks remain visible. “Pending host delivery” means Core has not
-performed the host's delivery work, even if the change has been archived.
+A **port in use** is not a failure of the change: stop the other process and run it again.
 
-Open **Evidence, exceptions and phase timings** to inspect decisions, approval
-references, measurement scope and limitations, review findings and recorded phase
-times. Required checks and unresolved requirements block acceptance. A passing Node
-benchmark does not establish browser rendering performance. Material requirement
-changes need existing user/host authorization; minor interpretations can be accepted
-by the reviewer with a recorded reason and impact.
+Under the card, **AI analysis** reads the log and explains the cause, quoting the lines it used. It can suggest choices under **Pick how to go on**; click one, or write your own with **Other instruction…**. It is an AI's opinion, so check the lines it quotes.
 
-Execution success describes the process. If the current runtime reports incomplete
-implementation or blocked/pending validation, Desktop settles the run as blocked
-and does not complete its tickets. Older or unavailable runtimes show acceptance
-evidence as unavailable; a successful process alone is not proof of acceptance.
-The result is a snapshot captured at completion, not a revalidation of later edits.
+If a run stops the same way several times, the page says so. Choose another way forward instead of repeating it.
 
-The final counters distinguish executed steps, decider evaluations and agent turns.
-A built-in Implement run can have one step, zero decider evaluations and many agent
-turns. Core phase durations/attempts are shown when recorded; per-phase costs are
-unavailable because provider usage is attributed to loop steps. Valid full test
-receipts are reused until their inputs change; each phase does not need another
-identical full-suite execution.
+## Attempts
 
-## Resume the original execution
+Each time you continue, the run becomes a new attempt of the same work. The page shows which one you are looking at and lets you open the others; only the latest counts as pending.
 
-Saved runs retain their original workflow, repository scope and delivery context. Answer a pending question or approve the displayed operation explicitly. For an interrupted write, inspect the worktree diff first, then select the exact attempts to recover. The node and scope distinguish separate branches that visited the same step. Resuming keeps the existing execution and its accounting.
+When Specrails knows how to fix a failure, it continues once by itself and says so. It never does this for credentials, spend or usage limits, or a run you stopped. Turn it off in **Settings ▸ AI providers ▸ Continue failed runs**.
 
-Cancellation acknowledgement means the request was recorded; wait for the execution to settle before starting competing work. Steering receipts distinguish an accepted instruction from one consumed by a later agent attempt. Neither receipt proves that the requested change was completed. Missing cost information is not zero cost.
+To repeat part of a loop, choose a finished attempt in the graph and **Repeat from here**.
 
-## After a workflow restart
+## Saved runs
 
-After a crash, resume the saved workflow with its original configuration and repositories. An interrupted write requires selecting the exact attempt after inspecting the worktree diff. Completed steps are reused. A provider call whose response was lost remains counted as interrupted with unknown usage; it is never reported as free. If the original delivery cannot be proven from saved records, recovery shows an error and preserves the worktree.
+Open **Saved runs** on the **Jobs** page to continue a run after the app closed or crashed. If a step was interrupted while changing files, look at its changes first and choose which steps to continue. Completed steps are not repeated.
 
-When a decision step pauses for a question, resuming reuses its saved decision and sends the human answer to the following step. It does not call the model again for that same decision. A paused prompt can need another model turn to act on your answer.
+Runs are kept indefinitely. To delete old ones, open **History retention**, set the days, save, and use **Preview cleanup** before **Delete expired history**. Active runs and pending deliveries are never deleted. The job log and costs always stay.
 
-## History retention
+## Compare and report
 
-Saved runs are kept indefinitely by default. In **Saved runs → History retention**, a project can keep them for 1 to 3650 days instead. Nothing is deleted in the background: save the policy, choose **Preview cleanup** and review each run and its reason before **Delete expired history**. A run stays protected while it is active, waiting for your answer or approval, has an interrupted write, has an open delivery or a fork that still depends on it. Only runtime history under the project's Specrails storage is removed; your repository, worktrees, job log and cost records remain. An expired run shows as **Expired** and can no longer be resumed or forked. Core versions still used by a surviving run are always kept.
+In **Jobs**, **Compare 2 jobs** shows two runs side by side. To report a problem, see [diagnostics](../settings/3-pipeline-telemetry-and-diagnostics.md).

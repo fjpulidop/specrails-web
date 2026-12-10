@@ -1,22 +1,33 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ein angenehmes Theme wählen
+# Ein Theme wählen {#themes}
 
-Unter **Einstellungen ▸ Darstellung** wählen Sie ein Theme und passen den Arbeitsbereich an Ihre Arbeitsweise an. Änderungen gelten sofort, werden auf diesem Rechner gespeichert und ändern nie den Zustand von Projekten oder Ausführungen.
+Öffne **Einstellungen ▸ Darstellung**, um zu wählen, wie Specrails aussieht. Ein Theme gilt sofort für jedes Projekt und wird auf diesem Computer gemerkt.
 
 ## Ein Theme auswählen
 
-Specrails enthält sieben Themes: Specrails, Dracula, Aurora Light, Obsidian Dark, Galaxy, Graphite und Code Rain. Die Wahl gilt für jedes Projekt, einschließlich Terminal, Analytics-Diagrammen und Syntaxhervorhebung.
+| Theme | Aussehen |
+| --- | --- |
+| **Graphite** | Neutrales Dunkel, Farbe nur dort, wo sie etwas bedeutet |
+| **Graphite Light** | Dasselbe auf Weiß |
+| **Dracula** | Dunkles Violett mit lebhaften Akzenten |
+| **Aurora Light** | Tinte auf warmem Papier |
+| **Obsidian Dark** | Fast Schwarz mit einem violetten Akzent |
+| **Code Rain** | Mint auf grünlich getöntem Schwarz |
+| **Specrails** | Tiefes Marineblau mit Cyan-Akzenten |
+| **Galaxy** | Tiefes Weltraumblau |
 
-Prüfen Sie Unterhaltungstext, Code, Diffs und Statusanzeigen im gewählten Theme. Verlassen Sie sich bei der Deutung einer Ausführung nicht allein auf Farben: Lesen Sie auch den Status, das Symbol oder die barrierefreie Beschriftung.
+Das Theme färbt auch das Terminal, die Diagramme und den Code. Seiten, die du im eingebauten Browser öffnest, behalten ihre eigenen Farben.
 
-Browserinhalte können das eigene Theme der Website verwenden; eine Änderung in Specrails gestaltet die getestete Seite also nicht unbedingt um. Ein Screenshot hält den sichtbaren Zustand der Seite zum Zeitpunkt der Aufnahme fest.
+## Hell oder dunkel mit deinem Computer
 
-## Dichte, Bewegung und Fokus anpassen
+Eine neue Installation nutzt Graphite und wird mit deinem Betriebssystem hell oder dunkel. Bei jedem der beiden Graphite-Themes:
 
-- **Dichte**: **Komfortabel** lässt Karten und Zeilen großzügig; **Kompakt** zeigt mehr Specs und Zeilen auf dem Bildschirm. **Auch für das Board verwenden** lässt ein Board mit eigener gespeicherter Anordnung wieder dieser Einstellung folgen.
-- **Bewegung reduzieren**: **System folgen** richtet sich nach Ihrem Betriebssystem, **Reduzieren** schaltet Animationen in Specrails ab und **Volle Bewegung** animiert auch dann, wenn das System um weniger bittet.
-- Jedes Steuerelement zeigt bei Tastaturbedienung einen sichtbaren Fokusrahmen. Fokussieren Sie auf dem Board eine Spec-Karte und drücken Sie **M**, um sie ohne Ziehen in einen Status oder auf eine Rail zu verschieben.
-- Änderungen an Läufen (gestartet, braucht Sie, fehlgeschlagen, abgeschlossen, Review bereit) werden Screenreadern für das Projekt, das Sie gerade ansehen, höflich angesagt.
+- **Dem System folgen** unter **Einstellungen ▸ Darstellung** richtet sich nach deinem Computer.
+- Die Schaltfläche mit Sonne oder Mond in der Titelleiste wechselt zwischen hell und dunkel und merkt sich deine Wahl.
 
-Die Website hat eigene Einstellungen für Theme und Sprache, unabhängig von den Einstellungen der Desktop-Anwendung.
+Bei jedem anderen Theme ist diese Schaltfläche ausgeblendet. Um zurückzugehen, wähle wieder ein Graphite-Theme.
+
+## Dichte und Bewegung
+
+Am selben Ort kannst du mehr auf den Bildschirm bringen oder Animationen ausschalten. Siehe [Barrierefreiheit](8-accessibility.md).

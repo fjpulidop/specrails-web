@@ -1,22 +1,33 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Scegliere un tema confortevole
+# Scegliere un tema {#themes}
 
-Usa **Impostazioni ▸ Aspetto** per scegliere un tema e adattare lo spazio di lavoro al tuo modo di lavorare. Le modifiche si applicano subito, vengono salvate su questo computer e non cambiano mai lo stato del progetto o dell’esecuzione.
+Apri **Impostazioni ▸ Aspetto** per scegliere l’aspetto di Specrails. Un tema si applica subito, a ogni progetto, e viene ricordato su questo computer.
 
-## Scegli un tema
+## Scegliere un tema
 
-Specrails include sette temi: Specrails, Dracula, Aurora Light, Obsidian Dark, Galaxy, Graphite e Code Rain. La scelta vale per tutti i progetti, compresi il terminale, i grafici di Analytics e l’evidenziazione del codice.
+| Tema | Aspetto |
+| --- | --- |
+| **Graphite** | Scuro neutro, con il colore solo dove ha un significato |
+| **Graphite Light** | Lo stesso su bianco |
+| **Dracula** | Viola scuro con accenti vivaci |
+| **Aurora Light** | Inchiostro su carta calda |
+| **Obsidian Dark** | Quasi nero con un solo accento viola |
+| **Code Rain** | Menta su nero con una sfumatura verde |
+| **Specrails** | Blu notte profondo con accenti ciano |
+| **Galaxy** | Blu dello spazio profondo |
 
-Esamina testo della conversazione, codice, diff e indicatori di stato nel tema selezionato. Non affidarti solo al colore per interpretare un’esecuzione: leggi anche lo stato, l’icona o l’etichetta accessibile.
+Il tema colora anche il terminale, i grafici e il codice. Le pagine che apri nel browser integrato mantengono i propri colori.
 
-Il contenuto del browser può usare il tema del proprio sito web, quindi cambiare tema in Specrails non modifica necessariamente lo stile della pagina che stai testando. Uno screenshot registra lo stato visibile della pagina al momento della cattura.
+## Chiaro o scuro in base al computer
 
-## Regola densità, movimento e focus
+Una nuova installazione usa Graphite e passa da chiaro a scuro insieme al tuo sistema operativo. Con uno dei due temi Graphite:
 
-- **Densità**: **Comoda** lascia spazio a schede e righe; **Compatta** fa entrare più spec e righe sullo schermo. **Usala anche per la bacheca** fa sì che una bacheca con un proprio layout salvato torni a seguirla.
-- **Riduci movimento**: **Segui il sistema** rispetta il tuo sistema operativo, **Riduci** disattiva le animazioni dentro Specrails e **Movimento completo** anima anche quando il sistema ne chiede meno.
-- Ogni controllo mostra un anello di focus visibile quando usi la tastiera. Sul board, dai il focus a una scheda di spec e premi **M** per spostarla in uno stato o in un rail senza trascinarla.
-- I cambiamenti delle esecuzioni (avviata, richiede il tuo intervento, fallita, terminata, revisione pronta) vengono annunciati in modo non invasivo agli screen reader per il progetto che stai guardando.
+- **Segui il sistema** in **Impostazioni ▸ Aspetto** segue il tuo computer.
+- Il pulsante con il sole o la luna nella barra del titolo passa da chiaro a scuro e ricorda la tua scelta.
 
-Il sito web ha i propri controlli di tema e lingua, indipendenti dalle preferenze dell’applicazione desktop.
+Con qualsiasi altro tema, quel pulsante è nascosto. Per tornare indietro, scegli di nuovo un tema Graphite.
+
+## Densità e movimento
+
+Nello stesso posto puoi far entrare più cose sullo schermo o disattivare le animazioni. Vedi l’[accessibilità](8-accessibility.md).

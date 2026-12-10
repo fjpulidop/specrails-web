@@ -1,23 +1,54 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Wissen, was Sie sichern müssen
+# Wissen, was du sichern musst
 
-Ihre Repositories und die lokalen Daten von Specrails sind unterschiedliche Teile des Arbeitsbereichs. Sichern Sie beide, wenn Sie Ihre Arbeit schützen oder umziehen.
+Dein Code und die eigenen Aufzeichnungen von Specrails liegen an verschiedenen Orten. Git schützt deinen Code. Deine Specs schützt es nicht, sichere also beides.
 
-## Beide Ebenen behalten
+## Wo alles liegt
 
-Quelldateien bleiben in den Ordnern, die Sie registriert haben. Specs, Runtime-Artefakte, Worktrees und Projektverlauf können eigene verwaltete Speicherorte haben. Das Standard-Datenverzeichnis von Specrails ist `~/.specrails`; eine ausdrückliche Umgebungskonfiguration kann es ändern. **Einstellungen ▸ Info** zeigt den genauen Speicherort der Datenbank. Specrails schreibt die `.gitignore` Ihres Repositorys nicht um und verteilt keine eigenen Dateien darin; die bewusste Ausnahme sind Ihre OpenSpec-Specs, die im Repository unter `openspec/` liegen, damit sie mit dem Code versioniert und geprüft werden.
+| Was | Wo | In Git? |
+| --- | --- | --- |
+| Dein Code | Die Ordner, die du hinzugefügt hast | Ja |
+| Die schriftliche Aufzeichnung, was jede Änderung leisten muss (OpenSpec) | `openspec/` in deinem Repository | Ja, wenn du es committest |
+| Dein Backlog: jede Spec mit Status und Labels | `~/.specrails/projects` | Nein |
+| Agentenprofile, eigene Agenten und Lauf-Verlauf | `~/.specrails/projects` | Nein |
+| Missionen und App-Einstellungen | `~/.specrails` | Nein |
 
-Ein logisches Projekt mit mehreren Repositories behält einen Backlog und eine Integrationsidentität, während die einzelnen Repository-Mitgliedschaften getrennt bleiben. Ein hinzugefügter Ordner importiert nicht den Verlauf eines anderen Projekts.
+Specrails ändert deine `.gitignore` nicht und lässt keine eigenen Dateien in deinem Repository zurück.
 
-## Speicherplatz von aufbewahrten Worktrees zurückgewinnen
+> **Wenn du `~/.specrails/projects` löschst, löschst du deine Specs und Profile.** Git hat keine Kopie davon.
 
-Jeder Rail-Lauf arbeitet in einem eigenen Git-Worktree. Ist ein Lauf abgeschlossen, entfernt Specrails diesen Worktree nur, wenn es belegen kann, dass nichts verloren ginge; andernfalls bewahrt es ihn auf. **Einstellungen ▸ Speicher** listet die aufbewahrten Worktrees aller Projekte mit ihrer Größe, ihrer Leerlaufzeit und dem, was beim Entfernen verloren ginge. Wählen Sie die aus, die als verlustfrei markiert sind, und wählen Sie **Entfernen**; Branches bleiben erhalten, es sei denn, Sie lassen zusätzlich die löschen, die nichts Neues enthalten. Worktrees mit nicht committeten Änderungen oder Dateien, die nur dort existieren, lassen sich nicht auswählen.
+## Ein Backup machen
 
-Dateien, die Specrails dem Worktree eines Laufs hinzufügt, gelangen nie in den Pull Request. Wurde eine davon während des Laufs geändert, wird sie beiseitegelegt statt gelöscht, und **Außerhalb eines PR aufbewahrte Dateien** im selben Bereich listet diese Ordner auf, damit Sie sie prüfen oder löschen können.
+1. Beende Specrails, damit nichts geschrieben wird.
+2. Kopiere den ganzen Ordner `~/.specrails` an einen sicheren Ort. **Einstellungen ▸ Info** zeigt den genauen Speicherort der Datenbank.
 
-## Bewusst verschieben oder entfernen
+Zum Wiederherstellen beende Specrails und lege den Ordner zurück. Behalte die ursprüngliche Kopie, bis du deine Projekte geprüft hast. Lösche den Ordner nicht, um einen Startfehler zu beheben: [Melde das Problem](9-server-recovery-and-problem-reports.md) stattdessen.
 
-Prüfen Sie vor dem Verschieben eines Repositorys oder dem Löschen eines Projekts ausstehende Läufe, Lieferreferenzen und den gespeicherten Prozessverlauf. Das Entfernen einer Mitgliedschaft darf Ihre Quellordner nicht stillschweigend löschen, das Löschen von Anwendungsdaten kann jedoch deren Verlauf entfernen.
+## Bevor du ein Projekt entfernst
 
-Beenden Sie die betreffenden App-Prozesse, bevor Sie eine Datenbanksicherung von Hand wiederherstellen. Bewahren Sie die ursprüngliche Sicherung auf, bis die wiederhergestellten Projekte und Pfade geprüft sind. Beheben Sie einen Startfehler nicht, indem Sie das Datenverzeichnis löschen, ohne zu verstehen, welche Daten es enthält.
+Ein Projekt aus Specrails zu entfernen löscht nie deinen Code, aber es **löscht die Specs, Profile und den Verlauf des Projekts**. Den Ordner erneut hinzuzufügen bringt sie nicht zurück. Mach vorher ein Backup, wenn du sie vielleicht brauchst.
+
+## Speicherplatz von behaltenen Worktrees zurückholen {#retained-worktrees}
+
+Jeder Rail-Lauf arbeitet in seinem eigenen Git-Worktree, einer getrennten Kopie deines Codes. Ist der Lauf abgeschlossen, entfernt Specrails diese Kopie, wenn nichts verloren ginge. Sonst behält es sie.
+
+**Einstellungen ▸ Speicher ▸ Auf der Festplatte behaltene Run-Worktrees** listet sie für jedes Projekt auf, mit ihrer Größe, wie lange sie ungenutzt sind und warum sie behalten wurden:
+
+1. Wähle die mit **Nichts zu verlieren** markierten aus oder wähle **Alle ohne Verlust auswählen**.
+2. Wähle **Entfernen**. Branches bleiben erhalten, es sei denn, du wählst auch **Auch Branches löschen, die nichts Neues enthalten**.
+
+Einen Worktree mit nicht committeten Änderungen oder mit Dateien, die nur dort existieren, kannst du nicht auswählen.
+
+**Außerhalb eines PR aufbewahrte Dateien** am selben Ort listet Dateien, die Specrails nach einem Lauf nicht als seine eigenen bestätigen konnte. Es legt sie beiseite, statt sie zu löschen. Sieh sie dir an und lösche die, die du nicht brauchst.
+
+## Eine Einstellung finden
+
+Drücke **Cmd+K** (**Ctrl+K**) und tippe `/`, um jede Einstellung zu durchsuchen. Das sind die, die keine andere Seite erklärt:
+
+- **Einstellungen ▸ KI-Anbieter ▸ Missions-Agent**: deine eigenen Anweisungen für jede Mission, ob Agenten öffentliche GitHub-Repositorys nutzen dürfen und wohin sie sie klonen.
+- **Einstellungen ▸ KI-Anbieter ▸ Fehlgeschlagene Läufe fortsetzen**: ob Specrails nach einem Fehler, den es beheben kann, einmal von selbst einen neuen Versuch macht.
+- **Einstellungen ▸ KI-Anbieter ▸ Gemerkte Installationen**: die Tools, die du Läufen auf deinem Computer installieren lässt. Widerrufe eines, um wieder gefragt zu werden.
+- **Einstellungen ▸ KI-Anbieter ▸ Konnektoren in Missionen**: welche Konnektoren deiner Anbieter Missionen nutzen dürfen.
+- **Einstellungen ▸ Code ▸ Editor**: der Editor, den die Schaltfläche „In … öffnen“ nutzt.
+- **Einstellungen ▸ Webhooks**: eine Nachricht an ein Tool wie Slack oder Zapier senden, wenn ein Job abgeschlossen wird oder fehlschlägt oder ein Tageslimit überschritten wird. Füge die Adresse hinzu, wähle die Ereignisse und probiere es mit **Test-Ping senden**. Mit einem Signaturgeheimnis kann der Empfänger prüfen, dass eine Nachricht von dir kommt.

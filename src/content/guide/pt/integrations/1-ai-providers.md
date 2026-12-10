@@ -1,25 +1,44 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ligar um fornecedor de IA
+# Ligar um fornecedor de IA {#ai-providers}
 
-O Specrails coordena uma CLI de programação que instala e em que inicia sessão (Claude Code, Codex CLI, Gemini CLI ou Kimi Code) ou um motor local compatível com OpenAI que ligue. A instalação do fornecedor, o acesso à conta e a faturação dos modelos continuam separados da aplicação.
+O Specrails funciona com a IA que já tem: uma CLI de programação com sessão iniciada no seu computador, como o Claude Code ou o Codex, ou um modelo que você mesmo execute. A sua conta no fornecedor e a respetiva faturação continuam a ser suas.
 
-## Ligar e verificar
+## Ligar uma CLI
 
-Instale a CLI pretendida seguindo as instruções oficiais e inicie sessão com a conta que tenciona usar. O Specrails deteta as CLIs instaladas; verifique a sua disponibilidade em **Definições ▸ Fornecedores de IA** e depois selecione um modelo e definições suportados para a missão ou o rail.
+1. Instale a CLI com as instruções oficiais e inicie sessão com a conta que quer usar.
+2. Abra **Definições ▸ Fornecedores de IA**. O Specrails encontra as CLIs deste computador e mostra se cada uma tem sessão iniciada.
+3. Escolha o fornecedor e o modelo numa missão ou num rail.
 
-Uma verificação de deteção bem-sucedida não garante quota nem disponibilidade de rede para a chamada seguinte. Resolva os erros de autenticação e de compatibilidade antes de repetir uma implementação.
+Ter a sessão iniciada não garante quota para a chamada seguinte. Se uma chamada falhar por causa da sessão ou de uma versão antiga, resolva isso antes de lançar mais trabalho.
+
+## Ver quanto resta do seu plano
+
+A barra de estado mostra um pequeno anel por fornecedor, que se vai enchendo à medida que usa a subscrição. Clique nele para ver todas as janelas de utilização e quando cada uma reinicia. **Definições ▸ Utilização de subscrições** mostra o mesmo com mais detalhe. Os valores incluem o que usa fora do Specrails.
 
 ## Adicionar um motor local
 
-Para trabalhar com um modelo alojado por si, abra **Definições ▸ Fornecedores de IA**, escolha **Mostrar ligações a fornecedores** e **Adicionar motor local**. Introduza um id e o URL base compatível com OpenAI do servidor (por exemplo `http://127.0.0.1:11434/v1`). Se o servidor precisar de uma chave, introduza apenas o **nome** da variável de ambiente que a contém: o Specrails nunca guarda a chave. **Testar ligação** lista os modelos que o servidor oferece; escolha um por omissão e guarde. O motor fica disponível de imediato nos rails, em Adicionar Spec, nas missões e no chat.
+Um motor local é qualquer servidor com um endpoint compatível com a OpenAI, como o Ollama, o llama.cpp, o LM Studio ou o vLLM.
 
-Defina a **Janela de contexto** com o tamanho real do seu servidor; as missões precisam de uma grande (64k tokens ou mais). Os modelos pequenos (7–14B) funcionam melhor com o loop de agente compacto que a predefinição para modelos pequenos seleciona. Os tokens são registados, mas o custo fica desconhecido a menos que introduza tarifas, e nesse caso é assinalado como estimado. Os motores locais não suportam perfis de agentes, papéis personalizados nem anexos. A qualidade depende do modelo: experimente uma sessão Explore antes de confiar uma implementação completa a um modelo novo.
+1. Em **Definições ▸ Fornecedores de IA**, escolha **Mostrar ligações a fornecedores** e depois **Adicionar motor local**.
+2. Introduza um id e o **URL base da API**, por exemplo `http://127.0.0.1:11434/v1`.
+3. Se o servidor precisar de uma chave, introduza o **nome** da variável de ambiente que a contém. O Specrails nunca guarda a chave.
+4. Prima **Testar ligação**. Lista os modelos que o servidor oferece.
+5. Escolha um **Modelo predefinido** e guarde.
 
-Uma aplicação aberta a partir da Dock, do Finder ou do menu Iniciar não herda as variáveis exportadas da sua shell. Se o cartão indicar que a variável não está definida no processo da aplicação, defina-a ao nível do sistema ou inicie a aplicação a partir de um terminal que a tenha.
+O motor fica então disponível nos rails, em Adicionar Spec e nas missões.
 
-## Compreender a fronteira
+- A **Janela de contexto (tokens)** tem de corresponder ao tamanho real do seu servidor. As missões precisam de uma grande: 64k tokens ou mais.
+- O **Loop do agente** é **Compacto** para modelos pequenos (abaixo de cerca de 30B) ou **Livre** para modelos fortes. **Recomendado para modelos pequenos** aplica as opções que funcionam melhor com modelos de 7 a 14B.
+- O custo fica desconhecido, a menos que introduza **Tarifas**; nesse caso é assinalado como estimado.
+- Os perfis de agentes, os papéis personalizados e os anexos não funcionam com motores locais.
 
-A aplicação guarda os registos do projeto localmente, mas os pedidos aos modelos e as integrações configuradas podem enviar contexto para fora da sua máquina. Escolha as referências e os anexos que fornece tendo isso em conta.
+A qualidade depende do modelo. Experimente numa sessão Explorar antes de lhe dar uma implementação inteira.
 
-As capacidades diferem: controlos de raciocínio, respostas estruturadas, subagentes e orientação durante o turno ativo não são intercambiáveis entre fornecedores. Consulte as [definições de execução do fornecedor](/docs/pipeline-picking-an-engine-per-rail), a [orientação](/docs/missions-steering-and-receipts) e os [subagentes e conectores nas missões](/docs/integrations-agent-chat).
+Se a app disser que a variável não está definida, é porque uma app aberta a partir do Dock, do Finder ou do menu Iniciar não vê as variáveis da sua shell. Defina-a para todo o sistema ou inicie o Specrails a partir de um terminal que a tenha.
+
+## O que sai do seu computador
+
+O Specrails guarda os seus registos no seu computador. O fornecedor que escolher recebe as mensagens, os ficheiros e as referências de que um pedido precisa. Um motor local recebe-os no seu próprio servidor.
+
+Os fornecedores diferem no que suportam, como o esforço de raciocínio ou a orientação de uma resposta em curso. Veja [escolher um motor por rail](../pipeline/4-picking-an-engine-per-rail.md) e [conectores e subagentes nas missões](6-agent-chat.md).

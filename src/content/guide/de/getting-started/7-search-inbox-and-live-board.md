@@ -2,34 +2,50 @@
 
 # Suche, Posteingang und Live-Board
 
-Drei Orte helfen Ihnen, mehrere Projekte gleichzeitig im Blick zu behalten: Die Befehlspalette findet Dinge und führt Aktionen aus, der Posteingang **Offen** listet auf, was auf Sie wartet, und das Live-Board zeigt jeden Lauf in einer Ansicht.
+Drei Orte helfen dir, mehrere Projekte gleichzeitig im Blick zu behalten: Die Befehlspalette findet Dinge und führt Aktionen aus, die Liste **Offen** zeigt, was auf dich wartet, und das Live-Board zeigt jeden Lauf in einer Ansicht.
 
 ## Mit ⌘K suchen und handeln
 
-Drücken Sie **Cmd+K** (**Strg+K** unter Windows und Linux). Bei leerem Feld listet **Weitermachen** Ihre letzten Missionen und Jobs auf; **Cmd/Strg+1** bis **6** öffnet einen davon direkt. Tippen Sie, um Missionen, Projekte, Specs und letzte Jobs zu durchsuchen, oder beginnen Sie mit einem Präfix, um eine einzelne Quelle zu durchsuchen:
+Drücke **Cmd+K** (**Ctrl+K** unter Windows und Linux). Bei leerem Feld listet **Weitermachen** deine jüngsten Missionen und Jobs; **Cmd/Ctrl+1** bis **6** öffnet eine direkt. Tippe, um Missionen, Projekte, Specs und letzte Jobs zu durchsuchen, oder beginne mit einem Präfix, um nur eine Quelle zu durchsuchen:
 
 | Präfix | Durchsucht |
 | --- | --- |
 | `#` | Specs des geöffneten Projekts; `#12` findet Spec 12 |
-| `@` | Missionen, nach Titel und Inhalt der Unterhaltung |
-| `/` | Desktop- und Projekteinstellungen, geöffnet am richtigen Abschnitt |
+| `@` | Missionen, nach Titel und Gesprächsinhalt |
+| `/` | Desktop- und Projekteinstellungen, direkt am richtigen Block geöffnet |
 | `f:` | Dateien des geöffneten Projekts |
 | `log:` | Einen kompakten Index der Job-Logs: Befehle, Loop-Namen, Phasen und Fehlerdiagnosen |
-| `?` | Seiten und Überschriften dieser Anleitung |
+| `?` | Die Seiten und Überschriften dieses Leitfadens |
 | `>` | Aktionen: neue Spec, eine Spec starten oder verschieben, ihr Review öffnen, einen Intent übergeben oder pausieren, Theme oder Modus wechseln, einen Loop ausführen, rückgängig machen und mehr |
 
-Die Suche ignoriert Groß- und Kleinschreibung sowie Akzente. Aktionen erscheinen nur dort, wo sie funktionieren, und jede zeigt ihr Tastaturkürzel.
+Die Suche ignoriert Groß- und Kleinschreibung sowie Akzente. Aktionen erscheinen nur dort, wo sie funktionieren, und jede zeigt ihr Tastenkürzel.
 
-## Den Posteingang beantworten
+## Den Posteingang beantworten {#inbox}
 
-Die Schaltfläche **Offen** in der Titelleiste (**Cmd+Shift+I**, unter Windows und Linux **Strg+Alt+I**) öffnet den Posteingang **Offen**: Reviews, die auf Ihre Entscheidung warten, Fragen, auf deren Antwort ein Agent wartet, fehlgeschlagene oder blockierte Läufe, Läufe, die an einem Budgetlimit pausieren, Jira-Updates, die sich nicht synchronisieren ließen, pausierte Meilensteine und Missionskarten, die auf Ihre Entscheidung warten, nach Projekt gruppiert.
+Die Schaltfläche **Offen** in der Titelleiste (**Cmd+Shift+I**, unter Windows und Linux **Ctrl+Alt+I**) öffnet die Liste **Offen**: Reviews, über die du entscheiden kannst, Fragen, auf die ein Agent wartet, fehlgeschlagene oder blockierte Läufe, Läufe, die an einem Ausgabenlimit pausiert sind, Jira-Updates, die sich nicht synchronisieren ließen, pausierte Meilensteine und Missionskarten, die auf deine Entscheidung warten, nach Projekt gruppiert.
 
-Jede Zeile hat eine Hauptschaltfläche, etwa **Review öffnen**, **Antworten**, **Fortsetzen**, **Erneut versuchen** oder **Limit erhöhen**. **Weitere Aktionen** bietet **1 Stunde zurückstellen**, **Bis morgen zurückstellen**, **Erledigt**, **Als gelesen markieren** oder **Als ungelesen markieren** sowie das Stummschalten des Projekts. Ein zurückgestellter oder erledigter Eintrag kommt von selbst zurück, wenn sich sein Zustand ändert.
+Jede Zeile hat eine Hauptschaltfläche, zum Beispiel **Review öffnen**, **Antworten**, **Fortsetzen**, **Erneut versuchen** oder **Limit erhöhen**. **Weitere Aktionen** bietet **1 Stunde zurückstellen**, **Bis morgen zurückstellen**, **Fertig**, **Als gelesen markieren** oder **Als ungelesen markieren** sowie das Stummschalten des Projekts. Ein zurückgestellter oder erledigter Eintrag kommt von selbst wieder, wenn sich sein Zustand ändert.
 
-## Jeden Lauf im Live-Board verfolgen
+## Jeden Lauf auf dem Live-Board verfolgen {#live-board}
 
-Öffnen Sie das **Live-Board** über die Titelleiste oder mit **Cmd+Shift+B** (**Strg+Shift+B**). **Nach Status** zeigt **Offen** (dieselben Einträge und dieselbe Anzahl wie der Posteingang), **In Arbeit** und **Heute erledigt**; **Nach Mission** gruppiert Läufe unter der Mission, die sie gestartet hat. Jede Karte zeigt Zustand, Schritt, Engine, verstrichene Zeit, Kosten, sofern bekannt, und dieselbe Hauptaktion wie der Posteingang. Filtern Sie nach Projekt, Art oder Engine. In der nativen App öffnet sich das Board in einem eigenen Fenster, sodass Sie es auf einem zweiten Bildschirm offen halten können.
+Öffne das **Live-Board** über die Titelleiste oder mit **Cmd+Shift+B** (**Ctrl+Shift+B**). **Nach Status** zeigt **Erfordert Aufmerksamkeit** (dieselben Einträge und dieselbe Zahl wie in der Liste Offen), **In Arbeit** und **Heute erledigt**; **Nach Mission** gruppiert Läufe unter der Mission, die sie gestartet hat. Jede Karte zeigt Zustand, Schritt, Engine, verstrichene Zeit, die Kosten, wenn bekannt, und dieselbe Hauptaktion wie die Liste Offen. Die Kosten eines Laufs sind mit **~** markiert, wenn sie geschätzt sind. Filtere nach Projekt, Art oder Engine. In der nativen App öffnet sich das Board in einem eigenen Fenster, sodass du es auf einem zweiten Bildschirm lassen kannst.
 
-## Benachrichtigungen wählen
+## Deine Benachrichtigungen wählen {#attention}
 
-Specrails benachrichtigt Sie, wenn etwas Sie braucht: eine Frage oder Missionsantwort, ein fertiges Review, ein fehlgeschlagener, blockierter oder hängender Lauf, ein Budgetlimit oder ein abgeschlossener Job. Sind Sie nicht in der App, erhalten Sie eine Systembenachrichtigung; an anderer Stelle in der App einen kleinen Toast; sehen Sie es sich bereits an, nichts. Wählen Sie Kategorien, einen Ton, das Dock-Badge oder schalten Sie ein Projekt stumm unter **Einstellungen ▸ Benachrichtigungen**.
+Specrails sagt dir Bescheid, wenn etwas dich braucht. Wie, hängt davon ab, wo du bist:
+
+- **Außerhalb der App**: eine Systembenachrichtigung.
+- **In der App, an anderer Stelle**: ein kleiner Toast.
+- **Du schaust schon hin**: nichts. Eine Ausnahme ist ein Lauf, der stehen geblieben ist: Er benachrichtigt dich immer.
+
+Unter **Einstellungen ▸ Benachrichtigungen** schaltet **Benachrichtige mich** alles ein oder aus. Unter **Benachrichtige mich bei** wählst du, wovon du hörst:
+
+| Kategorie | Du hörst davon, wenn |
+| --- | --- |
+| **Fragen und Antworten** | Ein Agent auf deine Antwort wartet oder eine Mission geantwortet hat |
+| **Bereite Reviews** | Eine Lieferung oder ein Pull Request auf deine Entscheidung wartet |
+| **Fehler** | Ein Lauf fehlgeschlagen ist, blockiert wurde oder nicht mehr vorankommt |
+| **Ausgabenlimits** | Ein Lauf an einem Ausgabenlimit oder am Nutzungslimit des Anbieters pausiert hat |
+| **Fertige Jobs** | Ein Job abgeschlossen wurde, während du nicht in der App warst |
+
+Du kannst auch einen Ton hinzufügen, das **Dock-Badge** ausblenden (wie viele Einträge in Offen du noch nicht gesehen hast) oder ein Projekt ausschalten. Einträge eines stummgeschalteten Projekts erscheinen weiterhin in der Liste Offen.

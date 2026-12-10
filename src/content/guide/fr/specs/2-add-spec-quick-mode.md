@@ -2,20 +2,25 @@
 
 # Créer une spec avec Quick ou Raw
 
-**Intent** est le premier mode, celui par défaut, d’Ajouter une spec : décrivez le problème et appuyez sur **Écrire l’intent et une spec**, et une seule passe rédige l’[intent](/docs/missions-intent-mode) et la spec qui en découle. Quick, Explore et Raw restent disponibles lorsque vous préférez une autre voie.
+Quick transforme une demande claire en spec que vous pouvez relire. Raw enregistre exactement ce que vous écrivez, sans IA. Si vous connaissez le problème mais pas la solution, utilisez [Intent](../missions/6-intent-mode.md), le mode dans lequel **Nouvelle spec** s'ouvre.
 
-Quick transforme une demande ciblée en un brouillon que vous pouvez examiner. Raw vous permet de saisir directement la spécification, sans appel à un modèle de rédaction.
+## Quick : laisser l'IA l'écrire
 
-## Partir d’un résultat observable
+1. Cliquez sur **Nouvelle spec** et choisissez **Quick**.
+2. Dites qui a besoin du changement, ce qui doit se passer et comment vous le vérifierez. Joignez des maquettes ou des documents, ou utilisez **Depuis un site web** pour capturer une partie d'une page web.
+3. Dans un projet à plusieurs dépôts, choisissez ceux qu'il modifie.
+4. Appuyez sur **Générer la spec**. Un message indique la durée ; **Voir** ouvre la spec quand elle est prête.
 
-Ouvrez Ajouter une spec dans le projet actif. En mode Quick, décrivez qui a besoin du changement, ce qui doit se passer et comment vous le vérifierez. Ajoutez les contraintes pertinentes et choisissez les dépôts cibles. Envoyez la demande et attendez le brouillon ; un petit toast affiche le temps écoulé et propose **Voir** quand il est prêt.
+La ligne **Contexte :** indique quelle part de votre projet l'IA lit avant d'écrire. Ouvrez-la pour déplacer le [curseur de contexte](3-add-spec-explore-mode.md#context-scope) : plus de contexte prend plus de temps et coûte plus cher, mais la spec s'accorde mieux à votre code.
 
-Par défaut, Quick rédige à partir de votre seule description. Le curseur de contexte lui permet de lire d’abord vos specs existantes, vos specs OpenSpec ou tout le code ; c’est plus long, mais la spec s’appuie alors sur le vrai code. Joignez des maquettes ou des briefs quand ils aident. **Enrichir avec le Contract Layer** ajoute des noms exacts, des formes de données, des invariants et les fichiers à toucher ; l’option est désactivée par défaut et mémorisée par projet.
+À l'intérieur, **Réglages fins** contient **Enrichir avec le Contract Layer**, qui ajoute les noms, les données et les fichiers exacts que le changement doit utiliser. Voir [le Contract Layer](4-drafts-and-contract-layer.md).
 
-Vérifiez son titre, sa description, ses critères d’acceptation et son périmètre de dépôts. Corrigez les hypothèses inventées avant d’enregistrer. Les erreurs de génération laissent une action pour réessayer ; ce ne sont pas des enregistrements réussis.
+Lisez le résultat avant de le lancer. Corrigez tout ce que l'IA a supposé.
 
-## Séparer la création de l’exécution
+## Raw : l'écrire vous-même
 
-Enregistrer ajoute la spec au backlog partagé. Lancer une implémentation est une action distincte, qui sélectionne le loop et les paramètres d’exécution. Le périmètre enregistré devient la référence de l’exécution.
+Choisissez **Raw**, écrivez ou collez la spec, définissez le titre, la priorité et les labels, puis appuyez sur **Créer**. Aucune IA ne s'exécute. Vous pouvez ajouter un intent plus tard depuis la spec.
 
-Si la demande comporte des choix de conception non résolus, poursuivez dans [Explore](/docs/specs-add-spec-explore-mode). Si vous disposez déjà d’un contrat convenu, collez-le dans Raw et examinez les mêmes champs.
+## Enregistrer ne lance rien
+
+La spec va dans le backlog. Pour la construire, placez-la sur [un rail](../pipeline/1-rails-and-jobs.md). S'il reste des décisions à prendre, continuez dans [Explore](3-add-spec-explore-mode.md).

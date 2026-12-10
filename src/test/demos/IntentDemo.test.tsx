@@ -1,5 +1,8 @@
+import { useEffect, type ReactNode } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import IntentDemo from "@/components/demos/IntentDemo";
+import { DemoWorldProvider, useDemoWorld, type WorldRun } from "@/components/demos/world";
+import { I18nProvider } from "@/lib/i18n";
 
 const FIRST = "Add Google sign-in and a dark mode that follows the system.";
 
@@ -12,9 +15,15 @@ function advance(ms: number, step = 50) {
   }
 }
 
+/** The "Start from a problem" starter writes the sample first message in the composer; Send sends it. */
+function sendFirst(starter = "Start from a problem", send = "Send") {
+  fireEvent.click(screen.getByRole("button", { name: starter }));
+  fireEvent.click(screen.getByRole("button", { name: send }));
+}
+
 /** Sends the suggested first message and waits for the Intent card. */
 function openIntentCard() {
-  fireEvent.click(screen.getByRole("button", { name: new RegExp(FIRST.replace(/[.]/g, "\\.")) }));
+  sendFirst();
   advance(1600);
 }
 
@@ -34,6 +43,32 @@ function startExploring() {
 
 const strip = () => screen.getByRole("region", { name: "Live runs" });
 
+/** Shows what the shared world knows about spec #142. */
+function WorldProbe() {
+  const { world } = useDemoWorld();
+  const run = world.runs[142];
+  return <output data-testid="world">{run ? `${run.state} on rail ${run.rail}` : "backlog"}</output>;
+}
+const worldSays = () => screen.getByTestId("world").textContent;
+
+/** Renders its children once the world already holds a run of spec #142 (the visitor did it earlier). */
+function Seeded({ run, children }: { run: WorldRun; children: ReactNode }) {
+  const { world, reportRun } = useDemoWorld();
+  useEffect(() => reportRun(142, run), [reportRun, run]);
+  return world.runs[142] ? <>{children}</> : null;
+}
+
+function renderSeeded(run: WorldRun) {
+  return render(
+    <DemoWorldProvider>
+      <Seeded run={run}>
+        <IntentDemo />
+      </Seeded>
+      <WorldProbe />
+    </DemoWorldProvider>,
+  );
+}
+
 describe("IntentDemo", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -45,16 +80,21 @@ describe("IntentDemo", () => {
   it("renders the mission window idle, with a labelled root and a real composer", () => {
     render(<IntentDemo />);
     expect(screen.getByRole("group", { name: /interactive demo/i })).toBeInTheDocument();
-    expect(screen.getByText("Google sign-in + system theme")).toBeInTheDocument();
+    // A mission nobody has written in yet is "New mission": its title comes with its first turn.
+    expect(screen.queryByText("Google sign-in")).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText("What's the mission?")).toBeInTheDocument();
     expect(screen.getByText("What should ship next in my-saas-app?")).toBeInTheDocument();
+    expect(screen.getByText("5 to do")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reference a spec" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run an action" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start from a problem" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     expect(screen.queryByRole("region", { name: "Live runs" })).not.toBeInTheDocument();
   });
 
   it("sends the first message, thinks, and proposes an Intent card with two readings", () => {
     render(<IntentDemo />);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(FIRST.replace(/[.]/g, "\\.")) }));
+    sendFirst();
 
     const log = screen.getByRole("log", { name: "Mission conversation" });
     expect(within(log).getByText(FIRST)).toBeInTheDocument();
@@ -197,6 +237,10 @@ describe("IntentDemo", () => {
 
     fireEvent.click(within(code).getByRole("button", { name: "Close code" }));
     expect(screen.queryByRole("region", { name: "Code" })).not.toBeInTheDocument();
+
+    // As in the app, Files lives in the right sidebar, shown from the title bar.
+    expect(screen.queryByRole("button", { name: "Files" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show right sidebar" }));
     expect(screen.getByRole("button", { name: "Files" })).toHaveAttribute("aria-pressed", "false");
 
     fireEvent.click(screen.getByRole("button", { name: "Files" }));
@@ -266,7 +310,9 @@ describe("IntentDemo", () => {
     fireEvent.click(within(card()).getByRole("button", { name: "Review" }));
     const packet = screen.getByRole("region", { name: "Your change is ready for review" });
     expect(within(packet).getByText("What you asked for")).toBeInTheDocument();
-    expect(within(packet).getByText("How it was checked")).toBeInTheDocument();
+    // Only "What you asked for" opens by itself; the rest unfolds on demand.
+    expect(within(packet).queryByText("67 files changed (+1482 / −213 lines)")).not.toBeInTheDocument();
+    fireEvent.click(within(packet).getByRole("button", { name: "How it was checked" }));
     expect(within(packet).getByText("67 files changed (+1482 / −213 lines)")).toBeInTheDocument();
     fireEvent.click(within(packet).getByRole("button", { name: "Back to the board" }));
     expect(screen.queryByRole("region", { name: "Your change is ready for review" })).not.toBeInTheDocument();
@@ -274,14 +320,14 @@ describe("IntentDemo", () => {
     // Folded, the strip keeps Create PR one click away: it opens the card to confirm there.
     fireEvent.click(within(strip()).getByRole("button", { name: "Create PR" }));
     fireEvent.click(within(card()).getByRole("button", { name: "Create PR" }));
-    expect(within(card()).getByText("#58")).toBeInTheDocument();
+    expect(within(card()).getByText("#214")).toBeInTheDocument();
     expect(within(card()).getByRole("button", { name: "Publish" })).toBeInTheDocument();
     expect(within(strip()).getByText("Draft PR ready to publish")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /In review: PR #58/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /In review: PR #214/ })).toBeInTheDocument();
 
     // The closing card tells the Intent's story in the conversation.
     const closing = screen.getByRole("region", { name: "Ready for review" });
-    expect(within(closing).getByText("Pull request #58")).toBeInTheDocument();
+    expect(within(closing).getByText("Pull request #214")).toBeInTheDocument();
     expect(within(closing).getByText("Spec #142 rewritten from what you built")).toBeInTheDocument();
   });
 
@@ -393,5 +439,169 @@ describe("IntentDemo", () => {
     fireEvent.submit(input.closest("form") as HTMLFormElement);
     advance(2000);
     expect(screen.queryByRole("region", { name: "Intent" })).not.toBeInTheDocument();
+  });
+
+  it("publishes the draft PR from the run's card", () => {
+    render(<IntentDemo />);
+    startExploring();
+    advance(7400);
+    fireEvent.click(within(strip()).getByRole("button", { name: "Hand off" }));
+    fireEvent.click(within(strip()).getByRole("button", { name: "Launch" }));
+    advance(7000);
+    fireEvent.click(within(strip()).getByRole("button", { name: "Create PR" }));
+    const card = () => screen.getByRole("region", { name: "Implementation card · Rail 1 #142" });
+    fireEvent.click(within(card()).getByRole("button", { name: "Create PR" }));
+    expect(within(screen.getByRole("region", { name: "Ready for review" })).getByText("Draft: pull request")).toBeInTheDocument();
+
+    fireEvent.click(within(card()).getByRole("button", { name: "Publish" }));
+    expect(within(card()).getByText("PR ready for merge")).toBeInTheDocument();
+    expect(within(card()).queryByRole("button", { name: "Publish" })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Ready for review" })).getByText("Open for review: pull request")).toBeInTheDocument();
+  });
+
+  describe("in the shared world", () => {
+    it("reports spec #142 as it launches, settles, becomes a draft PR and is published", () => {
+      render(
+        <DemoWorldProvider>
+          <IntentDemo />
+          <WorldProbe />
+        </DemoWorldProvider>,
+      );
+      startExploring();
+      advance(7400);
+      fireEvent.click(within(strip()).getByRole("button", { name: "Hand off" }));
+      expect(worldSays()).toBe("backlog");
+      fireEvent.click(within(strip()).getByRole("button", { name: "Launch" }));
+      advance(1000);
+      expect(worldSays()).toBe("running on rail 1");
+
+      advance(6000);
+      expect(worldSays()).toBe("review on rail 1");
+
+      fireEvent.click(within(strip()).getByRole("button", { name: "Create PR" }));
+      const card = () => screen.getByRole("region", { name: "Implementation card · Rail 1 #142" });
+      fireEvent.click(within(card()).getByRole("button", { name: "Create PR" }));
+      expect(worldSays()).toBe("draft on rail 1");
+
+      fireEvent.click(within(card()).getByRole("button", { name: "Publish" }));
+      expect(worldSays()).toBe("ready on rail 1");
+    });
+
+    it("a delegated spec stays in the backlog until Play launches it on its rail", () => {
+      render(
+        <DemoWorldProvider>
+          <IntentDemo />
+          <WorldProbe />
+        </DemoWorldProvider>,
+      );
+      openIntentCard();
+      agree();
+      fireEvent.click(screen.getByRole("button", { name: /^Delegate/ }));
+      advance(1100);
+      fireEvent.click(screen.getByRole("button", { name: "Create" }));
+      fireEvent.click(screen.getByRole("button", { name: "Assign" }));
+      expect(worldSays()).toBe("backlog");
+      fireEvent.click(screen.getByRole("button", { name: "Play" }));
+      expect(worldSays()).toBe("running on rail 1");
+    });
+
+    it("opens on the mission where the visitor left it: a run ready for review", () => {
+      renderSeeded({ state: "review", rail: 2, provider: "Codex" });
+      // Not the empty home: the conversation is in the history and nothing replays.
+      expect(screen.queryByText("What should ship next in my-saas-app?")).not.toBeInTheDocument();
+      const log = screen.getByRole("log", { name: "Mission conversation" });
+      expect(within(log).getByText(FIRST)).toBeInTheDocument();
+      expect(within(log).getByText("Left Intent")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Ready for review on Rail 2/ })).toBeInTheDocument();
+      expect(within(strip()).getByText("Ready for your review")).toBeInTheDocument();
+      expect(within(strip()).getByRole("button", { name: "Create PR" })).toBeInTheDocument();
+
+      // The autoplay script does not run over it, and the world keeps its rail and provider.
+      advance(33000);
+      expect(within(strip()).getByText("Ready for your review")).toBeInTheDocument();
+      expect(worldSays()).toBe("review on rail 2");
+
+      // The visitor carries on from there.
+      fireEvent.click(within(strip()).getByRole("button", { name: "Create PR" }));
+      fireEvent.click(
+        within(screen.getByRole("region", { name: "Implementation card · Rail 2 #142" })).getByRole("button", { name: "Create PR" }),
+      );
+      expect(worldSays()).toBe("draft on rail 2");
+    });
+
+    it("a run still going picks up on its rail and settles", () => {
+      renderSeeded({ state: "running", rail: 1 });
+      expect(screen.getByRole("button", { name: /Launched on Rail 1/ })).toBeInTheDocument();
+      expect(within(strip()).getByText("Writing the spec from your changes")).toBeInTheDocument();
+      advance(6000);
+      expect(within(strip()).getByText("Ready for your review")).toBeInTheDocument();
+      expect(worldSays()).toBe("review on rail 1");
+    });
+
+    it("shows a published and a merged PR as the world left them", () => {
+      const published = renderSeeded({ state: "ready", rail: 1 });
+      expect(within(strip()).getByText("PR ready for merge")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /In review: PR #214/ })).toBeInTheDocument();
+      expect(within(screen.getByRole("region", { name: "Ready for review" })).getByText("Open for review: pull request")).toBeInTheDocument();
+      expect(within(strip()).queryByRole("button", { name: "Publish" })).not.toBeInTheDocument();
+      published.unmount();
+
+      renderSeeded({ state: "merged", rail: 1 });
+      expect(within(strip()).getByText("PR merged")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Delivered: PR #214/ })).toBeInTheDocument();
+      expect(within(screen.getByRole("region", { name: "Intent delivered" })).getByText("Integrated: pull request merged")).toBeInTheDocument();
+    });
+
+    it("a run paused at the usage limit waits instead of settling", () => {
+      renderSeeded({ state: "held", rail: 1 });
+      expect(within(strip()).getByText("Paused by the usage limit")).toBeInTheDocument();
+      advance(8000);
+      expect(within(strip()).getByText("Paused by the usage limit")).toBeInTheDocument();
+      expect(worldSays()).toBe("held on rail 1");
+    });
+
+    it("coming back after delegating reopens the delegated conversation", () => {
+      function Visit({ scene }: { scene: number }) {
+        return (
+          <DemoWorldProvider>
+            <IntentDemo key={scene} />
+            <WorldProbe />
+          </DemoWorldProvider>
+        );
+      }
+      const view = render(<Visit scene={1} />);
+      openIntentCard();
+      agree();
+      fireEvent.click(screen.getByRole("button", { name: /^Delegate/ }));
+      advance(1100);
+      fireEvent.click(screen.getByRole("button", { name: "Create" }));
+      fireEvent.click(screen.getByRole("button", { name: "Assign" }));
+      fireEvent.click(screen.getByRole("button", { name: "Play" }));
+
+      // The scene remounts (the visitor went to another tab and came back).
+      view.rerender(<Visit scene={2} />);
+      expect(screen.getByText("Write the spec from this intent for me to review.")).toBeInTheDocument();
+      expect(screen.getByText("Spec #142 created")).toBeInTheDocument();
+      expect(screen.getByText(/Launched → Rail 1/)).toBeInTheDocument();
+      expect(screen.queryByRole("region", { name: "Live runs" })).not.toBeInTheDocument();
+      expect(worldSays()).toBe("running on rail 1");
+    });
+  });
+
+  it("speaks the site's language with the app's own strings", async () => {
+    vi.useRealTimers();
+    window.localStorage.setItem("specrails-web:language", "es");
+    render(
+      <I18nProvider>
+        <IntentDemo />
+      </I18nProvider>,
+    );
+    expect(await screen.findByText("¿Qué debería salir a continuación en my-saas-app?")).toBeInTheDocument();
+    expect(screen.getByText("5 por hacer")).toBeInTheDocument();
+    sendFirst("Partir de un problema", "Enviar");
+    expect(screen.getByText(/Añade inicio de sesión con Google/)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Lo que entendí/ }, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.getByText("Cómo sabremos")).toBeInTheDocument();
+    expect(screen.getByText("Preguntas abiertas · 2")).toBeInTheDocument();
   });
 });

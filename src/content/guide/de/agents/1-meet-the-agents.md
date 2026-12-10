@@ -1,19 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Die Agentenrollen verstehen
+# Die Agentenrollen verstehen {#agents}
 
-Rollen machen eine Umsetzung leichter nachvollziehbar: Planung, Entwicklung und Review haben unterschiedliche Verantwortlichkeiten, selbst wenn derselbe Anbieter sie ausführt.
+Wenn eine Rail Implement ausführt, teilen sich spezialisierte Agenten die Arbeit. Jeder hat genau eine Aufgabe. So siehst du, wo eine Änderung geplant, gebaut und geprüft wurde.
 
-## Den Übergaben folgen
+## Wer macht was
 
-Der Architect (`sr-architect`) macht aus dem vereinbarten Umfang einen konkreten Entwurf mit Aufgaben. Der Developer (`sr-developer`) ändert die ausgewählten Repositories und verifiziert das Ergebnis. Der Reviewer (`sr-reviewer`) prüft die Umsetzung gegen die Spec, den tatsächlichen Quellcode und die Verifikationsnachweise.
+| Rolle | Aufgabe |
+| --- | --- |
+| **Architekt** (`sr-architect`) | Liest die Spec und deinen Code und plant die Änderung |
+| **Entwickler** (`sr-developer`) | Schreibt den Code und die Tests |
+| **Prüfer** (`sr-reviewer`) | Prüft das Ergebnis gegen die Spec und kann es zurückschicken |
 
-Der Missions-Agent koordiniert den umgebenden Ablauf: Er kann das Projekt untersuchen, Specs anlegen, Loops starten und Lieferaktionen anbieten. Seine Unterhaltung ist nicht dasselbe wie die internen Rollensitzungen der Ausführung.
+Der Agent, mit dem du in einer Mission sprichst, ist ein anderer. Er erkundet, legt Specs an und startet Läufe; diese drei arbeiten innerhalb eines Laufs.
 
-## Nachweise prüfen, nicht Bezeichnungen
+Jede Rolle bekommt zuerst den [Intent](../missions/6-intent-mode.md) der Spec: warum die Änderung gewünscht ist und was sie erreichen muss.
 
-Die Bezeichnung „Reviewer“ beweist nicht, dass ein Review stattgefunden hat. Achten Sie auf die aufgezeichnete Phase, die Prüfungen und die Befunde. Ein erneuter Versuch sollte die passende unvollständige Arbeit mit begrenztem Kontext fortsetzen, statt vorzugeben, eine Anbietersitzung fortzuführen, die nicht mehr existiert.
+## Die Seite „Agenten“ öffnen
 
-Jeder Agent, der an einer Spec arbeitet, erhält zuerst ihren [Intent](/docs/missions-intent-mode) als Quelle der Wahrheit für das Warum und das angestrebte Ergebnis; auch der Reviewer beurteilt die Arbeit daran.
+Die Seite „Agenten“ gehört zu einem Projekt und hat keine eigene Schaltfläche:
 
-Die Rollen stammen aus Specrails Core, der in Desktop enthaltenen Engine, nicht aus Dateien in Ihrem Repository; der Tab **Agenten ▸ Katalog** des Projekts zeigt die aktuelle Definition jeder Rolle. Wie Rollen verteilt werden, bestimmen der Core-Workflow, den Desktop im Projekt installiert hat, und die Fähigkeiten des Anbieters. Lesen Sie die [Anbietereinstellungen](/docs/pipeline-picking-an-engine-per-rail), bevor Sie annehmen, dass alle Adapter identische Subagenten verwenden.
+1. Wechsle zu **Board** und wähle das Projekt.
+2. Drücke **Cmd+4** (unter Windows und Linux **Ctrl+4**).
+
+Sie hat drei Tabs:
+
+- **Profile**: Lege fest, welche Modelle die Rollen verwenden. Siehe [Profile](2-profiles-and-the-balanced-default.md).
+- **Nutzung**: Wie die Jobs der einzelnen Profile gelaufen sind.
+- **Katalog**: Lies die drei Rollen und füge [eigene Agenten](4-custom-agents-catalog.md) hinzu.
+
+Diese Seite brauchst du nicht, um mit Specrails zu arbeiten. Die Rollen sind in der App enthalten und brauchen keine Einrichtung.
+
+## Das Ergebnis prüfen, nicht den Namen
+
+Der Name einer Rolle beweist nicht, dass ihre Arbeit gut war. Öffne den [Job](../pipeline/2-the-job-detail-view.md), um jeden Schritt, die durchgeführten Prüfungen und die Befunde des Prüfers zu sehen.

@@ -2,18 +2,28 @@
 
 # Borradores, contratos y alcance congelado
 
-Los borradores son planificación editable. Una implementación admitida conserva una instantánea de la spec y sus repositorios para que una edición posterior no redefina el trabajo en curso.
+Un borrador es una spec en la que todavía trabajas. Cuando lanzas una spec, la ejecución conserva su propia copia, así que editar la spec después no cambia el trabajo que ya está en marcha.
 
-## Revisa antes de lanzar
+## Borradores
 
-Los borradores aparecen en el board con una píldora **Borrador** y pueden no tener prioridad todavía; nunca se eliminan automáticamente. La Contract Layer opcional añade cinco secciones a una spec: contrato de nombres, formas de datos, máquina de estados, invariantes y lista de archivos que tocar. Añádela desde Quick, desde los preajustes Max o Desktop de Explore, o más tarde desde el detalle de la spec, donde una insignia muestra cuántas secciones aplican.
+Pulsa **Guardar como borrador** en una conversación de [Explore](3-add-spec-explore-mode.md) para conservarla para más tarde. El borrador aparece en el tablero con la etiqueta **Borrador** y puede no tener prioridad todavía. **Seguir editando** reabre la conversación donde la dejaste. Los borradores nunca se borran automáticamente.
 
-Recoge interfaces, datos, invariantes y criterios de aceptación cuando sean relevantes. Prioriza requisitos precisos frente a una lista larga de archivos supuestos. El agente debe contrastar las relaciones con el código.
+## La Contract Layer
 
-Guarda la selección de repositorios en la spec. El lanzamiento puede añadir repositorios necesarios, pero no debe omitir silenciosamente un objetivo exigido por el contrato.
+La Contract Layer es un añadido opcional que hace una spec más precisa para los agentes. Tiene cinco secciones:
 
-## Revisa de forma deliberada
+- **Contrato de nombres**: los nombres exactos que usar.
+- **Formas de datos**: qué aspecto tienen los datos.
+- **Máquina de estados**: los estados por los que pasa la funcionalidad.
+- **Invariantes**: lo que siempre debe cumplirse.
+- **Lista de archivos a tocar**: los archivos que debería cambiar.
 
-Editar el backlog durante una ejecución cambia el trabajo futuro, no su petición congelada. Usa **Pedir cambios** en la entrega, o añade una adenda a la spec, para continuar la implementación revisada con el contexto original y una corrección explícita.
+Ayuda más cuando el cambio tiene que encajar de cerca con código existente. Un cambio pequeño e independiente no la necesita.
 
-Para otro alcance, actualiza la spec e inicia una ejecución nueva. Contrasta el resultado con el contrato guardado y las [evidencias de entrega](/docs/missions-review-and-delivery), no sólo con el último mensaje.
+Para añadirla, activa **Enriquecer con Contract Layer** en **Ajuste fino** al crear la spec, o elige **Max** o **Desktop** en [el control deslizante de contexto](3-add-spec-explore-mode.md#context-scope). Si falla, un mensaje ofrece **Reintentar**. En la spec, un bloque **Contract Layer** muestra cuántas de las cinco secciones tienen contenido.
+
+Trata la lista de archivos como una propuesta, no como un hecho.
+
+## Cambia una spec que ya se está ejecutando
+
+Editar la spec cambia las ejecuciones futuras, no la que está en curso. Para corregir trabajo ya hecho, usa **Pedir cambios** en su [entrega](../missions/3-review-and-delivery.md) o [añade un anexo](1-specs-and-the-backlog.md) a la spec. Para un objetivo distinto, actualiza la spec y lánzala de nuevo.

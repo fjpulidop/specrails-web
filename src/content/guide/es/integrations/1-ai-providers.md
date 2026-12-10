@@ -1,25 +1,44 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Conecta un proveedor de IA
+# Conecta un proveedor de IA {#ai-providers}
 
-Specrails coordina una CLI de programación que instalas e inicias sesión (Claude Code, Codex CLI, Gemini CLI o Kimi Code) o un motor local compatible con OpenAI que conectes. Su instalación, el acceso a la cuenta y la facturación del modelo son independientes de la aplicación.
+Specrails funciona con la IA que ya tienes: un CLI de programación con sesión iniciada en tu ordenador, como Claude Code o Codex, o un modelo que ejecutas tú mismo. La cuenta con tu proveedor y su facturación siguen siendo tuyas.
 
-## Conecta y comprueba
+## Conecta un CLI
 
-Instala la CLI siguiendo sus instrucciones oficiales e inicia sesión con la cuenta elegida. Specrails detecta las CLI instaladas; revisa su disponibilidad en **Ajustes ▸ Proveedores de IA** y selecciona un modelo y ajustes compatibles para la misión o el rail.
+1. Instala el CLI con sus instrucciones oficiales e inicia sesión con la cuenta que quieras usar.
+2. Abre **Ajustes ▸ Proveedores de IA**. Specrails encuentra los CLI de este ordenador y muestra si cada uno tiene la sesión iniciada.
+3. Elige el proveedor y el modelo en una misión o en un rail.
 
-Detectar la CLI no garantiza cuota ni conexión en la siguiente llamada. Resuelve los errores de autenticación y compatibilidad antes de reintentar una implementación.
+Tener la sesión iniciada no garantiza cuota para la siguiente llamada. Si una llamada falla por el inicio de sesión o por una versión antigua, arréglalo antes de volver a lanzar trabajo.
+
+## Mira cuánto te queda del plan
+
+La barra de estado muestra un anillo pequeño por proveedor que se llena a medida que usas tu suscripción. Haz clic para ver cada ventana de uso y cuándo se reinicia. **Ajustes ▸ Uso de suscripciones** muestra lo mismo con más detalle. Las cifras incluyen lo que usas fuera de Specrails.
 
 ## Añade un motor local
 
-Para usar un modelo que alojas tú, abre **Ajustes ▸ Proveedores de IA**, elige **Mostrar conexiones de proveedores** y **Añadir motor local**. Introduce un id y la URL base compatible con OpenAI del servidor (por ejemplo `http://127.0.0.1:11434/v1`). Si el servidor necesita una clave, introduce solo el **nombre** de la variable de entorno que la contiene: Specrails nunca guarda la clave. **Probar conexión** lista los modelos que ofrece el servidor; elige uno por defecto y guarda. El motor está disponible al momento en rails, Añadir spec, misiones y chat.
+Un motor local es cualquier servidor con un endpoint compatible con OpenAI, como Ollama, llama.cpp, LM Studio o vLLM.
 
-Ajusta la **Ventana de contexto** al tamaño real de tu servidor; las misiones necesitan una grande (64k tokens o más). Los modelos pequeños (7–14B) funcionan mejor con el loop de agente compacto que selecciona el preajuste para modelos pequeños. Los tokens se registran, pero el coste queda desconocido salvo que introduzcas tarifas, y entonces se marca como estimado. Los motores locales no admiten perfiles de agente, roles personalizados ni adjuntos. La calidad depende del modelo: prueba una sesión de Explore antes de confiar una implementación completa a uno nuevo.
+1. En **Ajustes ▸ Proveedores de IA**, pulsa **Mostrar conexiones de proveedores** y luego **Añadir motor local**.
+2. Introduce un id y la **URL base de la API**, por ejemplo `http://127.0.0.1:11434/v1`.
+3. Si el servidor necesita una clave, introduce el **nombre** de la variable de entorno que la contiene. Specrails nunca guarda la clave.
+4. Pulsa **Probar conexión**. Lista los modelos que ofrece el servidor.
+5. Elige un **Modelo por defecto** y guarda.
 
-Una app abierta desde el Dock, el Finder o el menú Inicio no hereda los `export` de tu shell. Si la tarjeta indica que la variable no está definida en el proceso de la app, defínela a nivel de sistema o inicia la app desde una terminal que la tenga.
+El motor queda disponible en los rails, en Añadir spec y en las misiones.
 
-## Comprende los límites
+- **Ventana de contexto (tokens)** debe coincidir con el tamaño real de tu servidor. Las misiones necesitan una grande: 64k tokens o más.
+- **Bucle del agente** es **Compacto** para modelos pequeños (de menos de unos 30B) o **Libre** para los potentes. **Recomendado para modelos pequeños** fija las opciones que mejor funcionan con modelos de 7–14B.
+- El **coste** sigue siendo desconocido salvo que indiques tarifas; entonces se marca como estimado.
+- Los perfiles de agentes, los roles personalizados y los adjuntos no funcionan con motores locales.
 
-Los registros del proyecto se guardan localmente, pero las llamadas al modelo y las integraciones configuradas pueden enviar contexto fuera del equipo. Elige referencias y adjuntos teniendo esto presente.
+La calidad depende del modelo. Pruébalo en una sesión de Explore antes de darle una implementación entera.
 
-Razonamiento, respuestas estructuradas, sub-agentes y guía durante un turno varían por proveedor. Consulta los [ajustes de ejecución](/docs/pipeline-picking-an-engine-per-rail), [Guiar](/docs/missions-steering-and-receipts) y [sub-agentes y conectores en las misiones](/docs/integrations-agent-chat).
+Si la app dice que la variable no está definida, es porque una app abierta desde el Dock, el Finder o el menú Inicio no ve las variables de tu shell. Defínela en todo el sistema o inicia Specrails desde un terminal que la tenga.
+
+## Qué sale de tu ordenador
+
+Specrails guarda sus registros en tu ordenador. El proveedor que elijas recibe los mensajes, los archivos y las referencias que necesita una petición. Un motor local los recibe en tu propio servidor.
+
+Los proveedores difieren en lo que admiten, como el esfuerzo de razonamiento o guiar una respuesta en curso. Consulta [elegir un motor por rail](../pipeline/4-picking-an-engine-per-rail.md) y [conectores y sub-agentes en las misiones](6-agent-chat.md).

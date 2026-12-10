@@ -1,25 +1,44 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Connect an AI provider
+# Connect an AI provider {#ai-providers}
 
-Specrails coordinates a coding CLI that you install and sign in to (Claude Code, Codex CLI, Gemini CLI or Kimi Code) or a local OpenAI-compatible engine that you connect. Provider installation, account access and model billing remain separate from the application.
+Specrails works with the AI you already have: a coding CLI signed in on your computer, such as Claude Code or Codex, or a model you run yourself. Your provider account and its billing stay yours.
 
-## Connect and verify
+## Connect a CLI
 
-Install the desired CLI using its official instructions and sign in with the account you intend to use. Specrails detects installed CLIs; check their availability in **Settings ▸ AI providers**, then select a supported model and settings for the mission or rail.
+1. Install the CLI with its official instructions and sign in with the account you want to use.
+2. Open **Settings ▸ AI providers**. Specrails finds the CLIs on this computer and shows whether each one is signed in.
+3. Choose the provider and model in a mission or on a rail.
 
-A successful discovery check does not guarantee quota or network availability for the next call. Resolve authentication and compatibility errors before retrying an implementation.
+Being signed in does not guarantee quota for the next call. If a call fails because of sign-in or an old version, fix that before launching work again.
+
+## See how much of your plan is left
+
+The status bar shows a small ring per provider that fills as you use your subscription. Click it for every usage window and when each one resets. **Settings ▸ Subscription usage** shows the same in more detail. The figures include what you use outside Specrails.
 
 ## Add a local engine
 
-To run on a model you host yourself, open **Settings ▸ AI providers**, choose **Show provider connections** and **Add local engine**. Enter an id and the server's OpenAI-compatible base URL (for example `http://127.0.0.1:11434/v1`). If the server needs a key, enter only the **name** of the environment variable that holds it: Specrails never stores the key. **Test connection** lists the models the server offers; pick a default and save. The engine is available at once in rails, Add Spec, missions and chat.
+A local engine is any server with an OpenAI-compatible endpoint, such as Ollama, llama.cpp, LM Studio or vLLM.
 
-Set the **Context window** to your server's real size; missions need a large one (64k tokens or more). Small models (7–14B) work best with the compact agent loop that the small-model preset selects. Tokens are recorded, but cost stays unknown unless you enter rates, and then it is marked as estimated. Local engines do not support agent profiles, custom roles or attachments. Quality depends on the model: try an Explore session before trusting a full implementation to a new one.
+1. In **Settings ▸ AI providers**, choose **Show provider connections** and then **Add local engine**.
+2. Enter an id and the **API base URL**, for example `http://127.0.0.1:11434/v1`.
+3. If the server needs a key, enter the **name** of the environment variable that holds it. Specrails never stores the key.
+4. Press **Test connection**. It lists the models the server offers.
+5. Pick a **Default model** and save.
 
-An app opened from the Dock, Finder or Start menu does not inherit your shell's exports. If the card says the variable is not set in the app process, set it system-wide or start the app from a terminal that has it.
+The engine is then available in rails, Add Spec and missions.
 
-## Understand the boundary
+- **Context window (tokens)** must match your server's real size. Missions need a large one: 64k tokens or more.
+- **Agent loop** is **Compact** for small models (under about 30B) or **Free** for strong ones. **Recommended for small models** sets the options that work best with 7–14B models.
+- **Cost** stays unknown unless you enter rates; then it is marked as estimated.
+- Agent profiles, custom roles and attachments do not work with local engines.
 
-The app keeps project records locally, while model requests and configured integrations may send context outside your machine. Choose which references and attachments to provide with that in mind.
+Quality depends on the model. Try it in an Explore session before you give it a whole implementation.
 
-Capabilities differ: reasoning controls, structured responses, sub-agents and active-turn steering are not interchangeable across providers. See [provider execution settings](/docs/pipeline-picking-an-engine-per-rail), [steering](/docs/missions-steering-and-receipts) and [sub-agents and connectors in missions](/docs/integrations-agent-chat).
+If the app says the variable is not set, that is because an app opened from the Dock, Finder or the Start menu does not see your shell's variables. Set it system-wide, or start Specrails from a terminal that has it.
+
+## What leaves your computer
+
+Specrails keeps its records on your computer. The provider you choose receives the messages, files and references that a request needs. A local engine receives them on your own server.
+
+Providers differ in what they support, such as reasoning effort or steering a reply in progress. See [picking an engine per rail](../pipeline/4-picking-an-engine-per-rail.md), and [connectors and sub-agents in missions](6-agent-chat.md).

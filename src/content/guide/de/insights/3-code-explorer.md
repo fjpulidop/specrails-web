@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Dateien und ihre Nachweise erkunden
+# Deinen Code erkunden {#code-explorer}
 
-Der Explorer **Code** und der Bereich **Dateien** in einer Mission sind reine Leseoberflächen. Nutzen Sie sie, um Quellcode und aufgezeichnete Änderungen zu verstehen, nicht als Code-Editor.
+Mit **Code** liest du die Dateien deines Projekts und siehst, was Specrails darin geändert hat und warum. Die Ansicht ist schreibgeschützt: Zum Bearbeiten einer Datei nutze deinen Editor oder bitte den Agenten. **Dateipfad kopieren** kopiert, wo die Datei liegt. Der Bereich **Dateien** in einer Mission funktioniert genauso.
 
-## Im richtigen Repository beginnen
+## Dich zurechtfinden
 
-Wählen Sie das Repository, suchen Sie nach einem Pfad und öffnen Sie die Datei. Standardmäßig zeigt der Baum die von der KI berührten Dateien, markiert mit Herkunfts-Chips, die sie mit der Spec verknüpfen, die sie geändert hat; wechseln Sie zu allen Dateien, wenn Sie den vollständigen Baum brauchen. Derselbe Pfad in einem anderen Repository ist eine andere Referenz. Fügen Sie nützliche Dateien zur Mission hinzu, damit der Agent ausdrücklichen Kontext erhält.
+Links gibt es drei Ansichten:
 
-Lesen Sie den Quellcode zusammen mit seiner Erklärung. Eine verständliche Zusammenfassung über dem Code beschreibt den sichtbaren Zweck, die Verantwortlichkeiten und die Beziehungen; Modell, Erstellungszeit und Aktualität helfen Ihnen einzuschätzen, ob sie noch zutreffen. Erzeugen Sie veraltete Erklärungen neu, wenn sich der Quellcode ändert. Zusammenfassungen und Änderungserklärungen teilen sich ein monatliches Limit, das Sie unter **Einstellungen ▸ Code** festlegen.
+- **Dateien**: der Dateibaum. **Von KI bearbeitet** zeigt nur die Dateien, die Specrails geändert hat; **Alle Dateien** zeigt alles.
+- **Suche**: findet Dateien nach Namen (**Dateinamen**) oder nach Text darin (**Inhalte**), in einem Repository oder in allen.
+- **Aktivität**: die Änderungen jedes Laufs, nach Repository und Lauf gruppiert. Sie enthält auch Arbeit, die noch nicht zusammengeführt ist.
 
-## Aufgezeichneter Arbeit folgen
+Prüfe in einem Projekt mit mehreren Repositorys, in welchem du bist: Derselbe Pfad kann in zweien existieren.
 
-Die Entstehungsgeschichte unter dem Code listet jede Spec und jeden Job auf, die die Datei gebaut haben; **Diese Änderung erklären** schreibt eine kurze Erklärung zu einer einzelnen Änderung. Die Herkunft funktioniert auch in die andere Richtung: Die Details einer Spec listen die Dateien auf, die sie berührt hat. Ein aufgezeichneter Diff beschreibt die Nachweise dieses Jobs, nicht unbedingt jede Änderung, die je an der Datei vorgenommen wurde. Fehlender Verlauf ist etwas anderes als ein Ladefehler.
+## Eine Datei verstehen
 
-Gekürzter Quellcode oder fehlende Nachweise begrenzen die Erklärung. Prüfen Sie den tatsächlichen Code und die zugehörigen Dateien, bevor Sie eine abgeleitete Beziehung akzeptieren. Nutzen Sie die [Laufdetails](/docs/pipeline-the-job-detail-view) für den breiteren Kontext von Umsetzung und Verifikation.
+Über dem Code erscheint eine Zusammenfassung in einfacher Sprache. **Zusammenfassung generieren** schreibt sie, und **Zusammenfassung neu generieren** aktualisiert sie. Eine Markierung **Veraltet** heißt, dass sich die Datei geändert hat, nachdem die Zusammenfassung geschrieben wurde.
+
+Unter dem Code listet die **Baugeschichte** jede Spec auf, die die Datei gebaut hat. **Diese Änderung erklären** schreibt eine kurze Erklärung zu einer davon.
+
+Zusammenfassungen und Erklärungen nutzen KI. **Einstellungen ▸ Code** legt ihre Sprache und ein **Monatsbudget (USD)** fest.
+
+## Einer Spec folgen
+
+Es geht auch andersherum: Öffne eine Spec, um die Dateien zu sehen, die sie berührt hat. Jede aufgezeichnete Änderung zeigt, was der Lauf getan hat, und kann deshalb von der Datei, wie sie heute aussieht, abweichen. Den Rest findest du in [den Details des Laufs](../pipeline/2-the-job-detail-view.md).

@@ -1,12 +1,57 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import RailsDemo from "@/components/demos/RailsDemo";
+import { DemoWorldProvider, useDemoWorld, type WorldRun } from "@/components/demos/world";
+import { I18nProvider } from "@/lib/i18n";
 
 const rail = (n: number) => screen.getByRole("group", { name: `Rail ${n}` });
 
 function moveToRail(spec: number, n: number) {
   fireEvent.click(screen.getByRole("button", { name: `Move #${spec} to a rail` }));
   fireEvent.click(screen.getByRole("menuitem", { name: new RegExp(`Rail ${n}`) }));
+}
+
+/** Puts runs in the world (as another scene would have) before the board mounts. */
+function Seed({ runs, children }: { runs: Record<number, WorldRun>; children: ReactNode }) {
+  const { reportRun } = useDemoWorld();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    Object.entries(runs).forEach(([id, run]) => reportRun(Number(id), run));
+    setReady(true);
+  }, [runs, reportRun]);
+  return ready ? <>{children}</> : null;
+}
+
+/** The world as the next scene would read it. */
+function Probe() {
+  const { world } = useDemoWorld();
+  return <output data-testid="world">{JSON.stringify(world.runs)}</output>;
+}
+
+const worldRuns = () => JSON.parse(screen.getByTestId("world").textContent ?? "{}") as Record<string, WorldRun>;
+
+function renderInWorld(runs: Record<number, WorldRun> = {}) {
+  return render(
+    <DemoWorldProvider>
+      <Seed runs={runs}>
+        <RailsDemo />
+      </Seed>
+      <Probe />
+    </DemoWorldProvider>,
+  );
+}
+
+function stubIntersection() {
+  let intersect: IntersectionObserverCallback = () => {};
+  vi.stubGlobal(
+    "IntersectionObserver",
+    vi.fn(function (callback: IntersectionObserverCallback) {
+      intersect = callback;
+      return { observe: vi.fn(), disconnect: vi.fn(), unobserve: vi.fn() };
+    }),
+  );
+  return () => act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
 }
 
 describe("RailsDemo", () => {
@@ -205,5 +250,207 @@ describe("RailsDemo", () => {
       vi.advanceTimersByTime(8000);
     });
     expect(screen.getAllByText("Ready for review")).toHaveLength(3);
+  });
+
+  describe("in a shared world", () => {
+    it("opens with the runs the visitor already has, each on its rail in its state", () => {
+      renderInWorld({
+        142: { state: "review", rail: 1, provider: "Claude" },
+        143: { state: "running", rail: 2 },
+        144: { state: "draft", rail: 3 },
+        145: { state: "merged", rail: 1 },
+      });
+      // Ready for review: the rail is idle with the delivery strip, the spec is in Specs on review.
+      expect(within(rail(1)).getByText("Ready for review")).toBeInTheDocument();
+      expect(within(rail(1)).getByText("#142")).toBeInTheDocument();
+      expect(within(rail(1)).getByRole("button", { name: "Create PR" })).toBeInTheDocument();
+      expect(screen.getByRole("listitem", { name: /Spec #142.*On review/ })).toBeInTheDocument();
+      // Running: on its rail, with the live counters, Log and Stop.
+      expect(within(rail(2)).getByText("Stream job events over WebSocket")).toBeInTheDocument();
+      expect(within(rail(2)).getByText("Running")).toBeInTheDocument();
+      expect(within(rail(2)).getByText(/steps · \d+ lines/)).toBeInTheDocument();
+      expect(within(rail(2)).getByText("Log")).toBeInTheDocument();
+      expect(within(rail(2)).getByRole("button", { name: "Stop Rail 2" })).toBeEnabled();
+      expect(screen.getByText("1 running")).toBeInTheDocument();
+      // Draft PR: the world's PR number and Publish.
+      expect(within(rail(3)).getByText("Draft PR")).toBeInTheDocument();
+      expect(within(rail(3)).getByText("#216")).toBeInTheDocument();
+      expect(within(rail(3)).getByRole("button", { name: "Publish" })).toBeInTheDocument();
+      // Merged: counted in Done, gone from Active.
+      expect(screen.getByText("12")).toBeInTheDocument();
+      expect(screen.queryByRole("listitem", { name: /Spec #145/ })).not.toBeInTheDocument();
+      // Specs without a run are still in the backlog.
+      expect(screen.getByRole("button", { name: "Move #146 to a rail" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Move #147 to a rail" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Move #143 to a rail" })).not.toBeInTheDocument();
+    });
+
+    it("shows a published PR, a held run and a stopped run", () => {
+      renderInWorld({
+        142: { state: "ready", rail: 1 },
+        143: { state: "held", rail: 2, provider: "Codex" },
+        144: { state: "stopped", rail: 3 },
+      });
+      expect(within(rail(1)).getByText("PR ready")).toBeInTheDocument();
+      expect(within(rail(1)).getByText("#214")).toBeInTheDocument();
+      expect(within(rail(1)).getByRole("button", { name: "Verify PR" })).toBeInTheDocument();
+      // The held run is on its rail, waiting: it never settles on its own.
+      expect(within(rail(2)).getAllByText("Usage limit").length).toBeGreaterThan(0);
+      expect(within(rail(2)).getByText(/· waiting ·/)).toBeInTheDocument();
+      expect(screen.getByText("1 blocked")).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(20000);
+      });
+      expect(within(rail(2)).queryByText("Ready for review")).not.toBeInTheDocument();
+      expect(within(rail(2)).getByRole("button", { name: "Stop Rail 2" })).toBeEnabled();
+      expect(within(rail(3)).getByText("Stopped")).toBeInTheDocument();
+      expect(within(rail(3)).getByRole("button", { name: "Continue" })).toBeInTheDocument();
+      expect(worldRuns()[143]).toEqual({ state: "held", rail: 2, provider: "Codex" });
+    });
+
+    it("gives a second delivery on the same rail a rail of its own", () => {
+      renderInWorld({
+        142: { state: "review", rail: 1 },
+        143: { state: "draft", rail: 1 },
+        144: { state: "running", rail: 1 },
+        145: { state: "ready", rail: 2 },
+      });
+      expect(within(rail(1)).getByText("Cost breakdown by command")).toBeInTheDocument();
+      expect(within(rail(2)).getByText("PR ready")).toBeInTheDocument();
+      expect(within(rail(3)).getByText("Ready for review")).toBeInTheDocument();
+      expect(within(rail(4)).getByText("Draft PR")).toBeInTheDocument();
+      expect(screen.getByText("4 rails")).toBeInTheDocument();
+    });
+
+    it("reports every transition: launch, review, PR, publish, merge", () => {
+      renderInWorld();
+      expect(worldRuns()).toEqual({});
+      moveToRail(142, 1);
+      expect(worldRuns()).toEqual({});
+      fireEvent.click(screen.getByRole("button", { name: "Launch Rail 1" }));
+      expect(worldRuns()).toEqual({ 142: { state: "running", rail: 1 } });
+      act(() => {
+        vi.advanceTimersByTime(6000);
+      });
+      expect(worldRuns()[142]).toEqual({ state: "review", rail: 1 });
+      fireEvent.click(within(rail(1)).getByRole("button", { name: "Create PR" }));
+      expect(worldRuns()[142].state).toBe("draft");
+      fireEvent.click(within(rail(1)).getByRole("button", { name: "Publish" }));
+      expect(worldRuns()[142].state).toBe("ready");
+      fireEvent.click(within(rail(1)).getByRole("button", { name: "Verify PR" }));
+      expect(worldRuns()[142]).toEqual({ state: "merged", rail: 1 });
+    });
+
+    it("reports Launch all, stop, continue and discard, and keeps the provider", () => {
+      renderInWorld({ 147: { state: "running", rail: 3, provider: "Codex" } });
+      moveToRail(142, 1);
+      moveToRail(143, 2);
+      fireEvent.click(screen.getByRole("button", { name: "Launch all" }));
+      fireEvent.click(screen.getByRole("button", { name: "Launch 2 rails" }));
+      expect(worldRuns()[142]).toEqual({ state: "running", rail: 1 });
+      expect(worldRuns()[143]).toEqual({ state: "running", rail: 2 });
+
+      fireEvent.click(screen.getByRole("button", { name: "Stop Rail 3" }));
+      expect(worldRuns()[147]).toEqual({ state: "stopped", rail: 3, provider: "Codex" });
+      fireEvent.click(within(rail(3)).getByRole("button", { name: "Continue" }));
+      expect(worldRuns()[147]).toEqual({ state: "running", rail: 3, provider: "Codex" });
+      fireEvent.click(screen.getByRole("button", { name: "Stop Rail 3" }));
+      fireEvent.click(within(rail(3)).getByRole("button", { name: "Discard" }));
+      expect(worldRuns()[147]).toBeUndefined();
+
+      // A stopped run whose spec is put on a rail again is back in the backlog until it launches.
+      fireEvent.click(screen.getByRole("button", { name: "Stop Rail 1" }));
+      expect(worldRuns()[142].state).toBe("stopped");
+      moveToRail(142, 3);
+      expect(worldRuns()[142]).toBeUndefined();
+      fireEvent.click(within(rail(3)).getByRole("button", { name: /Spec #142/ }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Move to Specs" }));
+      expect(worldRuns()[142]).toBeUndefined();
+      expect(screen.getByRole("button", { name: "Move #142 to a rail" })).toBeInTheDocument();
+    });
+
+    it("keeps the state when the board is opened again", () => {
+      const { unmount } = renderInWorld();
+      moveToRail(146, 2);
+      fireEvent.click(screen.getByRole("button", { name: "Launch Rail 2" }));
+      act(() => {
+        vi.advanceTimersByTime(7000);
+      });
+      fireEvent.click(within(rail(2)).getByRole("button", { name: "Create PR" }));
+      const runs = worldRuns();
+      unmount();
+      renderInWorld(runs);
+      expect(within(rail(2)).getByText("Draft PR")).toBeInTheDocument();
+      expect(within(rail(2)).getByText("#218")).toBeInTheDocument();
+    });
+
+    it("autoplay only does what is left", () => {
+      const show = stubIntersection();
+      renderInWorld({ 142: { state: "review", rail: 1 }, 143: { state: "running", rail: 2 } });
+      show();
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      // #142 and #143 are where the visitor left them; only #144 is put on its rail and launched.
+      expect(within(rail(1)).getByText("Ready for review")).toBeInTheDocument();
+      expect(within(rail(3)).getByText("Cost breakdown by command")).toBeInTheDocument();
+      expect(within(screen.getByRole("dialog", { name: "Launch all rails" })).getByText("1 rail · 1 spec")).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(worldRuns()[144]).toEqual({ state: "running", rail: 3 });
+      expect(worldRuns()[142]).toEqual({ state: "review", rail: 1 });
+    });
+
+    it("autoplay does nothing when everything is already launched", () => {
+      const show = stubIntersection();
+      renderInWorld({
+        142: { state: "draft", rail: 1 },
+        143: { state: "ready", rail: 2 },
+        144: { state: "merged", rail: 3 },
+      });
+      show();
+      act(() => {
+        vi.advanceTimersByTime(8000);
+      });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.getAllByText("Drop a spec onto this rail")).toHaveLength(3);
+      expect(within(rail(1)).getByText("Draft PR")).toBeInTheDocument();
+      expect(worldRuns()).toEqual({
+        142: { state: "draft", rail: 1 },
+        143: { state: "ready", rail: 2 },
+        144: { state: "merged", rail: 3 },
+      });
+    });
+  });
+});
+
+describe("RailsDemo in the site's language", () => {
+  afterEach(() => {
+    window.localStorage.removeItem("specrails-web:language");
+  });
+
+  it("speaks Spanish with the app's own strings", async () => {
+    window.localStorage.setItem("specrails-web:language", "es");
+    render(
+      <I18nProvider>
+        <RailsDemo />
+      </I18nProvider>,
+    );
+    expect(await screen.findByText("Nueva spec")).toBeInTheDocument();
+    expect(screen.getAllByText("Suelta una spec en este rail")).toHaveLength(3);
+    expect(screen.getByText("Inicio de sesión con Google + tema del sistema")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lanzar todos" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Mover #142 a un rail" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Rail 1/ }));
+    expect(screen.getByText("Movida a Rail 1")).toBeInTheDocument();
+    expect(screen.getByText("1 listo")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Lanzar Rail 1" }));
+    expect(screen.getByText("Rail 1 lanzado")).toBeInTheDocument();
+    expect(screen.getByText("implement con 1 spec")).toBeInTheDocument();
+    expect(screen.getByText("1 en ejecución")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Detener Rail 1" })).toBeEnabled();
   });
 });

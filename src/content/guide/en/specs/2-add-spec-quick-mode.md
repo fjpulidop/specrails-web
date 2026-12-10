@@ -2,20 +2,25 @@
 
 # Create a spec with Quick or Raw
 
-**Intent** is the first and default mode of Add Spec: describe the problem and press **Write the intent and a spec**, and one pass writes the [intent](/docs/missions-intent-mode) and the spec derived from it. Quick, Explore and Raw remain for when you prefer another route.
+Quick turns a clear request into a spec you can review. Raw saves exactly what you write, without using AI. If you know the problem but not the solution, use [Intent](../missions/6-intent-mode.md), the mode **New spec** opens in.
 
-Quick turns a focused request into a draft you can inspect. Raw lets you enter the specification directly without an authoring model call.
+## Quick: let the AI write it
 
-## Start with an observable outcome
+1. Click **New spec** and choose **Quick**.
+2. Say who needs the change, what should happen and how you will check it. Attach mockups or documents, or use **From a website** to capture part of a web page.
+3. In a project with several repositories, choose which ones it changes.
+4. Press **Generate spec**. A message shows the time; **View** opens the spec when it is ready.
 
-Open Add Spec in the active project. In Quick, describe who needs the change, what should happen and how you will check it. Add relevant constraints and choose the target repositories. Submit the request and wait for the draft; a small toast shows the elapsed time and offers **View** when it is ready.
+The **Context:** line shows how much of your project the AI reads before writing. Open it to move the [context slider](3-add-spec-explore-mode.md#context-scope): more context takes longer and costs more, but the spec fits your code better.
 
-By default Quick writes from your description alone. The context slider lets it read your existing specs, your OpenSpec specs or the whole codebase first; this takes longer but grounds the spec in real code. Attach mockups or briefs when they help. **Enrich with Contract Layer** adds exact names, data shapes, invariants and the files to touch; it is off by default and remembered per project.
+Inside it, **Fine-tune** has **Enrich with Contract Layer**, which adds the exact names, data and files the change should use. See [the Contract Layer](4-drafts-and-contract-layer.md).
 
-Check its title, description, acceptance criteria and repository scope. Correct invented assumptions before saving. Generation errors leave an action to retry; they are not successful saves.
+Read the result before you launch it. Correct anything the AI assumed.
 
-## Separate creation from execution
+## Raw: write it yourself
 
-Saving adds the spec to the shared backlog. Launching an implementation is a separate action that selects the loop and execution settings. The saved scope becomes the reference for the run.
+Choose **Raw**, write or paste the spec, set the title, priority and labels, and press **Create**. No AI runs. You can add an intent later from the spec.
 
-If the request has unresolved design choices, continue in [Explore](/docs/specs-add-spec-explore-mode). If you already have an agreed contract, paste it into Raw and review the same fields.
+## Saving does not launch anything
+
+The spec goes to the backlog. To build it, put it on [a rail](../pipeline/1-rails-and-jobs.md). If there are decisions left to make, continue in [Explore](3-add-spec-explore-mode.md).

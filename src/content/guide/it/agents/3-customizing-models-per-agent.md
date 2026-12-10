@@ -1,17 +1,29 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Regolare i modelli senza perdere il contratto
+# Scegliere un modello per ruolo
 
-La regolazione dei modelli dovrebbe migliorare una fase nota del tuo processo lasciando intatti gli obblighi di spec e di verifica.
+Pianificare una modifica è più difficile che fare un semplice ritocco. Un profilo ti permette di dare a ogni ruolo il modello che si merita.
 
-## Fai una modifica circoscritta
+## Cambiare un modello
 
-Apri le impostazioni dei modelli disponibili per il provider, il rail o il ruolo che intendi modificare. In un profilo, ogni agente della catena ha un campo modello (per Claude, alias come `opus`, `sonnet` e `haiku`); lascialo vuoto per usare il valore predefinito del ruolo. Un buon metodo è usare **Duplica** sul profilo `default` per crearne, per esempio, `fast` e `max`, e cambiare solo i modelli che ti interessano. Usa identificatori e valori di effort supportati. Se l’interfaccia non offre una capacità, non dare per scontato che aggiungere a un prompt un valore dal nome simile la attivi.
+1. Apri la [pagina Agenti](1-meet-the-agents.md), poi **Profili**.
+2. Seleziona un profilo.
+3. Scegli un modello per ogni agente.
+4. Scegli **Salva**.
 
-Verifica su quale ambito agisce l’impostazione: una conversazione, un passaggio dell’esecuzione o il profilo dei ruoli di un provider. Salva la modifica e controlla la configurazione effettiva all’esecuzione successiva.
+La prossima esecuzione con quel profilo usa i nuovi modelli. Le esecuzioni già avviate mantengono i loro.
 
-## Rivaluta qualità e utilizzo
+## Tieni due profili
 
-Confronta il diff reale, la verifica e il numero di tentativi. Mantieni una revisione più solida quando l’attività riguarda codice poco familiare o contratti tra repository. La rendicontazione dei costi varia a seconda del provider, quindi un utilizzo non disponibile non va considerato pari a zero.
+Un modo semplice di lavorare è usare **Duplica** su `default` due volte e cambiare solo i modelli:
 
-Un aggiornamento del runtime può cambiare le capacità disponibili. Risolvi gli errori di configurazione o di compatibilità prima di usare le nuove impostazioni in un progetto di produzione.
+- `fast`: modelli più economici, per modifiche piccole e sicure.
+- `max`: i tuoi modelli più potenti, per codice che non conosci o modifiche grandi.
+
+I nomi usano lettere minuscole, cifre e trattini. Un profilo deve mantenere i tre ruoli; se qualcosa non va, **Salva** resta disattivato e ti dice quanti problemi correggere.
+
+Tieni un modello potente sul revisore anche in `fast`: è l’ultimo controllo prima che il risultato arrivi a te.
+
+## Senza profili
+
+Puoi anche scegliere l’[IA e il modello di un rail](../pipeline/4-picking-an-engine-per-rail.md). Per i tuoi loop, imposta gli agenti e i loro modelli nel [Loop Builder](../pipeline/5-the-loop-builder.md).

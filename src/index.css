@@ -41,9 +41,9 @@
     --app-warning:   36 85% 62%;
     --app-danger:    0 72% 68%;
     --app-review:    295 50% 74%;
-    --app-violet:    268 52% 72%;    /* rail end, brand violet */
+    --app-violet:    268 52% 72%;    /* rail pill end, brand violet */
+    --app-chart:     187 72% 52%;    /* graphite `chart[0]` (themes.ts): first Recharts series and first category/project colour. Charts only, never chrome */
     --app-highlight: 48 85% 64%;
-    --app-rail:      187 72% 52%;    /* rail start, brand cyan */
     --app-segment:   0 0% 17%;       /* selected segment / hovered row */
     --app-claude:    15 63% 60%;
     --app-high:      10 78% 60%;
@@ -58,6 +58,9 @@
     --companion-surface-alt: 0 0% 16%;     /* #292929 surfaceAlt     */
     --companion-primary:     0 0% 93%;     /* #ededed primary (white) */
     --companion-on-primary:  0 0% 10%;
+    --companion-on-danger:   0 0% 10%;
+    --companion-bg-deep:     0 0% 8%;      /* side menu / deep surface */
+    --companion-mark:        0 0% 100%;    /* brand mark: pure white  */
     --companion-secondary:   0 0% 70%;     /* #b3b3b3 secondary      */
     --companion-success:     145 52% 56%;  /* success                */
     --companion-warning:     36 85% 62%;   /* warning                */
@@ -159,22 +162,131 @@
     --sidebar-ring: 0 0% 70%;
   }
 
+  /* ── Graphite Light ──
+   * The daylight twin of graphite: the same neutral, hue-free ladder turned
+   * over. White work area, side panels one grey darker, near-black type and
+   * actions; colour only says state, deep enough to read on white.
+   * Set by the boot script in index.html and lib/theme.ts. */
+  :root[data-theme="light"] {
+    --surface-0: 0 0% 99%;       /* #fcfcfc page background */
+    --surface-1: 0 0% 97%;       /* section bands           */
+    --surface-2: 0 0% 95%;       /* elevated cards/frames   */
+    --surface-3: 0 0% 91%;       /* hover / active          */
+    --rail:      0 0% 55%;
+
+    /* Specrails Desktop replica: graphite-light */
+    --app-bg:        0 0% 99%;
+    --app-chrome:    0 0% 96%;
+    --app-sidebar:   0 0% 96%;
+    --app-card:      0 0% 100%;
+    --app-surface:   0 0% 95%;
+    --app-fg:        0 0% 11%;
+    --app-muted:     0 0% 38%;
+    --app-soft:      0 0% 24%;
+    --app-line:      0 0% 0%;
+    --app-primary:   0 0% 11%;
+    --app-intent:    170 70% 26%;
+    --app-success:   148 70% 28%;
+    --app-info:      208 72% 38%;
+    --app-warning:   32 92% 32%;
+    --app-danger:    0 68% 45%;
+    --app-review:    295 42% 42%;
+    --app-violet:    268 45% 50%;
+    --app-chart:     190 78% 32%;
+    --app-highlight: 43 92% 28%;
+    --app-segment:   0 0% 91%;
+    --app-claude:    15 58% 45%;
+    --app-high:      10 72% 44%;
+
+    --background:        0 0% 99%;
+    --background-darker: 0 0% 96%;
+    --foreground:        0 0% 11%;
+
+    --card:               0 0% 100%;
+    --card-foreground:    0 0% 11%;
+    --popover:            0 0% 100%;
+    --popover-foreground: 0 0% 11%;
+
+    --muted:            0 0% 95%;
+    --muted-foreground: 0 0% 38%;
+
+    --brand-cyan:   0 0% 11%;
+    --brand-violet: 0 0% 34%;
+
+    --primary:              0 0% 11%;
+    --primary-foreground:   0 0% 99%;
+    --secondary:            0 0% 34%;
+    --secondary-foreground: 0 0% 99%;
+    --accent:               0 0% 11%;
+    --accent-foreground:    0 0% 99%;
+    --accent-cyan:          0 0% 11%;
+
+    --gradient-primary: linear-gradient(120deg, hsl(0 0% 9%) 0%, hsl(0 0% 22%) 100%);
+    --gradient-primary-hover: linear-gradient(120deg, hsl(0 0% 0%) 0%, hsl(0 0% 16%) 100%);
+    --gradient-brand-text: linear-gradient(120deg, hsl(0 0% 8%), hsl(0 0% 36%));
+    --gradient-brand-soft: linear-gradient(120deg, hsl(0 0% 0% / 0.05), hsl(0 0% 0% / 0.02));
+
+    --accent-success: 150 72% 28%;
+    --accent-warning: 32 92% 34%;
+    --accent-danger:  0 70% 45%;
+    --accent-info:    0 0% 30%;
+    --destructive:            0 70% 45%;
+    --destructive-foreground: 0 0% 99%;
+
+    --border:    0 0% 80%;
+    --hairline:  0 0% 87%;
+    --input:     0 0% 88%;
+    --ring:      0 0% 45%;
+
+    --glow-brand:    0 24px 60px -24px hsl(0 0% 0% / 0.22);
+    --glow-violet:   0 24px 60px -24px hsl(0 0% 0% / 0.18);
+    --glow-elevated: 0 8px 24px -14px hsl(0 0% 0% / 0.2);
+
+    --glass-bg: 0 0% 100% / 0.6;
+    --glass-border: 0 0% 0% / 0.1;
+
+    --dracula-bg:      0 0% 99%;
+    --dracula-darker:  0 0% 97%;
+    --dracula-current: 0 0% 94%;
+    --dracula-fg:      0 0% 11%;
+    --dracula-comment: 0 0% 42%;
+    --dracula-cyan:    190 85% 28%;
+    --dracula-green:   150 72% 27%;
+    --dracula-orange:  30 92% 34%;
+    --dracula-pink:    268 50% 46%;
+    --dracula-purple:  268 50% 46%;
+    --dracula-red:     0 70% 45%;
+    --dracula-yellow:  40 92% 31%;
+
+    --sidebar-background: 0 0% 96%;
+    --sidebar-foreground: 0 0% 11%;
+    --sidebar-primary: 0 0% 11%;
+    --sidebar-primary-foreground: 0 0% 99%;
+    --sidebar-accent: 0 0% 91%;
+    --sidebar-accent-foreground: 0 0% 11%;
+    --sidebar-border: 0 0% 87%;
+    --sidebar-ring: 0 0% 45%;
+  }
+
   /* Companion replica, Light appearance (AppPalette light). Scoped to the
    * replica's screen so the site theme and the device frame are unaffected. */
   [data-companion-theme="light"] {
-    --companion-bg:          240 33% 99%;  /* #FCFCFD */
+    --companion-bg:          0 0% 99%;     /* #FCFCFC */
     --companion-surface:     0 0% 100%;    /* #FFFFFF */
-    --companion-surface-alt: 216 24% 96%;  /* #F2F4F7 */
-    --companion-primary:     0 0% 10%;     /* #1a1a1a (monochrome) */
+    --companion-surface-alt: 0 0% 95%;     /* #F2F2F2 */
+    --companion-primary:     0 0% 11%;     /* #1C1C1C (monochrome) */
     --companion-on-primary:  0 0% 100%;
-    --companion-secondary:   0 0% 38%;     /* #616161 */
-    --companion-success:     148 70% 30%;  /* #178249 */
-    --companion-warning:     35 92% 38%;   /* #BA7008 */
-    --companion-danger:      0 72% 44%;    /* #C11F1F */
-    --companion-info:        205 58% 40%;  /* #2B70A1 */
-    --companion-fg:          226 21% 12%;  /* #181B25 */
-    --companion-muted:       228 10% 38%;  /* #575B6B */
-    --companion-border:      229 15% 86%;  /* #D6D8E1 */
+    --companion-on-danger:   0 0% 100%;
+    --companion-bg-deep:     0 0% 96%;     /* #F5F5F5 */
+    --companion-mark:        0 0% 7%;
+    --companion-secondary:   0 0% 34%;     /* #575757 */
+    --companion-success:     148 70% 28%;  /* #157944 */
+    --companion-warning:     32 92% 32%;   /* #9D5707 */
+    --companion-danger:      0 68% 45%;    /* #C12525 */
+    --companion-info:        208 72% 38%;  /* #1B66A7 */
+    --companion-fg:          0 0% 11%;     /* #1C1C1C */
+    --companion-muted:       0 0% 38%;     /* #616161 */
+    --companion-border:      0 0% 87%;     /* #DEDEDE */
   }
 }
 
@@ -207,6 +319,10 @@
     background: hsl(var(--foreground) / 0.22);
     color: hsl(var(--foreground));
   }
+  /* Switching theme is one cut: nothing eases its colours on its own clock. */
+  html[data-theme-switching] *,
+  html[data-theme-switching] *::before,
+  html[data-theme-switching] *::after { transition: none !important; }
   html {
     caret-color: hsl(var(--foreground));
     scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
@@ -224,6 +340,15 @@
 }
 
 @layer components {
+  /* A replica of the Desktop app keeps the app's radius scale (its
+     --radius-control / --radius-card / --radius-panel), not the site's. */
+  .app-replica {
+    --replica-radius-sm: 6px;
+    --replica-radius-md: 6px;
+    --replica-radius-lg: 10px;
+    --replica-radius-xl: 14px;
+  }
+
   .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }
@@ -278,6 +403,9 @@
       radial-gradient(ellipse 50% 40% at 72% 22%, hsl(var(--brand-violet) / 0.12), transparent 58%),
       radial-gradient(ellipse 42% 32% at 26% 30%, hsl(var(--brand-cyan) / 0.06), transparent 52%);
   }
+
+  /* On white the glow is a grey smudge. */
+  :root[data-theme="light"] .hero-glow { background: none; }
 
   /* Drifting pastel orbs (esp. light mode color moments) */
   .brand-orb {
@@ -561,75 +689,106 @@
   @keyframes reduced-surface-out { from { opacity: 1; } to { opacity: 0; } }
 }
 
-/* ── Page change: the current page splits down the middle ──────────────── */
+/* ── Page change: the page parts along a rail, the mark runs along it ───── */
 @layer components {
+  /* Timings: the first change of a visit, then the short one that follows
+     (PageSplitTransition keeps the same totals). The rail leads; the halves
+     part after --split-lead. Only transforms and opacities change. */
   .page-split {
-    @apply pointer-events-none fixed inset-0 z-[80];
+    @apply pointer-events-none fixed inset-0 z-[80] overflow-hidden;
+    --split-total: 720ms;
+    --split-lead: 120ms;
+    --split-run: 560ms;
+    --split-ease: cubic-bezier(0.3, 0.5, 0.1, 1);
+  }
+  .page-split--quick {
+    --split-total: 420ms;
+    --split-lead: 60ms;
+    --split-run: 340ms;
   }
   .page-split__half {
-    @apply absolute inset-y-0 w-1/2 overflow-hidden bg-background;
-    /* A transform makes each half the containing block of the clone's fixed
-       elements (the navbar stays at the top of its half). */
-    transform: translateX(0);
+    @apply absolute inset-x-0 overflow-hidden bg-background;
+    transform: translate3d(0, 0, 0);
     will-change: transform;
-    /* One fixed mask three halves wide — [solid | thinning grains | clear] —
-       sweeps across the half from the cut outwards (PageSplitTransition). */
-    -webkit-mask-size: 300% 240px;
-    mask-size: 300% 240px;
-    -webkit-mask-repeat: repeat-y;
-    mask-repeat: repeat-y;
-    transition:
-      transform 1500ms cubic-bezier(0.5, 0, 0.75, 0.4),
-      -webkit-mask-position 1300ms cubic-bezier(0.35, 0, 0.6, 1),
-      mask-position 1300ms cubic-bezier(0.35, 0, 0.6, 1);
+    transition: transform calc(var(--split-total) - var(--split-lead)) var(--split-ease) var(--split-lead);
   }
-  .page-split__half--left {
-    @apply left-0;
-    -webkit-mask-image: url("/fx/sand-left.png");
-    mask-image: url("/fx/sand-left.png");
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
-  }
-  .page-split__half--right {
-    @apply right-0;
-    -webkit-mask-image: url("/fx/sand-right.png");
-    mask-image: url("/fx/sand-right.png");
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
+  /* The cut (--split-cut, set with --split-h by PageSplitTransition) is
+     halfway down what shows under the navigation bar. */
+  .page-split__half--top { @apply top-0; height: var(--split-cut, 50%); }
+  .page-split__half--bottom { @apply bottom-0; top: var(--split-cut, 50%); }
+  /* A frame the size of the screen: its transform makes it the containing
+     block of the copy's fixed elements. */
   .page-split__viewport {
-    @apply absolute left-0 top-0 h-screen w-screen overflow-hidden;
+    @apply absolute inset-x-0 top-0 overflow-hidden;
+    height: var(--split-h, 100vh);
     transform: translateZ(0);
   }
-  .page-split__half--right .page-split__viewport { left: -50vw; }
+  .page-split__half--bottom .page-split__viewport { top: calc(-1 * var(--split-cut, 50vh)); }
   .page-split__page {
     @apply absolute left-0 w-full;
     top: var(--split-y, 0px);
   }
   /* The copies are stills: nothing inside them may animate (see freeze()). */
-  .page-split__page *,
-  .page-split__page *::before,
-  .page-split__page *::after {
+  .page-split__viewport *,
+  .page-split__viewport *::before,
+  .page-split__viewport *::after {
     animation: none !important;
     transition: none !important;
   }
-  .page-split.is-open .page-split__half--left {
-    transform: translateX(-30%);
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
+  .page-split.is-open .page-split__half--top { transform: translate3d(0, -101%, 0); }
+  .page-split.is-open .page-split__half--bottom { transform: translate3d(0, 101%, 0); }
+
+  /* The rail at the cut. Its runner is the line with the mark at its head:
+     one layer, one transform, so the line is drawn exactly behind the mark.
+     It is longer than the screen, so the mark leaves at speed. */
+  .page-split__rail {
+    @apply absolute inset-x-0 h-0 opacity-0;
+    top: var(--split-cut, 50%);
+    will-change: opacity;
   }
-  .page-split.is-open .page-split__half--right {
-    transform: translateX(30%);
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
+  .page-split__runner {
+    @apply absolute left-0 top-[-1px] h-[2px] w-[150%] rounded-full;
+    /* Graphite: the rail is white, like every active accent on the site. */
+    background: linear-gradient(90deg, hsl(var(--foreground) / 0.35), hsl(var(--foreground)) 66%);
+    box-shadow: 0 0 14px 1px hsl(var(--foreground) / 0.35), 0 0 28px 2px hsl(var(--foreground) / 0.15);
+    transform: translate3d(calc(-100% - 8rem), 0, 0);
+    will-change: transform;
+    transition: transform var(--split-run) cubic-bezier(0.4, 0.3, 0.4, 1);
+  }
+  .page-split__mark {
+    @apply absolute left-full top-1/2 h-[18px] -translate-y-1/2 text-foreground md:h-[24px];
+  }
+  .page-split__mark svg { @apply block h-full w-auto fill-current; }
+  .page-split.is-open .page-split__rail { animation: page-split-rail var(--split-total) linear both; }
+  .page-split.is-open .page-split__runner { transform: translate3d(0, 0, 0); }
+  @keyframes page-split-rail {
+    0% { opacity: 0; }
+    8%, 45% { opacity: 1; }
+    85%, 100% { opacity: 0; }
   }
 
-  /* …and the next page comes forward from behind it. */
-  html[data-page-split] #root {
-    animation: page-split-enter 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* The navigation bar is the same on every page: it stays above the
+     transition, and only what is under it parts. Its own look (it differs
+     down the page) eases quickly; its place in the stack does not. */
+  html[data-page-split-nav] #root :is([data-site-nav], nav.fixed.top-0) {
+    z-index: 90 !important;
+    transition: background-color 100ms linear, border-color 100ms linear, box-shadow 100ms linear !important;
+  }
+
+  /* …and the next page, already in place, settles behind it: all of it, or
+     what follows the bar when the bar stays put. */
+  html[data-page-split]:not([data-page-split-nav]) #root,
+  html[data-page-split][data-page-split-nav] #root :is([data-site-nav], nav.fixed.top-0) ~ * {
+    transform-origin: 50% 40vh;
+    animation: page-split-enter 600ms cubic-bezier(0.3, 0.5, 0.1, 1) 120ms both;
+  }
+  html[data-page-split="quick"]:not([data-page-split-nav]) #root,
+  html[data-page-split="quick"][data-page-split-nav] #root :is([data-site-nav], nav.fixed.top-0) ~ * {
+    animation-duration: 360ms;
+    animation-delay: 60ms;
   }
   @keyframes page-split-enter {
-    from { transform: scale(0.94); opacity: 0.4; }
+    from { transform: scale(0.985); opacity: 0.6; }
     to { transform: none; opacity: 1; }
   }
 }

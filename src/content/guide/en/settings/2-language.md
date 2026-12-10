@@ -2,7 +2,7 @@
 
 # Choose the interface language
 
-Specrails and this website provide interface translations for English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese.
+The Specrails interface is available in English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese.
 
 ## Choose the language
 

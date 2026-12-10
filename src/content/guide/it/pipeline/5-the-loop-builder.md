@@ -1,47 +1,55 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Costruire un loop personalizzato riutilizzabile
+# Costruire un loop personalizzato riutilizzabile {#loop-builder}
 
-Il Loop Builder trasforma un processo in passaggi collegati che puoi esaminare e riutilizzare. Parti da un loop integrato quando è adatto, poi personalizza i controlli di cui il tuo progetto ha davvero bisogno.
+Un loop è il processo che un rail segue: un insieme di passaggi collegati che si ripete finché il lavoro non è finito. **Loop** contiene quelli inclusi nell’app, quelli che crei tu e una galleria di modelli. Sono condivisi da tutti i tuoi progetti.
 
-## Modifica un loop integrato
+## Partire da uno esistente
 
-I loop integrati sono Implement e Correggi CI della PR (più Prova su dispositivo mobile quando è installato un plugin per dispositivi mobili). Aprine uno e modificalo direttamente come qualsiasi altro loop. Nulla cambia finché non pubblichi; da quel momento la tua versione viene usata ovunque venga eseguito quel loop integrato, compresi rail, lanci dalle missioni e Companion. **Ripristina originale** lo riporta alla versione distribuita con Desktop, mentre **Duplica** crea invece una copia separata. I loop integrati non possono essere eliminati. **Esegui su una PR…** avvia Correggi CI della PR su qualsiasi pull request aperta del progetto. Il loop Intent → Spec non è nella libreria: viene eseguito solo da una [sessione Intent](/docs/missions-intent-mode).
+- **Integrati.** **Implement** e **Fix PR CI** sono inclusi nell’app, più **Test in Mobile Device** con il plugin di test mobile. Puoi modificarli: dopo la pubblicazione, la tua versione viene usata ovunque. **Ripristina originale** torna a quella inclusa nell’app, e **Duplica** ne fa una copia separata. Non si possono eliminare.
+- **Modelli.** Clicca **Usa modello** per ottenere una copia, adattala e pubblicala. Per esempio, **Freestyle** affida la spec al modello con piena libertà, **SDD Quick (OpenSpec)** segue un breve processo che parte dalla spec, e **Controllo del drift** confronta le tue spec con il codice senza cambiare nulla. I modelli segnati **Richiede spec** girano su un rail; quelli **Autonoma** si eseguono da **Loop**.
+- **Da zero.** Clicca **Nuovo loop**.
 
-Freestyle e SDD Quick (OpenSpec) sono loop già pronti nella galleria **Modelli**. Aggiungine uno di proposito quando ti serve; Specrails non li mette mai su un rail di propria iniziativa. Un rail ancora impostato su uno dei vecchi loop integrati torna a Implement, e un loop integrato che avevi modificato viene conservato come loop ordinario nella tua libreria.
+## Costruirlo
 
-## Dai a ogni passaggio un contratto
+Trascina i passaggi dall’elenco a sinistra e collegali. Seleziona un passaggio per configurarlo. I tipi principali sono:
 
-Usa i passaggi di IA per indagine o implementazione, i passaggi shell per comandi deterministici e i decisori per condizioni di continuazione esplicite. Collega i percorsi di successo e di fallimento e imposta limiti di iterazioni, timeout e budget dove disponibili.
+- **IA**: un prompt o un ruolo di agente che fa il lavoro.
+- **Verifica** e **Shell**: eseguono i tuoi controlli o un comando.
+- **Decisione** e **Condizione**: scelgono dove andare dopo. È così che un loop si ripete.
+- **Approvazione** e **Domanda**: aspettano te.
+- **Fine**: termina con successo o con errore.
 
-Un passaggio di verifica utile testa sia la build sia il comportamento richiesto. Un’istruzione di riparazione deve affrontare il fallimento segnalato: un’implementazione mancante richiede lavoro di implementazione, mentre un test fallito può richiedere una correzione mirata. Non ridurre ogni fallimento a “fai diventare verdi i test.”
+Il percorso disegnato dalle frecce è l’ordine dei passaggi. **Disponi** riordina la tela. Un pannello elenca i problemi da correggere, e **Anteprima** mostra cosa invierà ogni passaggio senza eseguire nulla.
 
-## Imposta l’ambito dei repository
+Un buon loop controlla il proprio lavoro: dopo ogni modifica, esegue un controllo e, se fallisce, rimanda l’errore per farlo correggere. Dai a ogni ruolo solo l’accesso che gli serve.
 
-Scegli il repository per i comandi che dipendono da una directory di lavoro. Per un lavoro coordinato, l’avvio deve includere ogni destinazione necessaria. Evita comandi shell che deducono un altro repository da un percorso relativo esterno all’ambito selezionato.
+## Agenti, modelli ed effort
 
-Visualizza l’anteprima del grafo, verifica le capacità del provider e prova una modifica circoscritta prima di riutilizzarlo su larga scala. Il nodo End di un grafo registra l’esito configurato; esamina le sue prove prima di [accettare la consegna](/docs/missions-review-and-delivery).
+Seleziona un passaggio agente per scegliere il suo provider, modello ed effort di ragionamento, oppure lasciali vuoti per usare quelli della missione o del rail. I passaggi con lo stesso ruolo in un loop condividono queste impostazioni.
 
-## Componi e valida il grafo
+## Fissare i limiti
 
-Usa il catalogo disponibile nella tua versione di Desktop. Trascina i passaggi sulla tela, collega i loro esiti e configura ogni passaggio nel suo pannello di ispezione. Valida il grafo prima di pubblicarlo; correggi gli errori di nodi e parametri segnalati prima dell’avvio. Specrails Core è il motore integrato in Desktop che esegue questi flussi di lavoro. Gestisci la sua versione in Impostazioni di Desktop → Aggiornamenti → Specrails Core.
+Apri **Impostazioni avanzate ▸ Limiti di esecuzione**, così un loop non gira mai all’infinito:
 
-Dai a ogni ruolo solo l’accesso di cui ha bisogno. Separa l’indagine in sola lettura dalle modifiche al codice e collega le modifiche a una verifica esplicita. I rami paralleli condividono il budget del flusso di lavoro; un nodo End riuscito da solo non stabilisce che un flusso di lavoro che scrive abbia prove verificate.
+| Limite | Cosa fa |
+| --- | --- |
+| **Iterazioni massime** | Quante volte può ripetersi |
+| **Timeout (min)** | Quanto può durare l’intera esecuzione. 0 significa nessun limite di tempo |
+| **Costo max ($)** | Si ferma prima del passaggio successivo quando l’esecuzione è costata questa cifra. Può superarla di un passaggio |
 
-Quando il Core selezionato espone limiti di invocazione, i pezzi prompt, ruolo e decisore
-offrono `timeoutMs` e `idleTimeoutMs`. Imposta un limite a `0` per disattivare quel
-timer del passaggio, oppure rimuovi il campo per ereditare il valore predefinito. I budget
-dell’intero flusso di lavoro e l’annullamento restano validi. Un passaggio di verifica che pone
-una domanda bloccante attende la tua risposta prima di accettare un risultato di successo.
+## Pubblicare ed eseguire
 
-Quando un grafo legacy salvato viene sostituito per la prima volta con pezzi Core, il suo grafo originale viene conservato. La libreria offre quindi **Esporta il grafo originale**. L’esportazione ha un nome distinto, così puoi importarla come bozza separata senza sostituire il flusso di lavoro corrente. La conversione e le modifiche successive non pubblicano mai un loop automaticamente.
+Un loop è una **Bozza** finché non premi **Pubblica**. Mentre modifichi un loop pubblicato, i rail continuano a usare l’ultima versione pubblicata. Non puoi modificare né eliminare un loop mentre è in esecuzione.
 
-Usa **Impostare variabili** per lo stato che deve sopravvivere a una pausa: imposta valori JSON tipizzati o modifica un contatore intero esistente. Questo pezzo non effettua chiamate all’IA. Tutti gli aggiornamenti vengono applicati insieme; un contatore non valido lascia invariate tutte le variabili. Le variabili in un componente mappato restano locali a quel componente.
+I loop pubblicati che richiedono una spec compaiono nel selettore dei loop del rail. Gli altri partono con **Esegui**, dove scegli il progetto, il provider e il modello, e facoltativamente **Metti in pausa e chiedi a (USD)**, una cifra alla quale l’esecuzione ti chiede se proseguire.
 
-Per un decisore, **Continua finché questa condizione è vera** può proteggere il lavoro obbligatorio non ancora terminato. Per esempio, `$vars.failedPass == true` trasforma una proposta di arresto in una di continuazione finché il flusso di lavoro non azzera quel flag. La decisione viene comunque eseguita e il lavoro ripetuto senza cambiamenti resta soggetto al limite di assenza di progressi. Le domande umane continuano a mettere in pausa in attesa di una risposta.
+In un progetto con più repository, scegli il repository di ogni comando.
 
-Per migrare un loop legacy salvato, scegli **Converti in Core** nella libreria dei loop. Seleziona il repository originale quando un passaggio shell non ha un ambito esplicito. La conversione valida il grafo e salva una bozza con una copia esportabile dell’originale. Esamina i passaggi collegati e pubblica esplicitamente. I loop in esecuzione non possono essere convertiti; le modifiche in conflitto vengono conservate. I loop convertiti che scrivono richiedono comandi di verifica reali, e SDD Quick usa la versione di OpenSpec inclusa in Core. Aggiorna Core se la conversione non è disponibile.
+Usa **Esporta** e **Importa** per spostare i loop tra computer.
 
-Per vedere quali loop salvati richiedono ancora attenzione, apri **Verifica della migrazione a Core** nella libreria dei loop e scegli **Verifica**. Elenca i loop che il Core installato rifiuta, quelli pronti per la conversione e quelli che richiedono un repository o un’altra correzione. Non converte né pubblica mai nulla di propria iniziativa.
+## Convertire i loop più vecchi
 
-Un futuro Core che esegua solo flussi di lavoro Core rifiuterà di avviare un loop non convertito su un rail. Desktop mostra un messaggio che ti indirizza a **Converti in Core** invece di avviare un’esecuzione che fallirebbe a metà. Le esecuzioni già avviate mantengono la versione di Core che le ha create.
+I loop creati con il motore precedente potrebbero non partire più. Se un rail lo dice, apri il loop in **Loop** e scegli **Converti in Core**. Salva una bozza; rivedila e pubblicala. L’originale si può comunque esportare.
+
+**Verifica della migrazione a Core** compare finché hai loop più vecchi. Premi **Verifica** per vedere quali richiedono attenzione. Non cambia nulla.

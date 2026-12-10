@@ -1,19 +1,21 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Einen Anbieter und seine Fähigkeiten wählen
+# Einen Anbieter und seine Fähigkeiten wählen {#provider-capabilities}
 
-Ausführungseinstellungen gehören zum gewählten Anbieter. Ein bekannter Modellname bedeutet nicht, dass jeder Anbieter dieselben Steuerelemente für Reasoning, strukturierte Ausgabe oder Freigaben unterstützt.
+Jede Rail kann einen anderen KI-Anbieter und ein anderes Modell nutzen. Nicht alle bieten dieselben Optionen, deshalb hängen die Bedienelemente, die du siehst, von deiner Wahl ab.
 
-## Zuerst die Verfügbarkeit prüfen
+## Prüfen, ob er verfügbar ist
 
-Authentifizieren Sie die CLI des Anbieters und bestätigen Sie ihren Status in Specrails. Wählen Sie unter den Modellen und Aufwandswerten, die die Steuerelemente dieses Anbieters anbieten. Eine installierte CLI kann trotzdem scheitern, wenn ihre Sitzung, ihr Kontingent oder ihr entfernter Dienst nicht verfügbar ist.
+Installiere den Anbieter, melde dich an und prüfe dann seinen Status unter **Einstellungen ▸ KI-Anbieter**. Ein installierter Anbieter kann trotzdem fehlschlagen, wenn seine Sitzung abgelaufen ist oder sein Kontingent aufgebraucht ist.
 
-Claude und Codex haben unterschiedliche Adapter. Nicht unterstützte Kombinationen sollten scheitern, bevor ein Loop startet; zum Beispiel kann man nicht davon ausgehen, dass ein Schritt, der eine strukturierte Antwort ohne Werkzeuge verlangt, mit jedem Anbieter funktioniert.
+## Ihn wählen
 
-## Das richtige Maß an Kontrolle nutzen
+Die Rail zeigt die Engine-Auswahl, wenn das Projekt mehr als einen Anbieter hat. Wähle die Engine, bevor du **Starten** drückst; Modell und Denkaufwand erscheinen, wenn sie zutreffen.
 
-Die Wahl von Anbieter und Modell einer Rail steuert deren Ausführung. Rollenprofile und das Routing pro Agent hängen vom Anbieter und vom Core-Workflow ab, den Desktop im Projekt installiert hat; prüfen Sie die wirksame Konfiguration, statt anzunehmen, dass ein Profil jeden Aufruf ändert.
+Ein Projekt kann auch jeder Rolle, etwa Entwickler oder Prüfer, einen eigenen Anbieter und ein eigenes Modell geben. Ein Loop kann sie für seine eigenen Schritte festlegen, und ein Missionsstart nutzt Anbieter, Modell und Aufwand der Mission, solange du sie auf der Startkarte nicht änderst.
 
-Der Loop Freestyle aus der Galerie läuft mit jedem CLI-Anbieter und jeder lokalen Engine. Bei einem Start aus einer Mission übernehmen Loop-Schritte Anbieter, Modell und Aufwand der Mission, sofern ein Schritt sie im Loop-Editor nicht ausdrücklich überschreibt. Anbieterverbindungen verwalten Sie unter **Einstellungen ▸ KI-Anbieter**.
+Ist eine Kombination nicht möglich, startet der Lauf nicht und sagt, warum. Zum Beispiel kann nicht jeder Anbieter in dem Format antworten, das ein Schritt braucht.
 
-Halten Sie beim Vergleichen von Läufen Spec, Repository-Revision und Verifikationskriterien gleich. Behandeln Sie gemeldete, geschätzte und nicht verfügbare Kosten getrennt. Siehe [Profile](/docs/agents-profiles-and-the-balanced-default) und [Nutzung](/docs/insights-analytics-and-cost-tracking).
+## Fair vergleichen
+
+Um zwei Anbieter zu vergleichen, nutze dieselbe Spec, denselben Ausgangscode und dieselben Prüfungen. Halte gemeldete Kosten von geschätzten getrennt. Siehe [Agentenprofile](../agents/2-profiles-and-the-balanced-default.md) und [Kosten](../insights/1-analytics-and-cost-tracking.md).

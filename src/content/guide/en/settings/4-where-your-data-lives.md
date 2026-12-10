@@ -2,22 +2,53 @@
 
 # Know what to back up
 
-Your repositories and Specrails' local records are different parts of the workspace. Back up both when protecting or moving your work.
+Your code and Specrails' own records live in different places. Git protects your code. It does not protect your specs, so back up both.
 
-## Keep the two layers
+## Where everything is
 
-Source files remain in the folders you registered. Specs, runtime artifacts, worktrees and project history can have distinct managed locations. The default Specrails data home is `~/.specrails`; explicit environment configuration can change it. **Settings ▸ About** shows the exact database location. Specrails does not rewrite your repository's `.gitignore` or scatter its own files in it; the deliberate exception is your OpenSpec specs, which live in the repository under `openspec/` so they are versioned and reviewed with the code.
+| What | Where | In Git? |
+| --- | --- | --- |
+| Your code | The folders you added | Yes |
+| The written record of what each change must do (OpenSpec) | `openspec/` in your repository | Yes, when you commit it |
+| Your backlog: every spec, with its status and labels | `~/.specrails/projects` | No |
+| Agent profiles, custom agents and run history | `~/.specrails/projects` | No |
+| Missions and app settings | `~/.specrails` | No |
 
-A logical multi-repository project keeps one backlog and integration identity while retaining separate repository memberships. Adding a folder does not import another project's history.
+Specrails does not change your `.gitignore` or leave its own files in your repository.
 
-## Reclaim disk from kept worktrees
+> **Deleting `~/.specrails/projects` deletes your specs and profiles.** Git has no copy of them.
 
-Each rail run works in its own Git worktree. When a run settles, Specrails removes that worktree only if it can prove nothing would be lost; otherwise it keeps it. **Settings ▸ Storage** lists kept worktrees for every project with their size, idle time and what removing them would lose. Select the ones marked as having nothing to lose and choose **Remove**; branches are kept unless you also ask to delete those that hold nothing new. Worktrees with uncommitted changes or files that exist only there cannot be selected.
+## Make a backup
 
-Files Specrails adds to a run's worktree never go into the pull request. If one was changed during the run, it is moved aside instead of deleted, and **Files kept outside a PR** in the same panel lists those folders so you can inspect or delete them.
+1. Quit Specrails, so nothing is being written.
+2. Copy the whole `~/.specrails` folder somewhere safe. **Settings ▸ About** shows the exact location of the database.
 
-## Move or remove deliberately
+To restore, quit Specrails and put the folder back. Keep the original copy until you have checked your projects. Do not delete the folder to fix a startup error: [report the problem](9-server-recovery-and-problem-reports.md) instead.
 
-Before moving a repository or deleting a project, inspect pending runs, delivery references and saved process history. Membership removal must not silently delete your source folders, but deleting application records can remove their history.
+## Before you remove a project
 
-Stop the relevant app processes before manually restoring a database backup. Preserve the original backup until the restored projects and paths have been checked. Do not fix a startup error by deleting the data directory without understanding which records it contains.
+Removing a project from Specrails never deletes your code, but it **deletes the project's specs, profiles and history**. Adding the folder again does not bring them back. Make a backup first if you may need them.
+
+## Reclaim disk from kept worktrees {#retained-worktrees}
+
+Each rail run works in its own Git worktree, a separate copy of your code. When the run is settled, Specrails removes that copy if nothing would be lost. Otherwise it keeps it.
+
+**Settings ▸ Storage ▸ Run worktrees kept on disk** lists them for every project, with their size, how long they have been idle and why they were kept:
+
+1. Select the ones marked **Nothing to lose**, or choose **Select all with nothing to lose**.
+2. Choose **Remove**. Branches are kept, unless you also choose **Also delete branches that hold nothing new**.
+
+You cannot select a worktree with uncommitted changes, or with files that exist only there.
+
+**Files kept outside a PR**, in the same place, lists files that Specrails could not confirm as its own after a run. It sets them aside instead of deleting them. Look at them, then delete the ones you don't need.
+
+## Find a setting
+
+Press **Cmd+K** (**Ctrl+K**) and type `/` to search every setting. These are the ones no other page explains:
+
+- **Settings ▸ AI providers ▸ Mission agent**: your own instructions for every mission, whether agents may use public GitHub repositories, and where they clone them.
+- **Settings ▸ AI providers ▸ Continue failed runs**: whether Specrails retries once by itself after a failure it knows how to fix.
+- **Settings ▸ AI providers ▸ Remembered installs**: the tools you let runs install on your computer. Revoke one to be asked again.
+- **Settings ▸ AI providers ▸ Connectors in missions**: which connectors of your providers missions may use.
+- **Settings ▸ Code ▸ Editor**: the editor that **Open in editor** uses.
+- **Settings ▸ Webhooks**: send a message to a tool such as Slack or Zapier when a job completes or fails, or a daily limit is exceeded. Add the address, choose the events and try it with **Send test ping**. With a signing secret, the receiver can check that a message comes from you.

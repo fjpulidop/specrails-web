@@ -1,19 +1,21 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Scegliere un provider e le sue capacità
+# Scegliere un provider e le sue capacità {#provider-capabilities}
 
-Le impostazioni di esecuzione appartengono al provider scelto. Il nome di un modello familiare non implica che ogni provider supporti gli stessi controlli di ragionamento, output strutturato o approvazione.
+Ogni rail può usare un provider di IA e un modello diversi. Non tutti offrono le stesse opzioni, quindi i controlli che vedi dipendono dalla tua scelta.
 
-## Controlla prima la disponibilità
+## Controllare che sia disponibile
 
-Autentica la CLI del provider e conferma il suo stato in Specrails. Scegli tra i modelli e i valori di effort offerti dai controlli di quel provider. Una CLI installata può comunque fallire perché la sessione, la quota o il servizio remoto non sono disponibili.
+Installa il provider e accedi, poi controlla il suo stato in **Impostazioni ▸ Provider di IA**. Un provider installato può comunque fallire se la sua sessione è scaduta o la quota è esaurita.
 
-Claude e Codex hanno adattatori diversi. Le combinazioni non supportate dovrebbero fallire prima dell’avvio di un loop; per esempio, non si può dare per scontato che un passaggio che richiede una risposta strutturata senza strumenti funzioni con ogni provider.
+## Sceglierlo
 
-## Usa il livello di controllo adeguato
+Il rail mostra il selettore del motore quando il progetto ha più di un provider. Scegli il motore prima di premere **Avvia**; il modello e l’effort di ragionamento compaiono quando si applicano.
 
-La scelta di provider/modello di un rail controlla la sua esecuzione. I profili dei ruoli e l’instradamento per agente dipendono dal provider e dal flusso di lavoro Core che Desktop ha installato nel progetto; esamina la configurazione effettiva invece di presumere che un profilo modifichi ogni chiamata.
+Un progetto può anche dare a ogni ruolo, come sviluppatore o revisore, il proprio provider e modello. Un loop può fissarli per i propri passaggi, e il lancio di una missione usa il provider, il modello e l’effort della missione a meno che tu non li cambi sulla scheda di lancio.
 
-Il loop Freestyle della galleria funziona con ogni provider CLI e ogni motore locale. Per un lancio da una missione, i passaggi del loop ereditano provider, modello ed effort della missione, a meno che un passaggio non li sovrascriva esplicitamente nell’editor del loop. Le connessioni ai provider si gestiscono in **Impostazioni ▸ Provider di IA**.
+Se una combinazione non è possibile, l’esecuzione non parte e dice perché. Per esempio, non ogni provider può rispondere nel formato richiesto da un passaggio.
 
-Quando confronti le esecuzioni, mantieni la stessa spec, la stessa revisione del repository e gli stessi criteri di verifica. Tratta separatamente costi riportati, stimati e non disponibili. Consulta [profili](/docs/agents-profiles-and-the-balanced-default) e [utilizzo](/docs/insights-analytics-and-cost-tracking).
+## Confrontare in modo corretto
+
+Per confrontare due provider, usa la stessa spec, lo stesso codice di partenza e gli stessi controlli. Tieni separati i costi riportati da quelli stimati. Vedi i [profili degli agenti](../agents/2-profiles-and-the-balanced-default.md) e i [costi](../insights/1-analytics-and-cost-tracking.md).

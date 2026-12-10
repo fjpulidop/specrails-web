@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Inspect processes and retained logs
+# Background processes
 
-Open Processes in a saved mission to inspect active services and their retained history. Finished processes remain discoverable after their temporary composer chips disappear.
+When the agent starts something that keeps running, such as your app's server, Specrails keeps track of it: you can read its output, open the app and stop it.
 
-## Find the relevant process
+## See what is running
 
-Search the history and check the command, repository, working directory and start time. Open its logs to inspect stdout and stderr, filter or search the output, pause following, and copy or download the available snapshot.
+Click **Processes** next to the message box of a mission. It lists what is running now and what ran before. Click a process to see its logs; you can search them, pause the view, and copy or download what is shown.
 
-The history survives reload and reconnect when persistence is available. Retention is bounded by age, count and storage size; a log is not an unlimited recording. Truncation and persistence errors should remain visible.
+If the process serves your app, **App addresses** has the link for this computer and, when the agent exposed it, the one for **Your network**, so you can open it on your phone.
 
-## Stop with confirmation
+Specrails keeps the history for up to 30 days, and not without limit: the oldest output goes first. Deleting a mission or a project deletes its history too.
 
-Stop targets the registered process identity, not just a reused PID. While confirmation is pending, keep the stopping state visible; a request error can be retried without pretending the service has disappeared.
+## Stop a process
 
-After a Desktop restart, **Disconnected** means supervision was interrupted. The operating system's process state may be unknown, so Specrails does not adopt or kill an old PID as if it still owned it. Deleting a mission or project also removes its process history.
+Press **Stop process**. If it fails, try again.
+
+**Disconnected** means Specrails restarted and no longer watches that process. It may still be running, so check it yourself; Specrails will not stop it for you.
+
+## See what the app is using
+
+While work runs, the status bar shows **App resources**. Click it for the CPU and memory of everything Specrails started.
+
+## Keep the computer awake
+
+A sleeping computer stops your runs. In the desktop app, turn on **Keep computer awake** in **App resources**, or find it in the command palette (**Cmd+K**, or **Ctrl+K** on Windows and Linux). The screen can still turn off. A cup in the status bar says it is on; click it to allow sleep again.

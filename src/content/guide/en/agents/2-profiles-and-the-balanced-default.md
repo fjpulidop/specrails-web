@@ -1,19 +1,28 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Use profiles deliberately
+# Use profiles
 
-Profiles are workflow presets for allocating model capability across roles. They are useful only where the selected provider and installed workflow support them.
+A profile saves which model each agent role uses, so you can choose a set of models per rail. Profiles are optional: without one, every role uses its usual model.
 
-## Start with the effective settings
+## Create your first profile
 
-Profiles live in the project's **Agents ▸ Profiles** tab. Without one you create, a project resolves to a `default` profile with the three baseline roles. A rail uses the profile chosen in its header, then your personal default for the project, then `default`; the choice is frozen at launch, so changing a profile never rewrites a run already started.
+Open the [Agents page](1-meet-the-agents.md) and its **Profiles** tab. With no profiles yet, choose one:
 
-Inspect the profile shown by Specrails rather than assuming a historical default applies to your installation. A balanced preset aims to distribute work sensibly; it cannot predict the complexity or cost of a particular change.
+- **Migrate from current agents** creates a profile called `default` with the three roles and your provider's default model. Start here.
+- **Blank profile** starts empty.
 
-Claude has profile-aware paths. Codex exposes its own model and capability controls, and local engines do not use profiles or custom roles. A profile name should not be interpreted as a promise that every nested call uses the same model.
+Profiles work with Claude. Codex and local engines don't use them.
 
-## Compare with a real task
+## Use it on a rail
 
-Keep the spec and verification criteria stable, then compare completion, corrections and measured usage. The **Usage** tab shows how many runs used each profile. A cheaper individual call can still lead to more retries. Change only the roles you have a reason to tune, and verify the resulting configuration before launch.
+Once a project has a profile, a profile selector appears on its rails when they run Implement with Claude. Choose a profile, or **No profile**; the rail remembers it.
 
-Continue with [per-agent models](/docs/agents-customizing-models-per-agent).
+The choice is fixed when you launch. Editing or deleting a profile later does not change a run that already started.
+
+If you choose none, Specrails uses the profile called `default` when there is one.
+
+## Compare them
+
+Run similar specs with different profiles, then open the **Usage** tab. It shows each profile's jobs, how many succeeded, how long they took and the tokens they used. A cheaper model that needs more retries may not save anything.
+
+Next: [choose a model per role](3-customizing-models-per-agent.md).

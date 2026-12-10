@@ -2,28 +2,28 @@
 
 # Qué es Specrails
 
-Specrails es un espacio de trabajo local para convertir una idea de software en una spec precisa, una implementación coordinada y una entrega revisable. Empieza en una conversación de misión; usa el Board cuando quieras organizar el backlog y los carriles de ejecución.
+Specrails es una app para convertir una idea de software en una spec precisa, una implementación y una entrega que puedes revisar. Empiezas en Misión, donde trabajas hablando con un agente. El Tablero muestra el mismo proyecto como specs y rails. Consulta [Misión y Tablero](5-the-dashboard-tour.md).
 
-## Tu primer recorrido
+## Tu primer camino
 
-1. Instala la aplicación e inicia sesión en un proveedor de IA.
-2. Prueba el [proyecto de ejemplo](/docs/getting-started-try-the-sample-project) o añade tu propio proyecto y sus repositorios.
-3. Abre una misión y describe el problema. El agente acuerda contigo un [intent](/docs/missions-intent-mode) antes de escribir una spec.
-4. Explora el cambio con el agente o delega la spec en un rail y sigue sus evidencias.
+1. Instala la app e inicia sesión en un proveedor de IA.
+2. Prueba el [proyecto de ejemplo](3-try-the-sample-project.md), [añade tu propio proyecto](4-adding-your-first-project.md) o [crea un producto nuevo](8-create-a-new-product.md) a partir de una idea.
+3. Abre una misión y describe el problema. El agente acuerda contigo un [intent](../missions/6-intent-mode.md) antes de escribir una spec.
+4. Explora el cambio con el agente, o delega la spec a un rail y sigue sus evidencias.
 5. Revisa cada repositorio afectado antes de aceptar su entrega.
 
-Además de implementar, una misión permite explorar, inspeccionar archivos, usar el navegador y supervisar procesos. La spec recoge qué debe cambiar; el loop define cómo se realiza el trabajo. Son decisiones distintas.
+Una misión puede explorar, inspeccionar archivos, manejar el navegador y supervisar procesos, además de implementar. Una spec recoge qué debe cambiar; un loop define cómo avanza el trabajo. Son decisiones distintas.
 
-## Dónde se ejecuta cada parte
+## Qué se ejecuta dónde
 
-Specrails es una sola aplicación. Desktop incluye su motor, **Specrails Core**: al añadir un proyecto, Desktop usa Core para preparar los archivos de flujo que necesita tu proveedor, y el loop integrado Implement usa Core para planificar, desarrollar, verificar y revisar el cambio antes de devolver el resultado a Desktop. Desktop se encarga de todo lo demás: misiones, Board, worktrees, commits, pull requests e historial.
+Specrails es una sola app. Desktop incluye su motor, **Specrails Core**: cuando añades un proyecto, Desktop usa Core para preparar los archivos de flujo que necesita tu proveedor, y el loop Implement integrado usa Core para planificar, desarrollar, verificar y revisar el cambio antes de devolver el resultado a Desktop. Desktop se encarga de todo lo demás: misiones, el Tablero, worktrees, commits, pull requests e historial.
 
-Desktop y Core trabajan a través de una CLI de programación que instalas e inicias sesión (Claude Code, Codex CLI, Gemini CLI o Kimi Code), o de un motor local compatible con OpenAI que conectes. Que el historial sea local no significa que las llamadas al modelo se queden en tu equipo: las llamadas al proveedor y las integraciones configuradas pueden enviar contexto y generar cargos.
+Desktop y Core funcionan con un CLI de programación que instalas y en el que inicias sesión (como Claude Code o Codex CLI), o con un motor local compatible con OpenAI que conectas. Que el historial del proyecto sea local no significa que las llamadas al modelo se queden en tu equipo: las llamadas al proveedor y las integraciones configuradas pueden enviar contexto y generar costes.
 
 ## Core viene integrado en Desktop
 
-Core no es un producto aparte. No lo instalas, no lo ejecutas desde una terminal ni lo añades a tus repositorios. Desktop incluye una versión probada; **Ajustes de Desktop → Actualizaciones → Specrails Core** muestra la versión en uso y aplica las actualizaciones de Core a todos tus proyectos. Consulta [actualizaciones](/docs/settings-updates).
+Core no es un producto aparte. No lo instalas, no lo ejecutas desde una terminal ni lo añades a tus repositorios. Desktop incluye una versión probada; **Ajustes ▸ Actualizaciones ▸ Specrails Core** muestra la versión en uso y aplica las actualizaciones de Core a todos tus proyectos. Consulta [actualizaciones](../settings/5-updates.md).
 
-Esta guía describe el flujo actual del producto. Consulta tu versión y las [notas de lanzamiento](https://github.com/fjpulidop/specrails-desktop/releases) si falta un control.
+Esta guía describe el flujo actual del producto. Comprueba tu versión instalada y las [notas de la versión](https://github.com/fjpulidop/specrails-desktop/releases) si falta algún control.
 
-Continúa con la [instalación](/docs/getting-started-installing-and-first-run) o con [tu primera misión](/docs/missions-first-mission).
+Continúa con la [instalación](2-installing-and-first-run.md) o con [tu primera misión](../missions/1-first-mission.md).

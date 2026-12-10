@@ -8,8 +8,11 @@ import type { DemoStep } from "@/hooks/useScriptedDemo";
  */
 
 export type ScreenId = "home" | "inbox" | "mission" | "board" | "analytics" | "review" | "jobs" | "run";
-export type SheetId = "confirmPr" | "missionActions" | "options" | null;
-export type ToastKey = "prCreated" | "notInReplica";
+export type SheetId = "confirmPr" | "answer" | "queued" | "missionActions" | "options" | null;
+export type ToastKey = "prCreated" | "answerSent" | "notInReplica";
+/** The four things the section is about: each is a phone screen and a row on the Desktop mirror. */
+export type MomentId = "delivery" | "inbox" | "mission" | "recover";
+export const MOMENTS: readonly MomentId[] = ["delivery", "inbox", "mission", "recover"];
 
 export const ROOT_SCREENS: ReadonlySet<ScreenId> = new Set(["home", "inbox", "mission", "board", "analytics"]);
 
@@ -44,6 +47,12 @@ export interface DemoState {
   menu: boolean;
   sheet: SheetId;
   prCreated: boolean;
+  /** The agent's question (#12): the answer that was sent (`ANSWER_SCRIPTED` stands for the tour's own). */
+  answer: string | null;
+  /** What is typed in the answer sheet. */
+  answerDraft: string;
+  /** Last decision that left the phone for Desktop (drives the link between the two devices). */
+  sent: { id: number; moment: MomentId } | null;
   diffOpen: boolean;
   boardTab: "specs" | "rails";
   run: "failed" | "resumed";
@@ -59,6 +68,9 @@ export interface DemoState {
   ended: boolean;
   seq: number;
 }
+
+/** The tour's own answer and the message it queues: the copy fills them in. */
+export const ANSWER_SCRIPTED = "__answer__";
 
 export const INITIAL_MISSION: MissionState = {
   working: true,
@@ -77,6 +89,9 @@ export const INITIAL_STATE: DemoState = {
   menu: false,
   sheet: null,
   prCreated: false,
+  answer: null,
+  answerDraft: "",
+  sent: null,
   diffOpen: false,
   boardTab: "specs",
   run: "failed",
@@ -100,6 +115,9 @@ export type DemoAction =
   | { type: "sheet"; sheet: SheetId }
   | { type: "toggleDiff" }
   | { type: "confirmPr" }
+  | { type: "answerDraft"; text: string }
+  | { type: "answer" }
+  | { type: "jump"; moment: MomentId }
   | { type: "boardTab"; tab: "specs" | "rails" }
   | { type: "runTab"; tab: "summary" | "log" }
   | { type: "range"; range: 7 | 30 | 90 }
@@ -150,6 +168,45 @@ function go(s: DemoState, screen: ScreenId, nav: DemoState["nav"]): DemoState {
   };
 }
 
+function sent(s: DemoState, moment: MomentId): DemoState["sent"] {
+  return { id: (s.sent?.id ?? 0) + 1, moment };
+}
+
+/** The phone screen a moment happens on, or null when the screen belongs to none. */
+export function momentOf(screen: ScreenId): MomentId | null {
+  if (screen === "review") return "delivery";
+  if (screen === "inbox") return "inbox";
+  if (screen === "mission") return "mission";
+  if (screen === "run" || screen === "jobs") return "recover";
+  return null;
+}
+
+/** Whether the visitor already made that moment's decision. */
+export function decided(s: DemoState, moment: MomentId): boolean {
+  if (moment === "delivery") return s.prCreated;
+  if (moment === "inbox") return s.answer !== null;
+  if (moment === "mission") return s.mission.turns.some((turn) => turn.role === "user");
+  return s.run === "resumed";
+}
+
+/**
+ * A "try it" trigger: opens the moment's screen with its decision still to
+ * make (a decision already taken is put back), so one tap is left to do.
+ */
+function jump(s: DemoState, moment: MomentId): DemoState {
+  const base = { ...s, toast: null, ended: false };
+  switch (moment) {
+    case "delivery":
+      return go({ ...base, prCreated: false, diffOpen: false }, "review", "push");
+    case "inbox":
+      return go({ ...base, answer: null, answerDraft: "" }, "inbox", "root");
+    case "mission":
+      return go({ ...base, mission: { ...INITIAL_MISSION, queued: { key: "queuedText" } } }, "mission", "root");
+    case "recover":
+      return go({ ...base, run: "failed", runTab: "summary" }, "run", "push");
+  }
+}
+
 function withMission(s: DemoState, fn: (m: MissionState) => MissionState): DemoState {
   return { ...s, mission: fn(s.mission) };
 }
@@ -180,11 +237,29 @@ export function reducer(s: DemoState, a: DemoAction): DemoState {
       return {
         ...s,
         prCreated: true,
+        sent: sent(s, "delivery"),
         sheet: null,
         pointer: null,
-        toast: { id: s.seq + 1, key: "prCreated" },
+        // From the inbox the outcome is a toast; a delivery says it on its own decision dock.
+        toast: current(s) === "inbox" ? { id: s.seq + 1, key: "prCreated" } : null,
         seq: s.seq + 1,
       };
+    case "answerDraft":
+      return { ...s, answerDraft: a.text, pointer: null };
+    case "answer":
+      if (!s.answerDraft.trim()) return { ...s, pointer: null };
+      return {
+        ...s,
+        answer: s.answerDraft.trim(),
+        answerDraft: "",
+        sent: sent(s, "inbox"),
+        sheet: null,
+        pointer: null,
+        toast: { id: s.seq + 1, key: "answerSent" },
+        seq: s.seq + 1,
+      };
+    case "jump":
+      return jump(s, a.moment);
     case "boardTab":
       return { ...s, boardTab: a.tab, pointer: null };
     case "runTab":
@@ -192,7 +267,7 @@ export function reducer(s: DemoState, a: DemoAction): DemoState {
     case "range":
       return { ...s, range: a.range, pointer: null };
     case "continueRun":
-      return { ...s, run: "resumed", pointer: null };
+      return { ...s, run: "resumed", sent: sent(s, "recover"), pointer: null };
     case "draft":
       return withMission(s, (m) => ({ ...m, draft: a.text }));
     case "send": {
@@ -212,6 +287,7 @@ export function reducer(s: DemoState, a: DemoAction): DemoState {
           steered: false,
           turns: [...m.turns, { id: ++turnId, role: "user", ...queued }],
         })),
+        sent: sent(s, "mission"),
         pointer: null,
       };
     }
@@ -225,12 +301,14 @@ export function reducer(s: DemoState, a: DemoAction): DemoState {
           stream: null,
           turns: [...m.turns, { id: ++turnId, role: "user", ...m.queued }],
         })),
+        sent: sent(s, "mission"),
+        sheet: null,
         pointer: null,
       };
     case "removeQueued":
-      return withMission(s, (m) => ({ ...m, queued: null }));
+      return { ...withMission(s, (m) => ({ ...m, queued: null })), sheet: null };
     case "editQueued":
-      return withMission(s, (m) => ({ ...m, queued: null, draft: m.queued?.text ?? "__queued__" }));
+      return { ...withMission(s, (m) => ({ ...m, queued: null, draft: m.queued?.text ?? "__queued__" })), sheet: null };
     case "stop":
       return withMission(s, (m) => ({ ...m, working: false, stream: null }));
     case "startStream": {
@@ -296,58 +374,64 @@ export function makeReducer(replyLength: (key: "replyA" | "replyB" | "replyC") =
 }
 
 /*
- * The tour, ~43 s: Needs you → a ready review → what changed → Create the
- * pull request (confirmation) → back → menu → a mission working: a message is
- * queued, then steers the turn, the reply streams and the Implementation card
- * turns ready → Board → project options → Jobs → a failed run → Continue →
- * swipe Back to Jobs, the Board and the mission → menu → New mission (Home).
- * Then it loops.
+ * The tour, ~44 s: Needs you → a ready review → what changed → Create the
+ * pull request (confirmation) → back → the agent's question, answered from the
+ * inbox → menu → a mission working: a message is queued, then steers the turn,
+ * (a tap on the waiting bubble offers edit, steer now or remove), the reply streams and the Implementation card turns ready → Board → project
+ * options → Jobs → a failed run → Continue → swipe Back to Jobs, the Board and
+ * the mission. Then it loops. Every decision also lands on the Desktop mirror.
  */
 const T: [number, DemoAction][] = [
   [1300, { type: "point", target: "needs-review" }],
   [1800, { type: "push", screen: "review" }],
   [3300, { type: "point", target: "file-0" }],
   [3700, { type: "toggleDiff" }],
-  [6000, { type: "point", target: "create-pr" }],
-  [6400, { type: "sheet", sheet: "confirmPr" }],
-  [7900, { type: "point", target: "confirm-pr" }],
-  [8300, { type: "confirmPr" }],
-  [10100, { type: "point", target: "header-back" }],
-  [10500, { type: "back" }],
-  [11700, { type: "point", target: "menu-button" }],
-  [12100, { type: "menu", open: true }],
-  [13300, { type: "point", target: "recent-0" }],
-  [13700, { type: "root", screen: "mission" }],
-  [15300, { type: "point", target: "composer" }],
-  [15700, { type: "draft", text: "__typing1__" }],
-  [16100, { type: "draft", text: "__typing2__" }],
-  [16500, { type: "draft", text: "__queued__" }],
-  [17100, { type: "point", target: "send" }],
-  [17500, { type: "send" }],
-  [19000, { type: "point", target: "steer-now" }],
-  [19400, { type: "steerNow" }],
-  [25200, { type: "point", target: "section-board" }],
-  [25600, { type: "root", screen: "board" }],
-  [26900, { type: "point", target: "project-options" }],
-  [27300, { type: "sheet", sheet: "options" }],
-  [28500, { type: "point", target: "option-jobs" }],
-  [28900, { type: "push", screen: "jobs" }],
-  [30200, { type: "point", target: "job-failed" }],
-  [30600, { type: "push", screen: "run" }],
-  [32300, { type: "point", target: "run-continue" }],
-  [32800, { type: "continueRun" }],
-  [35000, { type: "ghostSwipe", progress: 1 }],
-  [35500, { type: "back" }],
-  [36500, { type: "ghostSwipe", progress: 1 }],
-  [37000, { type: "back" }],
+  [5800, { type: "point", target: "create-pr" }],
+  [6200, { type: "sheet", sheet: "confirmPr" }],
+  [7500, { type: "point", target: "confirm-pr" }],
+  [7900, { type: "confirmPr" }],
+  [9700, { type: "point", target: "header-back" }],
+  [10100, { type: "back" }],
+  [11200, { type: "point", target: "needs-question" }],
+  [11600, { type: "root", screen: "inbox" }],
+  [12800, { type: "point", target: "answer" }],
+  [13200, { type: "sheet", sheet: "answer" }],
+  [13900, { type: "point", target: "answer-field" }],
+  [14200, { type: "answerDraft", text: ANSWER_SCRIPTED }],
+  [14800, { type: "point", target: "answer-send" }],
+  [15200, { type: "answer" }],
+  [17000, { type: "point", target: "menu-button" }],
+  [17400, { type: "menu", open: true }],
+  [18500, { type: "point", target: "recent-0" }],
+  [18900, { type: "root", screen: "mission" }],
+  [20400, { type: "point", target: "composer" }],
+  [20800, { type: "draft", text: "__typing1__" }],
+  [21200, { type: "draft", text: "__typing2__" }],
+  [21600, { type: "draft", text: "__queued__" }],
+  [22200, { type: "point", target: "send" }],
+  [22600, { type: "send" }],
+  [23600, { type: "point", target: "queued" }],
+  [24000, { type: "sheet", sheet: "queued" }],
+  [24800, { type: "point", target: "steer-now" }],
+  [25200, { type: "steerNow" }],
+  [30000, { type: "point", target: "section-board" }],
+  [30400, { type: "root", screen: "board" }],
+  [31600, { type: "point", target: "project-options" }],
+  [32000, { type: "sheet", sheet: "options" }],
+  [33100, { type: "point", target: "option-jobs" }],
+  [33500, { type: "push", screen: "jobs" }],
+  [34700, { type: "point", target: "job-failed" }],
+  [35100, { type: "push", screen: "run" }],
+  [36700, { type: "point", target: "run-continue" }],
+  [37200, { type: "continueRun" }],
+  [39400, { type: "ghostSwipe", progress: 1 }],
+  [39900, { type: "back" }],
+  [40900, { type: "ghostSwipe", progress: 1 }],
+  [41400, { type: "back" }],
   // On a root screen the swipe folds the hamburger into the back chevron.
-  [38200, { type: "ghostSwipe", progress: 1 }],
-  [38700, { type: "back" }],
-  [39900, { type: "point", target: "menu-button" }],
-  [40300, { type: "menu", open: true }],
-  [41500, { type: "point", target: "new-mission" }],
-  [41900, { type: "root", screen: "home" }],
-  [42900, { type: "end" }],
+  [42500, { type: "ghostSwipe", progress: 1 }],
+  [43000, { type: "back" }],
+  [44000, { type: "end" }],
 ];
 
 export const SCRIPT: DemoStep<DemoAction>[] = T.map(([at, action]) => ({ at, action }));

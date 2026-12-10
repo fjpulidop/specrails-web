@@ -1,17 +1,29 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ajusta modelos sin perder el contrato
+# Elige un modelo por rol
 
-Ajustar modelos debe mejorar una fase conocida sin reducir la spec ni las obligaciones de verificación.
+Planificar un cambio es más difícil que hacer una edición sencilla. Un perfil te permite dar a cada rol de agente el modelo que merece.
 
-## Haz un cambio acotado
+## Cambia un modelo
 
-Abre los ajustes de modelo disponibles del proveedor, rail o rol que quieras modificar. En un perfil, cada agente de la cadena tiene un campo de modelo (en Claude, alias como `opus`, `sonnet` y `haiku`); déjalo vacío para usar el modelo por defecto del rol. Una buena práctica es **Duplicar** el perfil `default` en, por ejemplo, `fast` y `max`, y cambiar solo los modelos que quieras. Usa identificadores y niveles compatibles. Si la interfaz no ofrece una capacidad, añadir un nombre parecido al prompt no la habilita.
+1. Abre la [página Agentes](1-meet-the-agents.md) y luego **Perfiles**.
+2. Selecciona un perfil.
+3. Elige un modelo para cada agente.
+4. Pulsa **Guardar**.
 
-Comprueba a qué afecta el ajuste: conversación, paso de ejecución o perfil de roles. Guárdalo y revisa su efecto en la siguiente ejecución.
+La próxima ejecución con ese perfil usará los modelos nuevos. Las que ya empezaron conservan los suyos.
 
-## Contrasta calidad y consumo
+## Ten dos perfiles
 
-Compara el diff, la verificación y los reintentos. Mantén una revisión suficiente para código desconocido o contratos entre repositorios. La información de costes varía: un consumo no disponible no equivale a cero.
+Una forma sencilla de trabajar es **Duplicar** `default` dos veces y cambiar solo los modelos:
 
-Una actualización de runtime puede cambiar las capacidades. Resuelve los errores de configuración antes de usar nuevos ajustes en un proyecto de producción.
+- `fast`: modelos más baratos, para cambios pequeños y seguros.
+- `max`: tus modelos más potentes, para código desconocido o cambios grandes.
+
+Los nombres usan minúsculas, dígitos y guiones. Un perfil debe conservar los tres roles; si algo falla, **Guardar** queda desactivado y te dice cuántos problemas debes corregir.
+
+Deja un modelo potente en el revisor incluso en `fast`: es la última comprobación antes de que el resultado llegue a ti.
+
+## Sin perfiles
+
+También puedes elegir la [IA y el modelo de un rail](../pipeline/4-picking-an-engine-per-rail.md). Para tus propios loops, define los agentes y sus modelos en el [Loop Builder](../pipeline/5-the-loop-builder.md).

@@ -3,19 +3,18 @@ import { useLocation } from "react-router-dom";
 import { useSeo } from "@/hooks/useSeo";
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
-import ProductDemos from "@/components/ProductDemos";
+import LandingStage from "@/components/LandingStage";
+import MobileLanding from "@/components/MobileLanding";
+import { PHONE_SCENES } from "@/components/demos/scenes";
+import { usePhoneLayout } from "@/hooks/usePhoneLayout";
 import CompanionSection from "@/components/CompanionSection";
-import {
-  DocumentationShowcase,
-  ProductFeatures,
-  ProductHero,
-  ProductWorkflow,
-} from "@/components/ProductLanding";
+import { DocumentationShowcase, ProductIndex } from "@/components/ProductLanding";
 import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 
 export default function Index() {
   const { hash } = useLocation();
+  const phone = usePhoneLayout();
   const { languageId } = useI18n();
   const c = PRODUCT_COPY[languageId];
   useSeo({
@@ -48,13 +47,15 @@ export default function Index() {
         tabIndex={-1}
         className="px-5 outline-none sm:px-8"
       >
-        <ProductHero />
-        <div id="product" className="scroll-mt-24">
-          <ProductDemos />
-        </div>
-        <CompanionSection />
-        <ProductWorkflow />
-        <ProductFeatures />
+        {phone ? (
+          <MobileLanding />
+        ) : (
+          <>
+            <LandingStage />
+            <CompanionSection />
+          </>
+        )}
+        <ProductIndex scenes={phone ? PHONE_SCENES : undefined} />
         <DocumentationShowcase />
       </main>
       <FooterSection />

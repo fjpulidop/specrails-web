@@ -1,23 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Connect project integrations
+# Add plugins {#plugins}
 
-Plugins connect Specrails with tools and project systems, such as code-navigation helpers or an external ticket provider. Each project decides which plugins it uses; installing one in a project never touches another.
+Plugins connect Specrails with other tools. Open **Plugins** in the left sidebar to see the ones you have and the ones you can add. They all come with the app.
 
-## Install from the catalog
+## The catalog
 
-Open **Plugins** from the sidebar and choose the project. The catalog contains only plugins bundled with the app: there is no remote registry and no third-party code loaded at run time. Each card shows its state (**Active**, **Deactivated**, **Degraded** or **Orphan**) and what it requires.
+| Plugin | Scope | What it does |
+| --- | --- | --- |
+| **Headroom AI** | All of Specrails | Sends Claude and Codex requests through a local proxy that saves tokens |
+| **Tapflow** | All of Specrails | Runs iPhone simulators and Android emulators, so you and the agents can [test mobile apps](7-mobile-app-testing.md) |
+| **Jira** | One project | Keeps a project's specs in sync with a [Jira board](3-jira-integration.md) |
+| **Serena** | One project | Helps the agent find its way in the code by symbols and references, not just by text |
 
-**Install** first shows the **Files that will change** and any prerequisites, then installs with visible progress. A plugin adds only its own entries to the provider's MCP configuration for that project, never rewrites the file and rolls back if it cannot verify itself as healthy. **Uninstall** removes only what the plugin owns, and **Remove orphan** cleans up entries left behind by an interrupted change.
+A **Global** plugin applies everywhere. A **Project** plugin only affects the projects where you set it up.
 
-## Check ownership and credentials
+Each card has one button: **Install**, **Manage** once it is there, or **Review** when something needs your attention.
 
-Review the plugin's required configuration and use the intended account and project mapping. Credentials and access rules belong to that integration; enabling a plugin does not grant access to every external resource.
+## Headroom AI
 
-Before a rail runs, Specrails gives the agent the tools of the plugins that are installed and healthy; a degraded plugin is skipped for that run and the rail still launches. Missions pick up the project's MCP configuration too. Test the connection and inspect imported data before relying on it for implementation. Preserve external identifiers so updates return to the correct system.
+Press **Install** on the card. Then open **Manage** and switch it on for Codex, Claude or both; nothing goes through it until you do. The panel shows the tokens saved on input and output. **Disable all routes** switches it off, and **Uninstall Headroom** removes it. If you already had Headroom installed yourself, **Detach Headroom** stops using it and leaves your copy alone.
 
-## Add repositories without splitting the backlog
+## Serena
 
-Adding another repository does not create another integration owner or merge a foreign backlog. Specs may target several repositories while the project's ticket integration remains shared.
+1. Press **Install** on the card and choose the project. It needs Claude or Codex in that project.
+2. Choose the **AI provider**, then check **Files** (what will change in the project) and **Prerequisites**. Serena needs `uv`.
+3. Press **Install**.
 
-If a plugin is unavailable or reports an error, retain the error and avoid repeated writes that could create duplicate records. See [Jira](/docs/integrations-jira-integration) for project mapping and [MCP](/docs/integrations-mcp-server) for agent tools.
+Agents can use it in the next run or mission turn. If it is installed but not working, a run skips it and continues.
+
+The line **Status** says how Serena is in that project: *installed*, *deactivated* (installed, but switched off), *degraded* (installed, but not working), *orphan* (leftovers of an interrupted install) or *not installed*. To switch it off or uninstall it, ask the agent in a mission of that project.
+
+## Jira
+
+Press **Install** on the card, choose the project and follow the steps. Each project connects to its own board. See [Jira](3-jira-integration.md).

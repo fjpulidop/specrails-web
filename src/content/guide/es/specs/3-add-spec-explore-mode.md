@@ -1,19 +1,43 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Da forma a la spec en Explore
+# Da forma a una spec en Explore
 
-Explore combina una conversación con un borrador que se actualiza. Úsalo cuando la petición necesita investigación o decisiones antes de implementar.
+Explore es una conversación con la IA junto a un borrador de la spec. Úsalo cuando necesitas investigar o decidir algo antes de construir.
 
-## Resuelve la incertidumbre
+## Empieza la conversación
 
-Antes de que responda el agente, elige cuánto del proyecto puede ver: **Mínimo** (solo tu mensaje), **Ligero** (más tus specs), **Estándar** (más las specs de OpenSpec), **Amplio** (acceso de lectura al código), **Max** (Amplio más una pasada de Contract Layer) o **Desktop** (Max más los servidores MCP del proyecto y los que hayas aprobado). Cada nivel cuesta más. **Ajuste fino** permite ajustar las opciones a mano.
+1. Pulsa **Nueva spec** y elige **Explore**.
+2. Describe la idea, por vaga que sea. **Desde una web** abre una página web y te deja capturar parte de ella.
+3. Pulsa **Continuar**.
 
-Describe el resultado y aporta referencias del proyecto. Pide al agente que inspeccione el comportamiento actual, identifique restricciones y compare opciones concretas. Responde a las preguntas que cambien el diseño; no aceptes un borrador largo sin revisar sus suposiciones.
+Pide a la IA que mire cómo funcionan las cosas hoy y que compare opciones. Responde a las preguntas que cambian el diseño.
 
-El borrador puede evolucionar mientras conversas. Comprueba criterios, dependencias y repositorios después de cada cambio importante. Leer contexto de otro repositorio no autoriza automáticamente a modificarlo.
+## Elige cuánto ve la IA {#context-scope}
 
-## Guarda un borrador coherente
+Antes de continuar, abre la línea **Contexto:** y mueve el control deslizante:
 
-Cuando el contrato esté listo, elige **Crear spec** (o **Actualizar spec** si estás refinando una existente). **Revisar** muestra primero la spec propuesta frente a la original. **Guardar como borrador** conserva la conversación como una spec en borrador que puedes reabrir más tarde con **Seguir editando**; minimizarla la aparca en el dock sin perder nada. Al reabrir o continuar un borrador deben conservarse sus campos, incluida la selección de repositorios.
+| Nivel | Qué puede leer la IA |
+| --- | --- |
+| **Mínimo** | Solo tu mensaje. El más rápido y barato |
+| **Ligero** | También tus specs |
+| **Estándar** | También las specs OpenSpec del proyecto |
+| **Amplio** | También el código del proyecto |
+| **Max** | Igual que Amplio, y añade una [Contract Layer](4-drafts-and-contract-layer.md) al guardar |
+| **Desktop** | Igual que Max, más los servidores MCP del proyecto y los que aprobaste |
 
-Si divides una petición grande en specs o hitos, revisa el alcance y las dependencias de cada hija. Heredar el alcance sirve de punto de partida; no demuestra que todas necesiten todos los repositorios. Después elige un [loop de implementación](/docs/pipeline-rails-and-jobs).
+Cada paso cuesta más; la línea muestra una estimación cuando la hay. **Ajuste fino** activa o desactiva cada opción a mano. Algunos motores no admiten todas.
+
+## Edita el borrador
+
+El borrador de la derecha cambia mientras conversas, y puedes editarlo directamente: título, prioridad, repositorios, etiquetas, descripción, criterios de aceptación y **Fuera de alcance**.
+
+Léelo antes de guardar. Poder leer un repositorio no significa que la spec pueda cambiarlo: solo cuentan los repositorios seleccionados en el borrador.
+
+## Guárdala
+
+- **Crear spec** la añade al backlog, o **Actualizar spec** si estabas editando una existente.
+- **Revisión** muestra primero qué va a cambiar.
+- **Guardar como borrador** conserva la conversación como una spec en borrador. Ábrela más tarde con **Seguir editando**.
+- Minimizar mantiene la conversación a mano sin guardar una spec.
+
+Cuando esté lista, ponla en [un rail](../pipeline/1-rails-and-jobs.md).

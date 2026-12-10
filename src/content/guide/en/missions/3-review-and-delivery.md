@@ -2,40 +2,74 @@
 
 # Review and deliver the change
 
-An implementation produces evidence and a delivery decision. Review the actual diff and verification for each affected repository before moving the work into your normal checkout or a pull request.
+When a run finishes, its work waits for you in a delivery. Look at what changed and how it was checked, then decide what happens to it. Nothing reaches your project or GitHub until you say so.
 
-## Understand the actions
+## Choose what happens to a delivery {#pr-decision}
 
-A finished run asks one thing: what to do with its result. The card shows one main button for the next step (create the PR, publish it or verify it) and **Review**, which opens the review packet. The rest sits behind **More actions**.
+The delivery card shows one main button for the next step and **Review**, which opens the review packet. The rest is under **More actions**.
 
-| Action | What to check |
+| Action | What it does |
 | --- | --- |
-| **Create PR** / **Publish** | Target repository, base branch, diff and available GitHub authentication |
-| **Integrate locally** | The integration branch on this computer; no GitHub needed, and you confirm first |
-| **Checkout** | The verified review branch will move into that repository's local folder |
-| **Discard** | The result and its branch are dropped after you confirm |
-| **Ask for changes** | The original frozen scope and previous delivery remain the reference |
+| **Create PR** | Pushes the branch and opens a draft pull request |
+| **Publish** | Opens the draft pull request for your team's review |
+| **Integrate locally** | Merges the result into your integration branch on this computer. No GitHub needed; you confirm first |
+| **Checkout** | Puts the branch in your project folder so you can try it |
+| **Discard** | Closes the delivery and returns its specs to the backlog. You confirm first |
 
-Specrails opens pull requests as drafts and never merges them: you or your reviewers merge in GitHub. Checkout is not the same as accepting the shared spec. A worktree is an isolated Git checkout; it is not a GitHub-hosted workspace. Delivery actions retain the repository and revision they were prepared for.
+Specrails never merges a pull request: you or your reviewers do it in GitHub.
 
-**Integrate locally** does not need a clean checkout. Uncommitted changes that do not touch the delivered files stay where they are; overlapping changes are saved in a named Git stash and restored afterwards. If restoring them conflicts, the integration stays as it is, the stash is kept and the card offers **Restore my changes**. With **Push after integrating locally** turned on for the repository, the integration branch is also pushed to `origin`, never forced.
+A run normally opens a new pull request. To add its work to one that is already open, choose **New PR** on the rail before you launch and pick the pull request, or type its number. The run works on that branch and pushes to it. Pull requests from forks cannot be used.
 
 ## Read the review packet
 
-The packet has two views. **Overview** holds the verdict, the evidence and the decision buttons; it opens with **What to look at**, the reviewer's short brief of the riskiest spots, the code paths no test exercises and the checks only a person can do. **Changes** lists every changed file with its `+`/`−` counts and shows its diff in **Unified** or **Split** layout, with the reviewer's notes under the lines they are about. Select lines and choose **Ask agent for a change** to save review feedback on the spec for its next run; **Open in editor** opens the file in the editor chosen in **Settings ▸ Code**.
+**Overview** holds the verdict, the decision buttons and these sections, when they apply:
 
-**Worth a look before you accept** lists watch-outs. Failed dependency installs come first, for example a private registry answering 401, because the checks that need them did not run. Test-file counts cover every repository of the change. If the run [left verification to CI](/docs/missions-intent-mode), the packet says the change was not verified locally: check the pull request's CI before merging.
+- **What to look at**: the AI reviewer's short list of risks, code no test covers and checks only a person can do. Start here.
+- **Merge preview**: whether the change still merges cleanly.
+- **Needs human eyes**: project rules no automatic check can verify.
+- **Requirements demonstrated**: how many of the spec's requirements a passing test proves.
+- **Derivation**: for a change built in [Intent](6-intent-mode.md), how much of it the spec explains.
+- **Worth a look before you accept**: warnings, such as dependencies that did not install, a low reviewer score, code without tests or **Not verified locally**.
+- **What you asked for**, **What was done**, **What the agent did** and **How it was checked**. The last one keeps apart what Specrails measured, what the AI reported and what the reviewer scored.
 
-Each delivery is also checked against its base branch as it is now, in memory and without touching your checkout: it can say **Conflicts with main**, collides with another rail's delivery, or that the base moved since the branch was cut. This needs Git 2.38 or later.
+Read **Not a clean delivery** with care: the change passed, but on weaker evidence. A check may have failed and then passed when it ran again, a check may have been dropped by your decision, or the change may have been integrated without verifying it again.
 
-## Keep the pull request green
+**Changes** shows every changed file, in **Unified** or **Split** layout, with the reviewer's notes under the lines they are about. Select lines and choose **Ask agent for a change** to save the note on the spec for its next run. The **Open in** button opens the file in the editor chosen in **Settings ▸ Code**. Use `j` / `k` to move between files, `n` / `p` between notes and `v` to mark a file as viewed.
 
-After you create a PR from a mission, the conversation offers **Watch and fix the CI of PR #N**. It never starts by itself. Choose **Start** and the built-in **Fix PR CI** loop waits for the checks, fixes failing ones, resolves conflicts with the base branch by merging it, verifies locally and pushes to the same PR until the checks pass. It never force-pushes, weakens a check, merges or closes the PR; if it cannot finish, it stops and says why. You can start it later with **Fix CI / conflicts** on the PR card.
+To have something changed now, choose **Ask for changes** on the Overview and describe it. The agent continues on the same branch and updates this delivery. **Throw this away** discards it.
 
-## Resolve a blocked delivery
+## When the base branch has moved
 
-Read the reported conflict or stale-state explanation. Preserve local edits, resolve the specific issue and retry the outstanding action. Do not delete a worktree simply to make the card disappear: it may contain the reviewable work.
+Specrails checks each delivery against its base branch as it is now, without touching your folder. It tells you when the change conflicts with the base, when it collides with another rail's delivery and how many commits the base has moved. This needs Git 2.38 or later.
 
-For a multi-repository spec, every required repository must be accepted, including explicit no-change deliveries. Accepted repositories stay recorded if another integration fails. Inspect the final outcome instead of assuming that baseline tests or a model summary prove the feature is implemented.
+- **Conflicts.** If the packet offers **Resolve and verify**, an agent resolves the conflict in the delivery's own copy and runs the checks again. The original delivery stays available, and you still decide whether to integrate.
+- **The base changed the same files.** **Integrate locally** stops and says the combined result was never verified. Choose **Update and verify** to bring the delivery up to date and check it again, or **Integrate anyway**.
 
-For an Intent across several repositories, merge in the recorded launch order. Merging or publishing a repository before the ones it depends on is refused with **Merge the pull requests it depends on first**; you can still force it after confirming, with **Ship it anyway**.
+## Integrate locally with uncommitted changes
+
+You do not need a clean folder. Changes that do not touch the delivered files stay where they are. Overlapping changes are saved in a Git stash and put back afterwards. If putting them back conflicts, the integration stays, the stash is kept and the card offers **Restore my changes**.
+
+## Keep the pull request green {#pr-ci}
+
+After you create a pull request from a mission, the conversation offers to watch and fix its CI. Choose **Start**, or use **Fix CI / conflicts** on the delivery later. The **Fix PR CI** loop waits for the checks, fixes the failing ones, resolves conflicts with the base branch, verifies on your computer and pushes to the same pull request until the checks pass.
+
+It never force-pushes, weakens a check, publishes, merges or closes the pull request. If it cannot finish, it stops and says why.
+
+## When a run asks you something {#run-questions}
+
+A run may stop to ask you instead of guessing, in the mission, the inbox, the rail and the run window. It costs nothing while it waits. The usual questions:
+
+- **A check keeps failing**, or passes only sometimes: try another correction, run the checks again or stop.
+- **The reviewer still has objections** after the automatic corrections: allow one more round or stop.
+- **The change does something nobody asked for** (Intent): keep it as a requirement, revert it or go back to Intent.
+- **A check cannot run on this computer**: fix the computer and run it again, or leave that check out. Leaving it out makes the delivery count as weaker evidence.
+
+Pick an option or write your own answer.
+
+## Several repositories
+
+Each repository has its own delivery and its own pull request, and you decide on each one. If one depends on another, deliver in order: going first is refused with **Merge the pull requests it depends on first**. You can still force it with **Ship it anyway**.
+
+## If a delivery is blocked
+
+Read the reason on the card, solve it and use the button it offers, such as **Retry**. Do not delete the run's worktree to make the card disappear: it may hold the only copy of the work.

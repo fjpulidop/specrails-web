@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Prozesse und aufbewahrte Logs prüfen
+# Hintergrundprozesse
 
-Öffnen Sie Prozesse in einer gespeicherten Mission, um aktive Dienste und ihren aufbewahrten Verlauf zu prüfen. Beendete Prozesse bleiben auffindbar, nachdem ihre temporären Chips im Eingabefeld verschwunden sind.
+Wenn der Agent etwas startet, das weiterläuft, zum Beispiel den Server deiner App, behält Specrails es im Blick: Du kannst seine Ausgabe lesen, die App öffnen und den Prozess stoppen.
 
-## Den relevanten Prozess finden
+## Sehen, was läuft
 
-Durchsuchen Sie den Verlauf und prüfen Sie Befehl, Repository, Arbeitsverzeichnis und Startzeit. Öffnen Sie die Logs, um stdout und stderr zu prüfen, die Ausgabe zu filtern oder zu durchsuchen, das Mitverfolgen zu pausieren und den verfügbaren Stand zu kopieren oder herunterzuladen.
+Klicke neben dem Nachrichtenfeld einer Mission auf **Prozesse**. Die Liste zeigt, was gerade läuft und was vorher lief. Klicke einen Prozess an, um seine Logs zu sehen; du kannst sie durchsuchen, die Ansicht anhalten und das Gezeigte kopieren oder herunterladen.
 
-Der Verlauf übersteht Neuladen und erneutes Verbinden, sofern die Persistenz verfügbar ist. Die Aufbewahrung ist nach Alter, Anzahl und Speichergröße begrenzt; ein Log ist keine unbegrenzte Aufzeichnung. Kürzungen und Persistenzfehler sollten sichtbar bleiben.
+Wenn der Prozess deine App bereitstellt, enthält **App-Adressen** den Link für diesen Computer und, wenn der Agent ihn freigegeben hat, den für **Dein Netzwerk**, damit du sie auf dem Handy öffnen kannst.
 
-## Mit Bestätigung stoppen
+Specrails behält den Verlauf bis zu 30 Tage, und nicht unbegrenzt: Die älteste Ausgabe geht zuerst. Wenn du eine Mission oder ein Projekt löschst, wird auch sein Verlauf gelöscht.
 
-Stoppen zielt auf die registrierte Prozessidentität, nicht nur auf eine wiederverwendete PID. Solange die Bestätigung aussteht, bleibt der Stopp-Zustand sichtbar; ein Anfragefehler kann wiederholt werden, ohne vorzugeben, dass der Dienst verschwunden ist.
+## Einen Prozess stoppen
 
-Nach einem Neustart von Desktop bedeutet **Getrennt**, dass die Überwachung unterbrochen wurde. Der Prozessstatus im Betriebssystem kann unbekannt sein, deshalb übernimmt oder beendet Specrails keine alte PID, als gehöre sie ihm noch. Das Löschen einer Mission oder eines Projekts entfernt auch dessen Prozessverlauf.
+Drücke **Prozess stoppen**. Schlägt das fehl, versuche es noch einmal.
+
+**Getrennt** heißt, dass Specrails neu gestartet wurde und den Prozess nicht mehr überwacht. Er läuft vielleicht noch, prüfe das also selbst; Specrails stoppt ihn nicht für dich.
+
+## Sehen, was die App verbraucht
+
+Solange Arbeit läuft, zeigt die Statusleiste **App-Ressourcen**. Klicke darauf, um CPU und Speicher von allem zu sehen, was Specrails gestartet hat.
+
+## Den Computer wach halten
+
+Ein Computer im Ruhezustand stoppt deine Läufe. Schalte in der Desktop-App **Computer wach halten** unter **App-Ressourcen** ein oder finde es in der Befehlspalette (**Cmd+K**, unter Windows und Linux **Ctrl+K**). Der Bildschirm kann sich trotzdem ausschalten. Eine Tasse in der Statusleiste zeigt, dass es an ist; klicke darauf, um den Ruhezustand wieder zu erlauben.

@@ -1,19 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Understand the agent roles
+# Understand the agent roles {#agents}
 
-Roles make an implementation easier to inspect: planning, development and review have different responsibilities even when the same provider runs them.
+When a rail runs Implement, the work is split between specialized agents. Each has one job, so you can see where a change was planned, built and checked.
 
-## Follow the handoffs
+## Who does what
 
-The architect (`sr-architect`) turns the agreed scope into a concrete design and tasks. The developer (`sr-developer`) changes the selected repositories and verifies the result. The reviewer (`sr-reviewer`) checks the implementation against the spec, actual source and verification evidence.
+| Role | What it does |
+| --- | --- |
+| **Architect** (`sr-architect`) | Reads the spec and your code, and plans the change |
+| **Developer** (`sr-developer`) | Writes the code and the tests |
+| **Reviewer** (`sr-reviewer`) | Checks the result against the spec and can send it back |
 
-The mission agent coordinates the surrounding workflow: it can inspect the project, create specs, launch loops and present delivery actions. Its conversation is not the same as the execution's internal role sessions.
+The agent you talk to in a mission is a different one. It explores, creates specs and launches runs; these three work inside a run.
 
-## Inspect evidence, not labels
+Every role receives the spec's [intent](../missions/6-intent-mode.md) first: why the change is wanted and what it must achieve.
 
-A “reviewer” label does not prove that review happened. Look for the recorded phase, checks and findings. Retry should resume the appropriate incomplete work with bounded context, rather than pretend to resume a provider session that no longer exists.
+## Open the Agents page
 
-Every agent that works on a spec receives its [intent](/docs/missions-intent-mode) first, as the source of truth for why and for what outcome; the reviewer also judges the work against it.
+The Agents page belongs to a project and has no button of its own:
 
-The roles come from Specrails Core, the engine included in Desktop, not from files in your repository; the project's **Agents ▸ Catalog** shows each role's live definition. The Core workflow Desktop installed in the project and the provider's capabilities determine how roles are dispatched. Read [provider settings](/docs/pipeline-picking-an-engine-per-rail) before assuming all adapters use identical subagents.
+1. Switch to **Board** and choose the project.
+2. Press **Cmd+4** (**Ctrl+4** on Windows and Linux).
+
+It has three tabs:
+
+- **Profiles**: save which models the roles use. See [profiles](2-profiles-and-the-balanced-default.md).
+- **Usage**: how the jobs of each profile went.
+- **Catalog**: read the three roles and add [custom agents](4-custom-agents-catalog.md).
+
+You don't need this page to work with Specrails. The roles are included in the app and need no setup.
+
+## Check the result, not the label
+
+A role's name does not prove its work was good. Open the [job](../pipeline/2-the-job-detail-view.md) to see each step, the checks that ran and what the reviewer found.

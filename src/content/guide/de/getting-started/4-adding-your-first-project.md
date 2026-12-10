@@ -1,27 +1,42 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ein Projekt und seine Repositories hinzufügen
+# Ein Projekt und seine Repositorys hinzufügen
 
-Ein Projekt ist ein logisches Produkt mit einem gemeinsamen Backlog. Es kann ein Repository, mehrere Repositories oder zusätzliche Ordner als Kontext enthalten.
+Ein Projekt ist ein Produkt mit einem gemeinsamen Backlog. Es kann ein Repository, mehrere Repositorys oder zusätzliche Ordner enthalten, die nur als Kontext dienen.
 
-## Das Projekt anlegen
+## Wählen, wie du anfängst
 
-Wählen Sie auf dem Willkommensbildschirm **Erstes Projekt hinzufügen** oder in der Seitenleiste **Projekt hinzufügen**. Wählen Sie den Hauptordner (die Wurzel Ihres Repositorys) und optional einen gut erkennbaren Namen; ohne Namen verwendet Specrails den Ordnernamen. Eine kurze Prüfung bestätigt zuerst die benötigten Tools: Fehlt etwas Wesentliches, bleibt **Hinzufügen** deaktiviert, und **Mehr Infos** zeigt, wie Sie es installieren.
+Wähle in der Seitenleiste **Projekt hinzufügen**. Specrails fragt, wie du beginnen möchtest:
 
-Es gibt keinen Einrichtungsassistenten und keinen Befehl, den Sie ausführen müssen. Das Projekt erscheint sofort in der Seitenleiste, und Sie können es gleich öffnen. Im Hintergrund bereitet Desktop mit seiner eingebauten Engine Specrails Core den Arbeitsbereich des Projekts vor: Ein kleiner pulsierender Punkt in der Projektzeile zeigt die Arbeit an und verschwindet, wenn alles bereit ist. Scheitert die Vorbereitung für einen Anbieter, funktioniert das Projekt mit den anderen trotzdem; ein bernsteinfarbener Punkt erscheint, und ein Klick darauf versucht es erneut.
+| Auswahl | Wähle sie, wenn |
+| --- | --- |
+| **Bestehendes Projekt** | der Code schon auf deinem Computer oder auf GitHub liegt |
+| **Neues Projekt** | du nur eine Idee hast. Siehe [ein neues Produkt erstellen](8-create-a-new-product.md) |
+| **In einer Mission besprechen** | du nicht sicher bist, welche Repositorys du brauchst. Nenne dem Agenten dein Ziel: Er findet passende Repositorys oder legt eines an und richtet das Projekt mit dir ein |
 
-Missionen, Intent und Specs funktionieren sofort. Ihr Repository wird durch diese Vorbereitung nicht verändert: Specrails legt seine eigenen Dateien in seinem Datenverzeichnis ab (siehe [wo Ihre Daten liegen](/docs/settings-where-your-data-lives)).
+## Ein bestehendes Projekt hinzufügen
 
-Für ein bestehendes Projekt nutzen Sie **Projekteinstellungen ▸ Allgemein ▸ Repositories und Ordner**, um die anderen Ordner des Produkts hinzuzufügen und für jedes Repository den Integrations-Branch zu wählen. Repository-Namen helfen, Pfade wie `frontend/src/index.ts` und `api/src/index.ts` zu unterscheiden; stabile Mitglieds-IDs halten ihren Kontext getrennt.
+1. Wähle unter **Projektpfad** den Ordner mit deinem Code. Um ihn von GitHub zu holen, wähle **Von GitHub klonen** und gib dann das Repository und einen neuen Ordner dafür an. Das Klonen nutzt die Git-Zugangsdaten auf deinem Computer.
+2. Gib einen **Anzeigenamen** an, wenn du möchtest. Sonst nimmt Specrails den Ordnernamen.
+3. Hat das Produkt mehr als einen Ordner, öffne **Einrichtung mit mehreren Repositorys** und füge die anderen hinzu.
+4. Wähle **Projekt hinzufügen**.
 
-## Den Implementierungsumfang wählen
+Specrails prüft zuerst die nötigen Tools. Fehlt etwas Wesentliches, bleibt die Schaltfläche deaktiviert, und **Mehr Infos** zeigt, wie du es installierst.
 
-Eine Spec ohne ausdrückliche Auswahl zielt auf das Haupt-Repository. Wählen Sie vor dem Start jedes Repository aus, das eine Änderung braucht. Einen anderen Ordner zu lesen gibt ihm keinen Implementierungsumfang. Sekundäre Ordner ohne Git liefern Kontext, können aber keine zusätzlichen isolierten Implementierungsziele sein.
+Das Projekt erscheint sofort in der Seitenleiste, und Missionen, Intent und Specs funktionieren gleich. Im Hintergrund bereitet Specrails seine eigenen Dateien für das Projekt vor. Schlägt das fehl, steht in der Zeile des Projekts **Workspace-Einrichtung fehlgeschlagen — zum Wiederholen klicken**.
 
-Das Projekt besitzt sein Backlog und seine Integrationen. Einen Ordner hinzuzufügen, der schon anderswo genutzt wird, übernimmt weder die Tickets des anderen Projekts noch dessen Jira-Zuordnung.
+Ein Projekt hinzuzufügen ändert dein Repository nicht. Specrails legt seine Dateien in einem eigenen Ordner ab; siehe [wo deine Daten liegen](../settings/4-where-your-data-lives.md).
+
+## Später ändern
+
+Öffne **Projekteinstellungen ▸ Allgemein ▸ Repositorys und Ordner**, um Ordner hinzuzufügen, zu bearbeiten oder zu lösen und den Integrationsbranch jedes Repositorys zu wählen. Ein Ordner ohne Git ist **Nur Kontext**: Agenten können ihn lesen, aber ein Lauf kann darin keine Änderungen liefern.
+
+## Auswählen, was eine Spec ändern darf
+
+Eine Spec ohne Auswahl ändert das primäre Repository. Wähle jedes Repository aus, das eine Änderung braucht, bevor du sie startest. Siehe [mehrere Repositorys](6-multiple-repositories.md).
 
 ## Mehrere Projekte auf einem Repository
 
-Sie können einem neuen Projekt ein Repository hinzufügen, das ein anderes Projekt bereits nutzt. Die Projekte sind unabhängig: Jedes hat eigene Specs, Läufe, Einstellungen und einen eigenen Specrails-Arbeitsbereich. Nur der Code-Checkout wird geteilt. Wenn Sie ein Projekt entfernen, bleiben die anderen unverändert.
+Du kannst ein Repository hinzufügen, das schon ein anderes Projekt nutzt. Die Projekte sind unabhängig: Jedes hat eigene Specs, Läufe und Einstellungen. Nur der Code wird geteilt. Wenn du ein Projekt entfernst, bleiben die anderen unberührt.
 
-Weiter: [sich zurechtfinden](/docs/getting-started-the-dashboard-tour), [Arbeit über mehrere Repositories](/docs/getting-started-multiple-repositories) und [Ihre erste Mission](/docs/missions-first-mission).
+Weiter: [dich zurechtfinden](5-the-dashboard-tour.md) und [deine erste Mission](../missions/1-first-mission.md).

@@ -1,22 +1,33 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Choose a comfortable theme
+# Choose a theme {#themes}
 
-Use **Settings ▸ Appearance** to choose a theme and adapt the workspace to how you work. Changes apply at once, are saved on this computer and never change project or execution state.
+Open **Settings ▸ Appearance** to choose how Specrails looks. A theme applies at once, to every project, and is remembered on this computer.
 
 ## Pick a theme
 
-Specrails includes seven themes: Specrails, Dracula, Aurora Light, Obsidian Dark, Galaxy, Graphite and Code Rain. The choice applies to every project, including the terminal, Analytics charts and code highlighting.
+| Theme | Look |
+| --- | --- |
+| **Graphite** | Neutral dark, with color only where it means something |
+| **Graphite Light** | The same on white |
+| **Dracula** | Dark purple with vivid accents |
+| **Aurora Light** | Ink on warm paper |
+| **Obsidian Dark** | Near-black with one violet accent |
+| **Code Rain** | Mint on green-tinted black |
+| **Specrails** | Deep navy with cyan accents |
+| **Galaxy** | Deep-space blue |
 
-Inspect conversation text, code, diffs and status indicators in the selected theme. Do not rely on color alone to interpret execution: read the status, icon or accessible label as well.
+The theme also colors the terminal, the charts and code. Pages you open in the built-in browser keep their own colors.
 
-Browser content can use its own website theme, so changing Specrails does not necessarily restyle the page you are testing. A screenshot records the visible page state at capture time.
+## Light or dark with your computer
 
-## Adjust density, motion and focus
+A new installation uses Graphite and turns light or dark with your operating system. With either Graphite theme:
 
-- **Density**: **Comfortable** keeps cards and rows roomy; **Compact** fits more specs and rows on screen. **Use this for the board too** makes a board with its own saved layout follow it again.
-- **Reduce motion**: **Follow system** respects your operating system, **Reduce** turns animations off inside Specrails and **Full motion** animates even when the system asks for less.
-- Every control shows a visible focus ring from the keyboard. On the board, focus a spec card and press **M** to move it to a status or a rail without dragging.
-- Run changes (started, needs you, failed, finished, review ready) are announced politely to screen readers for the project you are looking at.
+- **Match the system** in **Settings ▸ Appearance** follows your computer.
+- The sun or moon button in the title bar switches between light and dark and keeps your choice.
 
-The website has its own theme and language controls, independent from the desktop application's preferences.
+With any other theme, that button is hidden. To go back, choose a Graphite theme again.
+
+## Density and motion
+
+In the same place you can fit more on screen or turn animations off. See [accessibility](8-accessibility.md).

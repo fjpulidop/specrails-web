@@ -1,23 +1,23 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Jira an das Projekt gebunden halten
+# Jira mit dem Projekt verbunden halten
 
-Die Jira-Integration verknüpft die Specs eines Projekts mit Issues auf einem Jira-Board und hält ihre Status synchron, während die Arbeit läuft. Die Repository-Auswahl beschreibt, wohin Codeänderungen gehören; sie definiert die Zuständigkeit in Jira nicht neu.
+Die Jira-Integration verknüpft die Specs eines Projekts mit den Vorgängen eines Jira-Projekts und hält ihre Status synchron, während Arbeit läuft. Ein Projekt mit mehreren Repositorys hat trotzdem nur eine Jira-Verbindung.
 
-## Die Zuordnung konfigurieren
+## Die Zuordnung einrichten
 
-Öffnen Sie **Plugins**, wählen Sie auf der Jira-Karte **Verbinden** und wählen Sie das Projekt. Der Assistent hat vier Schritte: Ihr Konto verbinden (die Jira-URL plus E-Mail-Adresse des Kontos und API-Token bei Jira Cloud oder ein persönliches Zugriffstoken bei Jira Data Center), das Jira-Projekt wählen, Status zuordnen (optional; sonst wird die automatische Erkennung nach Kategorie verwendet) und **Verbinden**. Das Token wird verschlüsselt auf Ihrem Rechner gespeichert; die App zeigt nur an, ob eines vorhanden ist.
+Öffne **Plugins**, wähle auf der Jira-Karte **Installieren** (**Verwalten**, wenn ein anderes Projekt es schon nutzt) und wähle das Projekt. Der Assistent hat vier Schritte: dein Konto verbinden (die Jira-URL plus E-Mail-Adresse des Kontos und API-Token für Jira Cloud oder ein persönliches Zugriffstoken für Jira Data Center), das Jira-Projekt wählen, Status zuordnen (optional; sonst werden sie nach Kategorie abgeglichen) und **Verbinden**. Das Token wird verschlüsselt auf deinem Computer gespeichert.
 
-Prüfen Sie die importierten Issue-Kennungen, Titel und Beschreibungen, bevor Sie Arbeit starten. Legen Sie fest, welches Verhalten in Jira verwaltet bleibt und welche Spec-Details in Specrails verfeinert werden. Legen Sie keine unabhängigen Kopien desselben Issues an, nur um ein anderes Repository anzusprechen. Ein Projekt synchronisiert mit genau einem Board; verschiedene Projekte können verschiedene Boards nutzen.
+Prüfe die importierten Specs, bevor du Arbeit startest. Kopiere ein Jira-Ticket nicht nur, um ein anderes Repository zu ändern: Eine Spec kann mehrere ansprechen. Ein Projekt synchronisiert mit einem Jira-Projekt; verschiedene Projekte können verschiedene nutzen.
 
 ## Der Synchronisierung folgen
 
-Wird eine Rail gestartet, wechselt das verknüpfte Issue auf „in Arbeit“. Ein erfolgreicher Lauf setzt es auf Ihren Review-Status, und „erledigt“ erreicht es erst, wenn der Pull Request der Auslieferung gemergt ist oder Sie das lokale Ergebnis annehmen; ein fehlgeschlagener Lauf setzt es auf „zu erledigen“ zurück, mit einem Kommentar, der Ergebnis, Lauf-ID, Kosten und Dauer enthält. Specrails fragt Jira regelmäßig nach Änderungen auf dem Board ab; sie erscheinen daher innerhalb des Abfrageintervalls und nicht sofort. Eine in einem [Intent](/docs/missions-intent-mode) erstellte Spec erreicht Jira erst, wenn ihre Auslieferung das Review erreicht.
+Wenn du eine Rail startest, wechselt der verknüpfte Vorgang auf „in Arbeit“. Ein erfolgreicher Lauf setzt ihn auf deinen Review-Status, und auf „erledigt“ kommt er erst, wenn der Pull Request der Lieferung gemergt ist oder du das lokale Ergebnis annimmst; ein fehlgeschlagener Lauf geht mit einem Kommentar zu „To do“ zurück, der Ergebnis, Run-ID, Kosten und Dauer enthält. Specrails fragt Jira regelmäßig nach Änderungen ab, die auf dem Board gemacht wurden, sie erscheinen also innerhalb des Abfrageintervalls und nicht sofort. Eine Spec, die in einem [Intent](../missions/6-intent-mode.md) entsteht, erreicht Jira erst, wenn ihre Lieferung im Review ankommt.
 
-Specs aus Jira zeigen ihren Schlüssel auf der Karte, mit **In Jira öffnen**. Die Jira-Verbindungskarte bietet **Jetzt synchronisieren**, die Liste **Ausstehende Jira-Updates** mit **Erneut versuchen**, den Schalter für die Synchronisierung und **Trennen**. Nach dem Trennen arbeitet das Projekt wieder mit lokalen Specs; vorhandene Jira-Metadaten bleiben ungenutzt erhalten und werden nicht gelöscht.
+Specs, die aus Jira stammen, zeigen ihren Schlüssel auf der Karte, mit **In Jira öffnen**. Um die Verbindung zu verwalten, öffne **Plugins**, wähle auf der Jira-Karte **Verwalten** und wähle das Projekt. Dort findest du **Jetzt synchronisieren**, den Schalter **Synchronisierung aktiviert**, die Liste **Ausstehende Jira-Updates** mit **Erneut versuchen** und **Trennen**. Beim Trennen endet die Synchronisierung, und die Specs bleiben auf deinem Board.
 
-## Aktualisierungen prüfen
+Eine Spec zu verwerfen löscht sie normalerweise. Um stattdessen ihr Jira-Ticket in einen Status zu verschieben, wähle unter **Beim Verwerfen Ticket verschieben nach** einen aus.
 
-Prüfen Sie den externen Issue-Schlüssel vor einer Aktion, die zurückschreibt. Ein lokaler Ausführungsstatus und ein Jira-Workflow-Status gehören zu verschiedenen Systemen; ein abgeschlossener Lauf beweist nicht, dass ein Übergang im entfernten System gelungen ist. Rückschreibungen laufen über eine Warteschlange mit Wiederholungen, und ein Update, das immer wieder scheitert, erscheint im Posteingang als Jira-Synchronisierungsfehler, statt verloren zu gehen.
+## Wenn ein Update fehlschlägt
 
-Schlägt eine Synchronisierung fehl, prüfen Sie den Fehler und gleichen Sie das bestehende Issue ab, bevor Sie es erneut versuchen. Ein weiterer Ordner in Specrails bewahrt den Backlog und die Integrationszuordnung des logischen Projekts.
+Ein abgeschlossener Lauf beweist nicht, dass Jira die Änderung angenommen hat. Specrails wiederholt jedes Update, und eines, das immer wieder fehlschlägt, erscheint in deiner Liste Offen, statt verloren zu gehen. Prüfe, ob Jira diesen Statuswechsel erlaubt, und drücke dann **Erneut versuchen**. Steht dort **Jira getrennt**, ist dein Token abgelaufen: Drücke **Erneut verbinden**.

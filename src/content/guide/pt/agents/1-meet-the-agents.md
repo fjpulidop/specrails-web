@@ -1,19 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Compreender os papéis dos agentes
+# Compreender os papéis dos agentes {#agents}
 
-Os papéis tornam uma implementação mais fácil de inspecionar: planeamento, desenvolvimento e revisão têm responsabilidades diferentes, mesmo quando é o mesmo fornecedor a executá-los.
+Quando um rail executa o Implement, o trabalho é dividido entre agentes especializados. Cada um tem uma só função, por isso vê onde uma alteração foi planeada, feita e verificada.
 
-## Seguir as passagens de testemunho
+## Quem faz o quê
 
-O arquiteto (`sr-architect`) transforma o âmbito acordado num desenho concreto e em tarefas. O programador (`sr-developer`) altera os repositórios selecionados e verifica o resultado. O revisor (`sr-reviewer`) confronta a implementação com a spec, o código-fonte real e as evidências de verificação.
+| Papel | O que faz |
+| --- | --- |
+| **Arquiteto** (`sr-architect`) | Lê a spec e o seu código e planeia a alteração |
+| **Programador** (`sr-developer`) | Escreve o código e os testes |
+| **Revisor** (`sr-reviewer`) | Verifica o resultado face à spec e pode devolvê-lo |
 
-O agente da missão coordena o fluxo de trabalho à volta: pode inspecionar o projeto, criar specs, lançar loops e apresentar ações de entrega. A sua conversa não é a mesma coisa que as sessões internas de cada papel durante a execução.
+O agente com quem fala numa missão é outro. Esse explora, cria specs e lança execuções; estes três trabalham dentro de uma execução.
 
-## Inspecionar evidências, não rótulos
+Todos os papéis recebem primeiro o [intent](../missions/6-intent-mode.md) da spec: porque se quer a alteração e o que deve alcançar.
 
-Um rótulo de «revisor» não prova que a revisão aconteceu. Procure a fase registada, as verificações e as conclusões. Repetir deve retomar o trabalho incompleto adequado com contexto delimitado, em vez de fingir que retoma uma sessão do fornecedor que já não existe.
+## Abrir a página Agentes
 
-Todos os agentes que trabalham numa spec recebem primeiro o seu [intent](/docs/missions-intent-mode), como fonte de verdade do porquê e do resultado pretendido; o revisor também avalia o trabalho em relação a ele.
+A página Agentes pertence a um projeto e não tem um botão próprio:
 
-Os papéis vêm do Specrails Core, o motor incluído no Desktop, e não de ficheiros do seu repositório; **Agentes ▸ Catálogo**, no projeto, mostra a definição atual de cada papel. O fluxo de trabalho do Core que o Desktop instalou no projeto e as capacidades do fornecedor determinam como os papéis são distribuídos. Leia as [definições do fornecedor](/docs/pipeline-picking-an-engine-per-rail) antes de assumir que todos os adaptadores usam subagentes idênticos.
+1. Mude para **Quadro** e escolha o projeto.
+2. Prima **Cmd+4** (**Ctrl+4** no Windows e no Linux).
+
+Tem três separadores:
+
+- **Perfis**: guarde os modelos que cada papel usa. Veja os [perfis](2-profiles-and-the-balanced-default.md).
+- **Utilização**: como correram os jobs de cada perfil.
+- **Catálogo**: leia os três papéis e acrescente [agentes personalizados](4-custom-agents-catalog.md).
+
+Não precisa desta página para trabalhar com o Specrails. Os papéis já vêm na app e não precisam de configuração.
+
+## Verifique o resultado, não o rótulo
+
+O nome de um papel não prova que o trabalho ficou bem feito. Abra o [job](../pipeline/2-the-job-detail-view.md) para ver cada passo, as verificações que correram e o que o revisor encontrou.

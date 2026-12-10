@@ -1,19 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Comprendere i ruoli degli agenti
+# Capire i ruoli degli agenti {#agents}
 
-I ruoli rendono un’implementazione più facile da esaminare: pianificazione, sviluppo e revisione hanno responsabilità diverse anche quando li esegue lo stesso provider.
+Quando un rail esegue Implement, il lavoro è diviso tra agenti specializzati. Ognuno ha un solo compito, così puoi vedere dove una modifica è stata pianificata, costruita e controllata.
 
-## Segui i passaggi di consegne
+## Chi fa cosa
 
-L’architetto (`sr-architect`) trasforma l’ambito concordato in un design concreto e in attività. Lo sviluppatore (`sr-developer`) modifica i repository selezionati e verifica il risultato. Il revisore (`sr-reviewer`) controlla l’implementazione rispetto alla spec, al codice sorgente reale e alle prove di verifica.
+| Ruolo | Cosa fa |
+| --- | --- |
+| **Architetto** (`sr-architect`) | Legge la spec e il tuo codice e pianifica la modifica |
+| **Sviluppatore** (`sr-developer`) | Scrive il codice e i test |
+| **Revisore** (`sr-reviewer`) | Controlla il risultato rispetto alla spec e può rimandarlo indietro |
 
-L’agente della missione coordina il flusso di lavoro circostante: può esaminare il progetto, creare spec, avviare loop e presentare le azioni di consegna. La sua conversazione non coincide con le sessioni interne dei ruoli dell’esecuzione.
+L’agente con cui parli in una missione è un altro. Esplora, crea spec e avvia le esecuzioni; questi tre lavorano dentro un’esecuzione.
 
-## Esamina le prove, non le etichette
+Ogni ruolo riceve per prima cosa l’[intent](../missions/6-intent-mode.md) della spec: perché si vuole la modifica e cosa deve ottenere.
 
-Un’etichetta “revisore” non dimostra che la revisione sia avvenuta. Cerca la fase registrata, i controlli e i risultati. Un nuovo tentativo dovrebbe riprendere il lavoro incompleto appropriato con un contesto limitato, anziché fingere di riprendere una sessione del provider che non esiste più.
+## Aprire la pagina Agenti
 
-Ogni agente che lavora su una spec riceve prima il suo [intent](/docs/missions-intent-mode), come fonte di verità del perché e del risultato cercato; anche il revisore giudica il lavoro rispetto a esso.
+La pagina Agenti appartiene a un progetto e non ha un pulsante tutto suo:
 
-I ruoli provengono da Specrails Core, il motore incluso in Desktop, non da file nel tuo repository; **Agenti ▸ Catalogo** del progetto mostra la definizione attuale di ogni ruolo. Il flusso di lavoro Core che Desktop ha installato nel progetto e le capacità del provider determinano come vengono assegnati i ruoli. Leggi le [impostazioni del provider](/docs/pipeline-picking-an-engine-per-rail) prima di dare per scontato che tutti gli adattatori usino subagenti identici.
+1. Passa a **Board** e scegli il progetto.
+2. Premi **Cmd+4** (**Ctrl+4** su Windows e Linux).
+
+Ha tre schede:
+
+- **Profili**: salva quali modelli usano i ruoli. Vedi i [profili](2-profiles-and-the-balanced-default.md).
+- **Utilizzo**: come sono andati i job di ogni profilo.
+- **Catalogo**: leggi i tre ruoli e aggiungi [agenti personalizzati](4-custom-agents-catalog.md).
+
+Non ti serve questa pagina per lavorare con Specrails. I ruoli sono inclusi nell’app e non richiedono configurazione.
+
+## Guarda il risultato, non l’etichetta
+
+Il nome di un ruolo non dimostra che il suo lavoro sia buono. Apri il [job](../pipeline/2-the-job-detail-view.md) per vedere ogni passaggio, i controlli eseguiti e cosa ha trovato il revisore.

@@ -1,23 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Einreihen, lenken und die Häkchen verstehen
+# Einreihen, steuern und die Prüfungen verstehen
 
-Sie können die nächste Nachricht vorbereiten, während ein Agent arbeitet, oder den aktiven Aufruf ausdrücklich lenken. Senden und Stoppen sind getrennte Aktionen.
+Du kannst die nächste Nachricht vorbereiten, während ein Agent arbeitet, oder ihn sofort steuern. Eine Nachricht zu senden stoppt den Agenten nie.
 
-## Einreihen oder lenken
+## Einreihen oder steuern
 
-Senden während eines Laufs reiht die Nachricht für den nächsten Durchgang ein. Wartende Nachrichten bieten **Steuern**, Löschen und **Bearbeiten** an. Bei leerem Eingabefeld gehen Sie mit **↑**/**↓** auch durch die Warteschlange und können eine eingereihte Nachricht direkt bearbeiten; nach dem Löschen einer Nachricht erscheint einige Sekunden lang **Rückgängig**. Bearbeiten nutzt das Eingabefeld, sodass Referenzen, Anhänge und Entwurf wiederhergestellt werden können. Sobald die Übermittlung läuft, sind diese Aktionen deaktiviert, damit keine Eingabe verändert wird, die der Agent womöglich schon erhalten hat.
+Wer während eines Laufs sendet, reiht die Nachricht für den nächsten Turn ein. Wartende Nachrichten bieten **Steuern**, Löschen und **Bearbeiten**. Bei leerem Eingabefeld wandern **↑**/**↓** auch durch die Warteschlange, sodass du eine eingereihte Nachricht an Ort und Stelle bearbeiten kannst; nach dem Löschen einer Nachricht erscheint einige Sekunden lang **Rückgängig**. Das Bearbeiten nutzt das Eingabefeld, damit Verweise, Anhänge und Entwurf wiederhergestellt werden können. Sobald die Zustellung läuft, sind diese Aktionen deaktiviert, damit keine Eingabe geändert wird, die der Agent vielleicht schon erhalten hat.
 
-Bei Claude und Codex nutzt ausdrückliches Lenken den nativen Kanal des Anbieters. Andere unterstützte Wege übermitteln an sicheren Grenzen des Specrails-MCP; kann eine wartende Eingabe nicht rechtzeitig übermittelt werden, geht sie in einen späteren Durchgang. Eine bereits laufende Aktion wird durch Lenken nicht rückwirkend abgebrochen.
+Bei Claude und Codex erhält der Agent eine gesteuerte Nachricht, während er arbeitet. Andere Engines erhalten sie am nächsten sicheren Punkt oder zu Beginn des nächsten Turns. Steuern macht nicht rückgängig, was der Agent schon getan hat.
 
 ## Die Zustellbestätigungen lesen
 
 | Symbol | Bedeutung |
 | --- | --- |
-| Ein graues Häkchen | **An Agent gesendet**: Übermittlung wird vorbereitet |
-| Zwei graue Häkchen | **An Agent übergeben**: Der Transport hat die Übermittlung bestätigt |
-| Zwei grüne Häkchen | **Vom Agenten gelesen**: Der Agent hat das Lesen der Eingabe ausdrücklich bestätigt |
+| Ein grauer Haken | **An Agent gesendet**: Die Zustellung wird vorbereitet |
+| Zwei graue Haken | **An Agent übergeben**: Die Nachricht ist angekommen |
+| Zwei grüne Haken | **Vom Agenten gelesen**: Der Agent hat bestätigt, dass er die Nachricht gelesen hat |
 
-Fahren Sie mit der Maus über die Bestätigung oder fokussieren Sie sie, um ihre Erklärung zu sehen. Eine spätere Modellantwort beweist nicht automatisch, dass eine Korrektur gelesen wurde. **Übergabe unbestätigt** wird nicht stillschweigend wiederholt; prüfen Sie die Nachricht, bevor Sie entscheiden, was Sie erneut senden.
+Halte die Maus über die Bestätigung, um ihre Erklärung zu sehen. Eine spätere Antwort des Modells beweist nicht automatisch, dass eine Korrektur gelesen wurde. **Übergabe unbestätigt** wird nicht stillschweigend erneut gesendet; sieh dir die Nachricht an, bevor du entscheidest, was du noch einmal sendest.
 
-Nutzen Sie Stoppen, wenn Sie den Aufruf tatsächlich beenden möchten.
+Nutze **Stopp**, wenn der Agent aufhören soll zu arbeiten.
+
+Um zu begrenzen, was der Agent allein tun darf, ändere seine [Berechtigungsstufe](1-first-mission.md#permission-levels).

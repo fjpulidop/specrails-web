@@ -1,8 +1,8 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Use the project terminal
+# Use the project terminal {#integrated-terminal}
 
-The integrated terminal gives you a local shell beside the mission. It is a working tool, separate from the agent's recorded background-process history.
+The integrated terminal gives you a shell of your own next to your missions and your board.
 
 ## Open it
 
@@ -16,6 +16,6 @@ Use the project's documented development and verification commands. Keep long-ru
 
 ## Observe agent-owned services
 
-For a server started through the mission's background tools, open [Processes](/docs/insights-background-processes). That view retains bounded logs and the process identity even after the live chip disappears.
+For a server started through the mission's background tools, open [Processes](4-background-processes.md). That view retains bounded logs and the process identity even after the live chip disappears.
 
 Terminal output and process logs can contain application data or secrets. Review them before copying or attaching them to another service.

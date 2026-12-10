@@ -30,4 +30,4 @@ O agente recebe o motivo e continua sem essa ação, ou explica de que precisa. 
 - macOS e Linux; a política ainda não é instalada no Windows.
 - As execuções que trabalham diretamente na pasta do seu projeto em vez de num worktree não estão abrangidas.
 
-Isto é uma barreira de proteção, não uma sandbox: trava comandos destrutivos comuns, mas não torna seguro um agente hostil. Se a própria verificação falhar, uma chamada que pareça algo da lista continua bloqueada; as outras chamadas avançam. Continue a rever a [entrega](/docs/missions-review-and-delivery) antes de a aceitar.
+Isto é uma barreira de proteção, não uma sandbox: trava comandos destrutivos comuns, mas não torna seguro um agente hostil. Se a própria verificação falhar, uma chamada que pareça algo da lista continua bloqueada; as outras chamadas avançam. Continue a rever a [entrega](../missions/3-review-and-delivery.md) antes de a aceitar.

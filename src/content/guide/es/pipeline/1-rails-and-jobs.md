@@ -2,33 +2,65 @@
 
 # Elige un loop y sigue su rail
 
-Un loop define el proceso; un rail es el carril de ejecución; un job o run registra lo ocurrido. Las misiones pueden lanzarlos por ti y Board ofrece los mismos controles directamente.
+Un rail es el carril donde se construyen las specs. Su loop es el proceso que sigue, y cada lanzamiento es una ejecución. Una misión puede lanzar rails por ti; en el Tablero los lanzas tú.
 
-## Elige el proceso adecuado
+## Lanza un rail
 
-| Loop | Para qué sirve |
-| --- | --- |
-| Implement | Una spec acordada: planifica, implementa, revisa y verifica, corrigiendo fallos hasta que pasen las comprobaciones |
-| Arreglar CI del PR | Una pull request cuya CI falla o entra en conflicto con su rama base; se inicia desde **Arreglar CI / conflictos** o desde una oferta de la misión |
-| Personalizado | Tus pasos de IA, shell y decisión, incluidos los loops que añades desde la galería de **Plantillas** (por ejemplo Freestyle o SDD Quick) |
-| Intent → Spec | Código que construiste en una [sesión Intent](/docs/missions-intent-mode): deriva la spec y el cambio OpenSpec, y después verifica, revisa, archiva y entrega |
+1. Arrastra una spec a un rail, o pulsa `M` en una tarjeta enfocada y elige el rail.
+2. Comprueba el motor, el modelo y el loop. Si el proyecto tiene varios repositorios, comprueba también cuáles.
+3. Pulsa **Lanzar**.
 
-Implement es el loop incluido que eliges para una spec. Arreglar CI del PR también viene incluido y se inicia desde una entrega o una pull request, no desde una spec. Specrails nunca pone un loop de la galería en un rail por su cuenta. Intent → Spec solo se lanza desde una sesión Intent, cuando pulsas **Entregar**; no aparece como un loop que puedas elegir para una spec.
+En un repositorio Git, cada ejecución trabaja en su propia copia aislada, así que varios rails pueden ejecutarse a la vez sin tocar tu carpeta. En una carpeta sin Git, la ejecución trabaja directamente sobre tus archivos y no hay pull request.
 
-Implement ejecuta todas las specs de un rail en una sola ejecución. Para avanzar en paralelo con specs independientes, repártelas en varios rails: cada rail respaldado por Git trabaja en su propio worktree aislado. **+ Añadir** en la cabecera de los rails crea otro carril, y **Lanzar todos** inicia todos los rails listos tras una única confirmación que indica el coste total.
+Las specs del mismo rail se construyen juntas en una sola ejecución. Pon las specs independientes en rails distintos. **Añadir rail** crea otro, y **Lanzar todos** arranca todos los rails listos tras tu confirmación.
 
-## Comprueba antes de lanzar
+## Qué ejecuta un rail {#rail-loops}
 
-Selecciona proveedor, ajustes de modelo compatibles y repositorios antes de empezar. Antes de lanzar, **Lanzar todos** comprueba el espacio libre en disco donde viven los worktrees, si cada motor y GitHub tienen sesión iniciada y cuánta cuota de suscripción queda; una comprobación fallida bloquea el lanzamiento hasta que la resuelvas. Un rail reservado o en cola no demuestra que el modelo haya empezado.
+El loop que debes elegir para una spec es **Implement**:
 
-Cuando hay suficiente historial, el rail muestra cuánto suelen tardar las ejecuciones similares y, si el motor factura por uso, cuánto suelen costar, por ejemplo *Normalmente 6–9 min · 2–4 $ en ejecuciones como esta*. El rango sale de al menos cinco ejecuciones comparables en este proyecto; hasta entonces indica *Aún no hay suficiente historial*. Es una estimación, nunca una factura.
+1. Un arquitecto planifica el cambio.
+2. Un desarrollador lo construye.
+3. Specrails ejecuta las comprobaciones de tu proyecto.
+4. Un revisor compara el resultado con la spec.
 
-## Interpreta el resultado mediante evidencias
+Si las comprobaciones o el revisor encuentran un problema, un corrector lo arregla y vuelven a mirar. Cuando todo pasa, el trabajo se convierte en una [entrega](../missions/3-review-and-delivery.md) sobre la que decides.
 
-Sigue el paso activo, la verificación y los motivos de fallo. Un test de base correcto no demuestra que exista la función: la revisión debe comprobar también el comportamiento pedido. Los límites de iteración, tiempo y gasto detienen un loop que no puede completar el trabajo de forma segura.
+El selector también lista tus propios loops, incluidos los que añades desde la [galería de plantillas](5-the-loop-builder.md). Si la spec tiene un [triaje](../specs/1-specs-and-the-backlog.md#triage) y no has elegido loop, el rail empieza con el recomendado.
 
-Cuando una ejecución alcanza el límite de uso de un proveedor, se pausa en lugar de fallar y se reanuda sola cuando se reinicia el límite. Puedes elegir **Reanudar ahora**, **No reanudar sola** o, en un loop cuyos pasos ejecuta Specrails, **Continuar ahora con** otro proveedor. Un turno de misión que alcanza el límite deja una tarjeta con la hora de reinicio y nunca continúa por su cuenta.
+Otros tres loops vienen con la app pero no se eligen en un rail:
 
-Para detener un rail, usa **Detener** en su cabecera. Un [límite de gasto](/docs/insights-analytics-and-cost-tracking) diario, semanal o mensual pausa la cola por sí solo.
+- **Arreglar CI del PR** repara una pull request. Empieza desde **Arreglar CI / conflictos** en una entrega, desde la oferta de una misión, o desde **Ejecutar sobre una PR…** en **Loops**.
+- **Probar en dispositivo móvil** abre tu app en un dispositivo. Necesita el plugin Tapflow, y empieza tras una entrega o desde **Loops**.
+- La [entrega de un Intent](../missions/6-intent-mode.md#intent-hand-off) empieza cuando pulsas **Entregar**.
 
-Una implementación terminada produce una [entrega revisable](/docs/missions-review-and-delivery). No automatiza por sí sola todas las integraciones o publicaciones.
+## Previsión de tiempo y coste {#launch-forecast}
+
+Antes de lanzar, el rail muestra cuánto suelen tardar ejecuciones como esta y cuánto suelen costar, por ejemplo *Normalmente 6–9 min · 2–4 $ para ejecuciones como esta*. Sale de tus propias ejecuciones terminadas en este proyecto con el mismo motor. Hasta que hay al menos cinco, dice **Aún no hay suficiente historial**. El coste aparece solo cuando el motor cobra por uso. Es una estimación, no una factura.
+
+**Puede pausarse por el límite** significa que esta ejecución podría alcanzar uno de tus [límites de gasto](../insights/1-analytics-and-cost-tracking.md#daily-budget). Cuando se agota un límite, se rechazan los lanzamientos hasta que lo subas o se reinicie.
+
+## Por qué una ejecución espera antes de empezar
+
+- **No hay hueco libre.** La app ejecuta a la vez solo tantos rails como permitan tu ordenador, el proyecto y el proveedor de IA. La ejecución dice qué espera (un hueco libre, la CPU, la memoria o la cuota del proveedor) y empieza sola.
+- **Límite de revisión.** En **Ajustes del proyecto ▸ Presupuesto** puedes fijar un **Límite de revisión**: cuántas entregas pueden esperarte a la vez. Cuando se alcanza, decide sobre una antes de lanzar algo nuevo.
+- **Una comprobación fallida.** **Lanzar todos** comprueba el espacio libre en disco y si tus motores y GitHub tienen la sesión iniciada. Arregla la comprobación fallida y pulsa **Comprobar de nuevo**.
+
+## Límites de uso {#usage-limits}
+
+Los planes de suscripción limitan cuánto puedes usar en un periodo. Cuando una ejecución alcanza ese límite, se pausa en lugar de fallar, y se reanuda sola cuando el límite se reinicia. También puedes elegir:
+
+- **Reanudar ahora**.
+- **No reanudar sola**, para dejarla en pausa.
+- **Continuar ahora con** otro proveedor, cuando la ejecución lo permite. El trabajo hecho hasta ahora se conserva.
+
+En una misión, elige si continuar cuando el límite se reinicie o ahora con otro proveedor.
+
+## Pausar o detener
+
+En un rail en marcha, **Pausar** espera a que termine el paso actual, y **Reanudar** continúa la misma ejecución. **Detener** la termina; todavía puedes [continuarla](2-the-job-detail-view.md) más tarde. Las ejecuciones que no se pueden pausar muestran solo **Detener**.
+
+## Trabaja en una rama de integración {#integration-branch}
+
+La rama de integración es donde se junta tu trabajo, por ejemplo `staging`. El trabajo nuevo parte de ella e **Integrar en local** fusiona en ella. Se fija en **Ajustes del proyecto ▸ Rama base**. Si la dejas vacía, es la rama por defecto del repositorio.
+
+Cada repositorio puede tener la suya: **Ajustes del proyecto ▸ General** y luego **Editar** en el repositorio. Ahí también puedes activar **Hacer push tras integrar en local**, que además hace push de la rama a `origin` después de cada integración local. Nunca fuerza: si se rechaza el push, la entrega lo dice y tu trabajo se queda en este ordenador.

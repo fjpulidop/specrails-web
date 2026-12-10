@@ -1,19 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Comprende los roles de los agentes
+# Conoce los roles de los agentes {#agents}
 
-Los roles permiten inspeccionar la implementación: planificación, desarrollo y revisión tienen responsabilidades distintas aunque los ejecute el mismo proveedor.
+Cuando un rail ejecuta Implement, el trabajo se reparte entre agentes especializados. Cada uno tiene una sola tarea, así que puedes ver dónde se planificó, se construyó y se comprobó un cambio.
 
-## Sigue los traspasos
+## Quién hace qué
 
-El arquitecto (`sr-architect`) convierte el alcance en diseño y tareas. El desarrollador (`sr-developer`) modifica los repositorios seleccionados y verifica el resultado. El revisor (`sr-reviewer`) contrasta la implementación con la spec, el código y las evidencias.
+| Rol | Qué hace |
+| --- | --- |
+| **Arquitecto** (`sr-architect`) | Lee la spec y tu código, y planifica el cambio |
+| **Desarrollador** (`sr-developer`) | Escribe el código y los tests |
+| **Revisor** (`sr-reviewer`) | Comprueba el resultado con la spec y puede devolverlo |
 
-El agente de la misión coordina el flujo exterior: inspecciona el proyecto, crea specs, lanza loops y presenta acciones de entrega. Esa conversación no equivale a las sesiones internas de los roles.
+El agente con el que hablas en una misión es otro distinto. Explora, crea specs y lanza ejecuciones; estos tres trabajan dentro de una ejecución.
 
-## Revisa evidencias, no etiquetas
+Todos los roles reciben primero el [intent](../missions/6-intent-mode.md) de la spec: por qué se quiere el cambio y qué debe conseguir.
 
-La etiqueta «revisor» no demuestra que haya revisión. Busca la fase registrada, las comprobaciones y los hallazgos. El reintento debe continuar el trabajo pendiente con contexto acotado, no simular una sesión que ya no existe.
+## Abre la página Agentes
 
-Todo agente que trabaja en una spec recibe primero su [intent](/docs/missions-intent-mode), como fuente de verdad del porqué y del resultado buscado; el revisor también juzga el trabajo frente a él.
+La página Agentes pertenece a un proyecto y no tiene un botón propio:
 
-Los roles proceden de Specrails Core, el motor incluido en Desktop, no de archivos de tu repositorio; **Agentes ▸ Catálogo** del proyecto muestra la definición vigente de cada rol. El flujo de Core que Desktop instaló en el proyecto y las capacidades del proveedor determinan cómo se ejecutan. Consulta la [configuración del proveedor](/docs/pipeline-picking-an-engine-per-rail) antes de asumir que todos usan los mismos subagentes.
+1. Cambia a **Tablero** y elige el proyecto.
+2. Pulsa **Cmd+4** (**Ctrl+4** en Windows y Linux).
+
+Tiene tres pestañas:
+
+- **Perfiles**: guarda qué modelos usa cada rol. Consulta los [perfiles](2-profiles-and-the-balanced-default.md).
+- **Uso**: cómo fueron los trabajos de cada perfil.
+- **Catálogo**: lee los tres roles y añade [agentes personalizados](4-custom-agents-catalog.md).
+
+No necesitas esta página para trabajar con Specrails. Los roles vienen incluidos en la app y no hay que configurarlos.
+
+## Comprueba el resultado, no la etiqueta
+
+El nombre de un rol no demuestra que su trabajo fuera bueno. Abre el [trabajo](../pipeline/2-the-job-detail-view.md) para ver cada paso, las comprobaciones que se ejecutaron y lo que encontró el revisor.
