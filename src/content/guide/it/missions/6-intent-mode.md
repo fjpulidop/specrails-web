@@ -21,8 +21,9 @@ Se indichi una soluzione («aggiungi una cache Redis»), l’intent conserva a c
 
 ## Da dove arriva un intent
 
-- **In una missione.** Quando descrivi un lavoro, l’agente ti intervista su utenti, limiti e su come saprai che ha funzionato, poi mostra una scheda **Intent** con tutte le parti e, se la richiesta è ambigua, due letture. Clicca una lettura o rispondi con parole tue.
+- **In una missione.** Quando descrivi un lavoro, l’agente ti intervista su utenti, limiti e su come saprai che ha funzionato, poi mostra una scheda **Intent** con tutte le parti e, se la richiesta è ambigua, due letture. Clicca una lettura o rispondi con parole tue; ogni domanda aperta si può risolvere direttamente sulla scheda. Una volta concordato l’intent, la scheda indica **Concordato** e chiede **Come vuoi proseguire?**. Per saltare il passaggio dell’intent in una missione, invia `#noframe`; `#frame` lo riattiva.
 - **In Aggiungi spec.** **Intent** è il primo modo e si apre per impostazione predefinita. Descrivi il problema, premi **Scrivere l’intent e una spec** e rivedi entrambi. Vedi i [modi di Aggiungi spec](/docs/specs-specs-and-the-backlog).
+- **Su qualsiasi spec.** L’intent si trova sopra la descrizione nel dettaglio della spec, dove puoi modificarne ogni parte; una spec senza intent offre **Aggiungi intent**.
 
 Ogni agente che lavora sulla spec riceve prima l’intent, come fonte di verità del perché e del risultato, mai del come. Quando un rail consegna una spec con intent, questo viene scritto come `intent.md` nella modifica OpenSpec, quindi vive in Git accanto al codice.
 
@@ -35,7 +36,9 @@ Un intent definito offre due strade uguali. Nessuna è consigliata; scegli tu.
 
 ## Avviare una sessione Intent
 
-Scegli **Esplora**. Si apre una conferma: Specrails crea un worktree isolato in cui l’agente può scrivere codice, e il tuo branch principale non viene toccato. Premi **Avvia Intent**. Una spec provvisoria con il tuo intent compare sul board con l’etichetta **In Intent**; cliccala per tornare alla missione. Puoi anche avviare in Intent qualsiasi spec esistente con **Avvia in Intent**, sul board o nel dettaglio della spec.
+Scegli **Esplora**. Si apre la conferma **Esplora con l’agente**: Specrails crea un worktree isolato, su un proprio branch Intent, in cui l’agente può scrivere codice, e il tuo branch principale non viene toccato. Premi **Inizia a esplorare**. Una spec provvisoria con il tuo intent compare sul board con l’etichetta **In Intent**; cliccala per tornare alla missione.
+
+Si può esplorare anche qualsiasi spec esistente: scegli **Esplora con l’agente** dal menu della spec sul board, nel dettaglio della spec o su una scheda di lancio di un rail. La stessa conferma mostra la spec, il suo intent, il motore e, in un progetto con più repository, un selettore **Repository**. La spec stessa passa a **In Intent** (non viene creata nessuna spec provvisoria). **Scarta** te la restituisce esattamente com’era; dopo la consegna, la spec viene riscritta in base a ciò che è stato costruito e il testo originale viene conservato come commento.
 
 ## Lavorare in più repository
 
@@ -55,6 +58,7 @@ Una barra sopra il compositore mostra il branch del worktree, i file modificati 
 - **Sospendi Intent** ferma l’agente e conserva il worktree e la spec. La missione offre poi **Riprendi Intent**, anche dopo il riavvio dell’app.
 - **Scarta** elimina il worktree, il suo branch e la spec provvisoria, dopo una conferma. Una spec già esistente torna esattamente com’era.
 - **Interrompi quando vuoi**: scrivi mentre l’agente lavora e il tuo messaggio interrompe il passo corrente.
+- **Prova l’app**: quando c’è qualcosa da provare, l’agente offre **Avvia l’app**, **Avvia ed esponi sulla rete locale** o **Non ora**. Mentre è in esecuzione, **Anteprima** la apre; gira dalla copia dell’Intent e Specrails la ferma quando sospendi, scarti o affidi.
 
 Intent scrive solo dentro i suoi worktree, uno per repository; fuori da Intent le missioni restano in sola lettura. Una missione ha un solo Intent alla volta.
 
@@ -87,4 +91,4 @@ Nulla arriva a Jira mentre sei in Intent o se lo scarti. Nei progetti collegati 
 
 ## Requisiti
 
-Intent richiede che lo Specrails Core incluso in Desktop lo supporti. Se **Avvia Intent** è disattivato, la scheda elenca cosa manca; aggiorna Specrails Core da **Impostazioni Desktop → Aggiornamenti → Specrails Core**. Il costo di Intent compare in Analytics come superficie a sé, **Intent**.
+Intent richiede che lo Specrails Core incluso in Desktop lo supporti. Se **Inizia a esplorare** è disattivato, la scheda elenca cosa manca; aggiorna Specrails Core da **Impostazioni Desktop → Aggiornamenti → Specrails Core**. Il costo di Intent compare in Analytics come superficie a sé, **Intent**.

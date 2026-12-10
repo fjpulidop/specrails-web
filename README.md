@@ -19,7 +19,7 @@
 
 ## About Specrails
 
-Specrails is one app: [Specrails Desktop](https://github.com/fjpulidop/specrails-desktop). You start a mission with the AI agent you already use (Claude or Codex), turn it into a spec, run it through implementation loops and review the result, across one or several repositories. [Companion](https://specrails.dev/companion) lets you follow and steer missions from your phone.
+Specrails is one app: [Specrails Desktop](https://github.com/fjpulidop/specrails-desktop). You start a mission with the AI coding CLI you already use (Claude Code, Codex CLI, Gemini CLI or Kimi Code) or a local OpenAI-compatible engine, turn it into a spec, run it through implementation loops and review the result, across one or several repositories. [Companion](https://specrails.dev/companion) lets you follow and steer missions from your phone.
 
 Desktop includes its engine, [Specrails Core](https://github.com/fjpulidop/specrails-core) (the `specrails-core` package). Desktop uses Core to prepare each project's workflow and to run implementations, and applies Core updates itself. Core is not a separate product: nobody installs, runs or updates it by hand, and this site never presents it that way — no Core product page, no CLI reference and no `npx specrails-core` instructions. The guide explains it in [Core is built into Desktop](https://specrails.dev/docs/getting-started#core-is-built-into-desktop).
 
@@ -103,7 +103,7 @@ openspec/                   # OpenSpec specs and change history for this site
 
 - **Mission-first landing** — Real recordings of Desktop's Mission Control, Board and Loop Builder
 - **Download page** — Installers and checksums read from Desktop's latest GitHub Release, with a link to all releases
-- **Product guide** — 36 articles in English and Spanish, with the essential journeys in six more languages, search and a generated sitemap
+- **Product guide** — 42 articles in eight languages (English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese), with search and a generated sitemap
 - **Companion** — Product page plus the hosted Companion web app at `/companion-app/`
 - **Agent-readable docs** — `/llms.txt` and `/for-agents/` as static files that need no JavaScript
 - **Light and dark themes, eight interface languages**
@@ -138,8 +138,6 @@ The human guide in `src/content/guide/` is maintained independently of Desktop's
 
 Coordinate Desktop and Web documentation PRs. A Desktop merge does not publish Web changes. Web deployment is a separate release/manual-dispatch workflow that uploads `dist/` to Hostinger. After an authorized deployment, check the three static URLs return their actual text/HTML rather than the SPA fallback. Until then, the committed sources and PRs are the reviewable result.
 
-The [workflow engine documentation rollout](docs/core-engine-documentation-rollout.md)
-tracks the staged guide updates for the paired Core/Desktop engine migration.
-Only validated Desktop milestones become public guide instructions.
+Only behaviour that has shipped in Desktop (or is in the Desktop PR that ships with the Web change) becomes a public guide instruction. Check UI labels against Desktop's `client/src/locales/<language>/` so each language names buttons exactly as the app does.
 
 See [release verification](docs/release-verification.md) for CI gates, artifact reuse, manual inputs and deployment ownership.

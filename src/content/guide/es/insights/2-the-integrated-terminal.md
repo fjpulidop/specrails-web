@@ -4,6 +4,10 @@
 
 El terminal integrado ofrece una shell local junto a la misión. Es una herramienta distinta del historial de procesos en segundo plano del agente.
 
+## Ábrelo
+
+Pulsa **Cmd+J** (**Ctrl+J** en Windows y Linux) o usa el conmutador del extremo derecho de la barra de estado. Puedes mantener hasta diez sesiones por proyecto, cada una en su propia pestaña, que puedes renombrar. Empiezan en la carpeta del proyecto con tu perfil de shell y siguen en marcha cuando ocultas el panel, cambias de pestaña o de proyecto; solo cerrar una sesión la termina. El estado del panel se recuerda por proyecto, y **Cmd+F** busca en el historial de salida.
+
 ## Confirma el directorio
 
 Comprueba proyecto, repositorio y directorio antes de ejecutar. En un proyecto con varios repositorios, rutas similares pueden apuntar a código diferente. Una pestaña de terminal no sigue automáticamente al worktree de una entrega ni a cualquier selección de otra vista.

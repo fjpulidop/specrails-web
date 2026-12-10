@@ -14,6 +14,12 @@ function pointer(el: Element, type: "pointerDown" | "pointerMove" | "pointerUp",
   fireEvent(el, event);
 }
 
+/* The Loops dialog opens on the list; Edit on Implement enters the builder. */
+function renderBuilder() {
+  render(<LoopsDemo />);
+  fireEvent.click(screen.getByRole("button", { name: "Edit Implement" }));
+}
+
 /* Full runs step through ~20 nodes on fake timers; give them room when the suite runs in parallel. */
 const RUN_TIMEOUT = 20_000;
 
@@ -25,16 +31,53 @@ describe("LoopsDemo", () => {
     vi.useRealTimers();
   });
 
-  it("shows the built-in Implement graph, without a Loop Decider", () => {
+  it("opens on the Loops list: built-ins and the template gallery", () => {
     render(<LoopsDemo />);
-    for (const name of ["Architect", "Validate OpenSpec", "Developer", "Verify candidate", "Reviewer", "Acceptance", "Archive OpenSpec", "Fixer", "End"]) {
+    expect(screen.getByRole("heading", { name: "Loops" })).toBeInTheDocument();
+    expect(screen.getByText("Reusable automation loops — shared across all your projects.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Built-in" })).toBeInTheDocument();
+    for (const name of ["Implement", "Fix PR CI", "Test in Mobile Device"]) expect(screen.getByText(name)).toBeInTheDocument();
+    expect(screen.getByText("68 nodes")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Templates" })).toBeInTheDocument();
+    expect(screen.getByText("Ship & Green")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Add node" })).toBeNull();
+  });
+
+  it("filters the template gallery by category and search", () => {
+    render(<LoopsDemo />);
+    fireEvent.click(screen.getByRole("button", { name: /^DevOps/ }));
+    expect(screen.getByText("Deploy Check")).toBeInTheDocument();
+    expect(screen.queryByText("Ship & Green")).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search templates…" }), { target: { value: "zzz" } });
+    expect(screen.getByText("No templates match your filters.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByText("Ship & Green")).toBeInTheDocument();
+  });
+
+  it("offers Export once a loop is ticked", () => {
+    render(<LoopsDemo />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Implement" }));
+    expect(screen.getByText("Export (1)")).toBeInTheDocument();
+  });
+
+  it("opens the builder from Edit and returns with the Back arrow", () => {
+    renderBuilder();
+    expect(screen.getByRole("textbox", { name: "Loop name" })).toHaveValue("Implement");
+    expect(screen.getByRole("note")).toHaveTextContent(/^Built-in loop\./);
+    fireEvent.click(screen.getByRole("button", { name: "Back to Loops" }));
+    expect(screen.getByRole("heading", { name: "Built-in" })).toBeInTheDocument();
+  });
+
+  it("shows the built-in Implement graph, without a Loop Decider", () => {
+    renderBuilder();
+    for (const name of ["Architect", "Validate OpenSpec", "Developer", "Verify candidate", "Reviewer", "Review acceptance policy", "Archive OpenSpec", "Fixer", "End"]) {
       expect(screen.getByRole("button", { name: new RegExp(`^${name} step`) })).toBeInTheDocument();
     }
     expect(screen.queryByRole("button", { name: /^Decision step/ })).toBeNull();
   });
 
   it("sends failing tests to the Fixer and verifies again before finishing", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     expect(screen.getByText("Ready")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /run loop/i }));
@@ -57,30 +100,30 @@ describe("LoopsDemo", () => {
   }, RUN_TIMEOUT);
 
   it("routes a rejected review through the Fixer", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     fireEvent.click(screen.getByRole("radio", { name: "Review rejects" }));
     fireEvent.click(screen.getByRole("button", { name: /run loop/i }));
     let sawRejection = false;
     for (let i = 0; i < 120 && !screen.queryByText("Completed"); i++) {
       tick(200);
-      if (screen.queryByRole("button", { name: /^Acceptance step.*failed/ })) sawRejection = true;
+      if (screen.queryByRole("button", { name: /^Review acceptance policy step.*failed/ })) sawRejection = true;
     }
     expect(sawRejection).toBe(true);
     expect(screen.getByText(/Loop finished in 2 iterations/)).toBeInTheDocument();
   }, RUN_TIMEOUT);
 
   it("passes on the first iteration when the scenario says so", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     fireEvent.click(screen.getByRole("radio", { name: "Passes" }));
     fireEvent.click(screen.getByRole("button", { name: /run loop/i }));
     for (let i = 0; i < 120 && !screen.queryByText("Completed"); i++) tick(200);
     expect(screen.getByText("Completed")).toBeInTheDocument();
     expect(screen.getByText(/Loop finished in 1 iteration$/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Fixer step: role · correct" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fixer step: correct" })).toBeInTheDocument();
   }, RUN_TIMEOUT);
 
   it("shows the selected node in the inspector", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     const reviewer = screen.getByRole("button", { name: /^Reviewer step/ });
     fireEvent.click(reviewer);
     expect(reviewer).toHaveAttribute("aria-pressed", "true");
@@ -90,7 +133,7 @@ describe("LoopsDemo", () => {
   });
 
   it("nudges the focused node with arrow keys and adds nodes from the palette", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     const verify = screen.getByRole("button", { name: /^Verify candidate step/ });
     const before = verify.style.left;
     fireEvent.keyDown(verify, { key: "ArrowRight" });
@@ -103,15 +146,17 @@ describe("LoopsDemo", () => {
     expect(screen.getByRole("complementary", { name: "Inspector" })).toHaveTextContent("npm run build");
   });
   it("saves and publishes the loop", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loop saved");
     fireEvent.click(screen.getByRole("button", { name: "Publish" }));
-    expect(screen.getByRole("button", { name: "Published" })).toBeInTheDocument();
+    /* Publishing returns to the list, as in the app. */
+    expect(screen.getByRole("status")).toHaveTextContent("Loop published");
+    expect(screen.getByRole("heading", { name: "Built-in" })).toBeInTheDocument();
   });
 
   it("renames, configures and deletes a step added from the palette", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     const palette = screen.getByRole("navigation", { name: "Add node" });
     fireEvent.click(screen.getAllByRole("button", { name: /Gate/ }).find((b) => palette.contains(b))!);
     const inspector = screen.getByRole("complementary", { name: "Inspector" });
@@ -126,25 +171,25 @@ describe("LoopsDemo", () => {
     fireEvent.click(gate);
     fireEvent.click(screen.getByRole("button", { name: "Delete Budget check" }));
     expect(screen.queryByRole("button", { name: /^Budget check step/ })).toBeNull();
-    expect(inspector).toHaveTextContent("Implement");
+    expect(inspector).toHaveTextContent("Select a node to edit it.");
   });
 
   it("toggles optional params and retry settings in the inspector", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     fireEvent.click(screen.getByRole("button", { name: /^Developer step/ }));
-    const timeout = screen.getByRole("button", { name: /timeoutMs/ });
-    fireEvent.click(timeout);
-    expect(timeout).toHaveAttribute("aria-pressed", "true");
-    expect(timeout).toHaveTextContent("600000");
-    const attempts = screen.getByRole("button", { name: /maxAttempts/ });
-    fireEvent.click(attempts);
-    expect(attempts).toHaveTextContent("3");
-    fireEvent.click(attempts);
-    expect(attempts).toHaveAttribute("aria-pressed", "false");
+    const inspector = screen.getByRole("complementary", { name: "Inspector" });
+    fireEvent.click(screen.getByRole("button", { name: "Add timeoutMs" }));
+    expect(screen.getByRole("button", { name: "Remove timeoutMs" })).toBeInTheDocument();
+    expect(inspector).toHaveTextContent("600000");
+    fireEvent.click(screen.getByRole("button", { name: "Add maxAttempts" }));
+    expect(screen.getByRole("button", { name: "Remove maxAttempts" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove maxAttempts" }));
+    expect(screen.getByRole("button", { name: "Add maxAttempts" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove maxAttempts" })).toBeNull();
   });
 
   it("deletes an added step with the keyboard and keeps built-in steps", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     const palette = screen.getByRole("navigation", { name: "Add node" });
     fireEvent.click(screen.getAllByRole("button", { name: /Question/ }).find((b) => palette.contains(b))!);
     const question = screen.getByRole("button", { name: /^Question step/ });
@@ -156,7 +201,7 @@ describe("LoopsDemo", () => {
   });
 
   it("drags a node to a new position without selecting it by click", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     const fixer = screen.getByRole("button", { name: /^Fixer step/ });
     const before = { left: fixer.style.left, top: fixer.style.top };
     pointer(fixer, "pointerDown", 100, 100);
@@ -168,7 +213,7 @@ describe("LoopsDemo", () => {
   });
 
   it("restarts a run that is in progress", () => {
-    render(<LoopsDemo />);
+    renderBuilder();
     fireEvent.click(screen.getByRole("button", { name: /run loop/i }));
     tick(2000);
     fireEvent.click(screen.getByRole("button", { name: /restart run/i }));

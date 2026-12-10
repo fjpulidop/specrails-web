@@ -26,7 +26,7 @@
      * Mirrors specrails-desktop client `[data-theme="graphite"]` tokens, the
      * app's default theme: the demos are framed replicas of its window. */
     --app-bg:        0 0% 10%;
-    --app-chrome:    0 0% 10%;
+    --app-chrome:    0 0% 8%;      /* title bar = background-deep */
     --app-sidebar:   0 0% 8%;
     --app-card:      0 0% 13%;
     --app-surface:   0 0% 15%;
@@ -35,14 +35,16 @@
     --app-soft:      0 0% 82%;
     --app-line:      0 0% 100%;
     --app-primary:   0 0% 93%;     /* graphite: active and selected states are white */
-    --app-intent:    170 78% 50%;
-    --app-success:   152 78% 48%;
-    --app-info:      234 92% 76%;
-    --app-warning:   42 92% 58%;
-    --app-danger:    12 80% 55%;
-    --app-review:    322 55% 72%;
-    --app-violet:    280 45% 62%;
-    --app-highlight: 248 75% 70%;
+    --app-intent:    168 50% 56%;
+    --app-success:   145 52% 56%;
+    --app-info:      205 80% 66%;
+    --app-warning:   36 85% 62%;
+    --app-danger:    0 72% 68%;
+    --app-review:    295 50% 74%;
+    --app-violet:    268 52% 72%;    /* rail end, brand violet */
+    --app-highlight: 48 85% 64%;
+    --app-rail:      187 72% 52%;    /* rail start, brand cyan */
+    --app-segment:   0 0% 17%;       /* selected segment / hovered row */
     --app-claude:    15 63% 60%;
     --app-high:      10 78% 60%;
 
@@ -60,6 +62,7 @@
     --companion-success:     145 52% 56%;  /* success                */
     --companion-warning:     36 85% 62%;   /* warning                */
     --companion-danger:      0 72% 68%;    /* danger                 */
+    --companion-info:        205 80% 66%;  /* info / running (app: #63B4EE) */
     --companion-fg:          0 0% 93%;     /* #ededed textPrimary    */
     --companion-muted:       0 0% 64%;     /* #a3a3a3 textMuted      */
     --companion-border:      0 0% 18%;     /* #2e2e2e border         */
@@ -168,6 +171,7 @@
     --companion-success:     148 70% 30%;  /* #178249 */
     --companion-warning:     35 92% 38%;   /* #BA7008 */
     --companion-danger:      0 72% 44%;    /* #C11F1F */
+    --companion-info:        205 58% 40%;  /* #2B70A1 */
     --companion-fg:          226 21% 12%;  /* #181B25 */
     --companion-muted:       228 10% 38%;  /* #575B6B */
     --companion-border:      229 15% 86%;  /* #D6D8E1 */

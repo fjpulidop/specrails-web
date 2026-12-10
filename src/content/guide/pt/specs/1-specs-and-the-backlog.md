@@ -10,6 +10,18 @@ Descreva o problema, o comportamento esperado, os critérios de aceitação, as 
 
 «Premium» descreve a profundidade do contrato e da experiência de redação, não uma garantia de que um modelo o vai implementar corretamente. Reveja os pressupostos gerados e torne observável cada critério importante.
 
+## Organizar o Quadro
+
+Uma spec passa por **Rascunho**, **Por fazer**, **Em curso**, **Em revisão**, **Concluído** e **Cancelado**, e tem uma prioridade de **Crítica** a **Baixa**. O seletor de estado do Quadro mostra cada estado com uma contagem em direto, mais **Ativas** (tudo o que ainda está em movimento, por omissão) e **Todas**. Pesquise com `/`, filtre por etiquetas (e por epic, sprint ou estado do Jira nos projetos ligados ao Jira) e guarde a disposição como uma vista com nome em **Vistas**.
+
+Selecione várias specs (`x`, Ctrl/Cmd-clique ou Shift-clique) para as mover, etiquetar, priorizar, colocar num rail, lançar ou apagar em conjunto. Apagar, mover e reetiquetar acontecem de imediato, com um aviso **Desfazer** (ou **Cmd/Ctrl+Z**); uma spec apagada fica em **Definições do projeto ▸ Eliminados recentemente** durante 30 dias.
+
+## Iterar com adendos
+
+Quando uma spec já tem trabalho feito e quer mais, acrescente um **adendo** em vez de reescrever a sua descrição: uma nota curta com um tipo (pedido de alteração, feedback de revisão, esclarecimento ou restrição). Os adendos em aberto seguem com o lançamento seguinte da spec, para que a execução altere apenas o que pediu, e o pacote de revisão indica cada um como aplicado, parcialmente aplicado ou bloqueado. Cada spec também pode listar o que deixa deliberadamente **Fora do âmbito**.
+
+O separador **Cronologia** da spec conta toda a sua história: edições e adendos, missões, execuções, eventos de pull request e veredictos de revisão, com o custo reportado e o estimado mantidos à parte. **Exportar passagem** escreve-a em Markdown ou HTML.
+
 ## Manter um único backlog
 
 As missões e o Quadro usam o mesmo backlog do projeto. Uma spec com vários repositórios continua a ser uma única spec com uma seleção explícita de repositórios; não é copiada para backlogs não relacionados. Uma spec sem essa seleção usa o repositório principal.

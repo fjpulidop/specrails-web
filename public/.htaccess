@@ -28,6 +28,7 @@
   # Explicit media types: Hostinger otherwise serves WebM as text/plain.
   AddType video/mp4 .mp4
   AddType video/webm .webm
+  AddType audio/mp4 .m4a
   AddType application/wasm .wasm
   AddType text/plain .md
 </IfModule>

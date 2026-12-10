@@ -8,7 +8,9 @@ Quick turns a focused request into a draft you can inspect. Raw lets you enter t
 
 ## Start with an observable outcome
 
-Open Add Spec in the active project. In Quick, describe who needs the change, what should happen and how you will check it. Add relevant constraints and choose the target repositories. Submit the request and wait for the draft.
+Open Add Spec in the active project. In Quick, describe who needs the change, what should happen and how you will check it. Add relevant constraints and choose the target repositories. Submit the request and wait for the draft; a small toast shows the elapsed time and offers **View** when it is ready.
+
+By default Quick writes from your description alone. The context slider lets it read your existing specs, your OpenSpec specs or the whole codebase first; this takes longer but grounds the spec in real code. Attach mockups or briefs when they help. **Enrich with Contract Layer** adds exact names, data shapes, invariants and the files to touch; it is off by default and remembered per project.
 
 Check its title, description, acceptance criteria and repository scope. Correct invented assumptions before saving. Generation errors leave an action to retry; they are not successful saves.
 

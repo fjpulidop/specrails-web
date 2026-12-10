@@ -8,7 +8,9 @@ Quick transforma um pedido focado num rascunho que pode inspecionar. Raw permite
 
 ## Começar por um resultado observável
 
-Abra **Adicionar Spec** no projeto ativo. Em Quick, descreva quem precisa da alteração, o que deve acontecer e como vai verificá-lo. Acrescente as restrições relevantes e escolha os repositórios de destino. Submeta o pedido e aguarde pelo rascunho.
+Abra **Adicionar Spec** no projeto ativo. Em Quick, descreva quem precisa da alteração, o que deve acontecer e como vai verificá-lo. Acrescente as restrições relevantes e escolha os repositórios de destino. Submeta o pedido e aguarde pelo rascunho; um pequeno aviso mostra o tempo decorrido e oferece **Ver** quando estiver pronto.
+
+Por omissão, Quick escreve apenas a partir da sua descrição. O seletor de contexto permite-lhe ler primeiro as suas specs existentes, as suas specs OpenSpec ou todo o código; demora mais, mas assenta a spec em código real. Anexe maquetes ou briefings quando ajudarem. **Enriquecer com Contract Layer** acrescenta nomes exatos, formatos de dados, invariantes e os ficheiros a tocar; está desativado por omissão e é lembrado por projeto.
 
 Verifique o título, a descrição, os critérios de aceitação e o âmbito de repositórios. Corrija os pressupostos inventados antes de guardar. Os erros de geração deixam uma ação para tentar de novo; não são gravações bem-sucedidas.
 

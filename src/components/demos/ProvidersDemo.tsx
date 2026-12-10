@@ -1,46 +1,119 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { AlertTriangle, Check, ChevronDown, Eye, FastForward, Flame, Repeat } from "lucide-react";
-import { AppButton, AppWindow, LiveDot, RailTrack, StatusPill } from "@/components/demos/AppFrame";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  ArrowRightLeft,
+  Check,
+  ChevronDown,
+  Cpu,
+  FastForward,
+  Flame,
+  Gauge,
+  GripVertical,
+  Layers,
+  Play,
+  Plus,
+  Rocket,
+  ScrollText,
+  Square,
+  Workflow,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { AppWindow, LiveDot, RailTrack, StatusPill } from "@/components/demos/AppFrame";
 import { useInterval, useScriptedDemo, type DemoStep } from "@/hooks/useScriptedDemo";
 import { cn } from "@/lib/utils";
 
 /*
- * Multi-provider replica: three rails, each on its own engine, with the
- * status-bar plan meters. Running rails spend their provider's quota; at the
- * limit the Claude rails pause and the run can wait for the reset or continue
- * on another provider. The local engine never runs out.
+ * Multi-provider replica of the desktop Rails board. Each rail picks its AI
+ * provider while idle (the selector strip under the rail name); a running rail
+ * spends its provider's plan, shown by the status-bar usage rings. At the
+ * limit the app announces it, the run waits ("Usage limit") and its pause card
+ * offers the real ways forward: resume now, turn the automatic resume off, or
+ * continue now with another provider, model and reasoning effort. The local
+ * engine has no plan to run out of.
+ *
+ * Only the dashed "Demo" controls are not part of the app: they push Claude to
+ * its limit and skip ahead to the reset.
  */
 
-type Engine = "claude" | "codex" | "local";
-type Metered = Exclude<Engine, "local">;
-const ENGINES: Engine[] = ["claude", "codex", "local"];
+type Provider = "claude" | "codex" | "local";
+type Metered = Exclude<Provider, "local">;
+const PROVIDERS: Provider[] = ["claude", "codex", "local"];
 const METERED: Metered[] = ["claude", "codex"];
 
-const ENGINE: Record<Engine, { name: string; detail: string; short: string; dot: string; border: string }> = {
-  claude: { name: "Claude Code", detail: "Sonnet 5.5 · High", short: "Claude", dot: "bg-app-claude", border: "border-app-claude/45" },
-  codex: { name: "Codex CLI", detail: "High effort", short: "Codex", dot: "bg-app-fg", border: "border-app-line/30" },
-  local: { name: "Local engine", detail: "Ollama · qwen3-coder", short: "Local", dot: "bg-app-intent", border: "border-app-intent/45" },
+/** Names as the app writes them: rail selector / pause card. */
+const NAME: Record<Provider, { select: string; card: string }> = {
+  claude: { select: "Claude", card: "Claude" },
+  codex: { select: "Codex", card: "Codex" },
+  local: { select: "local · Local engine", card: "Local" },
+};
+
+/** Model catalogs (the first is the provider's default) and the efforts each accepts. */
+const BASE_EFFORTS = ["low", "medium", "high", "xhigh"] as const;
+type Effort = (typeof BASE_EFFORTS)[number] | "max" | "ultra";
+const EFFORT_LABEL: Record<Effort, string> = { low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max", ultra: "Ultra" };
+const MODELS: Record<Provider, { value: string; label: string; efforts: readonly Effort[] }[]> = {
+  claude: [
+    { value: "sonnet", label: "Claude Sonnet 5.5", efforts: BASE_EFFORTS },
+    { value: "fable", label: "Claude Fable 5.2", efforts: BASE_EFFORTS },
+    { value: "opus", label: "Claude Opus 5.5", efforts: BASE_EFFORTS },
+    { value: "haiku", label: "Claude Haiku 5.5", efforts: BASE_EFFORTS },
+  ],
+  codex: [
+    { value: "gpt-6.2-sol", label: "GPT-6.2 Sol", efforts: [...BASE_EFFORTS, "max", "ultra"] },
+    { value: "gpt-6.1-terra", label: "GPT-6.1 Terra", efforts: BASE_EFFORTS },
+    { value: "gpt-6.2-astra", label: "GPT-6.2 Astra", efforts: [...BASE_EFFORTS, "max", "ultra"] },
+    { value: "gpt-6-sol", label: "GPT-6 Sol", efforts: BASE_EFFORTS },
+    { value: "gpt-6-luna", label: "GPT-6 Luna", efforts: [...BASE_EFFORTS, "max"] },
+  ],
+  // A local engine lists the models its endpoint reports and takes no effort.
+  local: [
+    { value: "qwen3-coder", label: "qwen3-coder", efforts: [] },
+    { value: "devstral", label: "devstral", efforts: [] },
+  ],
 };
 
 const TICK_MS = 100;
-/** Progress per tick while running (each engine has its own pace). */
-const PACE: Record<Engine, number> = { claude: 0.0016, codex: 0.0013, local: 0.0011 };
-/** Quota % spent per tick by each running rail. */
+/** Progress per tick while working (each provider has its own pace). */
+const PACE: Record<Provider, number> = { claude: 0.0016, codex: 0.0013, local: 0.0011 };
+/** Plan % spent per tick by each working rail. */
 const COST: Record<Metered, number> = { claude: 0.035, codex: 0.03 };
 /** Extra Claude % per tick while "heavy usage" is simulated (58 → 100 in ~4 s). */
 const HEAVY = 1.0;
 const RESET_MS: Record<Metered, number> = { claude: (2 * 60 + 14) * 60_000, codex: (3 * 60 + 41) * 60_000 };
+/** The clock time each limit lifts at, as the pause card names it. */
+const RESET_AT: Record<Metered, string> = { claude: "15:00", codex: "16:30" };
+/** The 7-day window of each plan (steady in the demo). */
+const WEEKLY: Record<Metered, { used: number; resets: string }> = { claude: { used: 41, resets: "3d 6h" }, codex: { used: 19, resets: "5d 2h" } };
 const SKIP_TO_MS = 3_000;
+/** "Resume now" while the provider still refuses: the run tries, then waits again. */
+const RETRY_MS = 1_200;
+const WARNING_TOAST_MS = 4_500;
 
-type RailStatus = "running" | "paused" | "review";
+/** `held` is a running rail whose run waits at its provider's usage limit. */
+type RailStatus = "idle" | "running" | "held" | "review";
 
 interface ProviderRail {
-  spec: string;
-  engine: Engine;
+  spec: { id: number; title: string };
+  engine: Provider;
   status: RailStatus;
   progress: number;
-  /** Bumps on every engine change so the chip replays its flip. */
+  /** Working time: held periods are left out. */
+  elapsedMs: number;
+  /** A held run resumes on its own at the reset. */
+  autoResume: boolean;
+  /** Time left of a "Resume now" attempt against a provider that still refuses. */
+  retryMs: number;
+  /** "Continue now with another provider" is unfolded. */
+  switchOpen: boolean;
+  /** Bumps on every provider change so the selector replays its flip. */
   swaps: number;
+}
+
+interface QuotaToast {
+  provider: Metered;
+  level: number | "rejected";
+  /** Warnings fade on their own; a refusal stays until it is dismissed or dealt with. */
+  ttl: number | null;
 }
 
 interface ProvidersState {
@@ -49,22 +122,39 @@ interface ProvidersState {
   /** Time left to each provider's reset while it sits at its limit. */
   resetIn: Record<Metered, number | null>;
   heavy: boolean;
-  toast: Metered | null;
+  toast: QuotaToast | null;
 }
 
 type ProvidersAction =
   | { type: "tick"; ms: number }
-  | { type: "setEngine"; rail: number; engine: Engine }
+  | { type: "setEngine"; rail: number; engine: Provider }
+  | { type: "toggle"; rail: number }
+  | { type: "launchAll" }
   | { type: "heavy" }
-  | { type: "waitForReset" }
-  | { type: "continueOn"; from: Metered; to: Engine }
-  | { type: "skipAhead"; provider: Metered };
+  | { type: "resumeNow"; rail: number }
+  | { type: "autoResume"; rail: number }
+  | { type: "openSwitch"; rail: number }
+  | { type: "continueOn"; rail: number; to: Provider }
+  | { type: "skipAhead"; provider: Metered }
+  | { type: "dismissToast" };
+
+const rail = (id: number, title: string, engine: Provider, status: RailStatus, progress: number, elapsedMs: number): ProviderRail => ({
+  spec: { id, title },
+  engine,
+  status,
+  progress,
+  elapsedMs,
+  autoResume: true,
+  retryMs: 0,
+  switchOpen: false,
+  swaps: 0,
+});
 
 const INITIAL: ProvidersState = {
   rails: [
-    { spec: "#142 Google sign-in + system theme", engine: "claude", status: "running", progress: 0.34, swaps: 0 },
-    { spec: "#143 Stream job events over WebSocket", engine: "codex", status: "running", progress: 0.52, swaps: 0 },
-    { spec: "#144 Cost breakdown by command", engine: "local", status: "running", progress: 0.18, swaps: 0 },
+    rail(142, "Google sign-in + system theme", "claude", "running", 0.34, 204_000),
+    rail(143, "Stream job events over WebSocket", "codex", "running", 0.52, 312_000),
+    rail(144, "Cost breakdown by command", "local", "idle", 0, 0),
   ],
   usage: { claude: 58, codex: 28 },
   resetIn: { claude: null, codex: null },
@@ -74,16 +164,27 @@ const INITIAL: ProvidersState = {
 
 const SCRIPT: DemoStep<ProvidersAction>[] = [
   { at: 400, action: { type: "heavy" } },
-  { at: 6500, action: { type: "continueOn", from: "claude", to: "codex" } },
+  { at: 5400, action: { type: "openSwitch", rail: 0 } },
+  { at: 6500, action: { type: "continueOn", rail: 0, to: "codex" } },
 ];
 
-const isMetered = (engine: Engine): engine is Metered => engine !== "local";
-const limited = (state: ProvidersState, engine: Engine) => isMetered(engine) && state.resetIn[engine] !== null;
+const isMetered = (engine: Provider): engine is Metered => engine !== "local";
+const limited = (state: Pick<ProvidersState, "resetIn">, engine: Provider) => isMetered(engine) && state.resetIn[engine] !== null;
 
-/** Where a run blocked on `from` should continue: the other provider, else local. */
-function fallbackFor(state: ProvidersState, from: Metered): Engine {
-  const other: Metered = from === "claude" ? "codex" : "claude";
-  return limited(state, other) ? "local" : other;
+/** Where a run stopped at `from` may continue: never the limited provider or one refusing too. */
+function switchTargets(state: ProvidersState, from: Provider): Provider[] {
+  return PROVIDERS.filter((id) => id !== from && !limited(state, id));
+}
+
+/** A refusal toast goes once no run waits on that provider any more. */
+function settleToast(toast: QuotaToast | null, rails: ProviderRail[]): QuotaToast | null {
+  if (toast?.level !== "rejected") return toast;
+  return rails.some((item) => item.engine === toast.provider && item.status === "held") ? toast : null;
+}
+
+function launch(state: ProvidersState, item: ProviderRail): ProviderRail {
+  // Launched at the limit, the run waits and starts working after the reset.
+  return { ...item, status: limited(state, item.engine) ? "held" : "running", progress: 0, elapsedMs: 0, autoResume: true, retryMs: 0, switchOpen: false };
 }
 
 function reducer(state: ProvidersState, action: ProvidersAction): ProvidersState {
@@ -92,18 +193,25 @@ function reducer(state: ProvidersState, action: ProvidersAction): ProvidersState
       const usage = { ...state.usage };
       const resetIn = { ...state.resetIn };
       let { heavy, toast } = state;
-      let rails = state.rails.map((rail): ProviderRail => {
-        if (rail.status !== "running") return rail;
-        if (isMetered(rail.engine)) usage[rail.engine] += (COST[rail.engine] * action.ms) / TICK_MS;
-        const progress = rail.progress + (PACE[rail.engine] * action.ms) / TICK_MS;
-        return progress >= 1 ? { ...rail, progress: 1, status: "review" } : { ...rail, progress };
+      let rails = state.rails.map((item): ProviderRail => {
+        if (item.status !== "running") return item;
+        if (limited(state, item.engine)) {
+          // A "Resume now" attempt the provider refuses again.
+          const retryMs = item.retryMs - action.ms;
+          return retryMs > 0 ? { ...item, retryMs } : { ...item, retryMs: 0, status: "held" };
+        }
+        if (isMetered(item.engine)) usage[item.engine] += (COST[item.engine] * action.ms) / TICK_MS;
+        const progress = item.progress + (PACE[item.engine] * action.ms) / TICK_MS;
+        const elapsedMs = item.elapsedMs + action.ms;
+        return progress >= 1 ? { ...item, progress: 1, elapsedMs, status: "review" } : { ...item, progress, elapsedMs };
       });
       if (heavy) usage.claude += (HEAVY * action.ms) / TICK_MS;
+      if (toast?.ttl != null) toast = toast.ttl - action.ms > 0 ? { ...toast, ttl: toast.ttl - action.ms } : null;
 
       for (const provider of METERED) {
         const left = resetIn[provider];
         if (left !== null) {
-          // At the limit: count down to the reset, then everything it held resumes.
+          // At the limit: count down to the reset, then the runs set to resume on their own do.
           usage[provider] = 100;
           const next = left - action.ms;
           if (next > 0) {
@@ -112,109 +220,148 @@ function reducer(state: ProvidersState, action: ProvidersAction): ProvidersState
           }
           resetIn[provider] = null;
           usage[provider] = 0;
-          if (toast === provider) toast = null;
-          rails = rails.map((rail) => (rail.engine === provider && rail.status === "paused" ? { ...rail, status: "running" } : rail));
+          if (toast?.provider === provider) toast = null;
+          rails = rails.map((item) => (item.engine === provider && item.status === "held" && item.autoResume ? { ...item, status: "running", switchOpen: false } : item));
         } else if (usage[provider] >= 100) {
           usage[provider] = 100;
           resetIn[provider] = RESET_MS[provider];
-          toast = provider;
+          toast = { provider, level: "rejected", ttl: null };
           if (provider === "claude") heavy = false;
-          rails = rails.map((rail) => (rail.engine === provider && rail.status === "running" ? { ...rail, status: "paused" } : rail));
+          rails = rails.map((item) => (item.engine === provider && item.status === "running" ? { ...item, status: "held", autoResume: true } : item));
+        } else {
+          // Announced once per crossing: 80 %, then 90 %.
+          for (const level of [90, 80]) {
+            if (state.usage[provider] < level && usage[provider] >= level) {
+              toast = { provider, level: Math.floor(usage[provider]), ttl: WARNING_TOAST_MS };
+              break;
+            }
+          }
         }
       }
       return { rails, usage, resetIn, heavy, toast };
     }
     case "setEngine": {
       const target = state.rails[action.rail];
-      if (!target || target.status === "review" || target.engine === action.engine) return state;
-      const rails = state.rails.map(
-        (rail, i): ProviderRail =>
-          i === action.rail
-            ? { ...rail, engine: action.engine, status: limited(state, action.engine) ? "paused" : "running", swaps: rail.swaps + 1 }
-            : rail,
-      );
-      // The limit toast goes once no rail is waiting on that provider any more.
-      const toast = state.toast && rails.some((rail) => rail.engine === state.toast && rail.status === "paused") ? state.toast : null;
-      return { ...state, rails, toast };
+      // The provider is picked before the launch: a running rail hides the choice.
+      if (!target || target.status !== "idle" || target.engine === action.engine) return state;
+      return { ...state, rails: state.rails.map((item, i) => (i === action.rail ? { ...item, engine: action.engine, swaps: item.swaps + 1 } : item)) };
     }
+    case "toggle": {
+      const target = state.rails[action.rail];
+      if (!target || target.status === "review") return state;
+      const rails = state.rails.map((item, i): ProviderRail => {
+        if (i !== action.rail) return item;
+        if (item.status === "idle") return launch(state, item);
+        return { ...item, status: "idle", progress: 0, elapsedMs: 0, retryMs: 0, switchOpen: false };
+      });
+      return { ...state, rails, toast: settleToast(state.toast, rails) };
+    }
+    case "launchAll":
+      if (!state.rails.some((item) => item.status === "idle")) return state;
+      return { ...state, rails: state.rails.map((item) => (item.status === "idle" ? launch(state, item) : item)) };
     case "heavy":
       if (limited(state, "claude")) return state;
       return { ...state, heavy: !state.heavy };
-    case "waitForReset":
-      return { ...state, toast: null };
+    case "resumeNow": {
+      const target = state.rails[action.rail];
+      if (!target || target.status !== "held") return state;
+      const rails = state.rails.map((item, i): ProviderRail => (i === action.rail ? { ...item, status: "running", retryMs: limited(state, item.engine) ? RETRY_MS : 0 } : item));
+      return { ...state, rails };
+    }
+    case "autoResume":
+      return { ...state, rails: state.rails.map((item, i) => (i === action.rail && item.status === "held" ? { ...item, autoResume: !item.autoResume } : item)) };
+    case "openSwitch":
+      return { ...state, rails: state.rails.map((item, i) => (i === action.rail && item.status === "held" ? { ...item, switchOpen: !item.switchOpen } : item)) };
     case "continueOn": {
-      const paused = state.rails.some((rail) => rail.engine === action.from && rail.status === "paused");
-      if (!paused || action.to === action.from) return { ...state, toast: state.toast === action.from ? null : state.toast };
-      const to = action.to;
+      const target = state.rails[action.rail];
+      if (!target || target.status !== "held" || action.to === target.engine) return state;
       const rails = state.rails.map(
-        (rail): ProviderRail =>
-          rail.engine === action.from && rail.status === "paused"
-            ? { ...rail, engine: to, status: limited(state, to) ? "paused" : "running", swaps: rail.swaps + 1 }
-            : rail,
+        (item, i): ProviderRail =>
+          i === action.rail
+            ? { ...item, engine: action.to, status: limited(state, action.to) ? "held" : "running", autoResume: true, switchOpen: false, swaps: item.swaps + 1 }
+            : item,
       );
-      return { ...state, rails, toast: null };
+      return { ...state, rails, toast: settleToast(state.toast, rails) };
     }
     case "skipAhead": {
       const left = state.resetIn[action.provider];
       if (left === null || left <= SKIP_TO_MS) return state;
       return { ...state, resetIn: { ...state.resetIn, [action.provider]: SKIP_TO_MS } };
     }
+    case "dismissToast":
+      return { ...state, toast: null };
   }
 }
 
-/* ---------- formatting ---------- */
+/* ---------- formatting (as the app prints them) ---------- */
 
-function hoursMinutes(ms: number) {
-  const minutes = Math.ceil(ms / 60_000);
-  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+/** "47m", "3h 54m": the countdown of a reset. */
+function resetIn(ms: number) {
+  const minutes = Math.max(1, Math.floor(ms / 60_000));
+  if (minutes < 60) return `${minutes}m`;
+  return minutes % 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${Math.floor(minutes / 60)}h`;
 }
 
-function clock(ms: number) {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return h > 0 ? `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s` : `${m}m ${String(s).padStart(2, "0")}s`;
-}
-
-function phaseLabel(progress: number) {
-  if (progress < 0.28) return "Planning…";
-  if (progress < 0.74) return "Building…";
-  return "Reviewing…";
+/** "42s", "3m 24s": a rail's working time. */
+function elapsed(ms: number) {
+  const secs = Math.round(ms / 1000);
+  return secs < 60 ? `${secs}s` : `${Math.floor(secs / 60)}m ${secs % 60}s`;
 }
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70";
 
-/* ---------- engine selector (listbox) ---------- */
+/* ---------- provider marks (Simple Icons, CC0), as in the app's usage meters ---------- */
 
-interface EngineSelectProps {
-  railLabel: string;
-  value: Engine;
-  swaps: number;
-  state: ProvidersState;
-  disabled: boolean;
-  openUp: boolean;
-  onChange: (engine: Engine) => void;
+const MARK: Record<Metered, string> = {
+  claude:
+    "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z",
+  codex:
+    "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z",
+};
+
+function ProviderMark({ provider, className }: { provider: Metered; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d={MARK[provider]} />
+    </svg>
+  );
 }
 
-function quotaNote(state: ProvidersState, engine: Engine) {
-  if (!isMetered(engine)) return { text: "$0 · no limit", tone: "text-app-intent" };
-  if (limited(state, engine)) return { text: "limit reached", tone: "text-app-danger" };
-  const used = Math.round(state.usage[engine]);
-  return { text: `${used}% used`, tone: used >= 80 ? "text-app-warning" : "text-app-muted" };
+/* ---------- select (the app's dropdown: dense `sm` trigger in rail headers, field trigger in forms) ---------- */
+
+interface SelectOption<T extends string> {
+  value: T;
+  label: string;
 }
 
-function EngineSelect({ railLabel, value, swaps, state, disabled, openUp, onChange }: EngineSelectProps) {
+interface MiniSelectProps<T extends string> {
+  /** Accessible name of the trigger; the listbox is named by `listLabel`. */
+  label: string;
+  listLabel: string;
+  title?: string;
+  value: T;
+  options: SelectOption<T>[];
+  onChange: (value: T) => void;
+  disabled?: boolean;
+  size?: "sm" | "field";
+  /** Heading of the option group ("Built-in"). */
+  group?: string;
+  openUp?: boolean;
+  /** Replays the value's flip when it changes from outside. */
+  flip?: number;
+}
+
+function MiniSelect<T extends string>({ label, listLabel, title, value, options, onChange, disabled = false, size = "sm", group, openUp = false, flip = 0 }: MiniSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const options = useRef<(HTMLLIElement | null)[]>([]);
-  const listId = `engine-list-${railLabel.replace(/\s+/g, "-").toLowerCase()}`;
-  const engine = ENGINE[value];
+  const items = useRef<(HTMLLIElement | null)[]>([]);
+  const listId = useId();
+  const current = options.find((option) => option.value === value) ?? options[0];
 
   useEffect(() => {
     if (!open) return;
-    options.current[ENGINES.indexOf(value)]?.focus();
+    items.current[Math.max(0, options.findIndex((option) => option.value === value))]?.focus();
     const onPointer = (event: PointerEvent) => {
       if (wrapper.current && !wrapper.current.contains(event.target as Node)) setOpen(false);
     };
@@ -224,24 +371,23 @@ function EngineSelect({ railLabel, value, swaps, state, disabled, openUp, onChan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const choose = (next: Engine) => {
+  const choose = (next: T) => {
     setOpen(false);
     trigger.current?.focus();
-    onChange(next);
+    if (next !== value) onChange(next);
   };
 
   const onListKey = (event: KeyboardEvent<HTMLUListElement>) => {
-    const current = options.current.findIndex((option) => option === document.activeElement);
+    const at = items.current.findIndex((item) => item === document.activeElement);
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      const next = (current + (event.key === "ArrowDown" ? 1 : -1) + ENGINES.length) % ENGINES.length;
-      options.current[next]?.focus();
+      items.current[(at + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length]?.focus();
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      options.current[event.key === "Home" ? 0 : ENGINES.length - 1]?.focus();
+      items.current[event.key === "Home" ? 0 : options.length - 1]?.focus();
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      if (current >= 0) choose(ENGINES[current]);
+      if (at >= 0) choose(options[at].value);
     } else if (event.key === "Escape") {
       event.preventDefault();
       setOpen(false);
@@ -252,15 +398,16 @@ function EngineSelect({ railLabel, value, swaps, state, disabled, openUp, onChan
   };
 
   return (
-    <div ref={wrapper} className="relative min-w-0 flex-1 sm:min-w-[250px]">
+    <div ref={wrapper} className={cn("relative min-w-0", size === "field" && "w-full")}>
       <button
         ref={trigger}
         type="button"
         disabled={disabled}
+        title={title}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-label={`${railLabel} engine: ${engine.name} · ${engine.detail}`}
+        aria-label={`${label}: ${current.label}`}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -269,63 +416,55 @@ function EngineSelect({ railLabel, value, swaps, state, disabled, openUp, onChan
           }
         }}
         className={cn(
-          "flex h-9 w-full items-center gap-2 rounded-lg border bg-app-surface px-2.5 text-left transition-colors duration-300",
-          "hover:bg-app-line/5 disabled:cursor-not-allowed disabled:opacity-60",
+          "flex items-center justify-between rounded-md border border-app-line/15 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+          size === "sm"
+            ? "h-7 max-w-40 gap-1 bg-transparent px-2 text-[11px] text-app-muted enabled:hover:text-app-fg"
+            : "h-8 w-full gap-2 bg-app-bg px-3 text-xs text-app-fg",
           focusRing,
-          engine.border,
         )}
       >
         <span
-          key={`${value}-${swaps}`}
-          className={cn(
-            "flex min-w-0 flex-1 items-center gap-2",
-            swaps > 0 && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:zoom-in-95 motion-safe:duration-300",
-          )}
+          key={`${value}-${flip}`}
+          className={cn("min-w-0 truncate", flip > 0 && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-300")}
         >
-          <span className={cn("h-2 w-2 shrink-0 rounded-full", engine.dot)} aria-hidden="true" />
-          <span className="shrink-0 text-[13px] font-semibold text-app-fg">{engine.name}</span>
-          <span className="ml-auto truncate text-[11.5px] text-app-muted">{engine.detail}</span>
+          {current.label}
         </span>
-        <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 text-app-muted transition-transform", open && "rotate-180")} aria-hidden="true" />
+        <ChevronDown className="h-3 w-3 shrink-0 opacity-50" aria-hidden="true" />
       </button>
       {open && (
         <ul
           id={listId}
           role="listbox"
-          aria-label={`${railLabel} engine`}
+          aria-label={listLabel}
           onKeyDown={onListKey}
           className={cn(
-            "absolute inset-x-0 z-30 rounded-lg border border-app-line/15 bg-app-surface p-1 shadow-xl shadow-black/40",
+            "absolute left-0 z-30 min-w-full rounded-[10px] border border-app-line/15 bg-app-surface p-1 shadow-xl shadow-black/40",
             "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-150",
+            size === "sm" && "min-w-[8rem]",
             openUp ? "bottom-full mb-1" : "top-full mt-1",
           )}
         >
-          {ENGINES.map((id, i) => {
-            const option = ENGINE[id];
-            const note = quotaNote(state, id);
-            const selected = id === value;
+          {group && (
+            <li role="presentation" className="py-1.5 pl-8 pr-2 text-xs font-semibold text-app-fg">
+              {group}
+            </li>
+          )}
+          {options.map((option, i) => {
+            const selected = option.value === value;
             return (
               <li
-                key={id}
+                key={option.value}
                 ref={(el) => {
-                  options.current[i] = el;
+                  items.current[i] = el;
                 }}
                 role="option"
                 aria-selected={selected}
                 tabIndex={-1}
-                onClick={() => choose(id)}
-                className={cn(
-                  "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs outline-none",
-                  "hover:bg-app-primary/10 focus-visible:bg-app-primary/10 focus:bg-app-primary/10",
-                )}
+                onClick={() => choose(option.value)}
+                className="relative flex cursor-default select-none items-center whitespace-nowrap rounded-sm py-1.5 pl-8 pr-2 text-xs text-app-fg outline-none hover:bg-app-line/10 focus:bg-app-line/10"
               >
-                <span className={cn("h-2 w-2 shrink-0 rounded-full", option.dot)} aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate">
-                  <span className="font-semibold text-app-fg">{option.name}</span>
-                  <span className="text-app-muted"> · {option.detail}</span>
-                </span>
-                <span className={cn("shrink-0 text-[10.5px] tabular-nums", note.tone)}>{note.text}</span>
-                <Check className={cn("h-3.5 w-3.5 shrink-0 text-app-primary", !selected && "invisible")} aria-hidden="true" />
+                {selected && <Check className="absolute left-2 h-3 w-3" aria-hidden="true" />}
+                {option.label}
               </li>
             );
           })}
@@ -335,31 +474,297 @@ function EngineSelect({ railLabel, value, swaps, state, disabled, openUp, onChan
   );
 }
 
-/* ---------- status bar meter ---------- */
-
-function meterTone(value: number) {
-  if (value >= 100) return { bar: "bg-app-danger", text: "text-app-danger" };
-  if (value >= 80) return { bar: "bg-app-warning", text: "text-app-warning" };
-  return { bar: "bg-app-primary", text: "text-app-fg" };
+/** A rail-header selector: its leading icon, then the dense dropdown. */
+function RailSelector({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <div className="inline-flex min-w-0 items-center">
+      <Icon className="mr-1 h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
+      {children}
+    </div>
+  );
 }
 
-function Meter({ engine, value }: { engine: Metered; value: number }) {
-  const tone = meterTone(value);
+/* ---------- buttons (the app's `sm` button: outline, ghost, primary) ---------- */
+
+function SmallButton({ variant, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant: "primary" | "outline" | "ghost" }) {
   return (
-    <span className="flex items-center gap-1.5">
-      <span className={cn("h-1.5 w-1.5 rounded-full", ENGINE[engine].dot)} aria-hidden="true" />
-      <span className="text-app-soft">{ENGINE[engine].short}</span>
-      <span data-testid={`${engine}-usage`} className={cn("w-8 tabular-nums font-semibold", tone.text)}>
-        {Math.round(value)}%
-      </span>
-      <span className="relative h-1 w-10 overflow-hidden rounded-full bg-app-line/15" aria-hidden="true">
-        <span className={cn("absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-300", tone.bar)} style={{ width: `${Math.min(100, value)}%` }} />
+    <button
+      type="button"
+      className={cn(
+        "inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
+        variant === "primary" && "bg-app-primary text-app-bg hover:bg-app-primary/90",
+        variant === "outline" && "border border-app-line/15 text-app-fg hover:bg-app-line/10",
+        variant === "ghost" && "text-app-fg hover:bg-app-line/10",
+        focusRing,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/* ---------- paused at a usage limit (the run's pause card) ---------- */
+
+interface LimitPauseCardProps {
+  railLabel: string;
+  from: Metered;
+  left: number | null;
+  autoResume: boolean;
+  switchOpen: boolean;
+  targets: Provider[];
+  onResumeNow: () => void;
+  onAutoResume: () => void;
+  onToggleSwitch: () => void;
+  onSwitch: (to: Provider) => void;
+}
+
+function LimitPauseCard({ railLabel, from, left, autoResume, switchOpen, targets, onResumeNow, onAutoResume, onToggleSwitch, onSwitch }: LimitPauseCardProps) {
+  const [picked, setPicked] = useState<Provider | null>(null);
+  const [model, setModel] = useState<string | null>(null);
+  const [effort, setEffort] = useState<Effort>("medium");
+  const [remember, setRemember] = useState(false);
+  const bodyId = useId();
+  const time = RESET_AT[from];
+  // Until the person picks, the selection is the first target the run may go to.
+  const target = picked && targets.includes(picked) ? picked : targets[0];
+  const models = target ? MODELS[target] : [];
+  const currentModel = models.find((item) => item.value === model) ?? models[0];
+  const efforts = currentModel?.efforts ?? [];
+  const currentEffort = efforts.includes(effort) ? effort : efforts.includes("medium") ? "medium" : efforts[0];
+  const title = `Paused at the ${NAME[from].card} usage limit`;
+
+  return (
+    <section role="region" aria-label={title} className="space-y-2 rounded-[10px] border border-app-warning/40 bg-app-warning/5 px-3.5 py-3">
+      <div className="flex items-start gap-2.5">
+        <Gauge className="mt-0.5 h-4 w-4 shrink-0 text-app-warning" aria-hidden="true" />
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-[13px] font-semibold leading-5 text-app-fg">{title}</p>
+          <p className="text-[13px] leading-5 text-app-muted">
+            {!autoResume
+              ? `The limit resets at ${time}. Automatic resume is off.`
+              : left !== null
+                ? `Resumes on its own at ${time} (in ${resetIn(left)}).`
+                : "Resumes on its own as soon as the computer is awake."}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <SmallButton variant="outline" onClick={onResumeNow}>
+          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+          Resume now
+        </SmallButton>
+        <SmallButton variant="ghost" onClick={onAutoResume}>
+          {autoResume ? "Don't resume on its own" : `Resume at ${time}`}
+        </SmallButton>
+      </div>
+      {target && (
+        <div className="space-y-2 border-t border-app-warning/30 pt-2">
+          <button
+            type="button"
+            aria-expanded={switchOpen}
+            aria-controls={bodyId}
+            onClick={onToggleSwitch}
+            className={cn("flex items-center gap-1.5 rounded-md text-left text-[13px] font-semibold leading-5 text-app-fg", focusRing)}
+          >
+            <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
+            Continue now with another provider
+            <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 text-app-muted transition-transform duration-150", switchOpen && "rotate-180")} aria-hidden="true" />
+          </button>
+          {switchOpen && (
+            <div id={bodyId} className="space-y-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div className="space-y-1 text-[11px] text-app-muted">
+                  <span>Provider</span>
+                  <MiniSelect
+                    size="field"
+                    label={`${railLabel} provider`}
+                    listLabel="Provider"
+                    value={target}
+                    options={targets.map((id) => ({ value: id, label: NAME[id].card }))}
+                    onChange={(next) => {
+                      setPicked(next);
+                      setModel(null);
+                    }}
+                  />
+                </div>
+                <div className="space-y-1 text-[11px] text-app-muted">
+                  <span>Model</span>
+                  <MiniSelect
+                    size="field"
+                    label={`${railLabel} model`}
+                    listLabel="Model"
+                    value={currentModel.value}
+                    options={models.map((item) => ({ value: item.value, label: item.label }))}
+                    onChange={setModel}
+                  />
+                </div>
+                {currentEffort && (
+                  <div className="space-y-1 text-[11px] text-app-muted">
+                    <span>Reasoning effort</span>
+                    <MiniSelect<Effort>
+                      size="field"
+                      label={`${railLabel} reasoning effort`}
+                      listLabel="Reasoning effort"
+                      value={currentEffort}
+                      options={efforts.map((item) => ({ value: item, label: EFFORT_LABEL[item] }))}
+                      onChange={setEffort}
+                    />
+                  </div>
+                )}
+              </div>
+              <p className="text-[11px] leading-4 text-app-muted">
+                This applies to the rest of this run: the interrupted step and every later step that used {NAME[from].card} switch to {NAME[target].card}. Work
+                already in the worktree is kept. The step's conversation does not carry across providers, so the step restarts with a fresh session.{" "}
+                {remember ? `The project's agent settings will also route these roles to ${NAME[target].card} from now on.` : "The project's settings don't change."}
+              </p>
+              <label className="flex items-center gap-2 text-[11px] text-app-muted">
+                <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="accent-app-primary" />
+                <span>Remember for this project</span>
+              </label>
+              <SmallButton variant="primary" onClick={() => onSwitch(target)}>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                Resume with {NAME[target].card}
+              </SmallButton>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------- status bar: plan-usage rings and their popover ---------- */
+
+const RING_RADIUS = 8.5;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+/** The fullest window of a plan (what the ring reads), and how worried it looks. */
+function meterOf(state: ProvidersState, provider: Metered) {
+  const rejected = state.resetIn[provider] !== null;
+  const percent = rejected ? 100 : Math.min(100, Math.max(state.usage[provider], WEEKLY[provider].used));
+  const tone = rejected || percent >= 90 ? "text-app-danger" : percent >= 80 ? "text-app-warning" : "text-app-muted group-hover:text-app-fg";
+  return { rejected, percent, tone };
+}
+
+function UsageRing({ provider, percent, tone }: { provider: Metered; percent: number; tone: string }) {
+  return (
+    <span className={cn("relative grid h-6 w-7 place-items-center transition-colors", tone)}>
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5 -rotate-90">
+        <circle cx="10" cy="10" r={RING_RADIUS} fill="none" strokeWidth="2" className="stroke-app-line/15" />
+        {percent > 0 && (
+          <circle cx="10" cy="10" r={RING_RADIUS} fill="none" strokeWidth="2" stroke="currentColor" strokeLinecap="round" strokeDasharray={`${(percent / 100) * RING_LENGTH} ${RING_LENGTH}`} />
+        )}
+      </svg>
+      <ProviderMark provider={provider} className="absolute h-2.5 w-2.5" />
+      {/* The figure lives in the popover; here it only reaches tests and screen readers through the button's name. */}
+      <span className="sr-only" data-testid={`${provider}-usage`}>
+        {Math.round(percent)}%
       </span>
     </span>
   );
 }
 
+function barTone(percent: number) {
+  return percent >= 90 ? "bg-app-danger" : percent >= 80 ? "bg-app-warning" : "bg-app-primary";
+}
+
+function UsageWindow({ provider, label, percent, resets }: { provider: Metered; label: string; percent: number; resets: string }) {
+  const value = Math.round(percent);
+  return (
+    <div className="space-y-1.5">
+      <div className="flex justify-between gap-2 text-[11px]">
+        <span className="truncate text-app-muted">{label}</span>
+        <span className="shrink-0 font-medium tabular-nums text-app-fg">{value}%</span>
+      </div>
+      <div role="progressbar" aria-label={`${provider} ${label}`} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} className="h-1 overflow-hidden rounded-full bg-app-line/10">
+        <div className={cn("h-full rounded-full transition-[width,background-color] duration-300", barTone(value))} style={{ width: `${value}%` }} />
+      </div>
+      <p className="text-[11px] tabular-nums text-app-muted">Resets in {resets}</p>
+    </div>
+  );
+}
+
+function UsageFooter({ state }: { state: ProvidersState }) {
+  const [open, setOpen] = useState(false);
+  const meters = METERED.map((provider) => ({ provider, ...meterOf(state, provider) }));
+  const label = meters
+    .map((meter) => (meter.rejected ? `Plan usage: ${NAME[meter.provider].card} limit reached. Show details` : `Plan usage: ${NAME[meter.provider].card} at ${Math.round(meter.percent)}%. Show details`))
+    .join(" ");
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        className={cn("group flex h-6 items-center gap-1 rounded hover:bg-app-line/10", focusRing)}
+      >
+        {meters.map((meter) => (
+          <UsageRing key={meter.provider} provider={meter.provider} percent={meter.percent} tone={meter.tone} />
+        ))}
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Subscription usage"
+          className="absolute bottom-full right-0 z-40 mb-1.5 w-[min(320px,calc(100vw-24px))] rounded-xl border border-app-line/15 bg-app-card p-2 shadow-xl shadow-black/40 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150"
+        >
+          <div className="divide-y divide-app-line/10 px-1.5">
+            {meters.map(({ provider }) => {
+              const left = state.resetIn[provider];
+              return (
+                <article key={provider} aria-label={NAME[provider].card} className="px-3 py-3 text-left">
+                  <span className="flex items-center gap-2 text-xs font-semibold text-app-fg">
+                    <ProviderMark provider={provider} className="h-4 w-4 shrink-0" />
+                    {NAME[provider].card}
+                  </span>
+                  <p className="mt-1 text-[11px] text-app-muted">Updated 1 minute ago</p>
+                  <div className="mt-2.5 space-y-2.5">
+                    <UsageWindow provider={provider} label="5 hours" percent={left !== null ? 100 : state.usage[provider]} resets={resetIn(left ?? RESET_MS[provider])} />
+                    <UsageWindow provider={provider} label="7 days" percent={WEEKLY[provider].used} resets={WEEKLY[provider].resets} />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="mx-3 flex items-center justify-between gap-2 border-t border-app-line/10 py-2 text-[11px]">
+            <span className="text-app-muted">Spent today</span>
+            <span className="tabular-nums text-app-fg">$6.40</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------- the demo ---------- */
+
+const toolbarButton = "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors";
+const demoControl = cn(
+  "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-dashed border-app-line/30 px-2 text-[11px] font-medium text-app-soft transition-colors",
+  "hover:border-app-line/50 hover:text-app-fg disabled:cursor-not-allowed disabled:opacity-50",
+  focusRing,
+);
+
+function SummaryItem({ tone, live = false, hollow = false, children }: { tone: "info" | "warning" | "muted"; live?: boolean; hollow?: boolean; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-app-fg">
+      {hollow ? <span className="h-1.5 w-1.5 rounded-full border border-app-muted" aria-hidden="true" /> : <LiveDot tone={tone} live={live} small />}
+      {children}
+    </span>
+  );
+}
 
 export default function ProvidersDemo() {
   const { ref, state, act, dispatch, mode, reducedMotion } = useScriptedDemo(reducer, INITIAL, SCRIPT);
@@ -367,176 +772,291 @@ export default function ProvidersDemo() {
   useInterval(() => dispatch({ type: "tick", ms: TICK_MS }), TICK_MS, mode !== "idle");
 
   const claudeLimited = limited(state, "claude");
-  const loaded = METERED.reduce((a, b) => (state.usage[b] > state.usage[a] ? b : a), "claude" as Metered);
-  const peak = state.usage[loaded];
-  const toastFrom = state.toast;
-  const toastTo = toastFrom ? fallbackFor(state, toastFrom) : null;
-  const waiting = METERED.filter((provider) => state.resetIn[provider] !== null && state.toast !== provider);
+  const running = state.rails.filter((item) => item.status === "running").length;
+  const blocked = state.rails.filter((item) => item.status === "held").length;
+  const ready = state.rails.filter((item) => item.status === "idle").length;
+  const waiting = METERED.filter((provider) => state.resetIn[provider] !== null);
+  const toast = state.toast;
 
   return (
     <div ref={ref} role="region" aria-label="Interactive Specrails rails running on Claude Code, Codex and a local engine" className="relative">
       <AppWindow view="board">
         <div className="relative flex flex-col md:h-[524px]">
-          {/* header */}
-          <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-app-line/10 px-4 py-2.5 sm:px-5">
-            <h3 className="text-sm font-semibold text-app-fg">
-              Rails <span className="font-medium text-app-muted">· 3 engines, one board</span>
-            </h3>
-            <AppButton
-              aria-pressed={state.heavy}
-              disabled={claudeLimited}
-              onClick={() => act({ type: "heavy" })}
-              className={cn(
-                "ml-auto",
-                state.heavy && "border-app-warning/50 bg-app-warning/10 text-app-warning hover:border-app-warning/60 hover:bg-app-warning/15",
-              )}
-            >
-              <Flame className={cn("h-3.5 w-3.5", state.heavy ? "text-app-warning" : "text-app-claude")} aria-hidden="true" />
-              {state.heavy ? "Burning Claude tokens…" : "Simulate heavy usage"}
-            </AppButton>
+          {/* Rails toolbar: title, Add rail, Launch all; then the live run summary. */}
+          <div className="shrink-0 border-b border-app-line/10">
+            <div className="flex h-11 min-w-0 items-center gap-2 px-4">
+              <Layers className="h-4 w-4 shrink-0 text-app-muted" aria-hidden="true" />
+              <h3 className="whitespace-nowrap text-sm font-semibold text-app-fg">Rails</h3>
+              <span className="min-w-0 flex-1" aria-hidden="true" />
+              <span aria-hidden="true" className={cn(toolbarButton, "border border-app-line/15 bg-app-line/5 text-app-fg")}>
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Add rail</span>
+              </span>
+              <button
+                type="button"
+                disabled={ready === 0}
+                title={ready > 0 ? "Launch every ready rail in parallel — each run is isolated in its own git worktree" : "No rail is ready. Drag a spec onto a rail, or press M on a focused card."}
+                onClick={() => act({ type: "launchAll" })}
+                className={cn(
+                  toolbarButton,
+                  focusRing,
+                  ready > 0 ? "bg-app-primary px-3 font-semibold text-app-bg hover:bg-app-primary/90" : "cursor-not-allowed border border-app-line/15 text-app-muted",
+                )}
+              >
+                <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
+                Launch all
+                {ready > 0 && (
+                  <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-app-success px-1 text-xs font-semibold leading-none tabular-nums text-app-bg">
+                    {ready}
+                  </span>
+                )}
+              </button>
+            </div>
+            <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-1.5">
+              <div role="status" aria-live="polite" className="flex min-w-0 items-center gap-3 overflow-hidden text-xs tabular-nums text-app-muted">
+                {running > 0 && (
+                  <SummaryItem tone="info" live={!reducedMotion}>
+                    {running} running
+                  </SummaryItem>
+                )}
+                {blocked > 0 && <SummaryItem tone="warning">{blocked} blocked</SummaryItem>}
+                {ready > 0 && (
+                  <SummaryItem tone="muted" hollow>
+                    {ready} ready
+                  </SummaryItem>
+                )}
+                <span className="whitespace-nowrap">{state.rails.length} rails</span>
+              </div>
+              {/* Not part of the app: the demo's own controls. */}
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
+                <span className="text-[10px] font-medium uppercase tracking-wide text-app-muted" aria-hidden="true">
+                  Demo
+                </span>
+                {waiting.map((provider) => (
+                  <button
+                    key={provider}
+                    type="button"
+                    disabled={(state.resetIn[provider] ?? 0) <= SKIP_TO_MS}
+                    onClick={() => act({ type: "skipAhead", provider })}
+                    aria-label={`Skip ahead to the ${NAME[provider].card} reset`}
+                    className={demoControl}
+                  >
+                    <FastForward className="h-3 w-3" aria-hidden="true" /> Skip to the {NAME[provider].card} reset
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  aria-pressed={state.heavy}
+                  disabled={claudeLimited}
+                  onClick={() => act({ type: "heavy" })}
+                  className={cn(demoControl, state.heavy && "border-app-warning/50 text-app-warning hover:border-app-warning/60 hover:text-app-warning")}
+                >
+                  <Flame className="h-3 w-3" aria-hidden="true" />
+                  {state.heavy ? "Burning Claude tokens…" : "Simulate heavy usage"}
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* rails */}
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 sm:p-4">
-            {state.rails.map((rail, i) => {
+            {state.rails.map((item, i) => {
               const label = `Rail ${i + 1}`;
-              const paused = rail.status === "paused";
-              const blockedOn = paused && isMetered(rail.engine) ? rail.engine : null;
-              const left = blockedOn ? state.resetIn[blockedOn] : null;
+              const { status } = item;
+              const held = status === "held";
+              const active = status === "running" || held;
+              const heldOn = held && isMetered(item.engine) ? item.engine : null;
+              const steps = Math.floor(item.progress * 18);
+              const lines = Math.floor(item.progress * 900);
               return (
-                <div
-                  key={i}
-                  role="group"
-                  aria-label={label}
-                  className={cn(
-                    "rounded-xl border bg-app-card p-3 transition-colors duration-300 sm:p-3.5",
-                    paused ? "border-app-warning/45" : rail.status === "review" ? "border-app-review/40" : "border-app-info/30",
-                  )}
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <LiveDot tone={paused ? "warning" : rail.status === "review" ? "review" : "info"} live={rail.status === "running" && !reducedMotion} />
-                    <span className="shrink-0 text-[13.5px] font-semibold text-app-fg">{label}</span>
-                    <span className="min-w-0 truncate text-[13px] text-app-muted">{rail.spec}</span>
-                    <span className="ml-auto pl-1" aria-live="polite">
-                      {rail.status === "running" && (
-                        <StatusPill tone="info" live={!reducedMotion}>
-                          Running
-                        </StatusPill>
-                      )}
-                      {paused && (
-                        <StatusPill tone="warning" dot={false} className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-90">
-                          <AlertTriangle className="h-3 w-3" aria-hidden="true" /> Paused · usage limit
-                        </StatusPill>
-                      )}
-                      {rail.status === "review" && (
-                        <StatusPill tone="review" dot={false}>
-                          <Eye className="h-3 w-3" aria-hidden="true" /> Ready for review
-                        </StatusPill>
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <EngineSelect
-                      railLabel={label}
-                      value={rail.engine}
-                      swaps={rail.swaps}
-                      state={state}
-                      disabled={rail.status === "review"}
-                      openUp={i === state.rails.length - 1}
-                      onChange={(engine) => act({ type: "setEngine", rail: i, engine })}
-                    />
-                    <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-app-line/15 px-3 text-[13px] text-app-fg">
-                      <Repeat className="h-3.5 w-3.5 text-app-muted" aria-hidden="true" /> Implement
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-3">
-                    {paused ? (
-                      <div className="relative h-1 flex-1 overflow-hidden rounded-full bg-app-line/10">
-                        <div className="absolute inset-y-0 left-0 rounded-full bg-app-warning/70" style={{ width: `${Math.round(rail.progress * 100)}%` }} />
+                <div key={i} role="group" aria-label={label} className="flex flex-col rounded-xl border border-app-line/15 bg-app-card">
+                  <div className="flex flex-col rounded-t-xl border-b border-app-line/10 bg-app-line/5">
+                    <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <GripVertical className="-ml-1 h-3.5 w-3.5 shrink-0 text-app-muted" aria-hidden="true" />
+                        {status === "idle" ? (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full border border-app-muted" aria-hidden="true" />
+                        ) : (
+                          <LiveDot tone={held ? "warning" : status === "review" ? "review" : "info"} live={status === "running" && !reducedMotion} small />
+                        )}
+                        <span className="shrink-0 text-xs font-medium text-app-fg">{label}</span>
+                        <span className="rounded-full bg-app-line/10 px-1.5 py-0.5 text-[11px] leading-none tabular-nums text-app-muted" aria-hidden="true">
+                          1
+                        </span>
+                        {/* The lamp's name; a held run names its hold below. */}
+                        <span className="sr-only" aria-live="polite">
+                          {status === "running" ? "Running" : status === "idle" ? "Idle" : ""}
+                        </span>
                       </div>
-                    ) : (
-                      <RailTrack running={rail.status === "running"} progress={rail.progress} className="flex-1" />
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {active && (
+                          <span aria-hidden="true" className="inline-flex h-6 items-center gap-1 rounded-md border border-app-info/20 bg-app-info/5 px-2 text-[11px] font-semibold text-app-info">
+                            <ScrollText className="h-3 w-3" /> Log
+                          </span>
+                        )}
+                        {status !== "review" && (
+                          <button
+                            type="button"
+                            onClick={() => act({ type: "toggle", rail: i })}
+                            aria-label={`${active ? "Stop" : "Play"} ${label}`}
+                            title={active ? "Stop" : "Play"}
+                            className={cn(
+                              "inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors",
+                              active ? "text-app-danger hover:bg-app-danger/10" : "text-app-success hover:bg-app-success/10",
+                              focusRing,
+                            )}
+                          >
+                            {active ? <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> : <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Live execution: the travelling rail, then elapsed · steps · lines. */}
+                    {active && <RailTrack running={status === "running" && !reducedMotion} className="mx-3 mb-1" />}
+                    {active && (
+                      <div className="flex items-center gap-1.5 px-3 pb-1.5 text-[11px] tabular-nums text-app-muted">
+                        <span>{elapsed(item.elapsedMs)}</span>
+                        {held && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>waiting</span>
+                          </>
+                        )}
+                        <span aria-hidden="true">·</span>
+                        <span>{steps} steps</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{lines} lines</span>
+                      </div>
                     )}
-                    <span className={cn("shrink-0 text-[11px] tabular-nums", paused ? "text-app-warning" : "text-app-muted")}>
-                      {left !== null
-                        ? `Resumes in ${clock(left)}`
-                        : rail.status === "review"
-                          ? "PR ready"
-                          : `${phaseLabel(rail.progress)} ${Math.round(rail.progress * 100)}%`}
-                    </span>
+
+                    {/* The held run: its hold, then the pause card of its run window. */}
+                    {held && (
+                      <div className="space-y-2.5 border-t border-app-line/10 p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[13px] font-medium text-app-fg">Implementation</span>
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-app-fg" aria-live="polite">
+                            <LiveDot tone="warning" live={false} small />
+                            Usage limit
+                          </span>
+                        </div>
+                        {heldOn && (
+                          <LimitPauseCard
+                            key={heldOn}
+                            railLabel={label}
+                            from={heldOn}
+                            left={state.resetIn[heldOn]}
+                            autoResume={item.autoResume}
+                            switchOpen={item.switchOpen}
+                            targets={switchTargets(state, heldOn)}
+                            onResumeNow={() => act({ type: "resumeNow", rail: i })}
+                            onAutoResume={() => act({ type: "autoResume", rail: i })}
+                            onToggleSwitch={() => act({ type: "openSwitch", rail: i })}
+                            onSwitch={(to) => act({ type: "continueOn", rail: i, to })}
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    {/* Config strip: AI provider and loop. The app shows it on an idle rail only;
+                        here a running rail keeps it, read-only, so each rail names its provider. */}
+                    {status !== "review" && (
+                      <div className="flex flex-wrap items-start gap-x-3 gap-y-1 border-t border-app-line/10 bg-app-bg/20 px-3 py-1.5">
+                        <RailSelector icon={Cpu}>
+                          <MiniSelect
+                            label={`${label} engine`}
+                            listLabel={`${label} engine`}
+                            title="AI provider for all roles in this launch: architect, developer and reviewer"
+                            value={item.engine}
+                            options={PROVIDERS.map((id) => ({ value: id, label: NAME[id].select }))}
+                            onChange={(engine) => act({ type: "setEngine", rail: i, engine })}
+                            disabled={status !== "idle"}
+                            openUp={i === state.rails.length - 1}
+                            flip={item.swaps}
+                          />
+                        </RailSelector>
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <RailSelector icon={Workflow}>
+                            <MiniSelect
+                              label={`${label} loop`}
+                              listLabel="Loop"
+                              title="Loop — run a published automation loop against the rail's specs"
+                              value="factory:implement"
+                              options={[{ value: "factory:implement", label: "Implement" }]}
+                              onChange={() => {}}
+                              disabled={status !== "idle"}
+                              group="Built-in"
+                              openUp={i === state.rails.length - 1}
+                            />
+                          </RailSelector>
+                          {status === "idle" && (
+                            <p className="max-w-[200px] truncate text-[11px] text-app-muted" title="Plans, builds and reviews each spec, then prepares the delivery.">
+                              Plans, builds and reviews each spec, then prepares the delivery.
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* The rail's spec */}
+                  <div className="px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2 rounded-[10px] border border-app-line/10 bg-app-surface px-2.5 py-1.5 text-xs">
+                      <span className="shrink-0 font-mono text-[11px] text-app-muted">#{item.spec.id}</span>
+                      <span className="min-w-0 flex-1 truncate text-app-fg">{item.spec.title}</span>
+                      {status === "review" && <StatusPill tone="review">Ready for review</StatusPill>}
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          {/* limit toast */}
-          {toastFrom && toastTo && (
+          {/* The app's toast for a usage level (80 %, 90 %, then the refusal): title, description, "View", close. */}
+          {toast && (
             <div
-              role="alert"
+              key={`${toast.provider}-${toast.level}`}
+              role={toast.level === "rejected" ? "alert" : "status"}
               className={cn(
-                "absolute bottom-14 right-3 sm:bottom-11 z-20 w-[calc(100%-1.5rem)] max-w-[360px] rounded-xl border border-app-warning/50 bg-app-surface p-4 shadow-2xl shadow-black/60",
+                "absolute bottom-11 right-3 z-20 flex w-[356px] max-w-[calc(100%-1.5rem)] items-start gap-2 rounded-lg border border-app-line/15 bg-app-card p-3 pr-8 text-xs text-app-fg shadow-lg shadow-black/40",
                 "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-300",
               )}
             >
-              <p className="flex items-center gap-2 text-sm font-semibold text-app-fg">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-app-warning" aria-hidden="true" />
-                {ENGINE[toastFrom].short} usage limit reached
-              </p>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-app-muted">
-                Resume at the reset ({hoursMinutes(state.resetIn[toastFrom] ?? RESET_MS[toastFrom])}) or continue the run on another provider.
-              </p>
-              <div className="mt-3 flex flex-wrap justify-end gap-2">
-                <AppButton onClick={() => act({ type: "waitForReset" })}>Wait for reset</AppButton>
-                <AppButton variant="primary" onClick={() => act({ type: "continueOn", from: toastFrom, to: toastTo })}>
-                  Continue on {ENGINE[toastTo].short}
-                </AppButton>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p className="text-sm font-medium">
+                  {toast.level === "rejected" ? `${NAME[toast.provider].card} usage limit reached` : `${NAME[toast.provider].card} usage at ${toast.level}%`}
+                </p>
+                <p className="mt-0.5 min-w-0 text-[11px] leading-4 text-app-muted">
+                  {toast.level === "rejected"
+                    ? `${NAME[toast.provider].card} refuses requests until ${RESET_AT[toast.provider]}. Runs paused at the limit resume then on their own.`
+                    : `${NAME[toast.provider].card} has used ${toast.level}% of its 5-hour limit. New runs may pause at the limit.`}
+                </p>
               </div>
+              {/* In the app "View" opens the inbox; here it only puts the toast away. */}
+              <button
+                type="button"
+                onClick={() => act({ type: "dismissToast" })}
+                className={cn(
+                  "shrink-0 self-start rounded-md border border-app-primary/20 bg-app-primary/15 px-2.5 py-[3px] text-[11px] font-medium text-app-primary hover:bg-app-primary/25",
+                  focusRing,
+                )}
+              >
+                View
+              </button>
+              <button
+                type="button"
+                onClick={() => act({ type: "dismissToast" })}
+                aria-label="Close"
+                className={cn("absolute right-1.5 top-1.5 rounded-md p-0.5 text-app-muted hover:text-app-fg", focusRing)}
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </div>
           )}
 
-          {/* status bar */}
-          <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-app-line/10 bg-app-sidebar px-3 py-1 text-[11px] sm:px-4">
-            <span className="hidden items-center gap-1.5 text-app-success sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-app-success" aria-hidden="true" /> connected
-            </span>
-            <span className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-1" aria-live="polite">
-              {peak >= 80 && peak < 100 && (
-                <StatusPill key={peak >= 90 ? 90 : 80} tone="warning" dot={false} className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-90">
-                  <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                  {peak >= 90 ? 90 : 80}% of the {ENGINE[loaded].short} limit
-                </StatusPill>
-              )}
-              {waiting.map((provider) => (
-                <span key={provider} className="flex items-center gap-1.5 text-app-warning">
-                  {ENGINE[provider].short} resets in <span className="tabular-nums">{clock(state.resetIn[provider] ?? 0)}</span>
-                  <button
-                    type="button"
-                    onClick={() => act({ type: "skipAhead", provider })}
-                    aria-label={`Skip ahead to the ${ENGINE[provider].short} reset`}
-                    className={cn("inline-flex items-center gap-1 rounded px-1 text-app-soft hover:bg-app-line/10 hover:text-app-fg", focusRing)}
-                  >
-                    <FastForward className="h-3 w-3" aria-hidden="true" /> Skip ahead
-                  </button>
-                </span>
-              ))}
-              <button
-                type="button"
-                onClick={() => act({ type: "heavy" })}
-                disabled={claudeLimited}
-                aria-label={`Claude ${Math.round(state.usage.claude)}% of plan used. ${state.heavy ? "Stop heavy usage" : "Simulate heavy usage"}`}
-                title="Click to burn Claude tokens"
-                className={cn("rounded px-1 -mx-1 hover:bg-app-line/10 disabled:cursor-default disabled:hover:bg-transparent", focusRing)}
-              >
-                <Meter engine="claude" value={state.usage.claude} />
-              </button>
-              <Meter engine="codex" value={state.usage.codex} />
-              <span className="flex items-center gap-1.5 text-app-soft">
-                <span className="h-1.5 w-1.5 rounded-full bg-app-intent" aria-hidden="true" /> Local · $0
-              </span>
-            </span>
+          {/* Status bar: quiet while healthy; the plan-usage rings sit at the right edge. */}
+          <div className="flex h-9 shrink-0 items-center justify-end px-4 text-[11px] text-app-muted">
+            <UsageFooter state={state} />
           </div>
         </div>
       </AppWindow>

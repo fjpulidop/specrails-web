@@ -7,9 +7,11 @@
   <url><loc>https://specrails.dev/docs</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started-installing-and-first-run</loc></url>
+  <url><loc>https://specrails.dev/docs/getting-started-try-the-sample-project</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started-adding-your-first-project</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started-the-dashboard-tour</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started-multiple-repositories</loc></url>
+  <url><loc>https://specrails.dev/docs/getting-started-search-inbox-and-live-board</loc></url>
   <url><loc>https://specrails.dev/docs/missions-first-mission</loc></url>
   <url><loc>https://specrails.dev/docs/missions-steering-and-receipts</loc></url>
   <url><loc>https://specrails.dev/docs/missions-review-and-delivery</loc></url>
@@ -24,6 +26,7 @@
   <url><loc>https://specrails.dev/docs/pipeline-the-job-detail-view</loc></url>
   <url><loc>https://specrails.dev/docs/pipeline-picking-an-engine-per-rail</loc></url>
   <url><loc>https://specrails.dev/docs/pipeline-the-loop-builder</loc></url>
+  <url><loc>https://specrails.dev/docs/pipeline-agent-safety-policy</loc></url>
   <url><loc>https://specrails.dev/docs/agents-meet-the-agents</loc></url>
   <url><loc>https://specrails.dev/docs/agents-profiles-and-the-balanced-default</loc></url>
   <url><loc>https://specrails.dev/docs/agents-customizing-models-per-agent</loc></url>
@@ -42,4 +45,6 @@
   <url><loc>https://specrails.dev/docs/settings-language</loc></url>
   <url><loc>https://specrails.dev/docs/settings-pipeline-telemetry-and-diagnostics</loc></url>
   <url><loc>https://specrails.dev/docs/settings-where-your-data-lives</loc></url>
+  <url><loc>https://specrails.dev/docs/settings-updates</loc></url>
+  <url><loc>https://specrails.dev/docs/settings-project-environment</loc></url>
 </urlset>

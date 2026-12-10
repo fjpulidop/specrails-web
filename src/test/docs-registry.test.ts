@@ -18,8 +18,8 @@ vi.mock('@/lib/docs-generated.json', async original => {
   return { default: data };
 });
 describe("docs-registry", () => {
-  it("has 37 English guide entries", () => {
-    expect(DOCS).toHaveLength(37);
+  it("has 42 English guide entries", () => {
+    expect(DOCS).toHaveLength(42);
   });
 
   it("getDocBySlug returns correct entry", () => {
@@ -35,7 +35,7 @@ describe("docs-registry", () => {
   });
 
   it("getAdjacentDocs: last entry has no next", () => {
-    expect(getAdjacentDocs("settings-where-your-data-lives").next).toBeNull();
+    expect(getAdjacentDocs("settings-project-environment").next).toBeNull();
   });
 
   it("Installing & first run follows the first getting started page", () => {
@@ -74,7 +74,7 @@ describe("docs-registry", () => {
 
   it("returns localized entries", () => {
     const spanishDocs = getDocs("es");
-    expect(spanishDocs).toHaveLength(37);
+    expect(spanishDocs).toHaveLength(42);
     expect(getDocBySlug("getting-started", "es")?.title).toBe("Qué es Specrails");
   });
 

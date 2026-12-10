@@ -10,9 +10,19 @@ Lesen Sie den fehlgeschlagenen Schritt und seinen Fehler, bevor Sie neu starten.
 
 Öffnen Sie die relevanten Logs und den Diff des Repositorys. Achten Sie auf Befehle, die tatsächlich ausgeführt wurden, ihren Exit-Status und jede übersprungene Verifikation. Kosten- oder Token-Angaben können je nach Anbieter geschätzt oder nicht verfügbar sein.
 
+## Die Fehlerkarte lesen
+
+Ein fehlgeschlagener oder gestoppter Lauf öffnet sich auf **Fehlerursachen**: einer Diagnosekarte mit der Ursache (Tests fehlgeschlagen, Anbieterlimit, Umgebung, Port belegt, unerledigte Aufgaben, Spec abgelehnt, blockiert, Zeit abgelaufen oder unbekannt) und, sofern aufgezeichnet, dem Schritt und Versuch, bei dem er angehalten hat. Es folgen bis zu drei Abhilfen, die jeweils sagen, was sie mit Ihrer Arbeit tun: **Fortsetzen**, **Weiter zum Review**, **Spec bearbeiten und neu starten**, **Umgebung reparieren** oder die Logs an der Fehlerstelle öffnen. **Neu beginnen** liegt im Menü **⋯** und führt den Lauf erneut von der Basis aus, ohne die Arbeit dieses Versuchs.
+
+**Fortsetzen** behält alles, was der Lauf getan hat, und macht im selben Worktree als nächster Versuch weiter. Ist die Ursache bekannt und lässt sie sich mit weiterer Arbeit beheben, setzt Specrails einmal von selbst fort und hält *Specrails hat automatisch fortgesetzt* fest; bei Zugangsdaten, Richtlinienverweigerungen, Budget- oder Nutzungslimits, einem von Ihnen gewählten Stopp oder demselben Fehler zum zweiten Mal tut es das nie. Abschalten können Sie das unter **Einstellungen ▸ KI-Anbieter ▸ Fehlgeschlagene Läufe fortsetzen**.
+
+Unter der Karte liest eine **KI-Analyse** das Log mit demselben Anbieter und Modell und zitiert die Zeilen, auf die sie sich stützt. Sie ist als KI-Deutung gekennzeichnet und ersetzt nie die aufgezeichnete Diagnose; prüfen Sie ihre Zitate, bevor Sie danach handeln. Hat das Limit des Anbieters den Fehler verursacht, starten Sie sie selbst mit **Mit KI analysieren**.
+
+Bei Loop-Läufen zeichnet **Ausführungsgraph** den Pfad, den der Lauf genommen hat (aktivieren Sie **Nur der gegangene Pfad**, um den Rest auszublenden), und **Protokolldetails** zeigt einen aufklappbaren Kasten pro Schritt. **Ab hier wiederholen** bei einem abgeschlossenen Versuch startet einen verknüpften Lauf genau ab diesem Punkt.
+
 ## Die richtige Arbeit fortsetzen
 
-Nutzen Sie die verfügbare Aktion zum Wiederholen oder Überarbeiten dieses Laufs. Starten Sie nicht mehrere identische Umsetzungen, nur weil eine Ansicht sich langsam neu verbindet. Prüfen Sie zuerst den maßgeblichen Status.
+Nutzen Sie die Abhilfe, die die Karte für diesen Lauf anbietet. Starten Sie nicht mehrere identische Umsetzungen, nur weil eine Ansicht sich langsam neu verbindet. Prüfen Sie zuerst den maßgeblichen Status.
 
 Eine Revision sollte die ursprünglich eingefrorene Spec und den Lieferkontext behalten. Wenn Sie einen anderen Umfang beabsichtigen, aktualisieren Sie den Backlog und starten Sie einen neuen Lauf. Bewahren Sie die Lauf-ID eines Fehlerberichts und die relevanten Logs auf, wenn Sie [ein Problem melden](/docs/settings-pipeline-telemetry-and-diagnostics).
 

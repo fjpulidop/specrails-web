@@ -10,9 +10,19 @@ Lisez l’étape en échec et son erreur avant de redémarrer. Distinguez les pr
 
 Ouvrez les logs concernés et le diff du dépôt. Cherchez les commandes réellement exécutées, leur code de sortie et toute vérification ignorée. Les informations de coût ou de tokens peuvent être estimées ou indisponibles selon le fournisseur.
 
+## Lire la carte d’échec
+
+Une exécution en échec ou arrêtée s’ouvre sur **Causes de l’échec** : une carte de diagnostic avec la cause (tests en échec, limite du fournisseur, environnement, port déjà utilisé, tâches inachevées, spec rejetée, bloquée, temps écoulé ou inconnue) et, quand ils sont enregistrés, l’étape et la tentative où elle s’est arrêtée. Jusqu’à trois remèdes suivent, chacun précisant ce qu’il fait de votre travail : **Continuer**, **Continuer vers la revue**, **Modifier la spec et relancer**, **Réparer l'environnement** ou ouvrir les logs à l’endroit de l’échec. **Recommencer** se trouve dans le menu **⋯** et relance depuis la base, sans le travail de cette tentative.
+
+**Continuer** garde tout ce que l’exécution a fait et poursuit dans le même worktree comme tentative suivante. Quand la cause est connue et que davantage de travail peut la corriger, Specrails continue une fois de lui-même et l’enregistre comme *Specrails a continué automatiquement* ; il ne le fait jamais pour des identifiants, des refus de politique, des limites de dépense ou d’usage, un arrêt que vous avez choisi ou le même échec deux fois. Désactivez ce comportement dans **Paramètres ▸ Fournisseurs d'IA ▸ Continuer les exécutions en échec**.
+
+Sous la carte, une **Analyse IA** lit le log avec le même fournisseur et le même modèle et cite les lignes sur lesquelles elle s’appuie. Elle est signalée comme une lecture par l’IA et ne remplace jamais le diagnostic enregistré ; vérifiez ses citations avant d’agir. Quand la limite du fournisseur a causé l’échec, lancez-la vous-même avec **Analyser avec l’IA**.
+
+Pour les exécutions de loops, **Graphe d’exécution** dessine le chemin suivi par l’exécution (activez **Seulement le chemin suivi** pour masquer le reste) et **Détail du journal** affiche un bloc repliable par étape. **Reprendre à partir d’ici**, sur une tentative terminée, démarre une exécution liée exactement à partir de ce point.
+
 ## Poursuivre le bon travail
 
-Utilisez l’action de relance ou de révision disponible pour cette exécution. Ne lancez pas plusieurs implémentations identiques parce qu’une vue tarde à se reconnecter. Vérifiez d’abord le statut qui fait foi.
+Utilisez le remède que la carte propose pour cette exécution. Ne lancez pas plusieurs implémentations identiques parce qu’une vue tarde à se reconnecter. Vérifiez d’abord le statut qui fait foi.
 
 Une révision doit conserver la spec figée d’origine et le contexte de livraison. Si vous visez un autre périmètre, mettez à jour le backlog et lancez une nouvelle exécution. Gardez l’identifiant de l’exécution et les logs pertinents d’un rapport d’erreur lorsque vous [signalez un problème](/docs/settings-pipeline-telemetry-and-diagnostics).
 

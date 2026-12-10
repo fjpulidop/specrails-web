@@ -21,8 +21,9 @@ If you name a solution (“add a Redis cache”), the intent keeps what it is fo
 
 ## Where an intent comes from
 
-- **In a mission.** When you describe work, the agent interviews you about the users, the limits and how you will know it worked, then shows an **Intent** card with every part and, when the request is ambiguous, two readings of it. Click a reading or answer in your own words.
+- **In a mission.** When you describe work, the agent interviews you about the users, the limits and how you will know it worked, then shows an **Intent** card with every part and, when the request is ambiguous, two readings of it. Click a reading or answer in your own words; each open question can be answered on the card. Once the intent is agreed, the card reads **Agreed** and asks **How do you want to continue?**. To skip the intent step in a mission, send `#noframe`; `#frame` turns it back on.
 - **In Add Spec.** **Intent** is the first mode and opens by default. Describe the problem, press **Write the intent and a spec**, and review both. See [Add Spec modes](/docs/specs-specs-and-the-backlog).
+- **On any spec.** The intent sits above the description in the spec detail, where you can edit each part; a spec without one offers **Add intent**.
 
 Every agent that works on the spec receives the intent first, as the source of truth for why and for what outcome, never for how. When a rail delivers a spec that has an intent, it is written as `intent.md` in the OpenSpec change, so it lives in Git next to the code.
 
@@ -35,7 +36,9 @@ A settled intent offers two equal paths. Neither is recommended; you choose.
 
 ## Start an Intent session
 
-Choose **Explore**. A confirmation opens: Specrails creates an isolated worktree where the agent can write code, and your main branch is not touched. Press **Start Intent**. A placeholder spec carrying your intent appears on the board with the **In Intent** label; click it to jump back to the mission. You can also start any existing spec in Intent with **Start in Intent** on the board or in the spec detail.
+Choose **Explore**. The **Explore with the agent** confirmation opens: Specrails creates an isolated worktree on its own Intent branch where the agent can write code, and your main branch is not touched. Press **Start exploring**. A placeholder spec carrying your intent appears on the board with the **In Intent** label; click it to jump back to the mission.
+
+Any existing spec can be explored too: choose **Explore with the agent** from the spec's menu on the board, in the spec detail or on a rail launch card. The same confirmation shows the spec, its intent, the engine and, in a project with several repositories, a **Repository** picker. The spec itself goes **In Intent** (no placeholder is created). **Discard** gives it back exactly as it was; after delivery, the spec is rewritten from what was built and its original text is kept as a comment.
 
 ## Work across several repositories
 
@@ -55,6 +58,7 @@ A bar above the composer shows the worktree branch, the files changed with lines
 - **Pause Intent** stops the agent and keeps the worktree and the spec. The mission then offers **Resume Intent**, even after an app restart.
 - **Discard** deletes the worktree, its branch and the placeholder spec, after a confirmation. A spec that existed before comes back exactly as it was.
 - **Interrupt anytime**: write while the agent is working and your message interrupts the current step.
+- **Try the app**: when there is something to try, the agent offers **Start the app**, **Start and expose on the local network** or **Not now**. While it runs, **Preview** opens it; it runs from the Intent's copy, and Specrails stops it when you pause, discard or hand off.
 
 Intent writes only inside its worktrees, one per repository; outside Intent, missions stay read-only. A mission has one Intent at a time.
 
@@ -87,4 +91,4 @@ Nothing reaches Jira while you are in Intent or if you discard it. In projects c
 
 ## Requirements
 
-Intent needs the Specrails Core built into Desktop to support it. If **Start Intent** is disabled, the card lists what is missing; update Specrails Core from **Desktop Settings → Updates → Specrails Core**. Intent cost appears in Analytics as its own **Intent** surface.
+Intent needs the Specrails Core built into Desktop to support it. If **Start exploring** is disabled, the card lists what is missing; update Specrails Core from **Desktop Settings → Updates → Specrails Core**. Intent cost appears in Analytics as its own **Intent** surface.

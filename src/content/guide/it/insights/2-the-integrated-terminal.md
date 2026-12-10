@@ -4,6 +4,10 @@
 
 Il terminale integrato ti offre una shell locale accanto alla missione. È uno strumento di lavoro, separato dalla cronologia dei processi in background registrata dall’agente.
 
+## Aprilo
+
+Premi **Cmd+J** (**Ctrl+J** su Windows e Linux) o usa l’interruttore all’estremità destra della barra di stato. Puoi tenere fino a dieci sessioni per progetto, ognuna nella propria scheda che puoi rinominare. Partono nella cartella del progetto con il tuo profilo della shell e continuano a funzionare quando nascondi il pannello, cambi scheda o cambi progetto; solo chiudere una sessione la termina. Lo stato del pannello viene ricordato per progetto e **Cmd+F** cerca nella cronologia dell’output.
+
 ## Conferma la directory
 
 Controlla il progetto, il repository e la directory corrente selezionati prima di eseguire un comando. In un progetto con più repository, percorsi relativi simili possono riferirsi a codice diverso. Una scheda del terminale non segue automaticamente un worktree di consegna o un altro repository selezionato altrove.

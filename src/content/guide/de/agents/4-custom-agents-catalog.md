@@ -8,7 +8,7 @@ Eigene Agenten bündeln eine wiederverwendbare Rolle oder einen Satz von Anweisu
 
 Beschreiben Sie, welche Eingaben sie untersuchen darf, welche Arbeit sie leisten soll und welche Nachweise sie zurückgeben muss. Trennen Sie Projektfakten von Anweisungen und halten Sie Referenzen an das richtige Repository gebunden.
 
-Nutzen Sie den unterstützten Katalog und die Anbieterkonfiguration. Verfügbarkeit und Aufruf unterscheiden sich zwischen Anbietern; eine Markdown-Datei allein beweist nicht, dass eine Rolle installiert oder aufgerufen wurde.
+**Agenten ▸ Katalog** listet die von Core definierten Basisrollen und Ihre eigenen Agenten auf, die `custom-*` heißen. Eigene Agenten sind Dateien in Ihrem Repository (`.claude/agents/custom-*.md`); wenn Sie einen committen, teilen Sie ihn mit Ihrem Team. Ihr Modell wird pro Projekt in den Profilen festgelegt. Nutzen Sie den unterstützten Katalog und die Anbieterkonfiguration. Verfügbarkeit und Aufruf unterscheiden sich zwischen Anbietern; eine Markdown-Datei allein beweist nicht, dass eine Rolle installiert oder aufgerufen wurde.
 
 ## Eine nützliche Übergabe testen
 

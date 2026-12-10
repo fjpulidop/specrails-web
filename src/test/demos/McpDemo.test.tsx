@@ -32,13 +32,13 @@ describe("McpDemo", () => {
     expect(screen.getByText("claude — ~/my-saas-app")).toBeInTheDocument();
     expect(screen.getByText("Claude Code")).toBeInTheDocument();
     expect(screen.getByText("Specrails · Rails")).toBeInTheDocument();
-    expect(screen.getAllByText("Queued")).toHaveLength(3);
+    expect(screen.getAllByText("Idle")).toHaveLength(3);
     for (const name of [LAUNCH, INBOX, SPEND]) {
       expect(screen.getByRole("button", { name })).toBeEnabled();
     }
   });
 
-  it("launches the ready specs: tool calls stream and the rails go running → review → PR opened", () => {
+  it("launches the ready specs: tool calls stream and the rails go running → review → draft PR", () => {
     render(<McpDemo />);
     fireEvent.click(screen.getByRole("button", { name: LAUNCH }));
 
@@ -51,7 +51,7 @@ describe("McpDemo", () => {
     advance(1100);
     expect(within(terminal()).getByText("specrails_runs")).toBeInTheDocument();
     expect(within(terminal()).getByText("(launch_all)")).toBeInTheDocument();
-    expect(within(terminal()).getByText(/3 runs started/)).toBeInTheDocument();
+    expect(within(terminal()).getByText(/Started 3 run\(s\)/)).toBeInTheDocument();
     expect(screen.getAllByText("Running").length).toBeGreaterThan(0);
 
     advance(3500);
@@ -59,11 +59,11 @@ describe("McpDemo", () => {
     expect(screen.getAllByText("Ready for review").length).toBeGreaterThan(0);
 
     advance(4000);
-    expect(within(terminal()).getByText("specrails_deliveries")).toBeInTheDocument();
-    expect(within(terminal()).getByText(/3 PRs opened/)).toBeInTheDocument();
-    expect(screen.getByText("PR #214 opened")).toBeInTheDocument();
-    expect(screen.getByText("PR #215 opened")).toBeInTheDocument();
-    expect(screen.getByText("PR #216 opened")).toBeInTheDocument();
+    expect(within(terminal()).getAllByText("specrails_deliveries")).toHaveLength(3);
+    expect(screen.getAllByText("Draft PR")).toHaveLength(3);
+    for (const pr of ["#214", "#215", "#216"]) {
+      expect(screen.getByText(pr)).toBeInTheDocument();
+    }
     expect(screen.queryByText("Queued")).not.toBeInTheDocument();
 
     advance(800);
@@ -76,9 +76,9 @@ describe("McpDemo", () => {
     fireEvent.click(screen.getByRole("button", { name: INBOX }));
     advance(4000);
     expect(within(terminal()).getByText("specrails_inbox")).toBeInTheDocument();
-    expect(within(terminal()).getByText("2 items need you")).toBeInTheDocument();
-    expect(within(terminal()).getByText(/Stripe webhooks — CI green/)).toBeInTheDocument();
-    expect(within(terminal()).getByText(/Want me to merge #211\?/)).toBeInTheDocument();
+    expect(within(terminal()).getByText(/2 things need the person/)).toBeInTheDocument();
+    expect(within(terminal()).getByText(/Stripe webhooks — Ready for review/)).toBeInTheDocument();
+    expect(within(terminal()).getByText(/2\. Review Stripe webhooks/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: SPEND })).toBeEnabled();
   });
 

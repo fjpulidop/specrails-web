@@ -4,8 +4,8 @@ Thank you for your interest in contributing to specrails-web — the public webs
 
 ## Prerequisites
 
-- **Node.js** >= 18 (or **Bun** >= 1.0)
-- **npm** >= 9 (or **bun**)
+- **Node.js** 22.22.3 (the version used in CI)
+- **npm**
 
 ## Local Setup
 
@@ -34,6 +34,10 @@ specrails-web/
 └── openspec/      # OpenSpec specs for this project
 ```
 
+## Editing the guide
+
+The product guide lives in `src/content/guide/<language>/<category>/<n>-<slug>.md` for eight languages. Every article starts with `<!-- guide-revision: mission-first-v1 -->`: articles without it are not published, and English and Spanish articles without it fail the build. Keep the same file names in every language, link other articles as `/docs/<slug>`, and use the exact UI labels Specrails Desktop shows in that language. After adding, renaming or removing an article, run `npm run docs:sync` and commit the regenerated index, loaders and sitemap; `npm run docs:check` verifies them. See `src/content/guide/README.md`.
+
 ## Running Tests
 
 ```bash
@@ -56,7 +60,7 @@ The output goes to `dist/`. Preview the production build with `npm run preview`.
 
 1. Fork the repository and create a branch from `main`.
 2. Make your changes. Keep PRs focused — one concern per PR.
-3. Run `npm test` to verify nothing broke.
+3. Run `npm test`, `npm run lint` and `npm run check:types` to verify nothing broke (and `npm run docs:check` after guide changes).
 4. Build locally to catch any TypeScript or bundling errors.
 
 ## Commit Convention

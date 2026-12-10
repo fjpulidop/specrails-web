@@ -1,22 +1,31 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import {
   BarChart3,
-  Folder,
+  BookOpen,
+  ChevronDown,
+  Columns3,
+  FolderOpen,
+  Inbox,
   LayoutGrid,
+  ListFilter,
   MessageSquare,
+  MessagesSquare,
+  PanelLeft,
+  PanelRight,
   Plus,
   Puzzle,
-  Repeat,
   Search,
   Settings,
   Smartphone,
+  Workflow,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /*
  * Faithful, lightweight replicas of the Specrails Desktop chrome, used by the
  * interactive landing demos. Colors come from the `app-*` tokens, which mirror
- * the desktop client's `[data-theme="specrails"]` theme. These components are
+ * the desktop client's `[data-theme="graphite"]` theme. Structure mirrors the
+ * desktop `TitleBar` (macOS variant) and `ArcSidebar`. These components are
  * presentational only: every demo owns its own state machine.
  */
 
@@ -40,6 +49,15 @@ export interface AppWindowProps {
   children: ReactNode;
 }
 
+/** Title-bar tools, in the desktop's order: Live board, Analytics, Companion, Docs, Settings. */
+const SHELL_TOOLS: readonly (readonly [string, ComponentType<{ className?: string }>])[] = [
+  ["Live board", Columns3],
+  ["Analytics", BarChart3],
+  ["Companion", Smartphone],
+  ["Docs", BookOpen],
+  ["Settings", Settings],
+];
+
 export function AppWindow({
   title,
   bare,
@@ -50,6 +68,7 @@ export function AppWindow({
   className,
   children,
 }: AppWindowProps) {
+  const tool = "flex h-6 w-6 items-center justify-center rounded-md text-app-muted";
   return (
     <div
       className={cn(
@@ -58,25 +77,46 @@ export function AppWindow({
         className,
       )}
     >
-      <div className="flex h-9 items-center gap-2 border-b border-app-line/10 bg-app-chrome px-3">
-        <span className="flex gap-1.5" aria-hidden="true">
+      <div className="relative flex h-9 items-center gap-2 border-b border-app-line/10 bg-app-chrome px-3">
+        <span className="flex gap-2" aria-hidden="true">
           <span className="h-3 w-3 rounded-full bg-app-traffic-red" />
           <span className="h-3 w-3 rounded-full bg-app-traffic-yellow" />
           <span className="h-3 w-3 rounded-full bg-app-traffic-green" />
         </span>
-        <div className="flex flex-1 justify-center">
+        {!bare && (
+          <span className={cn(tool, "ml-2 hidden md:flex")} aria-hidden="true">
+            <PanelLeft className="h-3.5 w-3.5" />
+          </span>
+        )}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           {title ? (
-            <span className="text-xs text-app-muted">{title}</span>
+            <span className="max-w-[60%] truncate text-xs text-app-muted">{title}</span>
           ) : view !== "board" ? null : (
             /* The project search pill only exists in Board mode; Mission mode has a clean title bar. */
-            <span className="flex h-6 w-56 max-w-[60%] items-center justify-center gap-1.5 rounded-md border border-app-line/10 bg-app-card text-xs text-app-fg">
-              <Search className="h-3 w-3 text-app-muted" aria-hidden="true" />
-              my-saas-app
-              <kbd className="ml-1 font-sans text-[10px] text-app-muted">⌘K</kbd>
+            <span className="flex h-5 w-[40%] min-w-[140px] max-w-[300px] items-center justify-center gap-1.5 rounded-md border border-app-line/[0.07] bg-app-card/60 px-2 text-xs text-app-fg">
+              <Search className="h-3 w-3 shrink-0 text-app-muted" aria-hidden="true" />
+              <span className="truncate">my-saas-app</span>
+              <kbd className="ml-0.5 font-sans text-[10px] text-app-muted">⌘K</kbd>
             </span>
           )}
         </div>
-        <span className="w-12" aria-hidden="true" />
+        {!bare && (
+          <span className="ml-auto hidden items-center gap-0.5 sm:flex" aria-hidden="true">
+            {SHELL_TOOLS.map(([label, Icon]) => (
+              <span key={label} className={cn(tool, active === label && "bg-app-surface text-app-fg")}>
+                <Icon className="h-3.5 w-3.5" />
+              </span>
+            ))}
+            <span className={cn(tool, "ml-1")}>
+              <Inbox className="h-3.5 w-3.5" />
+            </span>
+            {view === "board" && (
+              <span className={tool}>
+                <PanelRight className="h-3.5 w-3.5" />
+              </span>
+            )}
+          </span>
+        )}
       </div>
       <div className="flex min-h-0">
         {!bare && <AppSidebar view={view} active={active} mission={mission} projects={projects} />}
@@ -97,55 +137,59 @@ function AppSidebar({
   mission?: string;
   projects?: ReactNode;
 }) {
-  const row = "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px]";
+  const row = "flex h-7 items-center gap-2.5 rounded-md px-2 text-[12px]";
   const top = (
     <>
-      <div className={cn(row, "border border-app-primary/35 bg-app-primary/10 text-app-primary")}>
-        <Plus className="h-3.5 w-3.5" /> New Mission
-      </div>
-      <div className="mt-2 grid grid-cols-2 gap-1 rounded-md border border-app-line/10 p-0.5 text-[12px]">
+      {/* New mission (split button) and Search only exist in Mission mode. */}
+      {view === "mission" && (
+        <div className="mb-1.5 flex h-7 items-center rounded-md border border-app-line/10 bg-app-surface text-[12px] text-app-fg">
+          <span className="flex min-w-0 flex-1 items-center gap-2 px-2">
+            <Plus className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">New mission</span>
+          </span>
+          <span className="flex h-full w-6 items-center justify-center border-l border-app-line/10 text-app-muted">
+            <ChevronDown className="h-3 w-3" />
+          </span>
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-0.5 rounded-md border border-app-line/10 p-0.5 text-[11px]">
         {(["mission", "board"] as const).map((v) => (
           <span
             key={v}
             className={cn(
-              "flex items-center justify-center gap-1.5 rounded py-1",
-              v === view ? "bg-app-surface text-app-fg" : "text-app-muted",
+              "flex h-6 items-center justify-center gap-1.5 rounded",
+              v === view ? "bg-app-segment text-app-fg" : "text-app-muted",
             )}
           >
-            {v === "mission" ? <MessageSquare className="h-3 w-3" /> : <LayoutGrid className="h-3 w-3" />}
+            {v === "mission" ? <MessagesSquare className="h-3 w-3" /> : <LayoutGrid className="h-3 w-3" />}
             {v === "mission" ? "Mission" : "Board"}
           </span>
         ))}
       </div>
-      <div className={cn(row, "mt-1 text-app-muted")}>
-        <Search className="h-3.5 w-3.5" /> Search
-      </div>
-      <div className="my-2 h-px bg-app-line/10" />
-      <p className="px-2.5 pb-1 text-[11px] text-app-muted">Workspace</p>
+      {view === "mission" && (
+        <div className={cn(row, "mt-1 text-app-muted")}>
+          <Search className="h-3.5 w-3.5" /> Search
+        </div>
+      )}
+      <div className="-mx-2.5 my-2 h-px bg-app-line/10" />
+      <p className="px-2 pb-1 text-[11px] text-app-muted">Workspace</p>
       {([
-        ["Loops", Repeat],
+        ["Loops", Workflow],
         ["Plugins", Puzzle],
       ] as const).map(([label, Icon]) => (
-        <div key={label} className={cn(row, active === label ? "bg-app-surface text-app-fg" : "text-app-soft")}>
-          <Icon className={cn("h-3.5 w-3.5", active === label ? "text-app-primary" : "text-app-muted")} />
+        <div
+          key={label}
+          className={cn(row, active === label ? "bg-app-surface text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted")}
+        >
+          <Icon className="h-3.5 w-3.5" />
           {label}
         </div>
       ))}
-      <div className="my-2 h-px bg-app-line/10" />
-    </>
-  );
-  const bottom = (
-    <>
-      <div className={cn(row, active === "Analytics" ? "bg-app-surface text-app-fg" : "text-app-soft")}>
-        <BarChart3 className={cn("h-3.5 w-3.5", active === "Analytics" ? "text-app-primary" : "text-app-muted")} />
-        All-projects analytics
-      </div>
-      <div className={cn(row, "text-app-soft")}>
-        <Smartphone className="h-3.5 w-3.5 text-app-muted" /> Companion
-      </div>
-      <div className={cn(row, "text-app-soft")}>
-        <Settings className="h-3.5 w-3.5 text-app-muted" /> App settings
-      </div>
+      <div className="-mx-2.5 my-2 h-px bg-app-line/10" />
+      <p className="flex items-center justify-between px-2 pb-1 text-[11px] text-app-muted">
+        Projects
+        {view === "mission" && <ListFilter className="h-3 w-3" />}
+      </p>
     </>
   );
 
@@ -159,32 +203,38 @@ function AppSidebar({
             {top}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]">{projects}</div>
-          <div aria-hidden="true" className="shrink-0 space-y-0.5 pt-2">
-            {bottom}
-          </div>
         </div>
       </aside>
     );
   }
 
+  // A workspace area (Loops, Plugins) or Analytics takes the selection away from the project row.
+  const projectActive = active === null;
   return (
     <aside
       className="hidden w-[188px] shrink-0 flex-col border-r border-app-line/10 bg-app-sidebar p-2.5 md:flex"
       aria-hidden="true"
     >
       {top}
-      <p className="px-2.5 pb-1 text-[11px] text-app-muted">Projects</p>
-      <div className={cn(row, "relative bg-app-surface text-app-fg")}>
-        <span className="absolute inset-y-1.5 left-0 w-0.5 rounded bg-app-primary" />
-        <Folder className="h-3.5 w-3.5 text-app-primary" /> my-saas-app
+      <div
+        className={cn(
+          row,
+          projectActive ? "bg-app-surface text-app-fg shadow-[inset_2px_0_hsl(var(--app-fg))]" : "text-app-muted",
+        )}
+      >
+        <FolderOpen className="h-3.5 w-3.5 shrink-0" />
+        <span className="truncate">my-saas-app</span>
       </div>
-      {mission && (
-        <div className={cn(row, "ml-2 bg-app-line/5 text-app-fg")}>
-          <MessageSquare className="h-3 w-3 shrink-0 text-app-primary" />
-          <span className="truncate">{mission}</span>
+      {mission && view === "mission" && (
+        <div className={cn(row, "ml-3 gap-2 bg-app-line/5 text-app-fg")}>
+          <MessageSquare className="h-3 w-3 shrink-0 text-app-muted" />
+          <span className="min-w-0 flex-1 truncate">{mission}</span>
+          <span className="shrink-0 text-[10px] text-app-muted">now</span>
         </div>
       )}
-      <div className="mt-auto space-y-0.5 pt-6">{bottom}</div>
+      <div className={cn(row, "text-app-muted")}>
+        <Plus className="h-3.5 w-3.5" /> Add project
+      </div>
     </aside>
   );
 }
@@ -204,11 +254,25 @@ const TONE: Record<Tone, { text: string; border: string; bg: string; dot: string
   muted: { text: "text-app-muted", border: "border-app-line/15", bg: "bg-app-line/5", dot: "bg-app-muted" },
 };
 
+/** Badge borders sit at 30% of the tone (desktop `badge.tsx`); neutral ones use the hairline. */
+const PILL_BORDER: Record<Tone, string> = {
+  primary: "border-app-primary/30",
+  intent: "border-app-intent/30",
+  success: "border-app-success/30",
+  info: "border-app-info/30",
+  warning: "border-app-warning/30",
+  danger: "border-app-danger/30",
+  review: "border-app-review/30",
+  violet: "border-app-violet/30",
+  highlight: "border-app-highlight/30",
+  muted: "border-app-line/10",
+};
+
 export function toneClasses(tone: Tone) {
   return TONE[tone];
 }
 
-/** Status pill: dot + label, transparent fill, 40% border (desktop `badge.tsx`). */
+/** Status pill: 6px lamp + label, transparent fill, 30% border (desktop `badge.tsx`). */
 export function StatusPill({ tone, children, dot = true, live = false, className }: { tone: Tone; children: ReactNode; dot?: boolean; live?: boolean; className?: string }) {
   const t = TONE[tone];
   return (
@@ -216,8 +280,7 @@ export function StatusPill({ tone, children, dot = true, live = false, className
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium",
         t.text,
-        t.border,
-        t.bg,
+        PILL_BORDER[tone],
         className,
       )}
     >
@@ -244,12 +307,12 @@ export function RailTrack({ running, progress, className }: { running: boolean; 
     <div className={cn("relative h-1 overflow-hidden rounded-full bg-app-line/10", className)}>
       {progress !== undefined && (
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-app-primary to-app-violet transition-[width] duration-500"
+          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-app-rail to-app-violet transition-[width] duration-500"
           style={{ width: `${Math.round(progress * 100)}%` }}
         />
       )}
       {running && progress === undefined && (
-        <div className="absolute inset-y-0 w-10 rounded-full bg-gradient-to-r from-app-primary to-app-violet motion-safe:animate-[demo-rail_1.6s_cubic-bezier(0.22,0.9,0.25,1)_infinite]" />
+        <div className="absolute inset-y-0 w-10 rounded-full bg-gradient-to-r from-app-rail to-app-violet motion-safe:animate-[demo-rail_1.6s_cubic-bezier(0.22,0.9,0.25,1)_infinite]" />
       )}
     </div>
   );
@@ -266,10 +329,10 @@ export function AppButton({
     <button
       type="button"
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70 disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-app-primary text-app-bg hover:brightness-110",
-        variant === "outline" && "border border-app-line/15 text-app-fg hover:border-app-primary/50 hover:bg-app-primary/5",
+        variant === "primary" && "bg-app-primary text-app-bg hover:bg-app-primary/90",
+        variant === "outline" && "border border-app-line/10 text-app-fg hover:bg-app-surface",
         variant === "ghost" && "text-app-muted hover:bg-app-line/5 hover:text-app-fg",
         className,
       )}

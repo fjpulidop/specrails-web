@@ -6,7 +6,7 @@ Model tuning should improve a known stage of your process while leaving the spec
 
 ## Make a bounded change
 
-Open the available model settings for the provider, rail or role you intend to change. Use supported identifiers and effort values. If the UI does not offer a capability, do not assume that adding a similarly named value to a prompt enables it.
+Open the available model settings for the provider, rail or role you intend to change. In a profile, each agent in the chain has a model field (for Claude, aliases such as `opus`, `sonnet` and `haiku`); leave it blank to use the role's default. A good pattern is to **Duplicate** the `default` profile into, for example, `fast` and `max`, and change only the models you mean to. Use supported identifiers and effort values. If the UI does not offer a capability, do not assume that adding a similarly named value to a prompt enables it.
 
 Check which scope the setting affects: a conversation, an execution step or a provider's role profile. Save the change and inspect the effective configuration on the next run.
 
