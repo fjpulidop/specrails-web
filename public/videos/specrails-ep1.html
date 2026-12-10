@@ -95,7 +95,256 @@ const TR={"A Wednesday morning: two ways to add a project, in two minutes. Sound
  "That was Ep. 1. Again?|Eso fue el Ep. 1. ¿Otra vez?":["C’était l’épisode 1. On le revoit\u00a0?","Das war Folge 1. Noch einmal?","Foi o ep. 1. Outra vez?","Era l’ep. 1. Ancora?","这是第\u00a01\u00a0集。再看一遍？","第1回でした。もう一度見ますか？"],
  "Video recorded (|Vídeo grabado (":["Vidéo enregistrée (","Video aufgenommen (","Vídeo gravado (","Video registrato (","视频已录好\u00a0(","録画しました\u00a0("],
  "This browser cannot record: |Este navegador no permite grabar: ":["Ce navigateur ne peut pas enregistrer\u00a0: ","Dieser Browser kann nicht aufnehmen: ","Este navegador não consegue gravar: ","Questo browser non può registrare: ","此浏览器无法录制：","このブラウザでは録画できません："],
- "Watch again|Ver otra vez":["Revoir","Noch einmal ansehen","Ver de novo","Riguarda","再看一遍","もう一度見る"]},
+ "Watch again|Ver otra vez":["Revoir","Noch einmal ansehen","Ver de novo","Riguarda","再看一遍","もう一度見る"],
+ "What do you want to achieve? What's your mission for today? Tell me the idea and I'll find the repositories that fit it and create a project for you. And if you'd rather start a brand-new project, just ask: I'll create it and add it to Specrails for you.|¿Qué objetivo quieres alcanzar? ¿Cuál es tu misión para hoy? Cuéntame la idea y te busco los repositorios que encajen con ella y te creo un proyecto. Y si prefieres un proyecto completamente nuevo, pídemelo: lo crearé y lo añadiré a Specrails por ti.":["Quel objectif veux-tu atteindre ? Quelle est ta mission du jour ? Raconte-moi l'idée : je trouve les dépôts qui y correspondent et je te crée un projet. Et si tu préfères un projet entièrement nouveau, demande-le-moi : je le créerai et l'ajouterai à Specrails pour toi.","Welches Ziel willst du erreichen? Was ist deine Mission für heute? Erzähl mir die Idee, dann suche ich die passenden Repositorys und lege dir ein Projekt an. Und wenn du lieber ein ganz neues Projekt willst, sag es einfach: Ich erstelle es und füge es für dich zu Specrails hinzu.","Que objetivo queres alcançar? Qual é a tua missão para hoje? Conta-me a ideia: procuro os repositórios que se encaixam nela e crio-te um projeto. E se preferires um projeto completamente novo, pede-mo: crio-o e adiciono-o ao Specrails por ti.","Quale obiettivo vuoi raggiungere? Qual è la tua missione di oggi? Raccontami l'idea: trovo i repository che le si adattano e ti creo un progetto. E se preferisci un progetto completamente nuovo, chiedimelo: lo creerò e lo aggiungerò a Specrails per te.","你想实现什么目标？今天的任务是什么？告诉我你的想法，我会找到合适的仓库并为你创建项目。如果你想要一个全新的项目，也尽管说：我会创建它并替你添加到 Specrails。","どんな目標を達成したいですか？今日のミッションは何ですか？アイデアを教えてください。合うリポジトリを探してプロジェクトを作成します。まったく新しいプロジェクトにしたい場合も、言ってくれれば作成して Specrails に追加します。"],
+ "Workspace ready: added to project “invoicing” (projectId p1): billing-portal (repositoryId r2, /Users/ana/code/billing-portal). Continue.|Espacio de trabajo listo: añadido al proyecto «invoicing» (projectId p1): billing-portal (repositoryId r2, /Users/ana/code/billing-portal). Continúa.":["Espace de travail prêt : ajouté au projet « invoicing » (projectId p1) : billing-portal (repositoryId r2, /Users/ana/code/billing-portal). Continue.","Arbeitsbereich bereit: zum Projekt „invoicing“ (projectId p1) hinzugefügt: billing-portal (repositoryId r2, /Users/ana/code/billing-portal). Mach weiter.","Espaço de trabalho pronto: adicionado ao projeto «invoicing» (projectId p1): billing-portal (repositoryId r2, /Users/ana/code/billing-portal). Continua.","Spazio di lavoro pronto: aggiunto al progetto «invoicing» (projectId p1): billing-portal (repositoryId r2, /Users/ana/code/billing-portal). Continua.","工作区就绪：已添加到项目“invoicing”(projectId p1)：billing-portal (repositoryId r2, /Users/ana/code/billing-portal)。请继续。","ワークスペース準備完了: プロジェクト「invoicing」(projectId p1) に追加: billing-portal (repositoryId r2, /Users/ana/code/billing-portal)。続けてください。"],
+ "New mission|Nueva misión":["Nouvelle mission","Neue Mission","Nova missão","Nuova missione","新任务","新しいミッション"],
+ "Mission|Misión":["Mission","Mission","Missão","Missione","任务","ミッション"],
+ "Board|Tablero":["Tableau","Board","Quadro","Board","看板","ボード"],
+ "Search|Buscar":["Rechercher","Suchen","Pesquisar","Cerca","搜索","検索"],
+ "Workspace|Espacio de trabajo":["Espace de travail","Arbeitsbereich","Espaço de trabalho","Area di lavoro","工作区","ワークスペース"],
+ "Plugins|Plugins":["Plugins","Plugins","Plugins","Plugin","插件","プラグイン"],
+ "Projects|Proyectos":["Projets","Projekte","Projetos","Progetti","项目","プロジェクト"],
+ "Add project|Añadir proyecto":["Ajouter un projet","Projekt hinzufügen","Adicionar projeto","Aggiungi progetto","添加项目","プロジェクトを追加"],
+ "Unassigned missions|Misiones sin asignar":["Missions non attribuées","Nicht zugeordnete Missionen","Missões sem atribuição","Missioni non assegnate","未分配的任务","未割り当てのミッション"],
+ "What's the mission?|¿Cuál es la misión?":["Quelle est la mission ?","Was ist die Mission?","Qual é a missão?","Qual è la missione?","这次的任务是什么？","今回のミッションは？"],
+ "Reply, or @ to reference…|Responde, o usa @ para referenciar…":["Répondez, ou @ pour référencer…","Antworten oder mit @ verweisen…","Responda, ou use @ para referenciar…","Rispondi, o usa @ per fare riferimento…","回复，或输入 @ 引用…","返信、または @ で参照…"],
+ "High|Alto":["Élevé","Hoch","Alto","Alto","高","高"],
+ "Medium|Medio":["Moyen","Mittel","Médio","Medio","中","中"],
+ "What should ship next in invoicing?|¿Qué debería salir a continuación en invoicing?":["Que faut-il livrer ensuite dans invoicing ?","Was soll als Nächstes in invoicing ausgeliefert werden?","O que deve ser entregue a seguir em invoicing?","Cosa deve andare in consegna dopo in invoicing?","invoicing 接下来要交付什么?","invoicing で次に出荷するものは何ですか?"],
+ "Bring an existing repository, or build a brand-new project from an idea.|Trae un repositorio existente o construye un proyecto nuevo desde una idea.":["Apportez un dépôt existant, ou construisez un tout nouveau projet à partir d'une idée.","Bring ein bestehendes Repository mit oder baue ein ganz neues Projekt aus einer Idee.","Traga um repositório existente ou construa um projeto novo de raiz a partir de uma ideia.","Porta un repository esistente, oppure costruisci un progetto nuovo da un'idea.","导入现有仓库，或从一个想法构建全新项目。","既存のリポジトリを取り込むか、アイデアから新しいプロジェクトを作りましょう。"],
+ "Talk it through in a mission|Hablarlo en una misión":["En parler dans une mission","In einer Mission besprechen","Falar sobre isto numa missão","Parlarne in una missione","在任务中聊聊","ミッションで相談する"],
+ "Tell the agent what you want to achieve: it finds the repositories that fit (or creates a new one) and sets the project up for you.|Cuéntale al agente qué quieres conseguir: busca los repositorios que encajan (o crea uno nuevo) y te prepara el proyecto.":["Dites à l'agent ce que vous voulez accomplir : il trouve les dépôts adaptés (ou en crée un nouveau) et prépare le projet pour vous.","Sagen Sie dem Agenten, was Sie erreichen wollen: Er findet die passenden Repositorys (oder legt ein neues an) und richtet das Projekt für Sie ein.","Diga ao agente o que quer alcançar: ele encontra os repositórios adequados (ou cria um novo) e prepara o projeto para si.","Di' all'agente cosa vuoi ottenere: trova i repository adatti (o ne crea uno nuovo) e prepara il progetto per te.","告诉代理你想实现什么：它会找到合适的仓库（或新建一个），并为你准备好项目。","達成したいことをエージェントに伝えてください。合うリポジトリを探して (または新しく作成して) プロジェクトを用意します。"],
+ "Existing project|Proyecto existente":["Projet existant","Bestehendes Projekt","Projeto existente","Progetto esistente","现有项目","既存プロジェクト"],
+ "Use a local repository or clone one from GitHub.|Usa un repositorio local o clona uno desde GitHub.":["Utilisez un dépôt local ou clonez-en un depuis GitHub.","Nutze ein lokales Repository oder klone eines von GitHub.","Use um repositório local ou clone um do GitHub.","Usa un repository locale o clonane uno da GitHub.","使用本地仓库或从 GitHub 克隆。","ローカルリポジトリを使うか、GitHubからクローンします。"],
+ "New project|Proyecto nuevo":["Nouveau projet","Neues Projekt","Projeto novo","Nuovo progetto","新项目","新規プロジェクト"],
+ "Describe an idea and get a bootstrapped repo with a Milestone-1 backlog.|Describe una idea y recibe un repo inicializado con un backlog del Hito 1.":["Décrivez une idée et obtenez un dépôt initialisé avec un backlog du Jalon 1.","Beschreibe eine Idee und erhalte ein aufgesetztes Repo mit einem Meilenstein-1-Backlog.","Descreva uma ideia e receba um repo inicializado com um backlog do Marco 1.","Descrivi un'idea e ottieni un repo inizializzato con un backlog della Milestone 1.","描述一个想法，获得已初始化的仓库和里程碑 1 待办清单。","アイデアを伝えると、マイルストーン1のバックログ付きでリポジトリが用意されます。"],
+ "Workspace for this work|Espacio de trabajo para esta tarea":["Espace de travail pour ce travail","Arbeitsbereich für diese Arbeit","Espaço de trabalho para este trabalho","Spazio di lavoro per questo lavoro","此项工作的工作区","この作業のワークスペース"],
+ "Checking what is already on this computer…|Comprobando lo que ya hay en este ordenador…":["Vérification de ce qui existe déjà sur cet ordinateur…","Prüfe, was auf diesem Computer schon vorhanden ist…","A verificar o que já existe neste computador…","Controllo di ciò che c'è già su questo computer…","正在检查这台电脑上已有的内容…","このコンピューターに既にあるものを確認しています…"],
+ "Add to project “invoicing”|Añadir al proyecto «invoicing»":["Ajouter au projet « invoicing »","Zum Projekt „invoicing“ hinzufügen","Adicionar ao projeto «invoicing»","Aggiungi al progetto «invoicing»","添加到项目“invoicing”","プロジェクト「invoicing」に追加"],
+ "Will be cloned here:|Se clonará aquí:":["Sera cloné ici :","Wird hierhin geklont:","Será clonado aqui:","Verrà clonato qui:","将克隆到此处：","ここにクローンします:"],
+ "Setting up the workspace…|Preparando el espacio de trabajo…":["Préparation de l'espace de travail…","Arbeitsbereich wird eingerichtet…","A preparar o espaço de trabalho…","Preparazione dello spazio di lavoro…","正在准备工作区…","ワークスペースを準備しています…"],
+ "Not now|Ahora no":["Pas maintenant","Nicht jetzt","Agora não","Non ora","暂不","今はしない"],
+ "Add to project|Añadir al proyecto":["Ajouter au projet","Zum Projekt hinzufügen","Adicionar ao projeto","Aggiungi al progetto","添加到项目","プロジェクトに追加"],
+ "Workspace ready: added billing-portal to “invoicing”.|Espacio de trabajo listo: billing-portal añadido a «invoicing».":["Espace de travail prêt : billing-portal ajouté à « invoicing ».","Arbeitsbereich bereit: billing-portal zu „invoicing“ hinzugefügt.","Espaço de trabalho pronto: billing-portal adicionado a «invoicing».","Spazio di lavoro pronto: billing-portal aggiunto a «invoicing».","工作区就绪：已将 billing-portal 添加到“invoicing”。","ワークスペース準備完了: billing-portal を「invoicing」に追加しました。"],
+ "Project Builder|Constructor de proyectos":["Constructeur de projets","Projekt-Builder","Construtor de projetos","Costruttore di progetti","项目构建器","プロジェクトビルダー"],
+ "Describe your app idea|Describe tu idea de app":["Décrivez votre idée d'app","Beschreibe deine App-Idee","Descreva a sua ideia de app","Descrivi la tua idea di app","描述你的应用想法","アプリのアイデアを教えてください"],
+ "One or two sentences are enough — the Builder will interview you briefly and propose a full blueprint. You can also ask it to decide everything for you.|Con una o dos frases basta — el Constructor te entrevistará brevemente y propondrá un blueprint completo. También puedes pedirle que lo decida todo por ti.":["Une ou deux phrases suffisent — le Constructeur vous interviewera brièvement et proposera un blueprint complet. Vous pouvez aussi le laisser tout décider.","Ein oder zwei Sätze genügen — der Builder interviewt dich kurz und schlägt einen vollständigen Blueprint vor. Du kannst ihn auch alles entscheiden lassen.","Uma ou duas frases bastam — o Construtor fará uma breve entrevista e proporá um blueprint completo. Também pode deixá-lo decidir tudo.","Bastano una o due frasi — il Costruttore ti intervisterà brevemente e proporrà un blueprint completo. Puoi anche lasciargli decidere tutto.","一两句话就够了——构建器会简短地采访你并提出完整的蓝图。你也可以让它替你决定一切。","1〜2文で十分です。ビルダーが短くインタビューし、完全なブループリントを提案します。すべて任せることもできます。"],
+ "Surprise me|Sorpréndeme":["Surprenez-moi","Überrasch mich","Surpreenda-me","Sorprendimi","给我惊喜","おまかせ"],
+ "An app that…|Una app que…":["Une app qui…","Eine App, die…","Uma app que…","Un'app che…","一个能……的应用","〜ができるアプリ"],
+ "Model|Modelo":["Modèle","Modell","Modelo","Modello","模型","モデル"],
+ "Blueprint|Blueprint":["Blueprint","Blueprint","Blueprint","Blueprint","蓝图","ブループリント"],
+ "Product|Producto":["Produit","Produkt","Produto","Prodotto","产品","プロダクト"],
+ "Core flow|Flujo principal":["Flux principal","Kernablauf","Fluxo principal","Flusso principale","核心流程","コアフロー"],
+ "Platform|Plataforma":["Plateforme","Plattform","Plataforma","Piattaforma","平台","プラットフォーム"],
+ "Stack|Stack":["Stack","Stack","Stack","Stack","技术栈","スタック"],
+ "Milestones|Hitos":["Jalons","Meilensteine","Marcos","Milestone","里程碑","マイルストーン"],
+ "2 planned|2 planificados":["2 planifiés","2 geplant","2 planeados","2 pianificate","已规划 2 个","2 件計画済み"],
+ "Assumptions|Suposiciones":["Hypothèses","Annahmen","Suposições","Assunzioni","假设","前提"],
+ "Later milestones|Hitos posteriores":["Jalons suivants","Spätere Meilensteine","Marcos posteriores","Milestone successive","后续里程碑","以降のマイルストーン"],
+ "Complete|Completas":["Complètes","Vollständig","Completas","Completate","已完成","完了"],
+ "In progress|En curso":["En cours","In Arbeit","Em curso","In corso","进行中","進行中"],
+ "6 acceptance criteria|6 criterios de aceptación":["6 critères d'acceptation","6 Akzeptanzkriterien","6 critérios de aceitação","6 criteri di accettazione","6 条验收标准","受け入れ基準 6 件"],
+ "writing…|escribiendo…":["rédaction…","wird geschrieben…","a escrever…","in scrittura…","撰写中…","作成中…"],
+ "Blueprint approved|Blueprint aprobado":["Blueprint approuvé","Blueprint freigegeben","Blueprint aprovado","Blueprint approvato","蓝图已批准","ブループリント承認済み"],
+ "Milestone-1 specs generated|Specs del Hito 1 generadas":["Specs du Jalon 1 générées","Specs für Meilenstein 1 generiert","Specs do Marco 1 geradas","Spec della Milestone 1 generate","已生成里程碑 1 的规格","マイルストーン 1 のスペック生成済み"],
+ "Quality audit|Auditoría de calidad":["Audit qualité","Qualitätsprüfung","Auditoria de qualidade","Audit di qualità","质量审核","品質監査"],
+ "0 of 5–10|0 de 5–10":["0 sur 5–10","0 von 5–10","0 de 5–10","0 di 5–10","0 / 5–10","0 / 5–10 件"],
+ "5 specs · complete|5 specs · completas":["5 specs · complètes","5 Specs · vollständig","5 specs · completas","5 spec · complete","5 条规格 · 已完成","5 件 · 完了"],
+ "waiting for specs|a la espera de las specs":["en attente des specs","wartet auf Specs","a aguardar as specs","in attesa delle spec","等待规格","スペック待ち"],
+ "after the specs are written|cuando las specs estén escritas":["une fois les specs rédigées","sobald die Specs geschrieben sind","quando as specs estiverem escritas","quando le spec saranno scritte","规格写完后进行","スペック作成後に実行"],
+ "no issues|sin problemas":["aucun problème","keine Probleme","sem problemas","nessun problema","没有问题","問題なし"],
+ "Approve the blueprint and the Builder will generate the Milestone-1 backlog.|Aprueba el blueprint y el Constructor generará el backlog del Hito 1.":["Approuvez le blueprint et le Constructeur générera le backlog du Jalon 1.","Gib den Blueprint frei, dann generiert der Builder das Backlog für Meilenstein 1.","Aprove o blueprint e o Construtor gerará o backlog do Marco 1.","Approva il blueprint e il Builder genererà il backlog della Milestone 1.","批准蓝图后，构建器将生成里程碑 1 的待办清单。","ブループリントを承認すると、ビルダーがマイルストーン 1 のバックログを生成します。"],
+ "The Builder is writing every spec in full — the quality audit runs once the batch is complete.|El Constructor está escribiendo cada spec al detalle — la auditoría de calidad se ejecuta cuando el lote esté completo.":["Le Constructeur rédige chaque spec en entier — l'audit qualité s'exécute une fois le lot complet.","Der Builder schreibt jede Spec vollständig — die Qualitätsprüfung läuft, sobald der Stapel komplett ist.","O Construtor está a escrever cada spec por completo — a auditoria de qualidade corre quando o lote estiver completo.","Il Builder sta scrivendo ogni spec per intero — l'audit di qualità parte quando il lotto è completo.","构建器正在完整撰写每条规格，批次完成后再运行质量审核。","ビルダーが各スペックを完全に作成中です。バッチ完了後に品質監査を実行します。"],
+ "Create specs|Crear specs":["Créer les specs","Specs erstellen","Criar specs","Crea le spec","创建规格","スペックを作成"],
+ "Builder|Constructor":["Constructeur","Builder","Construtor","Builder","构建器","ビルダー"],
+ "You can adjust any decision afterwards|Podrás ajustar cualquier decisión después":["Vous pourrez ajuster chaque décision ensuite","Jede Entscheidung lässt sich danach anpassen","Poderás ajustar qualquer decisão depois","Potrai ritoccare ogni decisione dopo","之后可以调整任何决定","どの決定も後から調整できます"],
+ "Let the Builder decide the product, core flow, platform, stack and milestones, then present the blueprint for you to approve or tweak.|Deja que el Constructor decida producto, flujo principal, plataforma, stack e hitos, y te presente el blueprint para aprobarlo o retocarlo.":["Laissez le Constructeur décider du produit, du flux principal, de la plateforme, de la stack et des jalons, puis vous présenter le blueprint à approuver ou ajuster.","Lass den Builder Produkt, Kernablauf, Plattform, Stack und Meilensteine festlegen und dir den Blueprint zur Freigabe oder Anpassung vorlegen.","Deixa o Construtor decidir produto, fluxo principal, plataforma, stack e marcos, e apresentar-te o blueprint para aprovares ou afinares.","Lascia che il Builder decida prodotto, flusso principale, piattaforma, stack e milestone, e ti presenti il blueprint da approvare o ritoccare.","让构建器决定产品、核心流程、平台、技术栈和里程碑，然后把蓝图交给你审批或微调。","製品・コアフロー・プラットフォーム・スタック・マイルストーンをビルダーに決めさせ、ブループリントを承認または調整できる形で提示します。"],
+ "Blueprint ready|Blueprint listo":["Blueprint prêt","Blueprint bereit","Blueprint pronto","Blueprint pronto","蓝图就绪","ブループリント準備完了"],
+ "Or type what you want to change|O escribe qué quieres cambiar":["Ou écrivez ce que vous voulez changer","Oder schreib, was du ändern möchtest","Ou escreve o que queres mudar","Oppure scrivi cosa vuoi cambiare","或者输入你想修改的内容","または変更したい点を入力"],
+ "Approve the blueprint|Aprobar el blueprint":["Approuver le blueprint","Blueprint freigeben","Aprovar o blueprint","Approva il blueprint","批准蓝图","ブループリントを承認"],
+ "Every dimension is decided. Approve it and the Builder writes the Milestone-1 specs in full, two at a time, then audits the batch.|Todas las dimensiones están decididas. Apruébalo y el Constructor escribe las specs del Hito 1 al detalle, de dos en dos, y después audita el lote.":["Toutes les dimensions sont décidées. Approuvez-le et le Constructeur rédige les specs du Jalon 1 en entier, deux par deux, puis audite le lot.","Alle Dimensionen sind festgelegt. Gib ihn frei und der Builder schreibt die Specs für Meilenstein 1 vollständig, jeweils zwei auf einmal, und prüft dann den Stapel.","Todas as dimensões estão decididas. Aprova-o e o Construtor escreve as specs do Marco 1 por completo, duas de cada vez, e depois audita o lote.","Tutte le dimensioni sono decise. Approvalo e il Builder scrive le spec della Milestone 1 per intero, due alla volta, poi verifica il lotto.","所有维度已确定。批准后构建器会完整撰写里程碑 1 的规格，每次两条，然后审核整批。","すべての項目が決まりました。承認するとビルダーがマイルストーン1のスペックを2件ずつ完全に作成し、バッチを監査します。"],
+ "Approve & generate specs|Aprobar y generar specs":["Approuver et générer les specs","Freigeben und Specs erzeugen","Aprovar e gerar specs","Approva e genera le spec","批准并生成规格","承認してスペックを生成"],
+ "Decision taken|Decisión tomada":["Décision prise","Entscheidung getroffen","Decisão tomada","Decisione presa","已做决定","決定済み"],
+ "The Builder is generating the Milestone-1 backlog from this blueprint.|El Constructor está generando el backlog del Hito 1 a partir de este blueprint.":["Le Constructeur génère le backlog du Jalon 1 à partir de ce blueprint.","Der Builder erzeugt aus diesem Blueprint das Backlog für Meilenstein 1.","O Construtor está a gerar o backlog do Marco 1 a partir deste blueprint.","Il Builder sta generando il backlog della Milestone 1 da questo blueprint.","构建器正根据此蓝图生成里程碑 1 的待办。","ビルダーがこのブループリントからマイルストーン1のバックログを生成中です。"],
+ "Auditing all 5 specs…|Auditando las 5 specs…":["Audit des 5 specs…","Alle 5 Specs werden geprüft…","A auditar as 5 specs…","Verifica di tutte le 5 spec…","正在审核全部 5 个规格…","5 件すべてのスペックを監査中…"],
+ "Create the project|Crear el proyecto":["Créer le projet","Projekt erstellen","Criar o projeto","Crea il progetto","创建项目","プロジェクトを作成"],
+ "Nothing touches disk until you confirm. The repo stays pristine — Specrails artifacts live outside it.|Nada toca el disco hasta que confirmes. El repo queda prístino — los artefactos de Specrails viven fuera.":["Rien ne touche le disque avant votre confirmation. Le dépôt reste vierge — les artefacts Specrails vivent ailleurs.","Nichts berührt die Festplatte, bis du bestätigst. Das Repo bleibt unberührt — Specrails-Artefakte liegen außerhalb.","Nada toca no disco até confirmar. O repo fica intocado — os artefactos do Specrails vivem fora dele.","Nulla tocca il disco finché non confermi. Il repo resta intatto — gli artefatti Specrails vivono altrove.","确认之前不会写入磁盘。仓库保持纯净——Specrails 的产物存放在仓库之外。","確認するまでディスクには何も書き込みません。リポジトリはクリーンなまま — Specrails の成果物は外部に置かれます。"],
+ "Project name|Nombre del proyecto":["Nom du projet","Projektname","Nome do projeto","Nome del progetto","项目名称","プロジェクト名"],
+ "Location|Ubicación":["Emplacement","Speicherort","Local","Percorso","位置","場所"],
+ "A new folder will be created here (must be empty or absent).|Se creará una carpeta nueva aquí (debe estar vacía o no existir).":["Un nouveau dossier sera créé ici (vide ou inexistant).","Hier wird ein neuer Ordner erstellt (muss leer sein oder fehlen).","Uma nova pasta será criada aqui (vazia ou inexistente).","Qui verrà creata una nuova cartella (vuota o inesistente).","将在此创建一个新文件夹（必须为空或不存在）。","ここに新しいフォルダを作成します（空か存在しないこと）。"],
+ "AI providers|Proveedores de IA":["Fournisseurs d'IA","KI-Anbieter","Fornecedores de IA","Provider IA","AI 提供商","AI プロバイダー"],
+ "Back|Atrás":["Retour","Zurück","Voltar","Indietro","返回","戻る"],
+ "Create project|Crear proyecto":["Créer le projet","Projekt erstellen","Criar projeto","Crea progetto","创建项目","プロジェクトを作成"],
+ "Creating your project…|Creando tu proyecto…":["Création de votre projet…","Dein Projekt wird erstellt…","A criar o seu projeto…","Creazione del progetto…","正在创建你的项目…","プロジェクトを作成中…"],
+ "Create project folder|Crear la carpeta del proyecto":["Créer le dossier du projet","Projektordner erstellen","Criar a pasta do projeto","Crea la cartella del progetto","创建项目文件夹","プロジェクトフォルダを作成"],
+ "Initialize git repository + README|Inicializar el repositorio git + README":["Initialiser le dépôt git + README","Git-Repository + README initialisieren","Inicializar o repositório git + README","Inizializza il repository git + README","初始化 git 仓库 + README","git リポジトリ + README を初期化"],
+ "Assemble the Specrails workspace (offline)|Ensamblar el workspace de Specrails (offline)":["Assembler le workspace Specrails (hors ligne)","Specrails-Workspace zusammenbauen (offline)","Montar o workspace do Specrails (offline)","Assembla il workspace Specrails (offline)","组装 Specrails 工作区（离线）","Specrails ワークスペースを組み立て（オフライン）"],
+ "Write the blueprint|Escribir el blueprint":["Écrire le blueprint","Blueprint schreiben","Gravar o blueprint","Scrivi il blueprint","写入蓝图","ブループリントを書き込み"],
+ "Insert Milestone-1 specs|Insertar las specs del Hito 1":["Insérer les specs du Jalon 1","Meilenstein-1-Specs einfügen","Inserir as specs do Marco 1","Inserisci le spec della Milestone 1","插入里程碑 1 规格","マイルストーン1のスペックを挿入"],
+ "Register the project|Registrar el proyecto":["Enregistrer le projet","Projekt registrieren","Registar o projeto","Registra il progetto","注册项目","プロジェクトを登録"],
+ "Project created|Proyecto creado":["Projet créé","Projekt erstellt","Projeto criado","Progetto creato","项目已创建","プロジェクトを作成しました"],
+ "Your Milestone-1 backlog is on the board, labeled M1.|Tu backlog del Hito 1 está en el tablero, etiquetado M1.":["Votre backlog du Jalon 1 est sur le tableau, étiqueté M1.","Dein Meilenstein-1-Backlog ist auf dem Board, mit M1 gelabelt.","O seu backlog do Marco 1 está no quadro, com a etiqueta M1.","Il backlog della Milestone 1 è sulla board, etichettato M1.","里程碑 1 的待办清单已在看板上，标签为 M1。","マイルストーン1のバックログが M1 ラベル付きでボードにあります。"],
+ "AI for executing M1|IA para ejecutar M1":["IA pour exécuter M1","KI für die Ausführung von M1","IA para executar M1","IA per eseguire M1","执行 M1 的 AI","M1 を実行する AI"],
+ "Applies to every rail in this milestone, including retries.|Se aplica a todos los rails de este hito, incluidos los reintentos.":["S’applique à tous les rails de ce jalon, y compris les nouvelles tentatives.","Gilt für alle Rails dieses Meilensteins, einschließlich Wiederholungen.","Aplica-se a todos os rails deste marco, incluindo novas tentativas.","Si applica a tutti i rail di questo traguardo, inclusi i nuovi tentativi.","应用于此里程碑的所有轨道，包括重试。","再試行を含む、このマイルストーンのすべてのレールに適用されます。"],
+ "Launch Milestone 1|Lanzar el Hito 1":["Lancer le Jalon 1","Meilenstein 1 starten","Lançar o Marco 1","Lancia la Milestone 1","启动里程碑 1","マイルストーン1を起動"],
+ "Continue automatically|Continuar automáticamente":["Continuer automatiquement","Automatisch fortfahren","Continuar automaticamente","Continua automaticamente","自动继续","自動で続行"],
+ "Open the project|Abrir el proyecto":["Ouvrir le projet","Projekt öffnen","Abrir o projeto","Apri il progetto","打开项目","プロジェクトを開く"],
+ "M1 launched — spec 1 of 5 is on its rail; the next specs follow automatically, one rail each|M1 lanzado — la spec 1 de 5 está en su rail; las siguientes specs siguen automáticamente, un rail cada una":["M1 lancé — la spec 1 sur 5 est sur son rail ; les specs suivantes s'enchaînent automatiquement, un rail chacune","M1 gestartet – Spec 1 von 5 läuft auf seinem Rail; die nächsten Specs folgen automatisch, je ein Rail","M1 lançado — a spec 1 de 5 está no seu rail; as specs seguintes seguem automaticamente, um rail cada","M1 lanciato — la spec 1 di 5 è sul suo rail; le spec successive seguono automaticamente, un rail ciascuna","M1 已启动 — 第 1/5 个规格已在其轨道上；后续规格将自动跟进，每个一条轨道","M1 を起動 — スペック 1/5 がレール上にあります。以降のスペックはそれぞれ 1 レールで自動的に続きます"],
+ "Edit|Edita":["Modifier","Bearbeiten","Edita","Modifica","编辑","編集"],
+ "Reference a spec|Referenciar una spec":["Référencer une spec","Auf eine Spec verweisen","Referenciar uma spec","Fai riferimento a una spec","引用规格","スペックを参照"],
+ "Run an action|Ejecutar una acción":["Lancer une action","Eine Aktion ausführen","Executar uma ação","Esegui un’azione","运行操作","アクションを実行"],
+ "Start from a problem|Partir de un problema":["Partir d’un problème","Mit einem Problem beginnen","Começar por um problema","Parti da un problema","从一个问题开始","問題から始める"],
+ "⇧⇥ changes what the agent may do · ↑ recalls your last prompt|⇧⇥ cambia lo que el agente puede hacer · ↑ recupera tu último mensaje":["⇧⇥ change ce que l’agent peut faire · ↑ rappelle votre dernier message","⇧⇥ ändert, was der Agent darf · ↑ holt deinen letzten Prompt zurück","⇧⇥ muda o que o agente pode fazer · ↑ recupera o seu último prompt","⇧⇥ cambia cosa può fare l’agente · ↑ richiama il tuo ultimo prompt","⇧⇥ 更改智能体的权限 · ↑ 调出上一条提示","⇧⇥ でエージェントの権限を変更 · ↑ で前回のプロンプトを呼び出し"],
+ "Processes|Procesos":["Processus","Prozesse","Processos","Processi","进程","プロセス"],
+ "Resources|Recursos":["Ressources","Ressourcen","Recursos","Risorse","资源","リソース"],
+ "Cloning… 0%|Clonando… 0 %":["Clonage… 0 %","Wird geklont… 0 %","A clonar… 0%","Clonazione… 0%","正在克隆… 0%","クローン中… 0%"],
+ "Cloning… 20%|Clonando… 20 %":["Clonage… 20 %","Wird geklont… 20 %","A clonar… 20%","Clonazione… 20%","正在克隆… 20%","クローン中… 20%"],
+ "Cloning… 45%|Clonando… 45 %":["Clonage… 45 %","Wird geklont… 45 %","A clonar… 45%","Clonazione… 45%","正在克隆… 45%","クローン中… 45%"],
+ "Cloning… 69%|Clonando… 69 %":["Clonage… 69 %","Wird geklont… 69 %","A clonar… 69%","Clonazione… 69%","正在克隆… 69%","クローン中… 69%"],
+ "Cloning… 86%|Clonando… 86 %":["Clonage… 86 %","Wird geklont… 86 %","A clonar… 86%","Clonazione… 86%","正在克隆… 86%","クローン中… 86%"],
+ "Cloning… 99%|Clonando… 99 %":["Clonage… 99 %","Wird geklont… 99 %","A clonar… 99%","Clonazione… 99%","正在克隆… 99%","クローン中… 99%"],
+ "Finish the interview or say \"surprise me\" — 1/5 dimensions so far.|Termina la entrevista o di «sorpréndeme»: 1/5 dimensiones por ahora.":["Terminez l’entretien ou dites « surprenez-moi » — 1/5 dimensions pour l’instant.","Beende das Interview oder sag „überrasch mich“ – bisher 1/5 Dimensionen.","Termine a entrevista ou diga “surpreenda-me” — 1/5 dimensões até agora.","Completa l’intervista o di’ «sorprendimi» — finora 1/5 dimensioni.","完成访谈或说“给我惊喜”——目前 1/5 个维度。","インタビューを終えるか「おまかせ」と伝えてください。現在 1/5 項目です。"],
+ "1/5 dimensions|1/5 dimensiones":["1/5 dimensions","1/5 Dimensionen","1/5 dimensões","1/5 dimensioni","1/5 个维度","1/5 項目"],
+ "Finish the interview or say \"surprise me\" — 3/5 dimensions so far.|Termina la entrevista o di «sorpréndeme»: 3/5 dimensiones por ahora.":["Terminez l’entretien ou dites « surprenez-moi » — 3/5 dimensions pour l’instant.","Beende das Interview oder sag „überrasch mich“ – bisher 3/5 Dimensionen.","Termine a entrevista ou diga “surpreenda-me” — 3/5 dimensões até agora.","Completa l’intervista o di’ «sorprendimi» — finora 3/5 dimensioni.","完成访谈或说“给我惊喜”——目前 3/5 个维度。","インタビューを終えるか「おまかせ」と伝えてください。現在 3/5 項目です。"],
+ "3/5 dimensions|3/5 dimensiones":["3/5 dimensions","3/5 Dimensionen","3/5 dimensões","3/5 dimensioni","3/5 个维度","3/5 項目"],
+ "5/5 dimensions|5/5 dimensiones":["5/5 dimensions","5/5 Dimensionen","5/5 dimensões","5/5 dimensioni","5/5 个维度","5/5 項目"],
+ "Writing specs 1–2 of 5 in full…|Escribiendo al detalle las specs 1–2 de 5…":["Rédaction détaillée des specs 1–2 sur 5…","Specs 1–2 von 5 werden ausformuliert…","A escrever em detalhe as specs 1–2 de 5…","Scrittura dettagliata delle spec 1–2 di 5…","正在详细编写第 1–2 个规格（共 5 个）…","スペック 1〜2（全 5 件）を詳細に作成中…"],
+ "turn 1/4|turno 1/4":["tour 1/4","Zug 1/4","turno 1/4","turno 1/4","第 1/4 轮","ターン 1/4"],
+ "0 of 0 written|0 de 0 escritas":["0 sur 0 rédigées","0 von 0 geschrieben","0 de 0 escritas","0 di 0 scritte","已写出 0/0","0 件中 0 件作成済み"],
+ "Milestone 1 specs (0)|Specs del Hito 1 (0)":["Specs du Jalon 1 (0)","Meilenstein-1-Specs (0)","Specs do Marco 1 (0)","Spec della Milestone 1 (0)","里程碑 1 规格（0）","マイルストーン1のスペック（0）"],
+ "1 of 1 written|1 de 1 escritas":["1 sur 1 rédigées","1 von 1 geschrieben","1 de 1 escritas","1 di 1 scritte","已写出 1/1","1 件中 1 件作成済み"],
+ "Milestone 1 specs (1)|Specs del Hito 1 (1)":["Specs du Jalon 1 (1)","Meilenstein-1-Specs (1)","Specs do Marco 1 (1)","Spec della Milestone 1 (1)","里程碑 1 规格（1）","マイルストーン1のスペック（1）"],
+ "Writing specs 3–4 of 5 in full…|Escribiendo al detalle las specs 3–4 de 5…":["Rédaction détaillée des specs 3–4 sur 5…","Specs 3–4 von 5 werden ausformuliert…","A escrever em detalhe as specs 3–4 de 5…","Scrittura dettagliata delle spec 3–4 di 5…","正在详细编写第 3–4 个规格（共 5 个）…","スペック 3〜4（全 5 件）を詳細に作成中…"],
+ "turn 2/4|turno 2/4":["tour 2/4","Zug 2/4","turno 2/4","turno 2/4","第 2/4 轮","ターン 2/4"],
+ "2 of 2 written|2 de 2 escritas":["2 sur 2 rédigées","2 von 2 geschrieben","2 de 2 escritas","2 di 2 scritte","已写出 2/2","2 件中 2 件作成済み"],
+ "Milestone 1 specs (2)|Specs del Hito 1 (2)":["Specs du Jalon 1 (2)","Meilenstein-1-Specs (2)","Specs do Marco 1 (2)","Spec della Milestone 1 (2)","里程碑 1 规格（2）","マイルストーン1のスペック（2）"],
+ "3 of 3 written|3 de 3 escritas":["3 sur 3 rédigées","3 von 3 geschrieben","3 de 3 escritas","3 di 3 scritte","已写出 3/3","3 件中 3 件作成済み"],
+ "Milestone 1 specs (3)|Specs del Hito 1 (3)":["Specs du Jalon 1 (3)","Meilenstein-1-Specs (3)","Specs do Marco 1 (3)","Spec della Milestone 1 (3)","里程碑 1 规格（3）","マイルストーン1のスペック（3）"],
+ "Writing specs 5–5 of 5 in full…|Escribiendo al detalle las specs 5–5 de 5…":["Rédaction détaillée des specs 5–5 sur 5…","Specs 5–5 von 5 werden ausformuliert…","A escrever em detalhe as specs 5–5 de 5…","Scrittura dettagliata delle spec 5–5 di 5…","正在详细编写第 5–5 个规格（共 5 个）…","スペック 5〜5（全 5 件）を詳細に作成中…"],
+ "turn 3/4|turno 3/4":["tour 3/4","Zug 3/4","turno 3/4","turno 3/4","第 3/4 轮","ターン 3/4"],
+ "4 of 4 written|4 de 4 escritas":["4 sur 4 rédigées","4 von 4 geschrieben","4 de 4 escritas","4 di 4 scritte","已写出 4/4","4 件中 4 件作成済み"],
+ "Milestone 1 specs (4)|Specs del Hito 1 (4)":["Specs du Jalon 1 (4)","Meilenstein-1-Specs (4)","Specs do Marco 1 (4)","Spec della Milestone 1 (4)","里程碑 1 规格（4）","マイルストーン1のスペック（4）"],
+ "5 of 5 written|5 de 5 escritas":["5 sur 5 rédigées","5 von 5 geschrieben","5 de 5 escritas","5 di 5 scritte","已写出 5/5","5 件中 5 件作成済み"],
+ "Milestone 1 specs (5)|Specs del Hito 1 (5)":["Specs du Jalon 1 (5)","Meilenstein-1-Specs (5)","Specs do Marco 1 (5)","Spec della Milestone 1 (5)","里程碑 1 规格（5）","マイルストーン1のスペック（5）"],
+ "turn 4/4|turno 4/4":["tour 4/4","Zug 4/4","turno 4/4","turno 4/4","第 4/4 轮","ターン 4/4"],
+ "0 of 5 written|0 de 5 escritas":["0 sur 5 rédigées","0 von 5 geschrieben","0 de 5 escritas","0 di 5 scritte","已写出 0/5","5 件中 0 件作成済み"],
+ "1 of 5 written|1 de 5 escritas":["1 sur 5 rédigées","1 von 5 geschrieben","1 de 5 escritas","1 di 5 scritte","已写出 1/5","5 件中 1 件作成済み"],
+ "2 of 5 written|2 de 5 escritas":["2 sur 5 rédigées","2 von 5 geschrieben","2 de 5 escritas","2 di 5 scritte","已写出 2/5","5 件中 2 件作成済み"],
+ "3 of 5 written|3 de 5 escritas":["3 sur 5 rédigées","3 von 5 geschrieben","3 de 5 escritas","3 di 5 scritte","已写出 3/5","5 件中 3 件作成済み"],
+ "4 of 5 written|4 de 5 escritas":["4 sur 5 rédigées","4 von 5 geschrieben","4 de 5 escritas","4 di 5 scritte","已写出 4/5","5 件中 4 件作成済み"],
+ "0/5 dimensions|0/5 dimensiones":["0/5 dimensions","0/5 Dimensionen","0/5 dimensões","0/5 dimensioni","0/5 个维度","0/5 項目"],
+ "2/5 dimensions|2/5 dimensiones":["2/5 dimensions","2/5 Dimensionen","2/5 dimensões","2/5 dimensioni","2/5 个维度","2/5 項目"],
+ "4/5 dimensions|4/5 dimensiones":["4/5 dimensions","4/5 Dimensionen","4/5 dimensões","4/5 dimensioni","4/5 个维度","4/5 項目"],
+ "Finish the interview or say \"surprise me\" — 0/5 dimensions so far.|Termina la entrevista o di «sorpréndeme»: 0/5 dimensiones por ahora.":["Terminez l’entretien ou dites « surprenez-moi » — 0/5 dimensions pour l’instant.","Beende das Interview oder sag „überrasch mich“ – bisher 0/5 Dimensionen.","Termine a entrevista ou diga “surpreenda-me” — 0/5 dimensões até agora.","Completa l’intervista o di’ «sorprendimi» — finora 0/5 dimensioni.","完成访谈或说“给我惊喜”——目前 0/5 个维度。","インタビューを終えるか「おまかせ」と伝えてください。現在 0/5 項目です。"],
+ "Finish the interview or say \"surprise me\" — 2/5 dimensions so far.|Termina la entrevista o di «sorpréndeme»: 2/5 dimensiones por ahora.":["Terminez l’entretien ou dites « surprenez-moi » — 2/5 dimensions pour l’instant.","Beende das Interview oder sag „überrasch mich“ – bisher 2/5 Dimensionen.","Termine a entrevista ou diga “surpreenda-me” — 2/5 dimensões até agora.","Completa l’intervista o di’ «sorprendimi» — finora 2/5 dimensioni.","完成访谈或说“给我惊喜”——目前 2/5 个维度。","インタビューを終えるか「おまかせ」と伝えてください。現在 2/5 項目です。"],
+ "Finish the interview or say \"surprise me\" — 4/5 dimensions so far.|Termina la entrevista o di «sorpréndeme»: 4/5 dimensiones por ahora.":["Terminez l’entretien ou dites « surprenez-moi » — 4/5 dimensions pour l’instant.","Beende das Interview oder sag „überrasch mich“ – bisher 4/5 Dimensionen.","Termine a entrevista ou diga “surpreenda-me” — 4/5 dimensões até agora.","Completa l’intervista o di’ «sorprendimi» — finora 4/5 dimensioni.","完成访谈或说“给我惊喜”——目前 4/5 个维度。","インタビューを終えるか「おまかせ」と伝えてください。現在 4/5 項目です。"],
+ "Finish the interview or say \"surprise me\" — 5/5 dimensions so far.|Termina la entrevista o di «sorpréndeme»: 5/5 dimensiones por ahora.":["Terminez l’entretien ou dites « surprenez-moi » — 5/5 dimensions pour l’instant.","Beende das Interview oder sag „überrasch mich“ – bisher 5/5 Dimensionen.","Termine a entrevista ou diga “surpreenda-me” — 5/5 dimensões até agora.","Completa l’intervista o di’ «sorprendimi» — finora 5/5 dimensioni.","完成访谈或说“给我惊喜”——目前 5/5 个维度。","インタビューを終えるか「おまかせ」と伝えてください。現在 5/5 項目です。"],
+ "0 of 1 written|0 de 1 escritas":["0 sur 1 rédigées","0 von 1 geschrieben","0 de 1 escritas","0 di 1 scritte","已写出 0/1","1 件中 0 件作成済み"],
+ "0 of 2 written|0 de 2 escritas":["0 sur 2 rédigées","0 von 2 geschrieben","0 de 2 escritas","0 di 2 scritte","已写出 0/2","2 件中 0 件作成済み"],
+ "0 of 3 written|0 de 3 escritas":["0 sur 3 rédigées","0 von 3 geschrieben","0 de 3 escritas","0 di 3 scritte","已写出 0/3","3 件中 0 件作成済み"],
+ "0 of 4 written|0 de 4 escritas":["0 sur 4 rédigées","0 von 4 geschrieben","0 de 4 escritas","0 di 4 scritte","已写出 0/4","4 件中 0 件作成済み"],
+ "1 of 2 written|1 de 2 escritas":["1 sur 2 rédigées","1 von 2 geschrieben","1 de 2 escritas","1 di 2 scritte","已写出 1/2","2 件中 1 件作成済み"],
+ "1 of 3 written|1 de 3 escritas":["1 sur 3 rédigées","1 von 3 geschrieben","1 de 3 escritas","1 di 3 scritte","已写出 1/3","3 件中 1 件作成済み"],
+ "1 of 4 written|1 de 4 escritas":["1 sur 4 rédigées","1 von 4 geschrieben","1 de 4 escritas","1 di 4 scritte","已写出 1/4","4 件中 1 件作成済み"],
+ "2 of 3 written|2 de 3 escritas":["2 sur 3 rédigées","2 von 3 geschrieben","2 de 3 escritas","2 di 3 scritte","已写出 2/3","3 件中 2 件作成済み"],
+ "2 of 4 written|2 de 4 escritas":["2 sur 4 rédigées","2 von 4 geschrieben","2 de 4 escritas","2 di 4 scritte","已写出 2/4","4 件中 2 件作成済み"],
+ "3 of 4 written|3 de 4 escritas":["3 sur 4 rédigées","3 von 4 geschrieben","3 de 4 escritas","3 di 4 scritte","已写出 3/4","4 件中 3 件作成済み"],
+ "Cloning… 1%|Clonando… 1 %":["Clonage… 1 %","Wird geklont… 1 %","A clonar… 1%","Clonazione… 1%","正在克隆… 1%","クローン中… 1%"],
+ "Cloning… 2%|Clonando… 2 %":["Clonage… 2 %","Wird geklont… 2 %","A clonar… 2%","Clonazione… 2%","正在克隆… 2%","クローン中… 2%"],
+ "Cloning… 3%|Clonando… 3 %":["Clonage… 3 %","Wird geklont… 3 %","A clonar… 3%","Clonazione… 3%","正在克隆… 3%","クローン中… 3%"],
+ "Cloning… 4%|Clonando… 4 %":["Clonage… 4 %","Wird geklont… 4 %","A clonar… 4%","Clonazione… 4%","正在克隆… 4%","クローン中… 4%"],
+ "Cloning… 5%|Clonando… 5 %":["Clonage… 5 %","Wird geklont… 5 %","A clonar… 5%","Clonazione… 5%","正在克隆… 5%","クローン中… 5%"],
+ "Cloning… 6%|Clonando… 6 %":["Clonage… 6 %","Wird geklont… 6 %","A clonar… 6%","Clonazione… 6%","正在克隆… 6%","クローン中… 6%"],
+ "Cloning… 7%|Clonando… 7 %":["Clonage… 7 %","Wird geklont… 7 %","A clonar… 7%","Clonazione… 7%","正在克隆… 7%","クローン中… 7%"],
+ "Cloning… 8%|Clonando… 8 %":["Clonage… 8 %","Wird geklont… 8 %","A clonar… 8%","Clonazione… 8%","正在克隆… 8%","クローン中… 8%"],
+ "Cloning… 9%|Clonando… 9 %":["Clonage… 9 %","Wird geklont… 9 %","A clonar… 9%","Clonazione… 9%","正在克隆… 9%","クローン中… 9%"],
+ "Cloning… 10%|Clonando… 10 %":["Clonage… 10 %","Wird geklont… 10 %","A clonar… 10%","Clonazione… 10%","正在克隆… 10%","クローン中… 10%"],
+ "Cloning… 11%|Clonando… 11 %":["Clonage… 11 %","Wird geklont… 11 %","A clonar… 11%","Clonazione… 11%","正在克隆… 11%","クローン中… 11%"],
+ "Cloning… 12%|Clonando… 12 %":["Clonage… 12 %","Wird geklont… 12 %","A clonar… 12%","Clonazione… 12%","正在克隆… 12%","クローン中… 12%"],
+ "Cloning… 13%|Clonando… 13 %":["Clonage… 13 %","Wird geklont… 13 %","A clonar… 13%","Clonazione… 13%","正在克隆… 13%","クローン中… 13%"],
+ "Cloning… 14%|Clonando… 14 %":["Clonage… 14 %","Wird geklont… 14 %","A clonar… 14%","Clonazione… 14%","正在克隆… 14%","クローン中… 14%"],
+ "Cloning… 15%|Clonando… 15 %":["Clonage… 15 %","Wird geklont… 15 %","A clonar… 15%","Clonazione… 15%","正在克隆… 15%","クローン中… 15%"],
+ "Cloning… 16%|Clonando… 16 %":["Clonage… 16 %","Wird geklont… 16 %","A clonar… 16%","Clonazione… 16%","正在克隆… 16%","クローン中… 16%"],
+ "Cloning… 17%|Clonando… 17 %":["Clonage… 17 %","Wird geklont… 17 %","A clonar… 17%","Clonazione… 17%","正在克隆… 17%","クローン中… 17%"],
+ "Cloning… 18%|Clonando… 18 %":["Clonage… 18 %","Wird geklont… 18 %","A clonar… 18%","Clonazione… 18%","正在克隆… 18%","クローン中… 18%"],
+ "Cloning… 19%|Clonando… 19 %":["Clonage… 19 %","Wird geklont… 19 %","A clonar… 19%","Clonazione… 19%","正在克隆… 19%","クローン中… 19%"],
+ "Cloning… 21%|Clonando… 21 %":["Clonage… 21 %","Wird geklont… 21 %","A clonar… 21%","Clonazione… 21%","正在克隆… 21%","クローン中… 21%"],
+ "Cloning… 22%|Clonando… 22 %":["Clonage… 22 %","Wird geklont… 22 %","A clonar… 22%","Clonazione… 22%","正在克隆… 22%","クローン中… 22%"],
+ "Cloning… 23%|Clonando… 23 %":["Clonage… 23 %","Wird geklont… 23 %","A clonar… 23%","Clonazione… 23%","正在克隆… 23%","クローン中… 23%"],
+ "Cloning… 24%|Clonando… 24 %":["Clonage… 24 %","Wird geklont… 24 %","A clonar… 24%","Clonazione… 24%","正在克隆… 24%","クローン中… 24%"],
+ "Cloning… 25%|Clonando… 25 %":["Clonage… 25 %","Wird geklont… 25 %","A clonar… 25%","Clonazione… 25%","正在克隆… 25%","クローン中… 25%"],
+ "Cloning… 26%|Clonando… 26 %":["Clonage… 26 %","Wird geklont… 26 %","A clonar… 26%","Clonazione… 26%","正在克隆… 26%","クローン中… 26%"],
+ "Cloning… 27%|Clonando… 27 %":["Clonage… 27 %","Wird geklont… 27 %","A clonar… 27%","Clonazione… 27%","正在克隆… 27%","クローン中… 27%"],
+ "Cloning… 28%|Clonando… 28 %":["Clonage… 28 %","Wird geklont… 28 %","A clonar… 28%","Clonazione… 28%","正在克隆… 28%","クローン中… 28%"],
+ "Cloning… 29%|Clonando… 29 %":["Clonage… 29 %","Wird geklont… 29 %","A clonar… 29%","Clonazione… 29%","正在克隆… 29%","クローン中… 29%"],
+ "Cloning… 30%|Clonando… 30 %":["Clonage… 30 %","Wird geklont… 30 %","A clonar… 30%","Clonazione… 30%","正在克隆… 30%","クローン中… 30%"],
+ "Cloning… 31%|Clonando… 31 %":["Clonage… 31 %","Wird geklont… 31 %","A clonar… 31%","Clonazione… 31%","正在克隆… 31%","クローン中… 31%"],
+ "Cloning… 32%|Clonando… 32 %":["Clonage… 32 %","Wird geklont… 32 %","A clonar… 32%","Clonazione… 32%","正在克隆… 32%","クローン中… 32%"],
+ "Cloning… 33%|Clonando… 33 %":["Clonage… 33 %","Wird geklont… 33 %","A clonar… 33%","Clonazione… 33%","正在克隆… 33%","クローン中… 33%"],
+ "Cloning… 34%|Clonando… 34 %":["Clonage… 34 %","Wird geklont… 34 %","A clonar… 34%","Clonazione… 34%","正在克隆… 34%","クローン中… 34%"],
+ "Cloning… 35%|Clonando… 35 %":["Clonage… 35 %","Wird geklont… 35 %","A clonar… 35%","Clonazione… 35%","正在克隆… 35%","クローン中… 35%"],
+ "Cloning… 36%|Clonando… 36 %":["Clonage… 36 %","Wird geklont… 36 %","A clonar… 36%","Clonazione… 36%","正在克隆… 36%","クローン中… 36%"],
+ "Cloning… 37%|Clonando… 37 %":["Clonage… 37 %","Wird geklont… 37 %","A clonar… 37%","Clonazione… 37%","正在克隆… 37%","クローン中… 37%"],
+ "Cloning… 38%|Clonando… 38 %":["Clonage… 38 %","Wird geklont… 38 %","A clonar… 38%","Clonazione… 38%","正在克隆… 38%","クローン中… 38%"],
+ "Cloning… 39%|Clonando… 39 %":["Clonage… 39 %","Wird geklont… 39 %","A clonar… 39%","Clonazione… 39%","正在克隆… 39%","クローン中… 39%"],
+ "Cloning… 40%|Clonando… 40 %":["Clonage… 40 %","Wird geklont… 40 %","A clonar… 40%","Clonazione… 40%","正在克隆… 40%","クローン中… 40%"],
+ "Cloning… 41%|Clonando… 41 %":["Clonage… 41 %","Wird geklont… 41 %","A clonar… 41%","Clonazione… 41%","正在克隆… 41%","クローン中… 41%"],
+ "Cloning… 42%|Clonando… 42 %":["Clonage… 42 %","Wird geklont… 42 %","A clonar… 42%","Clonazione… 42%","正在克隆… 42%","クローン中… 42%"],
+ "Cloning… 43%|Clonando… 43 %":["Clonage… 43 %","Wird geklont… 43 %","A clonar… 43%","Clonazione… 43%","正在克隆… 43%","クローン中… 43%"],
+ "Cloning… 44%|Clonando… 44 %":["Clonage… 44 %","Wird geklont… 44 %","A clonar… 44%","Clonazione… 44%","正在克隆… 44%","クローン中… 44%"],
+ "Cloning… 46%|Clonando… 46 %":["Clonage… 46 %","Wird geklont… 46 %","A clonar… 46%","Clonazione… 46%","正在克隆… 46%","クローン中… 46%"],
+ "Cloning… 47%|Clonando… 47 %":["Clonage… 47 %","Wird geklont… 47 %","A clonar… 47%","Clonazione… 47%","正在克隆… 47%","クローン中… 47%"],
+ "Cloning… 48%|Clonando… 48 %":["Clonage… 48 %","Wird geklont… 48 %","A clonar… 48%","Clonazione… 48%","正在克隆… 48%","クローン中… 48%"],
+ "Cloning… 49%|Clonando… 49 %":["Clonage… 49 %","Wird geklont… 49 %","A clonar… 49%","Clonazione… 49%","正在克隆… 49%","クローン中… 49%"],
+ "Cloning… 50%|Clonando… 50 %":["Clonage… 50 %","Wird geklont… 50 %","A clonar… 50%","Clonazione… 50%","正在克隆… 50%","クローン中… 50%"],
+ "Cloning… 51%|Clonando… 51 %":["Clonage… 51 %","Wird geklont… 51 %","A clonar… 51%","Clonazione… 51%","正在克隆… 51%","クローン中… 51%"],
+ "Cloning… 52%|Clonando… 52 %":["Clonage… 52 %","Wird geklont… 52 %","A clonar… 52%","Clonazione… 52%","正在克隆… 52%","クローン中… 52%"],
+ "Cloning… 53%|Clonando… 53 %":["Clonage… 53 %","Wird geklont… 53 %","A clonar… 53%","Clonazione… 53%","正在克隆… 53%","クローン中… 53%"],
+ "Cloning… 54%|Clonando… 54 %":["Clonage… 54 %","Wird geklont… 54 %","A clonar… 54%","Clonazione… 54%","正在克隆… 54%","クローン中… 54%"],
+ "Cloning… 55%|Clonando… 55 %":["Clonage… 55 %","Wird geklont… 55 %","A clonar… 55%","Clonazione… 55%","正在克隆… 55%","クローン中… 55%"],
+ "Cloning… 56%|Clonando… 56 %":["Clonage… 56 %","Wird geklont… 56 %","A clonar… 56%","Clonazione… 56%","正在克隆… 56%","クローン中… 56%"],
+ "Cloning… 57%|Clonando… 57 %":["Clonage… 57 %","Wird geklont… 57 %","A clonar… 57%","Clonazione… 57%","正在克隆… 57%","クローン中… 57%"],
+ "Cloning… 58%|Clonando… 58 %":["Clonage… 58 %","Wird geklont… 58 %","A clonar… 58%","Clonazione… 58%","正在克隆… 58%","クローン中… 58%"],
+ "Cloning… 59%|Clonando… 59 %":["Clonage… 59 %","Wird geklont… 59 %","A clonar… 59%","Clonazione… 59%","正在克隆… 59%","クローン中… 59%"],
+ "Cloning… 60%|Clonando… 60 %":["Clonage… 60 %","Wird geklont… 60 %","A clonar… 60%","Clonazione… 60%","正在克隆… 60%","クローン中… 60%"],
+ "Cloning… 61%|Clonando… 61 %":["Clonage… 61 %","Wird geklont… 61 %","A clonar… 61%","Clonazione… 61%","正在克隆… 61%","クローン中… 61%"],
+ "Cloning… 62%|Clonando… 62 %":["Clonage… 62 %","Wird geklont… 62 %","A clonar… 62%","Clonazione… 62%","正在克隆… 62%","クローン中… 62%"],
+ "Cloning… 63%|Clonando… 63 %":["Clonage… 63 %","Wird geklont… 63 %","A clonar… 63%","Clonazione… 63%","正在克隆… 63%","クローン中… 63%"],
+ "Cloning… 64%|Clonando… 64 %":["Clonage… 64 %","Wird geklont… 64 %","A clonar… 64%","Clonazione… 64%","正在克隆… 64%","クローン中… 64%"],
+ "Cloning… 65%|Clonando… 65 %":["Clonage… 65 %","Wird geklont… 65 %","A clonar… 65%","Clonazione… 65%","正在克隆… 65%","クローン中… 65%"],
+ "Cloning… 66%|Clonando… 66 %":["Clonage… 66 %","Wird geklont… 66 %","A clonar… 66%","Clonazione… 66%","正在克隆… 66%","クローン中… 66%"],
+ "Cloning… 67%|Clonando… 67 %":["Clonage… 67 %","Wird geklont… 67 %","A clonar… 67%","Clonazione… 67%","正在克隆… 67%","クローン中… 67%"],
+ "Cloning… 68%|Clonando… 68 %":["Clonage… 68 %","Wird geklont… 68 %","A clonar… 68%","Clonazione… 68%","正在克隆… 68%","クローン中… 68%"],
+ "Cloning… 70%|Clonando… 70 %":["Clonage… 70 %","Wird geklont… 70 %","A clonar… 70%","Clonazione… 70%","正在克隆… 70%","クローン中… 70%"],
+ "Cloning… 71%|Clonando… 71 %":["Clonage… 71 %","Wird geklont… 71 %","A clonar… 71%","Clonazione… 71%","正在克隆… 71%","クローン中… 71%"],
+ "Cloning… 72%|Clonando… 72 %":["Clonage… 72 %","Wird geklont… 72 %","A clonar… 72%","Clonazione… 72%","正在克隆… 72%","クローン中… 72%"],
+ "Cloning… 73%|Clonando… 73 %":["Clonage… 73 %","Wird geklont… 73 %","A clonar… 73%","Clonazione… 73%","正在克隆… 73%","クローン中… 73%"],
+ "Cloning… 74%|Clonando… 74 %":["Clonage… 74 %","Wird geklont… 74 %","A clonar… 74%","Clonazione… 74%","正在克隆… 74%","クローン中… 74%"],
+ "Cloning… 75%|Clonando… 75 %":["Clonage… 75 %","Wird geklont… 75 %","A clonar… 75%","Clonazione… 75%","正在克隆… 75%","クローン中… 75%"],
+ "Cloning… 76%|Clonando… 76 %":["Clonage… 76 %","Wird geklont… 76 %","A clonar… 76%","Clonazione… 76%","正在克隆… 76%","クローン中… 76%"],
+ "Cloning… 77%|Clonando… 77 %":["Clonage… 77 %","Wird geklont… 77 %","A clonar… 77%","Clonazione… 77%","正在克隆… 77%","クローン中… 77%"],
+ "Cloning… 78%|Clonando… 78 %":["Clonage… 78 %","Wird geklont… 78 %","A clonar… 78%","Clonazione… 78%","正在克隆… 78%","クローン中… 78%"],
+ "Cloning… 79%|Clonando… 79 %":["Clonage… 79 %","Wird geklont… 79 %","A clonar… 79%","Clonazione… 79%","正在克隆… 79%","クローン中… 79%"],
+ "Cloning… 80%|Clonando… 80 %":["Clonage… 80 %","Wird geklont… 80 %","A clonar… 80%","Clonazione… 80%","正在克隆… 80%","クローン中… 80%"],
+ "Cloning… 81%|Clonando… 81 %":["Clonage… 81 %","Wird geklont… 81 %","A clonar… 81%","Clonazione… 81%","正在克隆… 81%","クローン中… 81%"],
+ "Cloning… 82%|Clonando… 82 %":["Clonage… 82 %","Wird geklont… 82 %","A clonar… 82%","Clonazione… 82%","正在克隆… 82%","クローン中… 82%"],
+ "Cloning… 83%|Clonando… 83 %":["Clonage… 83 %","Wird geklont… 83 %","A clonar… 83%","Clonazione… 83%","正在克隆… 83%","クローン中… 83%"],
+ "Cloning… 84%|Clonando… 84 %":["Clonage… 84 %","Wird geklont… 84 %","A clonar… 84%","Clonazione… 84%","正在克隆… 84%","クローン中… 84%"],
+ "Cloning… 85%|Clonando… 85 %":["Clonage… 85 %","Wird geklont… 85 %","A clonar… 85%","Clonazione… 85%","正在克隆… 85%","クローン中… 85%"],
+ "Cloning… 87%|Clonando… 87 %":["Clonage… 87 %","Wird geklont… 87 %","A clonar… 87%","Clonazione… 87%","正在克隆… 87%","クローン中… 87%"],
+ "Cloning… 88%|Clonando… 88 %":["Clonage… 88 %","Wird geklont… 88 %","A clonar… 88%","Clonazione… 88%","正在克隆… 88%","クローン中… 88%"],
+ "Cloning… 89%|Clonando… 89 %":["Clonage… 89 %","Wird geklont… 89 %","A clonar… 89%","Clonazione… 89%","正在克隆… 89%","クローン中… 89%"],
+ "Cloning… 90%|Clonando… 90 %":["Clonage… 90 %","Wird geklont… 90 %","A clonar… 90%","Clonazione… 90%","正在克隆… 90%","クローン中… 90%"],
+ "Cloning… 91%|Clonando… 91 %":["Clonage… 91 %","Wird geklont… 91 %","A clonar… 91%","Clonazione… 91%","正在克隆… 91%","クローン中… 91%"],
+ "Cloning… 92%|Clonando… 92 %":["Clonage… 92 %","Wird geklont… 92 %","A clonar… 92%","Clonazione… 92%","正在克隆… 92%","クローン中… 92%"],
+ "Cloning… 93%|Clonando… 93 %":["Clonage… 93 %","Wird geklont… 93 %","A clonar… 93%","Clonazione… 93%","正在克隆… 93%","クローン中… 93%"],
+ "Cloning… 94%|Clonando… 94 %":["Clonage… 94 %","Wird geklont… 94 %","A clonar… 94%","Clonazione… 94%","正在克隆… 94%","クローン中… 94%"],
+ "Cloning… 95%|Clonando… 95 %":["Clonage… 95 %","Wird geklont… 95 %","A clonar… 95%","Clonazione… 95%","正在克隆… 95%","クローン中… 95%"],
+ "Cloning… 96%|Clonando… 96 %":["Clonage… 96 %","Wird geklont… 96 %","A clonar… 96%","Clonazione… 96%","正在克隆… 96%","クローン中… 96%"],
+ "Cloning… 97%|Clonando… 97 %":["Clonage… 97 %","Wird geklont… 97 %","A clonar… 97%","Clonazione… 97%","正在克隆… 97%","クローン中… 97%"],
+ "Cloning… 98%|Clonando… 98 %":["Clonage… 98 %","Wird geklont… 98 %","A clonar… 98%","Clonazione… 98%","正在克隆… 98%","クローン中… 98%"],
+ "Cloning… 100%|Clonando… 100 %":["Clonage… 100 %","Wird geklont… 100 %","A clonar… 100%","Clonazione… 100%","正在克隆… 100%","クローン中… 100%"]},
  TRI=['fr','de','pt','it','zh','ja'].indexOf(LANG);
 const T=(en,es)=>{if(ES)return es;const r=TRI<0?null:TR[en+'|'+es];return r?r[TRI]:en};
 document.documentElement.lang=LANG;
@@ -147,9 +396,10 @@ const FONTS=new Map();
 function font(wt,sz,f){const k=wt*1000+sz;let m=FONTS.get(f);if(!m){m=new Map();FONTS.set(f,m)}let s=m.get(k);if(!s){s=`${wt} ${sz}px ${f}`;m.set(k,s)}return s}
 function tx(s,x,y,sz,wt,f,c,al){g.font=font(wt,sz,f);g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='middle';g.fillText(s,x,y)}
 function mw(s,sz,wt,f){g.font=font(wt,sz,f);return g.measureText(s).width}
-const WRAPS=new Map();
+const WRAPS=new Map(),CJKL=LANG==='zh'||LANG==='ja';
+const USD=v=>new Intl.NumberFormat(LANG,{style:'currency',currency:'USD'}).format(v);
 function wrap(s,sz,wt,f,maxW){const k=s+'|'+sz+'|'+wt+'|'+f+'|'+maxW;let r=WRAPS.get(k);if(r)return r;g.font=font(wt,sz,f);r=[];
- for(const para of s.split('\n')){let line='';for(const w0 of para.split(/ |(?=\u200b)/)){const z=w0[0]==='\u200b',w=z?w0.slice(1):w0,t2=line?line+(z?'':' ')+w:w;if(g.measureText(t2).width>maxW&&line){r.push(line);line=w}else line=t2}r.push(line)}WRAPS.set(k,r);return r}
+ for(const para of s.split('\n')){let line='';for(const w0 of (CJKL&&!para.includes('\u200b')?para.replace(/([\u3005-\u30ff\u3400-\u9fff\uff10-\uff9f、。，：；！？）」』”・])(?=[^ 、。，．：；！？）」』”・ーぁぃぅぇぉっゃゅょァィゥェォッャュョ…])|([a-zA-Z0-9.#)])(?=[\u3005-\u30ff\u3400-\u9fff])/g,'$1$2\u200b'):para).split(/ |(?=\u200b)/)){const z=w0[0]==='\u200b',w=z?w0.slice(1):w0,t2=line?line+(z?'':' ')+w:w;if(g.measureText(t2).width>maxW&&line){r.push(line);line=w}else line=t2}r.push(line)}WRAPS.set(k,r);return r}
 function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
 function fillRR(x,y,w,h,r,c){rr(x,y,w,h,r);g.fillStyle=c;g.fill()}
 function strokeRR(x,y,w,h,r,c,lw=1){rr(x+lw/2,y+lw/2,w-lw,h-lw,r);g.strokeStyle=c;g.lineWidth=lw;g.stroke()}
@@ -213,7 +463,8 @@ Object.assign(PATHS,{
  circleDashed:'M10.1 2.18a9.93 9.93 0 0 1 3.8 0 M17.6 3.71a9.95 9.95 0 0 1 2.69 2.7 M21.82 10.1a9.93 9.93 0 0 1 0 3.8 M20.29 17.6a9.95 9.95 0 0 1-2.7 2.69 M13.9 21.82a9.94 9.94 0 0 1-3.8 0 M6.4 20.29a9.95 9.95 0 0 1-2.69-2.7 M2.18 13.9a9.93 9.93 0 0 1 0-3.8 M3.71 6.4a9.95 9.95 0 0 1 2.7-2.69',
  alert:'M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3 M12 9v4 M12 17h.01'});
 /* compact mission ages (common.json "age"): en now · 5m · 1d; es ahora · 5 min · 1 d */
-const AGE=(n,u)=>{if(u==='now')return T('now','ahora');return ES?`${n} ${({m:'min',h:'h',d:'d',w:'sem',mo:'mes',y:'a'})[u]}`:`${n}${u}`};
+/* the app's own short ages (common:age) */
+const AGE=(n,u)=>({"en": ["now", "{{count}}m", "{{count}}h", "{{count}}d", "{{count}}w"], "es": ["ahora", "{{count}} min", "{{count}} h", "{{count}} d", "{{count}} sem"], "fr": ["maint.", "{{count}} min", "{{count}} h", "{{count}} j", "{{count}} sem."], "de": ["jetzt", "{{count}} Min.", "{{count}} Std.", "{{count}} T.", "{{count}} Wo."], "pt": ["agora", "{{count}} min", "{{count}} h", "{{count}} d", "{{count}} sem"], "it": ["ora", "{{count}} min", "{{count}} h", "{{count}} g", "{{count}} sett."], "zh": ["刚刚", "{{count}}分钟", "{{count}}小时", "{{count}}天", "{{count}}周"], "ja": ["今", "{{count}}分", "{{count}}時間", "{{count}}日", "{{count}}週"]}[LANG])[['now','m','h','d','w'].indexOf(u)].replace('{{count}}',n);
 /* ---------- the story's text ---------- */
 const DAY=T('Wed','mié');
 const MISSION_OLD=T('Invoice dates off by a day','Fechas de factura con un día de desfase');
@@ -243,7 +494,7 @@ const BP={name:'tz-fixtures',core:T('Import a zone or a DST change, call billing
 /* the app's own labels (client/src/locales/en|es: setup, agent, builder, nav) */
 const L={
  newMission:T('New mission','Nueva misión'),mission:T('Mission','Misión'),board:T('Board','Tablero'),search:T('Search','Buscar'),workspace:T('Workspace','Espacio de trabajo'),
- loops:'Loops',plugins:'Plugins',projects:T('Projects','Proyectos'),addProject:T('Add project','Añadir proyecto'),unassigned:T('Unassigned missions','Misiones sin asignar'),
+ loops:'Loops',plugins:T('Plugins','Plugins'),projects:T('Projects','Proyectos'),addProject:T('Add project','Añadir proyecto'),unassigned:T('Unassigned missions','Misiones sin asignar'),
  placeholder:T("What's the mission?",'¿Cuál es la misión?'),reply:T('Reply, or @ to reference…','Responde, o usa @ para referenciar…'),high:T('High','Alto'),medium:T('Medium','Medio'),
  shipNext:T('What should ship next in invoicing?','¿Qué debería salir a continuación en invoicing?'),
  /* Add project ▸ chooser (setup.json) */
@@ -260,7 +511,7 @@ const L={
  bTitle:T('Project Builder','Constructor de proyectos'),bEmpty:T('Describe your app idea','Describe tu idea de app'),
  bEmptyHint:T('One or two sentences are enough — the Builder will interview you briefly and propose a full blueprint. You can also ask it to decide everything for you.','Con una o dos frases basta — el Constructor te entrevistará brevemente y propondrá un blueprint completo. También puedes pedirle que lo decida todo por ti.'),
  bSurprise:T('Surprise me','Sorpréndeme'),bPh:T('An app that…','Una app que…'),bModel:T('Model','Modelo'),
- bPanel:'Blueprint',bProduct:T('Product','Producto'),bCore:T('Core flow','Flujo principal'),bPlatform:T('Platform','Plataforma'),bStack:'Stack',bMilestones:T('Milestones','Hitos'),
+ bPanel:T('Blueprint','Blueprint'),bProduct:T('Product','Producto'),bCore:T('Core flow','Flujo principal'),bPlatform:T('Platform','Plataforma'),bStack:T('Stack','Stack'),bMilestones:T('Milestones','Hitos'),
  bMilestonesV:T('2 planned','2 planificados'),bAssumptions:T('Assumptions','Suposiciones'),bSpecs:n=>T(`Milestone 1 specs (${n})`,`Specs del Hito 1 (${n})`),bLater:T('Later milestones','Hitos posteriores'),
  bComplete:T('Complete','Completas'),bInProgress:T('In progress','En curso'),bCriteria:T('6 acceptance criteria','6 criterios de aceptación'),bWriting:T('writing…','escribiendo…'),
  rBlueprint:T('Blueprint approved','Blueprint aprobado'),rSpecs:T('Milestone-1 specs generated','Specs del Hito 1 generadas'),rAudit:T('Quality audit','Auditoría de calidad'),
@@ -465,7 +716,7 @@ const scrimA=a=>{g.fillStyle=`rgba(0,0,0,${0.62*a})`;g.fillRect(0,0,AW,AH)};
 
 /* ---------- Add project ▸ the chooser (AddProjectDialog, step "choose"), measured on the real client ---------- */
 function chooser(t,a,hov){scrimA(a);if(a<=0)return;g.save();g.globalAlpha=a;const s=0.985+0.015*a;g.translate(590,388);g.scale(s,s);g.translate(-590,-388);
- const x=334,y=200,w=512,h=376;g.save();g.shadowColor='rgba(0,0,0,0.5)';g.shadowBlur=40;g.shadowOffsetY=16;fillRR(x,y,w,h,16,A.card);g.restore();strokeRR(x,y,w,h,16,A.border);
+ const e1=(Math.max(2,wrap(L.apMissionD,12,400,APP,404).length)-2)*16,e2=(Math.max(3,wrap(L.apNewD,12,400,APP,180).length,wrap(L.apExistingD,12,400,APP,180).length)-3)*16;g.translate(0,-(e1+e2)/2);const x=334,y=200,w=512,h=376+e1+e2;g.save();g.shadowColor='rgba(0,0,0,0.5)';g.shadowBlur=40;g.shadowOffsetY=16;fillRR(x,y,w,h,16,A.card);g.restore();strokeRR(x,y,w,h,16,A.border);
  ico('folderOpen',355,220,16,A.fg,2);tx(L.apTitle,383,228,16,600,APP,A.fg);ico('x',810,220,14,A.mfg,2);
  const dl=wrap(L.apDesc,13,400,APP,410);dl.forEach((l,i)=>tx(l,383,253+i*21,13,400,APP,A.mfg));hline(x,302,w,'rgba(255,255,255,0.036)');
  const card=(cx,cy,cw,ch,k,icon,title,desc,dw)=>{const on=hov===k;rr(cx,cy,cw,ch,8);g.fillStyle=k==='mission'?(on?'rgba(237,237,237,0.06)':'rgba(237,237,237,0.03)'):(on?'rgba(237,237,237,0.03)':'transparent');g.fill();
@@ -473,9 +724,9 @@ function chooser(t,a,hov){scrimA(a);if(a<=0)return;g.save();g.globalAlpha=a;cons
   if(k==='mission'){ico(icon,372,336,20,A.fg,1.8);tx(title,404,345,14,500,APP,A.fg);wrap(desc,12,400,APP,dw).forEach((l,i)=>tx(l,404,366+i*16,12,400,APP,A.mfg))}
   else{ico(icon,cx+16,cy+17,20,on?A.fg:A.mfg,1.8);tx(title,cx+17,cy+54,14,500,APP,A.fg);wrap(desc,12,400,APP,dw).forEach((l,i)=>tx(l,cx+17,cy+79+i*16,12,400,APP,A.mfg))}
   return [cx+cw/2,cy+ch/2]};
- const c={};c.mission=card(355,319,469,88,'mission','msgs',L.apMission,L.apMissionD,404);
- c.existing=card(355,421,228,136,'existing','folderGit2',L.apExisting,L.apExistingD,180);
- c.new=card(596,421,228,136,'new','sparkles',L.apNew,L.apNewD,180);
+ const c={};c.mission=card(355,319,469,88+e1,'mission','msgs',L.apMission,L.apMissionD,404);
+ c.existing=card(355,421+e1,228,136+e2,'existing','folderGit2',L.apExisting,L.apExistingD,180);
+ c.new=card(596,421+e1,228,136+e2,'new','sparkles',L.apNew,L.apNewD,180);
  g.restore();return c}
 const CH_POS={mission:[590,363],existing:[469,489],new:[710,489]};
 
@@ -559,11 +810,12 @@ function builderComposer(t,x,y,w,h,o){
  else{tx(L.bPh,ix+12,iy+18,14,400,APP,'#7d7d7d');if(o.focus)caret(ix+10,iy+18,t,false)}
  g.strokeStyle=A.mfg;g.lineWidth=1.2;g.beginPath();g.moveTo(ix+iw-60,iy+ih-8);g.lineTo(ix+iw-48,iy+ih-20);g.moveTo(ix+iw-55,iy+ih-8);g.lineTo(ix+iw-48,iy+ih-15);g.stroke();
  fillRR(ix+iw-40,iy+ih-35,27,27,6,o.text?'#5a5a5a':'#3d3d3d');ico('send',ix+iw-34,iy+ih-29,15,o.text?A.fg:'#a3a3a3',2)}
-function decisionCard(x,y,kind,hot){const W=512,h=kind==='approve'?158:138;rr(x,y,W,h,12);g.fillStyle=A.card;g.fill();g.save();rr(x,y,W,h,12);g.clip();g.fillStyle='rgba(43,43,43,0.55)';g.fillRect(x,y,W,33);g.restore();strokeRR(x,y,W,h,12,'rgba(255,255,255,0.09)');hline(x,y+33,W,'rgba(255,255,255,0.054)');
+const decW=kind=>419-mw(kind==='approve'?L.dApproveC:L.bSurprise,11,500,APP)-38,decH=kind=>Math.max(118,79+wrap(kind==='approve'?L.dApproveD:L.dSurpriseD,12,400,APP,decW(kind)).length*19.7);
+function decisionCard(x,y,kind,hot){const W=512,h=decH(kind);rr(x,y,W,h,12);g.fillStyle=A.card;g.fill();g.save();rr(x,y,W,h,12);g.clip();g.fillStyle='rgba(43,43,43,0.55)';g.fillRect(x,y,W,33);g.restore();strokeRR(x,y,W,h,12,'rgba(255,255,255,0.09)');hline(x,y+33,W,'rgba(255,255,255,0.054)');
  const lab=kind==='approve'?L.dApproveL:L.dSurpriseL,hint=kind==='approve'?L.dApproveH:L.dSurpriseH,title=kind==='approve'?L.dApproveT:L.bSurprise,desc=kind==='approve'?L.dApproveD:L.dSurpriseD,cta=kind==='approve'?L.dApproveC:L.bSurprise;
  ico('sparkles',x+15,y+11,12,A.fg,2);tx(lab,x+33,y+16.5,12,600,APP,A.fg);tx(hint,x+W-15,y+16.5,11,400,APP,A.mfg,'right');
  dot(x+33,y+h/2+17,18,A.muted);ico(kind==='approve'?'rocket':'wand',x+25,y+h/2+9,16,A.fg,2);
- tx(title,x+65,y+56,13,600,APP,A.fg);wrap(desc,12,400,APP,kind==='approve'?245:315).forEach((l,i)=>tx(l,x+65,y+77+i*19.5,12,400,APP,A.mfg));
+ tx(title,x+65,y+56,13,600,APP,A.fg);wrap(desc,12,400,APP,decW(kind)).forEach((l,i)=>tx(l,x+65,y+77+i*19.5,12,400,APP,A.mfg));
  const cw=mw(cta,11,500,APP)+38,cx=x+W-16-cw,cy=y+h/2+17;rr(cx,cy-12,cw,24,12);g.fillStyle=hot?'#4a4a4a':'#3a3a3a';g.fill();tx(cta,cx+12,cy+.5,11,500,APP,A.fg);ico('arrowRight',cx+cw-22,cy-6,12,A.fg,2);return {h,cta:[cx+cw/2,cy]}}
 function settledCard(xr,y){const W=511,x=xr-W,h=98;rr(x,y,W,h,12);g.fillStyle=tone('success',0.06);g.fill();strokeRR(x,y,W,h,12,tone('success',0.35));hline(x,y+32,W,tone('success',0.2));
  ico('check',x+15,y+10,12,A.success,2.4);tx(L.dSettled,x+32,y+16.5,12,600,APP,A.success);tx('10:44',x+W-15,y+16.5,11,400,APP,A.mfg,'right');
@@ -587,28 +839,28 @@ function bpState(t){/* what the Builder has decided, over time */
  return {dims,nd:dims.filter(Boolean).length,assume:t>=TM.bplan+0.15,nSpecs,gen:t>=TM.gen0&&t<TM.bdone,audit:t>=TM.audit&&t<TM.auditDone,ready:t>=TM.auditDone}}
 function blueprintPanel(t,o){const st=bpState(t),x0=917,chat=t<TM.commitIn;g.fillStyle=A.deep;g.fillRect(x0,0,AW-x0,AH);g.fillStyle=A.border;g.fillRect(x0,0,1,AH);
  tx(L.bPanel,933,59,12,600,APP,A.fg);
- const coreH=st.dims[1]?44:29,rows=[[L.bProduct,BP.name,29],[L.bCore,BP.core,coreH],[L.bPlatform,BP.platform,29],[L.bStack,BP.stack,29],[L.bMilestones,L.bMilestonesV,29]];
+ const coreH=st.dims[1]&&L.bCore.includes(' ')?44:29,rows=[[L.bProduct,BP.name,29],[L.bCore,BP.core,coreH],[L.bPlatform,BP.platform,29],[L.bStack,BP.stack,29],[L.bMilestones,L.bMilestonesV,29]];
  let y=74;rows.forEach(([l,v,h],i)=>{dimRow(y,l,v,st.dims[i],h);y+=h+5});
  /* readiness block at the bottom */
  const s1=st.nd===5?'done':'pending',s2=st.ready?'done':st.gen||st.audit?'writing':'pending',s3=st.ready?'done':st.gen||st.audit?'writing':'pending';
  const hint=st.nd<5?L.rHintDims(st.nd):st.ready?null:(st.gen||st.audit)?L.rHintWriting:L.rHintSpecs,hl=hint?wrap(hint,11,400,APP,226):[];
- const two=st.ready||st.gen||st.audit;/* the specs row wraps when its detail is long */
+ const sd=st.ready?L.rSpecsDone:(st.gen||st.audit)?L.rSpecsWriting(st.nSpecs,st.nSpecs):L.rSpecsPending,two=mw(L.rSpecs,11,500,APP)+8+mw(sd,11,400,APP)>216;/* the specs row wraps when its detail is long */
  const btnTop=AH-STB-13-(hl.length?hl.length*16+10:0)-27;let ry=btnTop-18-20-(two?36:20);
  const clipBottom=chat?ry-26:AH-STB-4;
  /* the scrolling middle: assumptions, later milestones or the M1 specs */
  g.save();g.beginPath();g.rect(x0+1,y,AW-x0,clipBottom-y);g.clip();
  if(st.assume){g.globalAlpha=eOut(P(t,TM.bplan+0.15,TM.bplan+0.45));tx(L.bAssumptions,933,y+12,12,600,APP,A.fg);tx('·  '+BP.assumption,936,y+34,11,400,APP,A.mfg);y+=56;
   if(st.nSpecs===0&&!st.gen){tx(L.bLater,933,y+12,12,600,APP,A.fg);rr(933,y+26,230,24,6);g.fillStyle='rgba(33,33,33,0.6)';g.fill();strokeRR(933,y+26,230,24,6,'rgba(255,255,255,0.045)');{let v=BP.later;while(mw(v,11,500,APP)>206&&v.length>4)v=v.slice(0,-2);if(v!==BP.later)v=v.trimEnd()+'…';tx(v,944,y+38.5,11,500,APP,A.fg)}}
-  else{ico('layers',933,y+5,13,A.fg,2);tx(L.bSpecs(st.nSpecs),951,y+12,12,600,APP,A.fg);const done=st.ready;statePill(1163,y+12,done?L.bComplete:L.bInProgress,done?'success':'warning');
+  else{ico('layers',933,y+5,13,A.fg,2);tx(L.bSpecs(st.nSpecs),951,y+12,12,600,APP,A.fg);const done=st.ready;{const lab=done?L.bComplete:L.bInProgress,k=done?'success':'warning',w=mw(lab,11,500,APP)+(CJKL?11:14);rr(1163-w,y+2.5,w,19,10);g.fillStyle=tone(k,0.1);g.fill();strokeRR(1163-w,y+2.5,w,19,10,tone(k,0.35));tx(lab,1163-w+(CJKL?5.5:7),y+12.5,11,500,APP,tone(k,1))}
    const sc=o.specScroll||0;let sy=y+29-sc;for(let i=0;i<st.nSpecs;i++){sy+=specCardB(sy,BP.specs[i],eOut(P(t,TM.specsAt[i],TM.specsAt[i]+0.3)))+7}}
   g.globalAlpha=1}
  g.restore();
  if(!chat)return {create:[1048,btnTop+13.5]};
  hline(x0+1,ry-18,AW-x0,'rgba(255,255,255,0.054)');
  const row=(s,label,detail,two)=>{const c=s==='writing'?A.info:A.fg;if(s==='done')ico('check',929,ry-6,12,A.success,2.4);else if(s==='writing')dot(935,ry,3.5,A.info);else ico('circleDashed',929,ry-6,12,A.mfg,2);
-  if(two){const [a,...b]=wrap(label,11,500,APP,100);tx(a,951,ry,11,500,APP,c);tx(b.join(' '),951,ry+16,11,500,APP,c)}else tx(label,951,ry,11,500,APP,c);
-  let d=detail;while(mw(d,11,400,APP)>(two?78:95)&&d.length>3)d=d.slice(0,-2);if(d!==detail)d=d.trimEnd()+'…';tx(d,1167,ry,11,400,APP,A.mfg,'right');ry+=two?36:20};
- row(s1,L.rBlueprint,L.rDims(st.nd),false);row(s2,L.rSpecs,st.ready?L.rSpecsDone:(st.gen||st.audit)?L.rSpecsWriting(st.nSpecs,st.nSpecs):L.rSpecsPending,two);row(s3,L.rAudit,st.ready?L.rAuditDone:(st.gen||st.audit)?L.rAuditWriting:L.rAuditPending,false);
+  if(two){const [a,...b]=wrap(label,11,500,APP,Math.max(100,208-Math.min(78,mw(detail,11,400,APP))));tx(a,951,ry,11,500,APP,c);tx(b.join(' '),951,ry+16,11,500,APP,c)}else tx(label,951,ry,11,500,APP,c);
+  let d=detail;while(mw(d,11,400,APP)>(two?78:Math.min(95,208-mw(label,11,500,APP)))&&d.length>3)d=d.slice(0,-2);if(d!==detail)d=d.trimEnd()+'…';tx(d,1167,ry,11,400,APP,A.mfg,'right');ry+=two?36:20};
+ row(s1,L.rBlueprint,L.rDims(st.nd),false);row(s2,L.rSpecs,sd,two);row(s3,L.rAudit,st.ready?L.rAuditDone:(st.gen||st.audit)?L.rAuditWriting:L.rAuditPending,false);
  const hot=o.createHot&&st.ready;fillRR(929,btnTop,238,27,6,st.ready?(hot?'#ffffff':A.primary):'rgba(237,237,237,0.45)');const bl=L.createSpecs,bw=mw(bl,12,500,APP)+20;ico('rocket',1048-bw/2,btnTop+7,13,A.bg,2);tx(bl,1048-bw/2+19,btnTop+14,12,500,APP,A.bg);
  hl.forEach((l,i)=>tx(l,1048,btnTop+42+i*16,11,400,APP,A.mfg,'center'));
  return {create:[1048,btnTop+13.5]}}
@@ -620,9 +872,9 @@ function builderChat(t,colX,colW){const items=[],bw=colW*0.85-30;let prev=null;
  const agent=(s,ts,at)=>{const y=next('agent'),n=wrap(s,13,400,APP,Math.min(colW-10,569)).length;prev={kind:'agent',y,n,s,tsl:ts,at,ts:y+(n-1)*21+26};items.push(prev)};
  const card=(kind,h,at)=>{const y=next('card');prev={kind,y,h,at,bottom:y+h};items.push(prev)};
  bub(IDEA,'10:42',TM.sendIdea);
- if(t>=TM.bq){agent(BQ,'10:42',TM.bq);if(t<TM.sendAns)card('surprise',138,TM.bq+0.25)}
+ if(t>=TM.bq){agent(BQ,'10:42',TM.bq);if(t<TM.sendAns)card('surprise',decH('surprise'),TM.bq+0.25)}
  if(t>=TM.sendAns){if(prev.kind==='surprise')prev=items[items.length-2];bub(BANS,'10:43',TM.sendAns)}
- if(t>=TM.bplan){agent(BPLAN,'10:44',TM.bplan);if(t<TM.approveClick+0.05)card('approve',158,TM.bplan+0.3);else{card('settled',98,TM.approveClick+0.05);if(t<TM.bdone)card('gen',51,TM.gen0)}}
+ if(t>=TM.bplan){agent(BPLAN,'10:44',TM.bplan);if(t<TM.approveClick+0.05)card('approve',decH('approve'),TM.bplan+0.3);else{card('settled',98,TM.approveClick+0.05);if(t<TM.bdone)card('gen',51,TM.gen0)}}
  if(t>=TM.bdone)agent(BDONE,'10:48',TM.bdone);
  const last=items[items.length-1];return {items:items.filter(i=>!(i.kind==='surprise'&&t>=TM.sendAns)),bottom:last.kind==='agent'||last.kind==='bubble'?last.ts+12:last.bottom}}
 function drawChat(t,colX,colW,items,sc){const xr=colX+colW,bw=colW*0.85-30;
@@ -630,7 +882,7 @@ function drawChat(t,colX,colW,items,sc){const xr=colX+colW,bw=colW*0.85-30;
   if(it.kind==='bubble')bubbleR(it.s,xr,y,bw,it.tsl);
   else if(it.kind==='agent'){agentText(it.s,colX,y,colW-10);tx(it.tsl,colX+32,it.ts-sc,12,400,APP,A.mfg)}
   else if(it.kind==='surprise')decisionCard(colX,y,'surprise',false);
-  else if(it.kind==='approve'){const hot=Math.abs(CUR_V.y-(y+96))<14&&CUR_V.x>colX+300;const r=decisionCard(colX,y,'approve',hot);BCm.approve=[vx(r.cta[0]),vy(r.cta[1])]}
+  else if(it.kind==='approve'){const hot=Math.abs(CUR_V.y-(y+it.h/2+17))<14&&CUR_V.x>colX+300;const r=decisionCard(colX,y,'approve',hot);BCm.approve=[vx(r.cta[0]),vy(r.cta[1])]}
   else if(it.kind==='settled')settledCard(xr,y);
   else if(it.kind==='gen'){const st=bpState(t),au=t>=TM.audit,k=Math.min(3,Math.floor(st.nSpecs/2)+1);genChip(t,colX,y,au?L.gAudit:L.gDetails(k*2-1,Math.min(5,k*2)),L.gTurn(au?4:k,4),au?1:(st.nSpecs+0.5)/5)}
   g.globalAlpha=1}}
@@ -670,7 +922,7 @@ function sBuild(t){CUR_V.x=(CUR.x-WX)/S;CUR_V.y=(CUR.y-WY)/S;const pw=panelW(t),
   over:()=>{if(t<TM.builderIn+0.25){g.fillStyle=`rgba(26,26,26,${1-P(t,TM.builderIn,TM.builderIn+0.25)})`;g.fillRect(SBW,TBH,AW-SBW,AH-TBH-STB)}toast(t)}},()=>{
   if(t<TM.commitIn)builderMain(t);
   else if(t<TM.steps[0]-0.1){const a=eOut(P(t,TM.commitIn,TM.commitIn+0.25));const hot=Math.abs(CUR_V.x-748)<62&&Math.abs(CUR_V.y-372)<16;BUm.submit=commitForm(t,a,hot);
-   if(t>=MARKS[2][0]){const x1=408+mw(T('Nothing touches disk until you confirm.','Nada toca el disco hasta que confirmes.'),12,400,APP);drawStroke(ann('commitLine',()=>mkStroke(linePts(406,x1+3,97,47),47,2.6)),strokeP(t,MARKS[2][0],MARKS[2][1]))}}
+   if(t>=MARKS[2][0]){const x1=408+mw(L.cDesc.match(/^.*?[.。]/)[0],12,400,APP);drawStroke(ann('commitLine',()=>mkStroke(linePts(406,x1+3,97,47),47,2.6)),strokeP(t,MARKS[2][0],MARKS[2][1]))}}
   else if(t<TM.doneIn)progressList(t,1);
   else{const lh=Math.abs(CUR_V.x-608)<200&&Math.abs(CUR_V.y-315)<16;BUm.launch=doneScreen(t,eOut(P(t,TM.doneIn,TM.doneIn+0.3)),lh&&t<TM.launch,t>=TM.launch&&t<TM.launch+0.3,t>=TM.launch+0.3)}
   if(pw>0.5){g.save();g.translate(PW-pw,0);const r=blueprintPanel(t,{createHot:Math.abs(CUR_V.x-1048)<119&&Math.abs(CUR_V.y-677)<14,specScroll:t>=TM.commitIn?0:Math.max(0,(bpState(t).nSpecs-2)*142*P(t,TM.specsAt[2],TM.auditDone+0.4))});BUm.create=r.create;g.restore()}})}
