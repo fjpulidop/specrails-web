@@ -162,6 +162,112 @@
     --sidebar-ring: 0 0% 70%;
   }
 
+  /* ── Graphite Light ──
+   * The daylight twin of graphite: the same neutral, hue-free ladder turned
+   * over. White work area, side panels one grey darker, near-black type and
+   * actions; colour only says state, deep enough to read on white.
+   * Set by the boot script in index.html and lib/theme.ts. */
+  :root[data-theme="light"] {
+    --surface-0: 0 0% 99%;       /* #fcfcfc page background */
+    --surface-1: 0 0% 97%;       /* section bands           */
+    --surface-2: 0 0% 95%;       /* elevated cards/frames   */
+    --surface-3: 0 0% 91%;       /* hover / active          */
+    --rail:      0 0% 55%;
+
+    /* Specrails Desktop replica: graphite-light */
+    --app-bg:        0 0% 99%;
+    --app-chrome:    0 0% 96%;
+    --app-sidebar:   0 0% 96%;
+    --app-card:      0 0% 100%;
+    --app-surface:   0 0% 95%;
+    --app-fg:        0 0% 11%;
+    --app-muted:     0 0% 38%;
+    --app-soft:      0 0% 24%;
+    --app-line:      0 0% 0%;
+    --app-primary:   0 0% 11%;
+    --app-intent:    170 70% 26%;
+    --app-success:   148 70% 28%;
+    --app-info:      208 72% 38%;
+    --app-warning:   32 92% 33%;
+    --app-danger:    0 68% 45%;
+    --app-review:    295 42% 42%;
+    --app-violet:    268 45% 50%;
+    --app-chart:     190 78% 34%;
+    --app-highlight: 43 92% 33%;
+    --app-segment:   0 0% 91%;
+    --app-claude:    15 58% 45%;
+    --app-high:      10 72% 44%;
+
+    --background:        0 0% 99%;
+    --background-darker: 0 0% 96%;
+    --foreground:        0 0% 11%;
+
+    --card:               0 0% 100%;
+    --card-foreground:    0 0% 11%;
+    --popover:            0 0% 100%;
+    --popover-foreground: 0 0% 11%;
+
+    --muted:            0 0% 95%;
+    --muted-foreground: 0 0% 38%;
+
+    --brand-cyan:   0 0% 11%;
+    --brand-violet: 0 0% 34%;
+
+    --primary:              0 0% 11%;
+    --primary-foreground:   0 0% 99%;
+    --secondary:            0 0% 34%;
+    --secondary-foreground: 0 0% 99%;
+    --accent:               0 0% 11%;
+    --accent-foreground:    0 0% 99%;
+    --accent-cyan:          0 0% 11%;
+
+    --gradient-primary: linear-gradient(120deg, hsl(0 0% 9%) 0%, hsl(0 0% 22%) 100%);
+    --gradient-primary-hover: linear-gradient(120deg, hsl(0 0% 0%) 0%, hsl(0 0% 16%) 100%);
+    --gradient-brand-text: linear-gradient(120deg, hsl(0 0% 8%), hsl(0 0% 36%));
+    --gradient-brand-soft: linear-gradient(120deg, hsl(0 0% 0% / 0.05), hsl(0 0% 0% / 0.02));
+
+    --accent-success: 150 72% 28%;
+    --accent-warning: 32 92% 34%;
+    --accent-danger:  0 70% 45%;
+    --accent-info:    0 0% 30%;
+    --destructive:            0 70% 45%;
+    --destructive-foreground: 0 0% 99%;
+
+    --border:    0 0% 80%;
+    --hairline:  0 0% 87%;
+    --input:     0 0% 88%;
+    --ring:      0 0% 45%;
+
+    --glow-brand:    0 24px 60px -24px hsl(0 0% 0% / 0.22);
+    --glow-violet:   0 24px 60px -24px hsl(0 0% 0% / 0.18);
+    --glow-elevated: 0 8px 24px -14px hsl(0 0% 0% / 0.2);
+
+    --glass-bg: 0 0% 100% / 0.6;
+    --glass-border: 0 0% 0% / 0.1;
+
+    --dracula-bg:      0 0% 99%;
+    --dracula-darker:  0 0% 97%;
+    --dracula-current: 0 0% 94%;
+    --dracula-fg:      0 0% 11%;
+    --dracula-comment: 0 0% 42%;
+    --dracula-cyan:    190 85% 28%;
+    --dracula-green:   150 72% 27%;
+    --dracula-orange:  30 92% 34%;
+    --dracula-pink:    268 50% 46%;
+    --dracula-purple:  268 50% 46%;
+    --dracula-red:     0 70% 45%;
+    --dracula-yellow:  40 92% 31%;
+
+    --sidebar-background: 0 0% 96%;
+    --sidebar-foreground: 0 0% 11%;
+    --sidebar-primary: 0 0% 11%;
+    --sidebar-primary-foreground: 0 0% 99%;
+    --sidebar-accent: 0 0% 91%;
+    --sidebar-accent-foreground: 0 0% 11%;
+    --sidebar-border: 0 0% 87%;
+    --sidebar-ring: 0 0% 45%;
+  }
+
   /* Companion replica, Light appearance (AppPalette light). Scoped to the
    * replica's screen so the site theme and the device frame are unaffected. */
   [data-companion-theme="light"] {
@@ -213,6 +319,10 @@
     background: hsl(var(--foreground) / 0.22);
     color: hsl(var(--foreground));
   }
+  /* Switching theme is one cut: nothing eases its colours on its own clock. */
+  html[data-theme-switching] *,
+  html[data-theme-switching] *::before,
+  html[data-theme-switching] *::after { transition: none !important; }
   html {
     caret-color: hsl(var(--foreground));
     scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
@@ -293,6 +403,9 @@
       radial-gradient(ellipse 50% 40% at 72% 22%, hsl(var(--brand-violet) / 0.12), transparent 58%),
       radial-gradient(ellipse 42% 32% at 26% 30%, hsl(var(--brand-cyan) / 0.06), transparent 52%);
   }
+
+  /* On white the glow is a grey smudge. */
+  :root[data-theme="light"] .hero-glow { background: none; }
 
   /* Drifting pastel orbs (esp. light mode color moments) */
   .brand-orb {

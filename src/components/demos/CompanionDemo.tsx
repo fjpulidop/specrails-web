@@ -61,6 +61,7 @@ import {
 } from "@/components/demos/companion/ui";
 import { useCompanionDemo, type CompanionDemoController } from "@/components/demos/companion/useCompanionDemo";
 import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
 /*
@@ -492,6 +493,7 @@ interface CompanionPhoneProps {
 
 /** The phone itself: device frame, the app's screens and gestures. */
 export function CompanionPhone({ demo, label, frameless = false, native = false, className }: CompanionPhoneProps) {
+  const theme = useTheme();
   const { ref, s, t, act, mode } = demo;
   const here = current(s);
 
@@ -669,20 +671,20 @@ export function CompanionPhone({ demo, label, frameless = false, native = false,
           onKeyDown={onKeyDown}
           style={frameless ? undefined : { borderRadius: BEZEL_RADIUS * scale }}
           className={cn(
-            "relative ring-1 ring-companion-bezel-edge",
+            "relative ring-1",
             frameless
-              ? "mx-auto w-fit max-w-full overflow-hidden rounded-[28px]"
-              : "w-full bg-companion-bezel p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)]",
+              ? "mx-auto w-fit ring-border max-w-full overflow-hidden rounded-[28px]"
+              : "w-full bg-companion-bezel ring-companion-bezel-edge p-[0.55rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6),0_12px_24px_-12px_rgb(0_0_0/0.4)]",
           )}
         >
           <div
             ref={screenRef}
+            data-companion-theme={theme}
             style={frameless ? undefined : { borderRadius: SCREEN_RADIUS * scale }}
             className={cn("relative overflow-hidden bg-companion-bg", !frameless && "w-full", frameless ? "mx-auto aspect-[402/800] h-[clamp(480px,calc(100svh-13rem),700px)] w-auto max-w-full" : native ? "aspect-[9/16]" : "aspect-[402/874]")}
           >
             <div
               ref={canvasRef}
-              data-companion-theme="dark"
               className="absolute left-0 top-0 origin-top-left select-none overflow-hidden bg-companion-bg font-sans text-companion-fg antialiased"
               style={{ width: canvasW, height: canvasH, transform: `scale(${scale})` }}
             >

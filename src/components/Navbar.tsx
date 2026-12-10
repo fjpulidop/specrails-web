@@ -8,6 +8,7 @@ import {
   ArrowDown,
 } from "lucide-react";
 import { DocsDropdown } from "@/components/DocsDropdown";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import {
   Sheet,
@@ -56,7 +57,7 @@ const Navbar = () => {
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         scrolled
-          ? "bg-background/80 backdrop-blur-xl border-b border-border/20 shadow-lg"
+          ? "bg-background/80 backdrop-blur-xl border-b border-border/20 shadow-sm"
           : "bg-background/90 border-b border-transparent",
       )}
     >
@@ -102,6 +103,7 @@ const Navbar = () => {
 
           {/* Group 4: utilities (icon-only) */}
           <LanguageSwitcher />
+          <ThemeToggle />
           <a
             href="https://ko-fi.com/D1D81Y002C"
             target="_blank"
@@ -132,9 +134,10 @@ const Navbar = () => {
           </Button>
         </div>
 
-        {/* Mobile: language + hamburger */}
-        <div className="flex lg:hidden items-center gap-2">
+        {/* Mobile: language, theme + hamburger */}
+        <div className="flex lg:hidden items-center gap-1">
           <LanguageSwitcher />
+          <ThemeToggle />
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
