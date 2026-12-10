@@ -601,7 +601,7 @@ function LimitPauseCard({ railLabel, from, left, autoResume, switchOpen, targets
                 {currentEffort && (
                   <div className="space-y-1 text-[11px] text-app-muted">
                     <span>Reasoning effort</span>
-                    <MiniSelect
+                    <MiniSelect<Effort>
                       size="field"
                       label={`${railLabel} reasoning effort`}
                       listLabel="Reasoning effort"
