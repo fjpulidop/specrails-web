@@ -2,11 +2,11 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
-import { setTheme } from "@/lib/theme";
+import { currentTheme, setTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 /** Light / dark button: shows the theme a click takes you to. */
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({ className, iconClassName }: { className?: string; iconClassName?: string }) {
   const theme = useTheme();
   const { languageId } = useI18n();
   const label = PRODUCT_COPY[languageId].theme;
@@ -15,7 +15,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      onClick={() => setTheme(currentTheme() === "dark" ? "light" : "dark")}
       aria-label={label}
       title={label}
       className={cn(
@@ -23,7 +23,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         className,
       )}
     >
-      <Icon className="h-4 w-4" aria-hidden="true" />
+      <Icon className={cn("h-4 w-4", iconClassName)} aria-hidden="true" />
     </button>
   );
 }

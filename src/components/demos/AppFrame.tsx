@@ -28,6 +28,7 @@ import {
 import { en, loaders, type ChromeText } from "@/components/demos/i18n/chrome";
 import { useReplicaText } from "@/components/demos/i18n/replica";
 import { useDemoWorld, WORLD_PROJECT } from "@/components/demos/world";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 /*
@@ -142,17 +143,22 @@ export function AppWindow({
           )}
         </div>
         {!bare && (
-          <span className="ml-auto hidden items-center gap-0.5 sm:flex" aria-hidden="true">
+          <span className="relative z-10 ml-auto hidden items-center gap-0.5 sm:flex">
             {SHELL_TOOLS.map(([id, label, Icon]) => (
-              <span key={id} title={t[label]} className={cn(tool, active === id && "bg-app-surface text-app-fg")}>
+              <span key={id} title={t[label]} aria-hidden="true" className={cn(tool, active === id && "bg-app-surface text-app-fg")}>
                 <Icon className="h-3.5 w-3.5" />
               </span>
             ))}
-            <span title={t.toolInbox} className={cn(tool, "ml-1")}>
+            {/* Graphite's light / dark button: here it switches the site, replica included. */}
+            <ThemeToggle
+              className="h-6 w-6 rounded-md text-app-muted hover:bg-app-segment hover:text-app-fg"
+              iconClassName="h-3.5 w-3.5"
+            />
+            <span title={t.toolInbox} aria-hidden="true" className={cn(tool, "ml-1")}>
               <Inbox className="h-3.5 w-3.5" />
             </span>
             {view === "board" && !workspace && (
-              <span className={tool}>
+              <span className={tool} aria-hidden="true">
                 <PanelRight className="h-3.5 w-3.5" />
               </span>
             )}

@@ -188,12 +188,12 @@
     --app-intent:    170 70% 26%;
     --app-success:   148 70% 28%;
     --app-info:      208 72% 38%;
-    --app-warning:   32 92% 33%;
+    --app-warning:   32 92% 32%;
     --app-danger:    0 68% 45%;
     --app-review:    295 42% 42%;
     --app-violet:    268 45% 50%;
-    --app-chart:     190 78% 34%;
-    --app-highlight: 43 92% 33%;
+    --app-chart:     190 78% 32%;
+    --app-highlight: 43 92% 28%;
     --app-segment:   0 0% 91%;
     --app-claude:    15 58% 45%;
     --app-high:      10 72% 44%;
@@ -271,22 +271,22 @@
   /* Companion replica, Light appearance (AppPalette light). Scoped to the
    * replica's screen so the site theme and the device frame are unaffected. */
   [data-companion-theme="light"] {
-    --companion-bg:          240 33% 99%;  /* #FCFCFD */
+    --companion-bg:          0 0% 99%;     /* #FCFCFC */
     --companion-surface:     0 0% 100%;    /* #FFFFFF */
-    --companion-surface-alt: 216 24% 96%;  /* #F2F4F7 */
-    --companion-primary:     0 0% 10%;     /* #1a1a1a (monochrome) */
+    --companion-surface-alt: 0 0% 95%;     /* #F2F2F2 */
+    --companion-primary:     0 0% 11%;     /* #1C1C1C (monochrome) */
     --companion-on-primary:  0 0% 100%;
     --companion-on-danger:   0 0% 100%;
-    --companion-bg-deep:     216 24% 96%;
+    --companion-bg-deep:     0 0% 96%;     /* #F5F5F5 */
     --companion-mark:        0 0% 7%;
-    --companion-secondary:   0 0% 36%;     /* #5C5C5C */
-    --companion-success:     148 70% 30%;  /* #178249 */
-    --companion-warning:     35 92% 38%;   /* #BA7008 */
-    --companion-danger:      0 72% 44%;    /* #C11F1F */
-    --companion-info:        205 58% 40%;  /* #2B70A1 */
-    --companion-fg:          226 21% 12%;  /* #181B25 */
-    --companion-muted:       228 10% 38%;  /* #575B6B */
-    --companion-border:      229 15% 86%;  /* #D6D8E1 */
+    --companion-secondary:   0 0% 34%;     /* #575757 */
+    --companion-success:     148 70% 28%;  /* #157944 */
+    --companion-warning:     32 92% 32%;   /* #9D5707 */
+    --companion-danger:      0 68% 45%;    /* #C12525 */
+    --companion-info:        208 72% 38%;  /* #1B66A7 */
+    --companion-fg:          0 0% 11%;     /* #1C1C1C */
+    --companion-muted:       0 0% 38%;     /* #616161 */
+    --companion-border:      0 0% 87%;     /* #DEDEDE */
   }
 }
 
