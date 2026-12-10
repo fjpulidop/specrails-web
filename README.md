@@ -23,7 +23,7 @@ Specrails is one app: [Specrails Desktop](https://github.com/fjpulidop/specrails
 
 Desktop includes its engine, [Specrails Core](https://github.com/fjpulidop/specrails-core) (the `specrails-core` package). Desktop uses Core to prepare each project's workflow and to run implementations, and applies Core updates itself. Core is not a separate product: nobody installs, runs or updates it by hand, and this site never presents it that way — no Core product page, no CLI reference and no `npx specrails-core` instructions. The guide explains it in [Core is built into Desktop](https://specrails.dev/docs/getting-started#core-is-built-into-desktop).
 
-This repository contains specrails.dev: the landing page, the download page, the Companion page and hosted web app, and the multilingual product guide.
+This repository contains specrails.dev: the landing page, the download page, the Companion page, and the multilingual product guide.
 
 ## Tech Stack
 
@@ -71,7 +71,6 @@ npm run dev
 | `npm run docs:sync` | Regenerate the guide index, loaders, sitemap and agent files |
 | `npm run docs:check` | Verify generated guide and agent files are current |
 | `npm run test:docs-sync` | Test the guide and agent-doc generators |
-| `npm run build:companion` | Build the Companion web app from a sibling `specrails-companion` checkout |
 
 ### End-to-End Tests
 
@@ -94,8 +93,8 @@ src/
 │   └── for-agents/         # Agent runbooks copied from Desktop's docs/agents
 ├── hooks/                  # useReleaseManifest, useSeo, useTheme and friends
 └── lib/                    # Per-language copy (product, download, companion, docs, i18n) and the docs registry
-scripts/                    # Guide and agent-doc generators, Companion build
-public/                     # Static assets, Companion web app, llms.txt, for-agents/
+scripts/                    # Guide and agent-doc generators
+public/                     # Static assets, llms.txt, for-agents/
 openspec/                   # OpenSpec specs and change history for this site
 ```
 
@@ -105,7 +104,7 @@ openspec/                   # OpenSpec specs and change history for this site
 - **Light and dark** — Follows the visitor's system; the navigation's sun / moon button saves a choice
 - **Download page** — Installers and checksums read from Desktop's latest GitHub Release, with a link to all releases
 - **Product guide** — 47 articles in eight languages (English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese), with search and a generated sitemap
-- **Companion** — Product page plus the hosted Companion web app at `/companion-app/`
+- **Companion** — Product page. The app itself, at `/companion-app/`, is published by [specrails-companion](https://github.com/fjpulidop/specrails-companion)
 - **Agent-readable docs** — `/llms.txt` and `/for-agents/` as static files that need no JavaScript
 - **Light and dark themes, eight interface languages**
 

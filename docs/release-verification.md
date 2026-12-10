@@ -20,7 +20,10 @@ Coverage and build artifacts expire after seven days.
 | Manual main, force_deploy=false | release-please after verification | Only if it creates a release |
 | Manual non-main | Skipped | Skipped |
 
-`clean_slate` is honored only on manual deployments. Release execution is
+`full_upload` is honored only on manual deployments: it uploads every file again
+when the server no longer matches the deploy's state file, and deletes nothing.
+`/companion-app/` is not part of this site's build: specrails-companion publishes
+it, and the deploy excludes that folder. Release execution is
 serialized and does not cancel an in-progress FTP transfer. Write permissions
 belong only to release-please; validation and deployment have read-only repository
 permissions. FTP credentials remain scoped to deployment steps. Standalone CI

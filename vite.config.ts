@@ -4,14 +4,12 @@ import path from "path";
 import fs from "fs";
 import { componentTagger } from "lovable-tagger";
 
-// Vite's SPA fallback otherwise serves the marketing shell for this directory.
+// The Companion app is published by its own repository; locally, its links open the live one.
 function companionEntryPlugin(): Plugin {
   const configure: NonNullable<Plugin["configureServer"]> = (server) => {
-    server.middlewares.use((req, _res, next) => {
-      if (req.url && /^\/companion-app\/?(?:\?|$)/.test(req.url)) {
-        req.url = req.url.replace(/^\/companion-app\/?/, "/companion-app/index.html");
-      }
-      next();
+    server.middlewares.use((req, res, next) => {
+      if (!req.url || !/^\/companion-app(?:[/?]|$)/.test(req.url)) return next();
+      res.writeHead(302, { Location: "https://specrails.dev/companion-app/" }).end();
     });
   };
   return {
