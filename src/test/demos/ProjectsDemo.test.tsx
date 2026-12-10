@@ -15,9 +15,9 @@ function until(done: () => boolean, step = 200, max = 150) {
   for (let i = 0; i < max && !done(); i++) tick(step);
 }
 
-function enabled(name: string) {
-  const button = screen.queryByRole("button", { name });
-  return !!button && !(button as HTMLButtonElement).disabled;
+/** Polled on every tick, so it looks the label up by text: a role query walks the whole tree each time. */
+function enabled(label: string) {
+  return screen.queryAllByText(label).some((el) => el.closest("button")?.disabled === false);
 }
 
 function openChooser() {
@@ -255,8 +255,8 @@ describe("ProjectsDemo", () => {
     expect(screen.getByRole("heading", { name: "What should ship next in billing-service?" })).toBeInTheDocument();
   });
 
-  it("reports each project the moment it is registered, and keeps it after the scene is reopened", () => {
-    function Stage({ visit }: { visit: number }) {
+  describe("reporting to the world", () => {
+    function Stage({ visit = 1 }: { visit?: number }) {
       return (
         <DemoWorldProvider>
           <WorldProjects />
@@ -264,54 +264,67 @@ describe("ProjectsDemo", () => {
         </DemoWorldProvider>
       );
     }
-    const { rerender } = render(<Stage visit={1} />);
-    const world = screen.getByRole("status", { name: "world projects" });
-    expect(world).toHaveTextContent("");
+    const world = () => screen.getByLabelText("world projects").textContent;
 
-    // An existing folder.
-    fireEvent.click(within(openChooser()).getByRole("button", { name: /Existing project/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Browse for folder" }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Add project" })).getByRole("button", { name: "Add project" }));
-    expect(world).toHaveTextContent("");
-    tick(800);
-    expect(world).toHaveTextContent("billing-service");
+    function addExistingFolder() {
+      fireEvent.click(within(openChooser()).getByRole("button", { name: /Existing project/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Browse for folder" }));
+      fireEvent.click(within(screen.getByRole("dialog", { name: "Add project" })).getByRole("button", { name: "Add project" }));
+    }
 
-    // A mission-created project.
-    fireEvent.click(within(openChooser()).getByRole("button", { name: /Talk it through in a mission/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Try: Add checkout to the shop/ }));
-    until(() => enabled("Create project"));
-    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
-    expect(world).toHaveTextContent(/^billing-service$/);
-    until(() => !!screen.queryByText(/Workspace ready/));
-    expect(world).toHaveTextContent("billing-service,shop");
+    it("reports an existing folder once it is registered", () => {
+      render(<Stage />);
+      expect(world()).toBe("");
+      addExistingFolder();
+      expect(world()).toBe("");
+      tick(800);
+      expect(world()).toBe("billing-service");
+    });
 
-    // A Builder-created project: reported at "Register the project".
-    fireEvent.click(within(openChooser()).getByRole("button", { name: /New project/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Surprise me" }));
-    fireEvent.click(screen.getByRole("button", { name: /Approve & generate specs/ }));
-    until(() => enabled("Create specs"));
-    fireEvent.click(screen.getByRole("button", { name: "Create specs" }));
-    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
-    expect(world).toHaveTextContent(/^billing-service,shop$/);
-    until(() => !!screen.queryByText("Project created"));
-    expect(world).toHaveTextContent("billing-service,shop,chore-board");
+    it("reports a mission-created project once its workspace is ready", () => {
+      render(<Stage />);
+      fireEvent.click(within(openChooser()).getByRole("button", { name: /Talk it through in a mission/ }));
+      fireEvent.click(screen.getByRole("button", { name: /Try: Add checkout to the shop/ }));
+      until(() => enabled("Create project"));
+      fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+      expect(world()).toBe("");
+      until(() => !!screen.queryByText(/Workspace ready/));
+      expect(world()).toBe("shop");
+    });
 
-    // Reopening the scene (another tab and back, or Restart) starts from that world.
-    rerender(<Stage visit={2} />);
-    const nav = screen.getByRole("navigation", { name: "Projects" });
-    const rows = within(nav)
-      .getAllByRole("button")
-      .map((row) => row.textContent);
-    expect(rows).toEqual(["my-saas-app", "billing-service", "shop", "chore-board", "Add project"]);
+    it('reports a Builder-created project at "Register the project"', () => {
+      render(<Stage />);
+      fireEvent.click(within(openChooser()).getByRole("button", { name: /New project/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Surprise me" }));
+      fireEvent.click(screen.getByRole("button", { name: /Approve & generate specs/ }));
+      until(() => enabled("Create specs"));
+      fireEvent.click(screen.getByRole("button", { name: "Create specs" }));
+      fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+      expect(world()).toBe("");
+      until(() => !!screen.queryByText("Project created"));
+      expect(world()).toBe("chore-board");
+    });
 
-    // Adding the same folder again selects the project instead of listing it twice.
-    fireEvent.click(within(openChooser()).getByRole("button", { name: /Existing project/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Browse for folder" }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Add project" })).getByRole("button", { name: "Add project" }));
-    tick(800);
-    expect(within(nav).getAllByRole("button", { name: /billing-service/ })).toHaveLength(1);
-    expect(within(nav).getByRole("button", { name: "billing-service" })).toHaveAttribute("aria-current", "page");
-    expect(world).toHaveTextContent("billing-service,shop,chore-board");
+    it("keeps the projects after the scene is reopened, and never lists a folder twice", () => {
+      const { rerender } = render(<Stage visit={1} />);
+      addExistingFolder();
+      tick(800);
+
+      // Reopening the scene (another tab and back, or Restart) starts from that world.
+      rerender(<Stage visit={2} />);
+      const nav = screen.getByRole("navigation", { name: "Projects" });
+      const rows = within(nav)
+        .getAllByRole("button")
+        .map((row) => row.textContent);
+      expect(rows).toEqual(["my-saas-app", "billing-service", "Add project"]);
+
+      // Adding the same folder again selects the project instead of listing it twice.
+      addExistingFolder();
+      tick(800);
+      expect(within(nav).getAllByRole("button", { name: /billing-service/ })).toHaveLength(1);
+      expect(within(nav).getByRole("button", { name: "billing-service" })).toHaveAttribute("aria-current", "page");
+      expect(world()).toBe("billing-service");
+    });
   });
 
   it("keeps a typed suggested answer equivalent to picking it", () => {
