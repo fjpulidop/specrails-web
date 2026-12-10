@@ -1,33 +1,98 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Orientarsi nello spazio di lavoro
+# Orientarsi
 
-La modalità missione è il punto di partenza per parlare con l’agente e seguire il lavoro. La modalità Board offre una vista organizzativa dello stesso backlog del progetto.
+Specrails ha due modalità per lo stesso progetto. Mission, dove inizi, è una conversazione con un agente. Il Board mostra le tue spec e le esecuzioni che le costruiscono.
 
-## Inizia dalla missione
+## Mission o Board
 
-Seleziona il progetto, apri una missione e usa il compositore per descrivere un risultato. I controlli di provider, modello e permessi si applicano alle operazioni dell’agente; scegli impostazioni adatte all’attività. Usa i riferimenti per identificare con precisione una spec, un file o un repository.
+Passa dall’una all’altra con **Missione** e **Board**, in alto nella barra laterale sinistra. Non si perde nulla: una spec creata in una missione è sul Board, e un’esecuzione avviata dal Board è nel pannello laterale della missione.
 
-Lo spazio di lavoro riunisce conversazione, schede di consegna, file, Git, browser e terminale. Apri solo i pannelli che ti servono: leggere il codice non richiede un editor e controllare un processo non richiede un’altra sessione di terminale.
+| | Mission | Board |
+| --- | --- | --- |
+| **Cosa vedi** | Una conversazione | Elenchi di spec e rail che le eseguono |
+| **Come lavori** | Dici cosa vuoi; l’agente lo fa o lo propone | Scegli le spec, le metti sui rail e le lanci |
+| **Ideale per** | Esplorare, decidere, piccole modifiche, non sapere da dove partire | Pianificare molte spec, eseguirne diverse insieme |
+| **Chi lancia le esecuzioni** | L’agente, entro il livello che consenti, oppure tu | Tu |
 
-## Usa Board per organizzare il lavoro
+Una buona regola: inizia in Mission. Passa al Board quando sai cosa costruire e vuoi organizzare o eseguire più spec. Dal Board puoi comunque chiedere all’agente: **Cmd+Shift+A** (**Ctrl+Shift+A**) apre lì la chat con l’agente.
 
-Board raggruppa le spec per stato e priorità. I rail ti permettono di scegliere un loop ed esaminare i passaggi di un’implementazione. Cambia vista per pianificare più spec o distribuire il lavoro indipendente su più rail; tornando alla missione, la conversazione resta il luogo da cui dirigi il lavoro.
+## Mission
 
-Nell’app nativa, le [finestre di missione separate](/docs/missions-mission-windows) ti permettono di tenere visibili attività indipendenti. L’agente resta nel backend locale condiviso. Anche le Impostazioni, un job aperto da una missione, e Loops e Plugin in modalità missione si aprono in finestre proprie; nella versione browser si aprono come pannelli.
+Scegli **Nuova missione** e scrivi cosa vuoi nel campo di composizione. Prima di inviare, controlla tre cose:
 
-## Leggi la barra di stato
+- **Il progetto** su cui lavorerà l’agente, il modello di IA e l’effort.
+- **Il livello**: cosa può fare l’agente. Clicca sul livello o premi **Shift+Tab** per cambiarlo. Una nuova installazione parte da **Autonomo**.
 
-La sottile barra in basso resta vuota finché non c’è nulla da segnalare:
+| Livello | L’agente può |
+| --- | --- |
+| **Osserva** | Solo leggere |
+| **Modifica** | Creare e cambiare cose che puoi annullare |
+| **Opera** | Anche lanciare esecuzioni di IA, che costano |
+| **Autonomo** | Anche eliminare e fermare cose |
 
-- **Connessione** indica **Riconnessione…** o **Offline** solo quando l’app perde il suo server locale.
-- **Aggiorna** compare quando una nuova versione è pronta e l’app è rimasta inattiva per un momento. Vedi gli [aggiornamenti](/docs/settings-updates).
-- **Uso del piano** mostra il provider più vicino al limite del suo abbonamento: neutro sotto l’80 %, ambra dall’80 %, rosso dal 90 %, e l’ora del reset quando il provider rifiuta le richieste. Passaci sopra con il puntatore o fai clic per vedere le finestre di ogni provider. L’utilizzo include l’attività esterna a Specrails; i valori non disponibili non sono zero.
-- **Risorse dell’app** compare mentre è in corso del lavoro: CPU, memoria e processi per origine, le porte usate dall’esecuzione di ogni rail e la reattività. Nell’app nativa qui trovi anche **Mantieni il computer attivo**; finché è attivo, lo indica un’icona a forma di tazza.
-- L’**interruttore del terminale** apre il [terminale del progetto](/docs/insights-the-integrated-terminal) (**Cmd+J** / **Ctrl+J**).
+- **Parti da un problema**, se non sai cosa chiedere: l’agente concorda prima con te l’[intent](../missions/6-intent-mode.md).
 
-## Disponi le conversazioni e trova ciò che cerchi
+Il **pannello laterale** a destra apre il lavoro senza uscire dalla conversazione: **Job**, **Spec**, **Analisi**, **Browser**, **Terminale** e **File**. All’inizio è nascosto; mostralo con il pulsante all’estremità destra della barra del titolo.
 
-Usa Vista divisa per confrontare missioni diverse; una conversazione già visibile non offre un’azione di divisione ridondante. La barra laterale contiene i tuoi progetti e le tue missioni, con Docs, Analytics, Companion e Impostazioni nella riga inferiore.
+Poi: [la tua prima missione](../missions/1-first-mission.md).
 
-**Cmd/Ctrl+K** apre la palette dei comandi, la casella **Da gestire** raccoglie ciò che ti aspetta e la **bacheca live** mostra ogni esecuzione di ogni progetto. Vedi [ricerca, Da gestire e bacheca live](/docs/getting-started-search-inbox-and-live-board). Premi **?** per il riepilogo delle scorciatoie, che cerca anche in questa guida.
+## Board
+
+Il Board mostra le [spec](../specs/1-specs-and-the-backlog.md) del progetto e i suoi [rail](../pipeline/1-rails-and-jobs.md). Aggiungi una spec, trascinala su un rail e premi play. Il rail la costruisce in una copia separata del tuo codice, quindi più rail possono funzionare insieme. Quando un’esecuzione termina, il rail chiede la tua revisione.
+
+Sul Board, la barra laterale destra ha le pagine del progetto: **Dashboard**, **Job**, **Analisi**, **Codice** e **Impostazioni del progetto**.
+
+## Cosa hanno in comune le due modalità
+
+- **Barra laterale sinistra**: il selettore di modalità, **Loop**, **Plugin** e i tuoi progetti con le loro missioni. Ogni barra laterale è mostrata o nascosta. Usa i pulsanti alle estremità della barra del titolo; trascina il bordo di una barra per ridimensionarla.
+- **Barra del titolo**: **Bacheca live**, **Analisi di tutti i progetti**, **Companion**, **Docs**, **Impostazioni** e **Inbox**. Con un tema Graphite, un sole o una luna passa tra chiaro e scuro. Vedi [ricerca, inbox e bacheca live](7-search-inbox-and-live-board.md).
+- I pulsanti **Indietro** e **Avanti** nella barra del titolo riportano ai posti che hai visitato. Clic destro su uno per vedere l’elenco.
+
+Nell’app nativa, le Impostazioni si aprono in una finestra propria, e lo stesso può valere per una [missione](../missions/5-mission-windows.md). In Mission, lo stesso vale per Loop, Plugin e per i dettagli di un job.
+
+## La barra di stato
+
+La barra in basso resta vuota finché non c’è nulla da dire:
+
+- **Connessione** mostra **Riconnessione…** o **Offline** solo quando l’app perde il suo server locale.
+- **Aggiornamento** compare quando è pronta una nuova versione. Vedi gli [aggiornamenti](../settings/5-updates.md).
+- **Utilizzo del piano** mostra il provider più vicino al limite dell’abbonamento: ambra dall’80 %, rosso dal 90 %. Clicca per i dettagli.
+- **Risorse dell'app** compare mentre il lavoro è in corso: CPU, memoria e processi. Nell’app nativa c’è anche **Mantieni il computer attivo**.
+- L’**interruttore del terminale** apre il [terminale del progetto](../insights/2-the-integrated-terminal.md).
+
+## Scorciatoie da tastiera {#shortcuts}
+
+Premi **?** per l’elenco completo; il suo campo di ricerca cerca anche in questa guida. Su Windows e Linux usa **Ctrl** al posto di **Cmd** e **Alt** al posto di **Option**, salvo diversa indicazione nella tabella.
+
+| Tasti | Cosa fa |
+| --- | --- |
+| **Cmd+K** | Cerca ed esegui azioni |
+| **Cmd+B**, **Option+Cmd+B** | Mostra o nasconde la barra laterale sinistra o destra |
+| **Cmd+J** | Mostra o nasconde il terminale |
+| **Cmd+Shift+I** (**Ctrl+Alt+I**) | Inbox |
+| **Cmd+Shift+B** | Bacheca live |
+| **Option+Cmd+1** a **9** | Cambia progetto |
+| **Cmd+[**, **Cmd+]** (anche **Alt+←**, **Alt+→**) | Indietro, avanti |
+| **Cmd+Z** | Annulla l’ultima modifica |
+
+In una missione:
+
+| Tasti | Cosa fa |
+| --- | --- |
+| **Shift+Tab** | Cambia il livello dell’agente |
+| **↑** | Richiama l’ultimo prompt, da un campo vuoto |
+| **Option+R** | Salta alla barra delle esecuzioni della missione |
+| **P**, **H** | Mette in pausa o affida l’Intent, con la barra delle esecuzioni attiva |
+| **Option+Cmd+[**, **Option+Cmd+]** | Passa da un riquadro diviso all’altro |
+| **Cmd+Shift+Enter** | Ingrandisce o ripristina un riquadro |
+
+Sul Board:
+
+| Tasti | Cosa fa |
+| --- | --- |
+| **Cmd+1** a **5** | Dashboard, Job, Analisi, Agenti, Codice |
+| **Cmd+Shift+A** | Chat con l’agente |
+| **X** | Seleziona la spec in primo piano |
+| **M** | Sposta la spec in primo piano in uno stato o su un rail |
+| **Cmd+A** | Seleziona ogni spec della colonna |

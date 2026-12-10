@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Esaminare i processi e i log conservati
+# Processi in background
 
-Apri Processi in una missione salvata per esaminare i servizi attivi e la loro cronologia conservata. I processi terminati restano consultabili dopo che i chip temporanei del compositore sono scomparsi.
+Quando l’agente avvia qualcosa che continua a funzionare, come il server della tua app, Specrails lo tiene d’occhio: puoi leggerne l’output, aprire l’app e fermarlo.
 
-## Trova il processo pertinente
+## Vedere cosa è in esecuzione
 
-Cerca nella cronologia e controlla comando, repository, directory di lavoro e ora di avvio. Apri i log per esaminare stdout e stderr, filtrare o cercare nell’output, mettere in pausa lo scorrimento e copiare o scaricare l’istantanea disponibile.
+Clicca su **Processi** accanto al campo del messaggio di una missione. Elenca ciò che è in esecuzione adesso e ciò che è stato eseguito prima. Clicca su un processo per vederne i log; puoi cercarvi, mettere in pausa la vista e copiare o scaricare ciò che è mostrato.
 
-La cronologia sopravvive a ricaricamenti e riconnessioni quando la persistenza è disponibile. La conservazione è limitata per età, numero e spazio di archiviazione; un log non è una registrazione illimitata. Troncamenti ed errori di persistenza devono restare visibili.
+Se il processo serve la tua app, **Indirizzi dell’app** ha il link per questo computer e, quando l’agente l’ha esposto, quello per **La tua rete**, così puoi aprirla sul telefono.
 
-## Ferma con conferma
+Specrails conserva la cronologia fino a 30 giorni, e non senza limiti: l’output più vecchio se ne va per primo. Eliminare una missione o un progetto ne elimina anche la cronologia.
 
-Ferma agisce sull’identità registrata del processo, non solo su un PID riutilizzato. Mentre la conferma è in sospeso, mantieni visibile lo stato di arresto; un errore della richiesta può essere ritentato senza fingere che il servizio sia scomparso.
+## Fermare un processo
 
-Dopo un riavvio di Desktop, **Disconnesso** significa che la supervisione è stata interrotta. Lo stato del processo nel sistema operativo può essere sconosciuto, quindi Specrails non adotta né termina un vecchio PID come se gli appartenesse ancora. Eliminare una missione o un progetto rimuove anche la sua cronologia dei processi.
+Premi **Arresta processo**. Se non riesce, riprova.
+
+**Disconnesso** significa che Specrails è stato riavviato e non controlla più quel processo. Potrebbe essere ancora in esecuzione, quindi verificalo tu; Specrails non lo fermerà al posto tuo.
+
+## Vedere cosa sta usando l’app
+
+Mentre il lavoro è in corso, la barra di stato mostra **Risorse dell'app**. Cliccaci per vedere CPU e memoria di tutto ciò che Specrails ha avviato.
+
+## Tenere il computer attivo
+
+Un computer in sospensione ferma le tue esecuzioni. Nell’app desktop, attiva **Mantieni il computer attivo** in **Risorse dell'app**, oppure trovalo nella palette dei comandi (**Cmd+K**, o **Ctrl+K** su Windows e Linux). Lo schermo può comunque spegnersi. Una tazza nella barra di stato indica che è attivo; cliccaci per consentire di nuovo la sospensione.

@@ -1,47 +1,47 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# 为智能体提供了解项目的工具
+# 从另一个 AI 控制 Specrails {#mcp-server}
 
-Specrails MCP 提供结构化的工具，涵盖项目上下文、spec、rail、loop、交付和观测。任务智能体用它们基于已记录的状态来操作应用；Claude Code 或 Codex 等外部助手也可以用它们从应用外部驱动 Specrails。
+Specrails MCP 服务器让 Claude Code 或 Codex 这样的 AI 助手可以使用 Specrails：读取你的项目、编写规格、启动轨道并跟进工作。你任务中的智能体用的是同一套工具。
 
 ## 连接 Claude Code 或 Codex
 
-Specrails MCP 默认开启。打开 **设置 → MCP**，点击 Claude Code 或 Codex 旁边的 **连接**，或者在终端里运行一条命令：
+Specrails MCP 默认开启。打开**设置 ▸ MCP**，点击 Claude Code 或 Codex 旁边的**连接**，或在终端里运行一条命令：
 
 ```bash
-specrails-desktop mcp connect --client claude   # 或 codex
+specrails-desktop mcp connect --client claude   # or codex
 ```
 
-Specrails 会把自己加入客户端自己的配置，先备份该文件，不写入任何访问令牌，并立即检查连接。重复运行也没有问题。之后开启新的 Claude Code 或 Codex 会话。如果你想自己运行，**复制命令** 会给出客户端自己的命令。其他助手请使用 **复制配置**。
+Specrails 会把自己加入客户端自己的配置，保留该文件的备份，不写入任何访问令牌，并立即检查连接。重复运行没有副作用。之后请开启一个新的 Claude Code 或 Codex 会话。如果你想自己运行，**复制命令**会给出客户端自己的命令。对于其他助手，请在**客户端配置**下按**复制配置**；其中不含令牌。
 
-`specrails-desktop mcp status` 会显示哪些客户端已安装并已连接。如果有什么不正常，运行 `specrails-desktop mcp doctor`。它会检查应用、访问令牌文件、桥接程序及运行它的 Node、每个客户端的配置项以及一次真实连接，并给出每个问题的解决办法。它不会修改任何东西。升级 Node 之后，如果助手找不到 Specrails 了，再点一次 **连接** 即可。
+`specrails-desktop mcp status` 显示哪些客户端已安装并已连接。如果有什么不对，请运行 `specrails-desktop mcp doctor`。它会检查应用、访问令牌文件、桥接程序及其所用的 Node、每个客户端的条目，以及一次真实的连接，并给出每个问题的解决办法。它不会改动任何东西。升级 Node 之后，如果你的助手找不到 Specrails 了，请再次点击**连接**。
 
 ## 决定助手可以做什么
 
-**设置 → MCP** 把已连接的助手置于四个权限层级之下。**读取** 始终开启；**写入**、**启动 AI**（启动会花钱的 rail 和运行）以及 **破坏性操作** 默认开启，你可以关闭其中任意一个。需要已关闭层级的调用会被拒绝，并在消息中说明是哪一层级。这些层级只约束外部助手；任务智能体有它自己的权限级别。
+**设置 ▸ MCP** 把已连接的助手分为四个权限层级。**读取**始终开启；**写入**、**启动 AI**（启动会花钱的轨道和运行）和**破坏性操作**默认开启，你可以关闭其中任何一个。需要已关闭层级的调用会被拒绝，并附上指明该层级的消息。这些层级也决定 [Companion](4-mobile-companion.md) 可以做什么。你任务中的智能体遵循它自己的[权限级别](6-agent-chat.md)。
 
-**花费前先询问**（在同一面板中）是一个金额：超过它时，助手在开始付费工作之前必须先询问你；合并、pull request 和删除操作则始终会询问。开启 **精简版 MCP 工具**（默认开启）时，助手会得到一组精简的 15 个工具，例如 `specrails_overview`、`specrails_inbox`、`specrails_specs`、`specrails_rails`、`specrails_runs` 和 `specrails_wait`，并附带建议的下一步，且以你的语言回答。Specrails 自己的任务始终使用这组工具。
+**花费前先询问**（在同一个面板中）是一个金额：超过它时，助手必须先问你才能开始付费工作；合并、拉取请求和删除则始终会询问。开启**精简版 MCP 工具**（默认）后，助手得到一套紧凑的 15 个工具，并带有建议的后续步骤和使用你的语言的回答。你的任务也使用这套工具。
 
-每个决定都会以一个简短菜单的形式呈现给你，推荐的选项排在最前面。在任何不可逆的操作或超过你上限的付费工作之前，助手会先展示预览并询问你；你的同意只适用于那一个具体操作。MCP 服务器运行在应用内部，只在你的电脑上监听，因此 Specrails 必须保持运行；关闭窗口后它会继续在托盘中运行。
+每一个决定都会以一个简短的菜单送到你面前，推荐的选项排在最前面。在任何不可撤销的操作之前，或超过你上限的付费工作之前，助手会显示预览并询问；你的“是”只对那一个具体操作有效。MCP 服务器内置在应用里，只在你的电脑上监听，所以 Specrails 必须在运行；关闭窗口后它仍会在托盘中继续运行。
+
+## 在任务中使用你自己的 MCP 服务器
+
+**外部 MCP 服务器**同样在**设置 ▸ MCP** 中，它让你自己的服务器可供任务中的智能体使用。勾选一个提供商即可打开它，或使用**添加自定义**。任务会在不先询问你的情况下使用这些工具，所以请只添加你信任的服务器。
 
 ## 仅供智能体：连接你的客户端
 
-当有人请智能体进行连接时，请阅读 [专门的 MCP 连接手册](https://specrails.dev/for-agents/mcp.md)。它涵盖一条命令完成连接、为 Claude Code 和 Codex 手动注册、验证以及故障排查。网页版是纯 Markdown，不需要 JavaScript。
+当有人让智能体去连接时，请阅读[专门的 MCP 连接手册](https://specrails.dev/for-agents/mcp.md)。它涵盖一条命令完成连接、为 Claude Code 和 Codex 手动注册、验证和故障排除。网页版是纯 Markdown，不需要 JavaScript。
 
-保持 Specrails 运行。客户端配置中不应包含任何令牌。仅完成注册并不能证明已连接：请完成 `initialize`、`tools/list` 和一次只读调用，例如带 `{"action":"app"}` 的 `specrails_overview`。
+请保持 Specrails 运行。客户端配置里不应有任何令牌。仅仅注册并不能证明已连接：请完成 `initialize`、`tools/list` 和一次只读调用，例如带 `{"action":"app"}` 的 `specrails_overview`。
 
-## 让引用保持明确的范围
+### 处理多个仓库
 
-逻辑项目拥有自己的待办列表。仓库标识符选择各个代码根目录，而一个 spec 或协同执行可以指定多个仓库。两个仓库中的相同文件路径并不是同一个引用。
+一个项目拥有一份待办列表。一份规格可以指明多个仓库，两个仓库中相同的路径并不是同一个文件。请用轨道和循环来改动多个仓库。
 
-多仓库实现请优先使用协同的 rail 和 loop 工具。旧的直接启动 job 的方式仍仅限主仓库，并且在多仓库项目中需要明确选择；它不是修改任意次要仓库的捷径。
+### 驱动一个 Intent
 
-## 驱动 Intent
+智能体可以运行完整的 Intent。`intent_start` 把它的消息作为第一轮发送。`intent_add_repository` 把一个仓库加入 Intent，`intent_launch_order` 记录各仓库拉取请求之间的顺序。当某项检查无法在这里运行时，`intent_hand_off` 和 `intent_relaunch` 接受 `options.verifyInCi`，把验证交给 CI。交接预览会指出没有检查的仓库。
 
-智能体可以通过 MCP 完成整个 Intent。`intent_start` 会把它的消息作为第一个回合发送。`intent_add_repository` 为 Intent 添加一个仓库，`intent_launch_order` 记录各仓库 PR 之间的顺序。`intent_hand_off` 和 `intent_relaunch` 接受 `options.verifyInCi`，在此处无法运行某项检查时把验证交给 CI。**交给 Rail** 的预览会列出没有任何检查的仓库。
+### 读取结果
 
-## 检查工具结果
-
-工具可用并不能证明操作已经成功。请阅读结构化的错误和返回的标识符。请使用当前的项目清单，而不是从旧对话中猜测 ID、路径或 loop 能力。
-
-在无法使用原生投递时，当前任务的连接可以在工具之间的安全边界投递经明确提升的 [调整方向消息](/docs/missions-steering-and-receipts)。这不会打断已在进行中的操作。
+调用有返回并不能证明操作成功：请阅读它的错误和标识符。绝不要根据旧对话去猜测某个 id 或路径。

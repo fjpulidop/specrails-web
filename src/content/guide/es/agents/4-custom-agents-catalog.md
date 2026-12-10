@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Añade agentes personalizados concretos
+# Añade agentes personalizados
 
-Los agentes personalizados reúnen un rol o unas instrucciones reutilizables. Asígnales una responsabilidad concreta y una salida clara.
+Un agente personalizado es un rol que escribes tú, por ejemplo uno que revise la seguridad o los cambios en la base de datos. Añádelo cuando pidas una y otra vez el mismo trabajo especializado.
 
-## Define el rol
+## Crea uno
 
-Describe qué entradas puede inspeccionar, qué debe hacer y qué evidencias debe devolver. Separa los hechos del proyecto de las instrucciones y vincula las referencias al repositorio correcto.
+Abre la [página Agentes](1-meet-the-agents.md) y luego **Catálogo**. Elige cómo empezar:
 
-**Agentes ▸ Catálogo** lista los roles base definidos por Core y tus agentes personalizados, con nombres `custom-*`. Los agentes personalizados son archivos de tu repositorio (`.claude/agents/custom-*.md`), así que al hacer commit de uno lo compartes con tu equipo; su modelo se configura por proyecto en los perfiles. Usa el catálogo y la configuración compatibles. La instalación e invocación varían entre proveedores: un archivo Markdown no demuestra por sí solo que se haya utilizado el rol.
+- **Plantilla**: una biblioteca de agentes listos para ingeniería, tests, seguridad, producto y más. Pulsa **Abrir en el Studio →** para adaptar uno.
+- **Generar**: describe el agente y Claude te prepara un borrador.
+- **En blanco**: escríbelo desde cero.
 
-## Prueba un traspaso útil
+Su nombre debe empezar por `custom-`. Revisa el texto y guárdalo. Después, **Edición IA** te ayuda a mejorarlo.
 
-Ensáyalo en una tarea acotada. Por ejemplo, un revisor de contratos puede comparar una API con su cliente y señalar incompatibilidades concretas. No debe completar una spec basándose sólo en un resumen.
+Los tres roles integrados también están en el catálogo, de solo lectura. **Duplica** uno para partir de él.
 
-Usa [loops personalizados](/docs/pipeline-the-loop-builder) para conectar el rol con comprobaciones y condiciones explícitas.
+## Escribe uno bueno
+
+Dale una sola tarea concreta. Indica qué debe mirar, qué debe hacer y qué debe responder. Por ejemplo: «Compara un cambio de API con el código que la llama y enumera todas las incompatibilidades».
+
+## Úsalo
+
+Añade el agente a un [perfil](2-profiles-and-the-balanced-default.md) y una regla de enrutado que indique qué tareas recibe. El trabajo sin una regla que coincida va al desarrollador. Si ninguna regla apunta a tu agente, Specrails te avisa al guardar.
+
+Los agentes personalizados pertenecen al proyecto y se guardan con los datos propios de Specrails, no en tu repositorio. Inclúyelos en tu [copia de seguridad](../settings/4-where-your-data-lives.md).

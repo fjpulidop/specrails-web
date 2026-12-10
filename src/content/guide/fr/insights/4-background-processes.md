@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Examiner les processus et les logs conservés
+# Processus en arrière-plan
 
-Ouvrez Processus dans une mission enregistrée pour examiner les services actifs et leur historique conservé. Les processus terminés restent consultables après la disparition de leurs puces temporaires dans le compositeur.
+Quand l'agent lance quelque chose qui continue de tourner, comme le serveur de votre application, Specrails le suit : vous pouvez lire sa sortie, ouvrir l'application et l'arrêter.
 
-## Trouver le processus concerné
+## Voir ce qui tourne
 
-Recherchez dans l’historique et vérifiez la commande, le dépôt, le répertoire de travail et l’heure de démarrage. Ouvrez ses logs pour examiner stdout et stderr, filtrer ou rechercher dans la sortie, mettre le suivi en pause, et copier ou télécharger l’instantané disponible.
+Cliquez sur **Processus** à côté de la zone de message d'une mission. La liste montre ce qui tourne maintenant et ce qui a tourné avant. Cliquez sur un processus pour voir ses logs ; vous pouvez les chercher, figer la vue, et copier ou télécharger ce qui est affiché.
 
-L’historique survit au rechargement et à la reconnexion lorsque la persistance est disponible. La conservation est limitée par l’âge, le nombre et la taille de stockage ; un log n’est pas un enregistrement illimité. Les troncatures et les erreurs de persistance doivent rester visibles.
+Si le processus sert votre application, **Adresses de l'app** contient le lien pour cet ordinateur et, quand l'agent l'a exposé, celui pour **Votre réseau**, afin de l'ouvrir sur votre téléphone.
 
-## Arrêter avec confirmation
+Specrails conserve l'historique jusqu'à 30 jours, et pas sans limite : la sortie la plus ancienne part en premier. Supprimer une mission ou un projet supprime aussi son historique.
 
-Arrêter cible l’identité enregistrée du processus, pas seulement un PID réutilisé. Tant que la confirmation est en attente, l’état d’arrêt reste visible ; une erreur de requête peut être relancée sans prétendre que le service a disparu.
+## Arrêter un processus
 
-Après un redémarrage de Desktop, **Déconnecté** signifie que la supervision a été interrompue. L’état du processus dans le système d’exploitation peut être inconnu : Specrails n’adopte donc pas un ancien PID et ne le tue pas comme s’il lui appartenait encore. Supprimer une mission ou un projet supprime aussi son historique de processus.
+Appuyez sur **Arrêter le processus**. En cas d'échec, réessayez.
+
+**Déconnecté** signifie que Specrails a redémarré et ne surveille plus ce processus. Il peut encore tourner : vérifiez-le vous-même, car Specrails ne l'arrêtera pas pour vous.
+
+## Voir ce que l'application utilise
+
+Pendant que du travail s'exécute, la barre d'état affiche **Ressources de l'app**. Cliquez dessus pour voir le CPU et la mémoire de tout ce que Specrails a lancé.
+
+## Garder l'ordinateur éveillé
+
+Un ordinateur en veille arrête vos exécutions. Dans l'application de bureau, activez **Garder l'ordinateur éveillé** dans **Ressources de l'app**, ou trouvez-le dans la palette de commandes (**Cmd+K**, ou **Ctrl+K** sous Windows et Linux). L'écran peut quand même s'éteindre. Une tasse dans la barre d'état indique que c'est activé ; cliquez dessus pour autoriser de nouveau la veille.

@@ -2,22 +2,53 @@
 
 # Saber o que guardar em cópia de segurança
 
-Os seus repositórios e os registos locais do Specrails são partes diferentes do espaço de trabalho. Faça cópia de segurança de ambos quando proteger ou mover o seu trabalho.
+O seu código e os registos do próprio Specrails ficam em sítios diferentes. O Git protege o seu código. Não protege as suas specs, por isso faça cópia de segurança de ambos.
 
-## Manter as duas camadas
+## Onde está cada coisa
 
-Os ficheiros de código-fonte ficam nas pastas que registou. As specs, os artefactos de runtime, os worktrees e o histórico do projeto podem ter localizações geridas distintas. A pasta de dados do Specrails por omissão é `~/.specrails`; uma configuração de ambiente explícita pode alterá-la. **Definições ▸ Sobre** mostra a localização exata da base de dados. O Specrails não reescreve o `.gitignore` do seu repositório nem espalha nele os seus próprios ficheiros; a exceção deliberada são as suas specs OpenSpec, que ficam no repositório em `openspec/` para serem versionadas e revistas com o código.
+| O quê | Onde | No Git? |
+| --- | --- | --- |
+| O seu código | As pastas que adicionou | Sim |
+| O registo escrito do que cada alteração tem de fazer (OpenSpec) | `openspec/` no seu repositório | Sim, quando faz commit dele |
+| O seu backlog: todas as specs, com o seu estado e etiquetas | `~/.specrails/projects` | Não |
+| Perfis de agentes, agentes personalizados e histórico de execuções | `~/.specrails/projects` | Não |
+| Missões e definições da app | `~/.specrails` | Não |
 
-Um projeto lógico com vários repositórios mantém um único backlog e uma única identidade de integração, conservando as associações de repositórios separadas. Acrescentar uma pasta não importa o histórico de outro projeto.
+O Specrails não altera o seu `.gitignore` nem deixa ficheiros seus no repositório.
 
-## Recuperar espaço em disco dos worktrees conservados
+> **Apagar `~/.specrails/projects` apaga as suas specs e os seus perfis.** O Git não tem cópia deles.
 
-Cada execução de rail trabalha no seu próprio worktree Git. Quando uma execução termina, o Specrails só remove esse worktree se conseguir provar que nada se perderia; caso contrário, conserva-o. **Definições ▸ Armazenamento** lista os worktrees conservados de todos os projetos, com o tamanho, o tempo de inatividade e o que se perderia ao removê-los. Selecione os que estão marcados como não tendo nada a perder e escolha **Remover**; os branches são mantidos, a menos que peça também para apagar os que não contêm nada de novo. Os worktrees com alterações por confirmar ou com ficheiros que só existem ali não podem ser selecionados.
+## Fazer uma cópia de segurança
 
-Os ficheiros que o Specrails acrescenta ao worktree de uma execução nunca entram no pull request. Se um deles tiver sido alterado durante a execução, é posto de lado em vez de apagado, e **Ficheiros guardados fora de um PR**, no mesmo painel, lista essas pastas para que as possa inspecionar ou apagar.
+1. Feche o Specrails, para que nada esteja a ser escrito.
+2. Copie a pasta `~/.specrails` inteira para um sítio seguro. **Definições ▸ Sobre** mostra a localização exata da base de dados.
 
-## Mover ou remover de forma deliberada
+Para restaurar, feche o Specrails e volte a pôr a pasta no lugar. Guarde a cópia original até ter verificado os seus projetos. Não apague a pasta para resolver um erro de arranque: [comunique o problema](9-server-recovery-and-problem-reports.md).
 
-Antes de mover um repositório ou apagar um projeto, inspecione as execuções pendentes, as referências de entrega e o histórico de processos guardado. Remover uma associação não deve apagar em silêncio as suas pastas de código-fonte, mas apagar registos da aplicação pode remover o respetivo histórico.
+## Antes de remover um projeto
 
-Pare os processos relevantes da aplicação antes de restaurar manualmente uma cópia de segurança da base de dados. Guarde a cópia de segurança original até ter verificado os projetos e os caminhos restaurados. Não resolva um erro de arranque apagando o diretório de dados sem compreender que registos contém.
+Remover um projeto do Specrails nunca apaga o seu código, mas **apaga as specs, os perfis e o histórico do projeto**. Voltar a adicionar a pasta não os traz de volta. Faça primeiro uma cópia de segurança se puder precisar deles.
+
+## Recuperar espaço em disco dos worktrees guardados {#retained-worktrees}
+
+Cada execução de um rail trabalha no seu próprio worktree Git, uma cópia separada do seu código. Quando a execução fica resolvida, o Specrails remove essa cópia se nada se perder. Caso contrário, guarda-a.
+
+**Definições ▸ Armazenamento ▸ Worktrees de execuções mantidos no disco** lista-os de todos os projetos, com o tamanho, há quanto tempo estão parados e porque foram mantidos:
+
+1. Selecione os que estão marcados **Nada a perder** ou escolha **Selecionar todos sem nada a perder**.
+2. Escolha **Remover**. Os branches são mantidos, a menos que escolha também **Eliminar também as branches que não contêm nada de novo**.
+
+Não pode selecionar um worktree com alterações por confirmar ou com ficheiros que só existem nele.
+
+**Ficheiros guardados fora de um PR**, no mesmo sítio, lista ficheiros que o Specrails não conseguiu confirmar como seus depois de uma execução. Põe-nos de lado em vez de os apagar. Veja-os e depois apague os de que não precisa.
+
+## Encontrar uma definição
+
+Prima **Cmd+K** (**Ctrl+K**) e escreva `/` para pesquisar todas as definições. Estas são as que nenhuma outra página explica:
+
+- **Definições ▸ Fornecedores de IA ▸ Agente de missão**: as suas próprias instruções para todas as missões, se os agentes podem usar repositórios públicos do GitHub e onde os clonam.
+- **Definições ▸ Fornecedores de IA ▸ Continuar execuções falhadas**: se o Specrails volta a tentar uma vez sozinho depois de uma falha que sabe corrigir.
+- **Definições ▸ Fornecedores de IA ▸ Instalações lembradas**: as ferramentas que deixou as execuções instalarem no seu computador. Revogue uma para voltar a ser perguntado.
+- **Definições ▸ Fornecedores de IA ▸ Conectores nas missões**: que conectores dos seus fornecedores as missões podem usar.
+- **Definições ▸ Código ▸ Editor**: o editor que **Abrir no editor** usa.
+- **Definições ▸ Webhooks**: envia uma mensagem para uma ferramenta como o Slack ou o Zapier quando um job termina ou falha, ou quando um limite diário é ultrapassado. Acrescente o endereço, escolha os eventos e experimente com **Enviar ping de teste**. Com um segredo de assinatura, o recetor pode verificar que uma mensagem vem de si.

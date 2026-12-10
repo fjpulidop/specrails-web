@@ -1,19 +1,43 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Dare forma a una spec in Esplora
+# Definire una spec in Explore
 
-Esplora combina una conversazione con una bozza dal vivo. Usala quando la richiesta richiede indagini o decisioni prima dell’implementazione.
+Explore è una conversazione con l’IA accanto a una bozza della spec. Usalo quando devi indagare o decidere qualcosa prima di costruire.
 
-## Affronta l’incertezza
+## Iniziare la conversazione
 
-Prima che l’agente risponda, scegli quanta parte del progetto può vedere: **Minimo** (solo il tuo messaggio), **Leggero** (più le tue spec), **Standard** (più le spec OpenSpec), **Ricco** (accesso in lettura al codice), **Max** (Ricco più un passaggio Contract Layer) o **Desktop** (Max più i server MCP del progetto e quelli che hai approvato). Ogni livello costa di più. **Affina** regola le opzioni a mano.
+1. Clicca **Nuova spec** e scegli **Explore**.
+2. Descrivi l’idea, anche se grezza. **Da un sito web** apre una pagina web e ti lascia catturarne una parte.
+3. Premi **Continua**.
 
-Descrivi il risultato e fornisci i riferimenti di progetto pertinenti. Chiedi all’agente di esaminare il comportamento esistente, individuare i vincoli e confrontare opzioni concrete. Rispondi alle domande che cambiano il design; evita di accettare una bozza lunga senza leggerne le ipotesi.
+Chiedi all’IA di guardare come funzionano le cose oggi e di confrontare le opzioni. Rispondi alle domande che cambiano il design.
 
-La bozza può evolvere mentre parli. Rivedi criteri di accettazione, dipendenze e repository di destinazione dopo ogni modifica importante. Il contesto proveniente da un altro repository non è automaticamente un permesso per modificarlo.
+## Scegliere quanto vede l’IA {#context-scope}
 
-## Salva una bozza coerente
+Prima di continuare, apri la riga **Contesto** e muovi il cursore:
 
-Quando il contratto è pronto, scegli **Crea spec** (o **Aggiorna spec** quando ne stai affinando una esistente). **Rivedi** mostra prima la spec proposta a confronto con l’originale. **Salva come bozza** conserva la conversazione come spec in bozza che puoi riaprire più tardi con **Continua a modificare**; ridurla a icona la parcheggia nel dock senza perdere nulla. Riaprire o continuare una bozza dovrebbe preservarne i campi, senza perdere in silenzio la selezione dei repository.
+| Livello | Cosa può leggere l’IA |
+| --- | --- |
+| **Minimo** | Solo il tuo messaggio. Il più veloce ed economico |
+| **Leggero** | Anche le tue spec |
+| **Standard** | Anche le spec OpenSpec del progetto |
+| **Ricco** | Anche il codice del progetto |
+| **Max** | Come Ricco, e aggiunge un [Contract Layer](4-drafts-and-contract-layer.md) quando salvi |
+| **Desktop** | Come Max, più i server MCP del progetto e quelli che hai approvato |
 
-Se una richiesta ampia viene suddivisa in spec più piccole o pianificata in milestone, rivedi l’ambito e le dipendenze di ciascuna spec figlia. L’ambito della spec padre è un punto di partenza, non la prova che ogni spec figlia abbia bisogno di ogni repository. Poi scegli un [loop di implementazione](/docs/pipeline-rails-and-jobs).
+Ogni livello costa di più; la riga mostra una stima quando c’è. **Affina** attiva o disattiva ogni opzione a mano. Alcuni motori non le supportano tutte.
+
+## Modificare la bozza
+
+La bozza a destra cambia mentre parli, e puoi modificarla direttamente: titolo, priorità, repository, etichette, descrizione, criteri di accettazione e **Fuori ambito**.
+
+Leggila prima di salvare. Poter leggere un repository non significa che la spec possa cambiarlo: contano solo i repository selezionati nella bozza.
+
+## Salvarla
+
+- **Crea spec** la aggiunge al backlog, oppure **Aggiorna spec** se stavi modificandone una esistente.
+- **Rivedi** mostra prima cosa cambierà.
+- **Salva come bozza** conserva la conversazione come spec in bozza. Aprila più tardi con **Continua a modificare**.
+- Minimizzare tiene la conversazione a portata di mano senza salvare una spec.
+
+Quando è pronta, mettila su [un rail](../pipeline/1-rails-and-jobs.md).

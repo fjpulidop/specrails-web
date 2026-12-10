@@ -2,33 +2,65 @@
 
 # Choose a loop and follow its rail
 
-A loop defines the process; a rail is the execution lane; a job or run records what actually happened. Missions can launch them for you, while Board exposes the same controls directly.
+A rail is the lane where specs get built. Its loop is the process it follows, and each launch is a run. A mission can launch rails for you; on the Board you launch them yourself.
 
-## Pick the process for the request
+## Launch a rail
 
-| Loop | Use it for |
-| --- | --- |
-| Implement | An agreed spec: plan, implement, review and verify, fixing failures until the checks pass |
-| Fix PR CI | A pull request whose CI fails or conflicts with its base branch; started from **Fix CI / conflicts** or a mission's offer |
-| Custom | Your own AI, shell and decision steps, including loops you add from the **Templates** gallery (for example Freestyle or SDD Quick) |
-| Intent → Spec | Code you built in an [Intent session](/docs/missions-intent-mode): derives the spec and OpenSpec change, then verifies, reviews, archives and delivers |
+1. Drag a spec onto a rail, or press `M` on a focused card and pick the rail.
+2. Check the engine, the model and the loop. If the project has several repositories, check those too.
+3. Press **Play**.
 
-Implement is the built-in loop you pick for a spec. Fix PR CI is built in too, and starts from a delivery or a pull request rather than from a spec. Specrails never puts a gallery loop on a rail by itself. Intent → Spec is launched only from an Intent session, when you press **Hand off**; it does not appear as a loop you can pick for a spec.
+In a Git repository, each run works in its own isolated copy, so several rails can run at once without touching your folder. In a folder without Git, the run works directly on your files and there is no pull request.
 
-Implement runs every spec on a rail in one run. To work on independent specs in parallel, put them on separate rails: each Git-backed rail works in its own isolated worktree. **+ Add** in the rails header creates another lane, and **Launch all** starts every ready rail after one confirmation that states the total cost.
+Specs on the same rail are built together in one run. Put independent specs on separate rails. **Add rail** creates another one, and **Launch all** starts every ready rail after you confirm.
 
-## Check before you launch
+## What a rail runs {#rail-loops}
 
-Select the provider, supported model settings and repositories before starting. Before launching, **Launch all** checks free disk where the worktrees live, whether each engine and GitHub are signed in, and how much subscription quota is left; a failed check blocks the launch until you fix it. A reserved or queued rail is not evidence that a model has begun working.
+The loop to pick for a spec is **Implement**:
 
-When there is enough history, the rail shows how long runs like this usually take and, when the engine bills per use, what they usually cost, for example *Usually 6–9 min · $2–4 for runs like this*. The range comes from at least five comparable runs in this project; until then it reads *Not enough history yet*. It is an estimate, never a bill.
+1. An architect plans the change.
+2. A developer builds it.
+3. Specrails runs your project's checks.
+4. A reviewer compares the result with the spec.
 
-## Read completion as evidence
+If the checks or the reviewer find a problem, a fixer corrects it and they look again. When everything passes, the work becomes a [delivery](../missions/3-review-and-delivery.md) for you to decide on.
 
-Follow the live step, verification result and any failure reason. A successful baseline test does not prove the feature exists; review must check the requested behavior too. Iteration, time and spend limits stop a loop when it cannot complete safely.
+The picker also lists your own loops, including those you add from the [templates gallery](5-the-loop-builder.md). If the spec has a [triage](../specs/1-specs-and-the-backlog.md#triage) and you have not chosen a loop, the rail starts with the recommended one.
 
-When a run reaches a provider's usage limit, it pauses instead of failing and resumes on its own at the reset. You can choose **Resume now**, **Don't resume on its own** or, for a loop whose steps Specrails runs, **Continue now with** another provider. A mission turn that hits the limit leaves a card with the reset time and never continues on its own.
+Three other loops come with the app but are not picked on a rail:
 
-To stop a rail, use **Stop** on its header. A daily, weekly or monthly [spend limit](/docs/insights-analytics-and-cost-tracking) pauses the queue by itself.
+- **Fix PR CI** repairs a pull request. It starts from **Fix CI / conflicts** on a delivery, from a mission's offer, or from **Run on a PR…** in **Loops**.
+- **Test in Mobile Device** opens your app on a device. It needs the Tapflow plugin, and starts after a delivery or from **Loops**.
+- The [Intent hand-off](../missions/6-intent-mode.md#intent-hand-off) starts when you press **Hand off**.
 
-A finished implementation produces a [reviewable delivery](/docs/missions-review-and-delivery). It does not make every integration or publication automatic.
+## Time and cost forecast {#launch-forecast}
+
+Before you launch, the rail shows how long runs like this usually take and what they usually cost, for example *Usually 6–9 min · $2–4 for runs like this*. It comes from your own finished runs in this project with the same engine. Until there are at least five, it says **Not enough history yet**. The cost appears only when the engine bills for use. It is an estimate, not a bill.
+
+**May pause at the limit** means this run could reach one of your [spend limits](../insights/1-analytics-and-cost-tracking.md#daily-budget). Once a limit is used up, launches are refused until you raise it or it resets.
+
+## Why a run waits before starting
+
+- **No free slot.** The app runs only as many rails at once as your computer, the project and the AI provider allow. The run says what it waits for (a free run slot, the CPU, memory or the provider's quota) and starts by itself.
+- **Review limit.** In **Project settings ▸ Spend limits** you can set a **Review limit**: how many deliveries may wait for you at once. When it is reached, decide on one before launching something new.
+- **A failed check.** **Launch all** checks the free disk space and whether your engines and GitHub are signed in. Fix a failed check, then **Check again**.
+
+## Usage limits {#usage-limits}
+
+Subscription plans limit how much you can use in a period. When a run reaches that limit it pauses instead of failing, and resumes by itself when the limit resets. You can also choose:
+
+- **Resume now**.
+- **Don't resume on its own**, to leave it paused.
+- **Continue now with** another provider, when the run allows it. The work done so far is kept.
+
+In a mission, choose whether to continue when the limit resets or now with another provider.
+
+## Pause or stop
+
+On a running rail, **Pause** waits for the current step to finish, and **Resume** continues the same run. **Stop** ends it; you can still [continue it](2-the-job-detail-view.md) later. Runs that cannot pause show only **Stop**.
+
+## Work on an integration branch {#integration-branch}
+
+The integration branch is where your work comes together, for example `staging`. New work branches from it and **Integrate locally** merges into it. Set it in **Project settings ▸ Branch**. Left empty, it is the repository's default branch.
+
+Each repository can have its own: **Project settings ▸ General**, then **Edit** on the repository. There you can also turn on **Push after integrating locally**, which also pushes the branch to `origin` after each local integration. It never forces: if the push is rejected, the delivery says so and your work stays on this computer.

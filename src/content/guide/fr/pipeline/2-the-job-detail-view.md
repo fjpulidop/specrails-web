@@ -1,71 +1,63 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Examiner une exécution avant de la relancer
+# Inspecter une exécution avant de réessayer
 
-Le détail de l’exécution réunit la progression des étapes, les logs, la vérification et le contexte de livraison. Commencez ici lorsqu’une implémentation s’arrête ou qu’un résultat demande une explication.
+Ouvrez une exécution depuis **Jobs**, un rail ou une mission pour voir ce qu'elle fait, ce qu'elle attend de vous et pourquoi elle s'est arrêtée.
 
-## Trouver la limite réelle
+## Ce que montre la page
 
-Lisez l’étape en échec et son erreur avant de redémarrer. Distinguez les prérequis manquants, le quota ou l’authentification du fournisseur, les échecs de commande, les critères de spec non remplis et les conflits de livraison. Le dernier paragraphe d’un modèle ne remplace pas le résultat enregistré.
+La ligne du haut indique l'état, la durée et l'étape en cours. En dessous se trouvent les onglets :
 
-Ouvrez les logs concernés et le diff du dépôt. Cherchez les commandes réellement exécutées, leur code de sortie et toute vérification ignorée. Les informations de coût ou de tokens peuvent être estimées ou indisponibles selon le fournisseur.
+- **Causes de l'échec**, si l'exécution a échoué. Il indique **Continuer** si vous l'avez arrêtée.
+- **Graphe d'exécution** : le chemin suivi par l'exécution. Choisissez une étape pour voir ses tentatives ; **Seulement le chemin suivi** masque le reste.
+- **Détail du journal** : chaque étape avec sa sortie. Les vues **Étapes**, **Récit** et **Journal** en montrent plus ou moins. Remontez pour lire, et utilisez **Reprendre le suivi** pour revenir à l'étape en direct.
 
-## Lire la carte d’échec
+Un job simple a un seul onglet **Journal** au lieu du graphe. À côté des onglets, **Détails** montre le coût, les tours et les tokens. Le coût est le chiffre réel du fournisseur : il peut donc n'apparaître qu'à la fin.
 
-Une exécution en échec ou arrêtée s’ouvre sur **Causes de l’échec** : une carte de diagnostic avec la cause (tests en échec, limite du fournisseur, environnement, port déjà utilisé, tâches inachevées, spec rejetée, bloquée, temps écoulé ou inconnue) et, quand ils sont enregistrés, l’étape et la tentative où elle s’est arrêtée. Jusqu’à trois remèdes suivent, chacun précisant ce qu’il fait de votre travail : **Continuer**, **Continuer vers la revue**, **Modifier la spec et relancer**, **Réparer l'environnement** ou ouvrir les logs à l’endroit de l’échec. **Recommencer** se trouve dans le menu **⋯** et relance depuis la base, sans le travail de cette tentative.
+La page d'une exécution terminée distingue **Implémentation**, **Validation**, **Archivage** et **Livraison**. Une exécution peut se terminer sans que sa spec soit satisfaite : regardez donc **Validation**, et pas seulement si l'exécution a réussi.
 
-**Continuer** garde tout ce que l’exécution a fait et poursuit dans le même worktree comme tentative suivante. Quand la cause est connue et que davantage de travail peut la corriger, Specrails continue une fois de lui-même et l’enregistre comme *Specrails a continué automatiquement* ; il ne le fait jamais pour des identifiants, des refus de politique, des limites de dépense ou d’usage, un arrêt que vous avez choisi ou le même échec deux fois. Désactivez ce comportement dans **Paramètres ▸ Fournisseurs d'IA ▸ Continuer les exécutions en échec**.
+## Guider une exécution
 
-Sous la carte, une **Analyse IA** lit le log avec le même fournisseur et le même modèle et cite les lignes sur lesquelles elle s’appuie. Elle est signalée comme une lecture par l’IA et ne remplace jamais le diagnostic enregistré ; vérifiez ses citations avant d’agir. Quand la limite du fournisseur a causé l’échec, lancez-la vous-même avec **Analyser avec l’IA**.
+- **Mettre en pause** s'arrête après l'étape en cours ; **Reprendre** continue la même exécution. Certaines exécutions ne peuvent pas se mettre en pause.
+- **Arrêter l'exécution** y met fin. Le travail est conservé et vous pourrez la continuer plus tard.
+- Si l'exécution accepte des instructions, écrivez-en une sous le journal. L'agent la lit à son prochain tour.
 
-Pour les exécutions de loops, **Graphe d’exécution** dessine le chemin suivi par l’exécution (activez **Seulement le chemin suivi** pour masquer le reste) et **Détail du journal** affiche un bloc repliable par étape. **Reprendre à partir d’ici**, sur une tentative terminée, démarre une exécution liée exactement à partir de ce point.
+Si l'exécution vous pose une question, elle apparaît au-dessus de cette zone, ainsi que dans la liste À traiter et dans la mission. Choisissez une option ou écrivez votre réponse. Il peut s'agir d'une [vérification qui échoue ou d'un changement que personne n'a demandé](../missions/3-review-and-delivery.md#run-questions).
 
-## Poursuivre le bon travail
+Vous choisissez l'effort de raisonnement avant le lancement, sur la carte de lancement de la mission ou sur le rail, quand le loop et le moteur le permettent.
 
-Utilisez le remède que la carte propose pour cette exécution. Ne lancez pas plusieurs implémentations identiques parce qu’une vue tarde à se reconnecter. Vérifiez d’abord le statut qui fait foi.
+## Quand une exécution échoue
 
-Une révision doit conserver la spec figée d’origine et le contexte de livraison. Si vous visez un autre périmètre, mettez à jour le backlog et lancez une nouvelle exécution. Gardez l’identifiant de l’exécution et les logs pertinents d’un rapport d’erreur lorsque vous [signalez un problème](/docs/settings-pipeline-telemetry-and-diagnostics).
+**Causes de l'échec** dit ce qui s'est passé et où, par exemple des tests échoués, une limite d'usage, un outil manquant, un port déjà utilisé, des tâches inachevées ou un délai dépassé. Si les enregistrements ne le disent pas, il affiche **Cause inconnue**. En dessous figurent les façons de continuer qui peuvent marcher, chacune avec ce qu'elle fait :
 
-## Lire le résultat de l’implémentation
+| Action | Ce qu'elle fait |
+| --- | --- |
+| **Continuer** | Garde tout le travail et reprend à l'étape qui a échoué |
+| **Continuer vers la revue** | L'envoie en revue, avec ce qui reste sous forme de vérifications à faire pour vous |
+| **Modifier la spec et relancer** | Ouvre la spec ; relancez-la après l'avoir modifiée |
+| **Réparer l'environnement** | Montre ce dont votre ordinateur a besoin et la commande à lancer |
+| **Recommencer** | Relance depuis le début, sans le travail de cette tentative. Elle se trouve dans le menu **⋯** |
 
-Avec un runtime Core qui prend en charge les preuves d’acceptation, l’exécution terminée affiche
-quatre états distincts : implémentation, validation, archivage et livraison. « Vérifiée avec
-exceptions » signifie que des interprétations d’exigences acceptées ou des vérifications
-complémentaires échouées ou indisponibles restent visibles. « Livraison par l’hôte en attente »
-signifie que Core n’a pas effectué le travail de livraison de l’hôte, même si le changement a été archivé.
+Un **port déjà utilisé** n'est pas un échec du changement : arrêtez l'autre processus et relancez.
 
-Ouvrez **Preuves, exceptions et durées des phases** pour examiner les décisions, les références
-d’approbation, la portée et les limites des mesures, les constats de revue et les durées de phase
-enregistrées. Les vérifications obligatoires et les exigences non résolues bloquent l’acceptation.
-Un benchmark Node réussi n’établit pas les performances de rendu dans le navigateur. Les changements
-d’exigences importants nécessitent une autorisation existante de l’utilisateur ou de l’hôte ; les
-interprétations mineures peuvent être acceptées par le relecteur avec une raison et un impact enregistrés.
+Sous la carte, **Analyse IA** lit le journal et explique la cause, en citant les lignes qu'elle a utilisées. Elle peut suggérer des choix sous **Choisis comment continuer** ; cliquez sur l'un d'eux, ou écrivez le vôtre avec **Autre instruction…**. C'est l'avis d'une IA : vérifiez donc les lignes qu'elle cite.
 
-Le succès de l’exécution décrit le processus. Si le runtime actuel signale une implémentation
-incomplète ou une validation bloquée ou en attente, Desktop clôt l’exécution comme bloquée
-et ne termine pas ses tickets. Les runtimes plus anciens ou indisponibles affichent les preuves
-d’acceptation comme indisponibles ; un processus réussi ne prouve pas à lui seul l’acceptation.
-Le résultat est un instantané capturé à la fin, pas une revalidation des modifications ultérieures.
+Si une exécution s'arrête plusieurs fois de la même façon, la page le dit. Choisissez une autre voie plutôt que de répéter la même.
 
-Les compteurs finaux distinguent les étapes exécutées, les évaluations du decider et les tours d’agent.
-Une exécution du loop intégré Implement peut compter une étape, zéro évaluation du decider et de nombreux
-tours d’agent. Les durées et tentatives des phases Core sont affichées lorsqu’elles sont enregistrées ;
-les coûts par phase sont indisponibles, car l’usage du fournisseur est attribué aux étapes du loop. Les
-reçus valides de tests complets sont réutilisés jusqu’à ce que leurs entrées changent ; chaque phase n’a
-pas besoin d’une nouvelle exécution identique de toute la suite.
+## Tentatives
 
-## Reprendre l’exécution d’origine
+Chaque fois que vous continuez, l'exécution devient une nouvelle tentative du même travail. La page montre laquelle vous regardez et vous laisse ouvrir les autres ; seule la dernière compte comme en attente.
 
-Les exécutions enregistrées conservent leur workflow, leur périmètre de dépôts et leur contexte de livraison d’origine. Répondez à une question en attente ou approuvez explicitement l’opération affichée. Pour une écriture interrompue, examinez d’abord le diff du worktree, puis sélectionnez les tentatives exactes à récupérer. Le nœud et la portée distinguent des branches distinctes qui sont passées par la même étape. La reprise conserve l’exécution existante et sa comptabilité.
+Quand Specrails sait comment réparer un échec, il continue une fois de lui-même et le dit. Il ne le fait jamais pour des identifiants, des limites de dépense ou d'usage, ni pour une exécution que vous avez arrêtée. Désactivez cela dans **Paramètres ▸ Fournisseurs d'IA ▸ Continuer les exécutions en échec**.
 
-Un accusé d’annulation signifie que la demande a été enregistrée ; attendez que l’exécution se stabilise avant de démarrer un travail concurrent. Les accusés d’orientation distinguent une instruction acceptée d’une instruction consommée par une tentative ultérieure de l’agent. Aucun de ces accusés ne prouve que le changement demandé a été réalisé. Une information de coût manquante ne signifie pas un coût nul.
+Pour répéter une partie d'un loop, choisissez une tentative terminée dans le graphe puis **Reprendre à partir d'ici**.
 
-## Après un redémarrage du workflow
+## Exécutions enregistrées
 
-Après un plantage, reprenez le workflow enregistré avec sa configuration et ses dépôts d’origine. Une écriture interrompue exige de sélectionner la tentative exacte après avoir examiné le diff du worktree. Les étapes terminées sont réutilisées. Un appel au fournisseur dont la réponse a été perdue reste compté comme interrompu, avec un usage inconnu ; il n’est jamais présenté comme gratuit. Si la livraison d’origine ne peut pas être prouvée à partir des enregistrements, la récupération affiche une erreur et préserve le worktree.
+Ouvrez **Exécutions enregistrées** sur la page **Jobs** pour continuer une exécution après la fermeture ou le plantage de l'application. Si une étape a été interrompue pendant qu'elle modifiait des fichiers, regardez d'abord ses changements et choisissez les étapes à continuer. Les étapes terminées ne sont pas répétées.
 
-Lorsqu’une étape de décision se met en pause pour poser une question, la reprise réutilise la décision enregistrée et transmet la réponse humaine à l’étape suivante. Elle ne rappelle pas le modèle pour cette même décision. Un prompt en pause peut nécessiter un autre tour du modèle pour agir sur votre réponse.
+Les exécutions sont conservées indéfiniment. Pour supprimer les anciennes, ouvrez **Conservation de l'historique**, définissez le nombre de jours, enregistrez, et utilisez **Aperçu du nettoyage** avant **Supprimer les historiques expirés**. Les exécutions actives et les livraisons en attente ne sont jamais supprimées. Le journal et les coûts du job restent toujours.
 
-## Conservation de l’historique
+## Comparer et signaler
 
-Les exécutions enregistrées sont conservées indéfiniment par défaut. Dans **Exécutions enregistrées → Conservation de l’historique**, un projet peut plutôt les conserver de 1 à 3650 jours. Rien n’est supprimé en arrière-plan : enregistrez la règle, choisissez **Aperçu du nettoyage** et examinez chaque exécution et sa raison avant **Supprimer les historiques expirés**. Une exécution reste protégée tant qu’elle est active, attend votre réponse ou votre approbation, a une écriture interrompue, a une livraison ouverte ou un fork qui dépend encore d’elle. Seul l’historique d’exécution situé dans le stockage Specrails du projet est supprimé ; votre dépôt, vos worktrees, le journal des jobs et les enregistrements de coûts restent. Une exécution expirée apparaît comme **Expiré** et ne peut plus être reprise ni forkée. Les versions de Core encore utilisées par une exécution conservée sont toujours gardées.
+Dans **Jobs**, **Comparer 2 jobs** montre deux exécutions côte à côte. Pour signaler un problème, voir les [diagnostics](../settings/3-pipeline-telemetry-and-diagnostics.md).

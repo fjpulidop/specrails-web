@@ -1,47 +1,55 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Construire un loop personnalisé réutilisable
+# Créer un loop personnalisé réutilisable {#loop-builder}
 
-Le Loop Builder transforme un processus en étapes reliées que vous pouvez examiner et réutiliser. Partez d’un loop intégré lorsqu’il convient, puis personnalisez les vérifications dont votre projet a réellement besoin.
+Un loop est le processus qu'un rail suit : un ensemble d'étapes reliées qui se répète jusqu'à ce que le travail soit fait. **Loops** contient ceux fournis avec l'application, ceux que vous créez et une galerie de modèles. Ils sont partagés par tous vos projets.
 
-## Modifier un loop intégré
+## Partir d'un loop existant
 
-Les loops intégrés sont Implement et Réparer la CI de la PR (plus Tester sur appareil mobile lorsqu’un plugin d’appareil mobile est installé). Ouvrez-en un et modifiez-le sur place comme n’importe quel autre loop. Rien ne change tant que vous ne publiez pas ; ensuite, votre version est utilisée partout où ce loop intégré s’exécute, y compris les rails, les lancements depuis une mission et Companion. **Restaurer l'original** le ramène à la version livrée avec Desktop, et **Dupliquer** en fait plutôt une copie séparée. Les loops intégrés ne peuvent pas être supprimés. **Exécuter sur une PR…** démarre Réparer la CI de la PR sur n’importe quelle pull request ouverte du projet. Le loop Intent → Spec ne figure pas dans la bibliothèque : il ne s’exécute que depuis une [session Intent](/docs/missions-intent-mode).
+- **Intégrés.** **Implement** et **Réparer la CI de la PR** sont fournis avec l'application, ainsi que **Tester sur appareil mobile** avec le plugin de test mobile. Vous pouvez les modifier : après publication, votre version est utilisée partout. **Restaurer l'original** revient à celui fourni avec l'application, et **Dupliquer** en fait une copie séparée. Ils ne peuvent pas être supprimés.
+- **Modèles.** Cliquez sur **Utiliser le modèle** pour obtenir une copie, ajustez-la et publiez-la. Par exemple, **Freestyle** confie la spec au modèle en toute liberté, **SDD Quick (OpenSpec)** suit un court processus centré sur la spec, et **Balayage de dérive** compare vos specs au code sans rien changer. Les modèles marqués **Spec requise** s'exécutent sur un rail ; les modèles **Autonome** s'exécutent depuis **Loops**.
+- **De zéro.** Cliquez sur **Nouvelle boucle**.
 
-Freestyle et SDD Quick (OpenSpec) sont des loops prêts à l’emploi de la galerie **Modèles**. Ajoutez-en un volontairement lorsque vous le souhaitez ; Specrails ne les place jamais de lui-même sur un rail. Un rail encore réglé sur l’un des anciens loops intégrés revient à Implement, et un loop intégré que vous aviez modifié est conservé comme loop ordinaire dans votre bibliothèque.
+## Le construire
 
-## Donner un contrat à chaque étape
+Faites glisser des étapes depuis la liste à gauche et reliez-les. Sélectionnez une étape pour la configurer. Les principaux types sont :
 
-Utilisez des étapes d’IA pour l’investigation ou l’implémentation, des étapes shell pour les commandes déterministes et des deciders pour les conditions de poursuite explicites. Reliez les chemins de succès et d’échec, et fixez des limites d’itérations, de délai et de budget lorsqu’elles sont disponibles.
+- **IA** : un prompt ou un rôle d'agent qui fait le travail.
+- **Vérifier** et **Shell** : lancer vos vérifications ou une commande.
+- **Décision** et **Condition** : choisir où aller ensuite. C'est ainsi qu'un loop se répète.
+- **Approbation** et **Question** : attendre que vous répondiez.
+- **Fin** : se termine en succès ou en échec.
 
-Une étape de vérification utile teste à la fois le build et le comportement demandé. Une instruction de réparation doit traiter l’échec signalé : une implémentation manquante exige du travail d’implémentation, tandis qu’un test en échec peut appeler une correction ciblée. Ne réduisez pas chaque échec à « faire passer les tests au vert ».
+Le chemin que dessinent les flèches est l'ordre des étapes. **Disposer** range le canevas. Un panneau liste les problèmes à corriger, et **Aperçu** montre ce que chaque étape enverra sans rien exécuter.
 
-## Définir le périmètre de dépôts
+Un bon loop vérifie son propre travail : après chaque changement, il lance une vérification et, si elle échoue, renvoie l'échec pour qu'il soit corrigé. Donnez à chaque rôle uniquement l'accès dont il a besoin.
 
-Choisissez le dépôt pour les commandes qui dépendent d’un répertoire de travail. Pour un travail coordonné, le lancement doit inclure toutes les cibles nécessaires. Évitez les commandes shell qui déduisent un autre dépôt à partir d’un chemin relatif hors du périmètre sélectionné.
+## Agents, modèles et effort
 
-Prévisualisez le graphe, vérifiez les capacités du fournisseur et essayez un changement borné avant de le réutiliser largement. Le nœud End d’un graphe enregistre le résultat configuré ; examinez ses preuves avant d’[accepter la livraison](/docs/missions-review-and-delivery).
+Sélectionnez une étape d'agent pour choisir son fournisseur, son modèle et son effort de raisonnement, ou laissez-les vides pour utiliser ceux de la mission ou du rail. Les étapes qui ont le même rôle dans un loop partagent ces réglages.
 
-## Composer et valider le graphe
+## Fixer des limites
 
-Utilisez le catalogue disponible dans votre version de Desktop. Faites glisser des étapes sur le canevas, reliez leurs résultats et configurez chaque étape dans son inspecteur. Validez le graphe avant de le publier ; corrigez les erreurs de nœud et de paramètre signalées avant de lancer. Specrails Core est le moteur intégré à Desktop qui exécute ces workflows. Gérez sa version dans Paramètres de Desktop → Mises à jour → Specrails Core.
+Ouvrez **Paramètres avancés ▸ Limites d'exécution**, pour qu'un loop ne tourne jamais indéfiniment :
 
-Donnez à chaque rôle uniquement l’accès dont il a besoin. Séparez l’investigation en lecture seule des changements de code, et reliez les changements à une vérification explicite. Les branches parallèles partagent le budget du workflow ; un nœud End réussi ne suffit pas à établir qu’un workflow qui écrit dispose de preuves vérifiées.
+| Limite | Ce qu'elle fait |
+| --- | --- |
+| **Itérations max** | Combien de fois il peut tourner en boucle |
+| **Délai (min)** | Combien de temps toute l'exécution peut durer. 0 signifie aucune limite de temps |
+| **Coût max ($)** | S'arrête avant l'étape suivante une fois que l'exécution a coûté ce montant. Il peut le dépasser d'une étape |
 
-Lorsque le Core sélectionné expose des limites d’invocation, les pièces prompt, rôle et decider
-proposent `timeoutMs` et `idleTimeoutMs`. Réglez une limite sur `0` pour désactiver ce
-minuteur d’étape, ou supprimez le champ pour hériter de la valeur par défaut. Les budgets et
-l’annulation du workflow entier s’appliquent toujours. Une étape de vérification qui pose une question
-bloquante attend votre réponse avant d’accepter un résultat de succès.
+## Publier et exécuter
 
-Lorsqu’un graphe hérité enregistré est remplacé pour la première fois par des pièces Core, son graphe d’origine est préservé. La bibliothèque propose alors **Exporter le graphe d’origine**. L’export porte un nom distinct pour que vous puissiez l’importer comme brouillon séparé sans remplacer le workflow actuel. La conversion et les modifications ultérieures ne publient jamais un loop automatiquement.
+Un loop est un **Brouillon** tant que vous n'appuyez pas sur **Publier**. Pendant que vous modifiez un loop publié, les rails continuent d'utiliser la dernière version publiée. Vous ne pouvez pas modifier ni supprimer un loop pendant qu'il s'exécute.
 
-Utilisez **Définir des variables** pour un état qui doit survivre à une pause : définissez des valeurs JSON typées ou ajustez un compteur entier existant. Cette pièce ne fait aucun appel d’IA. Toutes les mises à jour sont validées ensemble ; un compteur invalide laisse toutes les variables inchangées. Les variables d’un composant mappé restent locales à ce composant.
+Les loops publiés qui ont besoin d'une spec apparaissent dans le sélecteur de loop du rail. Les autres démarrent avec **Exécuter**, où vous choisissez le projet, le fournisseur et le modèle, et éventuellement **Mettre en pause et demander à (USD)**, un montant auquel l'exécution vous demande s'il faut continuer.
 
-Pour un Decider, **Continuer tant que cette condition est remplie** peut protéger un travail obligatoire inachevé. Par exemple, `$vars.failedPass == true` transforme une proposition d’arrêt en poursuite jusqu’à ce que le workflow efface cet indicateur. La décision s’exécute toujours, et un travail répété sans changement reste soumis à la limite d’absence de progrès. Les questions humaines mettent toujours en pause en attendant une réponse.
+Dans un projet à plusieurs dépôts, choisissez le dépôt de chaque commande.
 
-Pour migrer un loop hérité enregistré, choisissez **Convertir vers Core** dans la bibliothèque de loops. Sélectionnez le dépôt d’origine lorsqu’une étape shell n’a pas de périmètre explicite. La conversion valide le graphe et enregistre un brouillon avec une copie exportable de l’original. Examinez les étapes reliées et publiez explicitement. Les loops en cours d’exécution ne peuvent pas être convertis ; les modifications en conflit sont préservées. Les loops convertis qui écrivent exigent de vraies commandes de vérification, et SDD Quick utilise la version d’OpenSpec incluse dans Core. Mettez Core à jour si la conversion n’est pas disponible.
+Utilisez **Exporter** et **Importer** pour déplacer des loops entre ordinateurs.
 
-Pour voir quels loops enregistrés demandent encore votre attention, ouvrez **Vérification de la migration vers Core** dans la bibliothèque de loops et choisissez **Vérifier**. Elle liste les loops que le Core installé rejette, ceux prêts à être convertis et ceux qui ont besoin d’un dépôt ou d’une autre correction. Elle ne convertit ni ne publie jamais rien d’elle-même.
+## Convertir d'anciens loops
 
-Un futur Core qui n’exécute que des workflows Core refuse de lancer un loop non converti sur un rail. Desktop affiche alors un message qui vous oriente vers **Convertir vers Core** au lieu de démarrer une exécution qui échouerait en cours de route. Les exécutions déjà démarrées conservent la version de Core qui les a créées.
+Les loops créés avec le moteur précédent peuvent ne plus démarrer. Si un rail le dit, ouvrez le loop dans **Loops** et choisissez **Convertir vers Core**. Cela enregistre un brouillon ; relisez-le et publiez-le. L'original peut toujours être exporté.
+
+**Vérification de la migration vers Core** apparaît tant que vous avez d'anciens loops. Appuyez sur **Vérifier** pour voir lesquels demandent votre attention. Cela ne change rien.

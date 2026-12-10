@@ -1,33 +1,98 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Sich im Arbeitsbereich zurechtfinden
+# Dich zurechtfinden
 
-Der Missionsmodus ist der Ausgangspunkt, um mit dem Agenten zu sprechen und die Arbeit zu verfolgen. Der Board-Modus bietet eine organisatorische Sicht auf denselben Projekt-Backlog.
+Specrails hat zwei Modi für dasselbe Projekt. Mission, wo du anfängst, ist ein Gespräch mit einem Agenten. Das Board zeigt deine Specs und die Läufe, die sie umsetzen.
 
-## Mit der Mission beginnen
+## Mission oder Board
 
-Wählen Sie das Projekt, öffnen Sie eine Mission und beschreiben Sie im Eingabefeld ein Ergebnis. Die Steuerelemente für Anbieter, Modell und Berechtigungen gelten für die Vorgänge des Agenten; wählen Sie Einstellungen, die zur Aufgabe passen. Nutzen Sie Referenzen, um eine Spec, Datei oder ein Repository genau zu bezeichnen.
+Wechsle mit **Mission** und **Board** oben in der linken Seitenleiste. Nichts geht verloren: Eine Spec, die in einer Mission entsteht, liegt auf dem Board, und ein Lauf, den du auf dem Board startest, steht im Seitenpanel der Mission.
 
-Der Arbeitsbereich vereint Unterhaltung, Lieferkarten, Dateien, Git, Browser und Terminal. Öffnen Sie nur die Bereiche, die Sie brauchen: Code zu lesen erfordert keinen Editor, und einen Prozess zu untersuchen erfordert keine weitere Terminalsitzung.
+| | Mission | Board |
+| --- | --- | --- |
+| **Was du siehst** | Ein Gespräch | Listen von Specs und Rails, die sie ausführen |
+| **Wie du arbeitest** | Du sagst, was du willst; der Agent erledigt es oder schlägt es vor | Du wählst Specs, legst sie auf Rails und startest sie |
+| **Am besten für** | Erkunden, entscheiden, kleine Änderungen, wenn du nicht weißt, wo du anfangen sollst | Viele Specs planen, mehrere gleichzeitig ausführen |
+| **Wer Läufe startet** | Der Agent, im Rahmen der Stufe, die du erlaubst, oder du | Du |
 
-## Das Board zum Organisieren nutzen
+Eine gute Faustregel: Fang in Mission an. Geh zum Board, wenn du weißt, was gebaut werden soll, und mehrere Specs organisieren oder ausführen willst. Du kannst den Agenten auch vom Board aus fragen: **Cmd+Shift+A** (**Ctrl+Shift+A**) öffnet dort den Agenten-Chat.
 
-Das Board gruppiert Specs nach Status und Priorität. Mit Rails wählen Sie einen Loop und verfolgen die Schritte einer Umsetzung. Wechseln Sie die Ansicht, um mehrere Specs zu planen oder unabhängige Arbeit auf Rails zu verteilen; wenn Sie zur Mission zurückkehren, bleibt die Unterhaltung der Ort, an dem Sie die Arbeit steuern.
+## Mission
 
-In der nativen App lassen Sie mit [separaten Missionsfenstern](/docs/missions-mission-windows) unabhängige Aufgaben sichtbar. Der Agent bleibt im gemeinsamen lokalen Backend. Auch die Einstellungen, ein aus einer Mission geöffneter Job sowie Loops und Plugins im Missionsmodus öffnen sich in eigenen Fenstern; in der Browserversion öffnen sie sich als Bereiche.
+Wähle **Neue Mission** und schreibe im Eingabefeld, was du willst. Prüfe vor dem Senden drei Dinge:
 
-## Die Statusleiste lesen
+- **Das Projekt**, an dem der Agent arbeitet, sowie das KI-Modell und den Aufwand.
+- **Die Stufe**: was der Agent tun darf. Klicke sie an oder drücke **Shift+Tab**, um sie zu ändern. Eine neue Installation beginnt bei **Autonom**.
 
-Die schmale Leiste am unteren Rand bleibt leer, solange es nichts zu melden gibt:
+| Stufe | Der Agent kann |
+| --- | --- |
+| **Beobachten** | Nur lesen |
+| **Bearbeiten** | Dinge anlegen und ändern, die du rückgängig machen kannst |
+| **Ausführen** | Auch KI-Läufe starten, die Geld kosten |
+| **Autonom** | Auch Dinge löschen und beenden |
+
+- **Mit einem Problem beginnen**, wenn du nicht sicher bist, was du fragen sollst: Der Agent klärt zuerst den [Intent](../missions/6-intent-mode.md) mit dir.
+
+Das **Seitenpanel** rechts öffnet die Arbeit, ohne das Gespräch zu verlassen: **Jobs**, **Specs**, **Analytics**, **Browser**, **Terminal** und **Dateien**. Es ist anfangs ausgeblendet; zeige es mit der Schaltfläche am rechten Ende der Titelleiste.
+
+Weiter: [deine erste Mission](../missions/1-first-mission.md).
+
+## Board
+
+Das Board zeigt die [Specs](../specs/1-specs-and-the-backlog.md) des Projekts und seine [Rails](../pipeline/1-rails-and-jobs.md). Füge eine Spec hinzu, ziehe sie auf eine Rail und drücke Play. Die Rail baut sie in einer getrennten Kopie deines Codes, sodass mehrere Rails gleichzeitig laufen können. Wenn ein Lauf endet, bittet die Rail um dein Review.
+
+Auf dem Board hat die rechte Seitenleiste die Seiten des Projekts: **Dashboard**, **Jobs**, **Analytics**, **Code** und **Projekteinstellungen**.
+
+## Was beide Modi gemeinsam haben
+
+- **Linke Seitenleiste**: der Moduswechsel, **Loops**, **Plugins** und deine Projekte mit ihren Missionen. Jede Seitenleiste ist entweder sichtbar oder ausgeblendet. Nutze die Schaltflächen an den Enden der Titelleiste; ziehe an der Kante einer Seitenleiste, um ihre Breite zu ändern.
+- **Titelleiste**: **Live-Board**, **Analytics aller Projekte**, **Companion**, **Doku**, **Einstellungen** und **Offen**. Bei einem Graphite-Theme wechselt eine Sonne oder ein Mond zwischen hell und dunkel. Siehe [Suche, Posteingang und Live-Board](7-search-inbox-and-live-board.md).
+- Die Schaltflächen **Zurück** und **Vor** in der Titelleiste führen zu Orten, die du besucht hast. Klicke mit der rechten Maustaste auf eine, um eine Liste zu sehen.
+
+In der nativen App öffnen sich die Einstellungen in einem eigenen Fenster, und ebenso kann es eine [Mission](../missions/5-mission-windows.md). In Mission gilt das auch für Loops, Plugins und die Details eines Jobs.
+
+## Die Statusleiste
+
+Die Leiste unten bleibt leer, solange es nichts zu sagen gibt:
 
 - **Verbindung** zeigt **Verbinde neu…** oder **Offline** nur, wenn die App ihren lokalen Server verliert.
-- **Update** erscheint, wenn eine neue Version bereitsteht und die App einen Moment lang untätig war. Siehe [Updates](/docs/settings-updates).
-- **Plannutzung** zeigt den Anbieter, der seinem Abonnementlimit am nächsten ist: neutral unter 80 %, bernsteinfarben ab 80 %, rot ab 90 % und mit der Uhrzeit des Zurücksetzens, wenn der Anbieter Anfragen ablehnt. Fahren Sie mit der Maus darüber oder klicken Sie darauf, um die Fenster aller Anbieter zu sehen. Die Nutzung umfasst auch Aktivität außerhalb von Specrails; nicht verfügbare Werte sind nicht null.
-- **App-Ressourcen** erscheint, während Arbeit läuft: CPU, Speicher und Prozesse nach Quelle, die Ports, die der Lauf jeder Rail nutzt, und die Reaktionsfähigkeit. In der nativen App befindet sich hier auch **Computer wach halten**; solange es aktiv ist, zeigt ein Tassensymbol das an.
-- Der **Terminal-Schalter** öffnet das [Projektterminal](/docs/insights-the-integrated-terminal) (**Cmd+J** / **Strg+J**).
+- **Update** erscheint, wenn eine neue Version bereit ist. Siehe [Updates](../settings/5-updates.md).
+- **Abonnementnutzung** zeigt den Anbieter, der seinem Abo-Limit am nächsten ist: ab 80 % bernsteinfarben, ab 90 % rot. Klicke darauf für Details.
+- **App-Ressourcen** erscheint, solange Arbeit läuft: CPU, Speicher und Prozesse. In der nativen App findest du hier auch **Computer wach halten**.
+- Der **Terminal-Schalter** öffnet das [Projekt-Terminal](../insights/2-the-integrated-terminal.md).
 
-## Unterhaltungen anordnen und Dinge finden
+## Tastenkürzel {#shortcuts}
 
-Nutzen Sie die **Geteilte Ansicht**, um verschiedene Missionen zu vergleichen; eine bereits sichtbare Unterhaltung bietet keine überflüssige Teilen-Aktion an. Die Seitenleiste enthält Ihre Projekte und Missionen, mit Doku, Analytics, Companion und Einstellungen in ihrer unteren Zeile.
+Drücke **?** für die vollständige Liste; ihr Suchfeld durchsucht auch diesen Leitfaden. Unter Windows und Linux nimm **Ctrl** statt **Cmd** und **Alt** statt **Option**, sofern die Tabelle nichts anderes sagt.
 
-**Cmd/Strg+K** öffnet die Befehlspalette, die Liste **Offen** sammelt, was auf Sie wartet, und das **Live-Board** zeigt jeden Lauf aller Projekte. Siehe [Suche, Posteingang und Live-Board](/docs/getting-started-search-inbox-and-live-board). Drücken Sie **?** für die Übersicht der Tastaturkürzel, die auch diese Anleitung durchsucht.
+| Tasten | Was sie tun |
+| --- | --- |
+| **Cmd+K** | Suchen und Aktionen ausführen |
+| **Cmd+B**, **Option+Cmd+B** | Linke oder rechte Seitenleiste ein- oder ausblenden |
+| **Cmd+J** | Terminal ein- oder ausblenden |
+| **Cmd+Shift+I** (**Ctrl+Alt+I**) | Offen |
+| **Cmd+Shift+B** | Live-Board |
+| **Option+Cmd+1** bis **9** | Projekt wechseln |
+| **Cmd+[**, **Cmd+]** (auch **Alt+←**, **Alt+→**) | Zurück, vor |
+| **Cmd+Z** | Die letzte Änderung rückgängig machen |
+
+In einer Mission:
+
+| Tasten | Was sie tun |
+| --- | --- |
+| **Shift+Tab** | Die Stufe des Agenten ändern |
+| **↑** | Deinen letzten Prompt zurückholen, aus einem leeren Eingabefeld |
+| **Option+R** | Zur Laufleiste der Mission springen |
+| **P**, **H** | Den Intent pausieren oder übergeben, wenn die Laufleiste den Fokus hat |
+| **Option+Cmd+[**, **Option+Cmd+]** | Zwischen geteilten Bereichen wechseln |
+| **Cmd+Shift+Enter** | Einen Bereich maximieren oder wiederherstellen |
+
+Auf dem Board:
+
+| Tasten | Was sie tun |
+| --- | --- |
+| **Cmd+1** bis **5** | Dashboard, Jobs, Analytics, Agenten, Code |
+| **Cmd+Shift+A** | Agenten-Chat |
+| **X** | Die fokussierte Spec auswählen |
+| **M** | Die fokussierte Spec in einen Status oder auf eine Rail verschieben |
+| **Cmd+A** | Jede Spec der Spalte auswählen |

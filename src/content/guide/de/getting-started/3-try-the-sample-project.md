@@ -2,26 +2,30 @@
 
 # Das Beispielprojekt ausprobieren
 
-Mit dem Beispielprojekt sehen Sie zu, wie aus einer Spec eine geprüfte Änderung wird, bevor Sie Specrails auf Ihren eigenen Code ansetzen. Es ist ein kleines Tic-Tac-Toe-Webspiel mit drei fertigen Specs und endet bei einem echten Review-Paket.
+Mit dem Beispielprojekt siehst du, wie aus einer Spec eine geprüfte Änderung wird, bevor du Specrails auf deinen eigenen Code richtest. Es ist ein kleines Tic-Tac-Toe-Webspiel mit drei fertigen Specs und endet bei einem echten Review-Paket.
 
-## Es anlegen
+## Anlegen
 
-Wählen Sie auf dem Willkommensbildschirm **Am Beispielprojekt ausprobieren**. Bevor irgendetwas passiert, sagt der Dialog, was er anlegt (ein kleines Spiel in einem eigenen Git-Repository, mit drei Specs auf dem Board), wo (standardmäßig in `~/Specrails Samples/tic-tac-toe`; Sie können einen anderen Ordner wählen, und ein bestehender Ordner wird nie überschrieben) und was ein Lauf ungefähr kosten würde. Eine Dollar-Spanne erscheint nur, wenn Ihr Anbieter nach Nutzung abrechnet; bei einem Abonnement steht dort, dass keine zusätzlichen Kosten entstehen, und eine lokale Engine hat keine API-Kosten.
+Solange du keine Projekte hast, erscheint **Am Beispielprojekt ausprobieren** an zwei Stellen: auf dem Willkommensbildschirm des Boards und auf der Karte **Deine Projekte und Missionen** der geführten Tour. Wähle es aus. Bevor etwas passiert, sagt der Dialog, was er anlegt (ein kleines Spiel in einem eigenen Git-Repository, mit drei Specs), wo (standardmäßig `~/Specrails Samples/tic-tac-toe`; du kannst einen anderen Ordner wählen, und ein vorhandener Ordner wird nie überschrieben) und was ein Lauf ungefähr kosten würde. Eine Dollar-Spanne erscheint nur, wenn dein Anbieter nach Nutzung abrechnet; bei einem Abo steht dort, dass keine zusätzlichen Kosten anfallen, und eine lokale Engine hat keine API-Kosten.
 
-Das Anlegen des Beispiels führt nichts aus und kostet nichts. Wählen Sie **Beispielprojekt anlegen**, und Sie landen auf dem Board.
+Das Anlegen des Beispiels startet nichts und kostet nichts. Wähle **Beispielprojekt anlegen**, und du landest auf dem Board.
 
 ## Den drei Schritten folgen
 
-Eine kleine Leitkarte zeigt Schritt für Schritt auf das echte Board. Sie können sie schließen; die Plakette **Beispielprojekt** holt sie zurück.
+Eine kleine Hilfekarte zeigt dir auf dem echten Board Schritt für Schritt, was zu tun ist. Du kannst sie schließen; die Schaltfläche **Beispielprojekt** holt sie zurück.
 
 1. **Die Spec.** Jede Spec sagt, was gebaut werden soll und woran man erkennt, dass es fertig ist.
-2. **Die Rail.** **Erste Spec ausführen** startet sie mit begrenzten Einstellungen: dem günstigsten verfügbaren Modell und einem Limit pro Lauf, das pausiert und nachfragt, bevor 1 $ überschritten wird. Stattdessen kann auch eine konfigurierte lokale Engine sie ausführen.
-3. **Das Review.** Nichts wird von selbst gemergt. Das Review-Paket zeigt, was sich geändert hat, und lässt Sie es annehmen oder verwerfen.
+2. **Die Rail.** **Erste Spec ausführen** startet sie mit dem Implement-Loop: Er schreibt die Änderung, testet sie und hält für dich an. Er nutzt das günstigste verfügbare Modell und ein Limit pro Lauf, das pausiert und nachfragt, bevor es 1 $ überschreitet. Hast du eine lokale Engine, kannst du den Lauf stattdessen dort ausführen.
+3. **Das Review.** Nichts wird von allein zusammengeführt. Das Review-Paket zeigt, was sich geändert hat, und lässt dich die Änderung annehmen oder verwerfen.
 
-Ist noch kein Anbieter installiert und angemeldet, erhalten Sie stattdessen **Aufgezeichneten Lauf ansehen**: eine deutlich gekennzeichnete Wiedergabe, die nichts ausführt und nichts kostet. Melden Sie sich bei einem Anbieter an und wählen Sie dann **Erneut prüfen**, um zu einem echten Lauf zu wechseln.
+Ist noch kein Anbieter installiert und angemeldet, erscheint stattdessen **Aufgezeichneten Lauf ansehen**: eine klar gekennzeichnete Wiedergabe, die nichts ausführt und nichts kostet. Melde dich bei einem Anbieter an und wähle dann **Erneut prüfen**, um zu einem echten Lauf zu wechseln.
 
-## Zum eigenen Projekt übergehen
+## Mit deinem eigenen Projekt weitermachen
 
-Die Leitkarte endet mit **Jetzt eigenes Projekt hinzufügen**. **Beispiel entfernen** meldet das Beispiel ab; sein Ordner bleibt auf der Festplatte, es sei denn, Sie wählen zusätzlich, ihn zu löschen, was sich nicht rückgängig machen lässt. Um die Produkttour später erneut abzuspielen, öffnen Sie **Doku** und wählen **Tour wiederholen**, oder suchen Sie in der Befehlspalette danach.
+Der Leitfaden endet mit **Jetzt eigenes Projekt hinzufügen**. **Beispiel entfernen** meldet das Beispiel ab; sein Ordner bleibt auf der Festplatte, es sei denn, du entscheidest dich auch, ihn zu löschen. Das lässt sich nicht rückgängig machen.
 
-Weiter: [Ihr Projekt hinzufügen](/docs/getting-started-adding-your-first-project).
+## Die geführte Tour noch einmal sehen
+
+Der Leitfaden des Beispiels ist von der geführten Tour getrennt. Die Tour hat einen Teil für Mission, der beim ersten Start erscheint, und einen für das Board, der beim ersten Öffnen erscheint. Um beide noch einmal zu sehen, wähle **Tour wiederholen** in **Doku**, in der Befehlspalette (**Cmd/Ctrl+K**) oder unter **Einstellungen ▸ Darstellung**.
+
+Weiter: [dein Projekt hinzufügen](4-adding-your-first-project.md).

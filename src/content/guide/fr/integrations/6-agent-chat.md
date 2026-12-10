@@ -1,46 +1,62 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Utiliser la conversation de mission
+# Discuter avec l'agent
 
-La conversation de mission est l’endroit principal pour travailler avec Specrails. Elle réunit le contexte du projet, les références, les outils et les décisions de livraison, tandis que le Tableau reste disponible pour organiser directement.
+Discuter avec l'agent est la principale façon de travailler avec Specrails. Chaque conversation est une **mission** : vous dites ce que vous voulez, et l'agent lit votre projet, écrit des specs, lance le travail et vous apporte les décisions.
 
-## Commencer par l’intention
+## Où se trouve le chat
 
-Décrivez le résultat voulu et les contraintes. Demandez une investigation quand l’implémentation n’est pas encore claire, et relisez une spec avant de lancer un travail important. Utilisez `@` pour le contexte utile et `#` pour une spec ou une autre référence enregistrée ; les specs sont prioritaires dans le sélecteur. `@rail-N` désigne un rail avec ses specs et son état.
+- **Dans Mission** (là où vous commencez), la mission est le chat. Il occupe toute la fenêtre, et la barre latérale gauche liste vos projets et vos missions.
+- **Dans le Tableau**, l'agent attend dans une bulle flottante. Cliquez dessus, ou appuyez sur **Cmd+Shift+A** (**Ctrl+Shift+A** sous Windows et Linux), pour discuter tout en regardant le tableau.
 
-Les références restent à l’endroit où vous les insérez dans le message. Vérifiez le dépôt sélectionné quand vous ajoutez des fichiers aux chemins similaires. Les numéros de spec et les identifiants d’exécution dans les réponses de l’agent sont cliquables.
+## Demander quelque chose
 
-## Régler le niveau de permission de l’agent
+Décrivez le résultat voulu et les limites. Tapez `@` pour ajouter un fichier, un rail ou un autre contexte, et `#` pour ajouter une spec. Les numéros de spec et les identifiants d'exécution dans les réponses sont des liens.
 
-Le niveau affiché à côté du compositeur décide de ce que l’agent peut faire ; appuyez sur **Shift+Tab** pour passer de l’un à l’autre. Chaque niveau inclut les précédents :
+Pour construire un changement avec l'agent, partez du problème : voir [Intent](../missions/6-intent-mode.md).
 
-| Niveau | Ce qu’il permet |
+Si l'agent est occupé, votre message attend son tour. Vous pouvez le modifier, le supprimer ou utiliser **Orienter** pour le lui remettre sans l'arrêter. Voir [l'orientation](../missions/2-steering-and-receipts.md).
+
+## Choisir ce que l'agent peut faire
+
+Le niveau à côté de la zone de message fixe la limite. Appuyez sur **Shift+Tab** pour le changer. Chaque niveau inclut les précédents :
+
+| Niveau | Ce qu'il peut faire |
 | --- | --- |
-| **Observer** | Lecture seule ; rien ne change |
-| **Modifier** | Créer et modifier des specs, des paramètres et la configuration des rails (réversible) |
-| **Opérer** | Lancer du travail d’IA qui coûte de l’argent |
-| **Autonome** | Supprimer et arrêter des choses (irréversible) |
+| **Observer** | Lire seulement ; rien ne change |
+| **Modifier** | Créer et modifier des specs et des paramètres |
+| **Opérer** | Lancer un travail d'IA qui coûte de l'argent |
+| **Autonome** | Supprimer et arrêter des choses |
 
-Si une action demande un niveau supérieur, l’agent s’arrête et le nomme. Passer à **Autonome** vous demande toujours une confirmation ; baisser le niveau est immédiat.
+Les missions démarrent en **Autonome** tant que vous n'avez pas choisi un autre niveau ; ensuite, Specrails retient votre choix. Passer à **Autonome** demande une confirmation. Si une action exige un niveau supérieur, l'agent s'arrête et vous dit lequel.
 
-## Garder le contrôle pendant le travail
+## Suivre le travail
 
-Envoyer pendant un tour met par défaut le message en file d’attente. Promouvez un message en attente avec **Orienter** quand il doit atteindre l’agent actif sans l’arrêter, ou modifiez et supprimez les messages encore en attente. **Arrêter** est une action distincte.
+**Plan** affiche la liste de tâches de l'agent au fil de son avancement. Quand il lance une exécution, une bande au-dessus de la zone de message montre ce que fait l'exécution, le temps écoulé et le coût jusqu'ici, et propose ce dont elle a besoin de vous. Cliquez sur la bande pour voir toute l'exécution.
 
-Le **Plan de travail** suit en direct la propre liste de tâches de l’agent, étape par étape : la liste de tâches de Claude ou le plan de Codex. Quand l’agent lance du travail, une bande au-dessus du compositeur suit l’exécution (ce qu’elle fait, le temps et le coût réel jusqu’ici) et propose la seule action qu’elle attend de vous. Les actions qui démarrent une nouvelle exécution payante ou que d’autres personnes voient ouvrent la carte de l’exécution pour que vous confirmiez là.
+## Voir à quel point le contexte est plein
 
-Un anneau à côté du compositeur montre le remplissage du contexte du fournisseur. Depuis sa fenêtre contextuelle, **Repartir de zéro avec un résumé** démarre une nouvelle session du fournisseur qui ne connaît qu’un résumé écrit de la mission ; l’historique reste.
+Le petit anneau à côté de la zone de message montre quelle part de la mission l'IA a encore sous les yeux. Cliquez dessus pour les chiffres. Quand il est presque plein, **Repartir de zéro avec un résumé** ouvre une nouvelle session qui ne connaît qu'un résumé de la mission. Votre historique reste.
 
-## Organiser et réutiliser les missions
+## Travailler sur plusieurs missions côte à côte
 
-Faites un clic droit sur une mission dans la barre latérale pour **Vue partagée**, **Ouvrir à droite** ou **Ouvrir en dessous**, ou faites-la glisser à côté d’une autre. Le menu **Diviser et organiser les panneaux** de chaque panneau le déplace, l’échange, l’agrandit ou le ferme ; fermer un panneau n’arrête jamais la mission. **Archiver** garde une mission terminée en lecture seule jusqu’à ce que vous la **Restaurer** ; les missions supprimées restent dans **Supprimés récemment** pendant 30 jours.
+- **En ouvrir une à côté d'une autre.** Faites glisser une mission de la barre latérale sur celle où vous êtes. Ou faites un clic droit dessus et choisissez **Vue partagée**, **Ouvrir à droite** ou **Ouvrir en dessous**.
+- **En démarrer une nouvelle à côté.** Utilisez la flèche à côté de **Nouvelle mission** : **Ouvrir à droite**, **Ouvrir en dessous** ou **Ouvrir dans une nouvelle fenêtre**.
+- **Les organiser.** **Diviser et organiser les panneaux**, en haut de chaque mission, déplace, échange, agrandit ou ferme un panneau. Faites glisser la ligne entre deux panneaux pour les redimensionner. Fermer un panneau n'arrête jamais la mission.
 
-Sélectionnez du texte dans une conversation pour **Poser une question** (une question annexe qui n’est pas enregistrée), **Ajouter à la mission** ou **Démarrer une autre mission**, à partir de zéro ou comme fork avec le contexte de la conversation.
+## Garder vos missions en ordre
 
-## Sous-agents et connecteurs
+- **Renommer :** double-cliquez sur le nom dans la barre latérale.
+- **Filtrer :** l'icône à côté de **Projets** affiche les missions **Toutes**, **Actives** (au travail en ce moment) ou **Archivées**.
+- **Favorites :** **Ajouter aux favorites** garde une mission en haut. Votre téléphone affiche [les mêmes favorites](4-mobile-companion.md).
+- **Archiver** garde une mission terminée en lecture seule jusqu'à ce que vous la **Restaurer**. Les missions supprimées restent dans **Supprimés récemment** pendant 30 jours.
 
-Certains fournisseurs peuvent confier des parties d’une tâche à des sous-agents qui travaillent en parallèle. Ils sont activés par défaut et multiplient le coût d’une requête : désactivez-les par projet dans **Paramètres du projet ▸ Sous-agents**, et choisissez sous **Exécuter les sous-agents avec** si c’est la CLI de la mission qui les exécute ou un autre fournisseur et modèle. Les sous-agents en cours apparaissent sur une seule ligne compacte sous la réponse qui les a lancés.
+Sélectionnez du texte dans une mission pour le réutiliser : **Poser une question** (une question à part, non enregistrée), **Ajouter à la mission** ou **Démarrer une autre mission**.
 
-Les missions peuvent aussi utiliser les connecteurs et serveurs MCP que vous avez déjà configurés chez chaque fournisseur. **Paramètres ▸ Fournisseurs d'IA ▸ Connecteurs dans les missions** les liste ; désactivez ceux dont vos missions n’ont pas besoin, car chacun peut ajouter des tokens à chaque requête. **Mesurer les tailles** estime ce coût. Un changement s’applique au tour suivant.
+## Sous-agents
 
-Commencez par [votre première mission](/docs/missions-first-mission), puis lisez [accusés de réception et orientation](/docs/missions-steering-and-receipts) et [les actions de livraison](/docs/missions-review-and-delivery).
+Certains fournisseurs répartissent une tâche entre des sous-agents qui travaillent en parallèle. Ils sont activés par défaut, et chacun s'ajoute au coût. Désactivez-les dans **Paramètres du projet ▸ Sous-agents**, ou choisissez-y, sous **Exécuter les sous-agents avec**, un autre fournisseur et un autre modèle pour eux.
+
+## Connecteurs
+
+Les missions peuvent utiliser les connecteurs et les serveurs MCP que vous avez configurés dans Claude ou Codex. Ils sont activés au départ, et certains ajoutent des milliers de tokens à chaque requête. **Paramètres ▸ Fournisseurs d'IA ▸ Connecteurs dans les missions** les liste : désactivez ceux dont vous n'avez pas besoin. **Mesurer les tailles** estime ce que chacun ajoute.

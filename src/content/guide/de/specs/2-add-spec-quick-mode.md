@@ -2,20 +2,25 @@
 
 # Eine Spec mit Quick oder Raw erstellen
 
-**Intent** ist der erste und standardmäßige Modus von Spec hinzufügen: Beschreiben Sie das Problem und drücken Sie **Intent und Spec schreiben**; ein einziger Durchgang schreibt den [Intent](/docs/missions-intent-mode) und die daraus abgeleitete Spec. Quick, Explore und Raw bleiben für den Fall, dass Sie einen anderen Weg bevorzugen.
+Quick macht aus einer klaren Anfrage eine Spec, die du prüfen kannst. Raw speichert genau das, was du schreibst, ohne KI. Kennst du das Problem, aber nicht die Lösung, nutze [Intent](../missions/6-intent-mode.md), den Modus, in dem **Neue Spec** sich öffnet.
 
-Quick macht aus einer fokussierten Anfrage einen Entwurf, den Sie prüfen können. Mit Raw geben Sie die Spezifikation direkt ein, ohne dass ein Modell zur Erstellung aufgerufen wird.
+## Quick: die KI schreibt es
 
-## Mit einem beobachtbaren Ergebnis beginnen
+1. Klicke **Neue Spec** und wähle **Quick**.
+2. Sag, wer die Änderung braucht, was passieren soll und wie du es prüfst. Hänge Mockups oder Dokumente an oder nutze **Von einer Website**, um einen Teil einer Webseite zu erfassen.
+3. Wähle in einem Projekt mit mehreren Repositorys, welche sie ändert.
+4. Drücke **Spec generieren**. Eine Meldung zeigt die Zeit; **Ansehen** öffnet die Spec, wenn sie fertig ist.
 
-Öffnen Sie **Spec hinzufügen** im aktiven Projekt. Beschreiben Sie in Quick, wer die Änderung braucht, was passieren soll und wie Sie es prüfen werden. Fügen Sie relevante Einschränkungen hinzu und wählen Sie die Ziel-Repositories. Senden Sie die Anfrage ab und warten Sie auf den Entwurf; ein kleiner Toast zeigt die verstrichene Zeit und bietet **Anzeigen** an, sobald er fertig ist.
+Die Zeile **Kontext:** zeigt, wie viel von deinem Projekt die KI liest, bevor sie schreibt. Öffne sie, um den [Kontext-Regler](3-add-spec-explore-mode.md#context-scope) zu bewegen: Mehr Kontext dauert länger und kostet mehr, aber die Spec passt besser zu deinem Code.
 
-Standardmäßig schreibt Quick allein aus Ihrer Beschreibung. Mit dem Kontextregler kann es zuerst Ihre bestehenden Specs, Ihre OpenSpec-Specs oder die ganze Codebasis lesen; das dauert länger, verankert die Spec aber in echtem Code. Hängen Sie Mockups oder Briefings an, wenn sie helfen. **Mit Contract Layer anreichern** ergänzt exakte Namen, Datenstrukturen, Invarianten und die zu ändernden Dateien; die Option ist standardmäßig aus und wird pro Projekt gespeichert.
+Darin hat die **Feinabstimmung** die Option **Mit Contract Layer anreichern**, die die genauen Namen, Daten und Dateien hinzufügt, die die Änderung nutzen soll. Siehe [den Contract Layer](4-drafts-and-contract-layer.md).
 
-Prüfen Sie Titel, Beschreibung, Akzeptanzkriterien und Repository-Umfang. Korrigieren Sie erfundene Annahmen vor dem Speichern. Erstellungsfehler hinterlassen eine Aktion zum erneuten Versuchen; sie sind keine erfolgreichen Speichervorgänge.
+Lies das Ergebnis, bevor du es startest. Korrigiere alles, was die KI angenommen hat.
 
-## Erstellung und Ausführung trennen
+## Raw: selbst schreiben
 
-Beim Speichern wird die Spec dem gemeinsamen Backlog hinzugefügt. Eine Umsetzung zu starten ist eine separate Aktion, bei der Loop und Ausführungseinstellungen gewählt werden. Der gespeicherte Umfang wird zur Referenz für den Lauf.
+Wähle **Raw**, schreibe oder füge die Spec ein, lege Titel, Priorität und Labels fest und drücke **Erstellen**. Es läuft keine KI. Einen Intent kannst du später von der Spec aus hinzufügen.
 
-Hat die Anfrage offene Designentscheidungen, fahren Sie in [Explore](/docs/specs-add-spec-explore-mode) fort. Haben Sie bereits einen vereinbarten Vertrag, fügen Sie ihn in Raw ein und prüfen Sie dieselben Felder.
+## Speichern startet nichts
+
+Die Spec kommt ins Backlog. Um sie zu bauen, lege sie auf [eine Rail](../pipeline/1-rails-and-jobs.md). Sind noch Entscheidungen offen, mach in [Explore](3-add-spec-explore-mode.md) weiter.

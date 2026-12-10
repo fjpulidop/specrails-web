@@ -30,4 +30,4 @@ L’agent reçoit la raison et poursuit sans cette action, ou explique ce dont i
 - macOS et Linux ; la politique n’est pas encore installée sous Windows.
 - Les exécutions qui travaillent directement dans le dossier de votre projet au lieu d’un worktree ne sont pas couvertes.
 
-C’est un garde-fou, pas un bac à sable : il arrête les commandes destructrices courantes, mais il ne rend pas sûr un agent hostile. Si la vérification elle-même échoue, un appel qui ressemble à un élément de la liste est quand même bloqué ; les autres appels passent. Continuez à examiner la [livraison](/docs/missions-review-and-delivery) avant de l’accepter.
+C’est un garde-fou, pas un bac à sable : il arrête les commandes destructrices courantes, mais il ne rend pas sûr un agent hostile. Si la vérification elle-même échoue, un appel qui ressemble à un élément de la liste est quand même bloqué ; les autres appels passent. Continuez à examiner la [livraison](../missions/3-review-and-delivery.md) avant de l’accepter.

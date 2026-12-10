@@ -1,38 +1,33 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Diagnosticare un problema con le prove
+# Diagnosticare un problema con delle prove {#telemetry}
 
-Una segnalazione di problema utile identifica la versione dell’applicazione, l’operazione interessata e il fallimento osservabile senza esporre dati di progetto non pertinenti.
+Una buona segnalazione identifica la versione dell’applicazione, l’operazione coinvolta e l’errore osservabile senza esporre dati del progetto non correlati.
 
-## Acquisisci lo stato pertinente
+## Annotare lo stato rilevante
 
-Annota il sistema operativo, la versione di Specrails, il provider, l’identificatore dell’esecuzione o della conversazione e l’errore esatto. Includi il passaggio fallito e i log pertinenti. Distingui un’interfaccia disconnessa da un database vuoto: controlla prima lo stato del backend e del runtime, poi trai conclusioni sulla perdita di dati.
+Annota il tuo sistema operativo, la versione di Specrails, il provider di IA, l’esecuzione o la missione, il passaggio che è fallito e l’errore esatto. Se l’app sembra vuota, controlla prima la barra di stato: potrebbe aver solo perso il suo server locale, e i tuoi dati ci sono ancora.
 
-Per i problemi di consegna, identifica repository, branch e azione. Conserva le modifiche locali e i worktree finché il fallimento non è stato compreso. Per i problemi del browser, indica se hai usato l’app nativa o una superficie di sviluppo/ospitata nel browser.
+Per i problemi di consegna, indica il repository, il branch e l’azione. Conserva le modifiche locali e i worktree finché l’errore non è stato capito. Per i problemi del browser, di’ se hai usato l’app nativa o la versione nel browser.
 
-## Salva una segnalazione di problema
+## Salvare una segnalazione
 
-**Segnala un problema** salva un file ZIP sul tuo computer; non viene caricato nulla. Aprilo da **Impostazioni ▸ Info**, dal banner dopo un arresto del server, oppure digitando *segnala un problema* nella palette dei comandi. Prima del salvataggio, la finestra elenca ogni file e ne mostra il contenuto: versioni e sistema operativo, impostazioni dell’app senza segreti, log del server, arresti imprevisti e momenti in cui l’app non rispondeva. Token, chiavi, password e credenziali negli URL vengono oscurati e la tua cartella personale compare come `~`, ma leggi i file prima di condividerli: può comunque comparire il nome di un progetto o di un file.
+**Segnala un problema** salva uno ZIP sul tuo computer; non viene caricato nulla. Aprilo da **Impostazioni ▸ Info**, dal banner dopo l’arresto del server, oppure scrivendo *segnala un problema* nella palette dei comandi. Prima di salvare, la finestra elenca ogni file e ne mostra il contenuto: versioni e sistema operativo, impostazioni dell’app senza segreti, log del server, arresti imprevisti e momenti in cui l’app non rispondeva. Token, chiavi, password e credenziali negli URL vengono oscurati e la tua cartella home compare come `~`, ma leggi comunque i file prima di condividerli: il nome di un progetto o di un file può comunque comparire.
 
 ## Se il server locale si ferma
 
-L’app desktop esegue un piccolo server locale e lo riavvia se si ferma; le finestre aperte si riconnettono da sole e la barra di stato mostra **Riconnessione…** per qualche secondo. Un banner spiega quando e perché si è fermato, e il lavoro in corso in quel momento potrebbe dover essere ritentato. Dopo tre riavvii in un minuto, Specrails smette di riprovare e mostra una finestra di dialogo con **Riprova**; i progetti salvati restano sul disco.
+Specrails lo riavvia da solo e ti dice perché si è fermato. Vedi [se il server locale si ferma](9-server-recovery-and-problem-reports.md).
 
-## Condividi una segnalazione circoscritta
+## Condividere una segnalazione circoscritta
 
-Rimuovi credenziali, token di sessione e codice sorgente non pertinente da log o screenshot. Le richieste ai modelli, le integrazioni e le funzionalità di diagnostica facoltative hanno i propri confini per i dati; “local-first” non significa che ogni operazione configurata avvenga offline.
-
-Segnala una sequenza riproducibile e il risultato atteso tramite l’[issue tracker](https://github.com/fjpulidop/specrails-desktop/issues) del progetto.
+Rimuovi credenziali, token di sessione e sorgenti non correlati da log o schermate. Invia i passaggi per riprodurre il problema e ciò che ti aspettavi tramite l’[issue tracker](https://github.com/fjpulidop/specrails-desktop/issues) del progetto.
 
 ## Telemetria della pipeline
 
-La telemetria della pipeline registra localmente tracce, metriche e log dei job della pipeline in coda, nel formato standard OpenTelemetry. È attiva per impostazione predefinita nei progetti senza una scelta salvata; disattivala in **Impostazioni del progetto ▸ Telemetria**. Quando un job ha la telemetria, **Esporta diagnostica** scarica uno ZIP con i metadati del job, i segnali, il log e un riepilogo leggibile. Le esecuzioni dei loop e le sessioni interattive come le missioni non sono strumentate. Nulla viene inviato altrove.
+La telemetria della pipeline registra in locale tracce, metriche e log dei job di pipeline in coda, nel formato standard OpenTelemetry. È attiva per impostazione predefinita nei progetti senza una scelta salvata; disattivala in **Impostazioni del progetto ▸ Telemetria ▸ Telemetria della pipeline**. Quando un job ha la telemetria, il pulsante **Esporta diagnostica** nella pagina del job scarica uno ZIP con i metadati del job, i segnali, il log e un riepilogo leggibile. Le esecuzioni dei loop e le missioni non vengono registrate. Nulla viene inviato da nessuna parte.
 
+La stessa sezione ha l’**Audit delle azioni degli agenti**: un registro di ciò che gli agenti hanno letto, scritto ed eseguito in questo progetto. Scegli per quanti giorni conservarlo; puoi esportarlo da un job o dalla revisione. Il contenuto dei file e i valori dell’ambiente non vengono mai salvati.
 
 ## Prove di completamento
 
-La cronologia dei loop memorizza un risultato terminale indipendentemente dalla telemetria facoltativa del provider.
-Separa l’esecuzione del processo dall’accettazione e dalla consegna di Core e distingue
-passaggi, valutazioni dei decisori e turni dell’agente. Durate e tentativi delle fasi provengono dal
-journal di Core; nessun costo per fase viene dedotto dal totale. I runtime meno recenti mantengono
-non disponibili le prove di accettazione. Scopri come [leggere il risultato dell’implementazione](/docs/pipeline-the-job-detail-view).
+Ogni esecuzione di un loop conserva il proprio risultato, con o senza telemetria. Mostra separatamente se l’esecuzione è terminata, se il lavoro è stato accettato e cosa è stato consegnato. Vedi come [leggere il risultato dell’implementazione](../pipeline/2-the-job-detail-view.md).

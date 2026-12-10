@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Explorar ficheiros e as suas evidências
+# Explorar o seu código {#code-explorer}
 
-O explorador **Código**, e o painel **Ficheiros** numa missão, são superfícies só de leitura. Use-os para compreender o código-fonte e as alterações registadas, não como editor de código.
+**Código** permite ler os ficheiros do projeto e ver o que o Specrails alterou neles, e porquê. É só de leitura: para editar um ficheiro, use o seu editor ou peça ao agente. **Copiar caminho do ficheiro** copia a localização do ficheiro. O painel **Ficheiros** numa missão funciona da mesma forma.
 
-## Começar pelo repositório certo
+## Orientar-se
 
-Selecione o repositório, procure um caminho e abra o ficheiro. Por omissão, a árvore mostra os ficheiros tocados pela IA, marcados com indicadores de proveniência que os ligam à spec que os alterou; mude para todos os ficheiros quando precisar da árvore completa. O mesmo caminho noutro repositório é uma referência diferente. Adicione à missão os ficheiros úteis para que o agente receba contexto explícito.
+O lado esquerdo tem três vistas:
 
-Leia o código-fonte juntamente com a sua explicação. Um resumo em linguagem simples por cima do código descreve o propósito visível, as responsabilidades e as relações; o modelo, a hora de geração e a atualidade ajudam a avaliar se ainda se aplica. Gere de novo as explicações desatualizadas quando o código-fonte muda. Os resumos e as explicações de alterações partilham um limite mensal definido em **Definições ▸ Código**.
+- **Ficheiros**: a árvore de ficheiros. **Alterados por IA** mostra só os ficheiros que o Specrails alterou; **Todos os ficheiros** mostra tudo.
+- **Pesquisar**: encontra ficheiros pelo nome (**Nomes de ficheiros**) ou pelo texto que contêm (**Conteúdo**), num repositório ou em todos.
+- **Atividade**: as alterações feitas por cada execução, agrupadas por repositório e execução. Inclui trabalho que ainda não foi integrado.
 
-## Seguir o trabalho registado
+Num projeto com vários repositórios, confirme em qual está: o mesmo caminho pode existir em dois.
 
-A história de construção por baixo do código lista todas as specs e jobs que construíram o ficheiro; **Explicar esta alteração** escreve uma explicação curta de uma alteração. A proveniência também funciona no sentido inverso: o detalhe de uma spec lista os ficheiros em que tocou. Um diff registado descreve as evidências desse job, não necessariamente todas as alterações alguma vez feitas ao ficheiro. Não haver histórico é diferente de um erro de carregamento.
+## Perceber um ficheiro
 
-Código-fonte truncado ou evidências em falta limitam a explicação. Verifique o código real e os ficheiros relacionados antes de aceitar uma relação inferida. Use os [detalhes da execução](/docs/pipeline-the-job-detail-view) para o contexto mais amplo da implementação e da verificação.
+Por cima do código aparece um resumo em linguagem simples. **Gerar resumo** escreve-o e **Regenerar resumo** atualiza-o. A marca **Desatualizado** indica que o ficheiro mudou depois de o resumo ser escrito.
+
+Por baixo do código, a **História de construção** lista todas as specs que construíram o ficheiro. **Explicar esta alteração** escreve uma explicação curta de uma delas.
+
+Os resumos e as explicações usam IA. **Definições ▸ Código** define o idioma deles e um **Orçamento mensal (USD)**.
+
+## Seguir uma spec
+
+Também funciona ao contrário: abra uma spec para ver os ficheiros em que tocou. Cada alteração registada mostra o que essa execução fez, por isso pode diferir do ficheiro tal como está hoje. Veja [os detalhes da execução](../pipeline/2-the-job-detail-view.md) para o resto.

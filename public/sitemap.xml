@@ -12,6 +12,7 @@
   <url><loc>https://specrails.dev/docs/getting-started-the-dashboard-tour</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started-multiple-repositories</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started-search-inbox-and-live-board</loc></url>
+  <url><loc>https://specrails.dev/docs/getting-started-create-a-new-product</loc></url>
   <url><loc>https://specrails.dev/docs/missions-first-mission</loc></url>
   <url><loc>https://specrails.dev/docs/missions-steering-and-receipts</loc></url>
   <url><loc>https://specrails.dev/docs/missions-review-and-delivery</loc></url>
@@ -41,10 +42,14 @@
   <url><loc>https://specrails.dev/docs/integrations-mobile-companion</loc></url>
   <url><loc>https://specrails.dev/docs/integrations-mcp-server</loc></url>
   <url><loc>https://specrails.dev/docs/integrations-agent-chat</loc></url>
+  <url><loc>https://specrails.dev/docs/integrations-mobile-app-testing</loc></url>
   <url><loc>https://specrails.dev/docs/settings-themes</loc></url>
   <url><loc>https://specrails.dev/docs/settings-language</loc></url>
   <url><loc>https://specrails.dev/docs/settings-pipeline-telemetry-and-diagnostics</loc></url>
   <url><loc>https://specrails.dev/docs/settings-where-your-data-lives</loc></url>
   <url><loc>https://specrails.dev/docs/settings-updates</loc></url>
   <url><loc>https://specrails.dev/docs/settings-project-environment</loc></url>
+  <url><loc>https://specrails.dev/docs/settings-existing-projects</loc></url>
+  <url><loc>https://specrails.dev/docs/settings-accessibility</loc></url>
+  <url><loc>https://specrails.dev/docs/settings-server-recovery-and-problem-reports</loc></url>
 </urlset>

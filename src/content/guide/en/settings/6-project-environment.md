@@ -1,28 +1,56 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Give runs the environment they need
+# Give runs the environment they need {#project-environment}
 
-Some projects need credentials or local files at run time, for example a token for a private package registry. Rails and loops run in isolated worktrees, so give them what they need explicitly instead of committing secrets.
+Some projects need credentials or local files to build and test, for example a token for a private package registry. Runs work in separate copies of your code, so tell Specrails what to pass on. Never commit secrets for this.
+
+Everything on this page is in **Project settings**.
 
 ## Name the variables
 
-In **Project settings ▸ Environment**, add the **names** of the environment variables your runs need. Specrails stores only the names, never the values. When a run starts, it reads each name from the environment the app was started with; an app opened from the Dock or Finder does not include your shell profile's exports, so Specrails also reads missing names from your login shell. Keep the real value in your shell profile, not in the repository.
-
-Each name shows its status:
+In **Environment ▸ Worktree environment**, add the **names** of the variables your runs need and choose **Save environment**. Specrails saves only the names. When a run starts, it reads each value from your computer. An app opened from the Dock or Finder does not see your shell's variables, so Specrails also looks in your login shell. Keep the real value in your shell profile.
 
 | Status | What to do |
 | --- | --- |
 | **Inherited** | Nothing: the app was started with it |
 | **From login shell** | Nothing: Specrails read it from your login shell |
 | **Not defined** | Add an `export` for it to your shell profile |
-| Shell timed out or check failed | Speed up or fix the profile, or start Specrails from a terminal |
+| **Shell timed out**, **Shell check failed** | Speed up or fix the profile, or start Specrails from a terminal |
 
-After fixing your profile, choose **Check again**; no restart is needed. A run that starts with an unresolved name still starts, and its log names the variable once. Values are never shown in the app, the logs or the MCP tools. On Windows, Specrails uses only the environment it was started with.
+After fixing your profile, choose **Check again**. A run with a missing name still starts, and its log says which one. Values are never shown. On Windows, Specrails uses only the environment it was started with.
 
 ## Copy .env files into runs
 
-**Copy this project's .env files into runs** (off by default) copies each repository's ignored `.env` files into every run's worktree, so tests that need them can run. Agents in those runs can read the files; they are never committed or shown in reviews.
+In **Environment ▸ Environment files in runs**, **Copy this project's .env files into runs** copies each repository's ignored `.env` files into every run. Agents in those runs can read them; they are never committed or shown in reviews. It is off by default.
 
-## Respect the project's existing rules
+## Choose what agents can see
 
-**Project settings ▸ Rules** lists the checks your project already runs (lint, type checks, tests, CI) and the rules written in files such as `CLAUDE.md` or `AGENTS.md`, sorted into enforced, automatable (**Create spec** turns one into a spec) and human-only rules, which appear on every review page. **Verification commands** sets the commands a run must pass. Both need a Specrails Core that supports them; until then the setting says to update Core.
+**Environment ▸ Agent environment** decides which variables the project's agents receive:
+
+- **Inherit (default)**: everything Specrails was started with, plus the names you added.
+- **Minimal**: only the basics, the provider's sign-in and the names you added. Cloud or database credentials, for example, are held back.
+
+A change applies to agents started afterwards. If a tool stops working in Minimal, add its variable's name.
+
+## Gradle properties for Android
+
+If you test an Android app on a device, **Environment ▸ Gradle properties for Test in Mobile Device** passes a properties file to the build:
+
+- **Automatic (default)** uses `properties/<flavor>.properties` when the project has one.
+- **A file** always uses the file you choose.
+- **None** passes nothing.
+
+## Choose the branch
+
+**Branch ▸ Integration branch** is where rails start from and where their pull requests go. Leave it empty to use the repository's default branch. With several repositories, set each one's in **General ▸ Project workspaces and context folders**.
+
+## Set the checks
+
+**Verification commands** lists the commands that must pass after the agent finishes, such as your tests; what fails goes back to the agent. **Detect project checks** fills them in. With an empty list, the architect proposes checks on each run. See also [project rules](7-existing-projects.md).
+
+## Guide the agent
+
+- **Agent instructions**: how the agent should think and work in this project. They replace the global ones, written in **Settings ▸ AI providers ▸ Mission agent**.
+- **General ▸ Rail pre-prompt**: extra instructions for Implement runs only.
+- **Sub-agents**: whether missions may start helpers that work in parallel. Each one uses its own tokens.
+- **Spend limits ▸ Review limit**: how many deliveries may wait for your review before new runs are refused.

@@ -1,19 +1,21 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Elige proveedor y capacidades
+# Elige un proveedor y sus capacidades {#provider-capabilities}
 
-La configuración depende del proveedor elegido. Un nombre de modelo conocido no implica las mismas opciones de razonamiento, salida estructurada o aprobación en todos ellos.
+Cada rail puede usar un proveedor de IA y un modelo distintos. No todos ofrecen las mismas opciones, así que los controles que ves dependen de tu elección.
 
-## Comprueba la disponibilidad
+## Comprueba que está disponible
 
-Autentica la CLI y revisa su estado en Specrails. Elige entre los modelos y niveles que ofrecen sus controles. Tener instalada la CLI no evita fallos de sesión, cuota o servicio remoto.
+Instala el proveedor e inicia sesión, y comprueba su estado en **Ajustes ▸ Proveedores de IA**. Un proveedor instalado todavía puede fallar si su sesión ha caducado o se ha agotado su cuota.
 
-Claude y Codex usan adaptadores distintos. Las combinaciones incompatibles deben fallar antes de empezar; un paso que exija una respuesta estructurada sin herramientas no funciona necesariamente con todos.
+## Elígelo
 
-## Usa el nivel de control adecuado
+El rail muestra el selector de motor cuando el proyecto tiene más de un proveedor. Elige el motor antes de pulsar **Lanzar**; el modelo y el esfuerzo de razonamiento aparecen cuando se aplican.
 
-El proveedor y modelo del rail controlan su ejecución. Los perfiles y el enrutado por rol dependen del proveedor y del flujo de Core que Desktop instaló en el proyecto: revisa la configuración efectiva en lugar de suponer que un perfil cambia todas las llamadas.
+Un proyecto también puede dar a cada rol, como desarrollador o revisor, su propio proveedor y modelo. Un loop puede fijarlos para sus propios pasos, y el lanzamiento de una misión usa el proveedor, el modelo y el esfuerzo de la misión salvo que los cambies en la tarjeta de lanzamiento.
 
-El loop Freestyle de la galería funciona con todos los proveedores CLI y motores locales. En un lanzamiento desde una misión, los pasos del loop heredan el proveedor, el modelo y el esfuerzo de la misión salvo que un paso los sustituya explícitamente en el editor de loops. Las conexiones con proveedores se gestionan en **Ajustes ▸ Proveedores de IA**.
+Si una combinación no es posible, la ejecución no empieza y dice por qué. Por ejemplo, no todos los proveedores pueden responder en el formato que necesita un paso.
 
-Para comparar ejecuciones, conserva la misma spec, la misma revisión del repositorio y los mismos criterios de verificación. Distingue costes reportados, estimados y no disponibles. Consulta [perfiles](/docs/agents-profiles-and-the-balanced-default) y [consumo](/docs/insights-analytics-and-cost-tracking).
+## Compara con justicia
+
+Para comparar dos proveedores, usa la misma spec, el mismo código de partida y las mismas comprobaciones. Mantén aparte los costes informados y los estimados. Consulta los [perfiles de agentes](../agents/2-profiles-and-the-balanced-default.md) y los [costes](../insights/1-analytics-and-cost-tracking.md).

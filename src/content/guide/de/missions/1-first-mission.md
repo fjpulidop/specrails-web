@@ -1,19 +1,46 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Die erste Mission starten
+# Deine erste Mission
 
-Beginnen Sie mit dem gewünschten Ergebnis und lassen Sie die Mission dann genug Projektkontext sammeln, um eine präzise Änderung vorzuschlagen.
+Eine Mission ist ein Gespräch mit einem Agenten über dein Projekt. Sag, was du erreichen willst; der Agent sieht sich das Projekt an, klärt mit dir, was gebaut werden soll, und sorgt dafür, dass es gebaut wird.
 
-## Dem Agenten einen nützlichen Auftrag geben
+## Dem Agenten einen brauchbaren Auftrag geben
 
-Zum Beispiel: „Füge diesem Produkt eine Passwort-Wiederherstellung hinzu. Prüfe API und Frontend, schlage die Akzeptanzkriterien vor und warte mit der Umsetzung auf die Spec.“ Nennen Sie Einschränkungen, das bestehende Verhalten und wie Sie das Ergebnis beurteilen werden. Standardmäßig befragt Sie der Agent zuerst zu den Nutzern, den Grenzen und dazu, woran Sie erkennen, dass es funktioniert hat, und zeigt dann eine [Intent](/docs/missions-intent-mode)-Karte, der Sie zustimmen. Der Chip **Mit einem Problem beginnen** auf der Startseite der Mission startet diese Befragung.
+Wähle zuerst das Projekt und beschreibe dann das Ergebnis. Zum Beispiel: „Füge die Passwort-Wiederherstellung hinzu. Sieh dir die API und das Frontend an und klär mit mir, was als fertig gilt, bevor du etwas baust.“ Nenne Grenzen, bestehendes Verhalten und woran du das Ergebnis messen wirst.
 
-Wählen Sie das vorgesehene Projekt. Nutzen Sie **#**, um auf eine Spec zu verweisen, und **@** für Projektkontext wie Dateien. Spec-Vorschläge haben Vorrang, und Referenzen bleiben an der Einfügestelle. Prüfen Sie die Repository-Kennzeichnung, wenn sich Dateinamen über Repositories hinweg wiederholen. Hängen Sie relevante Screenshots oder Dateien an; fügen Sie keine Zugangsdaten bei.
+Der Agent fragt zuerst nach den Nutzern, den Grenzen und danach, woran du erkennst, dass es funktioniert. Dann zeigt er dir eine [Intent](6-intent-mode.md)-Karte zur Zustimmung. Der Chip **Mit einem Problem beginnen** auf der Startseite der Mission startet dieses Interview.
 
-## Von der Unterhaltung zur Arbeit
+Im Nachrichtenfeld:
 
-Ist der Intent abgestimmt, wählen Sie **Erkunden**, um ihn mit dem Agenten in einer isolierten Intent-Sitzung zu bauen, oder **Delegieren**, damit der Agent die Spec schreibt und sie auf einer Rail startet. Prüfen Sie die vorgeschlagene Spec und ihren Repository-Umfang; der Agent übergibt Ihnen eine Startkarte mit bereits ausgefüllter Rail, Engine, Modell und Loop, und nichts läuft, bevor Sie **Starten** drücken. Verfolgen Sie die Live-Schritte und die Auslieferungskarten. Wenn ein Modell „fertig“ sagt, ersetzt das weder die aufgezeichnete Verifikation noch Ihre Auslieferungsentscheidung.
+- **@** verweist auf ein Projekt, eine Spec oder eine Mission. Hat dein Projekt mehrere Repositorys, achte auf den Repository-Namen, wenn Dateien gleich heißen.
+- **#** verweist auf einen Job, einen Lauf oder eine ID, auch auf Specs.
+- **/** zeigt die Aktionen für die Stelle, an der du bist.
+- **+** hängt Dateien oder eine Browser-Aufnahme an. Hänge nie Passwörter oder Schlüssel an.
 
-Während der Agent läuft, stellt Senden standardmäßig eine weitere Nachricht in die Warteschlange. Nutzen Sie die ausdrückliche Steueraktion der wartenden Nachricht, um eine Korrektur zu übermitteln, ohne den Aufruf anzuhalten. **Stopp** ist eine eigene Aktion.
+## Wählen, was der Agent darf {#permission-levels}
 
-Weiter: [einen laufenden Agenten lenken](/docs/missions-steering-and-receipts), dann [das Ergebnis prüfen](/docs/missions-review-and-delivery).
+Das Nachrichtenfeld zeigt die Berechtigungsstufe der Mission. **Neue Missionen starten bei Autonom**, der höchsten Stufe, bis du eine andere wählst.
+
+| Stufe | Was der Agent allein tun kann |
+| --- | --- |
+| **Beobachten** | Nur lesen. Nichts ändert sich |
+| **Bearbeiten** | Auch Dinge anlegen und bearbeiten, die du rückgängig machen kannst, etwa Specs |
+| **Ausführen** | Auch KI-Arbeit starten, die Geld kostet |
+| **Autonom** | Auch Dinge löschen und Prozesse stoppen, was du nicht rückgängig machen kannst |
+
+Klicke die Stufe an oder drücke im Nachrichtenfeld **Shift+Tab**, um zur nächsten zu wechseln. Das Hochstufen auf Autonom verlangt eine Bestätigung mit **Zu Autonom wechseln**; drücke noch einmal **Shift+Tab**, um stattdessen zu **Beobachten** zurückzukehren. Du kannst sie jederzeit ändern, und die Stufe, die du wählst, wird zur Startstufe deiner nächsten Missionen.
+
+Braucht der Agent mehr, als die Stufe erlaubt, bittet er dich, sie anzuheben. Egal welche Stufe: Der Agent schreibt Code nur in einer [Intent-Sitzung](6-intent-mode.md) oder auf einer Rail, nie direkt in deinem Projektordner.
+
+## Vom Gespräch zur Arbeit
+
+Ist der Intent abgestimmt, wähle, wie es weitergeht:
+
+- **Erkunden** baut ihn gemeinsam mit dem Agenten in einer isolierten Intent-Sitzung.
+- **Delegieren** lässt den Agenten die Spec zum Prüfen schreiben, und eine Rail baut sie. Der Agent übergibt dir eine Startkarte mit Rail, Engine, Modell und Loop schon ausgefüllt; passe sie an und drücke **Starten**.
+
+Folge den Schritten über dem Nachrichtenfeld. Ist die Arbeit fertig, erscheint eine Lieferungskarte. Dass der Agent „fertig“ sagt, ist nicht das Ende: Sieh dir an, was geprüft wurde, und entscheide.
+
+Solange der Agent arbeitet, wird eine gesendete Nachricht für den nächsten Turn eingereiht. Um den Agenten jetzt zu korrigieren, nutze **Steuern** an der wartenden Nachricht. **Stopp** beendet den Turn.
+
+Weiter: [einen laufenden Agenten lenken](2-steering-and-receipts.md), dann [die Lieferung prüfen](3-review-and-delivery.md).

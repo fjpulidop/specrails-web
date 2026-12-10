@@ -1,29 +1,44 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ler consumo e custos com honestidade
+# Ver o que gasta
 
-O consumo ajuda a compreender um fluxo de trabalho, mas os fornecedores expõem evidências diferentes. Distinga valores reportados, estimativas e dados indisponíveis.
+As Análises mostram para onde vai o seu gasto em IA e permitem definir limites.
 
-## Ler a página de Análises
+## Ler a página Análises
 
-A página **Análises** de um projeto contabiliza todas as chamadas de IA desse projeto: rails, loops e jobs, redação de specs, resumos de ficheiros, análise de falhas e os turnos de missões e de Intent fixados ao projeto. As missões sem projeto fixado só são contabilizadas na vista de todos os projetos. Cada chamada pertence a uma de cinco categorias que dizem porque foi feito o gasto: **Implementação**, **Missões**, **Specs**, **Código** e **Suporte**.
+A página **Análises** de um projeto contabiliza todas as chamadas de IA desse projeto: rails, loops e jobs, escrita de specs, resumos de ficheiros, análise de falhas e os turnos de missões e de Intent fixados ao projeto. As missões sem projeto fixado só são contabilizadas na vista de todos os projetos. Cada chamada pertence a uma de cinco categorias que dizem porque se gastou: **Implementação**, **Missões**, **Specs**, **Código** e **Suporte**.
 
-A página lê-se do total do período (com a variação face ao período anterior) até onde foi parar o dinheiro, uma cronologia diária, os limites de gasto, os motores e modelos, as suas dez specs mais caras e a tabela em bruto das chamadas. Os filtros de período, categoria e motor ficam no URL, por isso uma vista filtrada pode ser guardada nos marcadores. **Exportar** descarrega um resumo ou as linhas em bruto em CSV ou JSON, respeitando os filtros. O custo de uma spec aparece sob o seu título e liga às Análises filtradas para ela. **Análises de todos os projetos**, na barra lateral, mostra todos os projetos em conjunto.
+De cima para baixo encontra:
+
+- **Gastos**: o total do período, comparado com o anterior.
+- **Para onde foi o dinheiro** e **Cronologia diária**.
+- **Por fornecedor** e **Modelos**.
+- **Orçamento**.
+- **Top specs**: as mais caras.
+- **Todas as invocações**: todas as chamadas de IA, uma por linha.
+- **Mais desagregações**: tempo até à decisão, economia dos loops e outras comparações.
+
+Filtre por período, categoria e motor no topo. O menu de exportação descarrega um resumo ou todas as linhas, em CSV ou JSON, com os mesmos filtros. O custo de uma spec aparece sob o seu título. Para todos os projetos em conjunto, escolha **Análises de todos os projetos** na barra de título.
 
 ## Comparar o que é comparável
 
-Inspecione o fornecedor, o modelo, a duração, os tokens e o custo da execução, quando disponíveis. Um montante indisponível não significa uma execução gratuita. O custo estimado (de motores que não o reportam) está assinalado como tal, e quando todos os motores estão num plano de subscrição o total é uma estimativa equivalente à API, não dinheiro cobrado. As subscrições dos fornecedores, os limites da conta e os custos de ferramentas externas são independentes do histórico local do Specrails.
+Inspecione o fornecedor, o modelo, a duração, os tokens e o custo da execução, quando disponíveis. Um montante indisponível não significa uma execução gratuita. O custo estimado (de motores que não o comunicam) está assinalado como tal e, quando todos os motores estão num plano de subscrição, o total é uma estimativa equivalente à API, não dinheiro cobrado. As subscrições dos fornecedores, os limites da conta e os custos de ferramentas externas são independentes do histórico local do Specrails.
 
-Compare execuções com âmbito e critérios de aceitação semelhantes. Inclua as repetições e o trabalho de revisão: uma primeira tentativa barata pode produzir um resultado final mais caro. As execuções falhadas e abortadas ficam fora das médias de custo, mas contam no total de execuções e na taxa de falhas.
+Compare execuções com âmbito e critérios de aceitação semelhantes. Inclua as repetições e o trabalho de revisão: uma primeira tentativa barata pode dar um resultado final mais caro. As execuções falhadas e abortadas ficam fora das médias de custo, mas contam no total de execuções e na taxa de falhas.
 
-## Definir limites de gasto
+## Definir limites de gasto {#daily-budget}
 
-Todos os limites se editam em **Análises ▸ Orçamento**: limites diários, semanais e mensais por projeto e para toda a aplicação, e um limite flexível por execução que pausa e pergunta antes de ultrapassar um montante. Os dias e as semanas seguem a sua hora local. Quando um limite é atingido, a fila pausa, os rails recusam ser lançados e um loop em curso fica estacionado entre passos; as pendências oferecem **Aumentar limite**. Um loop retido apenas pelo limite diário retoma sozinho quando o dia muda.
+Abra as **Análises** de um projeto e vá a **Orçamento**. Pode definir:
 
-O limite por execução é verificado antes de cada passo de IA com base no que esse passo costuma custar, por isso um passo que custe muito mais do que o habitual pode mesmo assim ultrapassá-lo. O painel mostra também uma projeção para o fim do mês e uma simulação que recalcula o consumo recente com outro modelo; ambas são estimativas. Num plano de subscrição, mostra turnos e limites do plano em vez de dólares.
+- **Limites diários, semanais e mensais**, para este projeto ou para toda a app. Seguem a sua hora local.
+- **Um limite por execução.** Uma execução pára e pergunta-lhe quando o seu próprio custo atinge o valor.
 
-## Investigar um limite
+Deixe uma caixa vazia para não ter limite. Aplica-se o menor entre o limite do projeto e o da app.
 
-Leia o erro real de quota ou de autenticação do fornecedor. Os limites da conta podem ser partilhados entre aplicações e conversas. Não lance trabalho repetidamente para testar se um limite já foi reposto: a barra de estado e **Definições ▸ Utilização de subscrições** mostram cada janela e a hora da sua reposição.
+Quando um limite é atingido, a fila fica em pausa, os rails não são lançados e um loop em curso pára entre passos. As suas pendências oferecem então **Aumentar limite**. Um loop que só espera pelo limite diário continua sozinho no dia seguinte.
 
-Use o identificador da execução e os diagnósticos relevantes quando um valor registado parecer inconsistente. Evite partilhar prompts em bruto, credenciais ou conteúdo do projeto não relacionado num relatório público.
+O limite por execução é verificado antes de cada passo de IA, por isso um passo muito caro ainda o pode ultrapassar. A **Projeção para o fim do mês** e **E se: calcular com outro modelo** são estimativas. Num plano de subscrição, o painel mostra turnos e limites do plano em vez de dólares.
+
+## Verificar os limites do fornecedor
+
+Os limites do seu fornecedor são independentes e conta tudo o que usa nessa conta, também fora do Specrails. A barra de estado e **Definições ▸ Utilização de subscrições** mostram cada janela de utilização e quando reinicia. Veja os [fornecedores de IA](../integrations/1-ai-providers.md).

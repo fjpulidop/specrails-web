@@ -8,6 +8,7 @@ import rehypeSlug from "rehype-slug";
 import { Link } from "react-router-dom";
 import { Info, Lightbulb, AlertTriangle, Link2 } from "lucide-react";
 import type { Components } from "react-markdown";
+import type { Element, Root } from "hast";
 import { CopyButton } from "@/components/CopyButton";
 import { resolveDocHref, type DocEntry } from "@/lib/docs-registry";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,22 @@ import { cn } from "@/lib/utils";
 interface MarkdownRendererProps {
   content: string;
   doc?: Pick<DocEntry, "category" | "sourceSlug">;
+}
+
+/** A heading may carry a fixed anchor, `## Title {#anchor}`: it becomes the id and leaves the title. */
+function rehypeHeadingAnchors() {
+  return (tree: Root) => {
+    for (const node of tree.children) {
+      if (node.type !== "element" || !/^h[1-6]$/.test(node.tagName)) continue;
+      const { children } = node as Element;
+      const last = children[children.length - 1];
+      if (last?.type !== "text") continue;
+      const match = /\s*\{#([a-z0-9-]+)\}\s*$/i.exec(last.value);
+      if (!match) continue;
+      last.value = last.value.slice(0, match.index);
+      node.properties.id = match[1].toLowerCase();
+    }
+  };
 }
 
 /** Recursively flatten React children into plain text (for copy + slugs). */
@@ -275,7 +292,7 @@ export function MarkdownRenderer({ content, doc }: MarkdownRendererProps): JSX.E
     <div className="docs-prose [&_h2]:scroll-mt-36 [&_h3]:scroll-mt-36 [&_h4]:scroll-mt-36 lg:[&_h2]:scroll-mt-24 lg:[&_h3]:scroll-mt-24 lg:[&_h4]:scroll-mt-24">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeSlug, rehypeHighlight]}
+        rehypePlugins={[rehypeHeadingAnchors, rehypeSlug, rehypeHighlight]}
         components={components}
         urlTransform={(url) => defaultUrlTransform(resolveDocHref(url, doc))}
       >

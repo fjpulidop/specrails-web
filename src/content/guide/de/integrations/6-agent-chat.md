@@ -1,46 +1,62 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Die Missionsunterhaltung nutzen
+# Mit dem Agenten sprechen
 
-Die Missionsunterhaltung ist der wichtigste Ort, um mit Specrails zu arbeiten. Sie verbindet Projektkontext, Referenzen, Tools und Auslieferungsentscheidungen, während das Board für die direkte Organisation verfügbar bleibt.
+Mit dem Agenten zu sprechen ist der wichtigste Weg, mit Specrails zu arbeiten. Jedes Gespräch ist eine **Mission**: Du sagst, was du willst, und der Agent liest dein Projekt, schreibt Specs, startet Arbeit und bringt dir die Entscheidungen.
 
-## Mit der Absicht beginnen
+## Wo der Chat ist
 
-Beschreiben Sie das Ergebnis und die Grenzen. Bitten Sie um eine Untersuchung, wenn die Umsetzung noch unklar ist, und prüfen Sie eine Spec, bevor Sie größere Arbeit starten. Nutzen Sie `@` für relevanten Kontext und `#` für eine Spec oder eine andere festgehaltene Referenz; Specs haben in der Auswahl Vorrang. `@rail-N` verweist auf eine Rail mit ihren Specs und ihrem Zustand.
+- **In Mission** (wo du anfängst) ist die Mission der Chat. Er füllt das Fenster, und die linke Seitenleiste listet deine Projekte und Missionen.
+- **Im Board** wartet der Agent in einer schwebenden Blase. Klicke darauf oder drücke **Cmd+Shift+A** (**Ctrl+Shift+A** unter Windows und Linux), um zu sprechen, während du das Board ansiehst.
 
-Referenzen gehören an die Stelle, an der Sie sie in die Nachricht einfügen. Prüfen Sie das gewählte Repository, wenn Sie Dateien mit ähnlichen Pfaden hinzufügen. Spec-Nummern und Lauf-IDs in den Antworten des Agenten sind anklickbar.
+## Etwas anfragen
 
-## Die Berechtigungsstufe des Agenten festlegen
+Beschreibe das Ergebnis, das du willst, und die Grenzen. Tippe `@`, um eine Datei, eine Rail oder anderen Kontext hinzuzufügen, und `#`, um eine Spec hinzuzufügen. Spec-Nummern und Lauf-IDs in den Antworten sind Links.
 
-Die Stufe neben dem Eingabefeld bestimmt, was der Agent darf; mit **Shift+Tab** wechseln Sie sie reihum. Jede Stufe schließt die vorherigen ein:
+Um eine Änderung gemeinsam mit dem Agenten zu bauen, beginne beim Problem: siehe [Intent](../missions/6-intent-mode.md).
 
-| Stufe | Was sie darf |
+Ist der Agent beschäftigt, wartet deine Nachricht, bis sie dran ist. Du kannst sie bearbeiten, löschen oder mit **Steuern** zustellen, ohne den Agenten zu stoppen. Siehe [Steuern](../missions/2-steering-and-receipts.md).
+
+## Wählen, was der Agent darf
+
+Die Stufe neben dem Nachrichtenfeld setzt die Grenze. Drücke **Shift+Tab**, um sie zu ändern. Jede Stufe enthält die vorherigen:
+
+| Stufe | Was sie kann |
 | --- | --- |
 | **Beobachten** | Nur lesen; nichts ändert sich |
-| **Bearbeiten** | Specs, Einstellungen und Rail-Konfiguration anlegen und bearbeiten (umkehrbar) |
+| **Bearbeiten** | Specs und Einstellungen anlegen und bearbeiten |
 | **Ausführen** | KI-Arbeit starten, die Geld kostet |
-| **Autonom** | Dinge löschen und stoppen (unumkehrbar) |
+| **Autonom** | Dinge löschen und stoppen |
 
-Braucht eine Aktion eine höhere Stufe, hält der Agent an und nennt sie. Das Hochstufen auf **Autonom** verlangt immer Ihre Bestätigung; das Herabstufen gilt sofort.
+Missionen starten in **Autonom**, bis du eine andere Stufe wählst; danach merkt sich Specrails deine Wahl. Das Hochstufen auf **Autonom** verlangt eine Bestätigung. Braucht eine Aktion eine höhere Stufe, hält der Agent an und sagt dir, welche.
 
-## Die Kontrolle behalten, während gearbeitet wird
+## Der Arbeit folgen
 
-Senden während eines Turns stellt eine Folgenachricht standardmäßig in die Warteschlange. Mit **Steuern** erreicht eine wartende Nachricht den aktiven Agenten, ohne ihn anzuhalten; noch wartende Nachrichten können Sie bearbeiten und löschen. **Stopp** ist eine eigene Aktion.
+**Plan** zeigt die Aufgabenliste des Agenten, während er vorankommt. Startet er einen Lauf, zeigt eine Leiste über dem Nachrichtenfeld, was der Lauf gerade tut, die Zeit und die bisherigen Kosten, und bietet an, was er von dir braucht. Klicke auf die Leiste, um den ganzen Lauf zu sehen.
 
-Der **Arbeitsplan** folgt live der eigenen Aufgabenliste des Agenten, Schritt für Schritt: der Aufgabenliste von Claude oder dem Plan von Codex. Startet der Agent Arbeit, verfolgt ein Streifen über dem Eingabefeld den Lauf (was er gerade tut, die Zeit und die bisherigen tatsächlichen Kosten) und bietet die eine Aktion an, die er von Ihnen braucht. Aktionen, die einen neuen bezahlten Lauf starten oder die andere Personen sehen, öffnen die Karte des Laufs, damit Sie dort bestätigen.
+## Sehen, wie voll der Kontext ist
 
-Ein Ring neben dem Eingabefeld zeigt, wie voll der Kontext des Anbieters ist. In seinem Popover startet **Neu beginnen mit Zusammenfassung** eine neue Anbietersitzung, die nur eine schriftliche Zusammenfassung der Mission kennt; der Verlauf bleibt erhalten.
+Der kleine Ring neben dem Nachrichtenfeld zeigt, wie viel von der Mission die KI noch im Blick hat. Klicke darauf für die Zahlen. Ist er fast voll, beginnt **Neu beginnen mit Zusammenfassung** eine neue Sitzung, die nur eine Zusammenfassung der Mission kennt. Dein Verlauf bleibt erhalten.
 
-## Missionen anordnen und wiederverwenden
+## In mehreren Missionen nebeneinander arbeiten
 
-Klicken Sie mit der rechten Maustaste auf eine Mission in der Seitenleiste für **Geteilte Ansicht**, **Rechts öffnen** oder **Unten öffnen**, oder ziehen Sie eine Mission neben eine andere. Das Menü **Bereiche teilen und anordnen** jedes Bereichs verschiebt, tauscht, maximiert oder schließt ihn; das Schließen eines Bereichs stoppt die Mission nie. **Archivieren** hält eine abgeschlossene Mission schreibgeschützt, bis Sie sie **Wiederherstellen**; gelöschte Missionen bleiben 30 Tage unter **Zuletzt gelöscht**.
+- **Eine neben die andere öffnen.** Ziehe eine Mission aus der Seitenleiste auf die, in der du bist. Oder klicke mit der rechten Maustaste darauf und wähle **Geteilte Ansicht**, **Rechts öffnen** oder **Unten öffnen**.
+- **Daneben eine neue starten.** Nutze den Pfeil neben **Neue Mission**: **Rechts öffnen**, **Unten öffnen** oder **In neuem Fenster öffnen**.
+- **Anordnen.** **Bereiche teilen und anordnen** oben in jeder Mission verschiebt, tauscht, maximiert oder schließt einen Bereich. Ziehe die Linie zwischen zwei Bereichen, um ihre Größe zu ändern. Einen Bereich zu schließen stoppt die Mission nie.
 
-Markieren Sie Text in einer Unterhaltung für **Dazu fragen** (eine Nebenfrage, die nicht gespeichert wird), **Zur Mission hinzufügen** oder **Separate Mission starten**, von Grund auf neu oder als Abzweig mit dem Kontext der Unterhaltung.
+## Deine Missionen in Ordnung halten
 
-## Sub-Agenten und Konnektoren
+- **Umbenennen:** Doppelklicke auf den Namen in der Seitenleiste.
+- **Filtern:** Das Symbol neben **Projekte** wechselt zwischen **Alle**, **Aktiv** (arbeiten gerade) und **Archiviert**.
+- **Favoriten:** **Zu Favoriten hinzufügen** hält eine Mission oben. Dein Smartphone zeigt [dieselben Favoriten](4-mobile-companion.md).
+- **Archivieren** hält eine fertige Mission schreibgeschützt, bis du sie mit **Wiederherstellen** zurückholst. Gelöschte Missionen bleiben 30 Tage unter **Zuletzt gelöscht**.
 
-Manche Anbieter können Teile einer Aufgabe an Sub-Agenten übergeben, die parallel arbeiten. Sie sind standardmäßig aktiv und vervielfachen die Kosten einer Anfrage: Schalten Sie sie pro Projekt unter **Projekteinstellungen ▸ Sub-Agenten** ab, und wählen Sie unter **Sub-Agenten ausführen mit**, ob die CLI der Mission sie ausführt oder ein anderer Anbieter mit anderem Modell. Laufende Sub-Agenten erscheinen als eine kompakte Zeile unter der Antwort, die sie gestartet hat.
+Markiere Text in einer Mission, um ihn weiterzuverwenden: **Dazu fragen** (eine Zwischenfrage, die nicht gespeichert wird), **Zur Mission hinzufügen** oder **Separate Mission starten**.
 
-Missionen können auch die Konnektoren und MCP-Server nutzen, die Sie bereits in jedem Anbieter eingerichtet haben. **Einstellungen ▸ KI-Anbieter ▸ Konnektoren in Missionen** listet sie auf; schalten Sie die ab, die Ihre Missionen nicht brauchen, denn jeder kann jeder Anfrage Tokens hinzufügen. **Größen messen** schätzt diese Kosten. Eine Änderung gilt ab dem nächsten Turn.
+## Sub-Agenten
 
-Beginnen Sie mit [Ihrer ersten Mission](/docs/missions-first-mission) und lesen Sie dann [Zustellbestätigungen und Steuern](/docs/missions-steering-and-receipts) und [Auslieferungsaktionen](/docs/missions-review-and-delivery).
+Manche Anbieter teilen eine Aufgabe auf Sub-Agenten auf, die parallel arbeiten. Sie sind standardmäßig an, und jeder erhöht die Kosten. Schalte sie unter **Projekteinstellungen ▸ Sub-Agenten** aus oder wähle dort unter **Sub-Agenten ausführen mit** einen anderen Anbieter und ein anderes Modell für sie.
+
+## Konnektoren
+
+Missionen können die Konnektoren und MCP-Server nutzen, die du in Claude oder Codex eingerichtet hast. Sie sind anfangs an, und manche fügen jeder Anfrage Tausende Tokens hinzu. **Einstellungen ▸ KI-Anbieter ▸ Konnektoren in Missionen** listet sie auf: Schalte die aus, die du nicht brauchst. **Größen messen** schätzt, wie viel jeder hinzufügt.

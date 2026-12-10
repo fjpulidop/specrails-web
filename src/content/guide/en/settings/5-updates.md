@@ -1,6 +1,6 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Keep Specrails up to date
+# Keep Specrails up to date {#updates}
 
 **Settings ▸ Updates** keeps two things current: the Specrails Desktop app and Specrails Core, the engine built into it. You never install Core separately.
 

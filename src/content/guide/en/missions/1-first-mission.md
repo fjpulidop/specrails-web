@@ -2,18 +2,45 @@
 
 # Your first mission
 
-Begin with the outcome you want, then let the mission gather enough project context to propose a precise change.
+A mission is a conversation with an agent about your project. Say what you want to achieve; the agent looks at the project, agrees with you on what to build and gets it built.
 
 ## Give the agent a useful brief
 
-For example: “Add password recovery to this product. Check the API and frontend, propose the acceptance criteria, and wait for the spec before implementing.” Mention constraints, existing behavior and how you will judge the result. By default the agent first interviews you about the users, the limits and how you will know it worked, then shows an [Intent](/docs/missions-intent-mode) card for you to agree. The **Start from a problem** chip on the mission home starts that interview.
+Choose the project first, then describe the outcome. For example: “Add password recovery. Check the API and the frontend, and agree with me on what counts as done before you build anything.” Mention limits, existing behavior and how you will judge the result.
 
-Select the intended project. Use **#** to reference a spec and **@** for project context such as files. Spec suggestions take priority, and references stay at the insertion point. Check the repository label when filenames repeat across repos. Attach relevant screenshots or files; do not include credentials.
+The agent first asks about the users, the limits and how you will know it worked. Then it shows an [Intent](6-intent-mode.md) card for you to agree. The **Start from a problem** chip on the mission home starts that interview.
+
+In the message box:
+
+- **@** references a project, spec or mission. If your project has several repositories, check the repository name when files share a name.
+- **#** references a job, run or ID, and specs too.
+- **/** shows the actions for where you are.
+- **+** attaches files or a browser capture. Never attach passwords or keys.
+
+## Choose what the agent may do {#permission-levels}
+
+The message box shows the mission's permission level. **New missions start at Autonomous**, the highest level, until you pick another one.
+
+| Level | What the agent can do by itself |
+| --- | --- |
+| **Observe** | Read only. Nothing changes |
+| **Edit** | Also create and edit things you can undo, such as specs |
+| **Operate** | Also launch AI work, which costs money |
+| **Autonomous** | Also delete things and stop processes, which you cannot undo |
+
+Click the level, or press **Shift+Tab** in the message box, to move to the next one. Going up to Autonomous asks you to confirm with **Switch to Autonomous**; press **Shift+Tab** again to return to **Observe** instead. You can change it at any moment, and the level you choose becomes the starting level of your next missions.
+
+If the agent needs more than the level allows, it asks you to raise it. Whatever the level, the agent writes code only in an [Intent session](6-intent-mode.md) or on a rail, never directly in your project folder.
 
 ## From conversation to work
 
-Once the intent is agreed, choose **Explore** to build it with the agent in an isolated Intent session, or **Delegate** to have the agent write the spec and launch it on a rail. Review the proposed spec and its repository scope; the agent hands you a launch card with the rail, engine, model and loop pre-filled, and nothing runs until you press **Play**. Watch the live steps and delivery cards. A model saying “done” is not a substitute for recorded verification and your delivery decision.
+Once the intent is agreed, choose how to go on:
 
-While the agent runs, Send queues another message by default. Use the pending message's explicit steering action to deliver a correction without stopping the invocation. **Stop** is a separate action.
+- **Explore** builds it with the agent in an isolated Intent session.
+- **Delegate** has the agent write the spec for you to review, and a rail builds it. The agent hands you a launch card with the rail, engine, model and loop filled in; adjust it and press **Play**.
 
-Next: [direct a running agent](/docs/missions-steering-and-receipts), then [review the delivery](/docs/missions-review-and-delivery).
+Follow the steps above the message box. When the work is ready, a delivery card appears. The agent saying “done” is not the end: look at what was checked and decide.
+
+While the agent works, sending a message queues it for the next turn. To correct the agent now, use **Steer** on the waiting message. **Stop** ends the turn.
+
+Next: [direct a running agent](2-steering-and-receipts.md), then [review the delivery](3-review-and-delivery.md).

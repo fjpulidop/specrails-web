@@ -2,26 +2,41 @@
 
 # Adicionar um projeto e os seus repositórios
 
-Um projeto é um produto lógico com um backlog partilhado. Pode conter um repositório, vários repositórios ou pastas adicionais usadas como contexto.
+Um projeto é um produto com um só backlog partilhado. Pode ter um repositório, vários repositórios ou pastas adicionais usadas apenas como contexto.
 
-## Criar o projeto
+## Escolher como começar
 
-Escolha **Adicione o seu primeiro projeto** no ecrã de boas-vindas, ou **Adicionar projeto** na barra lateral. Escolha a pasta principal (a raiz do seu repositório) e, se quiser, um nome reconhecível; sem nome, o Specrails usa o nome da pasta. Uma verificação rápida confirma primeiro as ferramentas necessárias: se faltar algo essencial, **Adicionar** fica desativado e **Mais informações** mostra como o instalar.
+Escolha **Adicionar projeto** na barra lateral. O Specrails pergunta como quer começar:
 
-Não há assistente de configuração nem comandos para executar. O projeto aparece logo na barra lateral e pode abri-lo de imediato. Em segundo plano, o Desktop prepara o espaço de trabalho do projeto com o seu motor integrado, o Specrails Core: um pequeno ponto a pulsar na linha do projeto mostra esse trabalho e desaparece quando está pronto. Se a preparação falhar para um fornecedor, o projeto continua a funcionar com os outros; aparece um ponto âmbar, e clicar nele tenta de novo.
+| Opção | Use quando |
+| --- | --- |
+| **Projeto existente** | O código já está no seu computador ou no GitHub |
+| **Novo projeto** | Só tem uma ideia. Veja [criar um produto novo](8-create-a-new-product.md) |
+| **Falar sobre isto numa missão** | Não tem a certeza de que repositórios precisa. Diga o seu objetivo ao agente: ele encontra os repositórios adequados, ou cria um, e configura o projeto consigo |
 
-As missões, o Intent e as specs funcionam de imediato. Esta preparação não modifica o seu repositório: o Specrails guarda os seus próprios ficheiros na sua pasta de dados (veja [onde ficam os seus dados](/docs/settings-where-your-data-lives)).
+## Adicionar um projeto existente
 
-Para um projeto existente, use **Definições do projeto ▸ Geral ▸ Repositórios e pastas** para adicionar as outras pastas que pertencem ao produto e escolher o branch de integração de cada repositório. Os nomes dos repositórios ajudam a distinguir caminhos como `frontend/src/index.ts` e `api/src/index.ts`; IDs de pertença estáveis mantêm os contextos separados.
+1. Em **Caminho do projeto**, escolha a pasta com o seu código. Para o obter do GitHub, escolha **Clonar do GitHub** e indique o repositório e uma pasta nova para ele. A clonagem usa as credenciais Git do seu computador.
+2. Se quiser, dê-lhe um **Nome a apresentar**. Caso contrário, o Specrails usa o nome da pasta.
+3. Se o produto tiver mais do que uma pasta, abra **Configuração multirrepositório** e adicione as outras.
+4. Escolha **Adicionar projeto**.
 
-## Escolher o âmbito da implementação
+O Specrails verifica primeiro as ferramentas necessárias. Se faltar algo essencial, o botão fica desativado e **Mais informações** mostra como o instalar.
 
-Uma spec sem seleção explícita tem como alvo o repositório principal. Selecione todos os repositórios de que uma alteração precisa antes de a lançar. Ler outra pasta não lhe dá âmbito de implementação. As pastas secundárias sem Git dão contexto, mas não podem ser alvos de implementação isolados adicionais.
+O projeto aparece logo na barra lateral e as missões, o Intent e as specs funcionam de imediato. Em segundo plano, o Specrails prepara os seus próprios ficheiros para o projeto. Se isso falhar, a linha do projeto mostra **Falha ao preparar o workspace — clique para tentar novamente**.
 
-O projeto é dono do seu backlog e das suas integrações. Adicionar uma pasta já usada noutro projeto não importa os tickets desse projeto nem a sua ligação ao Jira.
+Adicionar um projeto não altera o seu repositório. O Specrails guarda os seus ficheiros na sua própria pasta; veja [onde ficam os seus dados](../settings/4-where-your-data-lives.md).
+
+## Alterar mais tarde
+
+Abra **Definições do projeto ▸ Geral ▸ Repositórios e pastas** para adicionar, editar ou desassociar pastas e escolher o branch de integração de cada repositório. Uma pasta sem Git é **Apenas contexto**: os agentes podem lê-la, mas uma execução não pode entregar alterações nela.
+
+## Selecionar o que uma spec pode alterar
+
+Uma spec sem seleção altera o repositório principal. Selecione todos os repositórios de que uma alteração precisa antes de a lançar. Veja [vários repositórios](6-multiple-repositories.md).
 
 ## Vários projetos sobre um repositório
 
-Pode adicionar a um projeto novo um repositório que outro projeto já usa. Os projetos são independentes: cada um tem as suas próprias specs, execuções, definições e espaço de trabalho do Specrails. Só o checkout do código é partilhado. Remover um projeto deixa os outros intactos.
+Pode adicionar um repositório que outro projeto já usa. Os projetos são independentes: cada um tem as suas próprias specs, execuções e definições. Só o código é partilhado. Remover um projeto deixa os outros intactos.
 
-A seguir: [orientar-se no espaço de trabalho](/docs/getting-started-the-dashboard-tour), [trabalho com vários repositórios](/docs/getting-started-multiple-repositories) e [a sua primeira missão](/docs/missions-first-mission).
+A seguir: [oriente-se na app](5-the-dashboard-tour.md) e [a sua primeira missão](../missions/1-first-mission.md).

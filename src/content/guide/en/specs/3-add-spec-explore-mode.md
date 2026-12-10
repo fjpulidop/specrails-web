@@ -2,18 +2,42 @@
 
 # Shape a spec in Explore
 
-Explore combines a conversation with a live draft. Use it when the request needs investigation or decisions before implementation.
+Explore is a conversation with the AI beside a draft of the spec. Use it when you need to investigate or decide something before building.
 
-## Work through the uncertainty
+## Start the conversation
 
-Before the agent answers, choose how much of the project it can see: **Minimal** (your message only), **Light** (plus your specs), **Standard** (plus OpenSpec specs), **Rich** (read access to the codebase), **Max** (Rich plus a Contract Layer pass) or **Desktop** (Max plus the project's and your approved MCP servers). Each step costs more. **Fine-tune** adjusts the options by hand.
+1. Click **New spec** and choose **Explore**.
+2. Describe the idea, however rough. **From a website** opens a web page and lets you capture part of it.
+3. Press **Continue**.
 
-Describe the outcome and provide relevant project references. Ask the agent to inspect the existing behavior, identify constraints and compare concrete options. Answer the questions that change the design; avoid accepting a long draft without reading its assumptions.
+Ask the AI to look at how things work today and to compare options. Answer the questions that change the design.
 
-The draft can evolve while you talk. Review its acceptance criteria, dependencies and target repositories after each important change. Context from another repository is not automatically permission to modify it.
+## Choose how much the AI sees {#context-scope}
 
-## Save a coherent draft
+Before you continue, open the **Context:** line and move the slider:
 
-When the contract is ready, choose **Create spec** (or **Update spec** when you are refining an existing one). **Review** shows the proposed spec against the original first. **Save as draft** keeps the conversation as a draft spec you can reopen later with **Continue editing**; minimizing parks it in the dock without losing anything. Reopening or continuing a draft should preserve its fields rather than silently dropping the repository selection.
+| Level | What the AI can read |
+| --- | --- |
+| **Minimal** | Only your message. The fastest and cheapest |
+| **Light** | Also your specs |
+| **Standard** | Also the project's OpenSpec specs |
+| **Rich** | Also the project's code |
+| **Max** | Same as Rich, and adds a [Contract Layer](4-drafts-and-contract-layer.md) when you save |
+| **Desktop** | Same as Max, plus the project's MCP servers and the ones you approved |
 
-If a large request is split into smaller specs or planned in milestones, review each child's scope and dependencies. A parent scope is a starting point, not evidence that every child needs every repository. Then choose an [implementation loop](/docs/pipeline-rails-and-jobs).
+Each step costs more; the line shows an estimate when there is one. **Fine-tune** turns each option on or off by hand. Some engines do not support all of them.
+
+## Edit the draft
+
+The draft on the right changes as you talk, and you can edit it directly: title, priority, repositories, labels, description, acceptance criteria and **Out of scope**.
+
+Read it before saving. Being able to read a repository does not mean the spec may change it: only the repositories selected in the draft count.
+
+## Save it
+
+- **Create spec** adds it to the backlog, or **Update spec** if you were editing an existing one.
+- **Review** shows what will change first.
+- **Save as draft** keeps the conversation as a draft spec. Open it later with **Continue editing**.
+- Minimizing keeps the conversation at hand without saving a spec.
+
+When it is ready, put it on [a rail](../pipeline/1-rails-and-jobs.md).

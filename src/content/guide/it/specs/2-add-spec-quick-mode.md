@@ -2,20 +2,25 @@
 
 # Creare una spec con Quick o Raw
 
-**Intent** è la prima modalità di Aggiungi spec, nonché quella predefinita: descrivi il problema e premi **Scrivere l’intent e una spec**, e un solo passaggio scrive l’[intent](/docs/missions-intent-mode) e la spec che ne deriva. Quick, Esplora e Raw restano disponibili per quando preferisci un’altra strada.
+Quick trasforma una richiesta chiara in una spec che puoi rivedere. Raw salva esattamente ciò che scrivi, senza usare l’IA. Se conosci il problema ma non la soluzione, usa [Intent](../missions/6-intent-mode.md), la modalità in cui si apre **Nuova spec**.
 
-Quick trasforma una richiesta mirata in una bozza che puoi esaminare. Raw ti permette di inserire direttamente la specifica senza chiamare un modello per redigerla.
+## Quick: lascia che la scriva l’IA
 
-## Parti da un risultato osservabile
+1. Clicca **Nuova spec** e scegli **Quick**.
+2. Di’ chi ha bisogno della modifica, cosa deve succedere e come la controllerai. Allega mockup o documenti, oppure usa **Da un sito web** per catturare una parte di una pagina web.
+3. In un progetto con più repository, scegli quali cambia.
+4. Premi **Genera spec**. Un messaggio mostra il tempo; **Vedi** apre la spec quando è pronta.
 
-Apri Aggiungi spec nel progetto attivo. In Quick, descrivi chi ha bisogno della modifica, cosa dovrebbe succedere e come lo verificherai. Aggiungi i vincoli pertinenti e scegli i repository di destinazione. Invia la richiesta e attendi la bozza; un piccolo avviso mostra il tempo trascorso e offre **Visualizza** quando è pronta.
+La riga **Contesto** mostra quanta parte del tuo progetto l’IA legge prima di scrivere. Aprila per muovere il [cursore del contesto](3-add-spec-explore-mode.md#context-scope): più contesto richiede più tempo e costa di più, ma la spec si adatta meglio al tuo codice.
 
-Per impostazione predefinita Quick scrive solo a partire dalla tua descrizione. Il cursore del contesto gli permette di leggere prima le tue spec esistenti, le tue spec OpenSpec o l’intero codice; ci vuole più tempo, ma la spec si basa su codice reale. Allega mockup o brief quando aiutano. **Arricchisci con Contract Layer** aggiunge nomi esatti, forme dei dati, invarianti e i file da toccare; è disattivato per impostazione predefinita e viene ricordato per progetto.
+Al suo interno, **Affina** ha **Arricchisci con Contract Layer**, che aggiunge i nomi, i dati e i file esatti che la modifica dovrebbe usare. Vedi [il Contract Layer](4-drafts-and-contract-layer.md).
 
-Controlla titolo, descrizione, criteri di accettazione e ambito dei repository. Correggi le ipotesi inventate prima di salvare. Gli errori di generazione lasciano un’azione per riprovare; non sono salvataggi riusciti.
+Leggi il risultato prima di lanciarlo. Correggi qualsiasi cosa l’IA abbia ipotizzato.
 
-## Separa la creazione dall’esecuzione
+## Raw: scrivila tu
 
-Il salvataggio aggiunge la spec al backlog condiviso. Avviare un’implementazione è un’azione separata che seleziona il loop e le impostazioni di esecuzione. L’ambito salvato diventa il riferimento per l’esecuzione.
+Scegli **Raw**, scrivi o incolla la spec, imposta il titolo, la priorità e le etichette, e premi **Crea**. Non gira nessuna IA. Puoi aggiungere un intent più tardi dalla spec.
 
-Se la richiesta ha scelte di design irrisolte, continua in [Esplora](/docs/specs-add-spec-explore-mode). Se hai già un contratto concordato, incollalo in Raw e rivedi gli stessi campi.
+## Salvare non lancia nulla
+
+La spec va nel backlog. Per costruirla, mettila su [un rail](../pipeline/1-rails-and-jobs.md). Se restano decisioni da prendere, continua in [Explore](3-add-spec-explore-mode.md).

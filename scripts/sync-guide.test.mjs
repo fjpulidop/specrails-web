@@ -33,6 +33,22 @@ test('rejects required stale translations and broken internal links',async t=>{
  const root=await fixture(t);const file=resolve(root,'src/content/guide/es/specs/1-example.md');
  await writeFile(file,current);await assert.rejects(buildGuideIndex(resolve(root,'src/content/guide')),/Stale required guide/);
  await writeFile(file,marker+current+'\n[missing](/docs/missing)');await assert.rejects(buildGuideIndex(resolve(root,'src/content/guide')),/Broken guide link/);
+ await writeFile(file,marker+current+'\n[page](../missions/1-example.md#check) [web](https://specrails.dev) [here](#check)');await buildGuideIndex(resolve(root,'src/content/guide'));
+ await writeFile(file,marker+current+'\n[missing](../missions/2-missing.md)');await assert.rejects(buildGuideIndex(resolve(root,'src/content/guide')),/Broken guide link/);
+});
+test('imports the guide from Desktop, its only source',async t=>{
+ const root=await fixture(t);const desktop=await mkdtemp(resolve(tmpdir(),'specrails-desktop-'));t.after(()=>rm(desktop,{recursive:true,force:true}));
+ for(const language of ['en','es','fr','de','pt','it','zh','ja']) for(const category of GUIDE_CATEGORIES){
+  const dir=resolve(desktop,'docs/guide',language,category);await mkdir(dir,{recursive:true});
+  await writeFile(resolve(dir,'1-page.md'),'# Title {#fixed}\n\nOpening.\n\n## Section {#part}\n');
+ }
+ await mkdir(resolve(desktop,'docs/agents'),{recursive:true});await writeFile(resolve(desktop,'docs/agents/mcp.md'),current);
+ const index=await syncGuide(root,false,desktop);
+ assert.deepEqual(index.entries[0].translations.ja,{title:'Title',description:'Opening.',headings:['Section']});
+ await assert.rejects(readFile(resolve(root,'src/content/guide/en/specs/1-example.md')),{code:'ENOENT'});
+ await syncGuide(root,true,desktop);
+ await writeFile(resolve(desktop,'docs/guide/en/specs/1-page.md'),'# Changed\n\nOpening.');
+ await assert.rejects(syncGuide(root,true,desktop),/Guide differs from Desktop: en\/specs\/1-page.md/);
 });
 test('check detects stale metadata and sitemap without rewriting either',async t=>{
  const root=await fixture(t);const index=await syncGuide(root);await syncGuide(root,true);
@@ -41,9 +57,9 @@ test('check detects stale metadata and sitemap without rewriting either',async t
 });
 test('the committed guide and sitemap match all current article metadata',async()=>{
  const root=resolve(import.meta.dirname,'..');const index=await syncGuide(root,true);
- assert.equal(index.entries.length,42);
+ assert.equal(index.entries.length,47);
  assert.ok(index.entries.every(entry=>entry.translations.en&&entry.translations.es));
- for(const language of ['fr','de','pt','it','zh','ja']) assert.equal(index.entries.filter(entry=>entry.translations[language]).length,42);
+ for(const language of ['fr','de','pt','it','zh','ja']) assert.equal(index.entries.filter(entry=>entry.translations[language]).length,47);
 });
 
 test('publishes static agent runbooks without unrelated content and detects body drift', async t => {
@@ -72,6 +88,10 @@ test('explicit Desktop import preserves unrelated files and check never imports'
  const desktop = await fixture(t);
  await mkdir(resolve(desktop, 'docs/agents'), { recursive: true });
  for (const name of ['mcp.md']) await writeFile(resolve(desktop, 'docs/agents', name), current + '\nDesktop source.');
+ for (const language of ['en','es','fr','de','pt','it','zh','ja']) for (const category of GUIDE_CATEGORIES) {
+  await mkdir(resolve(desktop, 'docs/guide', language, category), { recursive: true });
+  await writeFile(resolve(desktop, 'docs/guide', language, category, '1-example.md'), current);
+ }
  const untouched = resolve(root, 'src/content/for-agents/local.md');
  await writeFile(untouched, 'Keep this file');
  await assert.rejects(syncGuide(root, true, desktop));

@@ -30,4 +30,4 @@ The agent receives the reason and carries on without that action, or explains wh
 - macOS and Linux; the policy is not installed on Windows yet.
 - Runs that work directly in your project folder instead of a worktree are not covered.
 
-This is a guard rail, not a sandbox: it stops common destructive commands, but it does not make a hostile agent safe. If the check itself fails, a call that looks like something on the list is still blocked; other calls go ahead. Keep reviewing the [delivery](/docs/missions-review-and-delivery) before you accept it.
+This is a guard rail, not a sandbox: it stops common destructive commands, but it does not make a hostile agent safe. If the check itself fails, a call that looks like something on the list is still blocked; other calls go ahead. Keep reviewing the [delivery](../missions/3-review-and-delivery.md) before you accept it.

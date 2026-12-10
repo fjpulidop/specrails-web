@@ -1,43 +1,55 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Construye un loop reutilizable
+# Crea un loop personalizado reutilizable {#loop-builder}
 
-El editor de loops convierte un proceso en pasos conectados y reutilizables. Parte de un loop incluido cuando encaje y adapta las comprobaciones que necesita tu proyecto.
+Un loop es el proceso que sigue un rail: un conjunto de pasos conectados que se repite hasta terminar el trabajo. **Loops** contiene los que vienen con la app, los que creas tú y una galería de plantillas. Los comparten todos tus proyectos.
 
-## Edita un loop incluido
+## Parte de uno que ya existe
 
-Los loops incluidos son Implement y Arreglar CI del PR (más Probar en dispositivo móvil cuando hay instalado un plugin de dispositivos móviles). Abre uno y edítalo directamente, como cualquier otro loop. Nada cambia hasta que publicas; a partir de entonces, tu versión se usa en todos los sitios donde se ejecuta ese loop incluido, incluidos rails, lanzamientos desde misiones y Companion. **Restaurar original** lo devuelve a la versión que trae Desktop, y **Duplicar** crea en su lugar una copia separada. Los loops incluidos no se pueden eliminar. **Ejecutar sobre una PR…** inicia Arreglar CI del PR en cualquier pull request abierta del proyecto. El loop Intent → Spec no está en la biblioteca: solo se ejecuta desde una [sesión Intent](/docs/missions-intent-mode).
+- **Integrados.** **Implement** y **Arreglar CI del PR** vienen con la app, además de **Probar en dispositivo móvil** con el plugin de pruebas móviles. Puedes editarlos: cuando publicas, tu versión se usa en todas partes. **Restaurar original** vuelve al que vino con la app, y **Duplicar** hace una copia aparte. No se pueden borrar.
+- **Plantillas.** Pulsa **Usar plantilla** para obtener una copia, ajústala y publícala. Por ejemplo, **Freestyle** entrega la spec al modelo con total libertad, **SDD Quick (OpenSpec)** sigue un proceso corto que parte de la spec, y **Barrido de drift** compara tus specs con el código sin cambiar nada. Las plantillas marcadas **Requiere spec** se ejecutan en un rail; las **Autónoma** se ejecutan desde **Loops**.
+- **Desde cero.** Pulsa **Nuevo loop**.
 
-Freestyle y SDD Quick (OpenSpec) son loops listos para usar en la galería de **Plantillas**. Añade uno a propósito cuando lo quieras; Specrails nunca los pone en un rail por su cuenta. Un rail que seguía configurado con uno de los antiguos loops incluidos vuelve a Implement, y un loop incluido que hubieras editado se conserva como un loop normal en tu biblioteca.
+## Constrúyelo
 
-## Define el contrato de cada paso
+Arrastra pasos desde la lista de la izquierda y conéctalos. Selecciona un paso para configurarlo. Los tipos principales son:
 
-Usa IA para investigar o implementar, shell para comandos deterministas y deciders para condiciones explícitas de continuación. Conecta rutas de éxito y fallo y configura límites de iteración, tiempo y presupuesto.
+- **IA**: un prompt o un rol de agente que hace el trabajo.
+- **Verificar** y **Shell**: ejecutan tus comprobaciones o un comando.
+- **Decisión** y **Condición**: eligen a dónde ir después. Así es como un loop se repite.
+- **Aprobación** y **Pregunta**: esperan por ti.
+- **Fin**: termina con éxito o con fallo.
 
-Una verificación útil comprueba tanto el build como el comportamiento pedido. La reparación debe resolver el fallo informado: si falta implementación hay que implementarla; un test fallido puede requerir una corrección concreta. No reduzcas cualquier fallo a «poner los tests en verde».
+El camino que dibujan las flechas es el orden de los pasos. **Ordenar** pone en orden el lienzo. Un panel lista los problemas por corregir, y **Vista previa** muestra qué enviará cada paso sin ejecutar nada.
 
-## Configura los repositorios
+Un buen loop comprueba su propio trabajo: tras cada cambio, ejecuta una comprobación y, si falla, devuelve el fallo para que se arregle. Da a cada rol solo el acceso que necesita.
 
-Selecciona el repositorio de los comandos que dependan de su directorio. Una ejecución coordinada debe incluir todos los objetivos necesarios. Evita comandos que deduzcan otra carpeta fuera del alcance.
+## Agentes, modelos y esfuerzo
 
-Previsualiza el grafo, comprueba las capacidades del proveedor y prueba un cambio acotado antes de reutilizarlo. El nodo final registra el resultado configurado: revisa sus evidencias antes de [aceptar la entrega](/docs/missions-review-and-delivery).
+Selecciona un paso de agente para elegir su proveedor, modelo y esfuerzo de razonamiento, o déjalos vacíos para usar los de la misión o el rail. Los pasos con el mismo rol en un loop comparten estos ajustes.
 
-## Componer y validar el grafo
+## Fija límites
 
-Usa el catálogo disponible en tu versión de Desktop. Arrastra los pasos al lienzo, conecta sus resultados y configura cada paso en su inspector. Valida el grafo antes de publicarlo y corrige los errores de nodos y parámetros antes de ejecutarlo. Specrails Core es el motor integrado en Desktop que ejecuta estos workflows. Su versión se gestiona en Ajustes de Desktop → Actualizaciones → Specrails Core.
+Abre **Ajustes avanzados ▸ Límites de ejecución**, para que un loop nunca se ejecute para siempre:
 
-Da a cada rol solo el acceso que necesita. Separa la investigación de solo lectura de los cambios de código y conecta los cambios con una verificación explícita. Las ramas paralelas comparten el presupuesto del workflow; llegar a un nodo End con éxito no demuestra por sí solo que un workflow de escritura tenga evidencia verificada.
+| Límite | Qué hace |
+| --- | --- |
+| **Iteraciones máximas** | Cuántas veces puede dar la vuelta |
+| **Tiempo límite (min)** | Cuánto puede tardar toda la ejecución. 0 significa sin límite de tiempo |
+| **Coste máx ($)** | Se detiene antes del siguiente paso cuando la ejecución ha costado esto. Puede pasarse por un paso |
 
-Cuando el Core seleccionado expone límites por invocación, las piezas de prompt, rol y decider ofrecen `timeoutMs` e `idleTimeoutMs`. Usa `0` para desactivar ese temporizador del paso, o elimina el campo para heredar el valor predeterminado. Los presupuestos del workflow completo y la cancelación siguen activos. Si una verificación plantea una pregunta bloqueante, espera tu respuesta antes de aceptar un resultado correcto.
+## Publica y ejecuta
 
-Cuando un grafo antiguo guardado se sustituye por primera vez por piezas de Core, se conserva el grafo original. La biblioteca ofrece entonces **Exportar grafo original**. La exportación tiene un nombre distinto para poder importarla como un borrador independiente sin sustituir el workflow actual. La conversión y las ediciones posteriores nunca publican el loop automáticamente.
+Un loop es un **Borrador** hasta que pulsas **Publicar**. Mientras editas un loop publicado, los rails siguen usando la última versión publicada. No puedes cambiar ni borrar un loop mientras se ejecuta.
 
-Usa **Asignar variables** para conservar estado durante una pausa: asigna valores JSON tipados o ajusta un contador entero existente. Esta pieza no realiza llamadas a la IA. Las actualizaciones se guardan juntas; un contador inválido deja todas las variables intactas. Las variables de un componente mapeado permanecen dentro de ese componente.
+Los loops publicados que necesitan una spec aparecen en el selector de loops del rail. Los demás empiezan con **Ejecutar**, donde eliges el proyecto, el proveedor y el modelo, y opcionalmente **Pausar y preguntar en (USD)**, una cantidad a la que la ejecución te pregunta si seguir.
 
-En un Decider, **Continuar mientras se cumpla esta condición** protege el trabajo obligatorio pendiente. Por ejemplo, `$vars.failedPass == true` convierte una propuesta de detenerse en continuar hasta que el workflow quite esa marca. La decisión se ejecuta igualmente y el trabajo repetido sin cambios sigue sujeto al límite de falta de progreso. Las preguntas humanas siguen pausando la ejecución hasta recibir respuesta.
+En un proyecto con varios repositorios, elige el repositorio de cada comando.
 
-Para migrar un loop guardado del motor anterior, elige **Convertir a Core** en la biblioteca. Selecciona el repositorio original si un paso shell no tiene un ámbito explícito. La conversión valida el grafo y guarda un borrador con una copia exportable del original. Revisa las conexiones y publica explícitamente. No se pueden convertir loops en ejecución; se conservan las ediciones en conflicto. Los pasos que escriben requieren comandos reales de verificación y SDD Quick utiliza el OpenSpec incluido en Core. Actualiza Core si la conversión no está disponible.
+Usa **Exportar** e **Importar** para mover loops entre ordenadores.
 
-Para ver qué loops guardados necesitan atención, abre **Comprobación de migración a Core** en la biblioteca de loops y elige **Comprobar**. Muestra los loops que el Core instalado rechaza, los que están listos para convertir y los que necesitan un repositorio u otro arreglo. Nunca convierte ni publica nada por su cuenta.
+## Convierte loops antiguos
 
-Un Core futuro que solo ejecute flujos de Core no lanzará en un rail un loop sin convertir. Desktop muestra un mensaje que te lleva a **Convertir a Core**, en vez de empezar una ejecución que fallaría a mitad. Las ejecuciones ya iniciadas conservan la versión de Core que las creó.
+Los loops hechos con el motor anterior puede que ya no arranquen. Si un rail lo dice, abre el loop en **Loops** y pulsa **Convertir a Core**. Guarda un borrador; revísalo y publícalo. El original todavía se puede exportar.
+
+**Comprobación de migración a Core** aparece mientras tengas loops antiguos. Pulsa **Comprobar** para ver cuáles necesitan atención. No cambia nada.

@@ -1,23 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Encola, guía e interpreta los checks
+# Pon en cola, guía y entiende las comprobaciones
 
-Puedes preparar el siguiente mensaje mientras trabaja el agente o guiar expresamente la invocación activa. Enviar y detener son acciones separadas.
+Puedes preparar el siguiente mensaje mientras un agente trabaja, o guiarlo al instante. Enviar un mensaje nunca detiene al agente.
 
-## Encola o guía
+## Poner en cola o guiar
 
-Enviar durante una ejecución deja el mensaje para el siguiente turno. Los pendientes ofrecen **Guiar**, borrar y **Editar**. Con el compositor vacío, **↑**/**↓** también recorre la cola para que edites un mensaje encolado en su sitio; al borrar uno aparece **Deshacer** durante unos segundos. La edición usa el compositor para conservar referencias, adjuntos y borrador. Cuando la entrega ya está en curso, esas acciones se deshabilitan para no cambiar una entrada que el agente puede haber recibido.
+Enviar durante una ejecución deja el mensaje en cola para el siguiente turno. Los mensajes pendientes ofrecen **Guiar**, borrar y **Editar**. Con el compositor vacío, **↑**/**↓** también recorre la cola para que puedas editar un mensaje en cola en su sitio; al borrar uno aparece **Deshacer** durante unos segundos. Editar usa el compositor, así que se pueden recuperar sus referencias, adjuntos y borrador. Cuando la entrega ya está en curso, esas acciones se desactivan para no cambiar una entrada que el agente puede haber recibido ya.
 
-Con Claude y Codex, Guiar utiliza el canal nativo del proveedor. Las otras vías compatibles entregan en puntos seguros del MCP de Specrails; si no llegan a tiempo, continúan en un turno posterior. Guiar no cancela retroactivamente una acción que ya ha empezado.
+Con Claude y Codex, el agente recibe un mensaje guiado mientras trabaja. Otros motores lo reciben en el siguiente punto seguro, o al empezar el siguiente turno. Guiar no deshace lo que el agente ya ha hecho.
 
-## Interpreta los recibos
+## Lee los acuses de entrega
 
 | Icono | Significado |
 | --- | --- |
-| Un check gris | **Enviado al agente**: preparando la entrega |
-| Dos checks grises | **Entregado al agente**: el transporte confirmó la entrega |
-| Dos checks verdes | **Leído por el agente**: el agente ha confirmado expresamente su lectura |
+| Una marca gris | **Enviado al agente**: preparando la entrega |
+| Dos marcas grises | **Entregado al agente**: el mensaje llegó |
+| Dos marcas verdes | **Leído por el agente**: el agente confirmó que leyó el mensaje |
 
-Pasa el ratón o enfoca el recibo para ver su explicación. Una respuesta posterior no demuestra automáticamente que se leyera la corrección. **Entrega no confirmada** no se repite en silencio: revisa el mensaje antes de decidir qué enviar otra vez.
+Pasa el cursor sobre el acuse para ver su explicación. Que el modelo responda después no demuestra automáticamente que leyó una corrección. Una **Entrega no confirmada** no se reenvía en silencio; revisa el mensaje antes de decidir qué volver a enviar.
 
-Usa Detener cuando realmente quieras detener la invocación.
+Usa **Detener** cuando quieras que el agente deje de trabajar.
+
+Para limitar lo que el agente puede hacer por sí solo, cambia su [nivel de permiso](1-first-mission.md#permission-levels).

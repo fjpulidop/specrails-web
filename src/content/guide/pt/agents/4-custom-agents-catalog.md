@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Acrescentar agentes personalizados focados
+# Acrescentar agentes personalizados
 
-Os agentes personalizados empacotam um papel ou um conjunto de instruções reutilizável. Dê-lhes uma responsabilidade estreita e um resultado claro, em vez de duplicarem todo o processo de implementação.
+Um agente personalizado é um papel que você escreve, por exemplo um que reveja alterações de segurança ou de bases de dados. Acrescente-o quando pedir sempre o mesmo trabalho especializado.
 
-## Definir o papel
+## Criar um
 
-Descreva as entradas que pode inspecionar, o trabalho que deve realizar e as evidências que tem de devolver. Separe os factos do projeto das instruções e mantenha as referências associadas ao repositório correto.
+Abra a [página Agentes](1-meet-the-agents.md) e depois **Catálogo**. Escolha como começar:
 
-**Agentes ▸ Catálogo** lista os papéis de base definidos pelo Core e os seus agentes personalizados, com nomes `custom-*`. Os agentes personalizados são ficheiros do seu repositório (`.claude/agents/custom-*.md`), por isso fazer commit de um partilha-o com a sua equipa; o seu modelo configura-se por projeto nos perfis. Use o catálogo suportado e a configuração do fornecedor. A disponibilidade e a forma de invocação diferem entre fornecedores; um ficheiro Markdown, por si só, não prova que um papel foi instalado ou chamado.
+- **Modelo**: uma biblioteca de agentes prontos para engenharia, testes, segurança, produto e mais. Escolha **Abrir no Studio →** para adaptar um.
+- **Gerar**: descreva o agente e o Claude cria um rascunho.
+- **Em branco**: escreva-o de raiz.
 
-## Testar uma passagem útil
+O nome tem de começar por `custom-`. Reveja o texto e guarde. Mais tarde, a **Edição com IA** ajuda-o a melhorá-lo.
 
-Experimente o papel numa tarefa delimitada e inspecione o resultado. Por exemplo, um revisor de contratos pode comparar uma alteração de API com a forma como o cliente a usa e devolver incompatibilidades concretas. Não deve dar uma spec inteira por concluída apenas com base num resumo.
+Os três papéis de base também estão no catálogo, só de leitura. **Duplique** um para começar a partir dele.
 
-Use [loops personalizados](/docs/pipeline-the-loop-builder) para ligar o papel a verificações deterministas e a condições de continuação explícitas.
+## Escrever um bom agente
+
+Dê-lhe uma tarefa estreita. Diga o que deve analisar, o que tem de fazer e o que tem de responder. Por exemplo: "Compara uma alteração de API com o código que a chama e lista todas as incompatibilidades."
+
+## Usá-lo
+
+Acrescente o agente a um [perfil](2-profiles-and-the-balanced-default.md) e uma regra de encaminhamento que diga que tarefas recebe. O trabalho sem uma regra correspondente vai para o programador. Se nenhuma regra apontar para o seu agente, o Specrails avisa-o ao guardar.
+
+Os agentes personalizados pertencem ao projeto e ficam guardados com os dados do próprio Specrails, não no seu repositório. Inclua-os na sua [cópia de segurança](../settings/4-where-your-data-lives.md).

@@ -30,4 +30,4 @@ L’agente riceve il motivo e prosegue senza quell’azione, oppure spiega di co
 - macOS e Linux; la policy non è ancora installata su Windows.
 - Le esecuzioni che lavorano direttamente nella cartella del progetto invece che in un worktree non sono coperte.
 
-È un parapetto, non una sandbox: ferma i comandi distruttivi più comuni, ma non rende sicuro un agente ostile. Se il controllo stesso fallisce, una chiamata che somiglia a una voce dell’elenco viene comunque bloccata; le altre chiamate procedono. Continua a rivedere la [consegna](/docs/missions-review-and-delivery) prima di accettarla.
+È un parapetto, non una sandbox: ferma i comandi distruttivi più comuni, ma non rende sicuro un agente ostile. Se il controllo stesso fallisce, una chiamata che somiglia a una voce dell’elenco viene comunque bloccata; le altre chiamate procedono. Continua a rivedere la [consegna](../missions/3-review-and-delivery.md) prima di accettarla.

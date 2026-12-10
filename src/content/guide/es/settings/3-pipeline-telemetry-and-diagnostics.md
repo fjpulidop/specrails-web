@@ -1,38 +1,33 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Diagnostica un problema con evidencias
+# Diagnostica un problema con evidencias {#telemetry}
 
-Un informe útil identifica versión, operación y fallo observable sin exponer datos ajenos al problema.
+Un buen informe de problema identifica la versión de la aplicación, la operación afectada y el fallo observable sin exponer datos del proyecto que no vengan al caso.
 
 ## Recoge el estado relevante
 
-Anota sistema operativo, versión de Specrails, proveedor, identificador de ejecución o conversación y error exacto. Incluye paso y logs relevantes. Distingue una interfaz desconectada de una base vacía: comprueba backend y runtime antes de concluir que se perdieron registros.
+Anota tu sistema operativo, la versión de Specrails, el proveedor de IA, la ejecución o la misión, el paso que falló y el error exacto. Si la app parece vacía, mira primero la barra de estado: puede que solo haya perdido su servidor local, y tus datos siguen ahí.
 
-Para entregas, identifica repositorio, rama y acción. Conserva cambios y worktrees hasta entender el fallo. Para navegador, indica si usabas la aplicación nativa o la versión de desarrollo en navegador.
+En problemas de entrega, identifica el repositorio, la rama y la acción. Conserva los cambios locales y los worktrees hasta entender el fallo. En problemas del navegador, di si usabas la app nativa o la versión de navegador.
 
-## Guarda un informe de problema
+## Guarda un informe del problema
 
-**Informar de un problema** guarda un ZIP en tu equipo; no se sube nada. Ábrelo desde **Ajustes ▸ Acerca de**, desde el aviso que aparece tras una parada del servidor o escribiendo *informar de un problema* en la paleta de comandos. Antes de guardar, la ventana lista cada archivo y muestra su contenido: versiones y sistema operativo, ajustes de la app sin secretos, logs del servidor, paradas inesperadas y momentos en que la app no respondía. Los tokens, claves, contraseñas y credenciales en URLs se ocultan y tu carpeta personal aparece como `~`, pero lee los archivos antes de compartirlos: aún puede aparecer el nombre de un proyecto o de un archivo.
+**Informar de un problema** guarda un ZIP en tu ordenador; no se sube nada. Ábrelo desde **Ajustes ▸ Acerca de**, desde el aviso tras una parada del servidor, o escribiendo *informar de un problema* en la paleta de comandos. Antes de guardar, la ventana lista cada archivo y muestra su contenido: versiones y sistema operativo, ajustes de la app sin secretos, logs del servidor, paradas inesperadas y momentos en que la app no respondía. Los tokens, claves, contraseñas y credenciales en URL se ocultan y tu carpeta personal aparece como `~`, pero lee los archivos antes de compartirlos: aun así puede aparecer el nombre de un proyecto o de un archivo.
 
 ## Si el servidor local se detiene
 
-La aplicación de escritorio ejecuta un pequeño servidor local y lo reinicia si se detiene; las ventanas abiertas se reconectan solas y la barra de estado muestra **Reconectando…** durante unos segundos. Un aviso explica cuándo y por qué se detuvo, y el trabajo que estaba en marcha en ese momento puede necesitar un reintento. Tras tres reinicios en un minuto, Specrails deja de reintentar y muestra un diálogo con **Reintentar**; tus proyectos guardados siguen en el disco.
+Specrails lo reinicia solo y te dice por qué se detuvo. Consulta [si el servidor local se detiene](9-server-recovery-and-problem-reports.md).
 
 ## Comparte un informe acotado
 
-Elimina credenciales, tokens y código ajeno al fallo. Proveedores, integraciones y diagnósticos tienen sus propios límites de datos; «local-first» no significa que toda operación configurada sea offline.
-
-Describe cómo reproducirlo y qué esperabas en el [registro de incidencias](https://github.com/fjpulidop/specrails-desktop/issues).
+Quita las credenciales, los tokens de sesión y el código fuente que no venga al caso de los logs o las capturas. Envía los pasos que reproducen el problema, y lo que esperabas, a través del [gestor de incidencias](https://github.com/fjpulidop/specrails-desktop/issues) del proyecto.
 
 ## Telemetría del pipeline
 
-La telemetría del pipeline registra localmente trazas, métricas y logs de los jobs del pipeline en cola, en el formato estándar OpenTelemetry. Está activada por defecto en los proyectos sin una elección guardada; desactívala en **Ajustes del proyecto ▸ Telemetría**. Cuando un job tiene telemetría, **Exportar diagnóstico** descarga un ZIP con los metadatos del job, las señales, el log y un resumen legible. Las ejecuciones de loops y las sesiones interactivas como las misiones no se instrumentan. No se envía nada a ningún sitio.
+La telemetría del pipeline registra en local trazas, métricas y logs de los trabajos de pipeline en cola, en el formato estándar OpenTelemetry. Está activada por defecto en los proyectos sin una elección guardada; desactívala en **Ajustes del proyecto ▸ Telemetría ▸ Telemetría del pipeline**. Cuando un trabajo tiene telemetría, el botón **Exportar diagnóstico** de la página del trabajo descarga un ZIP con sus metadatos, señales, log y un resumen legible. Las ejecuciones de loops y las misiones no se registran. No se envía nada a ningún sitio.
 
-## Evidencia al finalizar
+La misma sección tiene el **Registro de acciones de agentes**: un log de lo que los agentes leyeron, escribieron y ejecutaron en este proyecto. Elige cuántos días conservarlo; puedes exportarlo desde un trabajo o desde la revisión. Nunca se guardan los contenidos de los archivos ni los valores del entorno.
 
-El historial del loop conserva el resultado final independientemente de la telemetría
-opcional del proveedor. Separa ejecución, aceptación de Core y entrega, y distingue
-pasos, evaluaciones del decider y turnos del agente. Los tiempos e intentos por fase
-proceden del registro de Core; no se deduce un coste por fase a partir del total. Con
-runtimes antiguos, la evidencia queda como no disponible. Consulta cómo [interpretar el
-resultado de Implement](/docs/pipeline-the-job-detail-view).
+## Evidencias de finalización
+
+Cada ejecución de un loop conserva su propio resultado, con o sin telemetría. Muestra por separado si la ejecución terminó, si se aceptó el trabajo y qué se entregó. Consulta cómo [leer el resultado de la implementación](../pipeline/2-the-job-detail-view.md).

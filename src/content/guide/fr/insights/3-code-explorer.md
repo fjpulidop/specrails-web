@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Explorer les fichiers et leurs preuves
+# Explorer votre code {#code-explorer}
 
-L’explorateur **Code**, et le panneau **Fichiers** d’une mission, sont des surfaces de lecture seule. Servez-vous-en pour comprendre le code source et les changements enregistrés, pas comme éditeur de code.
+**Code** vous permet de lire les fichiers de votre projet et de voir ce que Specrails y a modifié, et pourquoi. C'est en lecture seule : pour modifier un fichier, utilisez votre éditeur ou demandez à l'agent. **Copier le chemin du fichier** copie l'emplacement du fichier. Le volet **Fichiers** d'une mission fonctionne de la même façon.
 
-## Partir du bon dépôt
+## S'y retrouver
 
-Sélectionnez le dépôt, recherchez un chemin et ouvrez le fichier. Par défaut, l’arborescence affiche les fichiers touchés par l’IA, marqués de puces de provenance qui les relient à la spec qui les a modifiés ; passez à tous les fichiers quand vous avez besoin de l’arborescence complète. Le même chemin dans un autre dépôt est une référence différente. Ajoutez les fichiers utiles à la mission pour que l’agent reçoive un contexte explicite.
+Le côté gauche propose trois vues :
 
-Lisez le code source avec son explication. Un résumé en langage clair, au-dessus du code, décrit le rôle visible, les responsabilités et les relations ; leur modèle, leur date de génération et leur fraîcheur vous aident à juger s’ils s’appliquent encore. Régénérez les explications obsolètes lorsque le code source change. Les résumés et les explications de changements partagent une limite mensuelle, fixée dans **Paramètres ▸ Code**.
+- **Fichiers** : l'arborescence. **Touchés par l'IA** n'affiche que les fichiers modifiés par Specrails ; **Tous les fichiers** affiche tout.
+- **Rechercher** : trouve des fichiers par nom (**Noms de fichiers**) ou par texte à l'intérieur (**Contenu**), dans un dépôt ou dans tous.
+- **Activité** : les changements faits par chaque exécution, regroupés par dépôt et par exécution. Elle inclut le travail pas encore fusionné.
 
-## Suivre le travail enregistré
+Dans un projet à plusieurs dépôts, vérifiez dans lequel vous êtes : le même chemin peut exister dans deux.
 
-L’historique de construction, sous le code, liste chaque spec et chaque job qui ont construit le fichier ; **Expliquer ce changement** rédige une courte explication d’un changement. La provenance fonctionne aussi dans l’autre sens : le détail d’une spec liste les fichiers qu’elle a touchés. Un diff enregistré décrit les preuves de ce job, pas nécessairement tous les changements jamais apportés au fichier. Un historique absent n’est pas la même chose qu’une erreur de chargement.
+## Comprendre un fichier
 
-Un code source tronqué ou des preuves absentes limitent l’explication. Vérifiez le code réel et les fichiers liés avant d’accepter une relation déduite. Utilisez le [détail de l’exécution](/docs/pipeline-the-job-detail-view) pour le contexte plus large de l’implémentation et de la vérification.
+Un résumé en langage clair apparaît au-dessus du code. **Générer le résumé** l'écrit, et **Régénérer le résumé** le met à jour. Une marque **Obsolète** signifie que le fichier a changé après l'écriture du résumé.
+
+Sous le code, **Histoire de construction** liste chaque spec qui a construit le fichier. **Expliquer ce changement** rédige une courte explication de l'une d'elles.
+
+Les résumés et les explications utilisent l'IA. **Paramètres ▸ Code** règle leur langue et un **Budget mensuel (USD)**.
+
+## Suivre une spec
+
+Cela marche aussi dans l'autre sens : ouvrez une spec pour voir les fichiers qu'elle a touchés. Chaque changement enregistré montre ce que cette exécution a fait, et peut donc différer du fichier tel qu'il est aujourd'hui. Voir [les détails de l'exécution](../pipeline/2-the-job-detail-view.md) pour le reste.

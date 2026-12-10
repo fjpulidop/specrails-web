@@ -2,18 +2,28 @@
 
 # Drafts, contracts and frozen scope
 
-Drafts are editable planning state. An admitted implementation keeps a snapshot of its spec and repository scope so later edits do not redefine work already running.
+A draft is a spec you are still working on. Once you launch a spec, the run keeps its own copy, so editing the spec later does not change work already under way.
 
-## Review before launching
+## Drafts
 
-Drafts appear on the board with a **Draft** pill and may have no priority yet; they are never deleted automatically. The optional Contract Layer adds five sections to a spec: naming contract, data shapes, state machine, invariants and file touch list. Add it from Quick, from the Max or Desktop presets in Explore, or later from the spec's detail, where a badge shows how many sections apply.
+Choose **Save as draft** in an [Explore](3-add-spec-explore-mode.md) conversation to keep it for later. The draft appears on the board with a **Draft** label and may have no priority yet. **Continue editing** reopens the conversation where you left it. Drafts are never deleted automatically.
 
-Use the contract to record interfaces, data shapes, invariants and acceptance criteria where they matter. Prefer precise requirements over a long list of guessed files. The agent should verify relationships against source rather than treating a proposed file list as fact.
+## The Contract Layer
 
-Save the intended repository selection with the spec. Launching may add necessary repositories, but it must not silently omit a target required by the saved contract.
+The Contract Layer is an optional addition that makes a spec more precise for the agents. It has five sections:
 
-## Revise deliberately
+- **Naming contract**: the exact names to use.
+- **Data shapes**: what the data looks like.
+- **State machine**: the states the feature goes through.
+- **Invariants**: what must always be true.
+- **File touch list**: the files it should change.
 
-Editing the backlog while a run is active changes future work, not that run's frozen request. Use **Ask for changes** on the delivery, or add an addendum to the spec, to continue the reviewed implementation with its original context and an explicit correction.
+It helps most when the change has to fit closely with existing code. A small, independent change does not need it.
 
-For a new scope, update the spec and start a new run. Compare the result against the saved contract and [delivery evidence](/docs/missions-review-and-delivery), not only the latest wording in chat.
+To add it, turn on **Enrich with Contract Layer** in **Fine-tune** when you create the spec, or choose **Max** or **Desktop** in [the context slider](3-add-spec-explore-mode.md#context-scope). If it fails, a message offers **Retry**. In the spec, a **Contract Layer** block shows how many of the five sections have content.
+
+Treat the list of files as a proposal, not a fact.
+
+## Change a spec that is already running
+
+Editing the spec changes future runs, not the one in progress. To correct work already done, use **Ask for changes** on its [delivery](../missions/3-review-and-delivery.md) or [add an addendum](1-specs-and-the-backlog.md) to the spec. For a different goal, update the spec and launch it again.

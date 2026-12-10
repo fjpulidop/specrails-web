@@ -1,46 +1,62 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Usa la conversación de misión
+# Habla con el agente
 
-La conversación de misión es el lugar principal para trabajar con Specrails. Reúne contexto, referencias, herramientas y decisiones de entrega, mientras Board permite organizar directamente el trabajo.
+Hablar con el agente es la forma principal de trabajar con Specrails. Cada conversación es una **misión**: dices qué quieres, y el agente lee tu proyecto, escribe specs, lanza trabajo y te trae las decisiones.
 
-## Empieza por la intención
+## Dónde está el chat
 
-Describe resultado y restricciones. Pide investigación si la implementación no está clara y revisa una spec antes de lanzar trabajo importante. Usa `@` para contexto y `#` para specs u otras referencias; el selector prioriza las specs. `@rail-N` referencia un rail con sus specs y su estado.
+- **En Misión** (donde empiezas), la misión es el chat. Ocupa toda la ventana, y la barra lateral izquierda lista tus proyectos y misiones.
+- **En el Tablero**, el agente espera en una burbuja flotante. Haz clic en ella, o pulsa **Cmd+Shift+A** (**Ctrl+Shift+A** en Windows y Linux), para hablar mientras miras el tablero.
 
-Las referencias conservan el lugar donde las insertas. Comprueba el repositorio si añades archivos con rutas similares. Los números de spec y los ids de ejecución de las respuestas del agente son clicables.
+## Pide algo
 
-## Fija el nivel de permiso del agente
+Describe el resultado que quieres y los límites. Escribe `@` para añadir un archivo, un rail u otro contexto, y `#` para añadir una spec. Los números de spec y los ids de ejecución en las respuestas son enlaces.
 
-El nivel junto al compositor decide qué puede hacer el agente; pulsa **Shift+Tab** para cambiarlo. Cada nivel incluye los anteriores:
+Para construir un cambio junto con el agente, parte del problema: consulta [Intent](../missions/6-intent-mode.md).
+
+Si el agente está ocupado, tu mensaje espera su turno. Puedes editarlo, borrarlo o usar **Guiar** para entregarlo sin detener al agente. Consulta [guiar](../missions/2-steering-and-receipts.md).
+
+## Elige qué puede hacer el agente
+
+El nivel junto al cuadro de mensaje fija el límite. Pulsa **Shift+Tab** para cambiarlo. Cada nivel incluye los anteriores:
 
 | Nivel | Qué puede hacer |
 | --- | --- |
-| **Observa** | Solo leer; no cambia nada |
-| **Edita** | Crear y editar specs, ajustes y configuración de rails (reversible) |
+| **Observa** | Solo leer; nada cambia |
+| **Edita** | Crear y editar specs y ajustes |
 | **Opera** | Lanzar trabajo de IA que cuesta dinero |
-| **Autónomo** | Eliminar y detener cosas (irreversible) |
+| **Autónomo** | Borrar y detener cosas |
 
-Si una acción necesita un nivel superior, el agente se detiene y lo nombra. Subir a **Autónomo** siempre pide confirmación; bajar es inmediato.
+Las misiones empiezan en **Autónomo** hasta que eliges otro nivel; después, Specrails recuerda tu elección. Subir a **Autónomo** te pide confirmación. Si una acción necesita un nivel superior, el agente se detiene y te dice cuál.
 
-## Mantén el control durante el trabajo
+## Sigue el trabajo
 
-Enviar durante un turno deja el mensaje en cola por defecto. Usa **Guiar** para entregarlo al agente activo sin detenerlo, o edita y elimina los que sigan pendientes. Detener es una acción independiente.
+**Plan** muestra la lista de tareas del agente a medida que avanza. Cuando lanza una ejecución, una franja sobre el cuadro de mensaje muestra qué está haciendo, el tiempo y el coste hasta ahora, y ofrece lo que necesita de ti. Haz clic en la franja para ver la ejecución entera.
 
-El **Plan de trabajo** sigue en directo la lista de tareas del propio agente, paso a paso: la lista de tareas de Claude o el plan de Codex. Cuando el agente lanza trabajo, una franja sobre el compositor sigue la ejecución (qué está haciendo, el tiempo y el coste real hasta el momento) y ofrece la única acción que necesita de ti. Las acciones que inician una nueva ejecución de pago o que ven otras personas abren la tarjeta de la ejecución para que confirmes allí.
+## Mira cuánto contexto queda
 
-Un anillo junto al compositor muestra cuánto se ha llenado el contexto del proveedor. Desde su ventana emergente, **Empezar de cero con un resumen** inicia una nueva sesión del proveedor que solo conoce un resumen escrito de la misión; el historial se conserva.
+El anillo pequeño junto al cuadro de mensaje muestra cuánto de la misión sigue teniendo a la vista la IA. Haz clic para ver las cifras. Cuando está casi lleno, **Empezar de cero con un resumen** inicia una sesión nueva que solo conoce un resumen de la misión. Tu historial se conserva.
 
-## Organiza y reutiliza misiones
+## Trabaja en varias misiones a la vez
 
-Haz clic derecho en una misión de la barra lateral para **Vista dividida**, **Abrir a la derecha** o **Abrir debajo**, o arrastra una junto a otra. El menú **Dividir y organizar paneles** de cada panel lo mueve, intercambia, maximiza o cierra; cerrar un panel nunca detiene la misión. **Archivar** deja una misión terminada en solo lectura hasta que la **Restaurar**; las misiones eliminadas se conservan en **Eliminados recientemente** durante 30 días.
+- **Abre una junto a otra.** Arrastra una misión desde la barra lateral sobre la que tienes abierta. O haz clic derecho en ella y elige **Vista dividida**, **Abrir a la derecha** o **Abrir debajo**.
+- **Empieza una nueva a su lado.** Usa la flecha junto a **Nueva misión**: **Abrir a la derecha**, **Abrir debajo** o **Abrir en una ventana nueva**.
+- **Ordénalas.** **Dividir y organizar paneles**, en la parte superior de cada misión, mueve, intercambia, maximiza o cierra un panel. Arrastra la línea entre dos paneles para cambiar su tamaño. Cerrar un panel nunca detiene la misión.
 
-Selecciona texto en una conversación para **Preguntar sobre esto** (una pregunta aparte que no se guarda), **Añadir a la misión** o **Empezar una misión aparte**, desde cero o como bifurcación con el contexto de la conversación.
+## Mantén tus misiones en orden
 
-## Sub-agentes y conectores
+- **Renombrar:** haz doble clic en el nombre en la barra lateral.
+- **Filtrar:** el icono junto a **Proyectos** muestra misiones **Todas**, **Activas** (trabajando ahora mismo) o **Archivadas**.
+- **Favoritas:** **Añadir a favoritas** mantiene una misión arriba. Tu móvil muestra [las mismas favoritas](4-mobile-companion.md).
+- **Archivar** deja una misión terminada en solo lectura hasta que la **Restaures**. Las misiones borradas permanecen en **Eliminados recientemente** durante 30 días.
 
-Algunos proveedores pueden delegar partes de una tarea en sub-agentes que trabajan en paralelo. Están activados por defecto y multiplican lo que cuesta una petición: desactívalos por proyecto en **Ajustes del proyecto ▸ Sub-agentes** y elige en **Ejecutar sub-agentes con** si los ejecuta la propia CLI de la misión u otro proveedor y modelo. Los sub-agentes en marcha aparecen como una línea compacta bajo la respuesta que los lanzó.
+Selecciona texto en una misión para reutilizarlo: **Preguntar sobre esto** (una pregunta aparte que no se guarda), **Añadir a la misión** o **Empezar una misión aparte**.
 
-Las misiones también pueden usar los conectores y servidores MCP que ya configuraste en cada proveedor. **Ajustes ▸ Proveedores de IA ▸ Conectores en las misiones** los lista; desactiva los que tus misiones no necesiten, porque cada uno puede añadir tokens a cada petición. **Medir tamaños** estima ese coste. Un cambio se aplica en el siguiente turno.
+## Sub-agentes
 
-Empieza por [tu primera misión](/docs/missions-first-mission) y continúa con [recibos y Guiar](/docs/missions-steering-and-receipts) y [entregas](/docs/missions-review-and-delivery).
+Algunos proveedores reparten una tarea entre sub-agentes que trabajan en paralelo. Están activados por defecto, y cada uno suma coste. Desactívalos en **Ajustes del proyecto ▸ Sub-agentes**, o elige ahí, en **Ejecutar sub-agentes con**, otro proveedor y modelo para ellos.
+
+## Conectores
+
+Las misiones pueden usar los conectores y servidores MCP que configuraste en Claude o Codex. Empiezan activados, y algunos suman miles de tokens a cada petición. **Ajustes ▸ Proveedores de IA ▸ Conectores en las misiones** los lista: desactiva los que no necesites. **Medir tamaños** estima cuánto suma cada uno.

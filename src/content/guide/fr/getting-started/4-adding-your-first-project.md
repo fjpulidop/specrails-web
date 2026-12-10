@@ -2,26 +2,41 @@
 
 # Ajouter un projet et ses dépôts
 
-Un projet est un produit logique avec un backlog partagé. Il peut contenir un dépôt, plusieurs dépôts ou des dossiers supplémentaires utilisés comme contexte.
+Un projet est un produit avec un backlog partagé. Il peut contenir un dépôt, plusieurs dépôts, ou des dossiers supplémentaires utilisés seulement comme contexte.
 
-## Créer le projet
+## Choisir comment commencer
 
-Choisissez **Ajouter votre premier projet** sur l’écran d’accueil, ou **Ajouter un projet** dans la barre latérale. Choisissez le dossier principal (la racine de votre dépôt) et, si vous le souhaitez, un nom reconnaissable ; sans nom, Specrails utilise celui du dossier. Une vérification rapide confirme d’abord les outils requis : s’il manque quelque chose d’essentiel, **Ajouter** reste désactivé et **Plus d'infos** indique comment l’installer.
+Choisissez **Ajouter un projet** dans la barre latérale. Specrails vous demande comment vous voulez commencer :
 
-Il n’y a ni assistant de configuration ni commande à lancer. Le projet apparaît aussitôt dans la barre latérale et vous pouvez l’ouvrir tout de suite. En arrière-plan, Desktop prépare l’espace de travail du projet avec son moteur intégré, Specrails Core : un petit point pulsant sur la ligne du projet signale ce travail et disparaît quand tout est prêt. Si la préparation échoue pour un fournisseur, le projet fonctionne quand même avec les autres ; un point orange apparaît, et cliquer dessus relance la préparation.
+| Choix | À utiliser quand |
+| --- | --- |
+| **Projet existant** | Le code est déjà sur votre ordinateur ou sur GitHub |
+| **Nouveau projet** | Vous n'avez qu'une idée. Voir [créer un nouveau produit](8-create-a-new-product.md) |
+| **En parler dans une mission** | Vous ne savez pas de quels dépôts vous avez besoin. Dites votre objectif à l'agent : il trouve les dépôts adaptés, ou en crée un, et configure le projet avec vous |
 
-Les missions, Intent et les specs fonctionnent tout de suite. Cette préparation ne modifie pas votre dépôt : Specrails garde ses propres fichiers dans son répertoire de données (voir [où vivent vos données](/docs/settings-where-your-data-lives)).
+## Ajouter un projet existant
 
-Pour un projet existant, utilisez **Paramètres du projet ▸ Général ▸ Dépôts et dossiers** pour ajouter les autres dossiers qui appartiennent au produit et choisir la branche d’intégration de chaque dépôt. Les noms de dépôt aident à distinguer des chemins comme `frontend/src/index.ts` et `api/src/index.ts` ; des identifiants d’appartenance stables gardent leurs contextes séparés.
+1. Dans **Chemin du projet**, choisissez le dossier contenant votre code. Pour le récupérer depuis GitHub, choisissez **Cloner depuis GitHub**, puis indiquez le dépôt et un nouveau dossier pour lui. Le clonage utilise les identifiants Git de votre ordinateur.
+2. Donnez-lui un **Nom d'affichage** si vous le souhaitez. Sinon, Specrails utilise le nom du dossier.
+3. Si le produit a plusieurs dossiers, ouvrez **Configuration multi-dépôts** et ajoutez les autres.
+4. Choisissez **Ajouter le projet**.
 
-## Choisir le périmètre d’implémentation
+Specrails vérifie d'abord les outils requis. S'il manque quelque chose d'essentiel, le bouton reste désactivé et **Plus d'infos** indique comment l'installer.
 
-Une spec sans sélection explicite cible le dépôt principal. Sélectionnez chaque dépôt nécessaire à un changement avant de le lancer. Lire un autre dossier ne lui donne pas de périmètre d’implémentation. Les dossiers secondaires hors Git apportent du contexte mais ne peuvent pas être des cibles d’implémentation isolées supplémentaires.
+Le projet apparaît aussitôt dans la barre latérale, et les missions, Intent et les specs fonctionnent tout de suite. En arrière-plan, Specrails prépare ses propres fichiers pour le projet. Si cela échoue, la ligne du projet affiche **Échec de préparation du workspace — cliquer pour réessayer**.
 
-Le projet possède son backlog et ses intégrations. Ajouter un dossier déjà utilisé ailleurs n’importe ni les tickets de l’autre projet ni son rattachement à Jira.
+Ajouter un projet ne modifie pas votre dépôt. Specrails garde ses fichiers dans son propre dossier ; voir [où vivent vos données](../settings/4-where-your-data-lives.md).
+
+## Le modifier plus tard
+
+Ouvrez **Paramètres du projet ▸ Général ▸ Dépôts et dossiers** pour ajouter, modifier ou détacher des dossiers et choisir la branche d'intégration de chaque dépôt. Un dossier sans Git est en **Contexte uniquement** : les agents peuvent le lire, mais une exécution ne peut pas y livrer de changements.
+
+## Sélectionner ce qu'une spec peut modifier
+
+Une spec sans sélection modifie le dépôt principal. Sélectionnez chaque dépôt dont un changement a besoin avant de la lancer. Voir [plusieurs dépôts](6-multiple-repositories.md).
 
 ## Plusieurs projets sur un même dépôt
 
-Vous pouvez ajouter à un nouveau projet un dépôt qu’un autre projet utilise déjà. Les projets sont indépendants : chacun a ses propres specs, exécutions, paramètres et espace de travail Specrails. Seul le checkout du code est partagé. Supprimer un projet laisse les autres intacts.
+Vous pouvez ajouter un dépôt qu'un autre projet utilise déjà. Les projets sont indépendants : chacun a ses propres specs, exécutions et paramètres. Seul le code est partagé. Supprimer un projet laisse les autres intacts.
 
-Ensuite : [s’orienter dans l’espace de travail](/docs/getting-started-the-dashboard-tour), [le travail sur plusieurs dépôts](/docs/getting-started-multiple-repositories) et [votre première mission](/docs/missions-first-mission).
+Ensuite : [repérez-vous](5-the-dashboard-tour.md) et [votre première mission](../missions/1-first-mission.md).

@@ -1,19 +1,43 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Dar forma a uma spec em Explore
+# Dar forma a uma spec no Explore
 
-Explore combina uma conversa com um rascunho ao vivo. Use-o quando o pedido precisa de investigação ou de decisões antes da implementação.
+O Explore é uma conversa com a IA ao lado de um rascunho da spec. Use-o quando precisa de investigar ou decidir algo antes de construir.
 
-## Trabalhar a incerteza
+## Começar a conversa
 
-Antes de o agente responder, escolha quanto do projeto ele pode ver: **Mínimo** (só a sua mensagem), **Leve** (mais as suas specs), **Padrão** (mais as specs OpenSpec), **Rico** (acesso de leitura ao código), **Máx** (Rico mais uma passagem de Contract Layer) ou **Desktop** (Máx mais os servidores MCP do projeto e os que aprovou). Cada nível custa mais. **Ajuste fino** permite ajustar as opções à mão.
+1. Clique em **Nova spec** e escolha **Explore**.
+2. Descreva a ideia, por mais vaga que seja. **A partir de um website** abre uma página web e deixa-o capturar parte dela.
+3. Prima **Continuar**.
 
-Descreva o resultado e forneça as referências relevantes do projeto. Peça ao agente que inspecione o comportamento existente, identifique restrições e compare opções concretas. Responda às perguntas que mudam o desenho; evite aceitar um rascunho longo sem ler os seus pressupostos.
+Peça à IA que veja como as coisas funcionam hoje e que compare opções. Responda às perguntas que mudam o desenho.
 
-O rascunho pode evoluir enquanto conversa. Reveja os critérios de aceitação, as dependências e os repositórios de destino depois de cada alteração importante. Contexto de outro repositório não é automaticamente uma autorização para o modificar.
+## Escolher quanto a IA vê {#context-scope}
 
-## Guardar um rascunho coerente
+Antes de continuar, abra a linha **Contexto:** e mova o seletor:
 
-Quando o contrato estiver pronto, escolha **Criar Spec** (ou **Atualizar Spec** quando está a refinar uma existente). **Rever** mostra primeiro a spec proposta face à original. **Guardar como rascunho** mantém a conversa como uma spec em rascunho que pode reabrir mais tarde com **Continuar a editar**; minimizar estaciona-a na dock sem perder nada. Reabrir ou continuar um rascunho deve preservar os seus campos, em vez de perder em silêncio a seleção de repositórios.
+| Nível | O que a IA pode ler |
+| --- | --- |
+| **Mínimo** | Só a sua mensagem. O mais rápido e barato |
+| **Leve** | Também as suas specs |
+| **Padrão** | Também as specs OpenSpec do projeto |
+| **Rico** | Também o código do projeto |
+| **Máx** | Igual ao Rico e acrescenta uma [Contract Layer](4-drafts-and-contract-layer.md) quando guarda |
+| **Desktop** | Igual ao Máx, mais os servidores MCP do projeto e os que aprovou |
 
-Se um pedido grande for dividido em specs mais pequenas ou planeado em marcos, reveja o âmbito e as dependências de cada spec filha. O âmbito da spec mãe é um ponto de partida, não uma prova de que cada filha precisa de todos os repositórios. Depois escolha um [loop de implementação](/docs/pipeline-rails-and-jobs).
+Cada passo custa mais; a linha mostra uma estimativa quando existe. O **Ajuste fino** liga ou desliga cada opção à mão. Alguns motores não suportam todas.
+
+## Editar o rascunho
+
+O rascunho à direita muda à medida que conversa e pode editá-lo diretamente: título, prioridade, repositórios, etiquetas, descrição, critérios de aceitação e **Fora do âmbito**.
+
+Leia-o antes de guardar. Poder ler um repositório não significa que a spec o possa alterar: só contam os repositórios selecionados no rascunho.
+
+## Guardá-la
+
+- **Criar Spec** adiciona-a ao backlog, ou **Atualizar Spec** se estava a editar uma existente.
+- **Rever** mostra primeiro o que vai mudar.
+- **Guardar como rascunho** guarda a conversa como uma spec em rascunho. Abra-a mais tarde com **Continuar a editar**.
+- Minimizar mantém a conversa à mão sem guardar uma spec.
+
+Quando estiver pronta, ponha-a num [rail](../pipeline/1-rails-and-jobs.md).

@@ -1,29 +1,55 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Le spec e il backlog condiviso
+# Spec e backlog condiviso {#specs-backlog}
 
-Una spec è l’accordo duraturo per una modifica. Dà a un’implementazione più di una richiesta in chat: un risultato, dei confini e prove che puoi rivedere.
+Una spec è l’accordo su una modifica: cosa deve succedere, dove finisce e come la controllerai. Le spec del tuo progetto formano un unico backlog, condiviso da missioni e Board.
 
-## Rendi utile il contratto
+## Scrivere una spec utile
 
-Descrivi il problema, il comportamento atteso, i criteri di accettazione, i vincoli e i repository interessati. Includi esempi concreti e casi di errore. Indica cosa è fuori ambito, così l’agente può distinguere il lavoro necessario dalle idee adiacenti.
+Descrivi il problema, il comportamento che ti aspetti, i criteri di accettazione e i limiti. Fai esempi e di’ cosa succede quando qualcosa va storto. Elenca ciò che la spec lascia **Fuori ambito**, così l’agente non aggiunge idee vicine.
 
-“Premium” descrive la profondità del contratto e dell’esperienza di scrittura, non la garanzia che un modello la implementi correttamente. Rivedi le ipotesi generate e rendi osservabile ogni criterio importante.
+Ogni criterio dovrebbe essere qualcosa che puoi vedere o testare.
 
-## Organizza il board
+## Crearne una
 
-Una spec passa per **Bozza**, **Da fare**, **In corso**, **In revisione**, **Completato** e **Annullato**, e ha una priorità da **Critica** a **Bassa**. Il selettore di stato del board mostra ogni stato con un conteggio aggiornato in tempo reale, più **Attive** (tutto ciò che è ancora in movimento, l’impostazione predefinita) e **Tutti**. Cerca con `/`, filtra per etichette (e per epic, sprint o stato Jira nei progetti collegati a Jira) e salva la disposizione come vista con nome tramite **Viste**.
+Clicca **Nuova spec**. La finestra si apre in **Intent**: descrivi il problema, e Specrails scrive l’[intent](../missions/6-intent-mode.md) e la spec perché tu li riveda. Le altre modalità:
 
-Seleziona più spec (`x`, Ctrl/Cmd-clic o Maiusc-clic) per spostarle, etichettarle, assegnare la priorità, metterle su un rail, lanciarle o eliminarle insieme. Eliminazioni, spostamenti e cambi di etichetta avvengono subito, con un avviso **Annulla** (o **Cmd/Ctrl+Z**); una spec eliminata resta in **Impostazioni del progetto ▸ Eliminati di recente** per 30 giorni.
+- [Quick](2-add-spec-quick-mode.md), per una richiesta chiara.
+- [Explore](3-add-spec-explore-mode.md), per definirla in una conversazione.
+- Raw, per scrivere la spec da solo, senza IA.
 
-## Itera con gli addenda
+## Organizzare il board
 
-Quando una spec ha già del lavoro alle spalle e vuoi di più, aggiungi un **addendum** invece di riscriverne la descrizione: una breve nota con un tipo (richiesta di modifica, feedback di revisione, chiarimento o vincolo). Gli addenda aperti viaggiano con il lancio successivo della spec, così l’esecuzione cambia solo ciò che hai chiesto, e il pacchetto di revisione indica per ciascuno se è stato applicato, applicato in parte o bloccato. Ogni spec può anche elencare ciò che lascia deliberatamente **Fuori ambito**.
+Una spec è **Bozza**, **Da fare**, **In corso**, **In revisione**, **Fatto** o **Annullata**, e ha una priorità da **Critica** a **Bassa**. Scegli uno stato sopra il board per vedere solo quelle spec; **Attive** mostra tutto ciò che è ancora in movimento e **Tutte** mostra ogni spec.
 
-La scheda **Cronologia** della spec ne racconta l’intera storia: modifiche e addenda, missioni, esecuzioni, eventi delle pull request e verdetti di revisione, tenendo separati costi riportati e stimati. **Esporta passaggio di consegne** la scrive in Markdown o HTML.
+Cerca con `/`, restringi l’elenco con **Filtri** e salva la disposizione con **Viste**.
 
-## Mantieni un unico backlog
+Trascina una scheda per spostarla in un altro stato o su un altro rail. Con la tastiera, premi `M` su una scheda in primo piano e scegli dove va.
 
-Le missioni e Board usano lo stesso backlog del progetto. Una spec su più repository resta un’unica spec con una selezione esplicita dei repository; non viene copiata in backlog non correlati. Una spec senza quella selezione usa il repository principale.
+Per lavorare su più spec insieme, selezionale con `x`, Ctrl/Cmd-clic o Shift-clic. Una barra ti permette di spostarle, etichettarle, assegnare una priorità, metterle su un rail, lanciarle o eliminarle. **Avvia selezione** dà a ogni spec il suo rail libero.
 
-Aggiungi spec si apre in **Intent**, la modalità predefinita: descrivi il problema, non la soluzione, e Specrails scrive l’[intent](/docs/missions-intent-mode) e la spec che ne deriva perché tu li riveda. Poi usa [Quick](/docs/specs-add-spec-quick-mode) per una richiesta chiara e mirata, [Esplora](/docs/specs-add-spec-explore-mode) per affrontare l’incertezza, o Raw per scrivere tu stesso il contratto. Rivedi la bozza prima di salvarla e avviarla.
+## Triage: dimensione, rischio e loop {#triage}
+
+Specrails stima ogni spec nuova o modificata che è in **Bozza** o **Da fare**. L’etichetta sulla scheda mostra la dimensione (da XS a XL), il loop consigliato e quanto è sicura. Passaci sopra con il mouse per leggere perché, se la modifica tocca API pubbliche, dati o sicurezza, e quali file cambierà probabilmente. **Ricalcola** ripete la stima; passa il mouse su una scheda che non ne ha una e clicca **Triage**.
+
+Un rail senza un loop scelto parte con quello consigliato. Puoi sempre sceglierne un altro.
+
+## Iterare con gli addendum
+
+Quando una spec ha già del lavoro alle spalle e ne vuoi ancora, usa **Aggiungi addendum** invece di riscrivere la descrizione. È una breve nota di un solo tipo: richiesta di modifica, feedback di revisione, chiarimento o vincolo. Gli addendum aperti vanno con il lancio successivo della spec, e il pacchetto di revisione dice se ciascuno è stato applicato.
+
+## La cronologia della spec {#spec-timeline}
+
+Apri una spec e scegli **Cronologia** per leggere tutta la sua storia: modifiche, addendum, missioni, esecuzioni, pull request e revisioni, ognuna con un link a dove è successa. Il costo compare accanto a ciò che lo ha speso; gli importi stimati sono segnati “est.”.
+
+**Esporta passaggio di consegne** salva quella storia come Markdown o HTML, oppure copia la descrizione di una pull request. Tutto ciò che sembra un segreto viene nascosto prima.
+
+## Eliminati di recente {#recently-deleted}
+
+Eliminare, spostare o rietichettare una spec avviene subito, senza conferma. Compare un messaggio **Annulla** per qualche secondo, e **Cmd/Ctrl+Z** fa lo stesso.
+
+Una spec o una missione eliminata resta in **Impostazioni del progetto ▸ Eliminati di recente** per 30 giorni. Lì puoi ripristinarla oppure eliminarla definitivamente.
+
+## Più repository
+
+Una spec che cambia più repository resta una sola spec, con quei repository selezionati. Senza una selezione usa il repository principale. Vedi [un progetto, più repository](../getting-started/6-multiple-repositories.md).

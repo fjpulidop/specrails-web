@@ -25,8 +25,8 @@ describe("DocsIndex", () => {
 
   it("filters guides and restores the index when search is cleared", async () => {
     const user = userEvent.setup(); renderDocsIndex();
-    await user.type(screen.getByRole('searchbox'), 'retained logs');
-    expect(screen.getByRole('link', {name:/inspect processes and retained logs/i})).toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox'), 'background processes');
+    expect(screen.getByRole('link', {name:/^background processes/i})).toBeInTheDocument();
     expect(screen.queryByRole('heading',{name:'Integrations'})).not.toBeInTheDocument();
     await user.clear(screen.getByRole('searchbox'));
     await user.type(screen.getByRole('searchbox'), 'unknown-xyz');

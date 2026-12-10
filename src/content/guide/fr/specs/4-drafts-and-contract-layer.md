@@ -2,18 +2,28 @@
 
 # Brouillons, contrats et périmètre figé
 
-Les brouillons sont un état de planification modifiable. Une implémentation admise conserve un instantané de sa spec et de son périmètre de dépôts, pour que des modifications ultérieures ne redéfinissent pas un travail déjà en cours.
+Un brouillon est une spec sur laquelle vous travaillez encore. Une fois que vous lancez une spec, l'exécution en garde sa propre copie : modifier la spec plus tard ne change donc pas le travail déjà en cours.
 
-## Examiner avant de lancer
+## Brouillons
 
-Les brouillons apparaissent sur le tableau avec une pastille **Brouillon** et peuvent ne pas encore avoir de priorité ; ils ne sont jamais supprimés automatiquement. Le Contract Layer facultatif ajoute cinq sections à une spec : contrat de nommage, formes de données, machine à états, invariants et liste des fichiers touchés. Ajoutez-le depuis Quick, depuis les préréglages Max ou Desktop d’Explore, ou plus tard depuis le détail de la spec, où un badge indique combien de sections s’appliquent.
+Choisissez **Enregistrer comme brouillon** dans une conversation [Explore](3-add-spec-explore-mode.md) pour la garder pour plus tard. Le brouillon apparaît sur le tableau avec une étiquette **Brouillon** et peut ne pas avoir encore de priorité. **Continuer l'édition** rouvre la conversation là où vous l'avez laissée. Les brouillons ne sont jamais supprimés automatiquement.
 
-Utilisez le contrat pour consigner les interfaces, les formes de données, les invariants et les critères d’acceptation là où ils comptent. Préférez des exigences précises à une longue liste de fichiers devinés. L’agent doit vérifier les relations dans le code source plutôt que de traiter une liste de fichiers proposée comme un fait.
+## Le Contract Layer
 
-Enregistrez la sélection de dépôts prévue avec la spec. Le lancement peut ajouter des dépôts nécessaires, mais il ne doit pas omettre silencieusement une cible exigée par le contrat enregistré.
+Le Contract Layer est un ajout facultatif qui rend une spec plus précise pour les agents. Il comporte cinq sections :
 
-## Réviser en connaissance de cause
+- **Contrat de nommage** : les noms exacts à utiliser.
+- **Formes de données** : à quoi ressemblent les données.
+- **Machine à états** : les états par lesquels passe la fonctionnalité.
+- **Invariants** : ce qui doit toujours être vrai.
+- **Liste des fichiers touchés** : les fichiers qu'elle doit modifier.
 
-Modifier le backlog pendant qu’une exécution est active change le travail futur, pas la demande figée de cette exécution. Utilisez **Demander des changements** sur la livraison, ou ajoutez un addendum à la spec, pour poursuivre l’implémentation examinée avec son contexte d’origine et une correction explicite.
+Il aide surtout quand le changement doit s'ajuster étroitement au code existant. Un petit changement indépendant n'en a pas besoin.
 
-Pour un nouveau périmètre, mettez à jour la spec et démarrez une nouvelle exécution. Comparez le résultat au contrat enregistré et aux [preuves de livraison](/docs/missions-review-and-delivery), pas seulement à la dernière formulation dans le chat.
+Pour l'ajouter, activez **Enrichir avec le Contract Layer** dans **Réglages fins** à la création de la spec, ou choisissez **Max** ou **Desktop** dans [le curseur de contexte](3-add-spec-explore-mode.md#context-scope). En cas d'échec, un message propose **Réessayer**. Dans la spec, un bloc **Contract Layer** indique combien des cinq sections ont du contenu.
+
+Considérez la liste des fichiers comme une proposition, pas comme un fait.
+
+## Modifier une spec déjà en cours d'exécution
+
+Modifier la spec change les exécutions futures, pas celle en cours. Pour corriger un travail déjà fait, utilisez **Demander des changements** sur sa [livraison](../missions/3-review-and-delivery.md) ou [ajoutez un addendum](1-specs-and-the-backlog.md) à la spec. Pour un autre objectif, mettez la spec à jour et relancez-la.

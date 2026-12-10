@@ -1,17 +1,29 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Tune models without losing the contract
+# Choose a model per role
 
-Model tuning should improve a known stage of your process while leaving the spec and verification obligations intact.
+Planning a change is harder than making a simple edit. A profile lets you give each agent role the model it deserves.
 
-## Make a bounded change
+## Change a model
 
-Open the available model settings for the provider, rail or role you intend to change. In a profile, each agent in the chain has a model field (for Claude, aliases such as `opus`, `sonnet` and `haiku`); leave it blank to use the role's default. A good pattern is to **Duplicate** the `default` profile into, for example, `fast` and `max`, and change only the models you mean to. Use supported identifiers and effort values. If the UI does not offer a capability, do not assume that adding a similarly named value to a prompt enables it.
+1. Open the [Agents page](1-meet-the-agents.md), then **Profiles**.
+2. Select a profile.
+3. Choose a model for each agent.
+4. Choose **Save**.
 
-Check which scope the setting affects: a conversation, an execution step or a provider's role profile. Save the change and inspect the effective configuration on the next run.
+The next run with that profile uses the new models. Runs already started keep theirs.
 
-## Reassess quality and usage
+## Keep two profiles
 
-Compare the actual diff, verification and retry count. Keep stronger review when the task involves unfamiliar code or cross-repository contracts. Cost reporting varies by provider, so unavailable usage must not be treated as zero.
+A simple way to work is to **Duplicate** `default` twice and change only the models:
 
-A runtime update may change available capabilities. Resolve setup or compatibility errors before using the new settings in a production project.
+- `fast`: cheaper models, for small and safe changes.
+- `max`: your strongest models, for unfamiliar code or large changes.
+
+Names use lowercase letters, digits and hyphens. A profile must keep the three roles; if something is wrong, **Save** stays off and tells you how many issues to fix.
+
+Keep a strong model on the reviewer even in `fast`: it is the last check before the result reaches you.
+
+## Without profiles
+
+You can also choose the [AI and model of a rail](../pipeline/4-picking-an-engine-per-rail.md). For your own loops, set the agents and their models in the [Loop Builder](../pipeline/5-the-loop-builder.md).

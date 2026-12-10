@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Inspecciona procesos y logs guardados
+# Procesos en segundo plano
 
-Abre Procesos en una misión guardada para inspeccionar servicios activos y su historial. Los terminados siguen accesibles cuando desaparecen sus chips temporales del compositor.
+Cuando el agente inicia algo que sigue funcionando, como el servidor de tu app, Specrails le sigue la pista: puedes leer su salida, abrir la app y detenerlo.
 
-## Localiza el proceso
+## Mira qué se está ejecutando
 
-Busca en el historial y comprueba comando, repositorio, directorio y hora de inicio. Abre los logs para ver stdout y stderr, filtrar o buscar, pausar el seguimiento y copiar o descargar la instantánea disponible.
+Pulsa **Procesos**, junto al cuadro de mensaje de una misión. Lista lo que se ejecuta ahora y lo que se ejecutó antes. Haz clic en un proceso para ver sus logs; puedes buscar en ellos, pausar la vista y copiar o descargar lo que se muestra.
 
-El historial sobrevive a recargas y reconexiones cuando funciona la persistencia. Tiene límites de edad, cantidad y tamaño; no es una grabación ilimitada. Deben indicarse el truncamiento y los errores de guardado.
+Si el proceso sirve tu app, **Direcciones de la app** tiene el enlace para este ordenador y, cuando el agente lo expuso, el de **Tu red**, para abrirla en tu teléfono.
 
-## Detén con confirmación
+Specrails conserva el historial hasta 30 días, y no sin límite: lo más antiguo se va primero. Borrar una misión o un proyecto borra también su historial.
 
-Detener utiliza la identidad registrada, no sólo un PID que podría haberse reutilizado. Durante la confirmación se mantiene el estado deteniendo. Un error puede reintentarse sin fingir que el servicio desapareció.
+## Detén un proceso
 
-Después de reiniciar Desktop, **Desconectado** indica que se interrumpió la supervisión. El estado del proceso en el sistema puede ser desconocido: Specrails no adopta ni mata un PID antiguo como si aún le perteneciera. Borrar una misión o proyecto también elimina su historial.
+Pulsa **Detener proceso**. Si falla, inténtalo de nuevo.
+
+**Desconectado** significa que Specrails se reinició y ya no vigila ese proceso. Puede seguir ejecutándose, así que compruébalo tú mismo; Specrails no lo detendrá por ti.
+
+## Mira qué está usando la app
+
+Mientras hay trabajo en marcha, la barra de estado muestra **Recursos de la app**. Haz clic para ver la CPU y la memoria de todo lo que ha iniciado Specrails.
+
+## Mantén el ordenador despierto
+
+Un ordenador en reposo detiene tus ejecuciones. En la app de escritorio, activa **Mantener el ordenador despierto** en **Recursos de la app**, o búscalo en la paleta de comandos (**Cmd+K**, o **Ctrl+K** en Windows y Linux). La pantalla aún puede apagarse. Una taza en la barra de estado indica que está activado; haz clic en ella para permitir de nuevo el reposo.

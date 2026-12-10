@@ -2,26 +2,41 @@
 
 # Add a project and its repositories
 
-A project is a logical product with one shared backlog. It can contain one repository, several repositories or extra folders used as context.
+A project is a product with one shared backlog. It can hold one repository, several repositories, or extra folders used only as context.
 
-## Create the project
+## Choose how to start
 
-Choose **Add your first project** on the welcome screen, or **Add project** in the sidebar. Pick the primary folder (the root of your repository) and, optionally, a recognizable name; without one, Specrails uses the folder name. A quick check confirms the required tools first: if something essential is missing, **Add** stays disabled and **More info** shows how to install it.
+Choose **Add project** in the sidebar. Specrails asks how you want to begin:
 
-There is no setup wizard and no command for you to run. The project appears in the sidebar at once and you can open it right away. In the background, Desktop prepares the project's workspace with its built-in engine, Specrails Core: a small pulsing dot on the project's row shows the work and disappears when it is ready. If preparation fails for one provider, the project still works with the others; an amber dot appears, and clicking it retries.
+| Choice | Use it when |
+| --- | --- |
+| **Existing project** | The code is already on your computer or on GitHub |
+| **New project** | You only have an idea. See [create a new product](8-create-a-new-product.md) |
+| **Talk it through in a mission** | You are not sure which repositories you need. Tell the agent your goal: it finds the repositories that fit, or creates one, and sets the project up with you |
 
-Missions, Intent and specs work right away. Your repository is not modified by this preparation: Specrails keeps its own files under its data home (see [where your data lives](/docs/settings-where-your-data-lives)).
+## Add an existing project
 
-For an existing project, use **Project settings ▸ General ▸ Repositories and folders** to add the other folders that belong to the product and choose each repository's integration branch. Repository names help distinguish paths such as `frontend/src/index.ts` and `api/src/index.ts`; stable membership IDs keep their context separate.
+1. In **Project path**, choose the folder with your code. To get it from GitHub, choose **Clone from GitHub**, then give the repository and a new folder for it. Cloning uses the Git credentials on your computer.
+2. Give it a **Display name** if you want one. Otherwise Specrails uses the folder name.
+3. If the product has more than one folder, open **Multi-repository setup** and add the others.
+4. Choose **Add project**.
 
-## Select implementation scope
+Specrails checks the required tools first. If something essential is missing, the button stays off and **More info** shows how to install it.
 
-A spec without an explicit selection targets the primary repository. Select every repository required by a change before launching it. Reading another folder does not grant it implementation scope. Secondary non-Git folders provide context but cannot be additional isolated implementation targets.
+The project appears in the sidebar at once, and missions, Intent and specs work right away. In the background Specrails prepares its own files for the project. If that fails, the project's row says **Workspace setup failed — click to retry**.
 
-The project owns its backlog and integrations. Adding a folder already used elsewhere does not import that other project's tickets or Jira ownership.
+Adding a project does not change your repository. Specrails keeps its files in its own folder; see [where your data lives](../settings/4-where-your-data-lives.md).
+
+## Change it later
+
+Open **Project settings ▸ General ▸ Project workspaces and context folders** to add, edit or detach folders and choose each repository's integration branch. A folder without Git is **Context only**: agents can read it, but a run cannot deliver changes in it.
+
+## Select what a spec may change
+
+A spec with no selection changes the primary repository. Select every repository a change needs before you launch it. See [several repositories](6-multiple-repositories.md).
 
 ## Several projects on one repository
 
-You can add a repository that another project already uses to a new project. The projects are independent: each has its own specs, runs, settings and Specrails workspace. Only the code checkout is shared. Removing one project leaves the others intact.
+You can add a repository that another project already uses. The projects are independent: each has its own specs, runs and settings. Only the code is shared. Removing one project leaves the others intact.
 
-Next: [find your way around](/docs/getting-started-the-dashboard-tour), [multi-repository work](/docs/getting-started-multiple-repositories) and [your first mission](/docs/missions-first-mission).
+Next: [find your way around](5-the-dashboard-tour.md) and [your first mission](../missions/1-first-mission.md).

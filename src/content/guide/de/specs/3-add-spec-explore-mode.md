@@ -1,19 +1,43 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Eine Spec in Explore ausarbeiten
+# Eine Spec in Explore formen
 
-Explore verbindet eine Unterhaltung mit einem live aktualisierten Entwurf. Nutzen Sie es, wenn die Anfrage vor der Umsetzung Untersuchung oder Entscheidungen braucht.
+Explore ist ein Gespräch mit der KI neben einem Entwurf der Spec. Nutze es, wenn du etwas untersuchen oder entscheiden musst, bevor gebaut wird.
 
-## Die Unsicherheit durcharbeiten
+## Das Gespräch beginnen
 
-Bevor der Agent antwortet, wählen Sie, wie viel vom Projekt er sehen darf: **Minimal** (nur Ihre Nachricht), **Leicht** (dazu Ihre Specs), **Standard** (dazu OpenSpec-Specs), **Umfangreich** (Lesezugriff auf die Codebasis), **Max** (Umfangreich plus ein Durchgang mit Contract Layer) oder **Desktop** (Max plus die MCP-Server des Projekts und die von Ihnen freigegebenen). Jede Stufe kostet mehr. **Feinabstimmung** passt die Optionen von Hand an.
+1. Klicke **Neue Spec** und wähle **Explore**.
+2. Beschreibe die Idee, so grob sie ist. **Von einer Website** öffnet eine Webseite und lässt dich einen Teil davon erfassen.
+3. Drücke **Weiter**.
 
-Beschreiben Sie das Ergebnis und geben Sie relevante Projektreferenzen an. Bitten Sie den Agenten, das bestehende Verhalten zu untersuchen, Einschränkungen zu erkennen und konkrete Optionen zu vergleichen. Beantworten Sie die Fragen, die den Entwurf verändern; übernehmen Sie keinen langen Entwurf, ohne seine Annahmen zu lesen.
+Bitte die KI, sich anzusehen, wie die Dinge heute funktionieren, und Optionen zu vergleichen. Beantworte die Fragen, die das Design verändern.
 
-Der Entwurf kann sich während des Gesprächs weiterentwickeln. Prüfen Sie nach jeder wichtigen Änderung seine Akzeptanzkriterien, Abhängigkeiten und Ziel-Repositories. Kontext aus einem anderen Repository ist nicht automatisch eine Erlaubnis, es zu ändern.
+## Wählen, wie viel die KI sieht {#context-scope}
 
-## Einen stimmigen Entwurf speichern
+Öffne vor dem Weitermachen die Zeile **Kontext:** und bewege den Regler:
 
-Wenn der Vertrag fertig ist, wählen Sie **Spec erstellen** (oder **Spec aktualisieren**, wenn Sie eine bestehende verfeinern). **Prüfen** zeigt die vorgeschlagene Spec zuerst im Vergleich zum Original. **Als Entwurf speichern** behält die Unterhaltung als Entwurfs-Spec, die Sie später mit **Weiter bearbeiten** wieder öffnen; Minimieren parkt sie im Dock, ohne dass etwas verloren geht. Beim erneuten Öffnen oder Fortsetzen eines Entwurfs sollten seine Felder erhalten bleiben, statt dass die Repository-Auswahl stillschweigend verloren geht.
+| Stufe | Was die KI lesen kann |
+| --- | --- |
+| **Minimal** | Nur deine Nachricht. Am schnellsten und günstigsten |
+| **Leicht** | Auch deine Specs |
+| **Standard** | Auch die OpenSpec-Specs des Projekts |
+| **Umfangreich** | Auch den Code des Projekts |
+| **Max** | Wie Umfangreich, und fügt beim Speichern einen [Contract Layer](4-drafts-and-contract-layer.md) hinzu |
+| **Desktop** | Wie Max, plus die MCP-Server des Projekts und die, die du freigegeben hast |
 
-Wird eine große Anfrage in kleinere Specs aufgeteilt oder in Meilensteinen geplant, prüfen Sie Umfang und Abhängigkeiten jeder Teil-Spec. Ein übergeordneter Umfang ist ein Ausgangspunkt, kein Nachweis, dass jede Teil-Spec jedes Repository braucht. Wählen Sie dann einen [Umsetzungs-Loop](/docs/pipeline-rails-and-jobs).
+Jede Stufe kostet mehr; die Zeile zeigt eine Schätzung, wenn es eine gibt. Die **Feinabstimmung** schaltet jede Option von Hand an oder aus. Manche Engines unterstützen nicht alle.
+
+## Den Entwurf bearbeiten
+
+Der Entwurf rechts ändert sich, während ihr sprecht, und du kannst ihn direkt bearbeiten: Titel, Priorität, Repositorys, Labels, Beschreibung, Abnahmekriterien und **Nicht im Umfang**.
+
+Lies ihn vor dem Speichern. Ein Repository lesen zu können heißt nicht, dass die Spec es ändern darf: Nur die im Entwurf ausgewählten Repositorys zählen.
+
+## Speichern
+
+- **Spec erstellen** fügt sie dem Backlog hinzu, oder **Spec aktualisieren**, wenn du eine bestehende bearbeitet hast.
+- **Review** zeigt zuerst, was sich ändern wird.
+- **Als Entwurf speichern** behält das Gespräch als Entwurfs-Spec. Öffne ihn später mit **Weiter bearbeiten**.
+- Minimieren hält das Gespräch griffbereit, ohne eine Spec zu speichern.
+
+Ist sie bereit, lege sie auf [eine Rail](../pipeline/1-rails-and-jobs.md).

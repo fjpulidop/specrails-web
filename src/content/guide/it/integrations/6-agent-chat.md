@@ -1,46 +1,62 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Usare la conversazione della missione
+# Parlare con l’agente
 
-La conversazione della missione è il luogo principale per lavorare con Specrails. Riunisce contesto del progetto, riferimenti, strumenti e decisioni di consegna, mentre la Bacheca resta disponibile per organizzare direttamente.
+Parlare con l’agente è il modo principale di lavorare con Specrails. Ogni conversazione è una **missione**: dici cosa vuoi, e l’agente legge il tuo progetto, scrive spec, lancia il lavoro e ti porta le decisioni.
 
-## Partire dall’intento
+## Dove si trova la chat
 
-Descrivi il risultato e i vincoli. Chiedi un’indagine quando l’implementazione non è ancora chiara, e rivedi una spec prima di lanciare un lavoro consistente. Usa `@` per il contesto rilevante e `#` per una spec o un altro riferimento registrato; nel selettore le spec hanno la precedenza. `@rail-N` fa riferimento a un rail con le sue spec e il suo stato.
+- **In Mission** (dove inizi), la missione è la chat. Riempie la finestra, e la barra laterale sinistra elenca i tuoi progetti e le tue missioni.
+- **Nel Board**, l’agente aspetta in una bolla flottante. Cliccaci, oppure premi **Cmd+Shift+A** (**Ctrl+Shift+A** su Windows e Linux), per parlare mentre guardi la bacheca.
 
-I riferimenti stanno nel punto del messaggio in cui li inserisci. Controlla il repository selezionato quando aggiungi file con percorsi simili. I numeri di spec e gli id delle esecuzioni nelle risposte dell’agente sono cliccabili.
+## Chiedere qualcosa
 
-## Imposta il livello di permesso dell’agente
+Descrivi il risultato che vuoi e i limiti. Scrivi `@` per aggiungere un file, un rail o altro contesto, e `#` per aggiungere una spec. I numeri delle spec e gli id delle esecuzioni nelle risposte sono link.
 
-Il livello accanto al compositore decide cosa può fare l’agente; premi **Shift+Tab** per passare da uno all’altro. Ogni livello include quelli precedenti:
+Per costruire una modifica insieme all’agente, parti dal problema: vedi [Intent](../missions/6-intent-mode.md).
+
+Se l’agente è occupato, il tuo messaggio aspetta il suo turno. Puoi modificarlo, eliminarlo o usare **Indirizza** per consegnarlo senza fermare l’agente. Vedi [indirizzare](../missions/2-steering-and-receipts.md).
+
+## Scegliere cosa può fare l’agente
+
+Il livello accanto al campo del messaggio fissa il limite. Premi **Shift+Tab** per cambiarlo. Ogni livello include quelli precedenti:
 
 | Livello | Cosa può fare |
 | --- | --- |
-| **Osserva** | Solo lettura; nulla cambia |
-| **Modifica** | Creare e modificare spec, impostazioni e configurazione dei rail (reversibile) |
-| **Opera** | Avviare lavoro di IA che costa denaro |
-| **Autonomo** | Eliminare e fermare elementi (irreversibile) |
+| **Osserva** | Solo leggere; nulla cambia |
+| **Modifica** | Creare e modificare spec e impostazioni |
+| **Opera** | Lanciare lavoro di IA che costa |
+| **Autonomo** | Eliminare e fermare cose |
 
-Se un’azione richiede un livello più alto, l’agente si ferma e lo nomina. Passare ad **Autonomo** chiede sempre una conferma; abbassare il livello è immediato.
+Le missioni partono in **Autonomo** finché non scegli un altro livello; poi Specrails ricorda la tua scelta. Salire ad **Autonomo** ti chiede di confermare. Se un’azione richiede un livello più alto, l’agente si ferma e ti dice quale.
 
-## Mantenere il controllo mentre si lavora
+## Seguire il lavoro
 
-Inviare durante un turno mette in coda il messaggio per impostazione predefinita. Promuovi un messaggio in attesa con **Indirizza** quando deve raggiungere l’agente attivo senza fermarlo, oppure modifica ed elimina i messaggi ancora in attesa. **Ferma** è un’azione separata.
+**Piano** mostra l’elenco delle attività dell’agente mentre avanza. Quando lancia un’esecuzione, una striscia sopra il campo del messaggio mostra cosa sta facendo l’esecuzione, il tempo e il costo finora, e offre ciò che richiede da te. Clicca sulla striscia per vedere l’intera esecuzione.
 
-Il **Piano di lavoro** segue in diretta la lista di attività dell’agente, passo dopo passo: la lista di attività di Claude o il piano di Codex. Quando l’agente avvia un lavoro, una striscia sopra il compositore segue l’esecuzione (cosa sta facendo, il tempo e il costo reale fino a quel momento) e offre l’unica azione che le serve da te. Le azioni che avviano una nuova esecuzione a pagamento o che altre persone vedono aprono la scheda dell’esecuzione, così confermi lì.
+## Vedere quanto è pieno il contesto
 
-Un anello accanto al compositore mostra quanto è pieno il contesto del provider. Dal suo riquadro, **Ricomincia con un riepilogo** avvia una nuova sessione del provider che conosce solo un riepilogo scritto della missione; la cronologia resta.
+Il piccolo anello accanto al campo del messaggio mostra quanta parte della missione l’IA ha ancora in vista. Cliccaci per i valori. Quando è quasi pieno, **Ricomincia con un riepilogo** avvia una nuova sessione che conosce solo un riepilogo della missione. La tua cronologia resta.
 
-## Disporre e riutilizzare le missioni
+## Lavorare su più missioni affiancate
 
-Fai clic con il tasto destro su una missione nella barra laterale per **Vista divisa**, **Apri a destra** o **Apri sotto**, oppure trascinane una accanto a un’altra. Il menu **Dividi e disponi i riquadri** di ogni riquadro lo sposta, lo scambia, lo ingrandisce o lo chiude; chiudere un riquadro non ferma mai la missione. **Archivia** mantiene una missione terminata in sola lettura finché non la **Ripristini**; le missioni eliminate restano in **Eliminati di recente** per 30 giorni.
+- **Aprirne una accanto all’altra.** Trascina una missione dalla barra laterale su quella in cui ti trovi. Oppure clic destro e scegli **Vista divisa**, **Apri a destra** o **Apri sotto**.
+- **Avviarne una nuova accanto.** Usa la freccia accanto a **Nuova missione**: **Apri a destra**, **Apri sotto** o **Apri in una nuova finestra**.
+- **Disporle.** **Dividi e disponi i riquadri**, in cima a ogni missione, sposta, scambia, ingrandisce o chiude un riquadro. Trascina la linea tra due riquadri per ridimensionarli. Chiudere un riquadro non ferma mai la missione.
 
-Seleziona del testo in una conversazione per **Chiedi su questo** (una domanda a margine che non viene salvata), **Aggiungi alla missione** o **Avvia una missione separata**, da zero o come fork con il contesto della conversazione.
+## Tenere in ordine le missioni
 
-## Sotto-agenti e connettori
+- **Rinomina:** doppio clic sul nome nella barra laterale.
+- **Filtra:** l’icona accanto a **Progetti** mostra le missioni **Tutte**, **Attive** (in corso adesso) o **Archiviate**.
+- **Preferiti:** **Aggiungi ai preferiti** tiene una missione in cima. Il tuo telefono mostra [gli stessi preferiti](4-mobile-companion.md).
+- **Archivia** tiene una missione finita in sola lettura finché non la **Ripristini**. Le missioni eliminate restano in **Eliminati di recente** per 30 giorni.
 
-Alcuni provider possono affidare parti di un’attività a sotto-agenti che lavorano in parallelo. Sono attivi per impostazione predefinita e moltiplicano il costo di una singola richiesta: disattivali per progetto in **Impostazioni del progetto ▸ Sotto-agenti** e scegli in **Esegui i sub-agenti con** se eseguirli con la CLI della missione stessa o con un altro provider e modello. I sotto-agenti in esecuzione compaiono come una riga compatta sotto la risposta che li ha avviati.
+Seleziona del testo in una missione per riusarlo: **Chiedi su questo** (una domanda a parte che non viene salvata), **Aggiungi alla missione** o **Avvia una missione separata**.
 
-Le missioni possono anche usare i connettori e i server MCP che hai già configurato in ogni provider. **Impostazioni ▸ Provider di IA ▸ Connettori nelle missioni** li elenca; disattiva quelli che non servono alle tue missioni, perché ognuno può aggiungere token a ogni richiesta. **Misura dimensioni** stima quel costo. Una modifica si applica dal turno successivo.
+## Sotto-agenti
 
-Inizia con [la tua prima missione](/docs/missions-first-mission), poi leggi [conferme di ricezione e indirizzamento](/docs/missions-steering-and-receipts) e [le azioni di consegna](/docs/missions-review-and-delivery).
+Alcuni provider dividono un’attività tra sotto-agenti che lavorano in parallelo. Sono attivi per impostazione predefinita, e ognuno aumenta il costo. Disattivali in **Impostazioni del progetto ▸ Sotto-agenti**, oppure scegli lì, sotto **Esegui i sub-agenti con**, un altro provider e modello per loro.
+
+## Connettori
+
+Le missioni possono usare i connettori e i server MCP che configuri in Claude o Codex. Partono attivi, e alcuni aggiungono migliaia di token a ogni richiesta. **Impostazioni ▸ Provider di IA ▸ Connettori nelle missioni** li elenca: spegni quelli che non ti servono. **Misura dimensioni** stima quanto aggiunge ciascuno.

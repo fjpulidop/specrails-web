@@ -1,19 +1,28 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Utiliser les profils à bon escient
+# Utiliser les profils
 
-Les profils sont des préréglages de workflow qui répartissent la capacité des modèles entre les rôles. Ils ne sont utiles que là où le fournisseur sélectionné et le workflow installé les prennent en charge.
+Un profil enregistre le modèle utilisé par chaque rôle d'agent : vous pouvez ainsi choisir un jeu de modèles par rail. Les profils sont facultatifs : sans profil, chaque rôle utilise son modèle habituel.
 
-## Partir des paramètres effectifs
+## Créer votre premier profil
 
-Les profils se trouvent dans l’onglet **Agents ▸ Profils** du projet. Tant que vous n’en créez pas, un projet utilise un profil `default` avec les trois rôles de base. Un rail utilise le profil choisi dans son en-tête, puis votre profil par défaut personnel pour le projet, puis `default` ; le choix est figé au lancement, si bien que modifier un profil ne réécrit jamais une exécution déjà démarrée.
+Ouvrez la [page Agents](1-meet-the-agents.md) puis son onglet **Profils**. Tant qu'il n'y a pas de profil, choisissez l'une des options :
 
-Examinez le profil affiché par Specrails plutôt que de supposer qu’une ancienne valeur par défaut s’applique à votre installation. Un préréglage équilibré cherche à répartir le travail de façon raisonnable ; il ne peut pas prévoir la complexité ni le coût d’un changement particulier.
+- **Migrer depuis les agents actuels** crée un profil nommé `default` avec les trois rôles et le modèle par défaut de votre fournisseur. Commencez par là.
+- **Profil vierge** part de zéro.
 
-Claude dispose de chemins qui tiennent compte des profils. Codex expose ses propres réglages de modèle et de capacités, et les moteurs locaux n’utilisent ni profils ni rôles personnalisés. Un nom de profil ne doit pas être interprété comme la promesse que chaque appel imbriqué utilise le même modèle.
+Les profils fonctionnent avec Claude. Codex et les moteurs locaux ne les utilisent pas.
 
-## Comparer sur une vraie tâche
+## L'utiliser sur un rail
 
-Gardez la spec et les critères de vérification stables, puis comparez l’aboutissement, les corrections et l’usage mesuré. L’onglet **Utilisation** indique combien d’exécutions ont utilisé chaque profil. Un appel individuel moins cher peut tout de même entraîner davantage de relances. Ne modifiez que les rôles que vous avez une raison d’ajuster, et vérifiez la configuration obtenue avant le lancement.
+Dès qu'un projet a un profil, un sélecteur de profil apparaît sur ses rails lorsqu'ils exécutent Implement avec Claude. Choisissez un profil, ou **Aucun profil** ; le rail s'en souvient.
 
-Continuez avec les [modèles par agent](/docs/agents-customizing-models-per-agent).
+Le choix est figé au lancement. Modifier ou supprimer un profil plus tard ne change pas une exécution déjà démarrée.
+
+Si vous n'en choisissez aucun, Specrails utilise le profil nommé `default`, s'il existe.
+
+## Les comparer
+
+Lancez des specs similaires avec des profils différents, puis ouvrez l'onglet **Utilisation**. Il montre pour chaque profil ses jobs, le nombre de réussites, leur durée et les tokens consommés. Un modèle moins cher qui demande plus de relances ne fait peut-être pas économiser quoi que ce soit.
+
+Ensuite : [choisir un modèle par rôle](3-customizing-models-per-agent.md).

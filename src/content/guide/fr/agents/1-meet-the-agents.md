@@ -1,19 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Comprendre les rôles des agents
+# Comprendre les rôles des agents {#agents}
 
-Les rôles rendent une implémentation plus facile à examiner : la planification, le développement et la revue ont des responsabilités différentes, même lorsque le même fournisseur les exécute.
+Quand un rail exécute Implement, le travail est réparti entre des agents spécialisés. Chacun a une seule mission : vous voyez ainsi où un changement a été planifié, écrit et vérifié.
 
-## Suivre les passages de relais
+## Qui fait quoi
 
-L’architecte (`sr-architect`) transforme le périmètre convenu en une conception et des tâches concrètes. Le développeur (`sr-developer`) modifie les dépôts sélectionnés et vérifie le résultat. Le relecteur (`sr-reviewer`) contrôle l’implémentation par rapport à la spec, au code source réel et aux preuves de vérification.
+| Rôle | Ce qu'il fait |
+| --- | --- |
+| **Architecte** (`sr-architect`) | Lit la spec et votre code, puis planifie le changement |
+| **Développeur** (`sr-developer`) | Écrit le code et les tests |
+| **Relecteur** (`sr-reviewer`) | Vérifie le résultat par rapport à la spec et peut le renvoyer |
 
-L’agent de mission coordonne le workflow qui entoure ce travail : il peut examiner le projet, créer des specs, lancer des loops et présenter les actions de livraison. Sa conversation n’est pas la même chose que les sessions internes des rôles de l’exécution.
+L'agent avec lequel vous discutez dans une mission est un autre agent. Il explore, crée des specs et lance des exécutions ; ces trois rôles travaillent à l'intérieur d'une exécution.
 
-## Examiner les preuves, pas les étiquettes
+Chaque rôle reçoit d'abord l'[intent](../missions/6-intent-mode.md) de la spec : pourquoi le changement est voulu et ce qu'il doit accomplir.
 
-Une étiquette « relecteur » ne prouve pas qu’une revue a eu lieu. Cherchez la phase enregistrée, les vérifications et les constats. Une relance doit reprendre le travail inachevé approprié avec un contexte borné, plutôt que de prétendre reprendre une session de fournisseur qui n’existe plus.
+## Ouvrir la page Agents
 
-Tout agent qui travaille sur une spec reçoit d’abord son [intent](/docs/missions-intent-mode), comme source de vérité du pourquoi et du résultat attendu ; le relecteur juge aussi le travail à son aune.
+La page Agents appartient à un projet et n'a pas de bouton à elle :
 
-Les rôles viennent de Specrails Core, le moteur inclus dans Desktop, et non de fichiers de votre dépôt ; l’onglet **Agents ▸ Catalogue** du projet affiche la définition en vigueur de chaque rôle. Le workflow Core que Desktop a installé dans le projet et les capacités du fournisseur déterminent comment les rôles sont répartis. Lisez les [paramètres du fournisseur](/docs/pipeline-picking-an-engine-per-rail) avant de supposer que tous les adaptateurs utilisent des sous-agents identiques.
+1. Passez sur **Tableau** et choisissez le projet.
+2. Appuyez sur **Cmd+4** (**Ctrl+4** sous Windows et Linux).
+
+Elle comporte trois onglets :
+
+- **Profils** : enregistrez les modèles utilisés par les rôles. Voir les [profils](2-profiles-and-the-balanced-default.md).
+- **Utilisation** : comment se sont déroulés les jobs de chaque profil.
+- **Catalogue** : lisez les trois rôles et ajoutez des [agents personnalisés](4-custom-agents-catalog.md).
+
+Vous n'avez pas besoin de cette page pour travailler avec Specrails. Les rôles sont inclus dans l'application et ne demandent aucune configuration.
+
+## Vérifier le résultat, pas l'étiquette
+
+Le nom d'un rôle ne prouve pas que son travail était bon. Ouvrez le [job](../pipeline/2-the-job-detail-view.md) pour voir chaque étape, les vérifications effectuées et ce que le relecteur a trouvé.

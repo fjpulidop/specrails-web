@@ -1,23 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Mettre en attente, orienter et comprendre les coches
+# Mettre en file, orienter et comprendre les vérifications
 
-Vous pouvez préparer le message suivant pendant qu’un agent travaille, ou orienter explicitement l’invocation active. Envoyer et arrêter sont des actions distinctes.
+Vous pouvez préparer le message suivant pendant qu'un agent travaille, ou l'orienter tout de suite. Envoyer un message n'arrête jamais l'agent.
 
-## Mettre en attente ou orienter
+## Mettre en file ou orienter
 
-Envoyer pendant une exécution place le message en attente du tour suivant. Les messages en attente proposent **Orienter**, la suppression et **Modifier**. Quand le compositeur est vide, **↑**/**↓** parcourt aussi la file pour modifier un message en attente sur place ; en supprimer un affiche **Annuler** pendant quelques secondes. La modification passe par le compositeur, ce qui permet de récupérer les références, les pièces jointes et le brouillon. Une fois la remise en cours, ces actions sont désactivées pour ne pas modifier une entrée que l’agent a peut-être déjà reçue.
+Envoyer pendant une exécution met le message en file pour le prochain tour. Les messages en attente proposent **Orienter**, la suppression et **Modifier**. Avec la zone de saisie vide, **↑**/**↓** parcourt aussi la file pour modifier un message en attente sur place ; supprimer un message affiche **Annuler** pendant quelques secondes. La modification passe par la zone de saisie, afin que ses références, ses pièces jointes et son brouillon puissent être récupérés. Une fois la remise en cours, ces actions sont désactivées pour éviter de changer une entrée que l'agent a peut-être déjà reçue.
 
-Avec Claude et Codex, l’orientation explicite utilise le canal natif du fournisseur. Les autres chemins pris en charge remettent le message aux points de passage sûrs de Specrails MCP ; une entrée en attente est reportée à un tour suivant si elle ne peut pas être remise à temps. Une action déjà en cours n’est pas annulée rétroactivement par l’orientation.
+Avec Claude et Codex, l'agent reçoit un message orienté pendant qu'il travaille. Les autres moteurs le reçoivent au prochain point sûr, ou au début du tour suivant. Orienter n'annule pas ce que l'agent a déjà fait.
 
 ## Lire les accusés de remise
 
 | Icône | Signification |
 | --- | --- |
-| Une coche grise | **Envoyé à l’agent** : remise en préparation |
-| Deux coches grises | **Transmis à l’agent** : le transport a confirmé la remise |
-| Deux coches vertes | **Lu par l’agent** : l’agent a explicitement confirmé avoir lu l’entrée |
+| Une coche grise | **Envoyé à l'agent** : remise en préparation |
+| Deux coches grises | **Transmis à l'agent** : le message est arrivé |
+| Deux coches vertes | **Lu par l'agent** : l'agent a confirmé avoir lu le message |
 
-Survolez l’accusé ou donnez-lui le focus pour afficher son explication. Une réponse ultérieure du modèle ne prouve pas automatiquement qu’une correction a été lue. **Transmission non confirmée** n’est pas rejouée en silence ; examinez le message avant de décider quoi renvoyer.
+Survolez l'accusé pour son explication. Une réponse ultérieure du modèle ne prouve pas automatiquement qu'une correction a été lue. **Transmission non confirmée** n'est pas rejouée en silence : examinez le message avant de décider quoi renvoyer.
 
-Utilisez Arrêter lorsque vous voulez réellement arrêter l’invocation.
+Utilisez **Arrêter** quand vous voulez que l'agent cesse de travailler.
+
+Pour limiter ce que l'agent peut faire seul, changez son [niveau de permission](1-first-mission.md#permission-levels).

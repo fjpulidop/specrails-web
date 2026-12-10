@@ -1,17 +1,29 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Modelle abstimmen, ohne den Vertrag aufzugeben
+# Ein Modell pro Rolle wählen
 
-Die Abstimmung von Modellen sollte eine bekannte Phase Ihres Prozesses verbessern und dabei die Spec und die Verifikationspflichten unangetastet lassen.
+Eine Änderung zu planen ist schwieriger als eine einfache Bearbeitung. Mit einem Profil gibst du jeder Agentenrolle das Modell, das sie verdient.
 
-## Eine begrenzte Änderung vornehmen
+## Ein Modell ändern
 
-Öffnen Sie die verfügbaren Modelleinstellungen für den Anbieter, die Rail oder die Rolle, die Sie ändern möchten. In einem Profil hat jeder Agent der Kette ein Modellfeld (bei Claude Aliasse wie `opus`, `sonnet` und `haiku`); lassen Sie es leer, gilt der Standard der Rolle. Bewährt hat sich, das Profil `default` zu **Duplizieren**, etwa zu `fast` und `max`, und nur die Modelle zu ändern, die Sie wirklich ändern wollen. Verwenden Sie unterstützte Bezeichner und Aufwandswerte. Bietet die Oberfläche eine Fähigkeit nicht an, nehmen Sie nicht an, dass ein ähnlich benannter Wert in einem Prompt sie aktiviert.
+1. Öffne die [Seite „Agenten“](1-meet-the-agents.md) und dann **Profile**.
+2. Wähle ein Profil aus.
+3. Wähle für jeden Agenten ein Modell.
+4. Wähle **Speichern**.
 
-Prüfen Sie, welchen Bereich die Einstellung betrifft: eine Unterhaltung, einen Ausführungsschritt oder das Rollenprofil eines Anbieters. Speichern Sie die Änderung und prüfen Sie beim nächsten Lauf die wirksame Konfiguration.
+Der nächste Lauf mit diesem Profil verwendet die neuen Modelle. Bereits gestartete Läufe behalten ihre.
 
-## Qualität und Nutzung neu bewerten
+## Zwei Profile behalten
 
-Vergleichen Sie den tatsächlichen Diff, die Verifikation und die Zahl der Wiederholungen. Behalten Sie ein stärkeres Review bei, wenn die Aufgabe unbekannten Code oder Verträge zwischen Repositories betrifft. Die Kostenerfassung unterscheidet sich je nach Anbieter; nicht verfügbare Nutzung darf daher nicht als null gewertet werden.
+Einfach arbeitest du so: **Dupliziere** `default` zweimal und ändere nur die Modelle:
 
-Ein Runtime-Update kann die verfügbaren Fähigkeiten ändern. Beheben Sie Einrichtungs- oder Kompatibilitätsfehler, bevor Sie die neuen Einstellungen in einem Produktivprojekt verwenden.
+- `fast`: günstigere Modelle für kleine, sichere Änderungen.
+- `max`: deine stärksten Modelle für unbekannten Code oder große Änderungen.
+
+Namen bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen. Ein Profil muss die drei Rollen behalten; stimmt etwas nicht, bleibt **Speichern** deaktiviert und sagt dir, wie viele Probleme du beheben musst.
+
+Lass auch in `fast` ein starkes Modell auf dem Prüfer: Er ist die letzte Kontrolle, bevor das Ergebnis bei dir ankommt.
+
+## Ohne Profile
+
+Du kannst auch [KI und Modell einer Rail](../pipeline/4-picking-an-engine-per-rail.md) wählen. Für eigene Loops legst du die Agenten und ihre Modelle im [Loop Builder](../pipeline/5-the-loop-builder.md) fest.

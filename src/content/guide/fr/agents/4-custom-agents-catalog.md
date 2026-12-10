@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ajouter des agents personnalisés ciblés
+# Ajouter des agents personnalisés
 
-Les agents personnalisés regroupent un rôle ou un ensemble d’instructions réutilisable. Donnez-leur une responsabilité étroite et un résultat clair plutôt que de dupliquer tout le processus d’implémentation.
+Un agent personnalisé est un rôle que vous écrivez vous-même, par exemple un rôle qui relit les changements de sécurité ou de base de données. Ajoutez-en un quand vous demandez sans cesse le même travail spécialisé.
 
-## Définir le rôle
+## En créer un
 
-Décrivez les entrées qu’il peut examiner, le travail qu’il doit accomplir et les preuves qu’il doit rendre. Séparez les faits du projet des instructions, et gardez les références rattachées au bon dépôt.
+Ouvrez la [page Agents](1-meet-the-agents.md), puis **Catalogue**. Choisissez comment commencer :
 
-**Agents ▸ Catalogue** liste les rôles de base définis par Core et vos agents personnalisés, nommés `custom-*`. Les agents personnalisés sont des fichiers de votre dépôt (`.claude/agents/custom-*.md`) : en committer un le partage avec votre équipe ; leur modèle se configure par projet dans les profils. Utilisez le catalogue pris en charge et la configuration du fournisseur. La disponibilité et l’invocation diffèrent selon les fournisseurs ; un fichier Markdown seul ne prouve pas qu’un rôle a été installé ou appelé.
+- **Modèle** : une bibliothèque d'agents prêts à l'emploi pour l'ingénierie, les tests, la sécurité, le produit et plus encore. Choisissez **Ouvrir dans le Studio →** pour en adapter un.
+- **Générer** : décrivez l'agent et Claude en rédige un brouillon.
+- **Vierge** : écrivez-le de zéro.
 
-## Tester un passage de relais utile
+Son nom doit commencer par `custom-`. Relisez le texte et enregistrez. Plus tard, **AI Edit** vous aide à l'améliorer.
 
-Essayez le rôle sur une tâche bornée et examinez son résultat. Par exemple, un relecteur de contrats peut comparer un changement d’API avec son usage côté client et renvoyer des incompatibilités précises. Il ne doit pas marquer une spec entière comme terminée à partir d’un simple résumé.
+Les trois rôles intégrés figurent aussi dans le catalogue, en lecture seule. **Dupliquer** l'un d'eux pour partir de lui.
 
-Utilisez les [loops personnalisés](/docs/pipeline-the-loop-builder) pour relier le rôle à des vérifications déterministes et à des conditions de poursuite explicites.
+## En écrire un bon
+
+Donnez-lui une seule mission, bien délimitée. Dites ce qu'il doit examiner, ce qu'il doit faire et ce qu'il doit répondre. Par exemple : « Compare un changement d'API avec le code qui l'appelle et liste toutes les incompatibilités. »
+
+## L'utiliser
+
+Ajoutez l'agent à un [profil](2-profiles-and-the-balanced-default.md), avec une règle de routage qui indique les tâches qu'il reçoit. Le travail sans règle correspondante va au développeur. Si aucune règle ne désigne votre agent, Specrails vous prévient à l'enregistrement.
+
+Les agents personnalisés appartiennent au projet et sont conservés avec les données propres de Specrails, pas dans votre dépôt. Incluez-les dans votre [sauvegarde](../settings/4-where-your-data-lives.md).

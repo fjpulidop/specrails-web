@@ -1,19 +1,28 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Usa los perfiles de forma deliberada
+# Usa perfiles
 
-Los perfiles distribuyen capacidades de modelo entre roles. Son útiles cuando el proveedor y el flujo instalado los admiten.
+Un perfil guarda qué modelo usa cada rol de agente, así que puedes elegir un conjunto de modelos por rail. Los perfiles son opcionales: sin uno, cada rol usa su modelo habitual.
 
-## Comprueba la configuración efectiva
+## Crea tu primer perfil
 
-Los perfiles están en la pestaña **Agentes ▸ Perfiles** del proyecto. Si no creas ninguno, el proyecto usa un perfil `default` con los tres roles base. Un rail usa el perfil elegido en su cabecera, después tu perfil por defecto personal para el proyecto y, por último, `default`; la elección se congela al lanzar, así que cambiar un perfil nunca reescribe una ejecución ya iniciada.
+Abre la [página Agentes](1-meet-the-agents.md) y su pestaña **Perfiles**. Si aún no hay perfiles, elige uno:
 
-Revisa el perfil que muestra Specrails, sin asumir que un valor por defecto antiguo sigue vigente. Un perfil equilibrado intenta repartir el trabajo, pero no predice la complejidad ni el coste de un cambio.
+- **Migrar desde los agentes actuales** crea un perfil llamado `default` con los tres roles y el modelo por defecto de tu proveedor. Empieza por aquí.
+- **Perfil en blanco** empieza vacío.
 
-Claude tiene rutas con perfiles. Codex ofrece sus propios controles de modelo y capacidades, y los motores locales no usan perfiles ni roles personalizados. El nombre de un perfil no garantiza qué modelo utiliza cada llamada interna.
+Los perfiles funcionan con Claude. Codex y los motores locales no los usan.
 
-## Compara una tarea real
+## Úsalo en un rail
 
-Conserva la spec y sus criterios para comparar resultados, correcciones y consumo medido. La pestaña **Uso** muestra cuántas ejecuciones usaron cada perfil. Una llamada más barata puede producir más reintentos. Ajusta sólo los roles que lo necesiten y comprueba la configuración antes de lanzar.
+Cuando un proyecto tiene un perfil, sus rails muestran un selector de perfil si ejecutan Implement con Claude. Elige un perfil, o **Sin perfil**; el rail lo recuerda.
 
-Continúa con [modelos por agente](/docs/agents-customizing-models-per-agent).
+La elección queda fijada al lanzar. Editar o borrar un perfil después no cambia una ejecución que ya empezó.
+
+Si no eliges ninguno, Specrails usa el perfil llamado `default`, si existe.
+
+## Compáralos
+
+Ejecuta specs parecidas con perfiles distintos y abre la pestaña **Uso**. Muestra los trabajos de cada perfil, cuántos terminaron bien, cuánto tardaron y los tokens que gastaron. Un modelo más barato que necesita más reintentos puede no ahorrar nada.
+
+Siguiente: [elige un modelo por rol](3-customizing-models-per-agent.md).

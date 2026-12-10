@@ -2,29 +2,29 @@
 
 # Instala y conecta tu proveedor
 
-Instala Specrails, comprueba sus requisitos e inicia sesión en el proveedor elegido antes de pedir trabajo al agente.
+Instala Specrails, comprueba sus requisitos previos e inicia sesión en el proveedor que vas a usar antes de pedirle trabajo a un agente.
 
 ## Elige la aplicación
 
-Descarga el instalador para tu equipo desde [Descargas](/download), que muestra los instaladores publicados en [GitHub Releases](https://github.com/fjpulidop/specrails-desktop/releases/latest). Los builds nativos se dirigen a macOS con Apple Silicon (`.dmg`) y a Windows x64 o ARM64 (`.exe`). La aplicación nativa incluye el Node.js, npm y Git que necesita, así que un equipo recién instalado normalmente no necesita nada más de Specrails.
+Descarga el instalador para tu equipo desde la [página de descargas](https://specrails.dev/download), que lista los instaladores publicados en [GitHub Releases](https://github.com/fjpulidop/specrails-desktop/releases/latest). Las versiones nativas son para macOS con Apple Silicon (`.dmg`) y Windows en x64 o ARM64 (`.exe`). La app nativa incluye el Node.js, npm y Git que necesita, así que un equipo recién estrenado normalmente no necesita nada más de Specrails.
 
-La distribución npm abre Specrails en tu navegador y necesita Node.js 20.19+, Git y la CLI de un proveedor autenticada:
+La distribución npm sirve Specrails en el navegador y necesita Node.js 20.19+, Git y un CLI de proveedor con sesión iniciada:
 
 ```sh
 npm install -g specrails-desktop
 specrails-desktop start
 ```
 
-Abre `http://127.0.0.1:4200`. Esto no instala la aplicación nativa ni habilita ventanas de misión separadas. Evita ejecutar ambas distribuciones en el mismo puerto.
+Abre `http://127.0.0.1:4200`. Esto no instala la app nativa ni activa las ventanas de misión nativas independientes. Evita ejecutar ambas distribuciones en el mismo puerto.
 
-En ambos casos, Desktop es el único software de Specrails que instalas. La aplicación nativa incluye Specrails Core, su motor; la distribución npm descarga por sí misma la versión de Core correspondiente cuando prepara un proyecto.
+En cualquier caso, Desktop es el único software de Specrails que instalas. La app nativa incluye Specrails Core, su motor; la distribución npm descarga ella misma la versión de Core correspondiente cuando prepara un proyecto.
 
 ## Completa la configuración
 
-Instala al menos un proveedor compatible con su propia CLI e inicia sesión: Claude Code, Codex CLI, Gemini CLI o Kimi Code. También puedes conectar un [motor local](/docs/integrations-ai-providers). Specrails detecta las CLI instaladas; si falta una herramienta necesaria, **Más información** muestra los comandos de instalación para tu sistema operativo y puedes volver a comprobarlo sin reiniciar.
+Instala y inicia sesión en al menos un proveedor compatible con su propio CLI, como Claude Code o Codex CLI. También puedes conectar un [motor local](../integrations/1-ai-providers.md) en su lugar. Specrails detecta los CLI instalados; si falta una herramienta necesaria, **Más información** muestra los comandos de instalación para tu sistema operativo, y puedes comprobarlo de nuevo sin reiniciar.
 
-No hay ninguna cuenta que crear. El primer arranque muestra una pantalla de bienvenida con **Añade tu primer proyecto** y **Pruébalo en un proyecto de ejemplo**. Después, Desktop usa Core para preparar los archivos de flujo de tu proyecto: no hay un paquete de Core aparte que instalar ni un comando que ejecutar, y Core no incluye una suscripción a modelos.
+No hay que crear ninguna cuenta. Specrails se abre en Misión, y un tour guiado corto te lo enseña con tarjetas pequeñas. En la primera eliges el idioma y un aspecto claro u oscuro; **Saltar** lo termina en cualquier momento. Cuando añades un proyecto, Desktop usa Core para preparar sus archivos de flujo: no hay un paquete de Core aparte que instalar ni un comando que ejecutar, y Core no incluye una suscripción a ningún modelo.
 
-Si la configuración indica un runtime ausente o una actualización pendiente, resuelve ese estado en Desktop antes de lanzar implementaciones. **Ajustes ▸ Actualizaciones ▸ Specrails Core** muestra la versión de Core en uso y ofrece **Completar actualización** tras una actualización interrumpida; no intentes instalar Core a mano. Conserva el error mostrado: una vista vacía no demuestra que tus proyectos se hayan borrado.
+Si la configuración indica que falta un runtime o que hay una actualización pendiente, resuélvelo en Desktop antes de lanzar implementaciones. **Ajustes ▸ Actualizaciones ▸ Specrails Core** muestra la versión de Core en uso y ofrece **Completar actualización** tras una actualización interrumpida; no intentes instalar Core a mano. Guarda el error que se muestre: una vista vacía no prueba que se hayan borrado tus proyectos.
 
-Siguiente: [prueba el proyecto de ejemplo](/docs/getting-started-try-the-sample-project) o [añade tu proyecto](/docs/getting-started-adding-your-first-project).
+Siguiente: [prueba el proyecto de ejemplo](3-try-the-sample-project.md) o [añade tu proyecto](4-adding-your-first-project.md).

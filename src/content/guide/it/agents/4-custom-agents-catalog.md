@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Aggiungere agenti personalizzati mirati
+# Aggiungere agenti personalizzati
 
-Gli agenti personalizzati racchiudono un ruolo o un insieme di istruzioni riutilizzabile. Assegna loro una responsabilità ristretta e un output chiaro invece di duplicare l’intero processo di implementazione.
+Un agente personalizzato è un ruolo che scrivi tu, per esempio uno che controlla la sicurezza o le modifiche al database. Aggiungilo quando ti ritrovi a chiedere sempre lo stesso lavoro specializzato.
 
-## Definisci il ruolo
+## Crearne uno
 
-Descrivi gli input che può esaminare, il lavoro che deve svolgere e le prove che deve restituire. Separa i fatti del progetto dalle istruzioni e mantieni i riferimenti legati al repository corretto.
+Apri la [pagina Agenti](1-meet-the-agents.md), poi **Catalogo**. Scegli come iniziare:
 
-**Agenti ▸ Catalogo** elenca i ruoli di base definiti da Core e i tuoi agenti personalizzati, chiamati `custom-*`. Gli agenti personalizzati sono file nel tuo repository (`.claude/agents/custom-*.md`), quindi farne il commit li condivide con il tuo team; il loro modello si configura per progetto nei profili. Usa il catalogo e la configurazione del provider supportati. Disponibilità e invocazione differiscono tra i provider; un file Markdown da solo non dimostra che un ruolo sia stato installato o chiamato.
+- **Modello**: una libreria di agenti già pronti per sviluppo, test, sicurezza, prodotto e altro. Scegli **Apri nello Studio →** per adattarne uno.
+- **Genera**: descrivi l’agente e Claude ne prepara una bozza.
+- **Vuoto**: scrivilo da zero.
 
-## Prova un passaggio utile
+Il nome deve iniziare con `custom-`. Controlla il testo e salvalo. Più avanti, **Modifica AI** ti aiuta a migliorarlo.
 
-Prova il ruolo su un’attività circoscritta ed esamina il risultato. Per esempio, un revisore di contratti può confrontare una modifica dell’API con il suo uso da parte del client e restituire incompatibilità specifiche. Non dovrebbe segnare come completa un’intera spec basandosi solo su un riepilogo.
+Anche i tre ruoli integrati sono nel catalogo, in sola lettura. Usa **Duplica** su uno di essi per partire da lì.
 
-Usa i [loop personalizzati](/docs/pipeline-the-loop-builder) per collegare il ruolo a controlli deterministici e a condizioni di continuazione esplicite.
+## Scriverne uno buono
+
+Dagli un compito preciso. Di’ cosa deve guardare, cosa deve fare e a cosa deve rispondere. Per esempio: “Confronta una modifica dell’API con il codice che la chiama ed elenca ogni incompatibilità.”
+
+## Usarlo
+
+Aggiungi l’agente a un [profilo](2-profiles-and-the-balanced-default.md) e una regola di instradamento che dica quali attività gli spettano. Il lavoro senza una regola corrispondente va allo sviluppatore. Se nessuna regola punta al tuo agente, Specrails ti avvisa quando salvi.
+
+Gli agenti personalizzati appartengono al progetto e sono conservati con i dati di Specrails, non nel tuo repository. Includili nel tuo [backup](../settings/4-where-your-data-lives.md).

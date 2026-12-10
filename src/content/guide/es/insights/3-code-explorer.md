@@ -1,17 +1,27 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Explora los archivos y sus evidencias
+# Explora tu código {#code-explorer}
 
-El explorador **Código** y el panel **Archivos** de una misión son vistas de solo lectura. Sirven para comprender el código y los cambios registrados, no para editarlo.
+**Código** te deja leer los archivos de tu proyecto y ver qué cambió Specrails en ellos, y por qué. Es de solo lectura: para editar un archivo, usa tu editor o pídeselo al agente. **Copiar ruta del archivo** copia dónde está el archivo. El panel **Archivos** de una misión funciona igual.
 
-## Empieza por el repositorio correcto
+## Encuentra tu camino
 
-Selecciona repositorio, busca una ruta y abre el archivo. Por defecto, el árbol muestra los archivos que ha tocado la IA, marcados con chips de procedencia que los enlazan con la spec que los cambió; cambia a todos los archivos cuando necesites el árbol completo. La misma ruta en otro repositorio es otra referencia. Añade los archivos útiles a la misión para aportar contexto explícito.
+El lado izquierdo tiene tres vistas:
 
-Lee el código junto a su explicación. Un resumen en lenguaje llano sobre el código describe propósito, responsabilidades y relaciones visibles; el modelo, la fecha y la vigencia permiten valorar si sigue siendo válido. Regenera una explicación desactualizada cuando cambie el código. Los resúmenes y las explicaciones de cambios comparten un límite mensual que se fija en **Ajustes ▸ Código**.
+- **Archivos**: el árbol de archivos. **Tocado por IA** muestra solo los archivos que Specrails cambió; **Todos los archivos** muestra todo.
+- **Buscar**: encuentra archivos por nombre (**Nombres de archivo**) o por el texto que contienen (**Contenido**), en un repositorio o en todos.
+- **Actividad**: los cambios que hizo cada ejecución, agrupados por repositorio y ejecución. Incluye trabajo que aún no se ha fusionado.
 
-## Sigue el trabajo registrado
+En un proyecto con varios repositorios, fíjate en cuál estás: la misma ruta puede existir en dos.
 
-La historia de construcción bajo el código lista cada spec y job que construyó el archivo; **Explicar este cambio** escribe una breve explicación de un cambio. La procedencia también funciona al revés: el detalle de una spec lista los archivos que tocó. Un diff registrado muestra la evidencia de ese job, no necesariamente todos los cambios del archivo. La ausencia de historial no equivale a un error de carga.
+## Entiende un archivo
 
-El código truncado o la falta de evidencias limitan la explicación. Comprueba el código real y sus relaciones antes de aceptar una inferencia. Usa el [detalle de ejecución](/docs/pipeline-the-job-detail-view) para el contexto de implementación y verificación.
+Sobre el código aparece un resumen en lenguaje sencillo. **Generar resumen** lo escribe y **Regenerar resumen** lo actualiza. La marca **Obsoleto** indica que el archivo cambió después de escribir el resumen.
+
+Bajo el código, **Historia de construcción** lista todas las specs que construyeron el archivo. **Explicar este cambio** escribe una explicación breve de una de ellas.
+
+Los resúmenes y las explicaciones usan IA. **Ajustes ▸ Código** fija su idioma y un **Presupuesto mensual (USD)**.
+
+## Sigue una spec
+
+También funciona al revés: abre una spec para ver los archivos que tocó. Cada cambio registrado muestra lo que hizo esa ejecución, así que puede diferir del archivo tal como está hoy. Consulta [los detalles de la ejecución](../pipeline/2-the-job-detail-view.md) para el resto.

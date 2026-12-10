@@ -1,28 +1,56 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Da a las ejecuciones el entorno que necesitan
+# Dale a las ejecuciones el entorno que necesitan {#project-environment}
 
-Algunos proyectos necesitan credenciales o archivos locales al ejecutarse, por ejemplo un token para un registry privado de paquetes. Los rails y los loops se ejecutan en worktrees aislados, así que dales lo que necesitan de forma explícita en lugar de hacer commit de secretos.
+Algunos proyectos necesitan credenciales o archivos locales para compilar y probar, por ejemplo un token para un registro de paquetes privado. Las ejecuciones trabajan en copias separadas de tu código, así que dile a Specrails qué debe pasarles. Nunca subas secretos con commit para esto.
+
+Todo lo de esta página está en **Ajustes del proyecto**.
 
 ## Nombra las variables
 
-En **Ajustes del proyecto ▸ Entorno**, añade los **nombres** de las variables de entorno que necesitan tus ejecuciones. Specrails guarda solo los nombres, nunca los valores. Cuando empieza una ejecución, lee cada nombre del entorno con el que se inició la app; una app abierta desde el Dock o el Finder no incluye los `export` de tu perfil de shell, así que Specrails también lee los nombres que faltan desde tu login shell. Guarda el valor real en tu perfil de shell, no en el repositorio.
-
-Cada nombre muestra su estado:
+En **Entorno ▸ Entorno de worktrees**, añade los **nombres** de las variables que necesitan tus ejecuciones y pulsa **Guardar entorno**. Specrails guarda solo los nombres. Cuando empieza una ejecución, lee cada valor de tu ordenador. Una app abierta desde el Dock o el Finder no ve las variables de tu shell, así que Specrails también mira en tu login shell. Guarda el valor real en el perfil de tu shell.
 
 | Estado | Qué hacer |
 | --- | --- |
 | **Heredada** | Nada: la app se inició con ella |
 | **Del login shell** | Nada: Specrails la leyó de tu login shell |
-| **No definida** | Añade un `export` para ella a tu perfil de shell |
-| Shell agotó el tiempo o fallo al leer el shell | Acelera o corrige el perfil, o inicia Specrails desde una terminal |
+| **No definida** | Añade un `export` para ella al perfil de tu shell |
+| **Shell agotó el tiempo**, **Fallo al leer el shell** | Acelera o arregla el perfil, o inicia Specrails desde un terminal |
 
-Después de corregir tu perfil, elige **Comprobar de nuevo**; no hace falta reiniciar. Una ejecución que empieza con un nombre sin resolver arranca igualmente, y su log nombra la variable una vez. Los valores nunca se muestran en la app, en los logs ni en las herramientas MCP. En Windows, Specrails usa solo el entorno con el que se inició.
+Tras arreglar tu perfil, pulsa **Comprobar de nuevo**. Una ejecución con un nombre que falta empieza igualmente, y su log dice cuál. Los valores nunca se muestran. En Windows, Specrails usa solo el entorno con el que se inició.
 
-## Copia los archivos .env en las ejecuciones
+## Copia archivos .env en las ejecuciones
 
-**Copiar los archivos .env de este proyecto en las ejecuciones** (desactivado por defecto) copia los archivos `.env` ignorados de cada repositorio en el worktree de cada ejecución, para que puedan ejecutarse los tests que los necesitan. Los agentes de esas ejecuciones pueden leer los archivos; nunca se incluyen en commits ni se muestran en las revisiones.
+En **Entorno ▸ Archivos de entorno en las ejecuciones**, **Copiar los archivos .env de este proyecto en las ejecuciones** copia los archivos `.env` ignorados de cada repositorio en todas las ejecuciones. Los agentes de esas ejecuciones pueden leerlos; nunca se suben con commit ni se muestran en las revisiones. Está desactivado por defecto.
 
-## Respeta las reglas existentes del proyecto
+## Elige qué pueden ver los agentes
 
-**Ajustes del proyecto ▸ Reglas** lista las comprobaciones que tu proyecto ya ejecuta (lint, comprobación de tipos, tests, CI) y las reglas escritas en archivos como `CLAUDE.md` o `AGENTS.md`, clasificadas en aplicadas, automatizables (**Crear spec** convierte una en spec) y solo humanas, que aparecen en cada página de revisión. **Comandos de verificación** fija los comandos que debe superar una ejecución. Ambos necesitan un Specrails Core que los admita; hasta entonces, el ajuste indica que actualices Core.
+**Entorno ▸ Entorno de los agentes** decide qué variables reciben los agentes del proyecto:
+
+- **Heredar (predeterminado)**: todo con lo que se inició Specrails, más los nombres que añadiste.
+- **Mínimo**: solo lo básico, el inicio de sesión del proveedor y los nombres que añadiste. Por ejemplo, se retienen las credenciales de la nube o de bases de datos.
+
+Un cambio se aplica a los agentes que se inicien después. Si una herramienta deja de funcionar en Mínimo, añade el nombre de su variable.
+
+## Propiedades de Gradle para Android
+
+Si pruebas una app de Android en un dispositivo, **Entorno ▸ Propiedades de Gradle para Test in Mobile Device** pasa un archivo de propiedades a la compilación:
+
+- **Automático (por defecto)** usa `properties/<flavor>.properties` cuando el proyecto lo tiene.
+- **Un archivo** usa siempre el archivo que elijas.
+- **Ninguno** no pasa nada.
+
+## Elige la rama
+
+**Rama base ▸ Rama de integración** es de donde parten los rails y a donde van sus pull requests. Déjala vacía para usar la rama por defecto del repositorio. Con varios repositorios, fija la de cada uno en **General ▸ Workspaces y carpetas de contexto del proyecto**.
+
+## Fija las comprobaciones
+
+**Comandos de verificación** lista los comandos que deben pasar cuando el agente termina, como tus tests; lo que falla vuelve al agente. **Detectar comprobaciones del proyecto** los rellena. Con la lista vacía, el arquitecto propone comprobaciones en cada ejecución. Consulta también las [reglas del proyecto](7-existing-projects.md).
+
+## Guía al agente
+
+- **Instrucciones del agente**: cómo debe pensar y trabajar el agente en este proyecto. Sustituyen a las globales, que se escriben en **Ajustes ▸ Proveedores de IA ▸ Agente de misiones**.
+- **General ▸ Pre-prompt de rail**: instrucciones extra solo para las ejecuciones de Implement.
+- **Sub-agentes**: si las misiones pueden iniciar ayudantes que trabajan en paralelo. Cada uno gasta sus propios tokens.
+- **Presupuesto ▸ Límite de revisión**: cuántas entregas pueden esperar tu revisión antes de que se rechacen ejecuciones nuevas.

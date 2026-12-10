@@ -1,23 +1,36 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Collegare le integrazioni del progetto
+# Aggiungere plugin {#plugins}
 
-I plugin collegano Specrails a strumenti e sistemi del progetto, come aiuti alla navigazione del codice o un provider di ticket esterno. Ogni progetto decide quali plugin usa; installarne uno in un progetto non ne tocca mai un altro.
+I plugin collegano Specrails ad altri strumenti. Apri **Plugin** nella barra laterale sinistra per vedere quelli che hai e quelli che puoi aggiungere. Sono tutti inclusi nell’app.
 
-## Installa dal catalogo
+## Il catalogo
 
-Apri **Plugin** dalla barra laterale e scegli il progetto. Il catalogo contiene solo plugin inclusi nell’app: non c’è un registro remoto e nessun codice di terze parti viene caricato in fase di esecuzione. Ogni scheda mostra il suo stato (**Attivo**, **Disattivato**, **Degradato** o **Orfano**) e cosa richiede.
+| Plugin | Ambito | Cosa fa |
+| --- | --- | --- |
+| **Headroom AI** | Tutto Specrails | Fa passare le richieste di Claude e Codex da un proxy locale che risparmia token |
+| **Tapflow** | Tutto Specrails | Esegue simulatori iPhone ed emulatori Android, così tu e gli agenti potete [provare le app mobili](7-mobile-app-testing.md) |
+| **Jira** | Un progetto | Tiene sincronizzate le spec di un progetto con una [bacheca Jira](3-jira-integration.md) |
+| **Serena** | Un progetto | Aiuta l’agente a orientarsi nel codice tramite simboli e riferimenti, non solo tramite il testo |
 
-**Installa** mostra prima i **File che verranno modificati** ed eventuali prerequisiti, poi installa con un avanzamento visibile. Un plugin aggiunge solo le proprie voci alla configurazione MCP del provider per quel progetto, non riscrive mai il file e annulla l’installazione se non riesce a verificare di essere in buono stato. **Disinstalla** rimuove solo ciò che appartiene al plugin, e **Rimuovi orfano** ripulisce le voci lasciate da una modifica interrotta.
+Un plugin **Globale** vale ovunque. Un plugin **Progetto** riguarda solo i progetti in cui lo configuri.
 
-## Controlla proprietà e credenziali
+Ogni scheda ha un solo pulsante: **Installa**, **Gestisci** una volta installato, oppure **Controlla** quando qualcosa richiede la tua attenzione.
 
-Esamina la configurazione richiesta dal plugin e usa l’account e la mappatura di progetto previsti. Credenziali e regole di accesso appartengono a quell’integrazione; attivare un plugin non concede accesso a ogni risorsa esterna.
+## Headroom AI
 
-Prima che un rail parta, Specrails dà all’agente gli strumenti dei plugin installati e in buono stato; un plugin degradato viene saltato per quell’esecuzione e il rail parte comunque. Anche le missioni usano la configurazione MCP del progetto. Prova la connessione ed esamina i dati importati prima di farci affidamento per l’implementazione. Conserva gli identificatori esterni, così gli aggiornamenti tornano al sistema corretto.
+Premi **Installa** sulla scheda. Poi apri **Gestisci** e attivalo per Codex, Claude o entrambi; finché non lo fai, nulla passa da lì. Il pannello mostra i token risparmiati in ingresso e in uscita. **Disattiva tutte le rotte** lo spegne e **Disinstalla Headroom** lo rimuove. Se avevi già installato Headroom per conto tuo, **Scollega Headroom** smette di usarlo e lascia in pace la tua copia.
 
-## Aggiungi repository senza dividere il backlog
+## Serena
 
-Aggiungere un altro repository non crea un altro proprietario dell’integrazione né unisce un backlog esterno. Le spec possono avere come destinazione più repository mentre l’integrazione dei ticket del progetto resta condivisa.
+1. Premi **Installa** sulla scheda e scegli il progetto. Richiede Claude o Codex in quel progetto.
+2. Scegli il **Provider IA**, poi controlla **File** (cosa cambierà nel progetto) e **Prerequisiti**. Serena richiede `uv`.
+3. Premi **Installa**.
 
-Se un plugin non è disponibile o segnala un errore, conserva l’errore ed evita scritture ripetute che potrebbero creare record duplicati. Consulta [Jira](/docs/integrations-jira-integration) per la mappatura del progetto e [MCP](/docs/integrations-mcp-server) per gli strumenti degli agenti.
+Gli agenti possono usarlo dall’esecuzione o dal turno di missione successivo. Se è installato ma non funziona, un’esecuzione lo salta e continua.
+
+La riga **Stato** dice come sta Serena in quel progetto: *installato*, *disattivato* (installato, ma spento), *degradato* (installato, ma non funzionante), *orfano* (resti di un’installazione interrotta) oppure *non installato*. Per spegnerlo o disinstallarlo, chiedilo all’agente in una missione di quel progetto.
+
+## Jira
+
+Premi **Installa** sulla scheda, scegli il progetto e segui i passaggi. Ogni progetto si collega alla propria bacheca. Vedi [Jira](3-jira-integration.md).
