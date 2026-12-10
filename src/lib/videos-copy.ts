@@ -2,11 +2,11 @@ import type { LanguageId } from "@/lib/i18n";
 
 /**
  * The Specrails video series. Episodes are self-contained HTML players under
- * `public/videos/` (canvas animation + synthesized music) that take `?lang=`
+ * `public/videos/` (canvas animation + a recorded score) that take `?lang=`
  * for any of the eight site languages. Upcoming episodes are listed so the
  * page reads as a series.
  */
-export const VIDEO_IDS = ["ep0", "ep1", "ep2", "ep3", "ep4", "ep5", "ep6"] as const;
+export const VIDEO_IDS = ["ep0", "ep1", "ep2", "ep3", "ep4", "ep5", "ep6", "ep7", "ep8", "ep9"] as const;
 export type VideoId = (typeof VIDEO_IDS)[number];
 
 export interface VideoEntry {
@@ -17,22 +17,21 @@ export interface VideoEntry {
   duration?: string;
 }
 
-/**
- * In series order. `id` names the player file (`specrails-<id>.html`), which
- * keeps its name when episodes are renumbered; `episode` is the number shown
- * and the one the player posts when it ends.
- */
+/** In series order. `id` names the player file (`specrails-<id>.html`) and its music (`specrails-<id>-music.m4a`). */
 export const VIDEOS: VideoEntry[] = [
-  { id: "ep0", episode: 0, src: "/videos/specrails-ep0.html", duration: "1:20" },
-  { id: "ep6", episode: 1, src: "/videos/specrails-ep6.html", duration: "1:23" },
-  { id: "ep1", episode: 2, src: "/videos/specrails-ep1.html", duration: "1:25" },
-  { id: "ep2", episode: 3, src: "/videos/specrails-ep2.html", duration: "1:24" },
-  { id: "ep3", episode: 4, src: "/videos/specrails-ep3.html", duration: "1:24" },
-  { id: "ep4", episode: 5, src: "/videos/specrails-ep4.html", duration: "1:24" },
-  { id: "ep5", episode: 6, src: "/videos/specrails-ep5.html", duration: "1:30" },
+  { id: "ep0", episode: 0, src: "/videos/specrails-ep0.html", duration: "2:20" },
+  { id: "ep1", episode: 1, src: "/videos/specrails-ep1.html", duration: "2:01" },
+  { id: "ep2", episode: 2, src: "/videos/specrails-ep2.html", duration: "2:05" },
+  { id: "ep3", episode: 3, src: "/videos/specrails-ep3.html", duration: "2:11" },
+  { id: "ep4", episode: 4, src: "/videos/specrails-ep4.html", duration: "2:35" },
+  { id: "ep5", episode: 5, src: "/videos/specrails-ep5.html", duration: "2:08" },
+  { id: "ep6", episode: 6, src: "/videos/specrails-ep6.html", duration: "2:48" },
+  { id: "ep7", episode: 7, src: "/videos/specrails-ep7.html", duration: "2:17" },
+  { id: "ep8", episode: 8, src: "/videos/specrails-ep8.html", duration: "2:38" },
+  { id: "ep9", episode: 9, src: "/videos/specrails-ep9.html", duration: "2:40" },
 ];
 
-/** The episode the Learn page opens on: the teaser, the series' way in. */
+/** The episode the Learn page opens on: the overview, the series' way in. */
 export const FEATURED_EPISODE = 0;
 
 export interface VideosCopy {
@@ -74,13 +73,16 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "Up next", watchNext: "Watch next", replay: "Replay", cancel: "Cancel", allEpisodes: "All episodes",
     startsIn: "Starts in {n} s", prevEpisode: "Previous episode", nextEpisode: "Next episode",
     videos: {
-      ep0: { title: "Specrails in 80 seconds", summary: "The teaser: intents, specs, rails, loops, multi-provider, observability and MCP." },
-      ep1: { title: "Intent → Delegate, in depth", summary: "From a conversation to an agreed intent, an isolated build and a spec to review." },
-      ep2: { title: "Loops that verify", summary: "How Implement plans, builds, verifies and decides when it is done — and how to design your own." },
-      ep3: { title: "Specrails over MCP", summary: "Drive missions, rails and deliveries from Claude or Codex without opening the app." },
-      ep4: { title: "Plugins", summary: "Extend Specrails with plugins for your stack and workflow." },
-      ep5: { title: "Companion", summary: "Decide, steer and recover your missions from your phone." },
-      ep6: { title: "Add a project", summary: "Three ways in: talk it through in a mission, bring an existing repository, or build a new project from an idea." },
+      ep0: { title: "Meet Specrails", summary: "A bug, from a sentence to a reviewed pull request, even when the engine runs out halfway." },
+      ep1: { title: "Add a project", summary: "Two ways to start: talk it through in a mission, or build something new from an idea." },
+      ep2: { title: "Intent: agree first, then build", summary: "Say the problem, agree what it means, build it together and hand it off as a spec." },
+      ep3: { title: "Loops that verify", summary: "Make your own loop from a template, set its limits and watch it fix what fails." },
+      ep4: { title: "Specrails over MCP", summary: "Ask from your own assistant: Specrails does the work and waits for your yes." },
+      ep5: { title: "Plugins", summary: "Connect Jira once, and your team’s tickets become specs on your board." },
+      ep6: { title: "Companion", summary: "See the run, review it and open the pull request from your phone." },
+      ep7: { title: "Review and merge", summary: "Read the changes, ask for a fix, choose how it goes in and keep the pull request green." },
+      ep8: { title: "When something fails", summary: "A run stops: why it stopped, how to carry on, and what is never lost." },
+      ep9: { title: "Several specs at once", summary: "Fill your rails, launch them all and let the inbox say what needs you." },
     },
   },
   es: {
@@ -92,13 +94,16 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "A continuación", watchNext: "Ver el siguiente", replay: "Volver a ver", cancel: "Cancelar", allEpisodes: "Todos los episodios",
     startsIn: "Empieza en {n} s", prevEpisode: "Episodio anterior", nextEpisode: "Episodio siguiente",
     videos: {
-      ep0: { title: "Specrails en 80 segundos", summary: "El teaser: intents, specs, raíles, loops, multi-proveedor, observabilidad y MCP." },
-      ep1: { title: "Intent → Delegate, en profundidad", summary: "De una conversación a una intención acordada, una construcción aislada y una spec para revisar." },
-      ep2: { title: "Loops que verifican", summary: "Cómo Implement planifica, construye, verifica y decide cuándo ha terminado, y cómo diseñar los tuyos." },
-      ep3: { title: "Specrails por MCP", summary: "Controla misiones, raíles y entregas desde Claude o Codex sin abrir la app." },
-      ep4: { title: "Plugins", summary: "Amplía Specrails con plugins para tu stack y tu forma de trabajar." },
-      ep5: { title: "Companion", summary: "Decide, guía y recupera tus misiones desde el móvil." },
-      ep6: { title: "Añade un proyecto", summary: "Tres caminos: háblalo en una misión, trae un repositorio que ya tienes o crea un proyecto nuevo desde una idea." },
+      ep0: { title: "Conoce Specrails", summary: "Un error, de una frase a un pull request revisado, aunque el motor se agote a medias." },
+      ep1: { title: "Añade un proyecto", summary: "Dos formas de empezar: hablarlo en una misión o crear algo nuevo desde una idea." },
+      ep2: { title: "Intent: primero acordar, luego construir", summary: "Cuenta el problema, acuerda qué significa, constrúyelo acompañado y entrégalo como spec." },
+      ep3: { title: "Loops que verifican", summary: "Crea tu propio loop desde una plantilla, ponle límites y mira cómo arregla lo que falla." },
+      ep4: { title: "Specrails por MCP", summary: "Pídelo desde tu asistente: Specrails hace el trabajo y espera tu sí." },
+      ep5: { title: "Plugins", summary: "Conecta Jira una vez y los tickets de tu equipo serán specs en tu tablero." },
+      ep6: { title: "Companion", summary: "Mira la ejecución, revísala y abre el pull request desde el móvil." },
+      ep7: { title: "Revisar y fusionar", summary: "Lee los cambios, pide un arreglo, decide cómo entra y mantén el pull request en verde." },
+      ep8: { title: "Cuando algo falla", summary: "Una ejecución se para: por qué, cómo seguir y qué no se pierde nunca." },
+      ep9: { title: "Varias specs a la vez", summary: "Llena los rails, lánzalos todos y deja que la bandeja te diga qué te necesita." },
     },
   },
   fr: {
@@ -110,13 +115,16 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "À suivre", watchNext: "Regarder la suite", replay: "Revoir", cancel: "Annuler", allEpisodes: "Tous les épisodes",
     startsIn: "Début dans {n} s", prevEpisode: "Épisode précédent", nextEpisode: "Épisode suivant",
     videos: {
-      ep0: { title: "Specrails en 80 secondes", summary: "Le teaser : intentions, specs, rails, loops, multi-fournisseur, observabilité et MCP." },
-      ep1: { title: "Intent → Delegate, en profondeur", summary: "D’une conversation à une intention validée, une construction isolée et une spec à relire." },
-      ep2: { title: "Des loops qui vérifient", summary: "Comment Implement planifie, construit, vérifie et sait quand s’arrêter — et comment créer les vôtres." },
-      ep3: { title: "Specrails via MCP", summary: "Pilotez missions, rails et livraisons depuis Claude ou Codex sans ouvrir l’app." },
-      ep4: { title: "Plugins", summary: "Étendez Specrails avec des plugins pour votre stack et vos usages." },
-      ep5: { title: "Companion", summary: "Décidez, guidez et relancez vos missions depuis votre mobile." },
-      ep6: { title: "Ajouter un projet", summary: "Trois façons : en discuter dans une mission, apporter un dépôt existant ou créer un projet à partir d’une idée." },
+      ep0: { title: "Découvrir Specrails", summary: "Un bug, d’une simple phrase à une pull request relue, même quand le moteur s’épuise en route." },
+      ep1: { title: "Ajouter un projet", summary: "Deux façons de commencer : en parler dans une mission, ou créer du neuf à partir d’une idée." },
+      ep2: { title: "Intent : s’accorder, puis construire", summary: "Dites le problème, accordez-vous sur son sens, construisez ensemble et transmettez une spec." },
+      ep3: { title: "Des loops qui vérifient", summary: "Créez votre loop à partir d’un modèle, fixez ses limites et regardez-le corriger ce qui échoue." },
+      ep4: { title: "Specrails via MCP", summary: "Demandez depuis votre assistant : Specrails fait le travail et attend votre accord." },
+      ep5: { title: "Plugins", summary: "Connectez Jira une fois : les tickets de votre équipe deviennent des specs sur votre tableau." },
+      ep6: { title: "Companion", summary: "Suivez l’exécution, relisez-la et ouvrez la pull request depuis votre téléphone." },
+      ep7: { title: "Relire et fusionner", summary: "Lisez les changements, demandez une correction, choisissez la suite et gardez la pull request au vert." },
+      ep8: { title: "Quand quelque chose échoue", summary: "Une exécution s’arrête : pourquoi, comment continuer, et ce qui n’est jamais perdu." },
+      ep9: { title: "Plusieurs specs à la fois", summary: "Remplissez vos rails, lancez-les tous et laissez la boîte de réception vous dire ce qui vous attend." },
     },
   },
   de: {
@@ -128,13 +136,16 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "Als Nächstes", watchNext: "Weiterschauen", replay: "Nochmal ansehen", cancel: "Abbrechen", allEpisodes: "Alle Episoden",
     startsIn: "Startet in {n} s", prevEpisode: "Vorherige Episode", nextEpisode: "Nächste Episode",
     videos: {
-      ep0: { title: "Specrails in 80 Sekunden", summary: "Der Teaser: Intents, Specs, Rails, Loops, Multi-Anbieter, Observability und MCP." },
-      ep1: { title: "Intent → Delegate im Detail", summary: "Vom Gespräch zur vereinbarten Absicht, einem isolierten Build und einer Spec zum Prüfen." },
-      ep2: { title: "Loops, die prüfen", summary: "Wie Implement plant, baut, prüft und entscheidet, wann es fertig ist — und wie du eigene Loops baust." },
-      ep3: { title: "Specrails über MCP", summary: "Steuere Missionen, Rails und Lieferungen aus Claude oder Codex, ohne die App zu öffnen." },
-      ep4: { title: "Plugins", summary: "Erweitere Specrails mit Plugins für deinen Stack und Workflow." },
-      ep5: { title: "Companion", summary: "Entscheide, steuere und rette deine Missionen vom Handy aus." },
-      ep6: { title: "Ein Projekt hinzufügen", summary: "Drei Wege: in einer Mission besprechen, ein bestehendes Repository einbinden oder aus einer Idee ein neues Projekt bauen." },
+      ep0: { title: "Specrails kennenlernen", summary: "Ein Fehler, vom ersten Satz bis zum geprüften Pull Request – auch wenn die Engine unterwegs ausfällt." },
+      ep1: { title: "Ein Projekt hinzufügen", summary: "Zwei Wege: in einer Mission besprechen oder aus einer Idee etwas Neues bauen." },
+      ep2: { title: "Intent: erst einigen, dann bauen", summary: "Nenne das Problem, einigt euch, baut es gemeinsam und übergib es als Spec." },
+      ep3: { title: "Loops, die prüfen", summary: "Baue aus einer Vorlage deinen eigenen Loop, setze Grenzen und sieh zu, wie er Fehler behebt." },
+      ep4: { title: "Specrails über MCP", summary: "Frag aus deinem Assistenten: Specrails erledigt die Arbeit und wartet auf dein Ja." },
+      ep5: { title: "Plugins", summary: "Jira einmal verbinden, und die Tickets deines Teams werden Specs auf deinem Board." },
+      ep6: { title: "Companion", summary: "Den Lauf ansehen, prüfen und den Pull Request öffnen – vom Handy aus." },
+      ep7: { title: "Prüfen und mergen", summary: "Änderungen lesen, nachbessern lassen, über den Weg entscheiden und den Pull Request grün halten." },
+      ep8: { title: "Wenn etwas fehlschlägt", summary: "Ein Lauf stoppt: warum, wie es weitergeht und was nie verloren geht." },
+      ep9: { title: "Mehrere Specs auf einmal", summary: "Fülle deine Rails, starte alle und lass dir vom Posteingang sagen, was dich braucht." },
     },
   },
   pt: {
@@ -146,13 +157,16 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "A seguir", watchNext: "Assistir ao próximo", replay: "Ver de novo", cancel: "Cancelar", allEpisodes: "Todos os episódios",
     startsIn: "Começa em {n} s", prevEpisode: "Episódio anterior", nextEpisode: "Próximo episódio",
     videos: {
-      ep0: { title: "Specrails em 80 segundos", summary: "O teaser: intenções, specs, trilhos, loops, multiprovedor, observabilidade e MCP." },
-      ep1: { title: "Intent → Delegate, em profundidade", summary: "De uma conversa a uma intenção combinada, um build isolado e uma spec para revisar." },
-      ep2: { title: "Loops que verificam", summary: "Como o Implement planeja, constrói, verifica e decide quando terminou — e como criar os seus." },
-      ep3: { title: "Specrails via MCP", summary: "Controle missões, trilhos e entregas pelo Claude ou Codex sem abrir o app." },
-      ep4: { title: "Plugins", summary: "Amplie o Specrails com plugins para sua stack e seu fluxo." },
-      ep5: { title: "Companion", summary: "Decida, guie e recupere suas missões pelo celular." },
-      ep6: { title: "Adicione um projeto", summary: "Três caminhos: converse numa missão, traga um repositório existente ou crie um projeto novo a partir de uma ideia." },
+      ep0: { title: "Conheça o Specrails", summary: "Um erro, de uma frase a um pull request revisto, mesmo quando o motor se esgota a meio." },
+      ep1: { title: "Adicione um projeto", summary: "Duas formas de começar: conversar numa missão ou criar algo novo a partir de uma ideia." },
+      ep2: { title: "Intent: primeiro acordar, depois construir", summary: "Diga o problema, acorde o que significa, construa em conjunto e entregue como spec." },
+      ep3: { title: "Loops que verificam", summary: "Crie o seu loop a partir de um modelo, defina limites e veja-o corrigir o que falha." },
+      ep4: { title: "Specrails via MCP", summary: "Peça a partir do seu assistente: o Specrails faz o trabalho e espera pelo seu sim." },
+      ep5: { title: "Plugins", summary: "Ligue o Jira uma vez e os tickets da equipa tornam-se specs no seu quadro." },
+      ep6: { title: "Companion", summary: "Veja a execução, reveja-a e abra o pull request a partir do telemóvel." },
+      ep7: { title: "Rever e fundir", summary: "Leia as alterações, peça uma correção, decida como entra e mantenha o pull request verde." },
+      ep8: { title: "Quando algo falha", summary: "Uma execução para: porquê, como continuar e o que nunca se perde." },
+      ep9: { title: "Várias specs ao mesmo tempo", summary: "Encha os rails, lance-os todos e deixe a caixa de entrada dizer o que precisa de si." },
     },
   },
   it: {
@@ -164,13 +178,16 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "Prossimo", watchNext: "Guarda il prossimo", replay: "Rivedi", cancel: "Annulla", allEpisodes: "Tutti gli episodi",
     startsIn: "Inizia tra {n} s", prevEpisode: "Episodio precedente", nextEpisode: "Episodio successivo",
     videos: {
-      ep0: { title: "Specrails in 80 secondi", summary: "Il teaser: intenzioni, spec, binari, loop, multi-provider, osservabilità e MCP." },
-      ep1: { title: "Intent → Delegate, in dettaglio", summary: "Da una conversazione a un’intenzione concordata, una build isolata e una spec da revisionare." },
-      ep2: { title: "Loop che verificano", summary: "Come Implement pianifica, costruisce, verifica e capisce quando ha finito — e come crearne di tuoi." },
-      ep3: { title: "Specrails via MCP", summary: "Guida missioni, binari e consegne da Claude o Codex senza aprire l’app." },
-      ep4: { title: "Plugin", summary: "Estendi Specrails con plugin per il tuo stack e il tuo flusso." },
-      ep5: { title: "Companion", summary: "Decidi, guida e recupera le tue missioni dal telefono." },
-      ep6: { title: "Aggiungi un progetto", summary: "Tre strade: parlane in una missione, porta un repository esistente o crea un progetto nuovo da un’idea." },
+      ep0: { title: "Scopri Specrails", summary: "Un bug, da una frase a una pull request revisionata, anche se il motore si esaurisce a metà." },
+      ep1: { title: "Aggiungi un progetto", summary: "Due modi per iniziare: parlarne in una missione o creare qualcosa di nuovo da un’idea." },
+      ep2: { title: "Intent: prima l’accordo, poi il codice", summary: "Racconta il problema, accordati sul senso, costruiscilo insieme e consegnalo come spec." },
+      ep3: { title: "Loop che verificano", summary: "Crea il tuo loop da un modello, imposta i limiti e guardalo correggere ciò che fallisce." },
+      ep4: { title: "Specrails via MCP", summary: "Chiedi dal tuo assistente: Specrails fa il lavoro e aspetta il tuo sì." },
+      ep5: { title: "Plugin", summary: "Collega Jira una volta e i ticket del team diventano spec sulla tua board." },
+      ep6: { title: "Companion", summary: "Guarda l’esecuzione, revisionala e apri la pull request dal telefono." },
+      ep7: { title: "Revisionare e unire", summary: "Leggi le modifiche, chiedi una correzione, scegli come procedere e tieni verde la pull request." },
+      ep8: { title: "Quando qualcosa fallisce", summary: "Un’esecuzione si ferma: perché, come continuare e cosa non si perde mai." },
+      ep9: { title: "Più spec insieme", summary: "Riempi i rail, avviali tutti e lascia che la posta in arrivo ti dica cosa ti aspetta." },
     },
   },
   zh: {
@@ -182,13 +199,16 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "接下来", watchNext: "观看下一集", replay: "重播", cancel: "取消", allEpisodes: "全部剧集",
     startsIn: "{n} 秒后开始", prevEpisode: "上一集", nextEpisode: "下一集",
     videos: {
-      ep0: { title: "80 秒了解 Specrails", summary: "预告片：意图、规格、轨道、循环、多提供商、可观测性与 MCP。" },
-      ep1: { title: "Intent → Delegate 深度解析", summary: "从一次对话到达成一致的意图、隔离构建以及待审查的规格。" },
-      ep2: { title: "会自我验证的循环", summary: "Implement 如何规划、构建、验证并判断何时完成，以及如何设计你自己的循环。" },
-      ep3: { title: "通过 MCP 使用 Specrails", summary: "无需打开应用，就能在 Claude 或 Codex 中驱动任务、轨道和交付。" },
-      ep4: { title: "插件", summary: "用插件扩展 Specrails，适配你的技术栈与工作流。" },
-      ep5: { title: "Companion", summary: "在手机上决策、引导和恢复你的任务。" },
-      ep6: { title: "添加项目", summary: "三种方式：在任务中聊清楚、接入已有仓库，或从一个想法创建新项目。" },
+      ep0: { title: "认识 Specrails", summary: "一个缺陷，从一句话到经过审查的 Pull Request，哪怕引擎中途额度用尽。" },
+      ep1: { title: "添加项目", summary: "两种开始方式：在任务中聊清楚，或从一个想法创建新项目。" },
+      ep2: { title: "Intent：先达成一致，再动手", summary: "说出问题，商定含义，一起构建，再作为规格交付。" },
+      ep3: { title: "会自我验证的循环", summary: "从模板创建自己的循环，设好上限，看它修复失败之处。" },
+      ep4: { title: "通过 MCP 使用 Specrails", summary: "在你自己的助手里提出要求：Specrails 完成工作，并等你点头。" },
+      ep5: { title: "插件", summary: "连接一次 Jira，团队的工单就成为你看板上的规格。" },
+      ep6: { title: "Companion", summary: "在手机上查看运行、完成审查并打开 Pull Request。" },
+      ep7: { title: "审查与合并", summary: "阅读改动、要求修正、决定如何合入，并让 Pull Request 保持绿色。" },
+      ep8: { title: "出现问题时", summary: "运行停下了：为什么停、如何继续，以及什么永远不会丢。" },
+      ep9: { title: "同时处理多个规格", summary: "排满轨道，一次全部启动，让收件箱告诉你哪里需要你。" },
     },
   },
   ja: {
@@ -200,13 +220,16 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "次はこちら", watchNext: "次を見る", replay: "もう一度見る", cancel: "キャンセル", allEpisodes: "すべてのエピソード",
     startsIn: "{n}秒後に開始", prevEpisode: "前のエピソード", nextEpisode: "次のエピソード",
     videos: {
-      ep0: { title: "80秒でわかる Specrails", summary: "ティーザー：Intent、スペック、レール、ループ、マルチプロバイダー、可観測性、MCP。" },
-      ep1: { title: "Intent → Delegate を深掘り", summary: "会話から合意した意図、隔離されたビルド、レビュー用スペックまで。" },
-      ep2: { title: "検証するループ", summary: "Implement が計画・構築・検証し、完了を判断する仕組みと、独自ループの作り方。" },
-      ep3: { title: "MCP で使う Specrails", summary: "アプリを開かずに、Claude や Codex からミッション・レール・デリバリーを操作。" },
-      ep4: { title: "プラグイン", summary: "プラグインで Specrails を自分のスタックやワークフローに合わせて拡張。" },
-      ep5: { title: "Companion", summary: "スマホからミッションを判断・指示・復旧。" },
-      ep6: { title: "プロジェクトを追加", summary: "3つの方法：ミッションで相談する、既存のリポジトリを使う、アイデアから新しいプロジェクトを作る。" },
+      ep0: { title: "Specrails を知る", summary: "ひとことの不具合報告からレビュー済みのプルリクエストまで。途中でエンジンが上限に達しても。" },
+      ep1: { title: "プロジェクトを追加", summary: "始め方は2つ：ミッションで相談するか、アイデアから新しく作るか。" },
+      ep2: { title: "Intent：まず合意、それから構築", summary: "課題を伝え、意味をすり合わせ、一緒に作って、スペックとして引き渡す。" },
+      ep3: { title: "検証するループ", summary: "テンプレートから自分のループを作り、上限を決めて、失敗を直す様子を見守る。" },
+      ep4: { title: "MCP で使う Specrails", summary: "いつものアシスタントから頼むだけ。Specrails が作業し、あなたの承認を待ちます。" },
+      ep5: { title: "プラグイン", summary: "Jira を一度つなげば、チームのチケットがボードのスペックに。" },
+      ep6: { title: "Companion", summary: "スマホで実行を確認し、レビューして、プルリクエストを開く。" },
+      ep7: { title: "レビューとマージ", summary: "変更を読み、修正を頼み、取り込み方を決めて、プルリクエストをグリーンに保つ。" },
+      ep8: { title: "うまくいかないとき", summary: "実行が止まった理由、続け方、そして決して失われないもの。" },
+      ep9: { title: "複数のスペックを同時に", summary: "レールを埋めて一斉に起動。あなたの番は受信トレイが知らせます。" },
     },
   },
 };
