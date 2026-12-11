@@ -7,7 +7,7 @@ The site SHALL serve fresh recordings and posters from the current Desktop UI an
 - **THEN** its poster, clip and localized transcript describe the same current interface and interactions
 
 ### Requirement: Latest hosted Companion
-The site SHALL host a release build from the recorded upstream Companion revision using the existing cache-versioned bootstrap and asset layout.
+The site SHALL serve at /companion-app/ the release that the specrails-companion repository publishes there, and SHALL NOT overwrite or delete it when the site itself is deployed.
 
 #### Scenario: Visitor opens Companion after deployment
 - **WHEN** a visitor loads /companion-app/

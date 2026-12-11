@@ -1,6 +1,9 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  # What the FTP deploys remember about the server is not for visitors.
+  RewriteRule (^|/)\.(ftp-deploy-sync-state|companion-deploy-state)\.json$ - [F,L]
+
   # Desktop downloads moved to GitHub Releases (specrails-desktop openspec:
   # github-release-download-channel). Old links keep working: a versioned
   # folder opens its release, anything else the latest release.
@@ -10,7 +13,8 @@
   # If the request is for an existing file or directory, serve it directly
   RewriteRule ^index\.html$ - [L]
 
-  # The companion PWA (Flutter web) lives at /companion-app. Real asset / wasm /
+  # The companion PWA (Flutter web) lives at /companion-app, published by the
+  # specrails-companion repository. Real asset / wasm /
   # service-worker files exist on disk and are served directly by the !-f rule
   # below; any in-app deep link falls back to the COMPANION shell, never the
   # React marketing SPA.

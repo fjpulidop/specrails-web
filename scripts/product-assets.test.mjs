@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
@@ -14,17 +13,19 @@ describe("Published product assets", () => {
     assert.match(mimeBlock, /^\s*AddType\s+video\/mp4\s+\.mp4\s*$/m);
     assert.match(mimeBlock, /^\s*AddType\s+video\/webm\s+\.webm\s*$/m);
   });
-  it("ships the recorded release bundle, bootstrap and asset directory together", () => {
-    const info = JSON.parse(read("companion-app/build-info.json").toString());
-    const hash = createHash("sha256").update(read("companion-app/main.dart.js")).digest("hex").slice(0, 16);
-    assert.match(info.sourceCommit, /^[a-f0-9]{40}$/);
-    assert.ok(info.sourceVersion);
-    assert.equal(info.bundleHash, hash);
-    assert.ok(read("companion-app/index.html").toString().includes(`flutter_bootstrap.js?v=${hash}`));
-    const bootstrap = read("companion-app/flutter_bootstrap.js").toString();
-    assert.ok(bootstrap.includes(`main.dart.js?v=${hash}`));
-    assert.ok(bootstrap.includes(`/companion-app/build-${hash}/`));
-    assert.ok(existsSync(resolve("public", `companion-app/build-${hash}/assets/AssetManifest.bin`)));
+  it("leaves the Companion app, published by its own repository, alone", () => {
+    assert.equal(existsSync(resolve("public/companion-app")), false, "specrails-companion publishes /companion-app/; do not commit a copy");
+    const workflow = readFileSync(resolve(".github/workflows/release.yml"), "utf8");
+    const code = workflow.replace(/^\s*#.*$/gm, "");
+    assert.doesNotMatch(code, /dangerous-clean-slate/, "a clean slate deletes excluded folders too");
+    const deploys = code.split(/uses: SamKirkland\/FTP-Deploy-Action@/).slice(1).map((step) => step.split(/\n {6}- /)[0]);
+    assert.ok(deploys.length > 0);
+    for (const step of deploys) {
+      const exclude = step.match(/exclude: \|\n((?: {12}.*\n)+)/)?.[1].split("\n").map((line) => line.trim());
+      for (const pattern of ["**/.git*", "**/.git*/**", "**/node_modules/**", "companion-app/**"]) {
+        assert.ok(exclude?.includes(pattern), `every FTP deploy must exclude ${pattern}`);
+      }
+    }
   });
   it("includes both formats and a poster for every current recording", () => {
     const manifest = JSON.parse(read("product/recordings.json").toString());

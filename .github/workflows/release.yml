@@ -10,8 +10,8 @@ on:
         required: false
         default: 'true'
         type: boolean
-      clean_slate:
-        description: 'Force full re-upload (deletes server state file, then uploads all files)'
+      full_upload:
+        description: 'Upload every file again, also the unchanged ones'
         required: false
         default: 'false'
         type: boolean
@@ -104,25 +104,29 @@ jobs:
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
 
-      # When clean_slate=true (manual dispatch) or first deploy, we do a full re-upload.
-      # This fixes the common issue where the sync-state file on the server is stale,
-      # causing the action to report "nothing to deploy" when files are actually missing.
-      - if: ${{ github.event_name == 'workflow_dispatch' && inputs.clean_slate }}
-        name: Deploy to Hostinger (clean slate — full re-upload)
-        uses: SamKirkland/FTP-Deploy-Action@a51268f67f6605236975928ae28b0f7e9971d50a  # v4.3.6
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
-          local-dir: ./dist/
-          server-dir: ${{ vars.FTP_SERVER_DIR || 'domains/specrails.dev/public_html/' }}
-          dangerous-clean-slate: true
-          log-level: verbose
+      # The FTP action uploads what changed since the state file it left on the
+      # server. When that file no longer describes the server, deleting it makes
+      # the next step upload every file again. Nothing on the server is deleted.
+      - if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_upload }}
+        name: Forget what is already uploaded
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || 'domains/specrails.dev/public_html/' }}
+        run: |
+          # "*": no state file is not an error.
+          curl --silent --show-error --ssl-reqd --insecure --max-time 60 --output /dev/null \
+            --variable %FTP_USERNAME --variable %FTP_PASSWORD \
+            --expand-user '{{FTP_USERNAME}}:{{FTP_PASSWORD}}' \
+            --quote "*DELE ${FTP_SERVER_DIR}.ftp-deploy-sync-state.json" "ftp://$FTP_SERVER/${FTP_SERVER_DIR}"
 
-      - if: ${{ github.event_name != 'workflow_dispatch' || !inputs.clean_slate }}
-        name: Deploy to Hostinger via FTP
+      # companion-app/ is published by specrails-companion. Without the exclude,
+      # this deploy would delete it: the action removes files it once uploaded
+      # and no longer finds in dist/. The first three lines are its defaults,
+      # which a list of one's own replaces. Never use dangerous-clean-slate: it
+      # deletes excluded files too. (scripts/product-assets.test.mjs checks this.)
+      - name: Deploy to Hostinger via FTP
         uses: SamKirkland/FTP-Deploy-Action@a51268f67f6605236975928ae28b0f7e9971d50a  # v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -132,6 +136,11 @@ jobs:
           security: loose
           local-dir: ./dist/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'domains/specrails.dev/public_html/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            companion-app/**
 
       - name: Smoke test — verify site is live
         env:
@@ -161,4 +170,10 @@ jobs:
             exit 1
           fi
           echo "Meta tags present"
+          # A missing file also answers 200, with the site's page: read the content.
+          if ! curl -fsS --max-time 15 --retry 3 --retry-all-errors "$SITE_URL/companion-app/build-info.json" | jq -e .bundleHash > /dev/null; then
+            echo "::error::Smoke test failed — the Companion app is missing from $SITE_URL/companion-app/"
+            exit 1
+          fi
+          echo "Companion app present"
           echo "Smoke test passed."

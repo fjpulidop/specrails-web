@@ -24,7 +24,6 @@
     "prebuild": "npm run docs:check && npm run test:product-assets",
     "prebuild:dev": "npm run docs:check",
     "check:types": "tsc -p tsconfig.app.json --noEmit",
-    "build:companion": "node scripts/build-companion.mjs",
     "test:product-assets": "node --test scripts/product-assets.test.mjs"
   },
   "dependencies": {
