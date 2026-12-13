@@ -1,4 +1,15 @@
 <?php
+// The signaling mailbox belongs to Specrails Companion now: its source is
+// `web/signal.php` in the Companion repository, published with the web app at
+// /companion-app/signal.php. This address is the one builds already installed
+// call, so it stays, and runs that file: both addresses are one mailbox.
+$moved = __DIR__ . '/companion-app/signal.php';
+if (is_file($moved)) {
+    require $moved;
+    exit;
+}
+// Until Companion has published its file, the copy below serves.
+
 // companion-signal.php — tiny WebRTC signaling mailbox for the Specrails web
 // companion (specrails.dev/companion-app).
 //

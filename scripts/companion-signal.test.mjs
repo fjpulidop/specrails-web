@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -64,4 +64,26 @@ test("a pairing code's offer is taken by whoever knows its room; guessing rooms 
   assert.equal((await mailbox("device-0001", "offer")).status, 204);
   assert.equal((await mailbox("device-0001", "req", "1")).status, 204);
   assert.equal((await mailbox("device-0001", "req")).text, "1");
+});
+
+test("once Companion has published its mailbox, this address runs that file", { skip: !hasPhp }, async () => {
+  // A site with both files, as the host has after a Companion release.
+  const site = mkdtempSync(path.join(tmpdir(), "signal-site-"));
+  const sitePort = port + 100;
+  cpSync("public/companion-signal.php", path.join(site, "companion-signal.php"));
+  mkdirSync(path.join(site, "companion-app"));
+  writeFileSync(path.join(site, "companion-app", "signal.php"), "<?php header('X-Mailbox: companion'); http_response_code(204);");
+  const moved = spawn("php", ["-S", `127.0.0.1:${sitePort}`, "-t", site], { stdio: "ignore" });
+  try {
+    let response;
+    for (let i = 0; i < 50 && !response; i++) {
+      try { response = await fetch(`http://127.0.0.1:${sitePort}/companion-signal.php?room=device-0001&slot=offer`); } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
+    }
+    assert.equal(response.headers.get("x-mailbox"), "companion");
+    // Nothing of the old copy ran after it (its CORS headers are its first lines).
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
+  } finally {
+    moved.kill();
+    rmSync(site, { recursive: true, force: true });
+  }
 });
