@@ -13,8 +13,8 @@
 //   GET  ?room=<id>&slot=<offer|answer|req>               → return + delete it
 //                                                           (HTTP 204 if absent)
 //
-// Pairing with a 6-digit code: Desktop leaves its offer in the room the code
-// names (`pair-…`) and the phone takes it from there. A code can be guessed, so
+// Pairing with a short code (8 letters and digits): Desktop leaves its offer in the room the code
+// names (`pair-…`) and the phone takes it from there. As a second barrier,
 // looking for an offer in pairing rooms that have none is limited per address
 // (HTTP 429). Getting the offer does not pair anything by itself: the person
 // still confirms the phone on Desktop.
