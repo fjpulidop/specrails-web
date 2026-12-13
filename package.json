@@ -20,6 +20,7 @@
     "docs:sync": "node scripts/sync-guide.mjs",
     "docs:check": "node scripts/sync-guide.mjs --check",
     "test:docs-sync": "node --test scripts/sync-guide.test.mjs scripts/audit-gate.test.mjs",
+    "test:companion-signal": "node --test scripts/companion-signal.test.mjs",
     "audit:gate": "node scripts/audit-gate.mjs",
     "prebuild": "npm run docs:check && npm run test:product-assets",
     "prebuild:dev": "npm run docs:check",

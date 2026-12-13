@@ -65,6 +65,8 @@ jobs:
       - run: npm run audit:gate
       - run: npm run check:types
       - run: npm run test:docs-sync
+      # The Companion signaling mailbox, on PHP's own server (skipped where PHP is missing).
+      - run: npm run test:companion-signal
       - run: npm run test:coverage
       # prebuild checks the committed guide generators before compiling assets.
       - run: npm run build
