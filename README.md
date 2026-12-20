@@ -110,11 +110,11 @@ openspec/                   # OpenSpec specs and change history for this site
 
 ## Contributing
 
-Contributions are welcome! Whether it's fixing a typo, improving the guide or polishing a page — feel free to open a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and the DCO sign-off.
+Contributions are welcome! Whether it's fixing a typo, improving the guide or polishing a page — feel free to open a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and conventions.
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feat/your-feature`)
-3. Commit your changes with a sign-off (`git commit -s -m 'feat: add your feature'`)
+3. Commit your changes (`git commit -m 'feat: add your feature'`)
 4. Push to the branch (`git push origin feat/your-feature`)
 5. Open a Pull Request
 

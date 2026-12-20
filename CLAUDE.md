@@ -54,7 +54,7 @@ npm run test:docs-sync # Generator and audit-gate tests
 
 - Node.js 22.22.3 (the CI version), npm with `package-lock.json`
 - No backend: a static SPA uploaded by FTP by the Release workflow
-- CI (`.github/workflows/ci.yml`) runs a secret scan, the audit gate, types, generator tests, coverage and the build; the DCO workflow requires `Signed-off-by` on every commit (`git commit -s`). See `docs/release-verification.md`
+- CI (`.github/workflows/ci.yml`) runs a secret scan, the audit gate, types, generator tests, coverage and the build. See `docs/release-verification.md`
 - GitHub Issues used for backlog (label: `product-driven-backlog`)
 - Open-source project (public repo)
 
