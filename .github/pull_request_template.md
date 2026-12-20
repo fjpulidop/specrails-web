@@ -22,6 +22,5 @@ For UI changes, include before/after screenshots or a screen recording.
 ## Checklist
 
 - [ ] Follows [Conventional Commits](https://www.conventionalcommits.org/) format
-- [ ] Signed off with `git commit -s` (DCO)
 - [ ] `npm test` passes locally
 - [ ] `npm run build` succeeds locally

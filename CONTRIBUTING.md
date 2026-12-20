@@ -88,16 +88,6 @@ Use [GitHub Issues](https://github.com/fjpulidop/specrails-web/issues). Include:
 - Steps to reproduce the issue
 - Screenshots if applicable
 
-## Developer Certificate of Origin (DCO)
-
-This project uses the [Developer Certificate of Origin](https://developercertificate.org/) (DCO). By submitting a pull request, you certify that you have the right to submit the code and that it can be distributed under the project's MIT License.
-
-Sign off your commits with the `-s` flag:
-
-```bash
-git commit -s -m "feat: add pricing page"
-```
-
 ## Code of Conduct
 
 This project is governed by the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you agree to uphold this code.
