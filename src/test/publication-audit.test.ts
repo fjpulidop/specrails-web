@@ -155,7 +155,7 @@ describe("publication audit 1.23.0", () => {
     ];
     expect(rows("episodio")).toHaveLength(episodeReview.length);
     for (const [, , , , file] of rows("episodio")) {
-      const html = read(file);
+      const html = read(file.replace("public/", "docs/auditoria/1.23/"));
       const holds: number[][] = JSON.parse(html.match(/const HOLDS=(.*?);/)![1]);
       const duration = Number(html.match(/DUR=([\d.]+)/)![1]) + holds.reduce((sum, h) => sum + h[1], 0);
       const line = sequence(file.match(/ep\d+/)![0]);
@@ -183,7 +183,7 @@ describe("publication audit 1.23.0", () => {
       expect(Math.abs(duration - marks[marks.length - 1])).toBeLessThan(1);
       expect(line).toMatch(/F\d/);
     }
-    for (const clip of JSON.parse(read("public/product/recordings.json")).recordings) {
+    for (const clip of JSON.parse(read("docs/auditoria/1.23/product/recordings.json")).recordings) {
       expect(rows("grabación").filter(r => r[1].includes(clip.file))).toHaveLength(2);
       const spans = [...sequence(clip.id).matchAll(/(\d+)–(\d+)/g)];
       const observations: Record<string, [number[], string, string]> = {

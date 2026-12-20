@@ -1,0 +1,151 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specrails</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; color:#f4f6ff; font:500 clamp(11px,2.1vmin,18px) system-ui; background:radial-gradient(ellipse at 50% 35%,#18304a,#0c1020 70%); height:100dvh; display:grid; grid-template-rows:auto 1fr auto }
+  header,footer { display:flex; align-items:center; gap:2vw; padding:0 4vw }
+  header { color:#8aedfa; height:clamp(34px,12vh,90px); padding-right:60px }
+  main { display:grid; align-content:center; text-align:center; gap:2vh; padding:0 5vw; min-height:0; overflow:auto }
+  h1 { font-size:clamp(13px,4.4vmin,40px); margin:0 }
+  ol { margin:0 auto; padding:0; display:flex; list-style:none; align-items:center }
+  li { color:#8599b9; display:flex; align-items:center }
+  li+li:before { content:""; width:5vmin; height:2px; background:#37455f }
+  svg { width:12vmin; height:12vmin; padding:2.6vmin; border:1px solid #536682; border-radius:28%; background:#162239 }
+  .done,.active { color:#7deeff }
+  .done+li:before { background:currentColor }
+  .active svg { color:#071827; background:#7deeff; transform:scale(1.13); box-shadow:0 0 5vmin #4eddf53d }
+  p { max-width:32em; margin:0 auto; min-height:3.85em; font-size:clamp(12px,4.8vmin,44px); line-height:1.28; text-wrap:balance }
+  .diagram { display:grid; gap:2vh; align-items:center; justify-content:center }
+  code { color:#8aedfa; font:500 clamp(11px,3.3vmin,30px) ui-monospace,monospace }
+  @media(max-height:300px) {
+    .diagram { display:flex; gap:3vw }
+    li:not(.active),li+li:before { display:none }
+    code { font-size:clamp(10px,3.2vw,15px) }
+  }
+  main.captured { grid-template-columns:42% 1fr; align-items:center; column-gap:3vw; padding:0 3vw }
+  .captured img { grid-row:1/4; width:100%; height:68vh; object-fit:contain; cursor:zoom-in }
+  .captured ol { display:none }
+  .captured p { font-size:clamp(12px,3.8vmin,38px); min-height:0 }
+  .captured img.zoom { position:fixed; inset:0; width:100vw; height:100dvh; background:#080d19; cursor:zoom-out; z-index:1 }
+  @media(max-height:300px) {
+    .captured img { height:54vh }
+    .captured h1 { display:none }
+    .captured .diagram { justify-content:center }
+  }
+  @media(orientation:portrait) {
+    main.captured { grid-template-columns:1fr }
+    .captured img { height:40vh }
+    .captured p { font-size:4vmin }
+  }
+  footer { background:#080d19; min-height:44px; height:12vh; max-height:78px }
+  button { background:none; color:white; border:0; min-width:40px; min-height:40px; cursor:pointer; font-size:18px }
+  input { flex:1; min-width:0; accent-color:#7deeff; cursor:pointer }
+  output { white-space:nowrap; font-variant-numeric:tabular-nums }
+  @media(prefers-reduced-motion:no-preference) { svg { transition:all .4s } }
+  @media(min-height:301px) and (max-height:420px) { main,.diagram { gap:1vh } }
+  @media(max-width:500px) { header { font-size:10px } footer { padding:0 1vw } }
+</style>
+<header></header>
+<main><img hidden alt=""><h1></h1><div class="diagram"><ol aria-hidden="true">{{icons}}</ol><code></code></div><p></p></main>
+<footer>
+  <button id="toggle"></button>
+  <input type="range" min="0" step="0.01" value="0">
+  <output></output>
+  <button id="sound" aria-label="♫" aria-pressed="false">♩</button>
+  <button id="expand" hidden>⛶</button>
+</footer>
+<script>
+const { episode, seconds, version, date, examples, sequence, translations } = {{data}};
+const frames = {{frames}};
+const image = document.querySelector("img");
+image.onclick = () => {
+  if (running) play(false);
+  image.classList.toggle("zoom");
+};
+const params = new URLSearchParams(location.search);
+const requested = params.get("lang") || navigator.language.split("-")[0];
+const lang = Object.hasOwn(translations, requested) ? requested : "en";
+const copy = translations[lang];
+document.documentElement.lang = lang;
+document.title = document.querySelector("h1").textContent = copy.title;
+document.querySelector("header").textContent = 'EP.0' + episode + ' · ' + copy.guide + ' · Desktop ' + version + ' · ' + date;
+const range = document.querySelector("input");
+const toggle = document.querySelector("#toggle");
+const sound = document.querySelector("#sound");
+sound.setAttribute("aria-label", copy.music);
+const expand = document.querySelector("#expand");
+if (parent === window && document.fullscreenEnabled) {
+  expand.hidden = false;
+  expand.setAttribute("aria-label", copy.fullscreen);
+  expand.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+}
+const music = new Audio("specrails-ep" + episode + "-music.m4a");
+const duration = seconds * copy.steps.length;
+range.max = duration;
+range.setAttribute("aria-label", copy.seek);
+let position = 0, start = 0, frame, running = false, scene = -1, audible = false;
+function draw() {
+  const index = Math.min(copy.steps.length - 1, Math.floor(position / seconds));
+  const frameName = episode === 8 && index === 0 && position >= seconds / 2 ? "rings" : sequence?.[index];
+  if ((frameName || "") !== (image.dataset.frame || "")) {
+    image.dataset.frame = frameName || "";
+    image.hidden = !frameName;
+    image.classList.remove("zoom");
+    image.parentElement.classList.toggle("captured", !!frameName);
+    if (frameName) {
+      image.src = frames[frameName];
+      image.alt = copy.steps[index];
+    }
+  }
+  if (scene !== index) {
+    scene = index;
+    document.querySelector("code").textContent = examples[index];
+    const caption = document.querySelector("p");
+    caption.textContent = copy.steps[index];
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      caption.animate([{ opacity:0 }, { opacity:1 }], 350);
+    document.querySelectorAll("li").forEach((el,i) => el.className = i === index ? "active" : i < index ? "done" : "");
+  }
+  range.value = position;
+  document.querySelector("output").textContent = "0:" + String(Math.floor(position)).padStart(2,"0") + " / 0:" + duration;
+}
+function tick() {
+  position = Math.min(duration, (performance.now() - start) / 1000);
+  draw();
+  if (position < duration) frame = requestAnimationFrame(tick);
+  else {
+    play(false);
+    if (parent !== window) parent.postMessage({ type:"specrails:video-ended", episode }, location.origin);
+  }
+}
+function syncMusic() {
+  sound.setAttribute("aria-pressed", String(audible));
+  sound.textContent = audible ? "♫" : "♩";
+  if (!running || !audible) return music.pause();
+  music.currentTime = position;
+  music.play().catch(() => { audible = false; syncMusic(); });
+}
+function play(next) {
+  cancelAnimationFrame(frame);
+  running = next;
+  if (running && position >= duration) position = 0;
+  start = performance.now() - position * 1000;
+  toggle.textContent = running ? "Ⅱ" : "▶";
+  toggle.setAttribute("aria-label", running ? copy.pause : copy.play);
+  syncMusic();
+  draw();
+  if (running) frame = requestAnimationFrame(tick);
+}
+toggle.onclick = () => play(!running);
+sound.onclick = () => { audible = !audible; syncMusic(); };
+range.oninput = () => {
+  position = range.valueAsNumber;
+  start = performance.now() - position * 1000;
+  syncMusic();
+  draw();
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden) play(false); });
+play(params.get("embed") === "1");
+</script>

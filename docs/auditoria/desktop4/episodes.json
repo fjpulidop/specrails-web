@@ -1,0 +1,366 @@
+[
+  {
+    "file": "public/videos/specrails-ep0.html",
+    "sha256": "4b0bcf7e648b87a08a1ea2bb9a4200af95d589405bb06454f8af43e29968e06a",
+    "capturedAt": "2026-12-20T13:35:26.107Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 42,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep0-0.jpg",
+        "sha256": "8bb5076730b724374c512066d3f87d3f9f9c01b20bebfde6eb87a071b689aa6b",
+        "caption": "Report a checkout that charges twice."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep0-7.jpg",
+        "sha256": "0e0641b5cf9a013d7273a0b9275fdcaafa36b3b142ff572058bb9e33bf8765fe",
+        "caption": "Clarify the expected result."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep0-14.jpg",
+        "sha256": "4d808378dcfc5eb1fab4cae37fa2e3a15a08f0dc46c4add67beff4677c3baf31",
+        "caption": "Accept all pending criteria. Answer open questions or delegate them."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep0-21.jpg",
+        "sha256": "cf4d52ec0d7242d61662c4c5d1a84841402d51cd2f82613ceb2ed2680da42e11",
+        "caption": "Complete the fresh reader review and resolve its marks before choosing Save as Spec."
+      },
+      {
+        "second": 28,
+        "image": "docs/auditoria/desktop4/ep0-28.jpg",
+        "sha256": "d0910aae7788228301021e41efdff00321cb2db6b18f6693329eaa79cc131d1d",
+        "caption": "Build live or launch on a rail."
+      },
+      {
+        "second": 35,
+        "image": "docs/auditoria/desktop4/ep0-35.jpg",
+        "sha256": "dccfaeb609af5a802fe2e0118cf2e8dad162c850cbf080d90b3f8efb6aeafd72",
+        "caption": "After independent review, approve delivery if working live."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep1.html",
+    "sha256": "0322f0c9dbda2093cc1b76d9581d44c484f2651485765cab19069117e0bfd8b9",
+    "capturedAt": "2026-12-20T13:35:26.453Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 28,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep1-0.jpg",
+        "sha256": "1fae43db86795c8f0c30303ac4b26e11d2a9c91bbf19b9de99821c29d4c995b3",
+        "caption": "Choose Add project in the sidebar."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep1-7.jpg",
+        "sha256": "8ad37432089bd067fa20c0795cd264f72d64bb3d79c583670e59a788b2910ae8",
+        "caption": "For existing code, confirm the repository and destination before cloning."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep1-14.jpg",
+        "sha256": "8c754ea65d0c32422964b521842af163d19685e1b992de0aaa821f24260f660e",
+        "caption": "For a new project, choose a name and location."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep1-21.jpg",
+        "sha256": "044b08debba753e8c80b4f99efbd73615238e141bac22b9b23fe80a5d81b8fce",
+        "caption": "Create the empty repository and describe your idea in the mission."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep2.html",
+    "sha256": "75ad05814d2cddb2a3bc3786650ee6882ca5bed3a6df23bfdcf03c59fd595d88",
+    "capturedAt": "2026-12-20T13:35:26.759Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 42,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep2-0.jpg",
+        "sha256": "d7029047006020262bd7b67d4cde36d65a1fe88c6f67b7cbe1b7e7a17b33cb12",
+        "caption": "Ask to make search faster."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep2-7.jpg",
+        "sha256": "a63598ee7dc9a8c71a2cf6fa1444649b56bed0f5d6b615e6042cd13d55290105",
+        "caption": "Clarify whether typing or loading results is slow."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep2-14.jpg",
+        "sha256": "0cf7884abad43d386baf23d5ea1f159560403c4684cafd298117c2e401339371",
+        "caption": "Edit the criterion."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep2-21.jpg",
+        "sha256": "802e0fed9a7d8ee2442e066f0f3ae46787ab3db8f8f59e506739934fef42acb0",
+        "caption": "Accept all pending criteria. Answer open questions or delegate them."
+      },
+      {
+        "second": 28,
+        "image": "docs/auditoria/desktop4/ep2-28.jpg",
+        "sha256": "5a3b367e05c3b05ddb5e05a55fec3273cf8f6dbe904d0ec1e32ce332196a87bb",
+        "caption": "Complete the fresh reader review and resolve its marks before choosing Save as Spec."
+      },
+      {
+        "second": 35,
+        "image": "docs/auditoria/desktop4/ep2-35.jpg",
+        "sha256": "71e0cc71989ec4356d3cf19db2c43df1befc066daa15287c558a50ffece045ff",
+        "caption": "Choose live work or a rail on the saved Spec."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep3.html",
+    "sha256": "7b3b2fb62e72eb7c2f636c1a5d7e17fdcce73937ee973bb6aa98b08e51866010",
+    "capturedAt": "2026-12-20T13:35:27.105Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 28,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep3-0.jpg",
+        "sha256": "048ec440ce7d8de7612a876b4cfef71c956bcf3e88270de5afd1f963b2932075",
+        "caption": "Open the Spec panel above the message box."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep3-7.jpg",
+        "sha256": "3b954609bd166822b696b19e6efbeccadea0931d4e1ee1d7f362656e9a18c782",
+        "caption": "Check the proof for each criterion."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep3-14.jpg",
+        "sha256": "8f26baa4e171cb42ae6e392b498715b6771e4a1a3944094c73e76f3ada7408af",
+        "caption": "Run the project checks on the latest changes."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep3-21.jpg",
+        "sha256": "57330dcc7e9ee13aa986ac4892e134e1dec267b347c880843805fb80e3d7e5c1",
+        "caption": "Resolve blocking findings from independent review before delivery."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep4.html",
+    "sha256": "e07bd0b0ee0e0b7b7ac182841f348fa92190d3b53811ddadbeb94d0fdf35bd78",
+    "capturedAt": "2026-12-20T13:35:27.439Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 28,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep4-0.jpg",
+        "sha256": "9a048ecb7f409e111bf56abb19998fecdf404b0ab43689fa671c6e1c1a12773b",
+        "caption": "Open Settings → MCP."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep4-7.jpg",
+        "sha256": "babfe5df92de81b6611403f2940a8edc624ace80879c50fc280ddcd3a9ab51a0",
+        "caption": "Choose Connect for Claude Code or Codex."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep4-14.jpg",
+        "sha256": "46d49ba2d8ca406cc4ebfbd6aaef48446ac5910da11c51165b12e1a70e4c791b",
+        "caption": "Start a new client session."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep4-21.jpg",
+        "sha256": "1888ae895fa387f1236b4d6557d609adad0ec5d14660857feb875ecd6edc0869",
+        "caption": "Diagnose connection issues with specrails-desktop mcp doctor."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep5.html",
+    "sha256": "fa21671c5a3b05e117a59dc8eb490511873b1573ae360990f8c846ef2e542b92",
+    "capturedAt": "2026-12-20T13:35:27.747Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 28,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep5-0.jpg",
+        "sha256": "79cfa2063da0e98b372b7a70604acba44da40ee34521136535a090b8e9220396",
+        "caption": "In Plugins, install Jira for the project."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep5-7.jpg",
+        "sha256": "f1ae3f432734bcea50a89c307b293b4d98ec27dfcbf05845a50f6153d4531d9f",
+        "caption": "Connect your account and map issue statuses."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep5-14.jpg",
+        "sha256": "e341576d0a5dde99df5e06cbf53bb0ef7211770e030c10742c275ef36e10b8d5",
+        "caption": "Open the synced Spec and check its criteria and status."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep5-21.jpg",
+        "sha256": "549947aa8d8deb7e3f41240027b321941203875f9e4bbdca4370479970da3feb",
+        "caption": "Choose Build it live or Launch on a rail."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep6.html",
+    "sha256": "30cc88488af25b0e014489bca7b70f621dbfeb2a938545eea4fdca74ab7ffdec",
+    "capturedAt": "2026-12-20T13:35:28.079Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 28,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep6-0.jpg",
+        "sha256": "fa69d6d17f86d478bfafa54e178f8dd9f507f58d31489ceb16717783cad027a8",
+        "caption": "Enable Mobile in Desktop settings."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep6-7.jpg",
+        "sha256": "643a6787c7a87e25a87c7b242eba4e5f6a0984366c7eb080da3fe8f53c8fbf17",
+        "caption": "Choose Pair web companion."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep6-14.jpg",
+        "sha256": "712bbbba1af89efdb49575091d6aa7d65793ae0c2cf5da49d4206d91d3921baa",
+        "caption": "Scan the desktop QR with the phone."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep6-21.jpg",
+        "sha256": "70ab023bbc118300978bb34e2451e0b9c03a36b9756947eca14a4c18dd17393f",
+        "caption": "Scan the phone QR with Desktop and check pairing there."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep7.html",
+    "sha256": "cd93a46d2e1335301b599b6c833d5795e01d152bb117d4721da4e65bb2588ea5",
+    "capturedAt": "2026-12-20T13:35:28.409Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 28,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep7-0.jpg",
+        "sha256": "014a81756ba3a329d0c3cb5777821a840c7fb8b6fc09608d0ffdaee038662cb0",
+        "caption": "Open the delivered pull request."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep7-7.jpg",
+        "sha256": "d71db0cdf53d2965f5ad9a977b51f91878518e61faabd42821339dc6023fb4de",
+        "caption": "Request a correction on the same branch."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep7-14.jpg",
+        "sha256": "3fbe1c43bc129aee71ea339f0c80e546bf463f33b8801e9753f81e8b006a52a4",
+        "caption": "Check the updated diff and required checks."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep7-21.jpg",
+        "sha256": "a2286e95b28740373a2e3b819575f0b12a56e8839e1f455e6b4241a1a2e8c357",
+        "caption": "When ready, merge it yourself."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep8.html",
+    "sha256": "d482070bd54310c9478cdc3f79a6e782c3128ac85bbd14a77b6566672625a4ed",
+    "capturedAt": "2026-12-20T13:35:28.741Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 28,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep8-0.jpg",
+        "sha256": "2a2098d9a636f24975e2035f975f7a413fcd919f48f034ebcf5c06cdfcacfea9",
+        "caption": "Choose a provider and open its usage ring."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep8-7.jpg",
+        "sha256": "e1cedf49bf011ab09a10e7c8b7ba69dc8a38c7c1ab2e0ab9bddd591f93a4ad58",
+        "caption": "Check the reset time for each window."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep8-14.jpg",
+        "sha256": "628ef225fccabf0d5d4002c5b22181b9f80bf6328e2867da33839fc545394720",
+        "caption": "At a usage limit, the supervisor waits and resumes."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep8-21.jpg",
+        "sha256": "b3d2664c6e067494a99e11500a63700482895c2f079999d664db0d7a1fe8415d",
+        "caption": "If a rule stops work, inspect the reason and take it up live."
+      }
+    ]
+  },
+  {
+    "file": "public/videos/specrails-ep9.html",
+    "sha256": "963c8ed1e1bc9db8d1e13087b166c168b9d9bce33802f56cd9288c3eece65960",
+    "capturedAt": "2026-12-20T13:35:29.071Z",
+    "tag": "v4.0.0",
+    "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+    "duration": 28,
+    "frames": [
+      {
+        "second": 0,
+        "image": "docs/auditoria/desktop4/ep9-0.jpg",
+        "sha256": "e06cde9bc6461b95091509cc432a8fdbff8fc61a7fd34bd5ff633c9b5cc001c3",
+        "caption": "Launch independent Specs on separate rails."
+      },
+      {
+        "second": 7,
+        "image": "docs/auditoria/desktop4/ep9-7.jpg",
+        "sha256": "cf8158319c1e178545ba8ce08ae94765da3a01dbda68f783e408c3b3921554fd",
+        "caption": "For dependent work, save the Specs and order them in a chain."
+      },
+      {
+        "second": 14,
+        "image": "docs/auditoria/desktop4/ep9-14.jpg",
+        "sha256": "ee66b4cda7332ed5f8ffa68c04fdb6284cd9b6ef18ed1d8f10627327757131df",
+        "caption": "Launch the chain to build one Spec at a time."
+      },
+      {
+        "second": 21,
+        "image": "docs/auditoria/desktop4/ep9-21.jpg",
+        "sha256": "2d11ec193a1c8b79ea9f99604ae716388feae32d055ff370eeddde81db188257",
+        "caption": "Review one pull request for the shared branch."
+      }
+    ]
+  }
+]

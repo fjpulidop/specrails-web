@@ -1,6 +1,8 @@
-# Product recordings
+# Archived recordings · October 2026
 
-These are recordings of Desktop's current React UI with the **Specrails** theme, not animated mockups. The capture sets both the saved theme and the HTML boot theme and waits for it before recording. Fetch and
+Historical instructions for web 1.23 only. The public episodes now use `node scripts/episodes.mjs`. The legacy capture writes to .cache/recordings, outside the published site.
+
+These are recordings of Desktop’s October React UI with the **Specrails** theme, not animated mockups. The capture sets both the saved theme and the HTML boot theme and waits for it before recording. Fetch and
 WebSocket fixtures contain sample projects/messages/usage only. The native
 Tauri bridge is simulated for titlebar and footer rendering; the recording does
 not demonstrate OS sleep prevention or a real agent execution. Companion images
@@ -19,7 +21,7 @@ From this repository, with Desktop installed alongside it:
 4. Inspect each clip and poster. Update all localized transcripts, durations and
    `RECORDING_ASSET_VERSION` in `src/lib/recording-copy.ts` when changing the interaction script.
 
-`public/product/recordings.json` records the theme, Desktop revision and sample-data
+`docs/auditoria/1.23/product/recordings.json` records the theme, Desktop revision and sample-data
 provenance. The Companion app is published by its own repository;
 <https://specrails.dev/companion-app/build-info.json> says which build is live.
 

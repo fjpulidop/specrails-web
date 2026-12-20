@@ -24,7 +24,8 @@
     "prebuild": "npm run docs:check && npm run test:product-assets",
     "prebuild:dev": "npm run docs:check",
     "check:types": "tsc -p tsconfig.app.json --noEmit",
-    "test:product-assets": "node --test scripts/product-assets.test.mjs"
+    "test:episodes": "node --test scripts/episodes.test.mjs",
+    "test:product-assets": "node --test scripts/product-assets.test.mjs && node scripts/episodes.mjs --check"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

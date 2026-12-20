@@ -3,10 +3,11 @@ import { ChevronLeft, ChevronRight, Clock, Maximize2, Play, RotateCcw, X } from 
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
-import SpecrailsLogo from "@/components/SpecrailsLogo";
+import { icons } from "@/lib/episode-icons";
+import series from "@/lib/episodes.json";
 import { useSeo } from "@/hooks/useSeo";
 import { useI18n } from "@/lib/i18n";
-import { FEATURED_EPISODE, VIDEOS, VIDEOS_COPY, episodeLabel, type VideoEntry, type VideoId } from "@/lib/videos-copy";
+import { FEATURED_EPISODE, VIDEOS, VIDEOS_COPY, videoTime, episodeLabel, type VideoEntry, type VideoId } from "@/lib/videos-copy";
 import { cn } from "@/lib/utils";
 
 /** Message an embedded episode (`?embed=1`) posts to this page when it ends. */
@@ -18,13 +19,15 @@ const AVAILABLE = VIDEOS.filter((v) => v.src);
 /** The episode shown first: the featured one, else the latest that can be played. */
 const FEATURED = AVAILABLE.find((v) => v.episode === FEATURED_EPISODE) ?? AVAILABLE[AVAILABLE.length - 1] ?? VIDEOS[0];
 
-/* A poster drawn with the brand mark; the featured one animates its arrow. */
+/* Show the same sequence as the player before loading the iframe. */
 function EpisodePoster({ entry, featured }: { entry: VideoEntry; featured?: boolean }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-surface-0">
       <div className="hero-glow absolute inset-0 opacity-90" aria-hidden="true" />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-        <SpecrailsLogo height={featured ? 48 : 28} animated={featured} />
+      <div className={cn("absolute inset-0 flex flex-col items-center justify-center gap-3", featured && "bottom-[32%]")}>
+        <div className="flex items-center gap-3 text-brand-cyan" aria-hidden="true">
+          {icons[entry.episode].map((Icon, i) => <Icon key={i} className={featured ? "h-7 w-7 sm:h-12 sm:w-12" : "h-6 w-6"} />)}
+        </div>
         <span className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
           EP.{String(entry.episode).padStart(2, "0")}
         </span>
@@ -72,6 +75,7 @@ export default function VideosPage() {
   const primaryActionRef = useRef<HTMLButtonElement>(null);
 
   const selected = VIDEOS.find((v) => v.id === selectedId) ?? FEATURED;
+  const locale = series.locales[languageId];
   const sc = c.videos[selected.id];
   const playerSrc = selected.src ? `${selected.src}?lang=${languageId}` : undefined;
   const availIndex = AVAILABLE.findIndex((v) => v.id === selected.id);
@@ -86,10 +90,20 @@ export default function VideosPage() {
     setEnded(false);
     setCountdown(null);
     setReplayKey((k) => k + 1);
-    sectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    sectionRef.current?.scrollIntoView?.({ behavior: "instant", block: "start" });
   }, []);
 
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setExpanded(false); };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [expanded]);
+
   const closePlayer = () => {
+    setExpanded(false);
+    if (document.fullscreenElement === playerRef.current) void document.exitFullscreen();
     setPlaying(false);
     setEnded(false);
     setCountdown(null);
@@ -108,10 +122,11 @@ export default function VideosPage() {
     if (!el) return;
     try {
       const request = el.requestFullscreen ?? el.webkitRequestFullscreen;
-      const result = request?.call(el);
-      if (result && typeof (result as Promise<void>).catch === "function") (result as Promise<void>).catch(() => {});
+      if (!request) return setExpanded(true);
+      const result = request.call(el);
+      if (result && typeof (result as Promise<void>).catch === "function") (result as Promise<void>).catch(() => setExpanded(true));
     } catch {
-      /* fullscreen refused (iframe policy, old browser): the inline player keeps working */
+      setExpanded(true);
     }
   };
 
@@ -163,7 +178,7 @@ export default function VideosPage() {
         <section ref={sectionRef} aria-labelledby="featured-title" className="mt-12 scroll-mt-28">
           <div
             ref={playerRef}
-            className="relative aspect-video overflow-hidden rounded-frame border border-border/70 bg-surface-1 shadow-glow-brand"
+            className={expanded ? "fixed inset-0 z-[100] bg-background" : "relative aspect-video overflow-hidden rounded-frame border border-border/70 bg-surface-1 shadow-glow-brand"}
           >
             {playing && playerSrc ? (
               <>
@@ -177,7 +192,7 @@ export default function VideosPage() {
                 />
                 <button
                   type="button"
-                  onClick={closePlayer}
+                  onClick={expanded ? () => setExpanded(false) : closePlayer}
                   aria-label={c.close}
                   className="absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-background/80 text-muted-foreground backdrop-blur hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -294,6 +309,18 @@ export default function VideosPage() {
               </p>
               <h2 id="featured-title" className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{sc.title}</h2>
               <p className="mt-2 text-muted-foreground">{sc.summary}</p>
+              <p className="mt-3 text-xs text-muted-foreground">{locale.guide} · Desktop {series.version} · <time dateTime={series.date}>{series.date}</time></p>
+              <details key={selected.id} className="mt-4">
+                <summary className="cursor-pointer text-brand-cyan">{locale.transcript}</summary>
+                <ol className="mt-3 space-y-2">
+                  {locale.episodes[selected.id].steps.map((step, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="font-mono text-muted-foreground">{videoTime(i * series.seconds)}</span>
+                      <span>{step}<code className="block text-xs text-muted-foreground">{series.examples[selected.id][i]}</code></span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
             </div>
             {playerSrc && (
               <button

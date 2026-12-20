@@ -27,14 +27,19 @@ describe("Published product assets", () => {
       }
     }
   });
-  it("includes both formats and a poster for every current recording", () => {
-    const manifest = JSON.parse(read("product/recordings.json").toString());
+  it("preserves both archived formats and a labelled poster for each retired recording", () => {
+    const manifest = JSON.parse(readFileSync("docs/auditoria/1.23/product/recordings.json").toString());
     assert.equal(manifest.sampleData, true);
     assert.equal(manifest.theme, "specrails");
     assert.match(manifest.desktopCommit, /^[a-f0-9]{40}$/);
     for (const clip of RECORDINGS) {
       assert.ok(manifest.recordings.find((item) => item.file === clip.file));
-      for (const extension of ["mp4", "webm", "png"]) assert.ok(read(`product/${clip.file}.${extension}`).length > 10_000);
+      assert.ok(read(`product/${clip.file}.png`).length > 10_000);
+      for (const extension of ["mp4", "webm"]) {
+        const name = `product/${clip.file}.${extension}`;
+        assert.ok(readFileSync("docs/auditoria/1.23/" + name).length > 10_000);
+        assert.equal(existsSync("public/" + name), false);
+      }
     }
   });
 });

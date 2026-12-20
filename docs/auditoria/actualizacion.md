@@ -31,3 +31,29 @@ En / y /companion el teléfono indica que los datos son ficticios, también al c
 Se retiran las cuatro capturas de Hub y los duplicados dashboard y loops. Los cuatro pósteres de archivo conservan el fotograma de su grabación con un aviso de versión anterior. Las siete imágenes de Companion proceden del simulador web. Con la web local en marcha se regeneran mediante `node scripts/capture-previews.mjs http://localhost:5187` con Chromium y cwebp. La prueba `node --test scripts/public-tours.test.mjs` arranca y cierra su propia instancia de Vite.
 
 La prueba necesita conexión para abrir la PWA publicada desde /companion. Comprueba el aviso previo y la negativa a crear una PR en modo Demo sin emparejar ningún equipo. Las once respuestas de imagen se cotejan con [las huellas de las vistas previas](preview-sha256.txt). Antes de renovar las huellas, comprobar los avisos de archivo en los pósteres y de simulación en el teléfono, el estado del supervisor y la remisión a Desktop para recuperar trabajo.
+
+## Vídeos · edición del 20 de diciembre de 2026
+
+La edición de /learn usa diagramas animados con ejemplos ficticios. El [registro de los diez episodios](desktop4/episodes.json) guarda por HTML la revisión de referencia de Desktop 4.0.0, la hora UTC de captura, la huella del HTML y un fotograma por escena. Se capturaron en Chromium a 960 × 540 en inglés. Cada guía ofrece textos en ocho idiomas. Las animaciones no prueban una conexión con Jira, un emparejamiento real ni una ejecución de agente.
+
+| Material de 1.23 | Destino y fuente de contraste en la guía |
+| --- | --- |
+| Mission Control | MP4 y WebM retirados. La selección de proveedor y el anillo de uso pasan a ep8, integrations/1. |
+| Tablero | Ambos formatos retirados. Panel, estado y criterios en ep3 y ep5, specs/2. |
+| Editor de loops | Ambos formatos retirados. ep3 explica pruebas, verificación y revisión independiente, building/3. |
+| ep0 y ep2 | Aclaración, guardado y modo de construcción, missions/2 y building/1. |
+| ep1 | Clonación o repositorio vacío y misión, getting-started/4. |
+| ep4 y ep5 | Conexión y diagnóstico MCP, mapeo de Jira, integrations/5 y 3. |
+| ep6 | Doble QR, integrations/4. Sin acciones remotas de entrega. |
+| ep7 y ep8 | Revisión de cambios, fusión humana, espera y parada, building/3 y 1. |
+| ep9 | Trabajo independiente y cadena con una PR, building/4. |
+
+Los originales y el manifiesto con fecha y revisión de octubre están en [1.23](1.23/). Solo las imágenes rotuladas de archivo permanecen en public/product. La portada no monta reproductores históricos.
+
+Los diez guiones por idioma están en src/lib/episodes.json. Las escenas duran siete segundos. ep0 y ep2 incluyen seis para cubrir la aceptación de criterios, las preguntas y la revisión del Intent. Los demás incluyen cuatro. La música opcional original se detiene al terminar el diagrama. Para actualizar la serie, editar los guiones, los iconos en src/lib/episode-icons.js o la plantilla scripts/episode.html y ejecutar `node scripts/episodes.mjs`. Comprobar la sincronización con `node scripts/episodes.mjs --check` y la reproducción con `node --test scripts/episodes.test.mjs` en Chromium de Playwright. La prueba móvil usa emulación táctil.
+
+### Procedencia de los controles
+
+El [manifiesto de Desktop](desktop4/capture.json) identifica la etiqueta v4.0.0, su commit y las huellas WebP. En ep8 se abre el selector a los 0 s, se ven los anillos a los 3,5 s y el consumo desplegado a los 7 s. El selector aplica el filtro de proveedores públicos del cliente y muestra también un modelo local. En ep5 se ven el criterio a los 14 s y el panel guardado completo a los 21 s. Pulsar sobre el fotograma lo amplía y pausa la animación.
+
+Son capturas de AgentRuntimeSelector, SubscriptionUsageFooter y SpecPanel en inglés, montados de forma aislada con el tema Specrails y datos de muestra. Se sustituyen los hooks de datos y el contenedor nativo. Los componentes proceden de la etiqueta, sin editar su presentación. Para repetir la captura con Chromium, cwebp y las dependencias del cliente instaladas, ejecutar desde la web `node scripts/recordings/desktop4.mjs /ruta/a/specrails-desktop`. A continuación regenerar los HTML y capturar la edición con `node scripts/recordings/episodes.mjs` en la fecha UTC indicada en episodes.json. Comprobar los cambios de imágenes y huellas antes de publicar.

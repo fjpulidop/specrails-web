@@ -1,0 +1,67 @@
+{
+  "tag": "v4.0.0",
+  "revision": "f34680fa6432ddf9eb48303b949bcca65bcd0a50",
+  "sampleData": true,
+  "frames": {
+    "providers": {
+      "file": "docs/auditoria/desktop4/providers.webp",
+      "sha256": "4f2b495f3fbe532ce689101bef656e48d2ef033e705edb587b0632aee28b300b",
+      "text": "Provider\nClaude Code\nCodex\nLocal",
+      "capturedAt": "2026-12-20T13:34:59.168Z"
+    },
+    "rings": {
+      "file": "docs/auditoria/desktop4/rings.webp",
+      "sha256": "9c6b53801112619ef37f0df0a6c4b85430203c23173f210bdd7061d618537842",
+      "text": "Sonnet\nHigh",
+      "capturedAt": "2026-12-20T13:34:59.738Z"
+    },
+    "usage": {
+      "file": "docs/auditoria/desktop4/usage.webp",
+      "sha256": "c8efd1ce42f6895a2cb236adf19551b950a10e9b0f065bc7533a943389412434",
+      "text": "Subscription usage\n\nAccounts signed in on this computer\n\nClaude\n\nUpdated this minute\n\n5 hours\n85%\n\nResets in 1h\n\nCodex\n\nUpdated this minute\n\n5 hours\n28%\n\nResets in 1h",
+      "capturedAt": "2026-12-20T13:35:00.354Z",
+      "readings": [
+        {
+          "label": "85%",
+          "x": 0.8376953125,
+          "y": 0.2787456445993031,
+          "w": 0.0779296875,
+          "h": 0.04529616724738676
+        },
+        {
+          "label": "Resets in 1h",
+          "x": 0.084375,
+          "y": 0.3902439024390244,
+          "w": 0.2015625,
+          "h": 0.04529616724738676
+        },
+        {
+          "label": "28%",
+          "x": 0.8376953125,
+          "y": 0.7212543554006968,
+          "w": 0.0779296875,
+          "h": 0.04529616724738676
+        },
+        {
+          "label": "Resets in 1h",
+          "x": 0.084375,
+          "y": 0.8327526132404182,
+          "w": 0.2015625,
+          "h": 0.04529616724738676
+        }
+      ]
+    },
+    "board": {
+      "file": "docs/auditoria/desktop4/board.webp",
+      "sha256": "e3f82845115f9ce5275dbe02b838b97f553fce691eacaf4861b18fb19bb625bc",
+      "text": "SHOP-12\n\n#12\nSaved\n\nOpen its conversation\nProblem\n2 × €19\nOutcome\n1 × €19\nCriteria\nC1\n\n1 × €19\n\nAdd a criterion\nRules and limit\nLimit: 4h of work. No limit on spend.\nThe machine: strict.\nKeep the bar: tests are never removed or relaxed to pass.\nWhat only a person has: it stops and says so.\nNo progress: a warning at 3 repeats, a stop at 6.\nFailure of Specrails: 1 retry, then it stops.\n\nSaved. Build it with the agent, or let the agent build it alone.\n\nLaunch on a rail…\nBuild it live",
+      "capturedAt": "2026-12-20T13:35:01.231Z"
+    },
+    "criteria": {
+      "file": "docs/auditoria/desktop4/criteria.webp",
+      "sha256": "7111e91db6612585afa5dc533334e50d16872a92f536c02d2b1736a83e522114",
+      "text": "Criteria\nC1\n\n1 × €19\n\nAdd a criterion",
+      "capturedAt": "2026-12-20T13:35:01.798Z"
+    }
+  }
+}

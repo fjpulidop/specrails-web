@@ -3,8 +3,9 @@ import { chromium } from '@playwright/test'
 import { mkdirSync, copyFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
-const out = path.resolve('public/product')
-const raw = path.resolve(process.env.TMPDIR ?? '/tmp','specrails-recordings')
+const out = path.resolve('.cache/recordings')
+mkdirSync(out,{recursive:true})
+const raw = path.join(out,'raw')
 mkdirSync(raw,{recursive:true})
 const browser = await chromium.launch({headless:true})
 const records = []

@@ -1,0 +1,927 @@
+{
+  "version": "4.0.0",
+  "date": "2026-12-20",
+  "seconds": 7,
+  "locales": {
+    "en": {
+      "transcript": "Transcript",
+      "pause": "Pause",
+      "guide": "Animated guide",
+      "seek": "Seek",
+      "play": "Play episode",
+      "episodes": {
+        "ep0": {
+          "title": "From bug to delivery",
+          "steps": [
+            "Report a checkout that charges twice.",
+            "Clarify the expected result.",
+            "Accept all pending criteria. Answer open questions or delegate them.",
+            "Complete the fresh reader review and resolve its marks before choosing Save as Spec.",
+            "Build live or launch on a rail.",
+            "After independent review, approve delivery if working live."
+          ]
+        },
+        "ep1": {
+          "title": "Add a project",
+          "steps": [
+            "Choose Add project in the sidebar.",
+            "For existing code, confirm the repository and destination before cloning.",
+            "For a new project, choose a name and location.",
+            "Create the empty repository and describe your idea in the mission."
+          ]
+        },
+        "ep2": {
+          "title": "Agree on the Intent",
+          "steps": [
+            "Ask to make search faster.",
+            "Clarify whether typing or loading results is slow.",
+            "Edit the criterion.",
+            "Accept all pending criteria. Answer open questions or delegate them.",
+            "Complete the fresh reader review and resolve its marks before choosing Save as Spec.",
+            "Choose live work or a rail on the saved Spec."
+          ]
+        },
+        "ep3": {
+          "title": "Verify a Spec",
+          "steps": [
+            "Open the Spec panel above the message box.",
+            "Check the proof for each criterion.",
+            "Run the project checks on the latest changes.",
+            "Resolve blocking findings from independent review before delivery."
+          ]
+        },
+        "ep4": {
+          "title": "Connect over MCP",
+          "steps": [
+            "Open Settings → MCP.",
+            "Choose Connect for Claude Code or Codex.",
+            "Start a new client session.",
+            "Diagnose connection issues with specrails-desktop mcp doctor."
+          ]
+        },
+        "ep5": {
+          "title": "From Jira to the board",
+          "steps": [
+            "In Plugins, install Jira for the project.",
+            "Connect your account and map issue statuses.",
+            "Open the synced Spec and check its criteria and status.",
+            "Choose Build it live or Launch on a rail."
+          ]
+        },
+        "ep6": {
+          "title": "Pair Companion",
+          "steps": [
+            "Enable Mobile in Desktop settings.",
+            "Choose Pair web companion.",
+            "Scan the desktop QR with the phone.",
+            "Scan the phone QR with Desktop and check pairing there."
+          ]
+        },
+        "ep7": {
+          "title": "Review and merge",
+          "steps": [
+            "Open the delivered pull request.",
+            "Request a correction on the same branch.",
+            "Check the updated diff and required checks.",
+            "When ready, merge it yourself."
+          ]
+        },
+        "ep8": {
+          "title": "Usage and recovery",
+          "steps": [
+            "Choose a provider and open its usage ring.",
+            "Check the reset time for each window.",
+            "At a usage limit, the supervisor waits and resumes.",
+            "If a rule stops work, inspect the reason and take it up live."
+          ]
+        },
+        "ep9": {
+          "title": "Parallel or in sequence",
+          "steps": [
+            "Launch independent Specs on separate rails.",
+            "For dependent work, save the Specs and order them in a chain.",
+            "Launch the chain to build one Spec at a time.",
+            "Review one pull request for the shared branch."
+          ]
+        }
+      },
+      "fullscreen": "Full screen",
+      "music": "Music"
+    },
+    "es": {
+      "transcript": "Transcripción",
+      "pause": "Pausar",
+      "guide": "Guía animada",
+      "seek": "Buscar en el vídeo",
+      "play": "Reproducir episodio",
+      "episodes": {
+        "ep0": {
+          "title": "De un error a la entrega",
+          "steps": [
+            "Describe un cobro duplicado al pagar.",
+            "Aclara el resultado esperado.",
+            "Acepta los criterios pendientes y responde o delega las preguntas abiertas.",
+            "Completa la revisión del lector nuevo y resuelve sus marcas antes de pulsar Guardar como Spec.",
+            "Construye en directo o lanza en un raíl.",
+            "Tras la revisión independiente, aprueba la entrega si trabajas en directo."
+          ]
+        },
+        "ep1": {
+          "title": "Añade un proyecto",
+          "steps": [
+            "Elige Añadir proyecto en la barra lateral.",
+            "Si ya hay código, confirma el repositorio y el destino antes de clonar.",
+            "Para un proyecto nuevo, indica el nombre y la ubicación.",
+            "Crea el repositorio vacío y describe tu idea en la misión."
+          ]
+        },
+        "ep2": {
+          "title": "Acuerda el Intent",
+          "steps": [
+            "Pide una búsqueda más rápida.",
+            "Aclara si tarda al escribir o al cargar resultados.",
+            "Edita el criterio.",
+            "Acepta los criterios pendientes y responde o delega las preguntas abiertas.",
+            "Completa la revisión del lector nuevo y resuelve sus marcas antes de pulsar Guardar como Spec.",
+            "En la Spec guardada, elige directo o raíl."
+          ]
+        },
+        "ep3": {
+          "title": "Verifica una Spec",
+          "steps": [
+            "Abre el panel de la Spec sobre el cuadro de mensaje.",
+            "Comprueba la prueba de cada criterio.",
+            "Ejecuta las verificaciones del proyecto sobre los últimos cambios.",
+            "Resuelve los bloqueos de la revisión independiente antes de entregar."
+          ]
+        },
+        "ep4": {
+          "title": "Conecta por MCP",
+          "steps": [
+            "Abre Ajustes → MCP.",
+            "Pulsa Conectar junto a Claude Code o Codex.",
+            "Inicia una sesión nueva del cliente.",
+            "Diagnostica la conexión con specrails-desktop mcp doctor."
+          ]
+        },
+        "ep5": {
+          "title": "De Jira al tablero",
+          "steps": [
+            "Instala Jira para el proyecto desde Plugins.",
+            "Conecta tu cuenta y asigna los estados de las incidencias.",
+            "Abre la Spec sincronizada y revisa sus criterios y estado.",
+            "Elige construir en directo o lanzar en un raíl."
+          ]
+        },
+        "ep6": {
+          "title": "Empareja Companion",
+          "steps": [
+            "Activa el acceso móvil en los ajustes de Desktop.",
+            "Elige Emparejar Companion web.",
+            "Escanea el QR de Desktop con el móvil.",
+            "Escanea el QR del móvil con Desktop y comprueba allí el enlace."
+          ]
+        },
+        "ep7": {
+          "title": "Revisa y fusiona",
+          "steps": [
+            "Abre la solicitud de cambios entregada.",
+            "Pide una corrección en la misma rama.",
+            "Revisa los cambios y las comprobaciones obligatorias.",
+            "Cuando esté lista, confirma tú la fusión."
+          ]
+        },
+        "ep8": {
+          "title": "Cuota y recuperación",
+          "steps": [
+            "Elige un proveedor y abre su anillo de uso.",
+            "Consulta cuándo se reinicia cada ventana.",
+            "Al agotar la cuota, el supervisor espera y reanuda el trabajo.",
+            "Si una regla lo detiene, lee el motivo y retómalo en directo."
+          ]
+        },
+        "ep9": {
+          "title": "En paralelo o en cadena",
+          "steps": [
+            "Lanza Specs independientes en raíles separados.",
+            "Si hay dependencias, guarda las Specs y ordénalas en una cadena.",
+            "Lanza la cadena para construirlas de una en una.",
+            "Revisa una sola solicitud de cambios para la rama común."
+          ]
+        }
+      },
+      "fullscreen": "Pantalla completa",
+      "music": "Música"
+    },
+    "fr": {
+      "transcript": "Transcription",
+      "pause": "Pause",
+      "guide": "Guide animé",
+      "seek": "Position",
+      "play": "Lire l’épisode",
+      "episodes": {
+        "ep0": {
+          "title": "Du bug à la livraison",
+          "steps": [
+            "Signalez un double débit lors du paiement.",
+            "Précisez le résultat attendu.",
+            "Acceptez les critères en attente et répondez aux questions ou déléguez-les.",
+            "Terminez la relecture indépendante et traitez ses remarques avant d’enregistrer comme Spec.",
+            "Travaillez en direct ou lancez sur un rail.",
+            "Après la revue indépendante, approuvez la livraison en mode direct."
+          ]
+        },
+        "ep1": {
+          "title": "Ajouter un projet",
+          "steps": [
+            "Choisissez Ajouter un projet dans la barre latérale.",
+            "Pour le code existant, confirmez le dépôt et la destination avant de cloner.",
+            "Pour un nouveau projet, indiquez le nom et le dossier.",
+            "Créez le dépôt vide et décrivez votre idée dans la mission."
+          ]
+        },
+        "ep2": {
+          "title": "Préciser l’Intent",
+          "steps": [
+            "Demandez une recherche plus rapide.",
+            "Précisez si le délai vient de la saisie ou des résultats.",
+            "Modifiez le critère.",
+            "Acceptez les critères en attente et répondez aux questions ou déléguez-les.",
+            "Terminez la relecture indépendante et traitez ses remarques avant d’enregistrer comme Spec.",
+            "Sur la Spec enregistrée, choisissez le direct ou un rail."
+          ]
+        },
+        "ep3": {
+          "title": "Vérifier une Spec",
+          "steps": [
+            "Ouvrez le panneau de la Spec au-dessus du champ de saisie.",
+            "Vérifiez la preuve de chaque critère.",
+            "Lancez les contrôles du projet sur les dernières modifications.",
+            "Levez les blocages de la revue indépendante avant la livraison."
+          ]
+        },
+        "ep4": {
+          "title": "Connexion MCP",
+          "steps": [
+            "Ouvrez Paramètres → MCP.",
+            "Choisissez Connecter pour Claude Code ou Codex.",
+            "Ouvrez une nouvelle session du client.",
+            "Testez la connexion avec specrails-desktop mcp doctor."
+          ]
+        },
+        "ep5": {
+          "title": "De Jira au tableau",
+          "steps": [
+            "Dans Plugins, installez Jira pour le projet.",
+            "Connectez votre compte et associez les statuts des tickets.",
+            "Ouvrez la Spec synchronisée et vérifiez ses critères et son statut.",
+            "Choisissez le direct ou un rail."
+          ]
+        },
+        "ep6": {
+          "title": "Associer Companion",
+          "steps": [
+            "Activez l’accès mobile dans les paramètres de Desktop.",
+            "Choisissez d’associer Companion web.",
+            "Scannez le QR de Desktop avec le téléphone.",
+            "Scannez le QR du téléphone avec Desktop et vérifiez l’association."
+          ]
+        },
+        "ep7": {
+          "title": "Revue et fusion",
+          "steps": [
+            "Ouvrez la pull request livrée.",
+            "Demandez une correction sur la même branche.",
+            "Examinez les changements et les contrôles requis.",
+            "Quand tout est prêt, confirmez la fusion."
+          ]
+        },
+        "ep8": {
+          "title": "Quota et reprise",
+          "steps": [
+            "Sélectionnez un fournisseur et ouvrez son anneau d’utilisation.",
+            "Consultez les heures de réinitialisation.",
+            "Au quota atteint, le superviseur attend puis reprend.",
+            "Si une règle arrête le travail, lisez la raison et reprenez en direct."
+          ]
+        },
+        "ep9": {
+          "title": "En parallèle ou en chaîne",
+          "steps": [
+            "Lancez les Specs indépendantes sur des rails distincts.",
+            "En cas de dépendance, enregistrez et ordonnez les Specs dans une chaîne.",
+            "Lancez la chaîne pour les réaliser une par une.",
+            "Examinez une seule pull request pour la branche commune."
+          ]
+        }
+      },
+      "fullscreen": "Plein écran",
+      "music": "Musique"
+    },
+    "de": {
+      "transcript": "Transkript",
+      "pause": "Pause",
+      "guide": "Animierte Anleitung",
+      "seek": "Position",
+      "play": "Episode abspielen",
+      "episodes": {
+        "ep0": {
+          "title": "Vom Fehler zur Lieferung",
+          "steps": [
+            "Melde eine doppelte Abbuchung beim Bezahlen.",
+            "Kläre das erwartete Ergebnis.",
+            "Akzeptiere offene Kriterien und beantworte oder delegiere offene Fragen.",
+            "Schließe die Zweitlesung ab und kläre die Hinweise vor dem Speichern als Spec.",
+            "Arbeite live oder starte auf einem Rail.",
+            "Gib nach unabhängiger Prüfung im Live-Modus die Lieferung frei."
+          ]
+        },
+        "ep1": {
+          "title": "Projekt hinzufügen",
+          "steps": [
+            "Wähle Projekt hinzufügen in der Seitenleiste.",
+            "Bestätige vor dem Klonen Repository und Ziel.",
+            "Wähle für ein neues Projekt Namen und Speicherort.",
+            "Erstelle das leere Repository und beschreibe deine Idee in der Mission."
+          ]
+        },
+        "ep2": {
+          "title": "Intent klären",
+          "steps": [
+            "Bitte um eine schnellere Suche.",
+            "Kläre, ob die Eingabe oder die Ergebnisse langsam sind.",
+            "Bearbeite das Kriterium.",
+            "Akzeptiere offene Kriterien und beantworte oder delegiere offene Fragen.",
+            "Schließe die Zweitlesung ab und kläre die Hinweise vor dem Speichern als Spec.",
+            "Wähle bei der gespeicherten Spec Live-Modus oder Rail."
+          ]
+        },
+        "ep3": {
+          "title": "Spec prüfen",
+          "steps": [
+            "Öffne das Spec-Panel über dem Eingabefeld.",
+            "Prüfe den Nachweis für jedes Kriterium.",
+            "Starte die Projektprüfungen für den aktuellen Stand.",
+            "Behebe Blockaden aus der unabhängigen Prüfung vor der Lieferung."
+          ]
+        },
+        "ep4": {
+          "title": "MCP verbinden",
+          "steps": [
+            "Öffne Einstellungen → MCP.",
+            "Wähle Verbinden für Claude Code oder Codex.",
+            "Starte eine neue Sitzung im Client.",
+            "Prüfe die Verbindung mit specrails-desktop mcp doctor."
+          ]
+        },
+        "ep5": {
+          "title": "Von Jira zum Board",
+          "steps": [
+            "Installiere Jira für das Projekt unter Plugins.",
+            "Verbinde dein Konto und ordne die Ticketstatus zu.",
+            "Öffne die synchronisierte Spec und prüfe Kriterien und Status.",
+            "Wähle Live-Modus oder starte auf einem Rail."
+          ]
+        },
+        "ep6": {
+          "title": "Companion koppeln",
+          "steps": [
+            "Aktiviere den mobilen Zugriff in Desktop.",
+            "Wähle die Kopplung mit dem Web-Companion.",
+            "Scanne den Desktop-QR-Code mit dem Handy.",
+            "Scanne den Handy-QR-Code mit Desktop und prüfe die Kopplung."
+          ]
+        },
+        "ep7": {
+          "title": "Prüfen und zusammenführen",
+          "steps": [
+            "Öffne den gelieferten Pull Request.",
+            "Bitte um eine Korrektur im selben Branch.",
+            "Prüfe die Änderungen und erforderlichen Checks.",
+            "Bestätige den Merge, sobald alles bereit ist."
+          ]
+        },
+        "ep8": {
+          "title": "Kontingent und Fortsetzung",
+          "steps": [
+            "Wähle einen Anbieter und öffne seinen Nutzungsring.",
+            "Prüfe die Rücksetzzeiten der Zeitfenster.",
+            "Bei erreichtem Kontingent wartet der Supervisor und fährt dann fort.",
+            "Stoppt eine Regel die Arbeit, prüfe den Grund und arbeite live weiter."
+          ]
+        },
+        "ep9": {
+          "title": "Parallel oder als Kette",
+          "steps": [
+            "Starte unabhängige Specs auf getrennten Rails.",
+            "Speichere abhängige Specs und ordne sie in einer Kette an.",
+            "Starte die Kette, um sie nacheinander zu bearbeiten.",
+            "Prüfe einen Pull Request für den gemeinsamen Branch."
+          ]
+        }
+      },
+      "fullscreen": "Vollbild",
+      "music": "Musik"
+    },
+    "pt": {
+      "transcript": "Transcrição",
+      "pause": "Pausar",
+      "guide": "Guia animado",
+      "seek": "Posição",
+      "play": "Reproduzir episódio",
+      "episodes": {
+        "ep0": {
+          "title": "Do erro à entrega",
+          "steps": [
+            "Relate uma cobrança em duplicidade no pagamento.",
+            "Esclareça o resultado esperado.",
+            "Aceite os critérios pendentes e responda ou delegue as perguntas abertas.",
+            "Conclua a revisão do novo leitor e resolva as marcações antes de salvar como Spec.",
+            "Trabalhe ao vivo ou inicie em um trilho.",
+            "Após a revisão independente, aprove a entrega se estiver ao vivo."
+          ]
+        },
+        "ep1": {
+          "title": "Adicionar um projeto",
+          "steps": [
+            "Escolha Adicionar projeto na barra lateral.",
+            "Para código existente, confirme o repositório e o destino antes de clonar.",
+            "Para um novo projeto, escolha nome e local.",
+            "Crie o repositório vazio e descreva a ideia na missão."
+          ]
+        },
+        "ep2": {
+          "title": "Definir o Intent",
+          "steps": [
+            "Peça uma busca mais rápida.",
+            "Esclareça se a demora é na digitação ou nos resultados.",
+            "Edite o critério.",
+            "Aceite os critérios pendentes e responda ou delegue as perguntas abertas.",
+            "Conclua a revisão do novo leitor e resolva as marcações antes de salvar como Spec.",
+            "Na Spec salva, escolha trabalhar ao vivo ou em um trilho."
+          ]
+        },
+        "ep3": {
+          "title": "Verificar uma Spec",
+          "steps": [
+            "Abra o painel da Spec acima da caixa de mensagem.",
+            "Confira a prova de cada critério.",
+            "Execute as verificações do projeto nas últimas alterações.",
+            "Resolva os bloqueios da revisão independente antes da entrega."
+          ]
+        },
+        "ep4": {
+          "title": "Conectar via MCP",
+          "steps": [
+            "Abra Configurações → MCP.",
+            "Escolha Conectar para Claude Code ou Codex.",
+            "Inicie uma nova sessão do cliente.",
+            "Verifique a conexão com specrails-desktop mcp doctor."
+          ]
+        },
+        "ep5": {
+          "title": "Do Jira ao quadro",
+          "steps": [
+            "Em Plugins, instale o Jira para o projeto.",
+            "Conecte a conta e mapeie os estados dos tickets.",
+            "Abra a Spec sincronizada e confira critérios e estado.",
+            "Escolha trabalhar ao vivo ou iniciar em um trilho."
+          ]
+        },
+        "ep6": {
+          "title": "Parear o Companion",
+          "steps": [
+            "Ative o acesso móvel nas configurações do Desktop.",
+            "Escolha parear o Companion web.",
+            "Leia o QR do Desktop com o celular.",
+            "Leia o QR do celular com o Desktop e confirme o pareamento."
+          ]
+        },
+        "ep7": {
+          "title": "Revisar e integrar",
+          "steps": [
+            "Abra o pull request entregue.",
+            "Peça uma correção na mesma branch.",
+            "Confira as mudanças e as verificações obrigatórias.",
+            "Quando estiver pronto, confirme a integração."
+          ]
+        },
+        "ep8": {
+          "title": "Cota e retomada",
+          "steps": [
+            "Escolha um provedor e abra seu anel de uso.",
+            "Confira quando cada janela é renovada.",
+            "Ao atingir a cota, o supervisor aguarda e retoma.",
+            "Se uma regra interromper o trabalho, leia o motivo e retome ao vivo."
+          ]
+        },
+        "ep9": {
+          "title": "Em paralelo ou em cadeia",
+          "steps": [
+            "Inicie Specs independentes em trilhos separados.",
+            "Se houver dependências, salve e ordene as Specs em uma cadeia.",
+            "Inicie a cadeia para executar uma por vez.",
+            "Revise um único pull request para a branch compartilhada."
+          ]
+        }
+      },
+      "fullscreen": "Tela cheia",
+      "music": "Música"
+    },
+    "it": {
+      "transcript": "Trascrizione",
+      "pause": "Pausa",
+      "guide": "Guida animata",
+      "seek": "Posizione",
+      "play": "Riproduci episodio",
+      "episodes": {
+        "ep0": {
+          "title": "Dal bug alla consegna",
+          "steps": [
+            "Segnala un doppio addebito al pagamento.",
+            "Chiarisci il risultato atteso.",
+            "Accetta i criteri in sospeso e rispondi alle domande aperte o delegale.",
+            "Completa la rilettura indipendente e risolvi le segnalazioni prima di salvare come Spec.",
+            "Lavora in diretta o avvia su un binario.",
+            "Dopo la revisione indipendente, approva la consegna se lavori in diretta."
+          ]
+        },
+        "ep1": {
+          "title": "Aggiungi un progetto",
+          "steps": [
+            "Scegli Aggiungi progetto nella barra laterale.",
+            "Per il codice esistente, conferma repository e destinazione prima di clonare.",
+            "Per un nuovo progetto, scegli nome e posizione.",
+            "Crea il repository vuoto e descrivi la tua idea nella missione."
+          ]
+        },
+        "ep2": {
+          "title": "Definisci l’Intent",
+          "steps": [
+            "Chiedi una ricerca più veloce.",
+            "Chiarisci se è lenta la digitazione o il caricamento dei risultati.",
+            "Modifica il criterio.",
+            "Accetta i criteri in sospeso e rispondi alle domande aperte o delegale.",
+            "Completa la rilettura indipendente e risolvi le segnalazioni prima di salvare come Spec.",
+            "Nella Spec salvata scegli la diretta o un binario."
+          ]
+        },
+        "ep3": {
+          "title": "Verifica una Spec",
+          "steps": [
+            "Apri il pannello della Spec sopra la casella di testo.",
+            "Controlla la prova di ogni criterio.",
+            "Esegui le verifiche del progetto sulle ultime modifiche.",
+            "Risolvi i problemi bloccanti della revisione indipendente prima della consegna."
+          ]
+        },
+        "ep4": {
+          "title": "Connessione MCP",
+          "steps": [
+            "Apri Impostazioni → MCP.",
+            "Scegli Connetti per Claude Code o Codex.",
+            "Apri una nuova sessione del client.",
+            "Controlla la connessione con specrails-desktop mcp doctor."
+          ]
+        },
+        "ep5": {
+          "title": "Da Jira alla bacheca",
+          "steps": [
+            "In Plugin, installa Jira per il progetto.",
+            "Collega l’account e associa gli stati dei ticket.",
+            "Apri la Spec sincronizzata e controlla criteri e stato.",
+            "Scegli la diretta o avvia su un binario."
+          ]
+        },
+        "ep6": {
+          "title": "Abbina Companion",
+          "steps": [
+            "Attiva l’accesso mobile nelle impostazioni di Desktop.",
+            "Scegli di abbinare Companion web.",
+            "Scansiona il QR di Desktop con il telefono.",
+            "Scansiona il QR del telefono con Desktop e verifica l’abbinamento."
+          ]
+        },
+        "ep7": {
+          "title": "Revisione e merge",
+          "steps": [
+            "Apri la pull request consegnata.",
+            "Chiedi una correzione sullo stesso ramo.",
+            "Esamina le modifiche e i controlli richiesti.",
+            "Quando è pronta, conferma il merge."
+          ]
+        },
+        "ep8": {
+          "title": "Quota e ripresa",
+          "steps": [
+            "Scegli un provider e apri il suo anello di utilizzo.",
+            "Controlla quando si azzera ogni finestra.",
+            "Al limite di utilizzo, il supervisore attende e riprende.",
+            "Se una regola ferma il lavoro, leggi il motivo e riprendi in diretta."
+          ]
+        },
+        "ep9": {
+          "title": "In parallelo o in catena",
+          "steps": [
+            "Avvia Spec indipendenti su binari separati.",
+            "Se ci sono dipendenze, salva e ordina le Spec in una catena.",
+            "Avvia la catena per realizzarle una alla volta.",
+            "Esamina una sola pull request per il ramo condiviso."
+          ]
+        }
+      },
+      "fullscreen": "Schermo intero",
+      "music": "Musica"
+    },
+    "zh": {
+      "transcript": "文字稿",
+      "pause": "暂停",
+      "guide": "动画指南",
+      "seek": "播放位置",
+      "play": "播放本集",
+      "episodes": {
+        "ep0": {
+          "title": "从故障到交付",
+          "steps": [
+            "报告结账时重复扣款的问题。",
+            "明确预期结果。",
+            "接受所有待确认的条件，回答未决问题或交给智能体。",
+            "完成新读者审查并处理所有标记，再选择保存为 Spec。",
+            "选择实时构建或在轨道上启动。",
+            "独立审查后，实时模式需要你批准交付。"
+          ]
+        },
+        "ep1": {
+          "title": "添加项目",
+          "steps": [
+            "在侧栏选择添加项目。",
+            "已有代码时，先确认仓库和目标位置再克隆。",
+            "新建项目时，选择名称和位置。",
+            "创建空仓库，在任务中描述你的想法。"
+          ]
+        },
+        "ep2": {
+          "title": "明确 Intent",
+          "steps": [
+            "提出加快搜索速度的要求。",
+            "确认是输入慢还是加载结果慢。",
+            "编辑验收条件。",
+            "接受所有待确认的条件，回答未决问题或交给智能体。",
+            "完成新读者审查并处理所有标记，再选择保存为 Spec。",
+            "在已保存的 Spec 上选择实时模式或轨道。"
+          ]
+        },
+        "ep3": {
+          "title": "验证 Spec",
+          "steps": [
+            "打开输入框上方的 Spec 面板。",
+            "检查每项标准的证据。",
+            "对最新改动运行项目检查。",
+            "交付前解决独立审查发现的阻塞问题。"
+          ]
+        },
+        "ep4": {
+          "title": "连接 MCP",
+          "steps": [
+            "打开设置 → MCP。",
+            "在 Claude Code 或 Codex 旁选择连接。",
+            "启动新的客户端会话。",
+            "运行 specrails-desktop mcp doctor 诊断连接。"
+          ]
+        },
+        "ep5": {
+          "title": "从 Jira 到看板",
+          "steps": [
+            "在插件中为项目安装 Jira。",
+            "连接账户并映射工单状态。",
+            "打开同步的 Spec，检查验收条件和状态。",
+            "选择实时构建或在轨道上启动。"
+          ]
+        },
+        "ep6": {
+          "title": "配对 Companion",
+          "steps": [
+            "在 Desktop 设置中启用移动访问。",
+            "选择配对网页版 Companion。",
+            "用手机扫描 Desktop 的二维码。",
+            "用 Desktop 扫描手机的二维码并确认配对。"
+          ]
+        },
+        "ep7": {
+          "title": "审查与合并",
+          "steps": [
+            "打开已交付的拉取请求。",
+            "要求在同一分支上修正问题。",
+            "查看最新改动和必需的检查。",
+            "准备好后，手动确认合并。"
+          ]
+        },
+        "ep8": {
+          "title": "配额与恢复",
+          "steps": [
+            "选择服务商，打开用量环。",
+            "查看各个时间窗口的重置时间。",
+            "达到用量上限时，监督程序会等待再恢复。",
+            "如果规则导致停止，查看原因并以实时模式继续。"
+          ]
+        },
+        "ep9": {
+          "title": "并行或串行",
+          "steps": [
+            "在不同轨道上启动独立的 Spec。",
+            "有依赖关系时，保存各个 Spec 并按顺序加入链。",
+            "启动链，逐个构建。",
+            "审查共享分支上的一个拉取请求。"
+          ]
+        }
+      },
+      "fullscreen": "全屏",
+      "music": "音乐"
+    },
+    "ja": {
+      "transcript": "文字起こし",
+      "pause": "一時停止",
+      "guide": "アニメーションガイド",
+      "seek": "再生位置",
+      "play": "エピソードを再生",
+      "episodes": {
+        "ep0": {
+          "title": "不具合から納品まで",
+          "steps": [
+            "決済時の二重請求を報告します。",
+            "期待する結果を明確にします。",
+            "保留中の基準を承認し、未解決の質問に回答するか委任します。",
+            "新しい読み手の確認を終えて指摘を解決し、「Spec として保存」を選びます。",
+            "ライブで構築するかレールで開始します。",
+            "独立したレビューの後、ライブの場合は納品を承認します。"
+          ]
+        },
+        "ep1": {
+          "title": "プロジェクトを追加",
+          "steps": [
+            "サイドバーでプロジェクトの追加を選びます。",
+            "既存のコードならクローン前にリポジトリと保存先を確認します。",
+            "新規の場合は名前と場所を選びます。",
+            "空のリポジトリを作り、ミッションでアイデアを伝えます。"
+          ]
+        },
+        "ep2": {
+          "title": "Intent を明確にする",
+          "steps": [
+            "検索を速くしたいと伝えます。",
+            "入力と結果の読み込みのどちらが遅いか確認します。",
+            "基準を編集します。",
+            "保留中の基準を承認し、未解決の質問に回答するか委任します。",
+            "新しい読み手の確認を終えて指摘を解決し、「Spec として保存」を選びます。",
+            "保存した Spec でライブかレールを選びます。"
+          ]
+        },
+        "ep3": {
+          "title": "Spec の検証",
+          "steps": [
+            "入力欄の上にある Spec パネルを開きます。",
+            "各基準の証拠を確認します。",
+            "最新の変更に対してプロジェクトのチェックを実行します。",
+            "納品前に独立したレビューの指摘で進行を妨げるものを解消します。"
+          ]
+        },
+        "ep4": {
+          "title": "MCP 接続",
+          "steps": [
+            "設定 → MCP を開きます。",
+            "Claude Code または Codex の横で接続を選びます。",
+            "クライアントで新しいセッションを開始します。",
+            "specrails-desktop mcp doctor で接続を診断します。"
+          ]
+        },
+        "ep5": {
+          "title": "Jira からボードへ",
+          "steps": [
+            "プラグインでプロジェクトに Jira をインストールします。",
+            "アカウントを接続し、課題の状態を対応付けます。",
+            "同期した Spec を開き、基準と状態を確認します。",
+            "ライブで構築するかレールで開始します。"
+          ]
+        },
+        "ep6": {
+          "title": "Companion のペアリング",
+          "steps": [
+            "Desktop の設定でモバイルアクセスを有効にします。",
+            "ウェブ版 Companion のペアリングを選びます。",
+            "スマホで Desktop の QR コードを読み取ります。",
+            "Desktop でスマホの QR コードを読み取り、接続を確認します。"
+          ]
+        },
+        "ep7": {
+          "title": "レビューとマージ",
+          "steps": [
+            "納品されたプルリクエストを開きます。",
+            "同じブランチでの修正を依頼します。",
+            "最新の差分と必須チェックを確認します。",
+            "準備ができたら自分でマージします。"
+          ]
+        },
+        "ep8": {
+          "title": "利用枠と再開",
+          "steps": [
+            "プロバイダーを選び、使用量リングを開きます。",
+            "各期間のリセット時刻を確認します。",
+            "利用上限に達すると監督役が待機して再開します。",
+            "ルールで停止した場合は理由を確認し、ライブで再開します。"
+          ]
+        },
+        "ep9": {
+          "title": "並列とチェーン",
+          "steps": [
+            "独立した Spec は別々のレールで開始します。",
+            "依存関係があれば Spec を保存し、順番にチェーンに追加します。",
+            "チェーンを開始して一つずつ構築します。",
+            "共通ブランチの一つのプルリクエストをレビューします。"
+          ]
+        }
+      },
+      "fullscreen": "全画面",
+      "music": "音楽"
+    }
+  },
+  "examples": {
+    "ep0": [
+      "2 × €19",
+      "1 × €19",
+      "✓ C1 · ✓ ?",
+      "✓ Intent → Spec #12",
+      "Spec #12 · ● / ⏵",
+      "✓ C1 → PR #14"
+    ],
+    "ep1": [
+      "＋",
+      "GitHub → ~/shop",
+      "~/store",
+      "~/store → …"
+    ],
+    "ep2": [
+      "⌕ …",
+      "⌕ → 1.8 s",
+      "C1 · ≤ 300 ms",
+      "✓ C1 · ✓ ?",
+      "✓ Intent → Spec #13",
+      "Spec #13 · ● / ⏵"
+    ],
+    "ep3": [
+      "Spec #13 · C1",
+      "C1 → search.test.ts",
+      "✓ 24 / 24",
+      "✓ C1 → PR #15"
+    ],
+    "ep4": [
+      "MCP",
+      "Claude Code · Codex",
+      "↻ Codex",
+      "specrails-desktop mcp doctor"
+    ],
+    "ep5": [
+      "Jira",
+      "○ → ◐ → ●",
+      "SHOP-12 → Spec #12 · ○ · C1",
+      "Spec #12 · ● / ⏵"
+    ],
+    "ep6": [
+      "Desktop",
+      "Desktop → QR 1",
+      "QR 1 → Companion",
+      "QR 2 → Desktop ✓"
+    ],
+    "ep7": [
+      "PR #15",
+      "fix/search · +3 −1",
+      "✓ 24 / 24",
+      "fix/search → main"
+    ],
+    "ep8": [
+      "Claude Code · Codex · Local",
+      "Claude · 85% · +1h",
+      "100% → ↻",
+      "■ → ●"
+    ],
+    "ep9": [
+      "#12 ∥ #13",
+      "#14 → #15 → #16",
+      "✓ #14 → ◐ #15 → ○ #16",
+      "#14 + #15 + #16 → PR #20"
+    ]
+  },
+  "frames": {
+    "ep5": [
+      null,
+      null,
+      "criteria",
+      "board"
+    ],
+    "ep8": [
+      "providers",
+      "usage",
+      null,
+      null
+    ]
+  }
+}

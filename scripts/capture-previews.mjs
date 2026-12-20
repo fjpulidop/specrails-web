@@ -1,7 +1,7 @@
 // Run with the web app open locally. Only simulated projects are used.
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, rmSync } from "node:fs";
+import { copyFileSync, readFileSync, rmSync } from "node:fs";
 
 const browser = await chromium.launch();
 try {
@@ -46,7 +46,7 @@ try {
       header{display:flex;justify-content:space-between;align-items:center;padding:0 40px}
       video{width:100%;height:780px;object-fit:contain}
     </style><main><header>Specrails Desktop · Archive<span>Earlier version · Sample data</span></header>
-    <video muted preload="auto" src="/product/${file}.webm"></video></main>`);
+    <video muted preload="auto" src="data:video/webm;base64,${readFileSync(`docs/auditoria/1.23/product/${file}.webm`).toString("base64")}"></video></main>`);
     await page.waitForFunction(() => document.querySelector("video")?.readyState >= 2);
     const path = "public/product/" + file + ".png";
     await page.locator("main").screenshot({ path, scale: "css" });
