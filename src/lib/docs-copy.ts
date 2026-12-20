@@ -25,15 +25,15 @@ const copy: Record<LanguageId, DocsCopy> = {
   ja: translation(['最初のミッションを作る','プロジェクトの情報からスペック、検証済みの実装、成果物のレビューまでを進める実用ガイドです。','ドキュメント','ガイドを検索','一致するガイドがありません。','検索をクリア','ガイド一覧','このページの内容','ガイドを見る','ナビゲーションを閉じる','ガイドを読む','前へ','次へ','ガイドを読み込み中…','ガイドを読み込めませんでした。','再試行','ガイドが見つかりません','一覧から現在のガイドを選んでください。','このガイドはまだ選択した言語に対応していません。最新の英語版を表示しています。','英語版','このセクションへのリンク','コードをコピー','注記','ヒント','重要','警告','注意','パンくずリスト']),
 };
 export function getDocsCopy(language: LanguageId) { return copy[language]; }
-export const CATEGORY_ORDER = ['getting-started', 'missions', 'specs', 'pipeline', 'agents', 'insights', 'integrations', 'settings'];
+export const CATEGORY_ORDER = ['getting-started', 'missions', 'specs', 'building', 'insights', 'integrations', 'settings'];
 const categories: Record<LanguageId, string[]> = {
- en:['Getting started','Missions','Specs','Loops and rails','Agents','Files and processes','Integrations','Settings'],
- es:['Primeros pasos','Misiones','Specs','Loops y rails','Agentes','Archivos y procesos','Integraciones','Ajustes'],
- fr:['Bien démarrer','Missions','Specs','Loops et rails','Agents','Fichiers et processus','Intégrations','Réglages'],
- de:['Erste Schritte','Missionen','Specs','Loops und Rails','Agenten','Dateien und Prozesse','Integrationen','Einstellungen'],
- pt:['Primeiros passos','Missões','Specs','Loops e rails','Agentes','Ficheiros e processos','Integrações','Definições'],
- it:['Primi passi','Missioni','Spec','Loop e rail','Agenti','File e processi','Integrazioni','Impostazioni'],
- zh:['入门','任务','规格','循环与执行通道','代理','文件与进程','集成','设置'],
- ja:['はじめに','ミッション','スペック','ループとレール','エージェント','ファイルとプロセス','連携','設定'],
+ en:['Getting started','Missions','Specs','Building','Files and processes','Integrations','Settings'],
+ es:['Primeros pasos','Misiones','Specs','Construcción','Archivos y procesos','Integraciones','Ajustes'],
+ fr:['Bien démarrer','Missions','Specs','Construction','Fichiers et processus','Intégrations','Réglages'],
+ de:['Erste Schritte','Missionen','Specs','Umsetzung','Dateien und Prozesse','Integrationen','Einstellungen'],
+ pt:['Primeiros passos','Missões','Specs','Construção','Ficheiros e processos','Integrações','Definições'],
+ it:['Primi passi','Missioni','Spec','Realizzazione','File e processi','Integrazioni','Impostazioni'],
+ zh:['入门','任务','规格','构建','文件与进程','集成','设置'],
+ ja:['はじめに','ミッション','スペック','実装','ファイルとプロセス','連携','設定'],
 };
 export function categoryLabel(category: string, language: LanguageId) { return categories[language][CATEGORY_ORDER.indexOf(category)] ?? category; }

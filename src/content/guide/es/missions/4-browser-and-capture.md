@@ -1,4 +1,4 @@
-<!-- guide-revision: mission-first-v1 -->
+<!-- guide-revision: desktop-4 -->
 
 # Navega, captura y anota
 
@@ -12,6 +12,6 @@ Abre la página, elige el viewport y espera a que cargue. Los popups de acceso p
 
 ## Haz concreto el comentario
 
-Selecciona la región o el elemento y anota la captura en el editor antes de adjuntarla. Las selecciones completadas, incluidas las de todos los tamaños, pasan por esta revisión. Cancela para descartarla; si falla el adjunto, el editor permite reintentar conservando las anotaciones. Explica qué está mal, qué debería ocurrir y cómo comprobarlo. Por ejemplo: «Con este ancho, la acción principal debe seguir visible sin desplazamiento horizontal».
+Selecciona la región o el elemento y anota la captura en el editor antes de adjuntarla. Las selecciones completadas, incluidas las de todos los tamaños, pasan por esta revisión. Cancela para descartarla; si falla el adjunto, el editor permite reintentar conservando las anotaciones. Explica qué está mal, qué debería ocurrir y cómo comprobarlo. Por ejemplo: «Con este ancho, la acción principal debe seguir visible sin desplazamiento horizontal». Los adjuntos no funcionan con motores locales.
 
 Antes de mover la misión a otra ventana, termina o cancela la captura en curso. El traslado nativo puede conservar la sesión; la superficie alternativa puede requerir cerrarse primero. Una captura demuestra qué se veía, no que el comportamiento de la página sea correcto.

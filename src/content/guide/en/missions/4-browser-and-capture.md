@@ -1,4 +1,4 @@
-<!-- guide-revision: mission-first-v1 -->
+<!-- guide-revision: desktop-4 -->
 
 # Browse, capture and annotate
 
@@ -12,6 +12,6 @@ Open the relevant page, choose the viewport and wait for it to load. Login popup
 
 ## Make the feedback specific
 
-Select the relevant region or element, then annotate the capture in the editor before attaching it to the mission. Completed selections, including all-size captures, pass through this review step. Cancel to discard the capture; if attachment fails, keep the editor open and retry without losing the annotations. Explain what is wrong, what should happen instead and how to verify it. For example: “At this width, keep the primary action visible without horizontal scrolling.”
+Select the relevant region or element, then annotate the capture in the editor before attaching it to the mission. Completed selections, including all-size captures, pass through this review step. Cancel to discard the capture; if attachment fails, keep the editor open and retry without losing the annotations. Explain what is wrong, what should happen instead and how to verify it. For example: “At this width, keep the primary action visible without horizontal scrolling.” Attachments do not work with local engines.
 
 Before moving a mission to another window, finish or cancel an in-progress capture. Native handoff can keep its browser session; the browser fallback may require closing its capture surface first. A screenshot is evidence of what was visible, not proof that the page's behavior is correct.

@@ -1,6 +1,21 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 
+const readExamples = [
+  '## Read-only examples for Desktop 4.0.0',
+  '',
+  'Run tools/list first. Replace spec:shop-api/7 with a Spec ref returned by your server. Use the cursor as since on the next wait.',
+  '',
+  '```json',
+  '[',
+  '  {"name":"specrails_overview","arguments":{"action":"app"}},',
+  '  {"name":"specrails_specs","arguments":{"action":"record","ref":"spec:shop-api/7"}},',
+  '  {"name":"specrails_wait","arguments":{"action":"until","refs":["spec:shop-api/7"],"timeoutMs":1000}}',
+  ']',
+  '```',
+  '',
+].join('\n');
+
 export const AGENT_DOCS = ['mcp.md'];
 
 // Only this explicit allowlist is published; do not copy Desktop's whole docs tree.
@@ -8,7 +23,9 @@ export async function syncAgentDocs(projectRoot, check = false, desktopSource) {
   if (desktopSource) {
     // Explicit opt-in import; normal builds never need a sibling repository.
     const sources = await Promise.all(AGENT_DOCS.map(async name => [name,
-      await readFile(resolve(desktopSource, 'docs/agents', name), 'utf8')]));
+      (await readFile(resolve(desktopSource, 'docs/agents', name), 'utf8'))
+        .replace('## Operate Specrails', readExamples + '\n## Operate Specrails')
+        .replace('Pairing: pair shows', 'Pairing: prefer the two QR codes. PWA 1.0.1+5 and Desktop 4.0.0 have different command sets. Only use manual pairing if both devices offer the same procedure. In that case, pair shows')]));
     for (const [name, content] of sources) {
       const target = resolve(projectRoot, 'src/content/for-agents', name);
       if (check) {
@@ -30,8 +47,8 @@ export async function syncAgentDocs(projectRoot, check = false, desktopSource) {
 
 ## Product facts
 
-- Specrails is one app, Specrails Desktop: installers for macOS and Windows are published on GitHub Releases (https://github.com/fjpulidop/specrails-desktop/releases/latest; https://specrails.dev/download lists the latest one), or \`npm install -g specrails-desktop\`. Besides Desktop, people only install the AI provider CLI they choose.
-- Specrails Core (the \`specrails-core\` package) is the engine built into Desktop, not a standalone product. Desktop uses it to prepare projects and run implementations, and applies Core updates itself. Do not tell people to install \`specrails-core\` or run \`npx specrails-core\`.
+- Specrails is one app, Specrails Desktop: installers for macOS and Windows are published on GitHub Releases (https://github.com/fjpulidop/specrails-desktop/releases/latest; https://specrails.dev/download lists the latest one), or \`npm install -g specrails-desktop\`. For missions, sign in to Claude Code, Codex, Gemini or Kimi, or connect an OpenAI-compatible engine. Local engines need a large context window (64k+) and do not support attachments. Provider billing is separate.
+- Specrails Core (the \`specrails-core\` package) is the engine built into Desktop, not a standalone product. Core 7 hosts resident Claude Code and Codex sessions, handles Gemini, Kimi and OpenAI-compatible requests in batches, verifies changes, allocates execution slots and inventories rules. Desktop 4 manages Git and delivery. Do not tell people to install \`specrails-core\` or run \`npx specrails-core\`.
 
 ## Connecting to the MCP
 
@@ -44,6 +61,7 @@ Use the local bridge included with the running Desktop app. Configure only the r
 
 These static files need no JavaScript. The human product guide is at https://specrails.dev/docs.
 `]);
+  const catalog = Array.from(outputs[0][1].matchAll(/^\| `(specrails_\w+)` \|/gm), match => match[1]);
   outputs.push(['public/for-agents/index.html', `<!doctype html>
 <html lang="en">
 <head>
@@ -62,6 +80,10 @@ These static files need no JavaScript. The human product guide is at https://spe
     <ul>
       <li><a href="/for-agents/mcp.md" lang="en">Claude and Codex — English Markdown</a></li>
     </ul>
+    <h2>Desktop 4.0.0 MCP</h2>
+    <p>Check <code>tools/list</code> against this external catalog. In-app missions also have <code>specrails_mission</code>.</p>
+    <ul>${catalog.map(name => `<li><code>${name}</code></li>`).join('')}</ul>
+    <p>Verify with <code>specrails_overview(app)</code>. Read a saved Spec with <code>specrails_specs(record)</code> and follow its ref with <code>specrails_wait(until)</code>.</p>
     <p>These instructions require no JavaScript. Keep tokens out of configuration and reports.</p>
     <a href="/docs">Human product guide / Guía del producto</a>
   </main>

@@ -44,6 +44,9 @@ describe("the landing on a phone", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(PRODUCT_COPY.en.title);
     expect(screen.getByText(m.lead)).toBeInTheDocument();
+    expect(screen.getByText(m.lead)).toHaveTextContent(/Earlier version.*read-only/);
+    expect(screen.getByText(PRODUCT_COPY.en.companionBody)).toBeVisible();
+    expect(screen.getByText(PRODUCT_COPY.en.companionBody)).toHaveTextContent(/1.0.1\+5.*4.0.0.*recover work and merge on Desktop/);
     expect(screen.getByRole("heading", { name: m.deskTitle })).toBeInTheDocument();
     expect(document.querySelector('[aria-roledescription="phone"]')).not.toBeNull();
     expect(screen.queryByRole("tab", { name: /intent/i })).toBeNull();

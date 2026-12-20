@@ -1,4 +1,4 @@
-<!-- guide-revision: mission-first-v1 -->
+<!-- guide-revision: desktop-4 -->
 
 # Choose the interface language
 

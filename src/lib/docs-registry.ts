@@ -2,11 +2,11 @@ import type { LanguageId } from "@/lib/i18n";
 import index from "@/lib/docs-generated.json";
 import { categoryLabel } from "@/lib/docs-copy";
 
-interface Translation { title: string; description: string; headings: string[] }
+interface Translation { title: string; description: string; headings: string[]; labels?: string[] }
 interface GuideSpec { key: string; slug: string; sourceSlug: string; category: string; translations: Partial<Record<LanguageId, Translation>> }
 export interface DocEntry {
   key: string; slug: string; sourceSlug: string; category: string; title: string; description: string;
-  headings: string[]; section: string; language: LanguageId; contentLanguage: LanguageId; isFallback: boolean;
+  headings: string[]; labels?: string[]; section: string; language: LanguageId; contentLanguage: LanguageId; isFallback: boolean;
 }
 export interface LoadedDoc extends DocEntry { content: string }
 const GUIDE_SPECS: GuideSpec[] = index.entries;
@@ -41,7 +41,7 @@ export function searchDocs(query: string, language: LanguageId = 'en'): DocEntry
   const docs = getDocs(language); if (!terms.length) return docs;
   return docs.map((doc, order) => {
     const title = normalizeSearch(doc.title);
-    const body = normalizeSearch([doc.description, doc.section, doc.sourceSlug, ...doc.headings].join(' '));
+    const body = normalizeSearch([doc.description, doc.section, doc.sourceSlug, ...doc.headings, ...(doc.labels ?? [])].join(' '));
     const score = terms.every(term => title.includes(term) || body.includes(term))
       ? terms.reduce((n, term) => n + (title === term ? 8 : title.startsWith(term) ? 4 : title.includes(term) ? 2 : 1), 0) : 0;
     return { doc, score, order };

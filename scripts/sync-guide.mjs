@@ -1,11 +1,12 @@
+import { webGuide } from './guide-web.mjs';
 import { syncAgentDocs } from './sync-agent-docs.mjs';
 import { mkdir, readFile, rm, writeFile, readdir } from 'node:fs/promises';
 import { resolve, dirname, posix } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
-export const GUIDE_REVISION = 'mission-first-v1';
+export const GUIDE_REVISION = 'desktop-4';
 export const GUIDE_LANGUAGES = ['en', 'es', 'fr', 'de', 'pt', 'it', 'zh', 'ja'];
-export const GUIDE_CATEGORIES = ['getting-started', 'missions', 'specs', 'pipeline', 'agents', 'insights', 'integrations', 'settings'];
+export const GUIDE_CATEGORIES = ['getting-started', 'missions', 'specs', 'building', 'insights', 'integrations', 'settings'];
 const marker = `<!-- guide-revision: ${GUIDE_REVISION} -->`;
 export function guideSlug(category, sourceSlug) {
   return category === 'getting-started' && sourceSlug === 'what-is-specrails' ? 'getting-started' : `${category}-${sourceSlug}`;
@@ -19,7 +20,7 @@ async function desktopGuide(desktopSource) {
   for (const language of GUIDE_LANGUAGES) for (const category of GUIDE_CATEGORIES) {
     for (const file of await readdir(resolve(root, language, category))) {
       const key = `${language}/${category}/${file}`;
-      pages.set(key, `${marker}\n\n${await readFile(resolve(root, key), 'utf8')}`);
+      pages.set(key, `${marker}\n\n${webGuide(key, await readFile(resolve(root, key), 'utf8'))}`);
     }
   }
   return pages;
@@ -62,6 +63,10 @@ export async function buildGuideIndex(root) {
           continue; // Stale translations never become the current product's instructions.
         }
         entry.translations[language] = metadata(content);
+        // Index UI labels without shipping entire article bodies in the search bundle.
+        const labels = [...content.matchAll(/\*\*([^*\n]+)\*\*/g)].map(match => match[1]);
+        labels.push(...(content.match(/Claude Code|Codex|Gemini|Kimi|OpenAI|Tapflow|Webhooks|Companion/g) ?? []));
+        if (labels.length) entry.translations[language].labels = [...new Set(labels)];
         articles.push({ key: `${language}/${entry.key}`, content });
       }
       entries.push(entry);

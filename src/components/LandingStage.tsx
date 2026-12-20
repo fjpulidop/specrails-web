@@ -68,6 +68,16 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 
 const isScene = (value: string): value is DemoId => (STAGE_ORDER as readonly string[]).includes(value);
 
+const sceneGuides = {
+  intent: "missions-from-intent-to-spec",
+  rails: "building-live-or-alone",
+  loops: "building-verification-review-and-delivery",
+  providers: "integrations-ai-providers",
+  observability: "insights-spend-and-limits",
+  projects: "getting-started-adding-your-first-project",
+  mcp: "integrations-mcp-server",
+};
+
 export function LandingStage() {
   const { languageId, content } = useI18n();
   const { hash } = useLocation();
@@ -301,7 +311,8 @@ export function LandingStage() {
               <p className="flex items-start gap-2 text-[13px] leading-snug text-muted-foreground">
                 <MousePointerClick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="text-foreground">{demos.tryIt}:</span> {scene.hint}
+                  <span className="text-foreground">{demos.tryIt}</span>{" · "}
+                  <Link className="underline" to={`/docs/${sceneGuides[active]}`}>{scene.hint}</Link>
                 </span>
               </p>
               <div className="mt-4 short:mt-0 short:text-[13px] short:leading-snug">

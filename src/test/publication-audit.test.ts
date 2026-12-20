@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { createHash } from "node:crypto";
+import { docPathToSlug } from "@/lib/docs-registry";
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -7,6 +7,7 @@ const read = (file: string) => readFileSync(file, "utf8");
 const audit = (name: string) => read("docs/auditoria/" + name);
 const table = (name: string) => audit(name + ".tsv").trimEnd().split("\n").slice(1).map(row => row.split("\t"));
 const inventory = table("inventario");
+const historicalHashes = JSON.parse(audit("web-1.23.json"));
 const cross = table("guia");
 const report = audit("README.md");
 const tour = audit("recorrido.md");
@@ -49,9 +50,10 @@ describe("publication audit 1.23.0", () => {
       expect(lang).toBe(kind === "episodio" ? languages : /\.(png|webp|webm|mp4|md|html)$|llms.txt$/.test(file) ? "en" : "—");
     }
     expect(rows("guía").every(row => row[3] === "publicada")).toBe(true);
-    const index = JSON.parse(read("src/lib/docs-generated.json"));
-    const guides = index.entries.flatMap((e: {key:string,slug:string,translations:object}) =>
-      Object.keys(e.translations).map(lang => ["/docs/" + e.slug, lang, "src/content/guide/" + lang + "/" + e.key]));
+    // 1.23 is an immutable snapshot. The current guide is tested separately.
+    const guides = Object.keys(historicalHashes).map(key =>
+      ["/docs/" + docPathToSlug(key), key.split("/")[0], "src/content/guide/" + key]);
+    expect(guides).toHaveLength(376);
     expect(rows("guía").map(r => [r[1], r[2], r[4]]).sort()).toEqual(guides.sort());
     expect(rows("agentes")).toHaveLength(3);
     expect(rows("captura")).toHaveLength(17);
@@ -78,8 +80,8 @@ describe("publication audit 1.23.0", () => {
         expect(app.split("/")[0]).toBe(web.split("/")[0]);
         if (web.includes("pipeline/6-")) expect(app).toContain("building/6-agent-safety-policy");
       } else {
-        const content = read("src/content/guide/" + web).split("-->").pop()!.trim();
-        const digest = createHash("sha256").update(content).digest("hex");
+        const digest = historicalHashes[web];
+        expect(digest).toMatch(/^[a-f0-9]{64}$/);
         expect(status, web).toBe(digest === ref.desktop[app] ? "igual" : "revisado");
       }
     }

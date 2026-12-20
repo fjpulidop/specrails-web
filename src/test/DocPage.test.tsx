@@ -9,7 +9,7 @@ import { loadDocContent } from '@/lib/docs-registry';
 vi.mock('@/lib/docs-generated.json', async original => {
   const actual = await original<{ default: { entries: Array<{ slug: string; translations: Record<string, unknown> }> } }>();
   const data = structuredClone(actual.default);
-  delete data.entries.find(entry => entry.slug === 'pipeline-the-loop-builder')!.translations.fr;
+  delete data.entries.find(entry => entry.slug === 'building-live-or-alone')!.translations.fr;
   return { default: data };
 });
 vi.mock('@/lib/docs-registry', async original => ({...await original<typeof import('@/lib/docs-registry')>(), loadDocContent: vi.fn()}));
@@ -22,7 +22,7 @@ describe('DocPage',()=>{
   it('loads a valid article before displaying its text and navigation',async()=>{setup(); expect(screen.getByRole('status')).toHaveTextContent('Loading guide'); expect(await screen.findByRole('heading',{name:'Loaded article'})).toBeInTheDocument(); expect(screen.getByRole('link',{name:/Next Install and connect/i})).toHaveAttribute('href','/docs/getting-started-installing-and-first-run');});
   it('returns an index link for an unknown route without loading',()=>{setup('/docs/unknown');expect(screen.getByRole('heading',{name:'Guide not found'})).toBeInTheDocument();expect(screen.getByRole('link',{name:'Guide overview'})).toHaveAttribute('href','/docs');expect(load).not.toHaveBeenCalled();});
   it('marks an English fallback while keeping interface copy localized',async()=>{
-    window.localStorage.setItem('specrails-web:language','fr');setup('/docs/pipeline-the-loop-builder');
+    window.localStorage.setItem('specrails-web:language','fr');setup('/docs/building-live-or-alone');
     expect(await screen.findByRole('heading',{name:'Loaded article'})).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent('version anglaise actuelle');expect(document.querySelector('article')).toHaveAttribute('lang','en');
   });

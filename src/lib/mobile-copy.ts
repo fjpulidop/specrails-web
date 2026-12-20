@@ -17,7 +17,7 @@ export interface MobileCopy {
 
 export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
   en: {
-    lead: "Specrails works on your computer. From your phone, you decide with Companion.",
+    lead: "Follow missions from your phone with Companion. Earlier version · sample data. Interactive example with fictional data. The PWA demo is read-only.",
     send: "Send to my computer",
     copied: "Link copied",
     tryCompanion: "Open Companion",
@@ -27,7 +27,7 @@ export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
     deskHint: "On your computer you can click all of it.",
   },
   es: {
-    lead: "Specrails trabaja en tu ordenador. Desde el móvil, tú decides con Companion.",
+    lead: "Sigue tus misiones desde el móvil con Companion. Versión anterior · datos de ejemplo. Simulación interactiva con datos ficticios. La demo de la PWA es de solo lectura.",
     send: "Enviar a mi ordenador",
     copied: "Enlace copiado",
     tryCompanion: "Abrir Companion",
@@ -37,7 +37,7 @@ export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
     deskHint: "En tu ordenador puedes tocarlo todo.",
   },
   fr: {
-    lead: "Specrails travaille sur votre ordinateur. Depuis votre téléphone, vous décidez avec Companion.",
+    lead: "Suivez vos missions sur mobile avec Companion. Version précédente · données fictives. Simulation interactive avec données fictives. La démo PWA est en lecture seule.",
     send: "Envoyer vers mon ordinateur",
     copied: "Lien copié",
     tryCompanion: "Ouvrir Companion",
@@ -47,7 +47,7 @@ export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
     deskHint: "Sur votre ordinateur, tout est cliquable.",
   },
   de: {
-    lead: "Specrails arbeitet auf deinem Computer. Am Handy entscheidest du mit Companion.",
+    lead: "Verfolge Missionen mit Companion auf dem Handy. Ältere Version · Beispieldaten. Interaktive Simulation mit Beispieldaten. Die PWA-Demo ist schreibgeschützt.",
     send: "An meinen Computer senden",
     copied: "Link kopiert",
     tryCompanion: "Companion öffnen",
@@ -57,7 +57,7 @@ export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
     deskHint: "Am Computer kannst du alles anklicken.",
   },
   pt: {
-    lead: "O Specrails trabalha no seu computador. Pelo celular, você decide com o Companion.",
+    lead: "Acompanhe missões no telemóvel com o Companion. Versão anterior · dados de exemplo. Simulação interativa com dados fictícios. A demonstração da PWA é só de leitura.",
     send: "Enviar para o meu computador",
     copied: "Link copiado",
     tryCompanion: "Abrir o Companion",
@@ -67,7 +67,7 @@ export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
     deskHint: "No computador, dá para clicar em tudo.",
   },
   it: {
-    lead: "Specrails lavora sul tuo computer. Dal telefono decidi tu, con Companion.",
+    lead: "Segui le missioni dal telefono con Companion. Versione precedente · dati di esempio. Simulazione interattiva con dati fittizi. La demo PWA è in sola lettura.",
     send: "Invia al mio computer",
     copied: "Link copiato",
     tryCompanion: "Apri Companion",
@@ -77,7 +77,7 @@ export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
     deskHint: "Sul computer puoi cliccare tutto.",
   },
   zh: {
-    lead: "Specrails 在你的电脑上工作，你在手机上用 Companion 做决定。",
+    lead: "用 Companion 在手机上跟进任务。 旧版演示 · 示例数据. 交互模拟使用虚构数据。PWA 演示为只读。",
     send: "发送到我的电脑",
     copied: "链接已复制",
     tryCompanion: "打开 Companion",
@@ -87,7 +87,7 @@ export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
     deskHint: "在电脑上，一切都可以点击。",
   },
   ja: {
-    lead: "Specrails はパソコンで作業し、あなたはスマートフォンの Companion で判断します。",
+    lead: "Companion でスマートフォンからミッションを確認できます。 旧バージョン・サンプルデータ. 架空のデータによる操作体験です。PWA のデモは読み取り専用です。",
     send: "パソコンに送る",
     copied: "リンクをコピーしました",
     tryCompanion: "Companion を開く",

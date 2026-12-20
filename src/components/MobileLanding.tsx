@@ -128,6 +128,7 @@ function CompanionHero() {
 
       <div className="mx-auto mt-8 flex max-w-[26rem] flex-col gap-3">
         <SendToComputer />
+        <p className="text-sm leading-relaxed text-muted-foreground">{product.companionBody}</p>
         <Button asChild variant="outline" className="h-12 rounded-full">
           <a href="/companion-app/">
             {m.tryCompanion}
@@ -215,6 +216,7 @@ function DesktopPreview() {
         {m.deskTitle}
       </h2>
       <p className="mt-3 text-pretty text-[15px] leading-relaxed text-muted-foreground">{m.deskBody}</p>
+      <p className="mt-2 text-sm">{demos.tryIt}</p>
 
       <div role="group" aria-label={m.scenes} className="mt-6 grid grid-cols-3 gap-1 rounded-full border border-border p-1">
         {PHONE_SCENES.map((id) => (

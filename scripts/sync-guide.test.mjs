@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { buildGuideIndex, buildSitemap, buildArticleLoaders, syncGuide, GUIDE_CATEGORIES } from './sync-guide.mjs';
 const current = '# Current guide\n\nCurrent product description.\n\n## Check the result\n\nRead the source.';
-const marker = '<!-- guide-revision: mission-first-v1 -->\n\n';
+const marker = '<!-- guide-revision: desktop-4 -->\n\n';
 async function fixture(t) {
  const root = await mkdtemp(resolve(tmpdir(),'specrails-guide-'));
  t.after(()=>rm(root,{recursive:true,force:true}));
@@ -22,7 +22,7 @@ test('generates only current translations and preserves a lightweight search ind
  const root=await fixture(t);const dir=resolve(root,'src/content/guide/fr/getting-started');await mkdir(dir,{recursive:true});
  await writeFile(resolve(dir,'1-example.md'),'# Obsolete\n\nOld instructions');
  const index=await buildGuideIndex(resolve(root,'src/content/guide'));
- assert.equal(index.entries.length,8);assert.equal(index.entries[0].translations.fr,undefined);
+ assert.equal(index.entries.length,GUIDE_CATEGORIES.length);assert.equal(index.entries[0].translations.fr,undefined);
  assert.doesNotMatch(buildArticleLoaders(index),/guide\/fr\//);
  assert.match(buildArticleLoaders(index), /guide\/en\/getting-started\/1-example.md\?raw/);
  assert.deepEqual(index.entries[0].translations.en.headings,['Check the result']);assert.equal('content' in index.entries[0],false);
@@ -57,9 +57,9 @@ test('check detects stale metadata and sitemap without rewriting either',async t
 });
 test('the committed guide and sitemap match all current article metadata',async()=>{
  const root=resolve(import.meta.dirname,'..');const index=await syncGuide(root,true);
- assert.equal(index.entries.length,47);
+ assert.equal(index.entries.length,41);
  assert.ok(index.entries.every(entry=>entry.translations.en&&entry.translations.es));
- for(const language of ['fr','de','pt','it','zh','ja']) assert.equal(index.entries.filter(entry=>entry.translations[language]).length,47);
+ for(const language of ['fr','de','pt','it','zh','ja']) assert.equal(index.entries.filter(entry=>entry.translations[language]).length,41);
 });
 
 test('publishes static agent runbooks without unrelated content and detects body drift', async t => {

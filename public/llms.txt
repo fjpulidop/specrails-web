@@ -4,8 +4,8 @@
 
 ## Product facts
 
-- Specrails is one app, Specrails Desktop: installers for macOS and Windows are published on GitHub Releases (https://github.com/fjpulidop/specrails-desktop/releases/latest; https://specrails.dev/download lists the latest one), or `npm install -g specrails-desktop`. Besides Desktop, people only install the AI provider CLI they choose.
-- Specrails Core (the `specrails-core` package) is the engine built into Desktop, not a standalone product. Desktop uses it to prepare projects and run implementations, and applies Core updates itself. Do not tell people to install `specrails-core` or run `npx specrails-core`.
+- Specrails is one app, Specrails Desktop: installers for macOS and Windows are published on GitHub Releases (https://github.com/fjpulidop/specrails-desktop/releases/latest; https://specrails.dev/download lists the latest one), or `npm install -g specrails-desktop`. For missions, sign in to Claude Code, Codex, Gemini or Kimi, or connect an OpenAI-compatible engine. Local engines need a large context window (64k+) and do not support attachments. Provider billing is separate.
+- Specrails Core (the `specrails-core` package) is the engine built into Desktop, not a standalone product. Core 7 hosts resident Claude Code and Codex sessions, handles Gemini, Kimi and OpenAI-compatible requests in batches, verifies changes, allocates execution slots and inventories rules. Desktop 4 manages Git and delivery. Do not tell people to install `specrails-core` or run `npx specrails-core`.
 
 ## Connecting to the MCP
 

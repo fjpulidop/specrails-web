@@ -1,4 +1,4 @@
-<!-- guide-revision: mission-first-v1 -->
+<!-- guide-revision: desktop-4 -->
 
 # Navigare, catturare e annotare
 
@@ -12,6 +12,6 @@ Apri la pagina pertinente, scegli il viewport e attendi che si carichi. I popup 
 
 ## Rendi il feedback specifico
 
-Seleziona la regione o l’elemento pertinente, poi annota la cattura nell’editor prima di allegarla alla missione. Le selezioni completate, comprese le catture a dimensione intera, passano per questa fase di revisione. Annulla per scartare la cattura; se l’allegato non riesce, mantieni aperto l’editor e riprova senza perdere le annotazioni. Spiega cosa non va, cosa dovrebbe succedere invece e come verificarlo. Per esempio: “A questa larghezza, mantieni visibile l’azione principale senza scorrimento orizzontale.”
+Seleziona la regione o l’elemento pertinente, poi annota la cattura nell’editor prima di allegarla alla missione. Le selezioni completate, comprese le catture a dimensione intera, passano per questa fase di revisione. Annulla per scartare la cattura; se l’allegato non riesce, mantieni aperto l’editor e riprova senza perdere le annotazioni. Spiega cosa non va, cosa dovrebbe succedere invece e come verificarlo. Per esempio: “A questa larghezza, mantieni visibile l’azione principale senza scorrimento orizzontale.” Gli allegati non funzionano con i motori locali.
 
 Prima di spostare una missione in un’altra finestra, completa o annulla una cattura in corso. Il passaggio nativo può mantenere la sua sessione di navigazione; la soluzione di ripiego nel browser può richiedere prima la chiusura della superficie di cattura. Uno screenshot è una prova di ciò che era visibile, non la dimostrazione che il comportamento della pagina sia corretto.

@@ -1,0 +1,1012 @@
+[
+  {
+    "name": "specrails_overview",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "app",
+            "project",
+            "context"
+          ]
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "columns",
+              "rails",
+              "chains",
+              "git",
+              "sections"
+            ]
+          },
+          "description": "Detail sections"
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_inbox",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "list",
+            "open",
+            "snooze",
+            "done",
+            "act"
+          ],
+          "description": "Needs: open,done: ref; snooze: ref, until; act: ref, offerId"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Global ref, e.g. spec:shop/42"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "From page.cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        },
+        "offerId": {
+          "type": "string",
+          "description": "From state.offers"
+        },
+        "until": {
+          "type": "string",
+          "description": "snooze: ISO time"
+        },
+        "filter": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "list: project, kind[]"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_wait",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "until",
+            "events"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Omit: anything that needs the person"
+        },
+        "for": {
+          "type": "string",
+          "enum": [
+            "settled",
+            "needs_you",
+            "changed",
+            "any"
+          ]
+        },
+        "since": {
+          "type": "string",
+          "description": "Cursor from the last wait"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 45000,
+          "description": "Default 25000"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_projects",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "list",
+            "get",
+            "select",
+            "reorder",
+            "add",
+            "clone",
+            "create_repository",
+            "checkout",
+            "repositories",
+            "repository_add",
+            "repository_update",
+            "repository_remove",
+            "unregister",
+            "sample_create",
+            "sample_remove",
+            "github_search",
+            "prerequisites"
+          ],
+          "description": "Needs: add,repository_add: path; clone: url; checkout: options.branch; repository_update,repository_remove: repository; unregister: project"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Global ref, e.g. spec:shop/42"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "From page.cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        },
+        "path": {
+          "type": "string",
+          "description": "add: local folder"
+        },
+        "url": {
+          "type": "string",
+          "description": "clone: git URL"
+        },
+        "name": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string",
+          "description": "Repository id"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_specs",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "record",
+            "list",
+            "get",
+            "search",
+            "create",
+            "update",
+            "bulk_update",
+            "delete",
+            "restore",
+            "trash",
+            "purge",
+            "attach",
+            "detach"
+          ],
+          "description": "Needs: get,delete,restore,detach: ref; search: query; create: title|body; update: ref, patch; bulk_update: refs, patch; purge: ref|refs; attach: ref, options.file"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Global ref, e.g. spec:shop/42"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "From page.cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "criteria",
+              "attachments",
+              "files",
+              "spend"
+            ]
+          },
+          "description": "Detail sections"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "bulk_update/purge: specs"
+        },
+        "query": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Fields to change"
+        },
+        "filter": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "list: status[], label, priority, since"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_missions",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "list",
+            "search",
+            "message",
+            "get",
+            "create",
+            "send",
+            "ask",
+            "abort",
+            "network_wait",
+            "update",
+            "archive",
+            "unarchive",
+            "delete",
+            "restore",
+            "trash",
+            "purge",
+            "branch",
+            "renew",
+            "session_renew",
+            "queue_edit",
+            "queue_steer",
+            "queue_remove",
+            "attach",
+            "attachments",
+            "detach",
+            "subagents",
+            "cost",
+            "usage",
+            "files",
+            "subagents_stop",
+            "card_decide",
+            "limit_continue"
+          ],
+          "description": "Needs: search: query; message,get,abort,network_wait,update,archive,unarchive,delete,restore,purge,branch,renew,session_renew,attachments,subagents,cost,usage,files,subagents_stop,limit_continue: ref; send,ask: ref, message; queue_edit: ref, options.queueId, message; queue_steer,queue_remove: ref, options.queueId; attach: ref, options.file; detach: ref, options.attachmentId; card_decide: ref, cardId, decision"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Global ref, e.g. spec:shop/42"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "From page.cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "messages",
+              "queue",
+              "cards",
+              "subagents",
+              "attachments",
+              "spec",
+              "links",
+              "resources",
+              "processes",
+              "plan"
+            ]
+          },
+          "description": "Detail sections"
+        },
+        "message": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string",
+          "description": "update: \"default\" (also effort) = the provider's default"
+        },
+        "effort": {
+          "type": "string"
+        },
+        "cardId": {
+          "type": "string",
+          "description": "card_decide"
+        },
+        "decision": {
+          "type": "string",
+          "description": "card_decide: the card option"
+        },
+        "filter": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "list: project, archived, pinned"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_insights",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "spend",
+            "analytics",
+            "export",
+            "usage",
+            "quota",
+            "what_if",
+            "limits",
+            "limits_set",
+            "resources"
+          ],
+          "description": "Needs: what_if: options.scenario; limits_set: scope, options.limits"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "app",
+            "project"
+          ]
+        },
+        "report": {
+          "type": "string",
+          "enum": [
+            "dashboard",
+            "invocations",
+            "ticket_summary"
+          ],
+          "description": "analytics"
+        },
+        "since": {
+          "type": "string",
+          "description": "today|week|month|7d|30d|90d|all or ISO"
+        },
+        "until": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "From page.cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_settings",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "get",
+            "set",
+            "set_many",
+            "env_scan",
+            "env_status",
+            "maintain",
+            "webhook_test"
+          ],
+          "description": "Needs: set: section, values; set_many: options.changes; env_scan,env_status: project; maintain: options.op; webhook_test: options.webhookId"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "app",
+            "appearance",
+            "interface",
+            "language",
+            "notifications",
+            "code",
+            "terminal",
+            "mobile",
+            "webhooks",
+            "external_mcp",
+            "mcp",
+            "connectors",
+            "user_environment",
+            "subagents",
+            "branch",
+            "env",
+            "budget",
+            "telemetry",
+            "rules",
+            "verification",
+            "environment_plan",
+            "agent_instructions",
+            "agent_mcp",
+            "sessions",
+            "slots"
+          ]
+        },
+        "values": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "set: fields to change"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_providers",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "list",
+            "models",
+            "test",
+            "runtime_list",
+            "runtime_save",
+            "runtime_test"
+          ],
+          "description": "Needs: models,test: provider; runtime_save: values; runtime_test: id"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Global ref, e.g. spec:shop/42"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "From page.cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "description": "Runtime connection id"
+        },
+        "values": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_integrations",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "jira_connection",
+            "jira_test",
+            "jira_discover",
+            "jira_connect",
+            "jira_disconnect",
+            "jira_sync",
+            "jira_outbox",
+            "jira_retry",
+            "jira_create_spec",
+            "jira_transition",
+            "jira_links",
+            "plugins_list",
+            "plugins_preview",
+            "plugins_install",
+            "plugins_uninstall",
+            "plugins_activate",
+            "mobile_tests",
+            "mobile_tests_status",
+            "plugins_deactivate",
+            "plugins_update",
+            "plugins_health",
+            "code_tree",
+            "code_find",
+            "code_search",
+            "code_read",
+            "code_summary",
+            "code_story",
+            "code_activity",
+            "code_provenance",
+            "code_diff",
+            "git_info",
+            "git_status",
+            "git_log",
+            "git_diff",
+            "git_pr",
+            "git_gh",
+            "git_checkout",
+            "git_initial_commit",
+            "webhooks",
+            "mobile"
+          ],
+          "description": "Needs: jira_test,jira_connect,jira_create_spec: values; jira_retry,plugins_preview,plugins_uninstall,plugins_activate,plugins_deactivate,plugins_update: id; code_find,code_search: query; code_read,code_summary,code_story,code_provenance,code_diff: path; git_checkout: options.branch"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Global ref, e.g. spec:shop/42"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "From page.cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        },
+        "repository": {
+          "type": "string",
+          "description": "Repository id (multi-repo projects)"
+        },
+        "query": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "description": "Plugin, webhook, device or Jira outbox id"
+        },
+        "values": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "specrails_system",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "health",
+            "help",
+            "triage",
+            "report",
+            "crashes",
+            "crashes_ack",
+            "stalls",
+            "updates",
+            "continuity",
+            "background",
+            "terminals",
+            "browser",
+            "session_hosts",
+            "slots",
+            "environment",
+            "docs"
+          ]
+        },
+        "project": {
+          "type": "string",
+          "description": "Project id, slug, name or path"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Global ref, e.g. spec:shop/42"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "detail"
+          ],
+          "description": "Default summary"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "From page.cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language, e.g. es (sticks)"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "confirmToken from the preview"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Preview only"
+        },
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {},
+          "description": "Rare fields; see specrails_system help"
+        },
+        "op": {
+          "type": "string",
+          "description": "Sub-operation, e.g. updates: status|check|apply"
+        },
+        "topic": {
+          "type": "string",
+          "description": "help/docs topic"
+        },
+        "query": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": {}
+    }
+  }
+]

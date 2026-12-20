@@ -62,3 +62,5 @@ W y D remiten a integrations/4. Rutas de M relativas a lib/features en la compil
 ## Comprobación sin conexión
 
 [Referencia](referencia.json) conserva el manifiesto público y huellas SHA-256 de los Markdown de D 4.0.0 (UTF-8, sin espacios exteriores). Para regenerarlas, enumerar docs/guide/*/*/*.md del archivo de la etiqueta, usar la ruta relativa a docs/guide y calcular el hash del texto recortado. Las pruebas comparan cada ruta con la copia web sin su cabecera. Los otros índices dan la primera línea que contiene cada término en C README.md o M lib, contando desde 1. Para contrastar la selección de M, buscar pickFiles (adjuntos), Branch from here, Open beside, `'action': 'restore'`, Enter code manually, Launch all rails y specrails_runs. En C buscar Gemini, host verification, execution slots y rules inventory. Las huellas comprueban identidad textual. El juicio funcional se documenta en las fichas.
+
+La [actualización documental](actualizacion.md) relaciona cada ficha con sus nuevos destinos.

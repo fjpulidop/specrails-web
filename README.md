@@ -19,9 +19,9 @@
 
 ## About Specrails
 
-Specrails is one app: [Specrails Desktop](https://github.com/fjpulidop/specrails-desktop). You start a mission with the AI coding CLI you already use (Claude Code, Codex CLI, Gemini CLI or Kimi Code) or a local OpenAI-compatible engine, turn it into a spec, run it through implementation loops and review the result, across one or several repositories. [Companion](https://specrails.dev/companion) lets you follow and steer missions from your phone.
+Specrails is one app: [Specrails Desktop](https://github.com/fjpulidop/specrails-desktop). You start a mission with the AI coding CLI you already use (Claude Code, Codex CLI, Gemini CLI or Kimi Code) or a local OpenAI-compatible engine, accept the criteria, save the Intent as a Spec and build it live or on a rail, across one or several repositories. [Companion](https://specrails.dev/companion) lets you follow and steer missions from your phone.
 
-Desktop includes its engine, [Specrails Core](https://github.com/fjpulidop/specrails-core) (the `specrails-core` package). Desktop uses Core to prepare each project's workflow and to run implementations, and applies Core updates itself. Core is not a separate product: nobody installs, runs or updates it by hand, and this site never presents it that way — no Core product page, no CLI reference and no `npx specrails-core` instructions. The guide explains it in [Core is built into Desktop](https://specrails.dev/docs/getting-started#core-is-built-into-desktop).
+Desktop includes its engine, [Specrails Core](https://github.com/fjpulidop/specrails-core) (the `specrails-core` package). Core hosts agent sessions, verifies changes, allocates execution slots and inventories rules. Desktop manages Git, delivery and Core updates. Core is not a separate product: nobody installs, runs or updates it by hand, and this site never presents it that way — no Core product page, no CLI reference and no `npx specrails-core` instructions. The guide explains it in [Core is built into Desktop](https://specrails.dev/docs/getting-started#core-is-built-into-desktop).
 
 This repository contains specrails.dev: the landing page, the download page, the Companion page, and the multilingual product guide.
 
@@ -103,7 +103,7 @@ openspec/                   # OpenSpec specs and change history for this site
 - **Landing you can touch** — An interactive replica of Specrails Desktop; on phones, Companion first
 - **Light and dark** — Follows the visitor's system; the navigation's sun / moon button saves a choice
 - **Download page** — Installers and checksums read from Desktop's latest GitHub Release, with a link to all releases
-- **Product guide** — 47 articles in eight languages (English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese), with search and a generated sitemap
+- **Product guide** — 41 articles in eight languages (English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese), with search and a generated sitemap
 - **Companion** — Product page. The app itself, at `/companion-app/`, is published by [specrails-companion](https://github.com/fjpulidop/specrails-companion)
 - **Agent-readable docs** — `/llms.txt` and `/for-agents/` as static files that need no JavaScript
 - **Light and dark themes, eight interface languages**
@@ -134,7 +134,7 @@ Agents asked to connect Claude or Codex to Specrails MCP should start at [the de
 
 The user guide and the agent runbook are written once, in Specrails Desktop (`docs/guide/` and `docs/agents/`); this repository commits a copy in `src/content/guide/` and `src/content/for-agents/`. Change them there, never here. From this Web checkout, run `npm run docs:sync -- --desktop-source` followed by the quoted path to the Desktop checkout to import both and regenerate public outputs. Use `npm run docs:check -- --desktop-source` followed by the same path to verify parity without writing. `npm run docs:sync` alone regenerates from the local copy; `npm run docs:check` (also run before builds) detects stale public content. Run `npm run test:docs-sync` after changing the generator.
 
-The human guide in `src/content/guide/` is maintained independently of Desktop's `docs/guide/`; `docs:sync` generates its index, loaders and sitemap, not a cross-repository article import. Do not copy Desktop's entire docs tree into the Web guide, and do not import documentation from specrails-core: the website does not track Core releases.
+For Desktop 4.0.0, the importer applies the [web adaptations](scripts/guide-web.mjs) to the audited release. These cover Core 7 and the limits of Companion PWA 1.0.1+5. If an affected article changes, review the differences against the [publication audit](docs/auditoria/README.md) before updating the adaptation.
 
 Coordinate Desktop and Web documentation PRs. A Desktop merge does not publish Web changes. Web deployment is a separate release/manual-dispatch workflow that uploads `dist/` to Hostinger. After an authorized deployment, check the three static URLs return their actual text/HTML rather than the SPA fallback. Until then, the committed sources and PRs are the reviewable result.
 

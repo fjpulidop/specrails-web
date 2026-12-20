@@ -15,7 +15,7 @@ export default function DocsIndex() {
       <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-brand-cyan"><BookOpen className="h-4 w-4" aria-hidden="true" />{copy.label}</p>
       <h1 className="text-balance max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">{copy.title}</h1>
       <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-muted-foreground">{copy.intro}</p>
-      <div className="mt-8 grid gap-3 md:grid-cols-3">{['getting-started','missions-first-mission','missions-review-and-delivery'].map((slug,i) => {
+      <div className="mt-8 grid gap-3 md:grid-cols-3">{['getting-started','missions-first-mission','building-verification-review-and-delivery'].map((slug,i) => {
         const doc = getDocBySlug(slug,languageId)!;
         return <Link key={slug} to={`/docs/${slug}`} className="group flex items-center gap-3 rounded-xl border border-border/60 bg-surface-0 p-4 transition-colors hover:border-brand-cyan focus-visible:ring-2 focus-visible:ring-brand-cyan">
           <span className="font-mono text-xs text-brand-cyan">0{i+1}</span><span className="flex-1 text-sm font-medium">{doc.title}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-brand-cyan" aria-hidden="true" />

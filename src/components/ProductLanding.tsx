@@ -35,18 +35,18 @@ const featureIcons = [
 const featureGuides = [
   "getting-started-multiple-repositories",
   "missions-steering-and-receipts",
-  "missions-review-and-delivery",
+  "building-verification-review-and-delivery",
   "insights-background-processes",
   "missions-browser-and-capture",
   "missions-mission-windows",
   "insights-code-explorer",
   "integrations-mcp-server",
-  "getting-started-the-dashboard-tour",
+  "integrations-ai-providers",
 ];
 const stepIcons = [MessageSquare, FileText, Network, CheckCheck];
 
 /** The replica scene that shows each workflow step and each feature, if any. */
-const stepScenes: DemoId[] = ["intent", "intent", "loops", "rails"];
+const stepScenes: DemoId[] = ["intent", "intent", "rails", "rails"];
 const featureScenes: (DemoId | null)[] = [
   "projects",
   "intent",
@@ -125,12 +125,12 @@ export function ProductIndex({ scenes }: { scenes?: readonly DemoId[] }) {
             })}
           </ol>
           <p id="loops" className="mt-7 scroll-mt-24 text-pretty text-sm leading-relaxed text-muted-foreground">
-            {c.loopNote}{" "}
+            {c.chainNote}{" "}
             <Link
-              to="/docs/pipeline-the-loop-builder"
+              to="/docs/building-chains"
               className="inline-flex items-center gap-1 whitespace-nowrap text-foreground underline-offset-4 hover:underline"
             >
-              Loop Builder
+              {c.chainTitle}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </p>

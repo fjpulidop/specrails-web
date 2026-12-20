@@ -14,12 +14,12 @@ import {
 vi.mock('@/lib/docs-generated.json', async original => {
   const actual = await original<{ default: { entries: Array<{ slug: string; translations: Record<string, unknown> }> } }>();
   const data = structuredClone(actual.default);
-  delete data.entries.find(entry => entry.slug === 'pipeline-the-loop-builder')!.translations.fr;
+  delete data.entries.find(entry => entry.slug === 'building-live-or-alone')!.translations.fr;
   return { default: data };
 });
 describe("docs-registry", () => {
-  it("has 47 English guide entries", () => {
-    expect(DOCS).toHaveLength(47);
+  it("has 41 English guide entries", () => {
+    expect(DOCS).toHaveLength(41);
   });
 
   it("getDocBySlug returns correct entry", () => {
@@ -53,11 +53,11 @@ describe("docs-registry", () => {
     }
   });
   it("does not serve a stale translation as current", async () => {
-    const doc = getDocBySlug('pipeline-the-loop-builder', 'fr')!;
+    const doc = getDocBySlug('building-live-or-alone', 'fr')!;
     expect(doc).toMatchObject({language:'fr',contentLanguage:'en',isFallback:true});
-    expect(await loadDocContent(doc)).toContain('# Build a reusable custom loop');
+    expect(await loadDocContent(doc)).toContain('# Build a Spec live or alone');
     for (const language of ['fr','de','pt','it','zh','ja'] as const) {
-      for (const slug of ['getting-started','missions-first-mission','missions-review-and-delivery']) {
+      for (const slug of ['getting-started','missions-first-mission','building-verification-review-and-delivery']) {
         const translated = getDocBySlug(slug, language)!;
         expect(translated.isFallback).toBe(false);
         expect(await loadDocContent(translated)).toContain(`# ${translated.title}`);
@@ -74,7 +74,7 @@ describe("docs-registry", () => {
 
   it("returns localized entries", () => {
     const spanishDocs = getDocs("es");
-    expect(spanishDocs).toHaveLength(47);
+    expect(spanishDocs).toHaveLength(41);
     expect(getDocBySlug("getting-started", "es")?.title).toBe("Qué es Specrails");
   });
 
@@ -100,10 +100,10 @@ describe("docs-registry", () => {
   });
 
   it("resolves cross-section markdown links and keeps unknown links untouched", () => {
-    const currentDoc = { category: "specs", sourceSlug: "specs-and-the-backlog" };
+    const currentDoc = { category: "specs", sourceSlug: "specs-and-the-board" };
 
-    expect(resolveDocHref("../pipeline/the-loop-builder.md", currentDoc)).toBe(
-      "/docs/pipeline-the-loop-builder",
+    expect(resolveDocHref("../building/live-or-alone.md", currentDoc)).toBe(
+      "/docs/building-live-or-alone",
     );
     expect(resolveDocHref("not-a-real-doc.md", currentDoc)).toBe("not-a-real-doc.md");
   });
@@ -112,9 +112,9 @@ describe("docs-registry", () => {
     expect(docPathToSlug("./docs/guide/en/getting-started/01-what-is-specrails.md")).toBe(
       "getting-started",
     );
-    expect(docPathToSlug("../docs/specs/01-specs-and-the-backlog.md")).toBe(
-      "specs-specs-and-the-backlog",
+    expect(docPathToSlug("../docs/specs/01-specs-and-the-board.md")).toBe(
+      "specs-specs-and-the-board",
     );
-    expect(docPathToSlug("the-loop-builder.md")).toBe("pipeline-the-loop-builder");
+    expect(docPathToSlug("live-or-alone.md")).toBe("building-live-or-alone");
   });
 });

@@ -1,4 +1,4 @@
-<!-- guide-revision: mission-first-v1 -->
+<!-- guide-revision: desktop-4 -->
 
 # Durchsuchen, aufnehmen und annotieren
 
@@ -12,6 +12,6 @@ Die native App nutzt für den Missionsbrowser WebKit unter macOS und WebView2 un
 
 ## Das Feedback konkret machen
 
-Wähle den relevanten Bereich oder das Element aus und annotiere die Aufnahme im Editor, bevor du sie an die Mission anhängst. Abgeschlossene Auswahlen, auch Aufnahmen in voller Größe, durchlaufen diesen Prüfschritt. Mit Abbrechen verwirfst du die Aufnahme; schlägt das Anhängen fehl, bleibt der Editor geöffnet und du kannst es erneut versuchen, ohne die Annotationen zu verlieren. Erkläre, was falsch ist, was stattdessen passieren soll und wie sich das prüfen lässt. Zum Beispiel: „Bei dieser Breite die Hauptaktion ohne horizontales Scrollen sichtbar halten.“
+Wähle den relevanten Bereich oder das Element aus und annotiere die Aufnahme im Editor, bevor du sie an die Mission anhängst. Abgeschlossene Auswahlen, auch Aufnahmen in voller Größe, durchlaufen diesen Prüfschritt. Mit Abbrechen verwirfst du die Aufnahme; schlägt das Anhängen fehl, bleibt der Editor geöffnet und du kannst es erneut versuchen, ohne die Annotationen zu verlieren. Erkläre, was falsch ist, was stattdessen passieren soll und wie sich das prüfen lässt. Zum Beispiel: „Bei dieser Breite die Hauptaktion ohne horizontales Scrollen sichtbar halten.“ Anhänge funktionieren mit lokalen Engines nicht.
 
 Schließe eine laufende Aufnahme ab oder brich sie ab, bevor du eine Mission in ein anderes Fenster verschiebst. Die native Übergabe kann ihre Browsersitzung behalten; beim Browser-Fallback muss die Aufnahmeoberfläche eventuell zuerst geschlossen werden. Ein Screenshot belegt, was sichtbar war, nicht, dass sich die Seite korrekt verhält.

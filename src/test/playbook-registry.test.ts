@@ -9,20 +9,20 @@ import { LANGUAGE_IDS } from "@/lib/i18n";
 describe("localized guide registry entries", () => {
   it("has the same guide count in every supported language", () => {
     for (const language of LANGUAGE_IDS) {
-      expect(getDocs(language), language).toHaveLength(47);
+      expect(getDocs(language), language).toHaveLength(41);
     }
   });
 
   it("getDocBySlug returns a result for core guide slugs", () => {
     expect(getDocBySlug("getting-started")).toBeDefined();
-    expect(getDocBySlug("specs-specs-and-the-backlog")).toBeDefined();
-    expect(getDocBySlug("pipeline-the-loop-builder")).toBeDefined();
+    expect(getDocBySlug("specs-specs-and-the-board")).toBeDefined();
+    expect(getDocBySlug("building-live-or-alone")).toBeDefined();
   });
 
   it("keeps adjacent docs inside the guide order", () => {
-    const { prev, next } = getAdjacentDocs("specs-specs-and-the-backlog");
-    expect(prev?.slug).toBe("missions-intent-mode");
-    expect(next?.slug).toBe("specs-add-spec-quick-mode");
+    const { prev, next } = getAdjacentDocs("specs-specs-and-the-board");
+    expect(prev?.slug).toBe("missions-organize-missions");
+    expect(next?.slug).toBe("specs-inside-a-spec");
   });
 
   it("localizes section names", () => {

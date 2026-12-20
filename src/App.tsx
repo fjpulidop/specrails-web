@@ -1,3 +1,4 @@
+import { guideRedirects } from "@/lib/docs-redirects";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -63,10 +64,9 @@ const App = () => (
             <Route path="/agents" element={<Navigate to="/" replace />} />
             {/* specrails-core is Desktop's built-in engine, not a separate product: old /core links land on the guide section that says so. */}
             <Route path="/core" element={<Navigate to="/docs/getting-started#core-is-built-into-desktop" replace />} />
-            {/* Flow mode became Intent mode: keep the old guide URL working. */}
-            <Route path="/docs/missions-flow-mode" element={<Navigate to="/docs/missions-intent-mode" replace />} />
-            {/* Batch Implement was removed: Implement runs every spec on a rail, and parallel work uses several rails. */}
-            <Route path="/docs/pipeline-batch-implement-and-multi-feature" element={<Navigate to="/docs/pipeline-rails-and-jobs" replace />} />
+            {Object.entries(guideRedirects).map(([from, to]) => (
+              <Route key={from} path={`/docs/${from}`} element={<Navigate to={`/docs/${to}`} replace />} />
+            ))}
             <Route path="/desktop" element={<Navigate to="/" replace />} />
             <Route path="/download" element={<DownloadPage />} />
             <Route path="/companion" element={<CompanionPage />} />
