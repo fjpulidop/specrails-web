@@ -1,0 +1,461 @@
+tipo	ubicación	idioma	publicación	fuente
+ruta	/	de en es fr it ja pt zh	publicada	src/App.tsx
+ruta	/docs	de en es fr it ja pt zh	publicada	src/App.tsx
+ruta	/agents	de en es fr it ja pt zh	redirección /	src/App.tsx
+ruta	/core	de en es fr it ja pt zh	redirección /docs/getting-started#core-is-built-into-desktop	src/App.tsx
+ruta	/docs/missions-flow-mode	de en es fr it ja pt zh	redirección /docs/missions-intent-mode	src/App.tsx
+ruta	/docs/pipeline-batch-implement-and-multi-feature	de en es fr it ja pt zh	redirección /docs/pipeline-rails-and-jobs	src/App.tsx
+ruta	/desktop	de en es fr it ja pt zh	redirección /	src/App.tsx
+ruta	/download	de en es fr it ja pt zh	publicada	src/App.tsx
+ruta	/companion	de en es fr it ja pt zh	publicada	src/App.tsx
+ruta	/privacy	en es	publicada	src/App.tsx
+ruta	/learn	de en es fr it ja pt zh	publicada	src/App.tsx
+ruta	/videos	de en es fr it ja pt zh	redirección /learn	src/App.tsx
+ruta	*	en	publicada	src/App.tsx
+guía	/docs/getting-started	de	publicada	src/content/guide/de/getting-started/1-what-is-specrails.md
+guía	/docs/getting-started	en	publicada	src/content/guide/en/getting-started/1-what-is-specrails.md
+guía	/docs/getting-started	es	publicada	src/content/guide/es/getting-started/1-what-is-specrails.md
+guía	/docs/getting-started	fr	publicada	src/content/guide/fr/getting-started/1-what-is-specrails.md
+guía	/docs/getting-started	it	publicada	src/content/guide/it/getting-started/1-what-is-specrails.md
+guía	/docs/getting-started	ja	publicada	src/content/guide/ja/getting-started/1-what-is-specrails.md
+guía	/docs/getting-started	pt	publicada	src/content/guide/pt/getting-started/1-what-is-specrails.md
+guía	/docs/getting-started	zh	publicada	src/content/guide/zh/getting-started/1-what-is-specrails.md
+guía	/docs/getting-started-installing-and-first-run	de	publicada	src/content/guide/de/getting-started/2-installing-and-first-run.md
+guía	/docs/getting-started-installing-and-first-run	en	publicada	src/content/guide/en/getting-started/2-installing-and-first-run.md
+guía	/docs/getting-started-installing-and-first-run	es	publicada	src/content/guide/es/getting-started/2-installing-and-first-run.md
+guía	/docs/getting-started-installing-and-first-run	fr	publicada	src/content/guide/fr/getting-started/2-installing-and-first-run.md
+guía	/docs/getting-started-installing-and-first-run	it	publicada	src/content/guide/it/getting-started/2-installing-and-first-run.md
+guía	/docs/getting-started-installing-and-first-run	ja	publicada	src/content/guide/ja/getting-started/2-installing-and-first-run.md
+guía	/docs/getting-started-installing-and-first-run	pt	publicada	src/content/guide/pt/getting-started/2-installing-and-first-run.md
+guía	/docs/getting-started-installing-and-first-run	zh	publicada	src/content/guide/zh/getting-started/2-installing-and-first-run.md
+guía	/docs/getting-started-try-the-sample-project	de	publicada	src/content/guide/de/getting-started/3-try-the-sample-project.md
+guía	/docs/getting-started-try-the-sample-project	en	publicada	src/content/guide/en/getting-started/3-try-the-sample-project.md
+guía	/docs/getting-started-try-the-sample-project	es	publicada	src/content/guide/es/getting-started/3-try-the-sample-project.md
+guía	/docs/getting-started-try-the-sample-project	fr	publicada	src/content/guide/fr/getting-started/3-try-the-sample-project.md
+guía	/docs/getting-started-try-the-sample-project	it	publicada	src/content/guide/it/getting-started/3-try-the-sample-project.md
+guía	/docs/getting-started-try-the-sample-project	ja	publicada	src/content/guide/ja/getting-started/3-try-the-sample-project.md
+guía	/docs/getting-started-try-the-sample-project	pt	publicada	src/content/guide/pt/getting-started/3-try-the-sample-project.md
+guía	/docs/getting-started-try-the-sample-project	zh	publicada	src/content/guide/zh/getting-started/3-try-the-sample-project.md
+guía	/docs/getting-started-adding-your-first-project	de	publicada	src/content/guide/de/getting-started/4-adding-your-first-project.md
+guía	/docs/getting-started-adding-your-first-project	en	publicada	src/content/guide/en/getting-started/4-adding-your-first-project.md
+guía	/docs/getting-started-adding-your-first-project	es	publicada	src/content/guide/es/getting-started/4-adding-your-first-project.md
+guía	/docs/getting-started-adding-your-first-project	fr	publicada	src/content/guide/fr/getting-started/4-adding-your-first-project.md
+guía	/docs/getting-started-adding-your-first-project	it	publicada	src/content/guide/it/getting-started/4-adding-your-first-project.md
+guía	/docs/getting-started-adding-your-first-project	ja	publicada	src/content/guide/ja/getting-started/4-adding-your-first-project.md
+guía	/docs/getting-started-adding-your-first-project	pt	publicada	src/content/guide/pt/getting-started/4-adding-your-first-project.md
+guía	/docs/getting-started-adding-your-first-project	zh	publicada	src/content/guide/zh/getting-started/4-adding-your-first-project.md
+guía	/docs/getting-started-the-dashboard-tour	de	publicada	src/content/guide/de/getting-started/5-the-dashboard-tour.md
+guía	/docs/getting-started-the-dashboard-tour	en	publicada	src/content/guide/en/getting-started/5-the-dashboard-tour.md
+guía	/docs/getting-started-the-dashboard-tour	es	publicada	src/content/guide/es/getting-started/5-the-dashboard-tour.md
+guía	/docs/getting-started-the-dashboard-tour	fr	publicada	src/content/guide/fr/getting-started/5-the-dashboard-tour.md
+guía	/docs/getting-started-the-dashboard-tour	it	publicada	src/content/guide/it/getting-started/5-the-dashboard-tour.md
+guía	/docs/getting-started-the-dashboard-tour	ja	publicada	src/content/guide/ja/getting-started/5-the-dashboard-tour.md
+guía	/docs/getting-started-the-dashboard-tour	pt	publicada	src/content/guide/pt/getting-started/5-the-dashboard-tour.md
+guía	/docs/getting-started-the-dashboard-tour	zh	publicada	src/content/guide/zh/getting-started/5-the-dashboard-tour.md
+guía	/docs/getting-started-multiple-repositories	de	publicada	src/content/guide/de/getting-started/6-multiple-repositories.md
+guía	/docs/getting-started-multiple-repositories	en	publicada	src/content/guide/en/getting-started/6-multiple-repositories.md
+guía	/docs/getting-started-multiple-repositories	es	publicada	src/content/guide/es/getting-started/6-multiple-repositories.md
+guía	/docs/getting-started-multiple-repositories	fr	publicada	src/content/guide/fr/getting-started/6-multiple-repositories.md
+guía	/docs/getting-started-multiple-repositories	it	publicada	src/content/guide/it/getting-started/6-multiple-repositories.md
+guía	/docs/getting-started-multiple-repositories	ja	publicada	src/content/guide/ja/getting-started/6-multiple-repositories.md
+guía	/docs/getting-started-multiple-repositories	pt	publicada	src/content/guide/pt/getting-started/6-multiple-repositories.md
+guía	/docs/getting-started-multiple-repositories	zh	publicada	src/content/guide/zh/getting-started/6-multiple-repositories.md
+guía	/docs/getting-started-search-inbox-and-live-board	de	publicada	src/content/guide/de/getting-started/7-search-inbox-and-live-board.md
+guía	/docs/getting-started-search-inbox-and-live-board	en	publicada	src/content/guide/en/getting-started/7-search-inbox-and-live-board.md
+guía	/docs/getting-started-search-inbox-and-live-board	es	publicada	src/content/guide/es/getting-started/7-search-inbox-and-live-board.md
+guía	/docs/getting-started-search-inbox-and-live-board	fr	publicada	src/content/guide/fr/getting-started/7-search-inbox-and-live-board.md
+guía	/docs/getting-started-search-inbox-and-live-board	it	publicada	src/content/guide/it/getting-started/7-search-inbox-and-live-board.md
+guía	/docs/getting-started-search-inbox-and-live-board	ja	publicada	src/content/guide/ja/getting-started/7-search-inbox-and-live-board.md
+guía	/docs/getting-started-search-inbox-and-live-board	pt	publicada	src/content/guide/pt/getting-started/7-search-inbox-and-live-board.md
+guía	/docs/getting-started-search-inbox-and-live-board	zh	publicada	src/content/guide/zh/getting-started/7-search-inbox-and-live-board.md
+guía	/docs/getting-started-create-a-new-product	de	publicada	src/content/guide/de/getting-started/8-create-a-new-product.md
+guía	/docs/getting-started-create-a-new-product	en	publicada	src/content/guide/en/getting-started/8-create-a-new-product.md
+guía	/docs/getting-started-create-a-new-product	es	publicada	src/content/guide/es/getting-started/8-create-a-new-product.md
+guía	/docs/getting-started-create-a-new-product	fr	publicada	src/content/guide/fr/getting-started/8-create-a-new-product.md
+guía	/docs/getting-started-create-a-new-product	it	publicada	src/content/guide/it/getting-started/8-create-a-new-product.md
+guía	/docs/getting-started-create-a-new-product	ja	publicada	src/content/guide/ja/getting-started/8-create-a-new-product.md
+guía	/docs/getting-started-create-a-new-product	pt	publicada	src/content/guide/pt/getting-started/8-create-a-new-product.md
+guía	/docs/getting-started-create-a-new-product	zh	publicada	src/content/guide/zh/getting-started/8-create-a-new-product.md
+guía	/docs/missions-first-mission	de	publicada	src/content/guide/de/missions/1-first-mission.md
+guía	/docs/missions-first-mission	en	publicada	src/content/guide/en/missions/1-first-mission.md
+guía	/docs/missions-first-mission	es	publicada	src/content/guide/es/missions/1-first-mission.md
+guía	/docs/missions-first-mission	fr	publicada	src/content/guide/fr/missions/1-first-mission.md
+guía	/docs/missions-first-mission	it	publicada	src/content/guide/it/missions/1-first-mission.md
+guía	/docs/missions-first-mission	ja	publicada	src/content/guide/ja/missions/1-first-mission.md
+guía	/docs/missions-first-mission	pt	publicada	src/content/guide/pt/missions/1-first-mission.md
+guía	/docs/missions-first-mission	zh	publicada	src/content/guide/zh/missions/1-first-mission.md
+guía	/docs/missions-steering-and-receipts	de	publicada	src/content/guide/de/missions/2-steering-and-receipts.md
+guía	/docs/missions-steering-and-receipts	en	publicada	src/content/guide/en/missions/2-steering-and-receipts.md
+guía	/docs/missions-steering-and-receipts	es	publicada	src/content/guide/es/missions/2-steering-and-receipts.md
+guía	/docs/missions-steering-and-receipts	fr	publicada	src/content/guide/fr/missions/2-steering-and-receipts.md
+guía	/docs/missions-steering-and-receipts	it	publicada	src/content/guide/it/missions/2-steering-and-receipts.md
+guía	/docs/missions-steering-and-receipts	ja	publicada	src/content/guide/ja/missions/2-steering-and-receipts.md
+guía	/docs/missions-steering-and-receipts	pt	publicada	src/content/guide/pt/missions/2-steering-and-receipts.md
+guía	/docs/missions-steering-and-receipts	zh	publicada	src/content/guide/zh/missions/2-steering-and-receipts.md
+guía	/docs/missions-review-and-delivery	de	publicada	src/content/guide/de/missions/3-review-and-delivery.md
+guía	/docs/missions-review-and-delivery	en	publicada	src/content/guide/en/missions/3-review-and-delivery.md
+guía	/docs/missions-review-and-delivery	es	publicada	src/content/guide/es/missions/3-review-and-delivery.md
+guía	/docs/missions-review-and-delivery	fr	publicada	src/content/guide/fr/missions/3-review-and-delivery.md
+guía	/docs/missions-review-and-delivery	it	publicada	src/content/guide/it/missions/3-review-and-delivery.md
+guía	/docs/missions-review-and-delivery	ja	publicada	src/content/guide/ja/missions/3-review-and-delivery.md
+guía	/docs/missions-review-and-delivery	pt	publicada	src/content/guide/pt/missions/3-review-and-delivery.md
+guía	/docs/missions-review-and-delivery	zh	publicada	src/content/guide/zh/missions/3-review-and-delivery.md
+guía	/docs/missions-browser-and-capture	de	publicada	src/content/guide/de/missions/4-browser-and-capture.md
+guía	/docs/missions-browser-and-capture	en	publicada	src/content/guide/en/missions/4-browser-and-capture.md
+guía	/docs/missions-browser-and-capture	es	publicada	src/content/guide/es/missions/4-browser-and-capture.md
+guía	/docs/missions-browser-and-capture	fr	publicada	src/content/guide/fr/missions/4-browser-and-capture.md
+guía	/docs/missions-browser-and-capture	it	publicada	src/content/guide/it/missions/4-browser-and-capture.md
+guía	/docs/missions-browser-and-capture	ja	publicada	src/content/guide/ja/missions/4-browser-and-capture.md
+guía	/docs/missions-browser-and-capture	pt	publicada	src/content/guide/pt/missions/4-browser-and-capture.md
+guía	/docs/missions-browser-and-capture	zh	publicada	src/content/guide/zh/missions/4-browser-and-capture.md
+guía	/docs/missions-mission-windows	de	publicada	src/content/guide/de/missions/5-mission-windows.md
+guía	/docs/missions-mission-windows	en	publicada	src/content/guide/en/missions/5-mission-windows.md
+guía	/docs/missions-mission-windows	es	publicada	src/content/guide/es/missions/5-mission-windows.md
+guía	/docs/missions-mission-windows	fr	publicada	src/content/guide/fr/missions/5-mission-windows.md
+guía	/docs/missions-mission-windows	it	publicada	src/content/guide/it/missions/5-mission-windows.md
+guía	/docs/missions-mission-windows	ja	publicada	src/content/guide/ja/missions/5-mission-windows.md
+guía	/docs/missions-mission-windows	pt	publicada	src/content/guide/pt/missions/5-mission-windows.md
+guía	/docs/missions-mission-windows	zh	publicada	src/content/guide/zh/missions/5-mission-windows.md
+guía	/docs/missions-intent-mode	de	publicada	src/content/guide/de/missions/6-intent-mode.md
+guía	/docs/missions-intent-mode	en	publicada	src/content/guide/en/missions/6-intent-mode.md
+guía	/docs/missions-intent-mode	es	publicada	src/content/guide/es/missions/6-intent-mode.md
+guía	/docs/missions-intent-mode	fr	publicada	src/content/guide/fr/missions/6-intent-mode.md
+guía	/docs/missions-intent-mode	it	publicada	src/content/guide/it/missions/6-intent-mode.md
+guía	/docs/missions-intent-mode	ja	publicada	src/content/guide/ja/missions/6-intent-mode.md
+guía	/docs/missions-intent-mode	pt	publicada	src/content/guide/pt/missions/6-intent-mode.md
+guía	/docs/missions-intent-mode	zh	publicada	src/content/guide/zh/missions/6-intent-mode.md
+guía	/docs/specs-specs-and-the-backlog	de	publicada	src/content/guide/de/specs/1-specs-and-the-backlog.md
+guía	/docs/specs-specs-and-the-backlog	en	publicada	src/content/guide/en/specs/1-specs-and-the-backlog.md
+guía	/docs/specs-specs-and-the-backlog	es	publicada	src/content/guide/es/specs/1-specs-and-the-backlog.md
+guía	/docs/specs-specs-and-the-backlog	fr	publicada	src/content/guide/fr/specs/1-specs-and-the-backlog.md
+guía	/docs/specs-specs-and-the-backlog	it	publicada	src/content/guide/it/specs/1-specs-and-the-backlog.md
+guía	/docs/specs-specs-and-the-backlog	ja	publicada	src/content/guide/ja/specs/1-specs-and-the-backlog.md
+guía	/docs/specs-specs-and-the-backlog	pt	publicada	src/content/guide/pt/specs/1-specs-and-the-backlog.md
+guía	/docs/specs-specs-and-the-backlog	zh	publicada	src/content/guide/zh/specs/1-specs-and-the-backlog.md
+guía	/docs/specs-add-spec-quick-mode	de	publicada	src/content/guide/de/specs/2-add-spec-quick-mode.md
+guía	/docs/specs-add-spec-quick-mode	en	publicada	src/content/guide/en/specs/2-add-spec-quick-mode.md
+guía	/docs/specs-add-spec-quick-mode	es	publicada	src/content/guide/es/specs/2-add-spec-quick-mode.md
+guía	/docs/specs-add-spec-quick-mode	fr	publicada	src/content/guide/fr/specs/2-add-spec-quick-mode.md
+guía	/docs/specs-add-spec-quick-mode	it	publicada	src/content/guide/it/specs/2-add-spec-quick-mode.md
+guía	/docs/specs-add-spec-quick-mode	ja	publicada	src/content/guide/ja/specs/2-add-spec-quick-mode.md
+guía	/docs/specs-add-spec-quick-mode	pt	publicada	src/content/guide/pt/specs/2-add-spec-quick-mode.md
+guía	/docs/specs-add-spec-quick-mode	zh	publicada	src/content/guide/zh/specs/2-add-spec-quick-mode.md
+guía	/docs/specs-add-spec-explore-mode	de	publicada	src/content/guide/de/specs/3-add-spec-explore-mode.md
+guía	/docs/specs-add-spec-explore-mode	en	publicada	src/content/guide/en/specs/3-add-spec-explore-mode.md
+guía	/docs/specs-add-spec-explore-mode	es	publicada	src/content/guide/es/specs/3-add-spec-explore-mode.md
+guía	/docs/specs-add-spec-explore-mode	fr	publicada	src/content/guide/fr/specs/3-add-spec-explore-mode.md
+guía	/docs/specs-add-spec-explore-mode	it	publicada	src/content/guide/it/specs/3-add-spec-explore-mode.md
+guía	/docs/specs-add-spec-explore-mode	ja	publicada	src/content/guide/ja/specs/3-add-spec-explore-mode.md
+guía	/docs/specs-add-spec-explore-mode	pt	publicada	src/content/guide/pt/specs/3-add-spec-explore-mode.md
+guía	/docs/specs-add-spec-explore-mode	zh	publicada	src/content/guide/zh/specs/3-add-spec-explore-mode.md
+guía	/docs/specs-drafts-and-contract-layer	de	publicada	src/content/guide/de/specs/4-drafts-and-contract-layer.md
+guía	/docs/specs-drafts-and-contract-layer	en	publicada	src/content/guide/en/specs/4-drafts-and-contract-layer.md
+guía	/docs/specs-drafts-and-contract-layer	es	publicada	src/content/guide/es/specs/4-drafts-and-contract-layer.md
+guía	/docs/specs-drafts-and-contract-layer	fr	publicada	src/content/guide/fr/specs/4-drafts-and-contract-layer.md
+guía	/docs/specs-drafts-and-contract-layer	it	publicada	src/content/guide/it/specs/4-drafts-and-contract-layer.md
+guía	/docs/specs-drafts-and-contract-layer	ja	publicada	src/content/guide/ja/specs/4-drafts-and-contract-layer.md
+guía	/docs/specs-drafts-and-contract-layer	pt	publicada	src/content/guide/pt/specs/4-drafts-and-contract-layer.md
+guía	/docs/specs-drafts-and-contract-layer	zh	publicada	src/content/guide/zh/specs/4-drafts-and-contract-layer.md
+guía	/docs/pipeline-rails-and-jobs	de	publicada	src/content/guide/de/pipeline/1-rails-and-jobs.md
+guía	/docs/pipeline-rails-and-jobs	en	publicada	src/content/guide/en/pipeline/1-rails-and-jobs.md
+guía	/docs/pipeline-rails-and-jobs	es	publicada	src/content/guide/es/pipeline/1-rails-and-jobs.md
+guía	/docs/pipeline-rails-and-jobs	fr	publicada	src/content/guide/fr/pipeline/1-rails-and-jobs.md
+guía	/docs/pipeline-rails-and-jobs	it	publicada	src/content/guide/it/pipeline/1-rails-and-jobs.md
+guía	/docs/pipeline-rails-and-jobs	ja	publicada	src/content/guide/ja/pipeline/1-rails-and-jobs.md
+guía	/docs/pipeline-rails-and-jobs	pt	publicada	src/content/guide/pt/pipeline/1-rails-and-jobs.md
+guía	/docs/pipeline-rails-and-jobs	zh	publicada	src/content/guide/zh/pipeline/1-rails-and-jobs.md
+guía	/docs/pipeline-the-job-detail-view	de	publicada	src/content/guide/de/pipeline/2-the-job-detail-view.md
+guía	/docs/pipeline-the-job-detail-view	en	publicada	src/content/guide/en/pipeline/2-the-job-detail-view.md
+guía	/docs/pipeline-the-job-detail-view	es	publicada	src/content/guide/es/pipeline/2-the-job-detail-view.md
+guía	/docs/pipeline-the-job-detail-view	fr	publicada	src/content/guide/fr/pipeline/2-the-job-detail-view.md
+guía	/docs/pipeline-the-job-detail-view	it	publicada	src/content/guide/it/pipeline/2-the-job-detail-view.md
+guía	/docs/pipeline-the-job-detail-view	ja	publicada	src/content/guide/ja/pipeline/2-the-job-detail-view.md
+guía	/docs/pipeline-the-job-detail-view	pt	publicada	src/content/guide/pt/pipeline/2-the-job-detail-view.md
+guía	/docs/pipeline-the-job-detail-view	zh	publicada	src/content/guide/zh/pipeline/2-the-job-detail-view.md
+guía	/docs/pipeline-picking-an-engine-per-rail	de	publicada	src/content/guide/de/pipeline/4-picking-an-engine-per-rail.md
+guía	/docs/pipeline-picking-an-engine-per-rail	en	publicada	src/content/guide/en/pipeline/4-picking-an-engine-per-rail.md
+guía	/docs/pipeline-picking-an-engine-per-rail	es	publicada	src/content/guide/es/pipeline/4-picking-an-engine-per-rail.md
+guía	/docs/pipeline-picking-an-engine-per-rail	fr	publicada	src/content/guide/fr/pipeline/4-picking-an-engine-per-rail.md
+guía	/docs/pipeline-picking-an-engine-per-rail	it	publicada	src/content/guide/it/pipeline/4-picking-an-engine-per-rail.md
+guía	/docs/pipeline-picking-an-engine-per-rail	ja	publicada	src/content/guide/ja/pipeline/4-picking-an-engine-per-rail.md
+guía	/docs/pipeline-picking-an-engine-per-rail	pt	publicada	src/content/guide/pt/pipeline/4-picking-an-engine-per-rail.md
+guía	/docs/pipeline-picking-an-engine-per-rail	zh	publicada	src/content/guide/zh/pipeline/4-picking-an-engine-per-rail.md
+guía	/docs/pipeline-the-loop-builder	de	publicada	src/content/guide/de/pipeline/5-the-loop-builder.md
+guía	/docs/pipeline-the-loop-builder	en	publicada	src/content/guide/en/pipeline/5-the-loop-builder.md
+guía	/docs/pipeline-the-loop-builder	es	publicada	src/content/guide/es/pipeline/5-the-loop-builder.md
+guía	/docs/pipeline-the-loop-builder	fr	publicada	src/content/guide/fr/pipeline/5-the-loop-builder.md
+guía	/docs/pipeline-the-loop-builder	it	publicada	src/content/guide/it/pipeline/5-the-loop-builder.md
+guía	/docs/pipeline-the-loop-builder	ja	publicada	src/content/guide/ja/pipeline/5-the-loop-builder.md
+guía	/docs/pipeline-the-loop-builder	pt	publicada	src/content/guide/pt/pipeline/5-the-loop-builder.md
+guía	/docs/pipeline-the-loop-builder	zh	publicada	src/content/guide/zh/pipeline/5-the-loop-builder.md
+guía	/docs/pipeline-agent-safety-policy	de	publicada	src/content/guide/de/pipeline/6-agent-safety-policy.md
+guía	/docs/pipeline-agent-safety-policy	en	publicada	src/content/guide/en/pipeline/6-agent-safety-policy.md
+guía	/docs/pipeline-agent-safety-policy	es	publicada	src/content/guide/es/pipeline/6-agent-safety-policy.md
+guía	/docs/pipeline-agent-safety-policy	fr	publicada	src/content/guide/fr/pipeline/6-agent-safety-policy.md
+guía	/docs/pipeline-agent-safety-policy	it	publicada	src/content/guide/it/pipeline/6-agent-safety-policy.md
+guía	/docs/pipeline-agent-safety-policy	ja	publicada	src/content/guide/ja/pipeline/6-agent-safety-policy.md
+guía	/docs/pipeline-agent-safety-policy	pt	publicada	src/content/guide/pt/pipeline/6-agent-safety-policy.md
+guía	/docs/pipeline-agent-safety-policy	zh	publicada	src/content/guide/zh/pipeline/6-agent-safety-policy.md
+guía	/docs/agents-meet-the-agents	de	publicada	src/content/guide/de/agents/1-meet-the-agents.md
+guía	/docs/agents-meet-the-agents	en	publicada	src/content/guide/en/agents/1-meet-the-agents.md
+guía	/docs/agents-meet-the-agents	es	publicada	src/content/guide/es/agents/1-meet-the-agents.md
+guía	/docs/agents-meet-the-agents	fr	publicada	src/content/guide/fr/agents/1-meet-the-agents.md
+guía	/docs/agents-meet-the-agents	it	publicada	src/content/guide/it/agents/1-meet-the-agents.md
+guía	/docs/agents-meet-the-agents	ja	publicada	src/content/guide/ja/agents/1-meet-the-agents.md
+guía	/docs/agents-meet-the-agents	pt	publicada	src/content/guide/pt/agents/1-meet-the-agents.md
+guía	/docs/agents-meet-the-agents	zh	publicada	src/content/guide/zh/agents/1-meet-the-agents.md
+guía	/docs/agents-profiles-and-the-balanced-default	de	publicada	src/content/guide/de/agents/2-profiles-and-the-balanced-default.md
+guía	/docs/agents-profiles-and-the-balanced-default	en	publicada	src/content/guide/en/agents/2-profiles-and-the-balanced-default.md
+guía	/docs/agents-profiles-and-the-balanced-default	es	publicada	src/content/guide/es/agents/2-profiles-and-the-balanced-default.md
+guía	/docs/agents-profiles-and-the-balanced-default	fr	publicada	src/content/guide/fr/agents/2-profiles-and-the-balanced-default.md
+guía	/docs/agents-profiles-and-the-balanced-default	it	publicada	src/content/guide/it/agents/2-profiles-and-the-balanced-default.md
+guía	/docs/agents-profiles-and-the-balanced-default	ja	publicada	src/content/guide/ja/agents/2-profiles-and-the-balanced-default.md
+guía	/docs/agents-profiles-and-the-balanced-default	pt	publicada	src/content/guide/pt/agents/2-profiles-and-the-balanced-default.md
+guía	/docs/agents-profiles-and-the-balanced-default	zh	publicada	src/content/guide/zh/agents/2-profiles-and-the-balanced-default.md
+guía	/docs/agents-customizing-models-per-agent	de	publicada	src/content/guide/de/agents/3-customizing-models-per-agent.md
+guía	/docs/agents-customizing-models-per-agent	en	publicada	src/content/guide/en/agents/3-customizing-models-per-agent.md
+guía	/docs/agents-customizing-models-per-agent	es	publicada	src/content/guide/es/agents/3-customizing-models-per-agent.md
+guía	/docs/agents-customizing-models-per-agent	fr	publicada	src/content/guide/fr/agents/3-customizing-models-per-agent.md
+guía	/docs/agents-customizing-models-per-agent	it	publicada	src/content/guide/it/agents/3-customizing-models-per-agent.md
+guía	/docs/agents-customizing-models-per-agent	ja	publicada	src/content/guide/ja/agents/3-customizing-models-per-agent.md
+guía	/docs/agents-customizing-models-per-agent	pt	publicada	src/content/guide/pt/agents/3-customizing-models-per-agent.md
+guía	/docs/agents-customizing-models-per-agent	zh	publicada	src/content/guide/zh/agents/3-customizing-models-per-agent.md
+guía	/docs/agents-custom-agents-catalog	de	publicada	src/content/guide/de/agents/4-custom-agents-catalog.md
+guía	/docs/agents-custom-agents-catalog	en	publicada	src/content/guide/en/agents/4-custom-agents-catalog.md
+guía	/docs/agents-custom-agents-catalog	es	publicada	src/content/guide/es/agents/4-custom-agents-catalog.md
+guía	/docs/agents-custom-agents-catalog	fr	publicada	src/content/guide/fr/agents/4-custom-agents-catalog.md
+guía	/docs/agents-custom-agents-catalog	it	publicada	src/content/guide/it/agents/4-custom-agents-catalog.md
+guía	/docs/agents-custom-agents-catalog	ja	publicada	src/content/guide/ja/agents/4-custom-agents-catalog.md
+guía	/docs/agents-custom-agents-catalog	pt	publicada	src/content/guide/pt/agents/4-custom-agents-catalog.md
+guía	/docs/agents-custom-agents-catalog	zh	publicada	src/content/guide/zh/agents/4-custom-agents-catalog.md
+guía	/docs/insights-analytics-and-cost-tracking	de	publicada	src/content/guide/de/insights/1-analytics-and-cost-tracking.md
+guía	/docs/insights-analytics-and-cost-tracking	en	publicada	src/content/guide/en/insights/1-analytics-and-cost-tracking.md
+guía	/docs/insights-analytics-and-cost-tracking	es	publicada	src/content/guide/es/insights/1-analytics-and-cost-tracking.md
+guía	/docs/insights-analytics-and-cost-tracking	fr	publicada	src/content/guide/fr/insights/1-analytics-and-cost-tracking.md
+guía	/docs/insights-analytics-and-cost-tracking	it	publicada	src/content/guide/it/insights/1-analytics-and-cost-tracking.md
+guía	/docs/insights-analytics-and-cost-tracking	ja	publicada	src/content/guide/ja/insights/1-analytics-and-cost-tracking.md
+guía	/docs/insights-analytics-and-cost-tracking	pt	publicada	src/content/guide/pt/insights/1-analytics-and-cost-tracking.md
+guía	/docs/insights-analytics-and-cost-tracking	zh	publicada	src/content/guide/zh/insights/1-analytics-and-cost-tracking.md
+guía	/docs/insights-the-integrated-terminal	de	publicada	src/content/guide/de/insights/2-the-integrated-terminal.md
+guía	/docs/insights-the-integrated-terminal	en	publicada	src/content/guide/en/insights/2-the-integrated-terminal.md
+guía	/docs/insights-the-integrated-terminal	es	publicada	src/content/guide/es/insights/2-the-integrated-terminal.md
+guía	/docs/insights-the-integrated-terminal	fr	publicada	src/content/guide/fr/insights/2-the-integrated-terminal.md
+guía	/docs/insights-the-integrated-terminal	it	publicada	src/content/guide/it/insights/2-the-integrated-terminal.md
+guía	/docs/insights-the-integrated-terminal	ja	publicada	src/content/guide/ja/insights/2-the-integrated-terminal.md
+guía	/docs/insights-the-integrated-terminal	pt	publicada	src/content/guide/pt/insights/2-the-integrated-terminal.md
+guía	/docs/insights-the-integrated-terminal	zh	publicada	src/content/guide/zh/insights/2-the-integrated-terminal.md
+guía	/docs/insights-code-explorer	de	publicada	src/content/guide/de/insights/3-code-explorer.md
+guía	/docs/insights-code-explorer	en	publicada	src/content/guide/en/insights/3-code-explorer.md
+guía	/docs/insights-code-explorer	es	publicada	src/content/guide/es/insights/3-code-explorer.md
+guía	/docs/insights-code-explorer	fr	publicada	src/content/guide/fr/insights/3-code-explorer.md
+guía	/docs/insights-code-explorer	it	publicada	src/content/guide/it/insights/3-code-explorer.md
+guía	/docs/insights-code-explorer	ja	publicada	src/content/guide/ja/insights/3-code-explorer.md
+guía	/docs/insights-code-explorer	pt	publicada	src/content/guide/pt/insights/3-code-explorer.md
+guía	/docs/insights-code-explorer	zh	publicada	src/content/guide/zh/insights/3-code-explorer.md
+guía	/docs/insights-background-processes	de	publicada	src/content/guide/de/insights/4-background-processes.md
+guía	/docs/insights-background-processes	en	publicada	src/content/guide/en/insights/4-background-processes.md
+guía	/docs/insights-background-processes	es	publicada	src/content/guide/es/insights/4-background-processes.md
+guía	/docs/insights-background-processes	fr	publicada	src/content/guide/fr/insights/4-background-processes.md
+guía	/docs/insights-background-processes	it	publicada	src/content/guide/it/insights/4-background-processes.md
+guía	/docs/insights-background-processes	ja	publicada	src/content/guide/ja/insights/4-background-processes.md
+guía	/docs/insights-background-processes	pt	publicada	src/content/guide/pt/insights/4-background-processes.md
+guía	/docs/insights-background-processes	zh	publicada	src/content/guide/zh/insights/4-background-processes.md
+guía	/docs/integrations-ai-providers	de	publicada	src/content/guide/de/integrations/1-ai-providers.md
+guía	/docs/integrations-ai-providers	en	publicada	src/content/guide/en/integrations/1-ai-providers.md
+guía	/docs/integrations-ai-providers	es	publicada	src/content/guide/es/integrations/1-ai-providers.md
+guía	/docs/integrations-ai-providers	fr	publicada	src/content/guide/fr/integrations/1-ai-providers.md
+guía	/docs/integrations-ai-providers	it	publicada	src/content/guide/it/integrations/1-ai-providers.md
+guía	/docs/integrations-ai-providers	ja	publicada	src/content/guide/ja/integrations/1-ai-providers.md
+guía	/docs/integrations-ai-providers	pt	publicada	src/content/guide/pt/integrations/1-ai-providers.md
+guía	/docs/integrations-ai-providers	zh	publicada	src/content/guide/zh/integrations/1-ai-providers.md
+guía	/docs/integrations-plugins	de	publicada	src/content/guide/de/integrations/2-plugins.md
+guía	/docs/integrations-plugins	en	publicada	src/content/guide/en/integrations/2-plugins.md
+guía	/docs/integrations-plugins	es	publicada	src/content/guide/es/integrations/2-plugins.md
+guía	/docs/integrations-plugins	fr	publicada	src/content/guide/fr/integrations/2-plugins.md
+guía	/docs/integrations-plugins	it	publicada	src/content/guide/it/integrations/2-plugins.md
+guía	/docs/integrations-plugins	ja	publicada	src/content/guide/ja/integrations/2-plugins.md
+guía	/docs/integrations-plugins	pt	publicada	src/content/guide/pt/integrations/2-plugins.md
+guía	/docs/integrations-plugins	zh	publicada	src/content/guide/zh/integrations/2-plugins.md
+guía	/docs/integrations-jira-integration	de	publicada	src/content/guide/de/integrations/3-jira-integration.md
+guía	/docs/integrations-jira-integration	en	publicada	src/content/guide/en/integrations/3-jira-integration.md
+guía	/docs/integrations-jira-integration	es	publicada	src/content/guide/es/integrations/3-jira-integration.md
+guía	/docs/integrations-jira-integration	fr	publicada	src/content/guide/fr/integrations/3-jira-integration.md
+guía	/docs/integrations-jira-integration	it	publicada	src/content/guide/it/integrations/3-jira-integration.md
+guía	/docs/integrations-jira-integration	ja	publicada	src/content/guide/ja/integrations/3-jira-integration.md
+guía	/docs/integrations-jira-integration	pt	publicada	src/content/guide/pt/integrations/3-jira-integration.md
+guía	/docs/integrations-jira-integration	zh	publicada	src/content/guide/zh/integrations/3-jira-integration.md
+guía	/docs/integrations-mobile-companion	de	publicada	src/content/guide/de/integrations/4-mobile-companion.md
+guía	/docs/integrations-mobile-companion	en	publicada	src/content/guide/en/integrations/4-mobile-companion.md
+guía	/docs/integrations-mobile-companion	es	publicada	src/content/guide/es/integrations/4-mobile-companion.md
+guía	/docs/integrations-mobile-companion	fr	publicada	src/content/guide/fr/integrations/4-mobile-companion.md
+guía	/docs/integrations-mobile-companion	it	publicada	src/content/guide/it/integrations/4-mobile-companion.md
+guía	/docs/integrations-mobile-companion	ja	publicada	src/content/guide/ja/integrations/4-mobile-companion.md
+guía	/docs/integrations-mobile-companion	pt	publicada	src/content/guide/pt/integrations/4-mobile-companion.md
+guía	/docs/integrations-mobile-companion	zh	publicada	src/content/guide/zh/integrations/4-mobile-companion.md
+guía	/docs/integrations-mcp-server	de	publicada	src/content/guide/de/integrations/5-mcp-server.md
+guía	/docs/integrations-mcp-server	en	publicada	src/content/guide/en/integrations/5-mcp-server.md
+guía	/docs/integrations-mcp-server	es	publicada	src/content/guide/es/integrations/5-mcp-server.md
+guía	/docs/integrations-mcp-server	fr	publicada	src/content/guide/fr/integrations/5-mcp-server.md
+guía	/docs/integrations-mcp-server	it	publicada	src/content/guide/it/integrations/5-mcp-server.md
+guía	/docs/integrations-mcp-server	ja	publicada	src/content/guide/ja/integrations/5-mcp-server.md
+guía	/docs/integrations-mcp-server	pt	publicada	src/content/guide/pt/integrations/5-mcp-server.md
+guía	/docs/integrations-mcp-server	zh	publicada	src/content/guide/zh/integrations/5-mcp-server.md
+guía	/docs/integrations-agent-chat	de	publicada	src/content/guide/de/integrations/6-agent-chat.md
+guía	/docs/integrations-agent-chat	en	publicada	src/content/guide/en/integrations/6-agent-chat.md
+guía	/docs/integrations-agent-chat	es	publicada	src/content/guide/es/integrations/6-agent-chat.md
+guía	/docs/integrations-agent-chat	fr	publicada	src/content/guide/fr/integrations/6-agent-chat.md
+guía	/docs/integrations-agent-chat	it	publicada	src/content/guide/it/integrations/6-agent-chat.md
+guía	/docs/integrations-agent-chat	ja	publicada	src/content/guide/ja/integrations/6-agent-chat.md
+guía	/docs/integrations-agent-chat	pt	publicada	src/content/guide/pt/integrations/6-agent-chat.md
+guía	/docs/integrations-agent-chat	zh	publicada	src/content/guide/zh/integrations/6-agent-chat.md
+guía	/docs/integrations-mobile-app-testing	de	publicada	src/content/guide/de/integrations/7-mobile-app-testing.md
+guía	/docs/integrations-mobile-app-testing	en	publicada	src/content/guide/en/integrations/7-mobile-app-testing.md
+guía	/docs/integrations-mobile-app-testing	es	publicada	src/content/guide/es/integrations/7-mobile-app-testing.md
+guía	/docs/integrations-mobile-app-testing	fr	publicada	src/content/guide/fr/integrations/7-mobile-app-testing.md
+guía	/docs/integrations-mobile-app-testing	it	publicada	src/content/guide/it/integrations/7-mobile-app-testing.md
+guía	/docs/integrations-mobile-app-testing	ja	publicada	src/content/guide/ja/integrations/7-mobile-app-testing.md
+guía	/docs/integrations-mobile-app-testing	pt	publicada	src/content/guide/pt/integrations/7-mobile-app-testing.md
+guía	/docs/integrations-mobile-app-testing	zh	publicada	src/content/guide/zh/integrations/7-mobile-app-testing.md
+guía	/docs/settings-themes	de	publicada	src/content/guide/de/settings/1-themes.md
+guía	/docs/settings-themes	en	publicada	src/content/guide/en/settings/1-themes.md
+guía	/docs/settings-themes	es	publicada	src/content/guide/es/settings/1-themes.md
+guía	/docs/settings-themes	fr	publicada	src/content/guide/fr/settings/1-themes.md
+guía	/docs/settings-themes	it	publicada	src/content/guide/it/settings/1-themes.md
+guía	/docs/settings-themes	ja	publicada	src/content/guide/ja/settings/1-themes.md
+guía	/docs/settings-themes	pt	publicada	src/content/guide/pt/settings/1-themes.md
+guía	/docs/settings-themes	zh	publicada	src/content/guide/zh/settings/1-themes.md
+guía	/docs/settings-language	de	publicada	src/content/guide/de/settings/2-language.md
+guía	/docs/settings-language	en	publicada	src/content/guide/en/settings/2-language.md
+guía	/docs/settings-language	es	publicada	src/content/guide/es/settings/2-language.md
+guía	/docs/settings-language	fr	publicada	src/content/guide/fr/settings/2-language.md
+guía	/docs/settings-language	it	publicada	src/content/guide/it/settings/2-language.md
+guía	/docs/settings-language	ja	publicada	src/content/guide/ja/settings/2-language.md
+guía	/docs/settings-language	pt	publicada	src/content/guide/pt/settings/2-language.md
+guía	/docs/settings-language	zh	publicada	src/content/guide/zh/settings/2-language.md
+guía	/docs/settings-pipeline-telemetry-and-diagnostics	de	publicada	src/content/guide/de/settings/3-pipeline-telemetry-and-diagnostics.md
+guía	/docs/settings-pipeline-telemetry-and-diagnostics	en	publicada	src/content/guide/en/settings/3-pipeline-telemetry-and-diagnostics.md
+guía	/docs/settings-pipeline-telemetry-and-diagnostics	es	publicada	src/content/guide/es/settings/3-pipeline-telemetry-and-diagnostics.md
+guía	/docs/settings-pipeline-telemetry-and-diagnostics	fr	publicada	src/content/guide/fr/settings/3-pipeline-telemetry-and-diagnostics.md
+guía	/docs/settings-pipeline-telemetry-and-diagnostics	it	publicada	src/content/guide/it/settings/3-pipeline-telemetry-and-diagnostics.md
+guía	/docs/settings-pipeline-telemetry-and-diagnostics	ja	publicada	src/content/guide/ja/settings/3-pipeline-telemetry-and-diagnostics.md
+guía	/docs/settings-pipeline-telemetry-and-diagnostics	pt	publicada	src/content/guide/pt/settings/3-pipeline-telemetry-and-diagnostics.md
+guía	/docs/settings-pipeline-telemetry-and-diagnostics	zh	publicada	src/content/guide/zh/settings/3-pipeline-telemetry-and-diagnostics.md
+guía	/docs/settings-where-your-data-lives	de	publicada	src/content/guide/de/settings/4-where-your-data-lives.md
+guía	/docs/settings-where-your-data-lives	en	publicada	src/content/guide/en/settings/4-where-your-data-lives.md
+guía	/docs/settings-where-your-data-lives	es	publicada	src/content/guide/es/settings/4-where-your-data-lives.md
+guía	/docs/settings-where-your-data-lives	fr	publicada	src/content/guide/fr/settings/4-where-your-data-lives.md
+guía	/docs/settings-where-your-data-lives	it	publicada	src/content/guide/it/settings/4-where-your-data-lives.md
+guía	/docs/settings-where-your-data-lives	ja	publicada	src/content/guide/ja/settings/4-where-your-data-lives.md
+guía	/docs/settings-where-your-data-lives	pt	publicada	src/content/guide/pt/settings/4-where-your-data-lives.md
+guía	/docs/settings-where-your-data-lives	zh	publicada	src/content/guide/zh/settings/4-where-your-data-lives.md
+guía	/docs/settings-updates	de	publicada	src/content/guide/de/settings/5-updates.md
+guía	/docs/settings-updates	en	publicada	src/content/guide/en/settings/5-updates.md
+guía	/docs/settings-updates	es	publicada	src/content/guide/es/settings/5-updates.md
+guía	/docs/settings-updates	fr	publicada	src/content/guide/fr/settings/5-updates.md
+guía	/docs/settings-updates	it	publicada	src/content/guide/it/settings/5-updates.md
+guía	/docs/settings-updates	ja	publicada	src/content/guide/ja/settings/5-updates.md
+guía	/docs/settings-updates	pt	publicada	src/content/guide/pt/settings/5-updates.md
+guía	/docs/settings-updates	zh	publicada	src/content/guide/zh/settings/5-updates.md
+guía	/docs/settings-project-environment	de	publicada	src/content/guide/de/settings/6-project-environment.md
+guía	/docs/settings-project-environment	en	publicada	src/content/guide/en/settings/6-project-environment.md
+guía	/docs/settings-project-environment	es	publicada	src/content/guide/es/settings/6-project-environment.md
+guía	/docs/settings-project-environment	fr	publicada	src/content/guide/fr/settings/6-project-environment.md
+guía	/docs/settings-project-environment	it	publicada	src/content/guide/it/settings/6-project-environment.md
+guía	/docs/settings-project-environment	ja	publicada	src/content/guide/ja/settings/6-project-environment.md
+guía	/docs/settings-project-environment	pt	publicada	src/content/guide/pt/settings/6-project-environment.md
+guía	/docs/settings-project-environment	zh	publicada	src/content/guide/zh/settings/6-project-environment.md
+guía	/docs/settings-existing-projects	de	publicada	src/content/guide/de/settings/7-existing-projects.md
+guía	/docs/settings-existing-projects	en	publicada	src/content/guide/en/settings/7-existing-projects.md
+guía	/docs/settings-existing-projects	es	publicada	src/content/guide/es/settings/7-existing-projects.md
+guía	/docs/settings-existing-projects	fr	publicada	src/content/guide/fr/settings/7-existing-projects.md
+guía	/docs/settings-existing-projects	it	publicada	src/content/guide/it/settings/7-existing-projects.md
+guía	/docs/settings-existing-projects	ja	publicada	src/content/guide/ja/settings/7-existing-projects.md
+guía	/docs/settings-existing-projects	pt	publicada	src/content/guide/pt/settings/7-existing-projects.md
+guía	/docs/settings-existing-projects	zh	publicada	src/content/guide/zh/settings/7-existing-projects.md
+guía	/docs/settings-accessibility	de	publicada	src/content/guide/de/settings/8-accessibility.md
+guía	/docs/settings-accessibility	en	publicada	src/content/guide/en/settings/8-accessibility.md
+guía	/docs/settings-accessibility	es	publicada	src/content/guide/es/settings/8-accessibility.md
+guía	/docs/settings-accessibility	fr	publicada	src/content/guide/fr/settings/8-accessibility.md
+guía	/docs/settings-accessibility	it	publicada	src/content/guide/it/settings/8-accessibility.md
+guía	/docs/settings-accessibility	ja	publicada	src/content/guide/ja/settings/8-accessibility.md
+guía	/docs/settings-accessibility	pt	publicada	src/content/guide/pt/settings/8-accessibility.md
+guía	/docs/settings-accessibility	zh	publicada	src/content/guide/zh/settings/8-accessibility.md
+guía	/docs/settings-server-recovery-and-problem-reports	de	publicada	src/content/guide/de/settings/9-server-recovery-and-problem-reports.md
+guía	/docs/settings-server-recovery-and-problem-reports	en	publicada	src/content/guide/en/settings/9-server-recovery-and-problem-reports.md
+guía	/docs/settings-server-recovery-and-problem-reports	es	publicada	src/content/guide/es/settings/9-server-recovery-and-problem-reports.md
+guía	/docs/settings-server-recovery-and-problem-reports	fr	publicada	src/content/guide/fr/settings/9-server-recovery-and-problem-reports.md
+guía	/docs/settings-server-recovery-and-problem-reports	it	publicada	src/content/guide/it/settings/9-server-recovery-and-problem-reports.md
+guía	/docs/settings-server-recovery-and-problem-reports	ja	publicada	src/content/guide/ja/settings/9-server-recovery-and-problem-reports.md
+guía	/docs/settings-server-recovery-and-problem-reports	pt	publicada	src/content/guide/pt/settings/9-server-recovery-and-problem-reports.md
+guía	/docs/settings-server-recovery-and-problem-reports	zh	publicada	src/content/guide/zh/settings/9-server-recovery-and-problem-reports.md
+demo	/#demo-intent	de en es fr it ja pt zh	publicada en escritorio	src/components/demos/IntentDemo.tsx
+réplica	/replica/intent	de en es fr it ja pt zh	publicada noindex	src/pages/ReplicaPage.tsx
+demo	/#demo-rails	de en es fr it ja pt zh	publicada en escritorio	src/components/demos/RailsDemo.tsx
+réplica	/replica/rails	de en es fr it ja pt zh	publicada noindex	src/pages/ReplicaPage.tsx
+demo	/#demo-loops	de en es fr it ja pt zh	publicada en escritorio	src/components/demos/LoopsDemo.tsx
+réplica	/replica/loops	de en es fr it ja pt zh	publicada noindex	src/pages/ReplicaPage.tsx
+demo	/#demo-providers	de en es fr it ja pt zh	publicada en escritorio	src/components/demos/ProvidersDemo.tsx
+demo	/#demo-observability	de en es fr it ja pt zh	publicada en escritorio	src/components/demos/ObservabilityDemo.tsx
+demo	/#demo-mcp	de en es fr it ja pt zh	publicada en escritorio	src/components/demos/McpDemo.tsx
+demo	/#demo-projects	de en es fr it ja pt zh	publicada en escritorio	src/components/demos/ProjectsDemo.tsx
+demo	/ y /companion	de en es fr it ja pt zh	publicada	src/components/demos/CompanionDemo.tsx
+PWA	/companion-app/	de en es fr it ja pt zh	externa publicada	public/.htaccess
+alias	/downloads/specrails-desktop/vX.Y.Z/	—	302 GitHub	public/.htaccess
+alias	/downloads/specrails-desktop/*	—	302 GitHub	public/.htaccess
+captura	/companion/screen-analytics.webp	en	público	public/companion/screen-analytics.webp
+captura	/companion/screen-delivery.webp	en	público	public/companion/screen-delivery.webp
+captura	/companion/screen-inbox.webp	en	público	public/companion/screen-inbox.webp
+captura	/companion/screen-mission.webp	en	público	public/companion/screen-mission.webp
+captura	/companion/screen-rails.webp	en	público	public/companion/screen-rails.webp
+captura	/companion/screen-recover.webp	en	público	public/companion/screen-recover.webp
+captura	/companion/screen-search.webp	en	público	public/companion/screen-search.webp
+recurso	/companion-signal.php	—	público	public/companion-signal.php
+recurso	/demos/README.md	en	público	public/demos/README.md
+recurso	/favicon.ico	—	público	public/favicon.ico
+recurso	/favicon.svg	—	público	public/favicon.svg
+agentes	/for-agents/index.html	en	público	public/for-agents/index.html
+agentes	/for-agents/mcp.md	en	público	public/for-agents/mcp.md
+captura	/hero-hub-screenshot.webp	en	archivo público sin mostrar	public/hero-hub-screenshot.webp
+captura	/hub/hub-analytics.png	en	archivo público sin mostrar	public/hub/hub-analytics.png
+captura	/hub/hub-dashboard.png	en	archivo público sin mostrar	public/hub/hub-dashboard.png
+captura	/hub/hub-jobs.png	en	archivo público sin mostrar	public/hub/hub-jobs.png
+agentes	/llms.txt	en	público	public/llms.txt
+social	/og-image.png	en	público	public/og-image.png
+recurso	/placeholder.svg	—	público	public/placeholder.svg
+recurso	/product/recordings.json	—	público	public/product/recordings.json
+grabación	/product/specrails-board-real.mp4	en	archivo público sin mostrar	public/product/specrails-board-real.mp4
+captura	/product/specrails-board-real.png	en	archivo público sin mostrar	public/product/specrails-board-real.png
+grabación	/product/specrails-board-real.webm	en	archivo público sin mostrar	public/product/specrails-board-real.webm
+captura	/product/specrails-dashboard-real.png	en	archivo público sin mostrar	public/product/specrails-dashboard-real.png
+grabación	/product/specrails-loop-builder-real.mp4	en	archivo público sin mostrar	public/product/specrails-loop-builder-real.mp4
+captura	/product/specrails-loop-builder-real.png	en	archivo público sin mostrar	public/product/specrails-loop-builder-real.png
+grabación	/product/specrails-loop-builder-real.webm	en	archivo público sin mostrar	public/product/specrails-loop-builder-real.webm
+captura	/product/specrails-loops-real.png	en	archivo público sin mostrar	public/product/specrails-loops-real.png
+captura	/product/specrails-mission-control-preview.png	en	archivo público sin mostrar	public/product/specrails-mission-control-preview.png
+grabación	/product/specrails-mission-control-real.mp4	en	archivo público sin mostrar	public/product/specrails-mission-control-real.mp4
+captura	/product/specrails-mission-control-real.png	en	archivo público sin mostrar	public/product/specrails-mission-control-real.png
+grabación	/product/specrails-mission-control-real.webm	en	archivo público sin mostrar	public/product/specrails-mission-control-real.webm
+recurso	/robots.txt	—	público	public/robots.txt
+recurso	/sitemap.xml	—	público	public/sitemap.xml
+música	/videos/specrails-ep0-music.m4a	—	público	public/videos/specrails-ep0-music.m4a
+episodio	/videos/specrails-ep0.html	de en es fr it ja pt zh	público	public/videos/specrails-ep0.html
+música	/videos/specrails-ep1-music.m4a	—	público	public/videos/specrails-ep1-music.m4a
+episodio	/videos/specrails-ep1.html	de en es fr it ja pt zh	público	public/videos/specrails-ep1.html
+música	/videos/specrails-ep2-music.m4a	—	público	public/videos/specrails-ep2-music.m4a
+episodio	/videos/specrails-ep2.html	de en es fr it ja pt zh	público	public/videos/specrails-ep2.html
+música	/videos/specrails-ep3-music.m4a	—	público	public/videos/specrails-ep3-music.m4a
+episodio	/videos/specrails-ep3.html	de en es fr it ja pt zh	público	public/videos/specrails-ep3.html
+música	/videos/specrails-ep4-music.m4a	—	público	public/videos/specrails-ep4-music.m4a
+episodio	/videos/specrails-ep4.html	de en es fr it ja pt zh	público	public/videos/specrails-ep4.html
+música	/videos/specrails-ep5-music.m4a	—	público	public/videos/specrails-ep5-music.m4a
+episodio	/videos/specrails-ep5.html	de en es fr it ja pt zh	público	public/videos/specrails-ep5.html
+música	/videos/specrails-ep6-music.m4a	—	público	public/videos/specrails-ep6-music.m4a
+episodio	/videos/specrails-ep6.html	de en es fr it ja pt zh	público	public/videos/specrails-ep6.html
+música	/videos/specrails-ep7-music.m4a	—	público	public/videos/specrails-ep7-music.m4a
+episodio	/videos/specrails-ep7.html	de en es fr it ja pt zh	público	public/videos/specrails-ep7.html
+música	/videos/specrails-ep8-music.m4a	—	público	public/videos/specrails-ep8-music.m4a
+episodio	/videos/specrails-ep8.html	de en es fr it ja pt zh	público	public/videos/specrails-ep8.html
+música	/videos/specrails-ep9-music.m4a	—	público	public/videos/specrails-ep9-music.m4a
+episodio	/videos/specrails-ep9.html	de en es fr it ja pt zh	público	public/videos/specrails-ep9.html
+demo PWA	/companion-app/ → Demo	de en es fr it ja pt zh	publicada, solo lectura	Companion lib/features/welcome/welcome_flow.dart
+privacidad PWA	/companion-app/ → Privacy Policy	de en es fr it ja pt zh	publicada en app	Companion lib/features/welcome/welcome_flow.dart

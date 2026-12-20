@@ -1,0 +1,433 @@
+web 1.23.0	Desktop 4.0.0	comparación	ficha
+de/agents/1-meet-the-agents.md	—	solo web	F2
+de/agents/2-profiles-and-the-balanced-default.md	—	solo web	F2
+de/agents/3-customizing-models-per-agent.md	—	solo web	F2
+de/agents/4-custom-agents-catalog.md	—	solo web	F2
+—	de/building/2-rules-and-limits.md	solo Desktop	F3
+—	de/building/4-chains.md	solo Desktop	F3
+—	de/building/5-checkouts-and-ports.md	solo Desktop	F3
+de/getting-started/1-what-is-specrails.md	de/getting-started/1-what-is-specrails.md	revisado	F5
+de/getting-started/2-installing-and-first-run.md	de/getting-started/2-installing-and-first-run.md	revisado	F5
+de/getting-started/3-try-the-sample-project.md	de/getting-started/3-try-the-sample-project.md	revisado	F4
+de/getting-started/4-adding-your-first-project.md	de/getting-started/4-adding-your-first-project.md	revisado	F4
+de/getting-started/5-the-dashboard-tour.md	de/getting-started/5-the-dashboard-tour.md	revisado	F4
+de/getting-started/6-multiple-repositories.md	de/getting-started/6-multiple-repositories.md	revisado	F4
+de/getting-started/7-search-inbox-and-live-board.md	de/getting-started/7-the-inbox.md	sucesor	F4
+de/getting-started/8-create-a-new-product.md	—	solo web	F4
+—	de/getting-started/8-glossary.md	solo Desktop	F4
+de/insights/1-analytics-and-cost-tracking.md	de/insights/1-spend-and-limits.md	sucesor	F6
+de/insights/2-the-integrated-terminal.md	de/insights/2-the-integrated-terminal.md	revisado	F6
+de/insights/3-code-explorer.md	de/insights/3-code-explorer.md	revisado	F6
+de/insights/4-background-processes.md	de/insights/4-background-processes.md	revisado	F6
+de/integrations/1-ai-providers.md	de/integrations/1-ai-providers.md	revisado	F5
+de/integrations/2-plugins.md	de/integrations/2-plugins.md	revisado	F6
+de/integrations/3-jira-integration.md	de/integrations/3-jira-integration.md	revisado	F6
+de/integrations/4-mobile-companion.md	de/integrations/4-mobile-companion.md	revisado	F7
+de/integrations/5-mcp-server.md	de/integrations/5-mcp-server.md	revisado	F8
+de/integrations/6-agent-chat.md	—	solo web	F9
+—	de/integrations/6-webhooks.md	solo Desktop	F9
+de/integrations/7-mobile-app-testing.md	—	solo web	F9
+de/missions/1-first-mission.md	de/missions/1-first-mission.md	revisado	F1
+de/missions/2-steering-and-receipts.md	de/missions/3-steering-and-receipts.md	sucesor	F1
+de/missions/3-review-and-delivery.md	de/building/3-verification-review-and-delivery.md	sucesor	F6
+de/missions/4-browser-and-capture.md	de/missions/4-browser-and-capture.md	igual	F1
+de/missions/5-mission-windows.md	de/missions/5-mission-windows.md	igual	F1
+de/missions/6-intent-mode.md	de/missions/2-from-intent-to-spec.md	sucesor	F1
+—	de/missions/6-organize-missions.md	solo Desktop	F1
+de/pipeline/1-rails-and-jobs.md	de/building/1-live-or-alone.md	sucesor	F2
+de/pipeline/2-the-job-detail-view.md	—	solo web	F2
+de/pipeline/4-picking-an-engine-per-rail.md	—	solo web	F2
+de/pipeline/5-the-loop-builder.md	—	solo web	F2
+de/pipeline/6-agent-safety-policy.md	de/building/6-agent-safety-policy.md	sucesor	F2
+de/settings/1-themes.md	de/settings/1-themes.md	igual	F6
+de/settings/2-language.md	de/settings/2-language.md	igual	F6
+de/settings/3-pipeline-telemetry-and-diagnostics.md	de/settings/3-telemetry-and-diagnostics.md	sucesor	F6
+de/settings/4-where-your-data-lives.md	de/settings/4-where-your-data-lives.md	revisado	F6
+de/settings/5-updates.md	de/settings/5-updates.md	revisado	F6
+de/settings/6-project-environment.md	de/settings/6-project-environment.md	revisado	F6
+de/settings/7-existing-projects.md	de/settings/7-existing-projects.md	revisado	F6
+de/settings/8-accessibility.md	de/settings/8-accessibility.md	revisado	F6
+de/settings/9-server-recovery-and-problem-reports.md	de/settings/9-server-recovery-and-problem-reports.md	revisado	F6
+de/specs/1-specs-and-the-backlog.md	de/specs/1-specs-and-the-board.md	sucesor	F1
+de/specs/2-add-spec-quick-mode.md	—	solo web	F1
+—	de/specs/2-inside-a-spec.md	solo Desktop	F1
+de/specs/3-add-spec-explore-mode.md	—	solo web	F1
+de/specs/4-drafts-and-contract-layer.md	—	solo web	F1
+en/agents/1-meet-the-agents.md	—	solo web	F2
+en/agents/2-profiles-and-the-balanced-default.md	—	solo web	F2
+en/agents/3-customizing-models-per-agent.md	—	solo web	F2
+en/agents/4-custom-agents-catalog.md	—	solo web	F2
+—	en/building/2-rules-and-limits.md	solo Desktop	F3
+—	en/building/4-chains.md	solo Desktop	F3
+—	en/building/5-checkouts-and-ports.md	solo Desktop	F3
+en/getting-started/1-what-is-specrails.md	en/getting-started/1-what-is-specrails.md	revisado	F5
+en/getting-started/2-installing-and-first-run.md	en/getting-started/2-installing-and-first-run.md	revisado	F5
+en/getting-started/3-try-the-sample-project.md	en/getting-started/3-try-the-sample-project.md	revisado	F4
+en/getting-started/4-adding-your-first-project.md	en/getting-started/4-adding-your-first-project.md	revisado	F4
+en/getting-started/5-the-dashboard-tour.md	en/getting-started/5-the-dashboard-tour.md	revisado	F4
+en/getting-started/6-multiple-repositories.md	en/getting-started/6-multiple-repositories.md	revisado	F4
+en/getting-started/7-search-inbox-and-live-board.md	en/getting-started/7-the-inbox.md	sucesor	F4
+en/getting-started/8-create-a-new-product.md	—	solo web	F4
+—	en/getting-started/8-glossary.md	solo Desktop	F4
+en/insights/1-analytics-and-cost-tracking.md	en/insights/1-spend-and-limits.md	sucesor	F6
+en/insights/2-the-integrated-terminal.md	en/insights/2-the-integrated-terminal.md	revisado	F6
+en/insights/3-code-explorer.md	en/insights/3-code-explorer.md	revisado	F6
+en/insights/4-background-processes.md	en/insights/4-background-processes.md	revisado	F6
+en/integrations/1-ai-providers.md	en/integrations/1-ai-providers.md	revisado	F5
+en/integrations/2-plugins.md	en/integrations/2-plugins.md	revisado	F6
+en/integrations/3-jira-integration.md	en/integrations/3-jira-integration.md	revisado	F6
+en/integrations/4-mobile-companion.md	en/integrations/4-mobile-companion.md	revisado	F7
+en/integrations/5-mcp-server.md	en/integrations/5-mcp-server.md	revisado	F8
+en/integrations/6-agent-chat.md	—	solo web	F9
+—	en/integrations/6-webhooks.md	solo Desktop	F9
+en/integrations/7-mobile-app-testing.md	—	solo web	F9
+en/missions/1-first-mission.md	en/missions/1-first-mission.md	revisado	F1
+en/missions/2-steering-and-receipts.md	en/missions/3-steering-and-receipts.md	sucesor	F1
+en/missions/3-review-and-delivery.md	en/building/3-verification-review-and-delivery.md	sucesor	F6
+en/missions/4-browser-and-capture.md	en/missions/4-browser-and-capture.md	igual	F1
+en/missions/5-mission-windows.md	en/missions/5-mission-windows.md	igual	F1
+en/missions/6-intent-mode.md	en/missions/2-from-intent-to-spec.md	sucesor	F1
+—	en/missions/6-organize-missions.md	solo Desktop	F1
+en/pipeline/1-rails-and-jobs.md	en/building/1-live-or-alone.md	sucesor	F2
+en/pipeline/2-the-job-detail-view.md	—	solo web	F2
+en/pipeline/4-picking-an-engine-per-rail.md	—	solo web	F2
+en/pipeline/5-the-loop-builder.md	—	solo web	F2
+en/pipeline/6-agent-safety-policy.md	en/building/6-agent-safety-policy.md	sucesor	F2
+en/settings/1-themes.md	en/settings/1-themes.md	igual	F6
+en/settings/2-language.md	en/settings/2-language.md	igual	F6
+en/settings/3-pipeline-telemetry-and-diagnostics.md	en/settings/3-telemetry-and-diagnostics.md	sucesor	F6
+en/settings/4-where-your-data-lives.md	en/settings/4-where-your-data-lives.md	revisado	F6
+en/settings/5-updates.md	en/settings/5-updates.md	revisado	F6
+en/settings/6-project-environment.md	en/settings/6-project-environment.md	revisado	F6
+en/settings/7-existing-projects.md	en/settings/7-existing-projects.md	revisado	F6
+en/settings/8-accessibility.md	en/settings/8-accessibility.md	revisado	F6
+en/settings/9-server-recovery-and-problem-reports.md	en/settings/9-server-recovery-and-problem-reports.md	revisado	F6
+en/specs/1-specs-and-the-backlog.md	en/specs/1-specs-and-the-board.md	sucesor	F1
+en/specs/2-add-spec-quick-mode.md	—	solo web	F1
+—	en/specs/2-inside-a-spec.md	solo Desktop	F1
+en/specs/3-add-spec-explore-mode.md	—	solo web	F1
+en/specs/4-drafts-and-contract-layer.md	—	solo web	F1
+es/agents/1-meet-the-agents.md	—	solo web	F2
+es/agents/2-profiles-and-the-balanced-default.md	—	solo web	F2
+es/agents/3-customizing-models-per-agent.md	—	solo web	F2
+es/agents/4-custom-agents-catalog.md	—	solo web	F2
+—	es/building/2-rules-and-limits.md	solo Desktop	F3
+—	es/building/4-chains.md	solo Desktop	F3
+—	es/building/5-checkouts-and-ports.md	solo Desktop	F3
+es/getting-started/1-what-is-specrails.md	es/getting-started/1-what-is-specrails.md	revisado	F5
+es/getting-started/2-installing-and-first-run.md	es/getting-started/2-installing-and-first-run.md	revisado	F5
+es/getting-started/3-try-the-sample-project.md	es/getting-started/3-try-the-sample-project.md	revisado	F4
+es/getting-started/4-adding-your-first-project.md	es/getting-started/4-adding-your-first-project.md	revisado	F4
+es/getting-started/5-the-dashboard-tour.md	es/getting-started/5-the-dashboard-tour.md	revisado	F4
+es/getting-started/6-multiple-repositories.md	es/getting-started/6-multiple-repositories.md	revisado	F4
+es/getting-started/7-search-inbox-and-live-board.md	es/getting-started/7-the-inbox.md	sucesor	F4
+es/getting-started/8-create-a-new-product.md	—	solo web	F4
+—	es/getting-started/8-glossary.md	solo Desktop	F4
+es/insights/1-analytics-and-cost-tracking.md	es/insights/1-spend-and-limits.md	sucesor	F6
+es/insights/2-the-integrated-terminal.md	es/insights/2-the-integrated-terminal.md	revisado	F6
+es/insights/3-code-explorer.md	es/insights/3-code-explorer.md	revisado	F6
+es/insights/4-background-processes.md	es/insights/4-background-processes.md	revisado	F6
+es/integrations/1-ai-providers.md	es/integrations/1-ai-providers.md	revisado	F5
+es/integrations/2-plugins.md	es/integrations/2-plugins.md	revisado	F6
+es/integrations/3-jira-integration.md	es/integrations/3-jira-integration.md	revisado	F6
+es/integrations/4-mobile-companion.md	es/integrations/4-mobile-companion.md	revisado	F7
+es/integrations/5-mcp-server.md	es/integrations/5-mcp-server.md	revisado	F8
+es/integrations/6-agent-chat.md	—	solo web	F9
+—	es/integrations/6-webhooks.md	solo Desktop	F9
+es/integrations/7-mobile-app-testing.md	—	solo web	F9
+es/missions/1-first-mission.md	es/missions/1-first-mission.md	revisado	F1
+es/missions/2-steering-and-receipts.md	es/missions/3-steering-and-receipts.md	sucesor	F1
+es/missions/3-review-and-delivery.md	es/building/3-verification-review-and-delivery.md	sucesor	F6
+es/missions/4-browser-and-capture.md	es/missions/4-browser-and-capture.md	igual	F1
+es/missions/5-mission-windows.md	es/missions/5-mission-windows.md	igual	F1
+es/missions/6-intent-mode.md	es/missions/2-from-intent-to-spec.md	sucesor	F1
+—	es/missions/6-organize-missions.md	solo Desktop	F1
+es/pipeline/1-rails-and-jobs.md	es/building/1-live-or-alone.md	sucesor	F2
+es/pipeline/2-the-job-detail-view.md	—	solo web	F2
+es/pipeline/4-picking-an-engine-per-rail.md	—	solo web	F2
+es/pipeline/5-the-loop-builder.md	—	solo web	F2
+es/pipeline/6-agent-safety-policy.md	es/building/6-agent-safety-policy.md	sucesor	F2
+es/settings/1-themes.md	es/settings/1-themes.md	igual	F6
+es/settings/2-language.md	es/settings/2-language.md	revisado	F6
+es/settings/3-pipeline-telemetry-and-diagnostics.md	es/settings/3-telemetry-and-diagnostics.md	sucesor	F6
+es/settings/4-where-your-data-lives.md	es/settings/4-where-your-data-lives.md	revisado	F6
+es/settings/5-updates.md	es/settings/5-updates.md	revisado	F6
+es/settings/6-project-environment.md	es/settings/6-project-environment.md	revisado	F6
+es/settings/7-existing-projects.md	es/settings/7-existing-projects.md	revisado	F6
+es/settings/8-accessibility.md	es/settings/8-accessibility.md	revisado	F6
+es/settings/9-server-recovery-and-problem-reports.md	es/settings/9-server-recovery-and-problem-reports.md	revisado	F6
+es/specs/1-specs-and-the-backlog.md	es/specs/1-specs-and-the-board.md	sucesor	F1
+es/specs/2-add-spec-quick-mode.md	—	solo web	F1
+—	es/specs/2-inside-a-spec.md	solo Desktop	F1
+es/specs/3-add-spec-explore-mode.md	—	solo web	F1
+es/specs/4-drafts-and-contract-layer.md	—	solo web	F1
+fr/agents/1-meet-the-agents.md	—	solo web	F2
+fr/agents/2-profiles-and-the-balanced-default.md	—	solo web	F2
+fr/agents/3-customizing-models-per-agent.md	—	solo web	F2
+fr/agents/4-custom-agents-catalog.md	—	solo web	F2
+—	fr/building/2-rules-and-limits.md	solo Desktop	F3
+—	fr/building/4-chains.md	solo Desktop	F3
+—	fr/building/5-checkouts-and-ports.md	solo Desktop	F3
+fr/getting-started/1-what-is-specrails.md	fr/getting-started/1-what-is-specrails.md	revisado	F5
+fr/getting-started/2-installing-and-first-run.md	fr/getting-started/2-installing-and-first-run.md	revisado	F5
+fr/getting-started/3-try-the-sample-project.md	fr/getting-started/3-try-the-sample-project.md	revisado	F4
+fr/getting-started/4-adding-your-first-project.md	fr/getting-started/4-adding-your-first-project.md	revisado	F4
+fr/getting-started/5-the-dashboard-tour.md	fr/getting-started/5-the-dashboard-tour.md	revisado	F4
+fr/getting-started/6-multiple-repositories.md	fr/getting-started/6-multiple-repositories.md	revisado	F4
+fr/getting-started/7-search-inbox-and-live-board.md	fr/getting-started/7-the-inbox.md	sucesor	F4
+fr/getting-started/8-create-a-new-product.md	—	solo web	F4
+—	fr/getting-started/8-glossary.md	solo Desktop	F4
+fr/insights/1-analytics-and-cost-tracking.md	fr/insights/1-spend-and-limits.md	sucesor	F6
+fr/insights/2-the-integrated-terminal.md	fr/insights/2-the-integrated-terminal.md	revisado	F6
+fr/insights/3-code-explorer.md	fr/insights/3-code-explorer.md	revisado	F6
+fr/insights/4-background-processes.md	fr/insights/4-background-processes.md	revisado	F6
+fr/integrations/1-ai-providers.md	fr/integrations/1-ai-providers.md	revisado	F5
+fr/integrations/2-plugins.md	fr/integrations/2-plugins.md	revisado	F6
+fr/integrations/3-jira-integration.md	fr/integrations/3-jira-integration.md	revisado	F6
+fr/integrations/4-mobile-companion.md	fr/integrations/4-mobile-companion.md	revisado	F7
+fr/integrations/5-mcp-server.md	fr/integrations/5-mcp-server.md	revisado	F8
+fr/integrations/6-agent-chat.md	—	solo web	F9
+—	fr/integrations/6-webhooks.md	solo Desktop	F9
+fr/integrations/7-mobile-app-testing.md	—	solo web	F9
+fr/missions/1-first-mission.md	fr/missions/1-first-mission.md	revisado	F1
+fr/missions/2-steering-and-receipts.md	fr/missions/3-steering-and-receipts.md	sucesor	F1
+fr/missions/3-review-and-delivery.md	fr/building/3-verification-review-and-delivery.md	sucesor	F6
+fr/missions/4-browser-and-capture.md	fr/missions/4-browser-and-capture.md	igual	F1
+fr/missions/5-mission-windows.md	fr/missions/5-mission-windows.md	igual	F1
+fr/missions/6-intent-mode.md	fr/missions/2-from-intent-to-spec.md	sucesor	F1
+—	fr/missions/6-organize-missions.md	solo Desktop	F1
+fr/pipeline/1-rails-and-jobs.md	fr/building/1-live-or-alone.md	sucesor	F2
+fr/pipeline/2-the-job-detail-view.md	—	solo web	F2
+fr/pipeline/4-picking-an-engine-per-rail.md	—	solo web	F2
+fr/pipeline/5-the-loop-builder.md	—	solo web	F2
+fr/pipeline/6-agent-safety-policy.md	fr/building/6-agent-safety-policy.md	sucesor	F2
+fr/settings/1-themes.md	fr/settings/1-themes.md	igual	F6
+fr/settings/2-language.md	fr/settings/2-language.md	igual	F6
+fr/settings/3-pipeline-telemetry-and-diagnostics.md	fr/settings/3-telemetry-and-diagnostics.md	sucesor	F6
+fr/settings/4-where-your-data-lives.md	fr/settings/4-where-your-data-lives.md	revisado	F6
+fr/settings/5-updates.md	fr/settings/5-updates.md	revisado	F6
+fr/settings/6-project-environment.md	fr/settings/6-project-environment.md	revisado	F6
+fr/settings/7-existing-projects.md	fr/settings/7-existing-projects.md	revisado	F6
+fr/settings/8-accessibility.md	fr/settings/8-accessibility.md	revisado	F6
+fr/settings/9-server-recovery-and-problem-reports.md	fr/settings/9-server-recovery-and-problem-reports.md	revisado	F6
+fr/specs/1-specs-and-the-backlog.md	fr/specs/1-specs-and-the-board.md	sucesor	F1
+fr/specs/2-add-spec-quick-mode.md	—	solo web	F1
+—	fr/specs/2-inside-a-spec.md	solo Desktop	F1
+fr/specs/3-add-spec-explore-mode.md	—	solo web	F1
+fr/specs/4-drafts-and-contract-layer.md	—	solo web	F1
+it/agents/1-meet-the-agents.md	—	solo web	F2
+it/agents/2-profiles-and-the-balanced-default.md	—	solo web	F2
+it/agents/3-customizing-models-per-agent.md	—	solo web	F2
+it/agents/4-custom-agents-catalog.md	—	solo web	F2
+—	it/building/2-rules-and-limits.md	solo Desktop	F3
+—	it/building/4-chains.md	solo Desktop	F3
+—	it/building/5-checkouts-and-ports.md	solo Desktop	F3
+it/getting-started/1-what-is-specrails.md	it/getting-started/1-what-is-specrails.md	revisado	F5
+it/getting-started/2-installing-and-first-run.md	it/getting-started/2-installing-and-first-run.md	revisado	F5
+it/getting-started/3-try-the-sample-project.md	it/getting-started/3-try-the-sample-project.md	revisado	F4
+it/getting-started/4-adding-your-first-project.md	it/getting-started/4-adding-your-first-project.md	revisado	F4
+it/getting-started/5-the-dashboard-tour.md	it/getting-started/5-the-dashboard-tour.md	revisado	F4
+it/getting-started/6-multiple-repositories.md	it/getting-started/6-multiple-repositories.md	revisado	F4
+it/getting-started/7-search-inbox-and-live-board.md	it/getting-started/7-the-inbox.md	sucesor	F4
+it/getting-started/8-create-a-new-product.md	—	solo web	F4
+—	it/getting-started/8-glossary.md	solo Desktop	F4
+it/insights/1-analytics-and-cost-tracking.md	it/insights/1-spend-and-limits.md	sucesor	F6
+it/insights/2-the-integrated-terminal.md	it/insights/2-the-integrated-terminal.md	revisado	F6
+it/insights/3-code-explorer.md	it/insights/3-code-explorer.md	revisado	F6
+it/insights/4-background-processes.md	it/insights/4-background-processes.md	revisado	F6
+it/integrations/1-ai-providers.md	it/integrations/1-ai-providers.md	revisado	F5
+it/integrations/2-plugins.md	it/integrations/2-plugins.md	revisado	F6
+it/integrations/3-jira-integration.md	it/integrations/3-jira-integration.md	revisado	F6
+it/integrations/4-mobile-companion.md	it/integrations/4-mobile-companion.md	revisado	F7
+it/integrations/5-mcp-server.md	it/integrations/5-mcp-server.md	revisado	F8
+it/integrations/6-agent-chat.md	—	solo web	F9
+—	it/integrations/6-webhooks.md	solo Desktop	F9
+it/integrations/7-mobile-app-testing.md	—	solo web	F9
+it/missions/1-first-mission.md	it/missions/1-first-mission.md	revisado	F1
+it/missions/2-steering-and-receipts.md	it/missions/3-steering-and-receipts.md	sucesor	F1
+it/missions/3-review-and-delivery.md	it/building/3-verification-review-and-delivery.md	sucesor	F6
+it/missions/4-browser-and-capture.md	it/missions/4-browser-and-capture.md	igual	F1
+it/missions/5-mission-windows.md	it/missions/5-mission-windows.md	igual	F1
+it/missions/6-intent-mode.md	it/missions/2-from-intent-to-spec.md	sucesor	F1
+—	it/missions/6-organize-missions.md	solo Desktop	F1
+it/pipeline/1-rails-and-jobs.md	it/building/1-live-or-alone.md	sucesor	F2
+it/pipeline/2-the-job-detail-view.md	—	solo web	F2
+it/pipeline/4-picking-an-engine-per-rail.md	—	solo web	F2
+it/pipeline/5-the-loop-builder.md	—	solo web	F2
+it/pipeline/6-agent-safety-policy.md	it/building/6-agent-safety-policy.md	sucesor	F2
+it/settings/1-themes.md	it/settings/1-themes.md	igual	F6
+it/settings/2-language.md	it/settings/2-language.md	igual	F6
+it/settings/3-pipeline-telemetry-and-diagnostics.md	it/settings/3-telemetry-and-diagnostics.md	sucesor	F6
+it/settings/4-where-your-data-lives.md	it/settings/4-where-your-data-lives.md	revisado	F6
+it/settings/5-updates.md	it/settings/5-updates.md	revisado	F6
+it/settings/6-project-environment.md	it/settings/6-project-environment.md	revisado	F6
+it/settings/7-existing-projects.md	it/settings/7-existing-projects.md	revisado	F6
+it/settings/8-accessibility.md	it/settings/8-accessibility.md	revisado	F6
+it/settings/9-server-recovery-and-problem-reports.md	it/settings/9-server-recovery-and-problem-reports.md	revisado	F6
+it/specs/1-specs-and-the-backlog.md	it/specs/1-specs-and-the-board.md	sucesor	F1
+it/specs/2-add-spec-quick-mode.md	—	solo web	F1
+—	it/specs/2-inside-a-spec.md	solo Desktop	F1
+it/specs/3-add-spec-explore-mode.md	—	solo web	F1
+it/specs/4-drafts-and-contract-layer.md	—	solo web	F1
+ja/agents/1-meet-the-agents.md	—	solo web	F2
+ja/agents/2-profiles-and-the-balanced-default.md	—	solo web	F2
+ja/agents/3-customizing-models-per-agent.md	—	solo web	F2
+ja/agents/4-custom-agents-catalog.md	—	solo web	F2
+—	ja/building/2-rules-and-limits.md	solo Desktop	F3
+—	ja/building/4-chains.md	solo Desktop	F3
+—	ja/building/5-checkouts-and-ports.md	solo Desktop	F3
+ja/getting-started/1-what-is-specrails.md	ja/getting-started/1-what-is-specrails.md	revisado	F5
+ja/getting-started/2-installing-and-first-run.md	ja/getting-started/2-installing-and-first-run.md	revisado	F5
+ja/getting-started/3-try-the-sample-project.md	ja/getting-started/3-try-the-sample-project.md	revisado	F4
+ja/getting-started/4-adding-your-first-project.md	ja/getting-started/4-adding-your-first-project.md	revisado	F4
+ja/getting-started/5-the-dashboard-tour.md	ja/getting-started/5-the-dashboard-tour.md	revisado	F4
+ja/getting-started/6-multiple-repositories.md	ja/getting-started/6-multiple-repositories.md	revisado	F4
+ja/getting-started/7-search-inbox-and-live-board.md	ja/getting-started/7-the-inbox.md	sucesor	F4
+ja/getting-started/8-create-a-new-product.md	—	solo web	F4
+—	ja/getting-started/8-glossary.md	solo Desktop	F4
+ja/insights/1-analytics-and-cost-tracking.md	ja/insights/1-spend-and-limits.md	sucesor	F6
+ja/insights/2-the-integrated-terminal.md	ja/insights/2-the-integrated-terminal.md	revisado	F6
+ja/insights/3-code-explorer.md	ja/insights/3-code-explorer.md	revisado	F6
+ja/insights/4-background-processes.md	ja/insights/4-background-processes.md	revisado	F6
+ja/integrations/1-ai-providers.md	ja/integrations/1-ai-providers.md	revisado	F5
+ja/integrations/2-plugins.md	ja/integrations/2-plugins.md	revisado	F6
+ja/integrations/3-jira-integration.md	ja/integrations/3-jira-integration.md	revisado	F6
+ja/integrations/4-mobile-companion.md	ja/integrations/4-mobile-companion.md	revisado	F7
+ja/integrations/5-mcp-server.md	ja/integrations/5-mcp-server.md	revisado	F8
+ja/integrations/6-agent-chat.md	—	solo web	F9
+—	ja/integrations/6-webhooks.md	solo Desktop	F9
+ja/integrations/7-mobile-app-testing.md	—	solo web	F9
+ja/missions/1-first-mission.md	ja/missions/1-first-mission.md	revisado	F1
+ja/missions/2-steering-and-receipts.md	ja/missions/3-steering-and-receipts.md	sucesor	F1
+ja/missions/3-review-and-delivery.md	ja/building/3-verification-review-and-delivery.md	sucesor	F6
+ja/missions/4-browser-and-capture.md	ja/missions/4-browser-and-capture.md	igual	F1
+ja/missions/5-mission-windows.md	ja/missions/5-mission-windows.md	igual	F1
+ja/missions/6-intent-mode.md	ja/missions/2-from-intent-to-spec.md	sucesor	F1
+—	ja/missions/6-organize-missions.md	solo Desktop	F1
+ja/pipeline/1-rails-and-jobs.md	ja/building/1-live-or-alone.md	sucesor	F2
+ja/pipeline/2-the-job-detail-view.md	—	solo web	F2
+ja/pipeline/4-picking-an-engine-per-rail.md	—	solo web	F2
+ja/pipeline/5-the-loop-builder.md	—	solo web	F2
+ja/pipeline/6-agent-safety-policy.md	ja/building/6-agent-safety-policy.md	sucesor	F2
+ja/settings/1-themes.md	ja/settings/1-themes.md	igual	F6
+ja/settings/2-language.md	ja/settings/2-language.md	revisado	F6
+ja/settings/3-pipeline-telemetry-and-diagnostics.md	ja/settings/3-telemetry-and-diagnostics.md	sucesor	F6
+ja/settings/4-where-your-data-lives.md	ja/settings/4-where-your-data-lives.md	revisado	F6
+ja/settings/5-updates.md	ja/settings/5-updates.md	revisado	F6
+ja/settings/6-project-environment.md	ja/settings/6-project-environment.md	revisado	F6
+ja/settings/7-existing-projects.md	ja/settings/7-existing-projects.md	revisado	F6
+ja/settings/8-accessibility.md	ja/settings/8-accessibility.md	revisado	F6
+ja/settings/9-server-recovery-and-problem-reports.md	ja/settings/9-server-recovery-and-problem-reports.md	revisado	F6
+ja/specs/1-specs-and-the-backlog.md	ja/specs/1-specs-and-the-board.md	sucesor	F1
+ja/specs/2-add-spec-quick-mode.md	—	solo web	F1
+—	ja/specs/2-inside-a-spec.md	solo Desktop	F1
+ja/specs/3-add-spec-explore-mode.md	—	solo web	F1
+ja/specs/4-drafts-and-contract-layer.md	—	solo web	F1
+pt/agents/1-meet-the-agents.md	—	solo web	F2
+pt/agents/2-profiles-and-the-balanced-default.md	—	solo web	F2
+pt/agents/3-customizing-models-per-agent.md	—	solo web	F2
+pt/agents/4-custom-agents-catalog.md	—	solo web	F2
+—	pt/building/2-rules-and-limits.md	solo Desktop	F3
+—	pt/building/4-chains.md	solo Desktop	F3
+—	pt/building/5-checkouts-and-ports.md	solo Desktop	F3
+pt/getting-started/1-what-is-specrails.md	pt/getting-started/1-what-is-specrails.md	revisado	F5
+pt/getting-started/2-installing-and-first-run.md	pt/getting-started/2-installing-and-first-run.md	revisado	F5
+pt/getting-started/3-try-the-sample-project.md	pt/getting-started/3-try-the-sample-project.md	revisado	F4
+pt/getting-started/4-adding-your-first-project.md	pt/getting-started/4-adding-your-first-project.md	revisado	F4
+pt/getting-started/5-the-dashboard-tour.md	pt/getting-started/5-the-dashboard-tour.md	revisado	F4
+pt/getting-started/6-multiple-repositories.md	pt/getting-started/6-multiple-repositories.md	revisado	F4
+pt/getting-started/7-search-inbox-and-live-board.md	pt/getting-started/7-the-inbox.md	sucesor	F4
+pt/getting-started/8-create-a-new-product.md	—	solo web	F4
+—	pt/getting-started/8-glossary.md	solo Desktop	F4
+pt/insights/1-analytics-and-cost-tracking.md	pt/insights/1-spend-and-limits.md	sucesor	F6
+pt/insights/2-the-integrated-terminal.md	pt/insights/2-the-integrated-terminal.md	revisado	F6
+pt/insights/3-code-explorer.md	pt/insights/3-code-explorer.md	revisado	F6
+pt/insights/4-background-processes.md	pt/insights/4-background-processes.md	revisado	F6
+pt/integrations/1-ai-providers.md	pt/integrations/1-ai-providers.md	revisado	F5
+pt/integrations/2-plugins.md	pt/integrations/2-plugins.md	revisado	F6
+pt/integrations/3-jira-integration.md	pt/integrations/3-jira-integration.md	revisado	F6
+pt/integrations/4-mobile-companion.md	pt/integrations/4-mobile-companion.md	revisado	F7
+pt/integrations/5-mcp-server.md	pt/integrations/5-mcp-server.md	revisado	F8
+pt/integrations/6-agent-chat.md	—	solo web	F9
+—	pt/integrations/6-webhooks.md	solo Desktop	F9
+pt/integrations/7-mobile-app-testing.md	—	solo web	F9
+pt/missions/1-first-mission.md	pt/missions/1-first-mission.md	revisado	F1
+pt/missions/2-steering-and-receipts.md	pt/missions/3-steering-and-receipts.md	sucesor	F1
+pt/missions/3-review-and-delivery.md	pt/building/3-verification-review-and-delivery.md	sucesor	F6
+pt/missions/4-browser-and-capture.md	pt/missions/4-browser-and-capture.md	igual	F1
+pt/missions/5-mission-windows.md	pt/missions/5-mission-windows.md	igual	F1
+pt/missions/6-intent-mode.md	pt/missions/2-from-intent-to-spec.md	sucesor	F1
+—	pt/missions/6-organize-missions.md	solo Desktop	F1
+pt/pipeline/1-rails-and-jobs.md	pt/building/1-live-or-alone.md	sucesor	F2
+pt/pipeline/2-the-job-detail-view.md	—	solo web	F2
+pt/pipeline/4-picking-an-engine-per-rail.md	—	solo web	F2
+pt/pipeline/5-the-loop-builder.md	—	solo web	F2
+pt/pipeline/6-agent-safety-policy.md	pt/building/6-agent-safety-policy.md	sucesor	F2
+pt/settings/1-themes.md	pt/settings/1-themes.md	igual	F6
+pt/settings/2-language.md	pt/settings/2-language.md	igual	F6
+pt/settings/3-pipeline-telemetry-and-diagnostics.md	pt/settings/3-telemetry-and-diagnostics.md	sucesor	F6
+pt/settings/4-where-your-data-lives.md	pt/settings/4-where-your-data-lives.md	revisado	F6
+pt/settings/5-updates.md	pt/settings/5-updates.md	revisado	F6
+pt/settings/6-project-environment.md	pt/settings/6-project-environment.md	revisado	F6
+pt/settings/7-existing-projects.md	pt/settings/7-existing-projects.md	revisado	F6
+pt/settings/8-accessibility.md	pt/settings/8-accessibility.md	revisado	F6
+pt/settings/9-server-recovery-and-problem-reports.md	pt/settings/9-server-recovery-and-problem-reports.md	revisado	F6
+pt/specs/1-specs-and-the-backlog.md	pt/specs/1-specs-and-the-board.md	sucesor	F1
+pt/specs/2-add-spec-quick-mode.md	—	solo web	F1
+—	pt/specs/2-inside-a-spec.md	solo Desktop	F1
+pt/specs/3-add-spec-explore-mode.md	—	solo web	F1
+pt/specs/4-drafts-and-contract-layer.md	—	solo web	F1
+zh/agents/1-meet-the-agents.md	—	solo web	F2
+zh/agents/2-profiles-and-the-balanced-default.md	—	solo web	F2
+zh/agents/3-customizing-models-per-agent.md	—	solo web	F2
+zh/agents/4-custom-agents-catalog.md	—	solo web	F2
+—	zh/building/2-rules-and-limits.md	solo Desktop	F3
+—	zh/building/4-chains.md	solo Desktop	F3
+—	zh/building/5-checkouts-and-ports.md	solo Desktop	F3
+zh/getting-started/1-what-is-specrails.md	zh/getting-started/1-what-is-specrails.md	revisado	F5
+zh/getting-started/2-installing-and-first-run.md	zh/getting-started/2-installing-and-first-run.md	revisado	F5
+zh/getting-started/3-try-the-sample-project.md	zh/getting-started/3-try-the-sample-project.md	revisado	F4
+zh/getting-started/4-adding-your-first-project.md	zh/getting-started/4-adding-your-first-project.md	revisado	F4
+zh/getting-started/5-the-dashboard-tour.md	zh/getting-started/5-the-dashboard-tour.md	revisado	F4
+zh/getting-started/6-multiple-repositories.md	zh/getting-started/6-multiple-repositories.md	revisado	F4
+zh/getting-started/7-search-inbox-and-live-board.md	zh/getting-started/7-the-inbox.md	sucesor	F4
+zh/getting-started/8-create-a-new-product.md	—	solo web	F4
+—	zh/getting-started/8-glossary.md	solo Desktop	F4
+zh/insights/1-analytics-and-cost-tracking.md	zh/insights/1-spend-and-limits.md	sucesor	F6
+zh/insights/2-the-integrated-terminal.md	zh/insights/2-the-integrated-terminal.md	revisado	F6
+zh/insights/3-code-explorer.md	zh/insights/3-code-explorer.md	revisado	F6
+zh/insights/4-background-processes.md	zh/insights/4-background-processes.md	revisado	F6
+zh/integrations/1-ai-providers.md	zh/integrations/1-ai-providers.md	revisado	F5
+zh/integrations/2-plugins.md	zh/integrations/2-plugins.md	revisado	F6
+zh/integrations/3-jira-integration.md	zh/integrations/3-jira-integration.md	revisado	F6
+zh/integrations/4-mobile-companion.md	zh/integrations/4-mobile-companion.md	revisado	F7
+zh/integrations/5-mcp-server.md	zh/integrations/5-mcp-server.md	revisado	F8
+zh/integrations/6-agent-chat.md	—	solo web	F9
+—	zh/integrations/6-webhooks.md	solo Desktop	F9
+zh/integrations/7-mobile-app-testing.md	—	solo web	F9
+zh/missions/1-first-mission.md	zh/missions/1-first-mission.md	revisado	F1
+zh/missions/2-steering-and-receipts.md	zh/missions/3-steering-and-receipts.md	sucesor	F1
+zh/missions/3-review-and-delivery.md	zh/building/3-verification-review-and-delivery.md	sucesor	F6
+zh/missions/4-browser-and-capture.md	zh/missions/4-browser-and-capture.md	revisado	F1
+zh/missions/5-mission-windows.md	zh/missions/5-mission-windows.md	revisado	F1
+zh/missions/6-intent-mode.md	zh/missions/2-from-intent-to-spec.md	sucesor	F1
+—	zh/missions/6-organize-missions.md	solo Desktop	F1
+zh/pipeline/1-rails-and-jobs.md	zh/building/1-live-or-alone.md	sucesor	F2
+zh/pipeline/2-the-job-detail-view.md	—	solo web	F2
+zh/pipeline/4-picking-an-engine-per-rail.md	—	solo web	F2
+zh/pipeline/5-the-loop-builder.md	—	solo web	F2
+zh/pipeline/6-agent-safety-policy.md	zh/building/6-agent-safety-policy.md	sucesor	F2
+zh/settings/1-themes.md	zh/settings/1-themes.md	igual	F6
+zh/settings/2-language.md	zh/settings/2-language.md	revisado	F6
+zh/settings/3-pipeline-telemetry-and-diagnostics.md	zh/settings/3-telemetry-and-diagnostics.md	sucesor	F6
+zh/settings/4-where-your-data-lives.md	zh/settings/4-where-your-data-lives.md	revisado	F6
+zh/settings/5-updates.md	zh/settings/5-updates.md	revisado	F6
+zh/settings/6-project-environment.md	zh/settings/6-project-environment.md	revisado	F6
+zh/settings/7-existing-projects.md	zh/settings/7-existing-projects.md	revisado	F6
+zh/settings/8-accessibility.md	zh/settings/8-accessibility.md	revisado	F6
+zh/settings/9-server-recovery-and-problem-reports.md	zh/settings/9-server-recovery-and-problem-reports.md	revisado	F6
+zh/specs/1-specs-and-the-backlog.md	zh/specs/1-specs-and-the-board.md	sucesor	F1
+zh/specs/2-add-spec-quick-mode.md	—	solo web	F1
+—	zh/specs/2-inside-a-spec.md	solo Desktop	F1
+zh/specs/3-add-spec-explore-mode.md	—	solo web	F1
+zh/specs/4-drafts-and-contract-layer.md	—	solo web	F1
