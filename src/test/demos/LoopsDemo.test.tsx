@@ -1,5 +1,5 @@
 import { act, createEvent, fireEvent, render, screen } from "@testing-library/react";
-import LoopsDemo from "@/components/demos/LoopsDemo";
+import LoopsDemo from "@/components/demos/LegacyLoopsDemo";
 import { DemoWorldProvider } from "@/components/demos/world";
 import { I18nProvider } from "@/lib/i18n";
 

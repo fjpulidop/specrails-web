@@ -72,8 +72,8 @@ const DemoSection = () => {
               bodyClassName="overflow-hidden"
             >
               <img
-                src={`/product/specrails-loops-real.png?v=${RECORDING_ASSET_VERSION}`}
-                alt="Real Specrails loops library with built-in and template loops"
+                src={`/product/specrails-loop-builder-real.png?v=${RECORDING_ASSET_VERSION}`}
+                alt="Archived Loop Builder with sample data"
                 className="h-full w-full object-cover"
                 loading="lazy"
                 decoding="async"

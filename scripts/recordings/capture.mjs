@@ -42,7 +42,6 @@ for(const [id, duration] of [['mission-control',15],['board',12],['loop-builder'
   } else if(id==='board') {
     await page.waitForTimeout(2200)
     await page.screenshot({path:`${out}/${name}.png`})
-    copyFileSync(`${out}/${name}.png`,`${out}/specrails-dashboard-real.png`)
     await page.getByText('Build real-time job streaming via WebSocket',{exact:true}).click()
     await page.waitForTimeout(4000)
     const alerts = await page.getByRole('alert').allTextContents()
@@ -53,7 +52,6 @@ for(const [id, duration] of [['mission-control',15],['board',12],['loop-builder'
     await page.locator('.react-flow__node[data-id="decide"]').click()
     await page.waitForTimeout(2500)
     await page.screenshot({path:`${out}/${name}.png`})
-    copyFileSync(`${out}/${name}.png`,`${out}/specrails-loops-real.png`)
   }
   await page.waitForTimeout(Math.max(0, duration*1000-(Date.now()-epoch-start*1000)))
   if(errors.length) throw new Error(JSON.stringify(errors))

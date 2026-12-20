@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, LockKeyhole, Monitor, QrCode, ShieldCheck, Tablet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { tour } from "./demos/tour-copy";
 import { CompanionPair } from "@/components/demos/companion/CompanionPair";
 import { SpecrailsLogo } from "@/components/SpecrailsLogo";
 import { COMPANION_COPY, type CompanionMoment } from "@/lib/companion-copy";
@@ -10,7 +11,7 @@ import { PRODUCT_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
 /** Bump when the screenshots under public/companion/ are regenerated. */
-export const COMPANION_SCREENS_VERSION = "20261208";
+export const COMPANION_SCREENS_VERSION = "20261220";
 
 /** Real app screens (demo data), in the order of `COMPANION_COPY.moments`. */
 const momentScreens = ["delivery", "inbox", "mission", "recover"] as const;
@@ -95,9 +96,11 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
             {c.companionBody}
           </p>
           <p className="mt-4 max-w-xl text-pretty text-base font-medium text-foreground">{companion.caption}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{tour.access[languageId]}</p>
         </div>
 
         <CompanionPair
+          publicTour
           className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
           labels={{
             phone: demo.phoneLabel,

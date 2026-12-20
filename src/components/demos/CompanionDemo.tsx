@@ -61,6 +61,7 @@ import {
 } from "@/components/demos/companion/ui";
 import { useCompanionDemo, type CompanionDemoController } from "@/components/demos/companion/useCompanionDemo";
 import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
+import { useTour } from "./useTour";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
@@ -270,7 +271,8 @@ function BottomSheet({
 /** A sheet's rows (Material `ListTile`): a 24-pt icon, a 16-pt label. */
 const SHEET_ROW = "flex h-[56px] w-full items-center gap-[16px] px-[16px] text-left text-[16px]";
 
-function Sheets({ s, t, act }: ScreenCtx) {
+function Sheets({ s, t, act, access }: ScreenCtx) {
+  const labelFor = useTour();
   // Keep the last sheet's content while it slides away.
   const last = useRef<SheetId>(null);
   if (s.sheet) last.current = s.sheet;
@@ -390,6 +392,7 @@ function Sheets({ s, t, act }: ScreenCtx) {
           /* Desktop's preview of a held call (`showMcpConfirmSheet`): what it will do, then yes or cancel. */
           <div className="px-[20px] pt-[20px]">
             <h4 className="text-[17px] font-bold text-companion-fg">{confirmTitle}</h4>
+            {access && <p className="mt-2 text-sm text-companion-primary">{labelFor("prPermission")}</p>}
             <p className="mt-[10px] text-[15px] leading-[1.4] text-companion-fg">
               {fromInbox ? (
                 t.draftPrBody
@@ -440,7 +443,7 @@ function Sheets({ s, t, act }: ScreenCtx) {
           </div>
           <div className="my-[6px] h-px bg-companion-border" aria-hidden="true" />
           <ul>
-            {options.map(({ label: text, Icon, onClick, tap }) => (
+            {options.filter(option => !access || option.tap !== "option-jobs").map(({ label: text, Icon, onClick, tap }) => (
               <li key={text}>
                 <Tap tap={tap} onClick={onClick} className={cn(SHEET_ROW, "pr-[24px] text-companion-fg")}>
                   <Icon className="h-[24px] w-[24px]" strokeWidth={1.7} aria-hidden="true" />
@@ -619,7 +622,8 @@ export function CompanionPhone({ demo, label, frameless = false, native = false,
     containers[0]?.querySelector<HTMLElement>("button, input, textarea")?.focus({ preventScroll: true });
   }, [s.sheet, s.menu, mode]);
 
-  const ctx: ScreenCtx = { s, t, act };
+  const labelFor = useTour();
+  const ctx: ScreenCtx = { s, t, act, access: demo.publicTour ? labelFor("access") : undefined };
   const parts = screenParts(here, { ...ctx, forward: dragMode === "forward" ? progress : 0 });
   const neighbour =
     dragMode === "back" ? s.history[s.index - 1] : dragMode === "forward" ? s.history[s.index + 1] : null;
@@ -690,6 +694,12 @@ export function CompanionPhone({ demo, label, frameless = false, native = false,
             >
               {!frameless && <StatusBar />}
               <div className="absolute inset-x-0 bottom-0" style={{ top: frameless ? 0 : STATUS_H }}>
+                {demo.publicTour && (
+                  <div className="absolute inset-x-0 top-0 z-40 bg-companion-primary px-2 py-1 text-center text-[15px] font-semibold text-companion-on-primary">
+                    {labelFor("sample")}
+                  </div>
+                )}
+                <div className="absolute inset-x-0 bottom-0" style={{ top: demo.publicTour ? 32 : 0 }}>
                 {/* Sidebar, under the content */}
                 <div
                   className={cn("absolute inset-y-0 left-0", animating && "transition-[transform,opacity] [transition-duration:420ms] motion-reduce:transition-none", EASE)}
@@ -800,6 +810,7 @@ export function CompanionPhone({ demo, label, frameless = false, native = false,
                 ) : null}
 
                 <Sheets {...ctx} />
+                </div>
               </div>
 
               {/* Autoplay finger: a touch that lands, and the Back swipe it performs */}

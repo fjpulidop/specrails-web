@@ -89,14 +89,15 @@ function usePhoneWidth(): boolean {
 }
 
 interface CompanionPairProps {
+  publicTour?: boolean;
   labels: CompanionPairLabels;
   /** One per moment, in the order of `MOMENTS`: delivery, inbox, mission, recover. */
   tries: CompanionTry[];
   className?: string;
 }
 
-export function CompanionPair({ labels, tries, className }: CompanionPairProps) {
-  const demo = useCompanionDemo();
+export function CompanionPair({ labels, tries, className, publicTour }: CompanionPairProps) {
+  const demo = useCompanionDemo(publicTour);
   const { s, t, act } = demo;
   const mirror = useMemo(() => deriveMirror(s, t), [s, t]);
   const titleId = useId();

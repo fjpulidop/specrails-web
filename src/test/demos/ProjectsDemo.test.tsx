@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import ProjectsDemo from "@/components/demos/ProjectsDemo";
+import ProjectsDemo from "@/components/demos/LegacyProjectsDemo";
 import { DemoWorldProvider, useDemoWorld, type WorldRun } from "@/components/demos/world";
 import { I18nProvider } from "@/lib/i18n";
 

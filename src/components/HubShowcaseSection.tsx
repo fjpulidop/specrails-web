@@ -64,7 +64,6 @@ const CAPS: Cap[] = [
     title: "Track every AI dollar",
     body: "Cost over time, jobs by status, duration and token efficiency — per project and across providers. Export to CSV anytime.",
     srcBase: "/demos/hub-analytics",
-    poster: "/hub/hub-analytics.png",
     label: "specrails-desktop — analytics",
     reverse: false,
   },
@@ -74,7 +73,6 @@ const CAPS: Cap[] = [
     title: "Every run, fully traced",
     body: "Each pipeline run is a job you can open — phases, logs, cost, and outcome. Nothing happens on your machine that you can't inspect.",
     srcBase: "/demos/hub-jobs",
-    poster: "/hub/hub-jobs.png",
     label: "specrails-desktop — jobs",
     reverse: true,
   },
@@ -108,7 +106,6 @@ export function HubShowcaseSection() {
         <Reveal delay={100}>
           <DemoVideo
             label="specrails-desktop — localhost:4200"
-            poster="/hub/hub-dashboard.png"
             srcBase="/demos/hub-overview"
             ready={VIDEOS_READY}
             glow

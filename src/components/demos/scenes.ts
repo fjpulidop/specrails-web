@@ -22,7 +22,7 @@ export const SCENES: Record<DemoId, ComponentType> = {
   projects: lazy(SCENE_LOADERS.projects),
 };
 
-/** The scenes the landing shows on a phone, as a whole Desktop window (`/replica/:scene` in a frame). */
+/** Historical standalone routes and mobile index shortcuts. The mobile selector offers all scenes. */
 export const PHONE_SCENES = ["intent", "rails", "loops"] as const satisfies readonly DemoId[];
 export type PhoneSceneId = (typeof PHONE_SCENES)[number];
 export const isPhoneScene = (id: string | undefined): id is PhoneSceneId =>

@@ -1,3 +1,4 @@
+import { tour } from "@/components/demos/tour-copy";
 import type { LanguageId } from "@/lib/i18n";
 
 /**
@@ -1384,7 +1385,7 @@ export interface CompanionDemoCopy {
 
 export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
   en: {
-    tryIt: "A working replica of the app. Tap anything to take over.",
+    tryIt: tour.sample.en,
     auto: "Guided tour playing",
     manual: "You're in control",
     replay: "Replay tour",
@@ -1394,7 +1395,7 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     app: COMPANION_APP_COPY.en,
   },
   es: {
-    tryIt: "Una réplica funcional de la app. Toca cualquier cosa para tomar el control.",
+    tryIt: tour.sample.es,
     auto: "Recorrido guiado en marcha",
     manual: "Tienes el control",
     replay: "Repetir recorrido",
@@ -1404,7 +1405,7 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     app: COMPANION_APP_COPY.es,
   },
   fr: {
-    tryIt: "Une réplique fonctionnelle de l'app. Touchez n'importe quel élément pour prendre la main.",
+    tryIt: tour.sample.fr,
     auto: "Visite guidée en cours",
     manual: "Vous avez la main",
     replay: "Rejouer la visite",
@@ -1414,7 +1415,7 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     app: COMPANION_APP_COPY.fr,
   },
   de: {
-    tryIt: "Eine funktionierende Nachbildung der App. Tippe auf irgendetwas, um zu übernehmen.",
+    tryIt: tour.sample.de,
     auto: "Geführte Tour läuft",
     manual: "Du hast die Kontrolle",
     replay: "Tour wiederholen",
@@ -1424,7 +1425,7 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     app: COMPANION_APP_COPY.de,
   },
   pt: {
-    tryIt: "Uma réplica funcional da app. Toca em qualquer coisa para assumir o controlo.",
+    tryIt: tour.sample.pt,
     auto: "Visita guiada a decorrer",
     manual: "Tens o controlo",
     replay: "Repetir visita",
@@ -1434,7 +1435,7 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     app: COMPANION_APP_COPY.pt,
   },
   it: {
-    tryIt: "Una replica funzionante dell'app. Tocca qualsiasi elemento per prendere il controllo.",
+    tryIt: tour.sample.it,
     auto: "Tour guidato in corso",
     manual: "Hai il controllo",
     replay: "Rivedi il tour",
@@ -1444,7 +1445,7 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     app: COMPANION_APP_COPY.it,
   },
   zh: {
-    tryIt: "这是可以实际操作的应用复刻。点按任意元素即可接管。",
+    tryIt: tour.sample.zh,
     auto: "导览播放中",
     manual: "由你掌控",
     replay: "重新播放导览",
@@ -1454,7 +1455,7 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
     app: COMPANION_APP_COPY.zh,
   },
   ja: {
-    tryIt: "実際に操作できるアプリのレプリカです。どこかをタップすると操作を引き継げます。",
+    tryIt: tour.sample.ja,
     auto: "ガイドツアー再生中",
     manual: "操作中",
     replay: "ツアーをもう一度",

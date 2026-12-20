@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import ObservabilityDemo from "@/components/demos/ObservabilityDemo";
+import ObservabilityDemo from "@/components/demos/LegacyObservabilityDemo";
 import { DemoWorldProvider, useDemoWorld, type DemoWorldApi } from "@/components/demos/world";
 import { I18nProvider } from "@/lib/i18n";
 

@@ -14,17 +14,24 @@ export interface CompanionDemoController {
   act: (action: DemoAction) => void;
   restart: () => void;
   mode: DemoMode;
+  publicTour: boolean;
 }
 
 /** State machine, tour script and the agent's timing (thinking, streaming, toasts, looping). */
-export function useCompanionDemo(): CompanionDemoController {
+// End the public tour before the archived Jobs sequence.
+const PUBLIC_SCRIPT: typeof SCRIPT = [
+  ...SCRIPT.filter(step => step.at <= 30400),
+  { at: 32000, action: { type: "end" } },
+];
+
+export function useCompanionDemo(publicTour = false): CompanionDemoController {
   const { languageId } = useI18n();
   const t: CompanionAppCopy = (COMPANION_DEMO_COPY[languageId] ?? COMPANION_DEMO_COPY.en).app;
   const reducer = useMemo(() => makeReducer((key) => Array.from(t[key]).length), [t]);
   const { ref, state: s, act, dispatch, restart, mode } = useScriptedDemo<DemoState, DemoAction>(
     reducer,
     INITIAL_STATE,
-    SCRIPT,
+    publicTour ? PUBLIC_SCRIPT : SCRIPT,
   );
   const started = mode !== "idle";
   const here = current(s);
@@ -55,5 +62,5 @@ export function useCompanionDemo(): CompanionDemoController {
     return () => window.clearTimeout(id);
   }, [s.ended, mode, restart]);
 
-  return { ref, s, t, act, restart, mode };
+  return { publicTour, ref, s, t, act, restart, mode };
 }

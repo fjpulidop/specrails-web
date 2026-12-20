@@ -14,10 +14,8 @@ import {
   Terminal,
   Workflow,
 } from "lucide-react";
-import { StageScale } from "@/components/StageScale";
 import { Button } from "@/components/ui/button";
 import { SCENE_LOADERS, SCENES } from "@/components/demos/scenes";
-import { DemoWorldProvider } from "@/components/demos/world";
 import { isPhoneLayout } from "@/hooks/usePhoneLayout";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { DEMO_COPY, STAGE_ORDER, type DemoId } from "@/lib/demo-copy";
@@ -280,38 +278,33 @@ export function LandingStage() {
           aria-labelledby={`demo-tab-${active}`}
           className="mt-3 motion-safe:animate-[stage-rise_700ms_cubic-bezier(0.22,1,0.36,1)_both] short:col-start-2 short:row-span-2 short:row-start-2 short:mt-0 short:[--stage-fit:clamp(380px,calc(100svh-17.75rem),600px)]"
         >
-          <DemoWorldProvider>
-            <StageScale>
-              <Suspense
-                fallback={
-                  <div className="flex h-[577px] items-center justify-center rounded-[14px] border border-border/60 bg-surface-1 text-sm text-muted-foreground md:h-[557px] lg:h-[calc(clamp(520px,calc(100svh-24rem),680px)+37px)] short:h-[calc(var(--stage-h)+37px)]">
-                    {demos.loading}
-                  </div>
-                }
-              >
-                <SceneBoundary
-                  key={`${active}-${run}`}
-                  fallback={
-                    <div className="flex aspect-[4/5] items-center justify-center rounded-[14px] border border-border/60 bg-surface-1 text-sm text-muted-foreground sm:aspect-[16/10]">
-                      <button type="button" onClick={() => setRun((n) => n + 1)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 hover:text-foreground">
-                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                        {demos.restart}
-                      </button>
-                    </div>
-                  }
-                >
-                  <Scene />
-                </SceneBoundary>
-              </Suspense>
-            </StageScale>
-          </DemoWorldProvider>
+          <Suspense
+            fallback={
+              <div className="flex h-[577px] items-center justify-center rounded-[14px] border border-border/60 bg-surface-1 text-sm text-muted-foreground md:h-[557px] lg:h-[calc(clamp(520px,calc(100svh-24rem),680px)+37px)] short:h-[calc(var(--stage-h)+37px)]">
+                {demos.loading}
+              </div>
+            }
+          >
+            <SceneBoundary
+              key={`${active}-${run}-${languageId}`}
+              fallback={
+                <div className="flex aspect-[4/5] items-center justify-center rounded-[14px] border border-border/60 bg-surface-1 text-sm text-muted-foreground sm:aspect-[16/10]">
+                  <button type="button" onClick={() => setRun((n) => n + 1)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 hover:text-foreground">
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    {demos.restart}
+                  </button>
+                </div>
+              }
+            >
+              <Scene />
+            </SceneBoundary>
+          </Suspense>
 
           <div className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start short:mt-3 short:block">
             <div className="short:flex short:flex-col-reverse short:gap-1">
               <p className="flex items-start gap-2 text-[13px] leading-snug text-muted-foreground">
                 <MousePointerClick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="text-foreground">{demos.tryIt}</span>{" · "}
                   <Link className="underline" to={`/docs/${sceneGuides[active]}`}>{scene.hint}</Link>
                 </span>
               </p>

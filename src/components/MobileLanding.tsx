@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, Check, RotateCcw, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { tour } from "./demos/tour-copy";
 import { CompanionPhone } from "@/components/demos/CompanionDemo";
 import { MOMENT_ICONS } from "@/components/demos/companion/CompanionPair";
 import { deriveMirror } from "@/components/demos/companion/mirror";
 import { MOMENTS } from "@/components/demos/companion/model";
 import { useCompanionDemo } from "@/components/demos/companion/useCompanionDemo";
-import { isPhoneScene, PHONE_SCENES, type PhoneSceneId } from "@/components/demos/scenes";
+import { SCENES } from "@/components/demos/scenes";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
-import { DEMO_COPY } from "@/lib/demo-copy";
+import { DEMO_COPY, STAGE_ORDER, type DemoId } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
 import { MOBILE_COPY } from "@/lib/mobile-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
@@ -19,7 +20,7 @@ import { cn } from "@/lib/utils";
 /*
  * The landing on a phone. Nobody can install Desktop here, so the page opens
  * on the part of Specrails that belongs in this hand: Companion, playable and
- * filling the screen. Desktop follows as a whole window playing by itself, and
+ * filling the screen. Desktop follows with touch controls, and
  * the call to action is to take Specrails to the computer.
  */
 
@@ -71,7 +72,7 @@ function CompanionHero() {
   const companion = COMPANION_COPY[languageId];
   const labels = COMPANION_DEMO_COPY[languageId];
   const m = MOBILE_COPY[languageId];
-  const demo = useCompanionDemo();
+  const demo = useCompanionDemo(true);
   const { s, t, act, mode, restart } = demo;
   const mirror = useMemo(() => deriveMirror(s, t), [s, t]);
 
@@ -83,6 +84,7 @@ function CompanionHero() {
       <p className="mt-1.5 text-pretty text-sm leading-snug text-muted-foreground">{m.lead}</p>
 
       <div id="companion" className="mx-auto mt-4 w-full max-w-[26rem] scroll-mt-[5.25rem]">
+        <p className="mb-3 text-sm text-muted-foreground">{tour.access[languageId]}</p>
         <CompanionPhone demo={demo} label={labels.phoneLabel} frameless />
         <p className="sr-only" aria-live="polite">
           {mode === "auto" ? labels.auto : labels.manual}
@@ -143,83 +145,35 @@ function CompanionHero() {
   );
 }
 
-/** The width the Desktop window is laid out at inside its frame, and each scene's height there. */
-const FRAME_W = 800;
-const FRAME_H: Record<PhoneSceneId, number> = { intent: 560, rails: 660, loops: 668 };
-
-/** A whole Desktop window, scaled to the phone and playing by itself. Loads when it comes near. */
-function DesktopWindow({ scene, run, label }: { scene: PhoneSceneId; run: number; label: string }) {
-  const { languageId } = useI18n();
-  const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  const [near, setNear] = useState(false);
-  const height = FRAME_H[scene];
-
-  useEffect(() => {
-    const node = box.current;
-    if (!node || typeof ResizeObserver === "undefined" || typeof IntersectionObserver === "undefined") return;
-    const size = new ResizeObserver(() => setWidth(node.clientWidth));
-    size.observe(node);
-    const sight = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setNear(true);
-        sight.disconnect();
-      },
-      { rootMargin: "200px" },
-    );
-    sight.observe(node);
-    return () => {
-      size.disconnect();
-      sight.disconnect();
-    };
-  }, []);
-
-  const scale = width / FRAME_W;
-  return (
-    <div ref={box} className="relative w-full overflow-hidden" style={{ aspectRatio: `${FRAME_W} / ${height}` }}>
-      {near && width > 0 && (
-        <iframe
-          key={`${scene}-${run}-${languageId}`}
-          src={`/replica/${scene}`}
-          title={label}
-          tabIndex={-1}
-          className="pointer-events-none absolute left-0 top-0 origin-top-left border-0"
-          style={{ width: FRAME_W, height, transform: `scale(${scale})` }}
-        />
-      )}
-    </div>
-  );
-}
-
 function DesktopPreview() {
   const { languageId } = useI18n();
   const { hash } = useLocation();
   const m = MOBILE_COPY[languageId];
   const demos = DEMO_COPY[languageId];
-  const [scene, setScene] = useState<PhoneSceneId>(PHONE_SCENES[0]);
+  const [scene, setScene] = useState<DemoId>(STAGE_ORDER[0]);
   const [run, setRun] = useState(0);
   const ref = useRef<HTMLElement>(null);
 
   // "See it live" (`#demo-rails`) opens that scene here.
   useEffect(() => {
     const id = hash.startsWith("#demo-") ? hash.slice(6) : "";
-    if (!isPhoneScene(id)) return;
-    setScene(id);
+    const requested = STAGE_ORDER.find(key => key === id);
+    if (!requested) return;
+    setScene(requested);
     ref.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
   }, [hash]);
 
   const copy = demos.tabs[scene];
+  const Scene = SCENES[scene];
   return (
     <section ref={ref} id="product" aria-labelledby="desktop-title" className="scroll-mt-16 border-t border-border py-14">
       <h2 id="desktop-title" className="text-balance text-3xl font-semibold leading-tight tracking-tight">
         {m.deskTitle}
       </h2>
       <p className="mt-3 text-pretty text-[15px] leading-relaxed text-muted-foreground">{m.deskBody}</p>
-      <p className="mt-2 text-sm">{demos.tryIt}</p>
 
-      <div role="group" aria-label={m.scenes} className="mt-6 grid grid-cols-3 gap-1 rounded-full border border-border p-1">
-        {PHONE_SCENES.map((id) => (
+      <div role="group" aria-label={m.scenes} className="mt-6 flex flex-wrap gap-1 rounded-2xl border border-border p-1">
+        {STAGE_ORDER.map((id) => (
           <button
             key={id}
             type="button"
@@ -236,7 +190,7 @@ function DesktopPreview() {
       </div>
 
       <div className="-mx-3 mt-4">
-        <DesktopWindow scene={scene} run={run} label={copy.title} />
+        <Suspense fallback={demos.loading}><Scene key={scene + run + languageId} /></Suspense>
       </div>
 
       <div className="mt-4 flex items-start gap-3">
@@ -255,7 +209,6 @@ function DesktopPreview() {
         </button>
       </div>
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">{m.deskHint}</p>
       <SendToComputer className="mx-auto mt-3 max-w-[26rem]" />
     </section>
   );

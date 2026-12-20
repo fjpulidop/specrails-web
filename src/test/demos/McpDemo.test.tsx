@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import McpDemo from "@/components/demos/McpDemo";
+import McpDemo from "@/components/demos/LegacyMcpDemo";
 import { DemoWorldProvider, useDemoWorld, type WorldRun } from "@/components/demos/world";
 import { I18nProvider } from "@/lib/i18n";
 

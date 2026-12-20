@@ -57,9 +57,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Mission conversation with an implementation card per repository, a queued message and the mission composer.",
       },
       {
-        title: "Recover a stopped run",
-        body: "Alerts appear only while the app is open.",
-        alt: "Failed run stopped at check, with Continue recommended, other recovery moves, cost, duration and steps.",
+        title: "Resume on Desktop",
+        body: "Check where to resume Spec #9.",
+        alt: "Spec #9 · Resume on Desktop",
       },
     ],
     moreTitle: "The rest of your projects, too",
@@ -67,12 +67,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "Board and rails",
         body: "Desktop 4 · Build live or launch on a rail with time and spending limits.",
-        alt: "Rails tab: three rails with their specs, Launch and Cancel buttons.",
+        alt: "Supervisor · Spec #16 · Spec #9",
       },
       {
         title: "Search everything",
         body: "Search in the menu finds missions (titles and messages), Specs, files and projects, grouped by kind.",
-        alt: "Search results grouped into missions and specs.",
+        alt: "Menu with search and recent missions",
       },
       {
         title: "Analytics",
@@ -106,7 +106,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "Review #14 and create the pull request.",
       "Answer the agent and the run moves on.",
       "Steer the turn with a queued message.",
-      "Continue the run that failed at check.",
+      "Check where to resume Spec #9.",
     ],
   },
   es: {
@@ -132,9 +132,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Conversación de una misión con una tarjeta de implementación por repositorio, un mensaje en cola y el compositor.",
       },
       {
-        title: "Recupera una ejecución detenida",
-        body: "Solo hay avisos con la aplicación abierta.",
-        alt: "Ejecución detenida en la comprobación, con Continue recomendado, otras opciones de recuperación, coste, duración y pasos.",
+        title: "Retomar en Desktop",
+        body: "Consulta dónde retomar la Spec #9.",
+        alt: "Spec #9 · Retomar en Desktop",
       },
     ],
     moreTitle: "Y el resto de tus proyectos",
@@ -142,12 +142,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "Tablero y rails",
         body: "Desktop 4 · Construye en vivo o lanza en un rail con límites de tiempo y gasto.",
-        alt: "Pestaña Rails: tres rails con sus specs y los botones Launch y Cancel.",
+        alt: "Supervisor · Spec #16 · Spec #9",
       },
       {
         title: "Busca en todo",
         body: "Buscar, en el menú, encuentra misiones (títulos y mensajes), Specs, archivos y proyectos, agrupados por tipo.",
-        alt: "Resultados de búsqueda agrupados en misiones y specs.",
+        alt: "Menú con búsqueda y misiones recientes",
       },
       {
         title: "Analítica",
@@ -181,7 +181,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "Revisa la #14 y crea la pull request.",
       "Responde al agente y la ejecución sigue.",
       "Redirige el turno con un mensaje en cola.",
-      "Continúa la ejecución que falló en la comprobación.",
+      "Consulta dónde retomar la Spec #9.",
     ],
   },
   fr: {
@@ -207,9 +207,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Conversation de mission avec une carte d’implémentation par dépôt, un message en file et la zone de saisie.",
       },
       {
-        title: "Relancer une exécution arrêtée",
-        body: "Les alertes nécessitent que l’application reste ouverte.",
-        alt: "Exécution arrêtée à la vérification, avec Continue recommandé, d’autres options de reprise, coût, durée et étapes.",
+        title: "Reprendre sur Desktop",
+        body: "Où reprendre la Spec #9 ?",
+        alt: "Spec #9 · Reprendre sur Desktop",
       },
     ],
     moreTitle: "Et le reste de vos projets",
@@ -217,12 +217,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "Tableau et rails",
         body: "Desktop 4 · Construisez en direct ou lancez sur un rail avec des limites de durée et de dépenses.",
-        alt: "Onglet Rails : trois rails avec leurs specs, boutons Launch et Cancel.",
+        alt: "Supervisor · Spec #16 · Spec #9",
       },
       {
         title: "Tout rechercher",
         body: "Rechercher, dans le menu, trouve les missions (titres et messages), les Specs, les fichiers et les projets, regroupés par type.",
-        alt: "Résultats de recherche regroupés en missions et specs.",
+        alt: "Menu de recherche et missions récentes",
       },
       {
         title: "Analyses",
@@ -256,7 +256,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "Relisez la #14 et créez la pull request.",
       "Répondez à l'agent, l'exécution reprend.",
       "Réorientez le tour avec un message en file.",
-      "Relancez l'exécution arrêtée à la vérification.",
+      "Où reprendre la Spec #9 ?",
     ],
   },
   de: {
@@ -282,9 +282,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Missionsgespräch mit einer Implementierungskarte pro Repository, einer eingereihten Nachricht und dem Eingabefeld.",
       },
       {
-        title: "Einen gestoppten Lauf retten",
-        body: "Benachrichtigungen gibt es nur bei geöffneter App.",
-        alt: "Bei der Prüfung gestoppter Lauf mit empfohlenem Continue, weiteren Optionen, Kosten, Dauer und Schritten.",
+        title: "Auf Desktop fortsetzen",
+        body: "Wo lässt sich Spec #9 fortsetzen?",
+        alt: "Spec #9 · Auf Desktop fortsetzen",
       },
     ],
     moreTitle: "Und der Rest deiner Projekte",
@@ -292,12 +292,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "Board und Rails",
         body: "Desktop 4 · Baue live oder starte auf einem Rail mit Zeit- und Ausgabenlimit.",
-        alt: "Tab Rails: drei Rails mit ihren Specs und den Schaltflächen Launch und Cancel.",
+        alt: "Supervisor · Spec #16 · Spec #9",
       },
       {
         title: "Alles durchsuchen",
         body: "Suchen im Menü findet Missionen (Titel und Nachrichten), Specs, Dateien und Projekte, nach Art gruppiert.",
-        alt: "Suchergebnisse, gruppiert nach Missionen und Specs.",
+        alt: "Menü mit Suche und letzten Missionen",
       },
       {
         title: "Analysen",
@@ -331,7 +331,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "Prüfe #14 und erstelle den Pull Request.",
       "Antworte dem Agenten, der Lauf geht weiter.",
       "Lenke den Zug mit einer wartenden Nachricht.",
-      "Setze den am Check gescheiterten Lauf fort.",
+      "Wo lässt sich Spec #9 fortsetzen?",
     ],
   },
   pt: {
@@ -357,9 +357,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Conversa de missão com um cartão de implementação por repositório, uma mensagem na fila e o campo de mensagem.",
       },
       {
-        title: "Recupere uma execução parada",
-        body: "Só há avisos com a aplicação aberta.",
-        alt: "Execução parada na verificação, com Continue recomendado, outras opções de recuperação, custo, duração e etapas.",
+        title: "Retomar no Desktop",
+        body: "Veja onde retomar a Spec #9.",
+        alt: "Spec #9 · Retomar no Desktop",
       },
     ],
     moreTitle: "E o resto dos seus projetos",
@@ -367,12 +367,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "Quadro e rails",
         body: "Desktop 4 · Construa em direto ou lance num rail com limites de tempo e gastos.",
-        alt: "Aba Rails: três rails com suas specs e os botões Launch e Cancel.",
+        alt: "Supervisor · Spec #16 · Spec #9",
       },
       {
         title: "Busque tudo",
         body: "Procurar, no menu, encontra missões (títulos e mensagens), Specs, ficheiros e projetos, agrupados por tipo.",
-        alt: "Resultados de busca agrupados em missões e specs.",
+        alt: "Menu com pesquisa e missões recentes",
       },
       {
         title: "Análises",
@@ -406,7 +406,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "Revise a #14 e crie o pull request.",
       "Responda ao agente e a execução segue.",
       "Redirecione o turno com uma mensagem na fila.",
-      "Continue a execução que falhou na verificação.",
+      "Veja onde retomar a Spec #9.",
     ],
   },
   it: {
@@ -432,9 +432,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Conversazione di missione con una scheda di implementazione per repository, un messaggio in coda e il campo di scrittura.",
       },
       {
-        title: "Recupera un’esecuzione ferma",
-        body: "Gli avvisi arrivano solo con l’app aperta.",
-        alt: "Esecuzione ferma al controllo, con Continue consigliato, altre opzioni di recupero, costo, durata e passaggi.",
+        title: "Riprendi su Desktop",
+        body: "Scopri dove riprendere la Spec #9.",
+        alt: "Spec #9 · Riprendi su Desktop",
       },
     ],
     moreTitle: "E il resto dei tuoi progetti",
@@ -442,12 +442,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "Bacheca e rail",
         body: "Desktop 4 · Costruisci dal vivo o avvia su un rail con limiti di tempo e spesa.",
-        alt: "Scheda Rails: tre rail con le loro spec e i pulsanti Launch e Cancel.",
+        alt: "Supervisor · Spec #16 · Spec #9",
       },
       {
         title: "Cerca ovunque",
         body: "Cerca nel menu trova missioni (titoli e messaggi), Spec, file e progetti, raggruppati per tipo.",
-        alt: "Risultati di ricerca raggruppati in missioni e spec.",
+        alt: "Menu con ricerca e missioni recenti",
       },
       {
         title: "Analisi",
@@ -481,7 +481,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "Rivedi la #14 e crea la pull request.",
       "Rispondi all'agente e l'esecuzione prosegue.",
       "Indirizza il turno con un messaggio in coda.",
-      "Riprendi l'esecuzione fallita al controllo.",
+      "Scopri dove riprendere la Spec #9.",
     ],
   },
   zh: {
@@ -507,9 +507,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "任务对话：每个仓库一张实现卡片、一条排队消息和输入框。",
       },
       {
-        title: "恢复中断的运行",
-        body: "仅在应用打开时收到提醒。",
-        alt: "在检查步骤停止的运行，推荐 Continue，另有其他恢复选项、成本、耗时和步骤。",
+        title: "在 Desktop 上恢复",
+        body: "查看在哪里恢复 Spec #9。",
+        alt: "Spec #9 · 在 Desktop 上恢复",
       },
     ],
     moreTitle: "项目的其他部分也在手边",
@@ -517,12 +517,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "看板与轨道",
         body: "Desktop 4 · 实时构建，或在 Rail 上启动并限制时间和费用。",
-        alt: "Rails 标签页：三条轨道及其规格，带 Launch 和 Cancel 按钮。",
+        alt: "Supervisor · Spec #16 · Spec #9",
       },
       {
         title: "全局搜索",
         body: "菜单中的 搜索 可以查找任务（标题和消息）、Spec、文件和项目，并按类型分组。",
-        alt: "按任务和规格分组的搜索结果。",
+        alt: "搜索菜单和最近的任务",
       },
       {
         title: "分析",
@@ -555,7 +555,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "审阅 #14 并创建拉取请求。",
       "回答智能体，运行继续。",
       "用排队的消息引导当前回合。",
-      "继续在检查处失败的运行。",
+      "查看在哪里恢复 Spec #9。",
     ],
   },
   ja: {
@@ -581,9 +581,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "リポジトリごとの実装カード、キュー内のメッセージ、入力欄があるミッションの会話。",
       },
       {
-        title: "止まった実行を復旧する",
-        body: "通知はアプリを開いている間だけ届きます。",
-        alt: "チェックで停止した実行。推奨の Continue、その他の復旧手段、コスト、所要時間、ステップ。",
+        title: "Desktop で再開",
+        body: "Spec #9 の再開方法を確認。",
+        alt: "Spec #9 · Desktop で再開",
       },
     ],
     moreTitle: "プロジェクトのほかの部分も",
@@ -591,12 +591,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "ボードと rail",
         body: "Desktop 4 · ライブで実装するか、時間と費用に上限を設けてレールで起動します。",
-        alt: "Rails タブ：spec を持つ3本の rail と Launch、Cancel ボタン。",
+        alt: "Supervisor · Spec #16 · Spec #9",
       },
       {
         title: "すべてを検索",
         body: "メニューの 検索 で、ミッション（タイトルとメッセージ）、Spec、ファイル、プロジェクトが、種類別にまとまって見つかります。",
-        alt: "ミッションと spec に分類された検索結果。",
+        alt: "検索メニューと最近のミッション",
       },
       {
         title: "分析",
@@ -630,7 +630,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "#14 をレビューしてプルリクエストを作成。",
       "エージェントに回答すると実行が進みます。",
       "キューのメッセージでターンを誘導。",
-      "チェックで失敗した実行を続行。",
+      "Spec #9 の再開方法を確認。",
     ],
   },
 };

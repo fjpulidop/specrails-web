@@ -64,6 +64,7 @@ import {
  */
 
 export interface ScreenCtx {
+  access?: string;
   s: DemoState;
   t: CompanionAppCopy;
   act: (a: DemoAction) => void;
@@ -884,6 +885,12 @@ function BoardScreen(ctx: ScreenCtx): ScreenParts {
               ))}
             </ul>
           </div>
+        ) : ctx.access ? (
+          <div className="space-y-4 py-6">
+            <p className={cn(CARD, "p-4")}>Spec #16 · Supervisor · {t.inProgress}</p>
+            <p className={cn(CARD, "p-4")}>Spec #9 · Supervisor · {t.failed}</p>
+            <p>{ctx.access}</p>
+          </div>
         ) : (
           <div key="rails" className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200">
             <p className={cn("px-[4px] pb-[6px] pt-[20px]", ZONE_LABEL)}>{t.rails}</p>
@@ -1217,7 +1224,18 @@ export function screenParts(id: ScreenId, ctx: ScreenCtx & { forward: number }):
     case "jobs":
       return JobsScreen(ctx);
     case "run":
-      return RunScreen(ctx);
+      if (!ctx.access) return RunScreen(ctx);
+      return {
+        label: "Desktop",
+        title: "Desktop",
+        pushed: true,
+        body: (
+          <div className="space-y-5 px-6 py-10 text-[18px]">
+            <h4 className="font-semibold text-companion-danger">Spec #9 · {ctx.t.failed}</h4>
+            <p>{ctx.access}</p>
+          </div>
+        ),
+      };
   }
 }
 

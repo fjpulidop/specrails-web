@@ -2,12 +2,7 @@ import { useEffect } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { isPhoneScene, SCENES } from "@/components/demos/scenes";
 
-/*
- * One Desktop replica on an empty page. The phone landing frames it at a
- * computer's width and scales the frame down, so the replica's responsive
- * layout is the desktop one: a whole window, seen small. Not a page to land
- * on: it is kept out of search engines.
- */
+/** Standalone links shared before the phone landing gained inline controls. */
 export default function ReplicaPage() {
   const { scene } = useParams();
 
