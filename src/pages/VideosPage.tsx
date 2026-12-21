@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Clock, Maximize2, Play, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
 import SpecrailsLogo from "@/components/SpecrailsLogo";
+import { FilmPlayer } from "@/films/FilmPlayer";
+import { EPISODES, type Episode } from "@/films/episodes";
 import { useSeo } from "@/hooks/useSeo";
 import { useI18n } from "@/lib/i18n";
 import { FEATURED_EPISODE, VIDEOS, VIDEOS_COPY, episodeLabel, type VideoEntry, type VideoId } from "@/lib/videos-copy";
 import { cn } from "@/lib/utils";
 
-/** Message an embedded episode (`?embed=1`) posts to this page when it ends. */
-const ENDED_MESSAGE = "specrails:video-ended";
 /** Seconds before the next episode starts on its own. */
 const AUTOPLAY_SECONDS = 5;
 
-const AVAILABLE = VIDEOS.filter((v) => v.src);
-/** The episode shown first: the featured one, else the latest that can be played. */
-const FEATURED = AVAILABLE.find((v) => v.episode === FEATURED_EPISODE) ?? AVAILABLE[AVAILABLE.length - 1] ?? VIDEOS[0];
+/** The episode shown first. */
+const FEATURED = VIDEOS.find((v) => v.episode === FEATURED_EPISODE) ?? VIDEOS[0];
 
 /* A poster drawn with the brand mark; the featured one animates its arrow. */
 function EpisodePoster({ entry, featured }: { entry: VideoEntry; featured?: boolean }) {
@@ -62,7 +62,9 @@ export default function VideosPage() {
   const c = VIDEOS_COPY[languageId];
   useSeo({ title: c.seoTitle, description: c.intro, canonical: "https://specrails.dev/learn" });
 
-  const [selectedId, setSelectedId] = useState<VideoId>(FEATURED.id);
+  // `/learn?ep=5` opens on an episode, for links from elsewhere.
+  const [address] = useSearchParams();
+  const [selectedId, setSelectedId] = useState<VideoId>(() => (address.has("ep") && VIDEOS.find((v) => String(v.episode) === address.get("ep"))?.id) || FEATURED.id);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -73,12 +75,9 @@ export default function VideosPage() {
 
   const selected = VIDEOS.find((v) => v.id === selectedId) ?? FEATURED;
   const sc = c.videos[selected.id];
-  const playerSrc = selected.src ? `${selected.src}?lang=${languageId}` : undefined;
-  const availIndex = AVAILABLE.findIndex((v) => v.id === selected.id);
-  const prevAvail = availIndex > 0 ? AVAILABLE[availIndex - 1] : undefined;
-  const nextAvail = availIndex >= 0 ? AVAILABLE[availIndex + 1] : undefined;
-  /* the episode that follows in the series, available or not */
-  const nextInSeries = VIDEOS.find((v) => v.episode === selected.episode + 1);
+  const [episode, setEpisode] = useState<Episode & { id: VideoId }>();
+  const previous = VIDEOS.find((v) => v.episode === selected.episode - 1);
+  const next = VIDEOS.find((v) => v.episode === selected.episode + 1);
 
   const selectEpisode = useCallback((id: VideoId) => {
     setSelectedId(id);
@@ -115,39 +114,39 @@ export default function VideosPage() {
     }
   };
 
-  /* When the embedded episode ends, offer the next one. */
+  /* The script of the episode comes when it is asked for. */
   useEffect(() => {
     if (!playing) return;
-    const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
-      const data = event.data as { type?: unknown; episode?: unknown } | null;
-      if (!data || data.type !== ENDED_MESSAGE) return;
-      if (typeof data.episode === "number" && data.episode !== selected.episode) return;
-      setEnded(true);
-      const nextReady = nextInSeries?.src !== undefined;
-      setCountdown(nextReady ? AUTOPLAY_SECONDS : null);
+    let gone = false;
+    void EPISODES[selected.id]().then((loaded) => !gone && setEpisode({ id: selected.id, film: loaded.film, texts: loaded.texts }));
+    return () => {
+      gone = true;
     };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [playing, selected.episode, nextInSeries]);
+  }, [playing, selected.id]);
+
+  /* When the episode ends, offer the next one. */
+  const finish = useCallback(() => {
+    setEnded(true);
+    setCountdown(next ? AUTOPLAY_SECONDS : null);
+  }, [next]);
 
   /* Autoplay countdown; any interaction with the overlay cancels it. */
   useEffect(() => {
     if (countdown === null) return;
     if (countdown <= 0) {
-      if (nextInSeries?.src) selectEpisode(nextInSeries.id);
+      if (next) selectEpisode(next.id);
       return;
     }
     const id = window.setTimeout(() => setCountdown((n) => (n === null ? null : n - 1)), 1000);
     return () => window.clearTimeout(id);
-  }, [countdown, nextInSeries, selectEpisode]);
+  }, [countdown, next, selectEpisode]);
 
   /* Move focus to the main action of the "Up next" overlay. */
   useEffect(() => {
     if (ended) primaryActionRef.current?.focus();
   }, [ended]);
 
-  const nextTitle = nextInSeries ? c.videos[nextInSeries.id].title : undefined;
+  const nextTitle = next ? c.videos[next.id].title : undefined;
   const others = VIDEOS.filter((v) => v.id !== selected.id);
 
   return (
@@ -165,16 +164,11 @@ export default function VideosPage() {
             ref={playerRef}
             className="relative aspect-video overflow-hidden rounded-frame border border-border/70 bg-surface-1 shadow-glow-brand"
           >
-            {playing && playerSrc ? (
+            {playing ? (
               <>
-                <iframe
-                  key={`${selected.id}-${replayKey}`}
-                  src={`${playerSrc}&embed=1`}
-                  title={`${c.playerTitle}: ${sc.title}`}
-                  allow="autoplay; fullscreen"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full border-0"
-                />
+                {episode?.id === selected.id ? (
+                  <FilmPlayer key={`${selected.id}-${replayKey}`} film={episode.film} texts={episode.texts} onEnded={finish} className="absolute inset-0" />
+                ) : null}
                 <button
                   type="button"
                   onClick={closePlayer}
@@ -196,13 +190,13 @@ export default function VideosPage() {
                     <div className="flex max-w-md flex-col items-center gap-4 text-center">
                       <p className="font-mono text-xs uppercase tracking-[0.18em] text-brand-cyan">{c.upNext}</p>
                       <div aria-live="polite">
-                        {nextInSeries && nextTitle ? (
+                        {next && nextTitle ? (
                           <>
                             <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                              {episodeLabel(languageId, c, nextInSeries.episode)}
+                              {episodeLabel(languageId, c, next.episode)}
                             </p>
                             <p className="mt-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                              {nextInSeries.src ? nextTitle : `${c.comingSoon}: ${nextTitle}`}
+                              {nextTitle}
                             </p>
                           </>
                         ) : (
@@ -210,7 +204,7 @@ export default function VideosPage() {
                         )}
                       </div>
                       <div className="flex flex-wrap items-center justify-center gap-3">
-                        {nextInSeries?.src ? (
+                        {next ? (
                           <>
                             {countdown !== null && (
                               <span className="relative flex h-12 w-12 items-center justify-center">
@@ -225,7 +219,7 @@ export default function VideosPage() {
                               type="button"
                               variant="gradient"
                               size="lg"
-                              onClick={() => selectEpisode(nextInSeries.id)}
+                              onClick={() => selectEpisode(next.id)}
                               className="min-h-11 rounded-full"
                             >
                               <Play fill="currentColor" />
@@ -295,7 +289,7 @@ export default function VideosPage() {
               <h2 id="featured-title" className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{sc.title}</h2>
               <p className="mt-2 text-muted-foreground">{sc.summary}</p>
             </div>
-            {playerSrc && (
+            {(
               <button
                 type="button"
                 onClick={enterFullscreen}
@@ -307,13 +301,13 @@ export default function VideosPage() {
             )}
           </div>
 
-          {(prevAvail || nextAvail) && (
+          {(previous || next) && (
             <nav aria-label={c.allEpisodes} className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
-              {prevAvail ? (
+              {previous ? (
                 <button
                   type="button"
-                  onClick={() => selectEpisode(prevAvail.id)}
-                  aria-label={`${c.prevEpisode}: ${c.videos[prevAvail.id].title}`}
+                  onClick={() => selectEpisode(previous.id)}
+                  aria-label={`${c.prevEpisode}: ${c.videos[previous.id].title}`}
                   className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -322,11 +316,11 @@ export default function VideosPage() {
               ) : (
                 <span />
               )}
-              {nextAvail && (
+              {next && (
                 <button
                   type="button"
-                  onClick={() => selectEpisode(nextAvail.id)}
-                  aria-label={`${c.nextEpisode}: ${c.videos[nextAvail.id].title}`}
+                  onClick={() => selectEpisode(next.id)}
+                  aria-label={`${c.nextEpisode}: ${c.videos[next.id].title}`}
                   className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {c.nextEpisode}
@@ -342,26 +336,19 @@ export default function VideosPage() {
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((entry) => {
               const v = c.videos[entry.id];
-              const available = Boolean(entry.src);
               return (
                 <li
                   key={entry.id}
                   className={cn(
                     "relative flex min-w-0 flex-col overflow-hidden rounded-card border border-border/70 bg-surface-1",
-                    available && "transition-colors focus-within:border-brand-cyan/50 hover:border-brand-cyan/40",
+                    "transition-colors focus-within:border-brand-cyan/50 hover:border-brand-cyan/40",
                   )}
                 >
                   <div className="relative aspect-video">
                     <EpisodePoster entry={entry} />
-                    {available ? (
-                      <span className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-brand text-background" aria-hidden="true">
+                    <span className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-brand text-background" aria-hidden="true">
                         <Play className="ml-0.5 h-5 w-5" fill="currentColor" />
                       </span>
-                    ) : (
-                      <span className="absolute right-3 top-3 rounded-full border border-border/70 bg-background/80 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground backdrop-blur">
-                        {c.comingSoon}
-                      </span>
-                    )}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <p className="font-mono text-xs uppercase tracking-[0.18em] text-brand-cyan">
@@ -373,8 +360,7 @@ export default function VideosPage() {
                       )}
                     </p>
                     <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground">
-                      {available ? (
-                        <button
+                      <button
                           type="button"
                           onClick={() => selectEpisode(entry.id)}
                           aria-label={`${c.play}: ${v.title}`}
@@ -382,9 +368,6 @@ export default function VideosPage() {
                         >
                           {v.title}
                         </button>
-                      ) : (
-                        v.title
-                      )}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.summary}</p>
                   </div>

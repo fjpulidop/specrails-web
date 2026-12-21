@@ -119,6 +119,8 @@ export default {
           "bezel-edge": "hsl(var(--companion-bezel-edge))",
           island: "hsl(var(--companion-island))",
         },
+        // ── Learn films: warm graphite paper, and a felt-tip on it ──
+        film: { page: "#131211", end: "#141414", card: "#1c1b19", rule: "#2e2c29", ink: "#ece7df", soft: "#a39d93", pencil: "#e58f65" },
         // ── Deprecated dracula aliases (still referenced widely) ──
         "dracula-bg": "hsl(var(--dracula-bg))",
         "dracula-darker": "hsl(var(--dracula-darker))",

@@ -12,23 +12,21 @@ export type VideoId = (typeof VIDEO_IDS)[number];
 export interface VideoEntry {
   id: VideoId;
   episode: number;
-  /** Player path under `public/`; absent while the episode is in production. */
-  src?: string;
-  duration?: string;
+  duration: string;
 }
 
 /** In series order. `id` names the player file (`specrails-<id>.html`) and its music (`specrails-<id>-music.m4a`). */
 export const VIDEOS: VideoEntry[] = [
-  { id: "ep0", episode: 0, src: "/videos/specrails-ep0.html", duration: "2:20" },
-  { id: "ep1", episode: 1, src: "/videos/specrails-ep1.html", duration: "2:01" },
-  { id: "ep2", episode: 2, src: "/videos/specrails-ep2.html", duration: "2:05" },
-  { id: "ep3", episode: 3, src: "/videos/specrails-ep3.html", duration: "2:11" },
-  { id: "ep4", episode: 4, src: "/videos/specrails-ep4.html", duration: "2:35" },
-  { id: "ep5", episode: 5, src: "/videos/specrails-ep5.html", duration: "2:08" },
-  { id: "ep6", episode: 6, src: "/videos/specrails-ep6.html", duration: "2:48" },
-  { id: "ep7", episode: 7, src: "/videos/specrails-ep7.html", duration: "2:17" },
-  { id: "ep8", episode: 8, src: "/videos/specrails-ep8.html", duration: "2:38" },
-  { id: "ep9", episode: 9, src: "/videos/specrails-ep9.html", duration: "2:40" },
+  { id: "ep0", episode: 0, duration: "2:20" },
+  { id: "ep1", episode: 1, duration: "2:01" },
+  { id: "ep2", episode: 2, duration: "2:05" },
+  { id: "ep3", episode: 3, duration: "2:11" },
+  { id: "ep4", episode: 4, duration: "2:35" },
+  { id: "ep5", episode: 5, duration: "2:08" },
+  { id: "ep6", episode: 6, duration: "2:48" },
+  { id: "ep7", episode: 7, duration: "2:17" },
+  { id: "ep8", episode: 8, duration: "2:38" },
+  { id: "ep9", episode: 9, duration: "2:40" },
 ];
 
 /** The episode the Learn page opens on: the overview, the series' way in. */

@@ -32,7 +32,7 @@ const TYPE_MS = 24;
 const ENTER = "motion-safe:animate-in fade-in slide-in-from-bottom-1 duration-200";
 const SPINNER = ["✻", "✳", "✢", "·", "✢", "✳"] as const;
 
-function Line({ line, onAnswer }: { line: SessionLine; onAnswer: (yes: boolean) => void }) {
+function Line({ line, onAnswer, aimed }: { line: SessionLine; onAnswer: (yes: boolean) => void; aimed?: boolean }) {
   switch (line.kind) {
     case "prompt":
       return (
@@ -70,6 +70,7 @@ function Line({ line, onAnswer }: { line: SessionLine; onAnswer: (yes: boolean) 
                 className={cn(
                   "min-h-7 rounded border px-2.5 py-0.5 text-app-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/70",
                   line.answer === undefined && (answer === "yes" ? "border-app-primary/60 bg-app-primary/10 hover:bg-app-primary/20" : "border-app-line/20 hover:bg-app-line/10"),
+                  aimed === (answer === "yes") && line.answer === undefined && "ring-2 ring-app-primary/70",
                   line.answer === answer && "border-app-line/25 bg-app-line/10",
                   line.answer !== undefined && line.answer !== answer && "border-transparent text-app-muted/60",
                 )}
@@ -104,11 +105,16 @@ export function AgentTerminal({
   session,
   onPrompt,
   onAnswer,
+  typed,
+  aimed,
   className,
 }: {
   session: AgentSession;
   onPrompt: (text: string) => void;
   onAnswer: (yes: boolean) => void;
+  /** Someone else writes in it (a film): what is in its field, and the answer about to be given. */
+  typed?: string;
+  aimed?: boolean;
   className?: string;
 }) {
   const { languageId } = useI18n();
@@ -195,7 +201,7 @@ export function AgentTerminal({
         </div>
         {lines.length === 0 && <p className="text-app-muted">{t.empty}</p>}
         {lines.map((line) => (
-          <Line key={line.id} line={line} onAnswer={onAnswer} />
+          <Line key={line.id} line={line} onAnswer={onAnswer} aimed={line === last ? aimed : undefined} />
         ))}
         {working && (
           <div className="mt-2 flex gap-2 text-app-muted" aria-hidden="true">
@@ -205,7 +211,7 @@ export function AgentTerminal({
         )}
       </div>
 
-      {!busy && suggestions.length > 0 && (
+      {!busy && typed === undefined && suggestions.length > 0 && (
         <div role="group" aria-label={t.suggestions} className="flex shrink-0 flex-col items-start gap-1 px-3 pb-2">
           {suggestions.map(({ id, text }) => (
             <button
@@ -229,8 +235,8 @@ export function AgentTerminal({
           <input
             id={inputId}
             aria-label={t.input}
-            value={input}
-            readOnly={busy || typing !== null}
+            value={typed ?? input}
+            readOnly={busy || typing !== null || typed !== undefined}
             onChange={(event) => setInput(event.target.value)}
             placeholder={busy ? "" : t.placeholder}
             autoComplete="off"

@@ -32,7 +32,8 @@ interface DemoHandle {
   /** Desktop: a label in the language of the scene. */
   t?: (key: string, vars?: Record<string, unknown>) => string;
   /** Companion: where a widget is on its screen. */
-  find?: (key: string) => Rect | null;
+  find?: (target: Target) => Rect | null;
+  reveal?: (target: Target) => void;
   /** Companion: writes in the field that has the focus. */
   write?: (text: string) => void;
 }
@@ -75,9 +76,14 @@ export function findElement(win: StageWindow, target: Target): Element | null {
 }
 
 export function find(win: StageWindow, target: Target): Rect | null {
-  if (win.specrailsDemo?.find) return target.key ? win.specrailsDemo.find(target.key) : null;
-  const box = findElement(win, target)?.getBoundingClientRect();
-  return box ? { x: box.x, y: box.y, w: box.width, h: box.height } : null;
+  if (win.specrailsDemo?.find) return win.specrailsDemo.find(target);
+  const element = findElement(win, target);
+  return element && rectOf(element);
+}
+
+function rectOf(element: Element): Rect {
+  const { x, y, width: w, height: h } = element.getBoundingClientRect();
+  return { x, y, w, h };
 }
 
 /** Where a person would press it: its centre, or its start when it is a wide field. */
@@ -142,7 +148,37 @@ export function key(win: StageWindow, name: string): void {
   element.dispatchEvent(new win.KeyboardEvent("keyup", init));
 }
 
-/** Brings it to the middle of what scrolls around it. */
-export function scrollTo(win: StageWindow, target: Target): void {
-  findElement(win, target)?.scrollIntoView({ block: "center", behavior: "smooth" });
+/** True when nothing around it hides its middle: a list that scrolls, or another panel over it. */
+function inSight(win: StageWindow, element: Element): boolean {
+  const { x, y } = centre(rectOf(element));
+  if (x < 0 || y < 0 || x > win.innerWidth || y > win.innerHeight) return false;
+  const there = elementAt(win, x, y);
+  return element.contains(there) || there.contains(element);
+}
+
+/**
+ * Brings a target to where it can be seen, and says where it will be. The
+ * scrolling itself takes a moment on the screen; its end is known at once.
+ */
+export function reveal(win: StageWindow, target: Target, now = false): Rect | null {
+  if (win.specrailsDemo?.find) {
+    const rect = win.specrailsDemo.find(target);
+    if (!rect) win.specrailsDemo.reveal?.(target);
+    return rect;
+  }
+  const element = findElement(win, target);
+  if (!element) return null;
+  if (inSight(win, element)) return rectOf(element);
+  const around: Array<[Element, number]> = [];
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) around.push([parent, parent.scrollTop]);
+  element.scrollIntoView({ block: "center", behavior: "instant" });
+  const rect = rectOf(element);
+  if (now) return rect;
+  for (const [parent, top] of around) {
+    const end = parent.scrollTop;
+    if (end === top) continue;
+    parent.scrollTop = top;
+    parent.scrollTo({ top: end, behavior: "smooth" });
+  }
+  return rect;
 }

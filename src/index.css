@@ -14,7 +14,9 @@
  */
 
 @layer base {
-  :root {
+  /* A film is always in graphite, whatever the site's theme. */
+  :root,
+  [data-film] {
     /* ── Surface ladder (dark) — cards step UP from the page ───────────── */
     --surface-0: 0 0% 10%;       /* #1a1a1a  page background (graphite) */
     --surface-1: 0 0% 12%;       /* #1f1f1f  section bands          */

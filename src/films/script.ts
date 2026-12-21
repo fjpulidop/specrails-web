@@ -2,10 +2,12 @@
  * How a film is written: beats, each with a line in the margin and what the
  * person does meanwhile. A beat lasts what its acts take or what its line takes
  * to be read in the slowest of the eight languages, so every language has the
- * same film and the score fits them all.
+ * same film.
  */
 import type { LanguageId } from "@/lib/i18n";
 import type { Target } from "@/films/hands";
+
+export type { Target } from "@/films/hands";
 
 /** The two apps a film can show, and an agent's terminal outside them. */
 export type Stage = "desktop" | "phone";
@@ -30,8 +32,10 @@ export type Act =
   /** The app lives this much in the meantime, seen as it goes. */
   | { do: "pass"; app: number; seconds: number }
   | { do: "show"; view: View }
-  /** The person at the terminal of the agent outside takes its next step. */
-  | { do: "terminal"; step?: string };
+  /** At the terminal of the agent outside: writes what it suggests next, or answers what it asks; and waits for it to finish. */
+  | { do: "ask"; seconds: number }
+  | { do: "answer"; yes: boolean }
+  | { do: "settle" };
 
 export interface Beat {
   /** The line of the margin, by its name in the film's texts. */
@@ -52,7 +56,7 @@ export interface Film {
   from: string;
   view?: View;
   beats: Beat[];
-  /** The score, and how long it lasts: the film lasts the same. */
+  /** The score, and how long it lasts: the film fits in it. */
   music?: { src: string; seconds: number };
 }
 
@@ -61,7 +65,9 @@ export type FilmText = Record<string, string> & { title: string; about: string; 
 export type FilmTexts = Record<LanguageId, FilmText>;
 
 /** How long each act keeps the hand, in seconds. */
-export const TAKES = { move: 0.8, press: 0.3, look: 0.5, mark: 0.7, scroll: 0.9, key: 0.3, show: 0.9, terminal: 0.4 } as const;
+export const TAKES = { move: 0.8, press: 0.3, look: 0.5, mark: 0.7, scroll: 0.9, key: 0.3, show: 0.9, answer: 1, settle: 0.2 } as const;
+/** How much longer than it needs each beat may last. */
+const BREATH = 0.2;
 export const TITLE_SECONDS = 4.2;
 export const CLOSE_SECONDS = 4.6;
 export const END_SECONDS = 5;
@@ -71,6 +77,7 @@ export function actSeconds(act: Act): number {
     case "press": return TAKES.move + TAKES.press;
     case "point": return TAKES.move;
     case "write": return TAKES.move + TAKES.press + act.seconds;
+    case "ask": return act.seconds + 0.4;
     case "wait":
     case "pass": return act.seconds;
     default: return TAKES[act.do];
@@ -97,7 +104,7 @@ export interface Timeline {
   spare: number;
 }
 
-/** Places the beats one after another and shares out what is left of the score among them. */
+/** Places the beats one after another with room to breathe where the score leaves it. */
 export function timeline(film: Film, texts: Partial<FilmTexts>): Timeline {
   const needs = film.beats.map((beat) => {
     const acts = (beat.acts ?? []).reduce((sum, act) => sum + actSeconds(act), 0);
@@ -107,7 +114,8 @@ export function timeline(film: Film, texts: Partial<FilmTexts>): Timeline {
   const total = needs.reduce((sum, need) => sum + need, 0);
   const frame = TITLE_SECONDS + CLOSE_SECONDS + END_SECONDS;
   const spare = film.music ? film.music.seconds - frame - total : 0;
-  const share = Math.max(0, spare) / total;
+  // Room to breathe, and no more: the score fades with the last picture.
+  const share = Math.min(BREATH, Math.max(0, spare) / total);
   let at = TITLE_SECONDS;
   const beats = film.beats.map((beat, index) => {
     const from = at;

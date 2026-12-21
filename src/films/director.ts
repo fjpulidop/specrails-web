@@ -20,10 +20,21 @@ export interface Set {
   camera: HTMLElement;
   /** The size the camera fills, in the film's pixels. */
   box: { width: number; height: number };
-  cursor: Record<Stage, HTMLElement>;
+  /** The phone's is only there when there is a phone. */
+  cursor: Record<Stage, HTMLElement | null>;
   marks: SVGSVGElement;
   window: (stage: Stage) => StageWindow | null;
-  terminal: (step?: string) => void;
+  terminal: {
+    /** What the agent suggests to ask next. */
+    suggestion: () => string;
+    type: (text: string) => void;
+    send: (text: string) => void;
+    /** Shows the hand over an answer, and gives it. */
+    aim: (yes: boolean) => void;
+    answer: (yes: boolean) => void;
+    /** It waits for the person: it has finished, or asks for a yes. */
+    resting: () => boolean;
+  };
 }
 
 export interface Moment {
@@ -52,9 +63,12 @@ function typed(text: string, seconds: number): Array<{ upTo: number; after: numb
   });
 }
 
+const terminalRests = (set: Set) => () => set.terminal.resting();
+
 export class Director {
   private readonly cues: Cue[] = [];
   private next = 0;
+  private reached = 0;
   private running = false;
   private rate = 1;
   private zoom = 1;
@@ -124,7 +138,12 @@ export class Director {
           if (act.do !== "write") break;
           const line = this.text[act.text] ?? act.text;
           const from = start + TAKES.move + TAKES.press;
-          this.at(from, () => void (this.writing = true));
+          this.at(from, () => {
+            this.writing = true;
+            // The pointer goes away while someone types, as it does on a computer.
+            const hand = this.set.cursor[on];
+            if (hand) hand.style.opacity = "0";
+          });
           for (const { upTo, after, space } of typed(line, act.seconds * 0.94))
             this.at(from + after, () => {
               const win = this.set.window(on);
@@ -143,21 +162,21 @@ export class Director {
         case "scroll":
           this.at(start, async () => {
             const win = await this.wait(act.at, act.on ?? "desktop");
-            if (win) hands.scrollTo(win, act.at);
+            if (win) hands.reveal(win, act.at, this.fast);
           });
           break;
         case "look":
           this.at(start, async () => {
             if (act.at === "all") return this.look("all", 1);
             const win = await this.wait(act.at, "desktop");
-            const rect = win && hands.find(win, act.at);
-            if (rect) this.look(rect, act.zoom ?? 1.6);
+            const rect = win && hands.reveal(win, act.at, this.fast);
+            if (rect) this.look(rect, act.zoom ?? 1.35);
           });
           break;
         case "mark":
           this.at(start, async () => {
             const win = await this.wait(act.at, "desktop");
-            const rect = win && hands.find(win, act.at);
+            const rect = win && hands.reveal(win, act.at, this.fast);
             if (rect) this.mark(rect, act.shape ?? "ring", act.note ? this.text[act.note] : undefined);
           });
           break;
@@ -168,8 +187,41 @@ export class Director {
         case "show":
           this.at(start, () => this.tell({ view: act.view }));
           break;
-        case "terminal":
-          this.at(start, () => this.set.terminal(act.step));
+        case "ask": {
+          const { terminal } = this.set;
+          let line = "";
+          this.at(start, async () => {
+            await this.clock.hurry(PATIENCE, () => terminal.suggestion() !== "");
+            line = terminal.suggestion();
+            this.writing = true;
+          });
+          // The words come from the agent's session, so their number is not known until then: a stroke is a share of them.
+          const strokes = Math.max(12, Math.round(act.seconds * 14));
+          for (let stroke = 1; stroke <= strokes; stroke++)
+            this.at(start + (stroke / strokes) * act.seconds * 0.92, () => {
+              terminal.type([...line].slice(0, Math.ceil(([...line].length * stroke) / strokes)).join(""));
+              if (!this.fast) this.sound.play(stroke % 6 ? "key" : "space");
+            });
+          this.at(start + act.seconds, () => {
+            this.writing = false;
+            terminal.send(line);
+          });
+          break;
+        }
+        case "answer":
+          this.at(start, async () => {
+            await this.clock.hurry(PATIENCE, terminalRests(this.set));
+            this.set.terminal.aim(act.yes);
+          });
+          this.at(start + TAKES.answer * 0.8, () => {
+            if (!this.fast) this.sound.play("click");
+            this.set.terminal.answer(act.yes);
+          });
+          break;
+        case "settle":
+          this.at(start, async () => {
+            if (!(await this.clock.hurry(PATIENCE, terminalRests(this.set)))) this.missing.push("terminal: still working");
+          });
           break;
         case "wait":
           break;
@@ -190,15 +242,16 @@ export class Director {
 
   private place2d(on: Stage, x: number, y: number, seconds: number): void {
     const { cursor } = this.set;
-    for (const stage of ["desktop", "phone"] as const) cursor[stage].style.opacity = stage === on ? "1" : "0";
+    for (const [stage, hand] of Object.entries(cursor)) if (hand) hand.style.opacity = stage === on ? "1" : "0";
     const element = cursor[on];
+    if (!element) return;
     element.style.transition = this.fast ? "none" : `transform ${seconds}s ${EASE}, opacity .2s`;
     element.style.transform = `translate(${x}px, ${y}px)`;
   }
 
   private async reach(target: Target, on: Stage): Promise<void> {
     const win = await this.wait(target, on);
-    const rect = win && hands.find(win, target);
+    const rect = win && hands.reveal(win, target, this.fast);
     if (!rect) return;
     if (on === "desktop") this.keepInView(rect);
     const { x, y } = hands.centre(rect);
@@ -217,12 +270,12 @@ export class Director {
     const at = (this.pressed = this.point(target, on));
     if (!at) return;
     this.place2d(on, at.x, at.y, 0.08);
-    this.set.cursor[on].dataset.down = "";
+    this.set.cursor[on]?.setAttribute("data-down", "");
     if (!this.fast) this.sound.play(on === "phone" ? "tap" : "click");
     hands.press(at.win, at.x, at.y);
   }
   private up(target: Target, on: Stage): void {
-    delete this.set.cursor[on].dataset.down;
+    this.set.cursor[on]?.removeAttribute("data-down");
     const at = this.pressed;
     if (at) hands.release(at.win, at.x, at.y);
     this.pressed = null;
@@ -235,7 +288,8 @@ export class Director {
     const cover = Math.max(box.width / APP.width, box.height / APP.height);
     const scale = cover * zoom;
     const half = { x: box.width / scale / 2, y: box.height / scale / 2 };
-    const wanted = at === "all" ? this.focus : { x: at.x + at.w / 2, y: at.y + at.h / 2 };
+    // What is read starts at its left: a label brings with it what follows on its line.
+    const wanted = at === "all" ? this.focus : { x: at.x + Math.max(at.w / 2, half.x * 0.88), y: at.y + at.h / 2 };
     this.focus = {
       x: Math.min(Math.max(wanted.x, half.x), APP.width - half.x),
       y: Math.min(Math.max(wanted.y, half.y), APP.height - half.y),
@@ -296,6 +350,7 @@ export class Director {
 
   /** One frame of the film, at second `t`. */
   frame(t: number, ms: number): void {
+    this.reached = t;
     this.clock.tick(ms * this.rate);
     if (!this.running) void this.catchUp(t);
   }
@@ -310,11 +365,11 @@ export class Director {
     }
   }
 
-  /** From the start to second `t`, as fast as the apps can live it. */
+  /** From where it is to second `t`, as fast as the apps can live it. */
   async jump(t: number): Promise<void> {
     this.fast = true;
     this.running = true;
-    let at = 0;
+    let at = this.reached;
     try {
       while (this.next < this.cues.length && this.cues[this.next].t <= t) {
         const cue = this.cues[this.next++];
@@ -323,6 +378,7 @@ export class Director {
         await cue.run();
       }
       if (t > at) await this.clock.hurry((t - at) * 1000 * this.rate);
+      this.reached = t;
     } finally {
       this.fast = false;
       this.running = false;

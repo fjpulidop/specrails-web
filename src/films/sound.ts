@@ -7,6 +7,8 @@ export type Noise = "key" | "space" | "click" | "tap" | "tick" | "pencil";
 
 const SCORE = 0.42;
 const DUCKED = 0.26;
+/** Seconds it takes to go away at the end. */
+const FADE = 3.5;
 
 export class FilmSound {
   private context?: AudioContext;
@@ -65,10 +67,10 @@ export class FilmSound {
     if (this.master) this.master.gain.value = muted ? 0 : 0.9;
   }
 
-  /** The score steps back while someone writes. Called on every frame. */
-  settle(t: number, writing: boolean, ms: number): void {
+  /** The score steps back while someone writes, and goes away with the last picture. Called on every frame. */
+  settle(t: number, writing: boolean, ms: number, left = Infinity): void {
     if (!this.score) return;
-    this.wanted = writing ? DUCKED : SCORE;
+    this.wanted = (writing ? DUCKED : SCORE) * Math.min(1, Math.max(0, left) / FADE);
     this.score.volume = Math.max(0, Math.min(1, this.score.volume + (this.wanted - this.score.volume) * Math.min(1, ms / 260)));
     if (!this.score.paused && Math.abs(this.score.currentTime - t) > 0.4) this.score.currentTime = t;
   }
