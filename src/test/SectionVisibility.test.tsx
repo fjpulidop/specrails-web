@@ -12,7 +12,6 @@ const EXPECTED_SECTION_IDS = [
   "hero",
   "product",
   "specs",
-  "loops",
   "engineering",
   "footer",
 ] as const;
@@ -100,6 +99,8 @@ describe("Homepage section set", () => {
     expect(container.querySelector("#integrations")).not.toBeInTheDocument();
     expect(container.querySelector("#agents")).not.toBeInTheDocument();
     expect(container.querySelector("#hub")).not.toBeInTheDocument();
+    // Loops were removed from Specrails: their note went with them.
+    expect(container.querySelector("#loops")).not.toBeInTheDocument();
     expect(container.querySelector("#features")).not.toBeInTheDocument();
     expect(container.querySelector("#commands")).not.toBeInTheDocument();
     expect(container.querySelector("#api")).not.toBeInTheDocument();

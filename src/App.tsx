@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import Index from "./pages/Index.tsx";
 import { PageSplitTransition } from "@/components/PageSplitTransition";
+import { DOC_REDIRECTS, docRedirectTarget } from "@/lib/doc-redirects";
 
 // Index stays eager (the landing). Everything else is route-split so the docs
 // markdown/highlight stack and subpage code stay off the initial bundle.
@@ -61,12 +62,10 @@ const App = () => (
               <Route path=":slug" element={<DocPage />} />
             </Route>
             <Route path="/agents" element={<Navigate to="/" replace />} />
-            {/* specrails-core is Desktop's built-in engine, not a separate product: old /core links land on the guide section that says so. */}
-            <Route path="/core" element={<Navigate to="/docs/getting-started#core-is-built-into-desktop" replace />} />
-            {/* Flow mode became Intent mode: keep the old guide URL working. */}
-            <Route path="/docs/missions-flow-mode" element={<Navigate to="/docs/missions-intent-mode" replace />} />
-            {/* Batch Implement was removed: Implement runs every spec on a rail, and parallel work uses several rails. */}
-            <Route path="/docs/pipeline-batch-implement-and-multi-feature" element={<Navigate to="/docs/pipeline-rails-and-jobs" replace />} />
+            {/* specrails-core is Desktop's built-in engine, not a separate product: old /core links land on the guide's start. */}
+            <Route path="/core" element={<Navigate to="/docs/getting-started" replace />} />
+            {/* Guide pages that no longer exist land on the page that replaced them. */}
+            {Object.keys(DOC_REDIRECTS).map((slug) => <Route key={slug} path={`/docs/${slug}`} element={<Navigate to={docRedirectTarget(slug)} replace />} />)}
             <Route path="/desktop" element={<Navigate to="/" replace />} />
             <Route path="/download" element={<DownloadPage />} />
             <Route path="/companion" element={<CompanionPage />} />

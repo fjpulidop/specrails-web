@@ -35,7 +35,7 @@ const featureIcons = [
 const featureGuides = [
   "getting-started-multiple-repositories",
   "missions-steering-and-receipts",
-  "missions-review-and-delivery",
+  "building-verification-review-and-delivery",
   "insights-background-processes",
   "missions-browser-and-capture",
   "missions-mission-windows",
@@ -124,16 +124,6 @@ export function ProductIndex({ scenes }: { scenes?: readonly DemoId[] }) {
               );
             })}
           </ol>
-          <p id="loops" className="mt-7 scroll-mt-24 text-pretty text-sm leading-relaxed text-muted-foreground">
-            {c.loopNote}{" "}
-            <Link
-              to="/docs/pipeline-the-loop-builder"
-              className="inline-flex items-center gap-1 whitespace-nowrap text-foreground underline-offset-4 hover:underline"
-            >
-              Loop Builder
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </p>
         </div>
 
         <div id="engineering" className="scroll-mt-24">

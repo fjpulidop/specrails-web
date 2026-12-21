@@ -21,7 +21,6 @@ export interface ProductCopy {
   featureTitle: string;
   featureIntro: string;
   features: Feature[];
-  loopNote: string;
   companionTitle: string;
   companionBody: string;
   companionCta: string;
@@ -103,8 +102,6 @@ const en: ProductCopy = {
     },
     { title: "Check your agent limits", body: "See local Claude and Codex subscription usage in the footer. Hover to inspect usage windows, reset countdowns and the last successful update." },
   ],
-  loopNote:
-    "Built-in loops to get started. A visual builder to make the process yours.",
   companionTitle: "Keep the work moving from your phone.",
   companionBody:
     "Specrails Companion is the phone and tablet app for your own Specrails Desktop. Decide deliveries, answer what needs you, steer missions while the agent writes, recover stopped runs and start the next mission, under the same rules and confirmations as Desktop.",
@@ -189,8 +186,6 @@ const es: ProductCopy = {
     },
     { title: "Consulta los límites de tus agentes", body: "Consulta el uso local de Claude y Codex en el pie. Pasa el ratón para ver las ventanas de uso, el tiempo hasta el reinicio y la última actualización correcta." },
   ],
-  loopNote:
-    "Loops de serie para empezar. Un constructor visual para adaptarlos a tu proceso.",
   companionTitle: "Que el trabajo siga avanzando desde tu móvil.",
   companionBody:
     "Specrails Companion es la app de móvil y tablet para tu propio Specrails Desktop. Decide entregas, responde a lo que te necesita, guía misiones mientras el agente escribe, recupera ejecuciones detenidas y lanza la siguiente misión, con las mismas reglas y confirmaciones que en Desktop.",
@@ -276,8 +271,6 @@ const fr: ProductCopy = {
     },
     { title: "Consultez les limites de vos agents", body: "Consultez l’usage local de Claude et Codex en pied de fenêtre. Survolez-le pour voir les limites, le délai de réinitialisation et la dernière mise à jour réussie." },
   ],
-  loopNote:
-    "Des loops intégrés pour démarrer. Un éditeur visuel pour votre méthode.",
   companionTitle: "Faites avancer le travail depuis votre téléphone.",
   companionBody:
     "Specrails Companion est l’app mobile et tablette de votre propre Specrails Desktop. Tranchez les livraisons, répondez à ce qui vous attend, orientez les missions pendant que l’agent écrit, relancez les exécutions arrêtées et démarrez la mission suivante, avec les mêmes règles et confirmations que sur Desktop.",
@@ -362,8 +355,6 @@ const de: ProductCopy = {
     },
     { title: "Agentenlimits im Blick", body: "Prüfe die lokale Claude- und Codex-Nutzung in der Fußleiste. Beim Überfahren erscheinen Limits, Reset-Zeiten und die letzte erfolgreiche Aktualisierung." },
   ],
-  loopNote:
-    "Integrierte Loops für den Einstieg. Ein visueller Builder für deinen Ablauf.",
   companionTitle: "Bring die Arbeit vom Handy aus voran.",
   companionBody:
     "Specrails Companion ist die Handy- und Tablet-App für dein eigenes Specrails Desktop. Entscheide über Lieferungen, beantworte, was auf dich wartet, lenke Missionen, während der Agent schreibt, rette gestoppte Läufe und starte die nächste Mission – mit denselben Regeln und Bestätigungen wie auf Desktop.",
@@ -448,8 +439,6 @@ const pt: ProductCopy = {
     },
     { title: "Consulte os limites dos agentes", body: "Veja o uso local de Claude e Codex no rodapé. Passe o rato para consultar os limites, o tempo até à reposição e a última atualização bem-sucedida." },
   ],
-  loopNote:
-    "Loops integrados para começar. Um construtor visual para seu processo.",
   companionTitle: "Faça o trabalho avançar pelo celular.",
   companionBody:
     "Specrails Companion é o app de celular e tablet para o seu próprio Specrails Desktop. Decida entregas, responda ao que precisa de você, conduza missões enquanto o agente escreve, recupere execuções paradas e inicie a próxima missão, com as mesmas regras e confirmações do Desktop.",
@@ -534,8 +523,6 @@ const it: ProductCopy = {
     },
     { title: "Controlla i limiti degli agenti", body: "Consulta l’utilizzo locale di Claude e Codex nel piè di pagina. Passa il mouse per vedere limiti, tempi di ripristino e ultimo aggiornamento riuscito." },
   ],
-  loopNote:
-    "Loop integrati per iniziare. Un costruttore visuale per il tuo processo.",
   companionTitle: "Fai avanzare il lavoro dal telefono.",
   companionBody:
     "Specrails Companion è l’app per telefono e tablet del tuo Specrails Desktop. Decidi le consegne, rispondi a ciò che ti aspetta, guida le missioni mentre l’agente scrive, recupera le esecuzioni ferme e avvia la missione successiva, con le stesse regole e conferme di Desktop.",
@@ -609,7 +596,6 @@ const zh: ProductCopy = {
     },
     { title: "查看代理用量限制", body: "在页脚查看本地 Claude 和 Codex 订阅用量。悬停可查看用量窗口、重置倒计时和最近一次成功更新。" },
   ],
-  loopNote: "内置循环帮助你起步，可视化构建器让流程适合你。",
   companionTitle: "在手机上，让工作持续推进。",
   companionBody:
     "Specrails Companion 是你自己的 Specrails Desktop 的手机和平板应用。审定交付、回复待你处理的事项、在 Agent 编写时引导任务、恢复中断的运行并开启下一个任务，规则和确认步骤与 Desktop 完全一致。",
@@ -695,7 +681,6 @@ const ja: ProductCopy = {
     },
     { title: "エージェントの使用枠を確認", body: "フッターでローカルの Claude と Codex の使用量を確認。カーソルを合わせると使用枠、リセットまでの時間、最終成功更新を表示します。" },
   ],
-  loopNote: "組み込み Loop ですぐに開始。ビジュアルビルダーで独自の流れに。",
   companionTitle: "スマートフォンから、仕事を前へ。",
   companionBody:
     "Specrails Companion は、あなたの Specrails Desktop のためのスマートフォン・タブレット用アプリです。デリバリーの判断、対応待ちへの回答、エージェントが書いている最中のミッションの舵取り、停止した実行の復旧、次のミッションの開始まで、Desktop と同じルールと確認のもとで行えます。",
