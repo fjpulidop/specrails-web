@@ -28,7 +28,7 @@ function renderStage(entry = "/") {
 const tab = (id: (typeof DEMO_IDS)[number]) => screen.getByRole("tab", { name: new RegExp(DEMO_COPY.en.tabs[id].label) });
 
 describe("LandingStage", () => {
-  it("opens on the product: the headline and a live mission the visitor can type into", async () => {
+  it("opens on the product: the headline and the app itself, on a mission", async () => {
     renderStage();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(PRODUCT_COPY.en.title);
     const tabs = screen.getAllByRole("tab");
@@ -36,7 +36,7 @@ describe("LandingStage", () => {
     expect([...STAGE_ORDER].sort()).toEqual([...DEMO_IDS].sort());
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     expect(tabs[0]).toHaveTextContent(DEMO_COPY.en.tabs.intent.label);
-    expect(await screen.findByRole("textbox", { name: "Message to the agent" })).toBeInTheDocument();
+    expect(await screen.findByTitle(/^Specrails Desktop/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: DEMO_COPY.en.tabs.intent.title })).toBeVisible();
     expect(screen.getByText(DEMO_COPY.en.tabs.intent.hint)).toBeVisible();
     expect(screen.getByRole("link", { name: /download/i })).toHaveAttribute("href", "/download");

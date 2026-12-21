@@ -3,7 +3,7 @@ import type { DemoId } from "@/lib/demo-copy";
 
 /** Every replica scene is its own chunk. */
 export const SCENE_LOADERS: Record<DemoId, () => Promise<{ default: ComponentType }>> = {
-  intent: () => import("@/components/demos/IntentDemo"),
+  intent: () => import("@/components/demos/IntentScene"),
   rails: () => import("@/components/demos/RailsDemo"),
   loops: () => import("@/components/demos/LoopsDemo"),
   providers: () => import("@/components/demos/ProvidersDemo"),

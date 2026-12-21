@@ -40,3 +40,6 @@ specrails/
 
 # Web manager tool (separate utility)
 .claude/web-manager/
+
+# The demo build of Specrails Desktop (made in specrails-desktop), copied in before a build
+public/desktop-demo/

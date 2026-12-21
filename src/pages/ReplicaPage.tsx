@@ -1,6 +1,10 @@
-import { useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { isPhoneScene, SCENES } from "@/components/demos/scenes";
+
+// A phone's window plays by itself. The real app (`IntentScene`) waits for the
+// visitor, so this frame keeps the animated replica until the app has a script.
+const PlayingIntent = lazy(() => import("@/components/demos/IntentDemo"));
 
 /*
  * One Desktop replica on an empty page. The phone landing frames it at a
@@ -20,7 +24,7 @@ export default function ReplicaPage() {
   }, []);
 
   if (!isPhoneScene(scene)) return <Navigate to="/" replace />;
-  const Scene = SCENES[scene];
+  const Scene = scene === "intent" ? PlayingIntent : SCENES[scene];
   return (
     <main className="min-h-screen overflow-hidden bg-background">
       <Scene />

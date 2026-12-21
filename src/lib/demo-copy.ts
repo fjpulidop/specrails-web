@@ -39,7 +39,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     loading: "Loading demo…",
     tabs: {
       projects: { label: "Projects", title: "Add a project, three ways", body: "Talk it through in a mission and the agent finds or creates the repositories, add a repository you already have, or turn an idea into a new project with a Milestone-1 backlog.", hint: "Click “Add project” and pick a mode." },
-      intent: { label: "Intent", title: "Start with an intent", body: "Tell your agent what you want. You agree on the what before anything is built, then choose how to continue.", hint: "Pick Explore or Delegate on the Intent card." },
+      intent: { label: "Intent", title: "Start with an intent", body: "Tell your agent what you want. You agree on the what before anything is built, then choose how to continue.", hint: "Accept the criteria, save the Spec and watch the agent build it. This is the app itself." },
       rails: { label: "Board & Rails", title: "Specs onto rails", body: "Your backlog lives on the board. Drop specs onto rails and launch them in parallel, each in its own worktree.", hint: "Drag a spec onto a rail (or use “Move to rail”), then hit the rocket and confirm." },
       loops: { label: "Loops", title: "Loops that verify", body: "Implement plans, builds, verifies and reviews each spec. Failed checks and rejected reviews go back to a Fixer. Every step is visible and editable.", hint: "Open Implement with “Edit”, pick a scenario, run the loop and click any node." },
       providers: { label: "Multi-provider", title: "Claude, Codex or local AI", body: "Pick the engine per rail, mission or spec. When one provider hits its usage limit, carry on with another.", hint: "Change a rail’s engine, or push Claude to its limit." },
@@ -57,7 +57,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     loading: "Cargando demo…",
     tabs: {
       projects: { label: "Proyectos", title: "Añade un proyecto, de tres formas", body: "Cuéntaselo a una misión y el agente encuentra o crea los repositorios, añade un repositorio que ya tienes o convierte una idea en un proyecto nuevo con su backlog del Milestone 1.", hint: "Pulsa “Añadir proyecto” y elige un modo." },
-      intent: { label: "Intent", title: "Empieza con una intención", body: "Cuéntale a tu agente qué quieres. Acordáis el qué antes de construir nada y luego eliges cómo seguir.", hint: "Elige “Explorar” o “Delegar” en la tarjeta Intent." },
+      intent: { label: "Intent", title: "Empieza con una intención", body: "Cuéntale a tu agente qué quieres. Acordáis el qué antes de construir nada y luego eliges cómo seguir.", hint: "Acepta los criterios, guarda la Spec y mira cómo el agente la construye. Es la propia aplicación." },
       rails: { label: "Board y Rails", title: "Specs a los raíles", body: "Tu backlog vive en el tablero. Suelta specs en raíles y lánzalos en paralelo, cada uno en su worktree.", hint: "Arrastra una spec a un raíl (o usa “Mover a un rail”), pulsa el cohete y confirma." },
       loops: { label: "Loops", title: "Loops que verifican", body: "Implement planifica, construye, verifica y revisa cada spec. Los checks que fallan y las revisiones rechazadas vuelven a un Fixer. Cada paso se ve y se puede editar.", hint: "Abre Implement con “Editar”, elige un escenario, ejecuta el loop y pulsa cualquier nodo." },
       providers: { label: "Multi-proveedor", title: "Claude, Codex o IA local", body: "Elige motor por raíl, misión o spec. Si un proveedor llega a su límite de uso, sigue con otro.", hint: "Cambia el motor de un raíl o lleva Claude al límite." },
@@ -75,7 +75,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     loading: "Chargement de la démo…",
     tabs: {
       projects: { label: "Projets", title: "Ajoutez un projet, de trois façons", body: "Parlez-en dans une mission et l’agent trouve ou crée les dépôts, ajoutez un dépôt existant, ou transformez une idée en nouveau projet avec son backlog Milestone 1.", hint: "Cliquez sur « Ajouter un projet » et choisissez un mode." },
-      intent: { label: "Intent", title: "Commencez par une intention", body: "Dites à votre agent ce que vous voulez. Vous vous accordez sur le quoi avant de construire, puis choisissez la suite.", hint: "Choisissez « Explorer » ou « Déléguer » sur la carte Intent." },
+      intent: { label: "Intent", title: "Commencez par une intention", body: "Dites à votre agent ce que vous voulez. Vous vous accordez sur le quoi avant de construire, puis choisissez la suite.", hint: "Acceptez les critères, enregistrez la Spec et regardez l’agent la construire. C’est l’application elle-même." },
       rails: { label: "Board et Rails", title: "Des specs sur les rails", body: "Votre backlog vit sur le tableau. Déposez des specs sur des rails et lancez-les en parallèle, chacune dans son worktree.", hint: "Glissez une spec sur un rail (ou « Déplacer vers un rail »), puis la fusée et confirmez." },
       loops: { label: "Loops", title: "Des loops qui vérifient", body: "Implement planifie, construit, vérifie et relit chaque spec. Les checks en échec et les revues refusées repartent vers un Fixer. Chaque étape est visible et modifiable.", hint: "Ouvrez Implement avec « Modifier », choisissez un scénario, lancez la loop et cliquez sur un nœud." },
       providers: { label: "Multi-fournisseur", title: "Claude, Codex ou IA locale", body: "Choisissez le moteur par rail, mission ou spec. Quand un fournisseur atteint sa limite, continuez avec un autre.", hint: "Changez le moteur d’un rail ou poussez Claude à sa limite." },
@@ -93,7 +93,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     loading: "Demo wird geladen…",
     tabs: {
       projects: { label: "Projekte", title: "Projekt hinzufügen, auf drei Wegen", body: "Besprich es in einer Mission und der Agent findet oder erstellt die Repositories, füge ein vorhandenes Repository hinzu oder mach aus einer Idee ein neues Projekt mit Milestone-1-Backlog.", hint: "Klick auf „Projekt hinzufügen“ und wähle einen Modus." },
-      intent: { label: "Intent", title: "Starte mit einer Absicht", body: "Sag deinem Agenten, was du willst. Ihr klärt das Was, bevor gebaut wird, und dann wählst du den Weg.", hint: "Wähle „Erkunden“ oder „Delegieren“ auf der Intent-Karte." },
+      intent: { label: "Intent", title: "Starte mit einer Absicht", body: "Sag deinem Agenten, was du willst. Ihr klärt das Was, bevor gebaut wird, und dann wählst du den Weg.", hint: "Akzeptiere die Kriterien, speichere die Spec und sieh zu, wie der Agent sie baut. Das ist die App selbst." },
       rails: { label: "Board & Rails", title: "Specs auf die Rails", body: "Dein Backlog lebt auf dem Board. Zieh Specs auf Rails und starte sie parallel, jede in ihrem Worktree.", hint: "Zieh eine Spec auf eine Rail (oder „Auf Rail verschieben“), drück die Rakete und bestätige." },
       loops: { label: "Loops", title: "Loops, die prüfen", body: "Implement plant, baut, prüft und reviewt jede Spec. Fehlgeschlagene Checks und abgelehnte Reviews gehen zurück an einen Fixer. Jeder Schritt ist sichtbar und editierbar.", hint: "Öffne Implement mit „Bearbeiten“, wähle ein Szenario, starte den Loop und klick einen Knoten an." },
       providers: { label: "Multi-Anbieter", title: "Claude, Codex oder lokale KI", body: "Wähle die Engine pro Rail, Mission oder Spec. Erreicht ein Anbieter sein Limit, geht es mit einem anderen weiter.", hint: "Ändere die Engine einer Rail oder bring Claude ans Limit." },
@@ -111,7 +111,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     loading: "Carregando demo…",
     tabs: {
       projects: { label: "Projetos", title: "Adicione um projeto, de três formas", body: "Converse numa missão e o agente encontra ou cria os repositórios, adicione um repositório que você já tem ou transforme uma ideia num projeto novo com backlog do Milestone 1.", hint: "Clique em “Adicionar projeto” e escolha um modo." },
-      intent: { label: "Intent", title: "Comece com uma intenção", body: "Diga ao seu agente o que você quer. Vocês combinam o quê antes de construir e você escolhe como seguir.", hint: "Escolha “Explorar” ou “Delegar” no cartão Intent." },
+      intent: { label: "Intent", title: "Comece com uma intenção", body: "Diga ao seu agente o que você quer. Vocês combinam o quê antes de construir e você escolhe como seguir.", hint: "Aceite os critérios, salve a Spec e veja o agente construí-la. É o próprio aplicativo." },
       rails: { label: "Board e Rails", title: "Specs nos trilhos", body: "Seu backlog vive no quadro. Solte specs nos trilhos e lance-as em paralelo, cada uma no seu worktree.", hint: "Arraste uma spec para um trilho (ou “Mover para um rail”), aperte o foguete e confirme." },
       loops: { label: "Loops", title: "Loops que verificam", body: "Implement planeja, constrói, verifica e revisa cada spec. Checks que falham e revisões rejeitadas voltam para um Fixer. Cada passo é visível e editável.", hint: "Abra o Implement com “Editar”, escolha um cenário, rode o loop e clique em qualquer nó." },
       providers: { label: "Multiprovedor", title: "Claude, Codex ou IA local", body: "Escolha o motor por trilho, missão ou spec. Quando um provedor bate o limite, siga com outro.", hint: "Troque o motor de um trilho ou leve o Claude ao limite." },
@@ -129,7 +129,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     loading: "Caricamento demo…",
     tabs: {
       projects: { label: "Progetti", title: "Aggiungi un progetto, in tre modi", body: "Parlane in una missione e l’agente trova o crea i repository, aggiungi un repository che hai già o trasforma un’idea in un nuovo progetto con il backlog del Milestone 1.", hint: "Clicca “Aggiungi progetto” e scegli una modalità." },
-      intent: { label: "Intent", title: "Parti da un’intenzione", body: "Di’ al tuo agente cosa vuoi. Concordate il cosa prima di costruire, poi scegli come proseguire.", hint: "Scegli “Esplora” o “Delega” sulla card Intent." },
+      intent: { label: "Intent", title: "Parti da un’intenzione", body: "Di’ al tuo agente cosa vuoi. Concordate il cosa prima di costruire, poi scegli come proseguire.", hint: "Accetta i criteri, salva la Spec e guarda l’agente mentre la costruisce. È l’app stessa." },
       rails: { label: "Board e Rails", title: "Spec sui binari", body: "Il tuo backlog vive sulla board. Trascina le spec sui binari e lanciale in parallelo, ognuna nel suo worktree.", hint: "Trascina una spec su un binario (o “Sposta su un rail”), premi il razzo e conferma." },
       loops: { label: "Loop", title: "Loop che verificano", body: "Implement pianifica, costruisce, verifica e revisiona ogni spec. I check falliti e le review respinte tornano a un Fixer. Ogni passo è visibile e modificabile.", hint: "Apri Implement con “Modifica”, scegli uno scenario, avvia il loop e clicca un nodo." },
       providers: { label: "Multi-provider", title: "Claude, Codex o IA locale", body: "Scegli il motore per binario, missione o spec. Quando un provider raggiunge il limite, continua con un altro.", hint: "Cambia il motore di un binario o porta Claude al limite." },
@@ -147,7 +147,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     loading: "正在加载演示…",
     tabs: {
       projects: { label: "项目", title: "三种方式添加项目", body: "在任务中聊一聊，智能体会找到或创建所需的仓库；也可以添加已有仓库，或把一个想法变成带 Milestone 1 待办的新项目。", hint: "点击 “添加项目”，选择一种方式。" },
-      intent: { label: "Intent", title: "从意图开始", body: "告诉智能体你想要什么。动手之前先对齐要做什么，再选择后续方式。", hint: "在 Intent 卡片上选择 “探索” 或 “委派”。" },
+      intent: { label: "Intent", title: "从意图开始", body: "告诉智能体你想要什么。动手之前先对齐要做什么，再选择后续方式。", hint: "接受标准，保存 Spec，看代理把它构建出来。这就是应用本身。" },
       rails: { label: "看板与轨道", title: "把规格送上轨道", body: "待办都在看板上。把规格拖到轨道上并行启动，每个都在独立的 worktree 中运行。", hint: "把规格拖到轨道上（或用 “放入 rail”），点火箭并确认。" },
       loops: { label: "循环", title: "会自我验证的循环", body: "Implement 负责规划、构建、验证并评审每个规格。检查失败或评审被拒都会交给 Fixer 修复。每一步都可见、可编辑。", hint: "用 “编辑” 打开 Implement，选择一个场景，运行循环，点击任意节点。" },
       providers: { label: "多提供商", title: "Claude、Codex 或本地 AI", body: "按轨道、任务或规格选择引擎。某个提供商达到额度上限时，换一个继续。", hint: "更换轨道的引擎，或把 Claude 推到上限。" },
@@ -165,7 +165,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     loading: "デモを読み込み中…",
     tabs: {
       projects: { label: "プロジェクト", title: "プロジェクトを3つの方法で追加", body: "ミッションで相談すれば、エージェントがリポジトリを見つけるか作成します。既存のリポジトリを追加することも、アイデアから Milestone 1 のバックログ付き新規プロジェクトを作ることもできます。", hint: "“プロジェクトを追加” をクリックしてモードを選ぶ。" },
-      intent: { label: "Intent", title: "意図から始める", body: "やりたいことをエージェントに伝えます。作る前に「何を」をすり合わせ、進め方を選びます。", hint: "Intent カードで “探索する” か “委任する” を選んでください。" },
+      intent: { label: "Intent", title: "意図から始める", body: "やりたいことをエージェントに伝えます。作る前に「何を」をすり合わせ、進め方を選びます。", hint: "基準を承認して Spec を保存し、エージェントが構築する様子をご覧ください。これはアプリそのものです。" },
       rails: { label: "ボードとレール", title: "スペックをレールへ", body: "バックログはボードに。スペックをレールに置き、それぞれ専用の worktree で並列に実行します。", hint: "スペックをレールにドラッグ（または “レールに移動”）して、ロケットを押して確認。" },
       loops: { label: "ループ", title: "検証するループ", body: "Implement は各スペックを計画・構築・検証・レビュー。失敗したチェックや却下されたレビューは Fixer に戻ります。各ステップは見えて編集できます。", hint: "“編集” で Implement を開き、シナリオを選んでループを実行し、ノードをクリック。" },
       providers: { label: "マルチプロバイダー", title: "Claude、Codex、ローカル AI", body: "レール・ミッション・スペックごとにエンジンを選択。上限に達したら別のプロバイダーで続行します。", hint: "レールのエンジンを変えるか、Claude を上限まで使ってみる。" },
