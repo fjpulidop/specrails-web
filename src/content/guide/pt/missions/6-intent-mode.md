@@ -1,90 +1,55 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Intent: diga o problema, não a solução {#intent-mode}
+# Do Intent à Spec
 
-O **Intent** é a forma de começar o trabalho no Specrails. Descreve o problema e o resultado que quer; o Specrails deduz a spec a partir daí e você revê-a.
+Antes de se construir seja o que for, o agente escreve o que quer como um **Intent**. Quando estiver completo e o tiver aceitado, guarde-o como **Spec**: a partir daí é isso que o agente constrói, e os seus critérios só mudam por emenda.
 
-## O intent
+## O cartão Intent
 
-Um intent tem seis partes, e nenhuma delas é a solução:
+Quando o agente o tiver percebido, apresenta o Intent. Uma linha por cima da caixa de mensagem mostra-o, e o **painel da Spec** abre-se sozinho da primeira vez. Pode corrigir cada campo à mão, ou dizendo-o ao agente.
 
-| Parte | O que contém |
+| Campo | O que leva |
 | --- | --- |
-| **Problema** | O que falha hoje, para quem e quando custa |
-| **Resultado pretendido** | O que é verdade depois de resolvido |
-| **Como saberemos** | Sinais que pode observar; tornam-se critérios de aceitação |
-| **Quem e o que é afetado** | Pessoas, ecrãs ou sistemas |
-| **Restrições** | Limites que qualquer solução tem de respeitar |
-| **Perguntas em aberto** | O que ninguém sabe ainda |
+| **Título** | Uma linha que o nomeia |
+| **Problema** | Porque vale a pena fazê-lo |
+| **Resultado** | O que será verdade quando estiver feito |
+| **Critérios** | Cada um, algo que qualquer pessoa pode observar e responder sim ou não |
+| **Restrições** | O que tem de ser respeitado: técnica, compatibilidade, estilo |
+| **Fora do âmbito** | O que não se deve tocar |
+| **Perguntas em aberto** | O que o agente não conseguiu resolver lendo o código |
+| **Repositórios** | Com vários repositórios: os que o seu trabalho altera |
 
-Se indicar uma solução («adicionar uma cache Redis»), o intent guarda para que serve («a API responde em menos de 200 ms»). A sua solução passa a ser uma restrição, se a exigir, ou uma pergunta em aberto, se for apenas uma opção.
+Um Intent diz o quê e o porquê, nunca o como. O como é do agente. Se precisar de impor parte do como, coloque-a em **Restrições**. Num projeto com vários repositórios, **Repositórios** diz quais o seu trabalho altera. O agente deteta-os lendo o código; pode corrigi-los no Intent, ou na Spec guardada até ser construída. Sem eles não se guarda nem se constrói.
 
-## De onde vem um intent
+## Aceitar os critérios
 
-- **Numa missão.** O agente entrevista-o e mostra um cartão **Intent**. Se o seu pedido puder ser lido de duas maneiras, escolha uma com **Responder com isto**. Responda a cada pergunta em aberto do cartão com **Responder aqui** e depois envie todas as respostas juntas com o botão no fundo. Depois de acordado, o cartão diz **Acordado**. Para saltar este passo numa missão, envie `#noframe`; `#frame` volta a ativá-lo.
-- **Em Adicionar spec.** Descreva o problema e prima **Escrever o intent e uma spec**.
-- **Em qualquer spec.** O intent fica por cima da descrição; uma spec sem intent oferece **Adicionar intent**.
+Os critérios são seus. O agente propõe a redação, marcada **Redigido pelo agente**; nenhum conta até o **Aceitar** (**Aceitar os N pendentes** aceita-os todos). Pode alterar, remover ou **Adicionar um critério**.
 
-Todos os agentes que trabalham na spec leem primeiro o intent.
+Cada critério tem um tipo:
 
-## Explorar ou Delegar
+- **Verificável**: um teste ou alguma evidência o mostrará.
+- **Cabe-lhe julgar**: só o utilizador pode dizer se é cumprido, por exemplo «tem um aspeto calmo». Nunca retém uma entrega; a entrega lista-o para que o veja.
 
-Um intent acordado oferece dois caminhos:
+## Resolver as perguntas em aberto
 
-- **Explorar** constrói-o em conjunto com um agente, e a spec nasce do que construíram. Use-o quando a forma ainda não está clara ou quando precisa de a ver.
-- **Delegar** pede ao agente que escreva a spec para a rever, e um rail constrói-a com o [Implement](../pipeline/1-rails-and-jobs.md). Use-o quando já sabe o que quer.
+Responda a cada pergunta, ou escolha **Decide tu**: o agente decidirá enquanto constrói e registará porquê.
 
-## Iniciar uma sessão Intent
+## Verificar com um leitor novo
 
-Escolha **Explorar** e depois **Começar a explorar**. O Specrails cria uma cópia separada do projeto, no seu próprio branch, onde o agente pode escrever código. O seu branch principal não é tocado. No quadro aparece uma spec com a etiqueta **Em Intent**; clique na etiqueta para voltar à missão.
+Antes de ser guardado, o Specrails entrega o Intent a um leitor novo: outro modelo que não viu a sua conversa, exatamente como o receberia um agente que o construísse sozinho. O leitor assinala critérios vagos, partes do resultado que nenhum critério cobre e tudo o que teria de adivinhar. Pode sugerir dividir um Intent que contenha dois resultados independentes.
 
-Também pode explorar uma spec que já existe: escolha **Explorar com o agente** no menu dela. Quando é entregue, a spec é reescrita a partir do que foi construído e o texto original fica guardado como comentário.
+Cada marca fica junto ao que afeta. Escolha **Usar a sugestão** ou **Adicionar como critério**, reescreva o texto pela sua mão, ou escolha **Está bem assim**. Uma marca que faz uma pergunta tem o seu próprio campo de resposta: escreva a sua resposta ou escolha **Deixe-o ao agente**. Em ambos os casos passa a ser uma das perguntas em aberto. O agente na conversa vê as mesmas marcas e pode ajudar a resolvê-las. **Verificar com um leitor novo** volta a lê-lo; depois da primeira leitura, só se lê o que mudou.
 
-## Manter o controlo enquanto constrói
+## Guardá-lo
 
-Uma barra por cima da caixa de mensagem mostra o estado do Intent. Abra-a para ver o branch, os ficheiros alterados e o custo real até agora.
+**Antes de o poder guardar** lista o que falta: um título, um problema, um resultado, pelo menos um critério, critérios à espera da sua aceitação, perguntas nem respondidas nem deixadas ao agente, e marcas do leitor por resolver. Quando não faltar nada, **Guardar como Spec**.
 
-- **Ver alterações** lista todos os ficheiros alterados.
-- **Pausar Intent** pára o agente e mantém tudo. **Retomar Intent** continua, mesmo depois de reiniciar a app.
-- **Descartar** apaga a cópia, o seu branch e a spec criada para ele, depois de confirmar. Uma spec que já existia volta a ficar como estava.
-- **Escreva a qualquer momento** para interromper o agente e redirecioná-lo.
-- **Pré-visualizar** abre a sua app quando o agente a iniciou. Peça-lhe que a inicie, se ele não o tiver proposto.
+Uma Spec guardada recebe o seu número e aparece no Quadro. Depois construa-a: **Construí-la em direto** ou **Lançar num rail…**. Veja [em direto ou sozinho](../pipeline/1-rails-and-jobs.md). Ou deixe-a guardada e construa-a mais tarde.
 
-Se a cópia do Intent desaparecer, a barra diz que precisa de revisão. **Fechar este Intent** sai do Intent e mantém o respetivo branch.
+## Um plano de várias Specs
 
-Uma missão tem um Intent de cada vez. Fora do Intent, o agente de uma missão não escreve no seu código.
+Para algo maior, o agente pode apresentar vários Intents por ordem: um plano. Uma faixa por cima da caixa de mensagem mostra-o (**Plano de N Specs**). Cada Intent é aceite, lido e guardado como qualquer outro. Quando estiverem todos guardados, o plano pode ser lançado como uma [cadeia](../pipeline/5-the-loop-builder.md).
 
-## Trabalhar em vários repositórios
+## Specs sem conversa
 
-Um Intent pode alterar vários repositórios. O cartão nomeia-os e o agente pode acrescentar outro quando precisar. Cada repositório tem a sua própria cópia, todas com o mesmo nome de branch, e o seu próprio pull request quando passa a um rail. Se um depender de outro, o Specrails regista a ordem pela qual os integrar.
-
-Veja [um projeto, vários repositórios](../getting-started/6-multiple-repositories.md).
-
-## Passar a um rail {#intent-hand-off}
-
-Quando o resultado lhe agradar, prima **Passar a um rail**. Fica disponível quando pelo menos um ficheiro mudou. O cartão **Transforme este Intent numa PR revista** abre com um rail, um motor e um modelo já escolhidos; **Ajustar opções** permite escolher outros. Prima **Lançar** ou **Ainda não** para voltar.
-
-O rail então:
-
-1. Escreve a spec a partir do que construiu.
-2. Executa as verificações do projeto.
-3. Revê a alteração e corrige o que as verificações ou o revisor indicaram.
-4. Arquiva a spec concluída e prepara a entrega.
-
-O resultado aparece na missão como uma entrega para [rever](3-review-and-delivery.md). Com vários repositórios há uma passagem e um pull request para cada um.
-
-Se parar antes da entrega, o seu trabalho está seguro. Use **Voltar ao Intent** para continuar com o agente, que recebe o que correu mal, ou **Relançar** para tentar outra vez. A execução também pode [fazer-lhe uma pergunta](3-review-and-delivery.md#run-questions), por exemplo se deve manter uma alteração que ninguém pediu.
-
-## Verificações antes da revisão {#checks}
-
-A alteração só segue para o revisor depois de as verificações passarem. O Specrails executa os comandos em **Definições do projeto ▸ Comandos de verificação** ou, se não houver nenhuns, as verificações que encontra no repositório, mais as que a própria alteração propõe.
-
-Se uma verificação não puder correr neste computador (falta uma ferramenta ou um registry privado recusa o acesso), a execução pára ou pergunta-lhe o que fazer. Se a sua CI executa essa verificação, abra **Ajustar opções** antes de lançar e ative **Deixar a verificação à CI se uma verificação não puder correr aqui**. A execução continua, o pacote e o pull request dizem que ficou **Não verificado localmente** e deve verificar a CI antes de fazer merge. As verificações que podem correr continuam a ter de passar.
-
-## Jira
-
-Um intent nunca é enviado ao Jira e nada chega ao Jira enquanto explora. Num projeto ligado ao [Jira](../integrations/3-jira-integration.md), a issue é criada quando a entrega chega à revisão.
-
-## Se não conseguir começar
-
-Se **Começar a explorar** estiver desativado, o cartão diz o que falta. Atualize o Specrails Core em **Definições ▸ Atualizações**, se ele pedir uma versão mais recente.
+Um assistente ligado por [MCP](../integrations/5-mcp-server.md) também pode apresentar um Intent. Passa pelas mesmas verificações, e guardá-lo continua a ser decisão sua. Uma Spec antiga sem critérios abre-se como Intent da primeira vez que a construir.

@@ -27,13 +27,13 @@ const copy: Record<LanguageId, DocsCopy> = {
 export function getDocsCopy(language: LanguageId) { return copy[language]; }
 export const CATEGORY_ORDER = ['getting-started', 'missions', 'specs', 'pipeline', 'agents', 'insights', 'integrations', 'settings'];
 const categories: Record<LanguageId, string[]> = {
- en:['Getting started','Missions','Specs','Loops and rails','Agents','Files and processes','Integrations','Settings'],
- es:['Primeros pasos','Misiones','Specs','Loops y rails','Agentes','Archivos y procesos','Integraciones','Ajustes'],
- fr:['Bien démarrer','Missions','Specs','Loops et rails','Agents','Fichiers et processus','Intégrations','Réglages'],
- de:['Erste Schritte','Missionen','Specs','Loops und Rails','Agenten','Dateien und Prozesse','Integrationen','Einstellungen'],
- pt:['Primeiros passos','Missões','Specs','Loops e rails','Agentes','Ficheiros e processos','Integrações','Definições'],
- it:['Primi passi','Missioni','Spec','Loop e rail','Agenti','File e processi','Integrazioni','Impostazioni'],
- zh:['入门','任务','规格','循环与执行通道','代理','文件与进程','集成','设置'],
- ja:['はじめに','ミッション','スペック','ループとレール','エージェント','ファイルとプロセス','連携','設定'],
+ en:['Getting started','Missions','Specs','Rails and chains','Agents','Files and processes','Integrations','Settings'],
+ es:['Primeros pasos','Misiones','Specs','Rails y cadenas','Agentes','Archivos y procesos','Integraciones','Ajustes'],
+ fr:['Bien démarrer','Missions','Specs','Rails et chaînes','Agents','Fichiers et processus','Intégrations','Réglages'],
+ de:['Erste Schritte','Missionen','Specs','Rails und Ketten','Agenten','Dateien und Prozesse','Integrationen','Einstellungen'],
+ pt:['Primeiros passos','Missões','Specs','Rails e cadeias','Agentes','Ficheiros e processos','Integrações','Definições'],
+ it:['Primi passi','Missioni','Spec','Rail e catene','Agenti','File e processi','Integrazioni','Impostazioni'],
+ zh:['入门','任务','规格','执行通道与链','代理','文件与进程','集成','设置'],
+ ja:['はじめに','ミッション','スペック','レールとチェーン','エージェント','ファイルとプロセス','連携','設定'],
 };
 export function categoryLabel(category: string, language: LanguageId) { return categories[language][CATEGORY_ORDER.indexOf(category)] ?? category; }

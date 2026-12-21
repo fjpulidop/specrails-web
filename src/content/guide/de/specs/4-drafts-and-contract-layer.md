@@ -1,29 +1,46 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Entwürfe, Verträge und eingefrorener Umfang
+# In einer Spec
 
-Ein Entwurf ist eine Spec, an der du noch arbeitest. Sobald du eine Spec startest, behält der Lauf seine eigene Kopie, sodass eine spätere Bearbeitung der Spec bereits laufende Arbeit nicht ändert.
+Eine gespeicherte Spec bewahrt, was vereinbart wurde, und, während sie gebaut wird, alles, was mit ihr passiert ist. Nichts Früheres wird umgeschrieben: Neue Fakten kommen hinzu.
 
-## Entwürfe
+## Was sie enthält
 
-Wähle in einem [Explore](3-add-spec-explore-mode.md)-Gespräch **Als Entwurf speichern**, um es für später zu behalten. Der Entwurf erscheint auf dem Board mit einem Label **Entwurf** und hat vielleicht noch keine Priorität. **Weiter bearbeiten** öffnet das Gespräch dort wieder, wo du aufgehört hast. Entwürfe werden nie automatisch gelöscht.
+- **Was vereinbart wurde**: Titel, Problem, Ergebnis, Kriterien, Rahmenbedingungen, was nicht zum Umfang gehört und, bei mehreren Repositorys, wo sie gebaut wird. Siehe [vom Intent zur Spec](../missions/6-intent-mode.md).
+- **Entscheidungen**: was der Agent festgelegt hat, das die Spec nicht sagte, jeweils mit Begründung (`D1`, `D2`…).
+- **Kriterienänderungen**: ein Kriterium, das hinzugefügt, geändert oder zurückgezogen wurde, mit Begründung. Live fragt der Agent, und du nimmst an oder lehnst ab. Allein wendet er die Änderung an und hält sie fest.
+- **Nachweise**: wie jedes Kriterium gezeigt wird, ein Test oder ein Beleg, oder ein Hinweis, den du beurteilst.
+- **Verifizierungen und Reviews**: der letzte Durchlauf der Checks des Projekts und jeder Review-Befund.
+- **Die Regeln**, unter denen sie gebaut wird, und wie lange daran gearbeitet und was ausgegeben wurde.
+- **Die Lieferung**: ihr Pull Request oder der lokale Branch.
 
-## Der Contract Layer
+## Das Spec-Panel
 
-Der Contract Layer ist eine optionale Ergänzung, die eine Spec für die Agenten präziser macht. Er hat fünf Abschnitte:
+Im Gespräch, das sie baut, öffnet die Zeile über dem Eingabefeld das **Spec-Panel**: dasselbe Bild, das der Agent sieht.
 
-- **Namensvertrag**: die genauen Namen, die zu verwenden sind.
-- **Datenformen**: wie die Daten aussehen.
-- **Zustandsautomat**: die Zustände, die das Feature durchläuft.
-- **Invarianten**: was immer gelten muss.
-- **Liste der berührten Dateien**: die Dateien, die es ändern soll.
+- Jedes Kriterium und wie es steht: **Noch kein Nachweis**, **Mit Nachweis**, **Am aktuellen Inhalt verifiziert**, **Dein Urteil** oder **Zurückgezogen** durch eine Kriterienänderung.
+- **Vor der Lieferung noch offen**: Kriterien ohne Nachweis, Kriterienänderungen, die auf dich warten, blockierende Befunde, nicht verifizierter oder nicht geprüfter Inhalt.
+- **Letzte Verifizierung**, **Review**, **Entscheidungen und Kriterienänderungen**, **Regeln und Limit** und **Was die Aufsicht getan hat**.
+- **Wartet auf dich**, ganz oben: eine Zeile für jede Sache, die du entscheiden musst.
 
-Er hilft am meisten, wenn die Änderung eng zu bestehendem Code passen muss. Eine kleine, unabhängige Änderung braucht ihn nicht.
+## Was du damit tun kannst
 
-Um ihn hinzuzufügen, schalte beim Erstellen der Spec in der **Feinabstimmung** **Mit Contract Layer anreichern** ein oder wähle **Max** oder **Desktop** im [Kontext-Regler](3-add-spec-explore-mode.md#context-scope). Schlägt es fehl, bietet eine Meldung **Erneut versuchen** an. In der Spec zeigt ein Block **Contract Layer**, wie viele der fünf Abschnitte Inhalt haben.
+**Weitere Aktionen** im Panel oder in ihrem Dokument:
 
-Betrachte die Liste der Dateien als Vorschlag, nicht als Tatsache.
+| Aktion | Was sie tut |
+| --- | --- |
+| **Unterhaltung der Spec öffnen** | Führt zur Mission, die sie baut |
+| **Regeln ändern** | Das Limit und die anderen [Regeln](../pipeline/2-the-job-detail-view.md) für diese Spec |
+| **Zu einer Kette hinzufügen…** | Baut sie nach anderen, auf demselben Branch. Siehe [Ketten](../pipeline/5-the-loop-builder.md) |
+| **Schließen** | Ihre Arbeit ist drin: Mit ihr passiert nichts mehr |
+| **Lieferung zurücknehmen** | Schließt ihren Pull Request. Die Arbeit bleibt, und die Spec wartet gestoppt |
+| **Verwerfen** | Lässt die Spec fallen. Ihre Arbeit bleibt, wo sie ist, und sie lässt sich wiederherstellen |
+| **Wiederherstellen** | Holt eine verworfene Spec zurück |
 
-## Eine Spec ändern, die schon läuft
+Eine gelieferte Spec bietet **Mergen** an, sobald GitHub ihren Pull Request hineinlässt, und schließt sich direkt nach dem Mergen; wenn etwas sie aufhält, kannst du ihren Agenten bitten, das in Ordnung zu bringen. Siehe [Mergen](../missions/3-review-and-delivery.md#merging).
 
-Die Spec zu bearbeiten ändert künftige Läufe, nicht den, der gerade läuft. Um bereits erledigte Arbeit zu korrigieren, nutze **Änderungen erbitten** an ihrer [Lieferung](../missions/3-review-and-delivery.md) oder [füge der Spec ein Addendum hinzu](1-specs-and-the-backlog.md). Für ein anderes Ziel aktualisiere die Spec und starte sie noch einmal.
+Einen Tag nachdem eine Spec geschlossen oder verworfen wurde, wird ihre Arbeitskopie von der Festplatte entfernt; alles nicht Committete wird vorher auf einem Branch beiseitegelegt. Wird die Spec wiederhergestellt und erneut gebaut, wird die Arbeitskopie wieder eingebunden. Siehe [Arbeitskopien und Ports](../pipeline/4-picking-an-engine-per-rail.md).
+
+## Wo sie aufbewahrt wird
+
+Jede Spec ist ein Ordner unter `~/.specrails/projects/<project>/specs/`, mit ihrem Markdown und ihren Belegen. Sie liegt nicht in deinem Repository. Siehe [wo deine Daten liegen](../settings/4-where-your-data-lives.md).

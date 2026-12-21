@@ -1,75 +1,67 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Relire et livrer le changement
+# Vérification, revue et livraison
 
-Quand une exécution se termine, son travail vous attend dans une livraison. Regardez ce qui a changé et comment cela a été vérifié, puis décidez de son sort. Rien n'atteint votre projet ni GitHub tant que vous ne l'avez pas dit.
+Une Spec est terminée quand Specrails accepte sa livraison, pas quand l'agent le dit. La livraison passe par la même porte, en direct ou seul, et s'arrête à la première étape qui échoue, en disant exactement ce qui manque.
 
-## Choisir ce qui arrive à une livraison {#pr-decision}
+1. **Chaque critère a sa preuve**, ou une note quand c'est à vous d'en juger.
+2. **Une vérification complète** du contenu actuel passe, sans nouvel échec.
+3. **Une revue indépendante** par rapport à la Spec l'approuve.
+4. **Une livraison propre** : Specrails commite le travail, pousse la branche et ouvre une pull request en brouillon.
 
-La carte de livraison affiche un bouton principal pour l'étape suivante et **Relire**, qui ouvre le dossier de revue. Le reste se trouve sous **Plus d'actions**.
+## La preuve de chaque critère
 
-| Action | Ce qu'elle fait |
-| --- | --- |
-| **Créer la PR** | Pousse la branche et ouvre une pull request en brouillon |
-| **Publier** | Ouvre la pull request brouillon à la relecture de votre équipe |
-| **Intégrer en local** | Fusionne le résultat dans votre branche d'intégration sur cet ordinateur. GitHub n'est pas nécessaire ; vous confirmez d'abord |
-| **Changer de branche** | Place la branche dans le dossier de votre projet pour que vous l'essayiez |
-| **Abandonner** | Ferme la livraison et renvoie ses specs au backlog. Vous confirmez d'abord |
+Pour chaque critère, l'agent note comment il est démontré :
 
-Specrails ne fusionne jamais une pull request : c'est vous ou vos relecteurs qui le faites dans GitHub.
+- **Un test** : la commande qui l'exécute. Il doit passer au moment où il est noté, et à nouveau sur le contenu final.
+- **Des éléments probants** : une commande dont la sortie le montre, ou une capture. Specrails garde la sortie en dehors de votre dépôt.
+- **Une note**, pour un critère que vous jugerez : où regarder et ce que vous devriez voir. La livraison la liste pour vous.
 
-Une exécution ouvre normalement une nouvelle pull request. Pour ajouter son travail à une pull request déjà ouverte, choisissez **Nouvelle PR** sur le rail avant de lancer et sélectionnez la pull request, ou saisissez son numéro. L'exécution travaille sur cette branche et y pousse. Les pull requests issues de forks ne peuvent pas être utilisées.
+Le lien entre un test et le critère qu'il prouve est conservé dans la Spec, pas dans votre code : vos tests ne portent aucun nom propre à Specrails.
 
-## Lire le dossier de revue
+## Vérification
 
-**Aperçu** contient le verdict, les boutons de décision et ces sections, quand elles s'appliquent :
+La vérification exécute les vérifications du projet, plus la preuve de chaque critère, sur le contenu tel qu'il est. Chaque échec arrive classé, pour que vous puissiez distinguer ce que le changement a cassé de ce qui était déjà cassé :
 
-- **Points à examiner** : la courte liste de l'IA relectrice : risques, code qu'aucun test ne couvre et vérifications que seule une personne peut faire. Commencez par là.
-- **Aperçu de fusion** : si le changement fusionne encore proprement.
-- **Regard humain requis** : règles du projet qu'aucune vérification automatique ne peut contrôler.
-- **Exigences démontrées** : combien d'exigences de la spec sont prouvées par un test qui passe.
-- **Dérivation** : pour un changement construit dans [Intent](6-intent-mode.md), la part que la spec explique.
-- **À regarder avant d'accepter** : des avertissements, comme des dépendances qui ne se sont pas installées, un faible score du relecteur, du code sans tests ou **Non vérifié localement**.
-- **Ce que vous avez demandé**, **Ce qui a été fait**, **Ce que l'agent a fait** et **Comment cela a été vérifié**. La dernière distingue ce que Specrails a mesuré, ce que l'IA a rapporté et ce que le relecteur a noté.
+| Catégorie | Ce qu'elle signifie | Bloque la livraison ? |
+| --- | --- | --- |
+| Un échec dû à ce changement | Le changement l'a cassé | Oui |
+| Déjà en échec avant | Il échoue de la même façon sur le code de départ | Non ; il est signalé |
+| Passé au second essai | Il a échoué, puis passé quand on l'a relancé | Non ; il est signalé |
+| N'a pas pu démarrer sur cette machine | Quelque chose manque sur cet ordinateur | Oui ; l'agent répare la machine |
 
-Lisez avec soin **Ce n'est pas une livraison propre** : le changement a réussi, mais sur des preuves plus faibles. Une vérification a pu échouer puis passer à la relance, une vérification a pu être écartée par votre décision, ou le changement a pu être intégré sans être vérifié de nouveau.
+Un contenu qui n'a pas changé depuis la dernière vérification n'est pas vérifié à nouveau : le dernier résultat reste valable. **Dernière vérification**, dans le panneau de la Spec, indique s'il décrit toujours le contenu tel qu'il est maintenant.
 
-**Modifications** affiche chaque fichier modifié, en disposition **Unifié** ou **Côte à côte**, avec les notes du relecteur sous les lignes qu'elles concernent. Sélectionnez des lignes et choisissez **Demander une modification à l'agent** pour enregistrer la note sur la spec pour sa prochaine exécution. Le bouton **Ouvrir dans** ouvre le fichier dans l'éditeur choisi dans **Paramètres ▸ Code**. Utilisez `j` / `k` pour passer d'un fichier à l'autre, `n` / `p` d'une note à l'autre et `v` pour marquer un fichier comme vu.
+Les vérifications du projet sont les commandes de **Paramètres du projet ▸ Commandes de vérification**. Si aucune n'est définie, Specrails utilise les vérifications qu'il trouve dans le dépôt, et sinon celles que propose l'agent ; la livraison le précise. Voir [les vérifications et les règles de votre projet](../settings/7-existing-projects.md).
 
-Pour faire modifier quelque chose maintenant, choisissez **Demander des changements** dans l'Aperçu et décrivez-le. L'agent continue sur la même branche et met à jour cette livraison. **Jeter ceci** l'abandonne.
+## Revue
 
-## Quand la branche de base a bougé
+La revue n'a lieu que sur un contenu qui passe ses vérifications. Un autre agent, qui ne peut rien modifier, lit la Spec avec ses amendements et ses décisions, le diff, la vérification et la preuve de chaque critère. Il utilise le modèle que le projet choisit pour les revues ; par défaut, le fournisseur et le modèle de la conversation qui construit la Spec.
 
-Specrails vérifie chaque livraison par rapport à sa branche de base telle qu'elle est maintenant, sans toucher à votre dossier. Il vous dit quand le changement est en conflit avec la base, quand il entre en collision avec la livraison d'un autre rail et de combien de commits la base a avancé. Cela nécessite Git 2.38 ou plus récent.
+Il répond par des remarques (`R1`, `R2`…), chacune liée à un critère, une contrainte, quelque chose que personne n'a demandé ou un défaut, et chacune marquée **Bloquant** ou **Note**. Il vérifie aussi que chaque preuve montre vraiment son critère, qu'aucun amendement ne revoit à la baisse ce qui était demandé, et ce que le changement a touché en dehors de la Spec, comme des tests existants qu'il a modifiés ou supprimés.
 
-- **Conflits.** Si le dossier propose **Résoudre et vérifier**, un agent résout le conflit dans la copie propre de la livraison et relance les vérifications. La livraison d'origine reste disponible, et c'est toujours vous qui décidez d'intégrer.
-- **La base a changé les mêmes fichiers.** **Intégrer en local** s'arrête et indique que le résultat combiné n'a jamais été vérifié. Choisissez **Mettre à jour et vérifier** pour mettre la livraison à jour et la vérifier de nouveau, ou **Intégrer quand même**.
+Il y a une revue complète, puis jusqu'à deux tours de revue qui ne regardent que ce qui a changé et les remarques précédentes. Les notes ne bloquent jamais la livraison ; elles vont dans la pull request. Si les revues sont épuisées et qu'une remarque bloque toujours :
 
-## Intégrer en local avec des modifications non commitées
+- **En direct**, vous choisissez : **Livrer avec les constats visibles**, ou continuer à travailler avec l'agent.
+- **Seul**, le rail livre le brouillon avec les remarques listées en haut.
 
-Vous n'avez pas besoin d'un dossier propre. Les modifications qui ne touchent pas les fichiers livrés restent où elles sont. Les modifications qui se recoupent sont enregistrées dans un stash Git puis remises ensuite. Si leur remise entre en conflit, l'intégration reste, le stash est conservé et la carte propose **Restaurer mes modifications**.
+## Livraison
 
-## Garder la pull request au vert {#pr-ci}
+La livraison commite uniquement le travail (aucun des fichiers propres à Specrails), pousse la branche de la Spec et ouvre une pull request en brouillon dans chaque dépôt. Specrails écrit la description à partir de la Spec : chaque critère avec sa preuve, les décisions, les amendements, les réparations en dehors de la Spec, ce qui échouait déjà, ce qui n'est passé qu'au second essai et ce qu'il vous reste à regarder.
 
-Après la création d'une pull request depuis une mission, la conversation propose de surveiller et corriger sa CI. Choisissez **Démarrer**, ou utilisez **Corriger CI / conflits** sur la livraison plus tard. Le loop **Réparer la CI de la PR** attend les vérifications, corrige celles qui échouent, résout les conflits avec la branche de base, vérifie sur votre ordinateur et pousse sur la même pull request jusqu'à ce que les vérifications passent.
+- Un dépôt sans remote est livré sur sa branche locale, et la Spec indique laquelle.
+- Livrer à nouveau après plus de travail ajoute des commits à la même pull request. L'historique n'est jamais réécrit.
+- Un travail fait après une livraison en direct fait apparaître **Livrer à nouveau** sur la Spec. Chaque livraison ouvre un tour de revue de plus, qui regarde ce qui a été corrigé : un constat réglé se ferme au lieu de partir ouvert.
+- Après une livraison construite seule, le rail surveille les vérifications de la pull request et les corrige, ou corrige un conflit avec la branche de base, dans la même limite. Quand les vérifications passent, le rail est terminé.
 
-Il ne pousse jamais en force, n'affaiblit aucune vérification, ne publie, ne fusionne ni ne ferme la pull request. S'il ne peut pas terminer, il s'arrête et explique pourquoi.
+## Fusion {#merging}
 
-## Quand une exécution vous pose une question {#run-questions}
+Une fois la Spec livrée, son panneau indique si GitHub accepte maintenant sa pull request, et propose **Fusionner**. L'agent ne fusionne jamais : c'est vous qui le faites, d'ici ou sur GitHub.
 
-Une exécution peut s'arrêter pour vous interroger plutôt que de deviner, dans la mission, la liste À traiter, le rail et la fenêtre d'exécution. Cela ne coûte rien pendant qu'elle attend. Les questions habituelles :
+- **Fusionner** n'est disponible que lorsque chaque pull request de la Spec peut être fusionnée : ses vérifications passent, elle fusionne proprement et le dépôt ne demande rien de plus.
+- Après votre confirmation, Specrails fusionne exactement le commit dont les vérifications sont passées (si quelque chose a été poussé depuis, GitHub refuse), marque d'abord la pull request comme prête si elle est en brouillon, et utilise un commit de fusion quand le dépôt le permet. La branche est conservée ou supprimée selon ce que prévoit le dépôt. La Spec se ferme aussitôt.
+- Tant qu'elle ne peut pas encore être fusionnée, la ligne indique pourquoi et interroge à nouveau GitHub toutes les trente secondes.
+- Ce que son agent peut corriger, le bouton le lui demande, dans la mission propre à la Spec : **Résoudre les conflits** (la branche de base a avancé), **Corriger les vérifications** (une vérification échoue) ou **Mettre à jour** (le dépôt le demande avant la fusion). L'agent intègre la branche de base par une fusion, jamais par un rebase, corrige et livre à nouveau dans la même pull request ; appuyer sur le bouton revient à dire oui à cette livraison. Tant que la pull request n'a pas bougé, la ligne indique que l'agent s'en occupe.
+- Une approbation exigée par le dépôt, ou une autre de ses règles, revient à une personne : la ligne l'indique, sans bouton.
 
-- **Une vérification échoue sans cesse**, ou ne passe que parfois : essayer une autre correction, relancer les vérifications ou arrêter.
-- **Le relecteur a encore des objections** après les corrections automatiques : autoriser un tour de plus ou arrêter.
-- **Le changement fait quelque chose que personne n'a demandé** (Intent) : le garder comme exigence, l'annuler ou revenir dans Intent.
-- **Une vérification ne peut pas tourner sur cet ordinateur** : réparer l'ordinateur et la relancer, ou laisser cette vérification de côté. La laisser de côté fait compter la livraison comme une preuve plus faible.
-
-Choisissez une option ou écrivez votre propre réponse.
-
-## Plusieurs dépôts
-
-Chaque dépôt a sa propre livraison et sa propre pull request, et vous décidez pour chacune. Si l'une dépend d'une autre, livrez dans l'ordre : passer en premier est refusé avec **Mergez d'abord les pull requests dont elle dépend**. Vous pouvez tout de même le forcer avec **Livrer quand même**.
-
-## Si une livraison est bloquée
-
-Lisez la raison sur la carte, résolvez-la et utilisez le bouton proposé, comme **Réessayer**. Ne supprimez pas le worktree de l'exécution pour faire disparaître la carte : il peut contenir la seule copie du travail.
+Une pull request fusionnée sur GitHub ferme aussi sa Spec, quelques minutes plus tard. **Retirer la livraison** ferme la pull request ; le travail reste et la Spec attend, arrêtée, d'être reprise.

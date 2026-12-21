@@ -1,55 +1,35 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Costruire un loop personalizzato riutilizzabile {#loop-builder}
+# Le catene
 
-Un loop è il processo che un rail segue: un insieme di passaggi collegati che si ripete finché il lavoro non è finito. **Loop** contiene quelli inclusi nell’app, quelli che crei tu e una galleria di modelli. Sono condivisi da tutti i tuoi progetti.
+Una catena è un insieme di Spec salvate, in ordine, lanciate insieme. Vengono costruite una dopo l’altra su un solo branch e finiscono in una sola pull request, con una sezione per ogni Spec.
 
-## Partire da uno esistente
+## Creare una catena
 
-- **Integrati.** **Implement** e **Fix PR CI** sono inclusi nell’app, più **Test in Mobile Device** con il plugin di test mobile. Puoi modificarli: dopo la pubblicazione, la tua versione viene usata ovunque. **Ripristina originale** torna a quella inclusa nell’app, e **Duplica** ne fa una copia separata. Non si possono eliminare.
-- **Modelli.** Clicca **Usa modello** per ottenere una copia, adattala e pubblicala. Per esempio, **Freestyle** affida la spec al modello con piena libertà, **SDD Quick (OpenSpec)** segue un breve processo che parte dalla spec, e **Controllo del drift** confronta le tue spec con il codice senza cambiare nulla. I modelli segnati **Richiede spec** girano su un rail; quelli **Autonoma** si eseguono da **Loop**.
-- **Da zero.** Clicca **Nuovo loop**.
+- **Da un piano.** In una missione, l’agente può presentare più Intent in ordine. Una volta salvati tutti, il piano è pronto da lanciare come catena.
+- **A mano.** Su una Spec salvata, scegli **Aggiungi a una catena…**, poi scegli una **Catena** o una **Nuova catena** con il suo nome.
 
-## Costruirlo
+Le catene compaiono sopra i [rail](1-rails-and-jobs.md#rails-list), ognuna come scheda: le sue Spec in ordine, quante sono finite e a che punto è (**Pronta al lancio**, **Al lavoro**, **In attesa dei suoi controlli**, **Una Spec si è fermata**, **In pausa** o **Finita**). Ogni Spec mostra il suo posto, per esempio **2/3**, e quella in attesa dice **Aspetta #12**. Una Spec su un rail mostra nella sua riga ciò che mostra l’elenco dei rail (a che punto è il suo rail, l’ultima riga del supervisore, tempo e spesa), e non viene elencata di nuovo sotto.
 
-Trascina i passaggi dall’elenco a sinistra e collegali. Seleziona un passaggio per configurarlo. I tipi principali sono:
+Sulla scheda puoi usare **Rinomina**, **Sposta su** o **Sposta giù** per una Spec, **Togli dalla catena** per una Spec, oppure **Sciogli** la catena: le sue Spec restano come sono, ognuna per conto suo.
 
-- **IA**: un prompt o un ruolo di agente che fa il lavoro.
-- **Verifica** e **Shell**: eseguono i tuoi controlli o un comando.
-- **Decisione** e **Condizione**: scelgono dove andare dopo. È così che un loop si ripete.
-- **Approvazione** e **Domanda**: aspettano te.
-- **Fine**: termina con successo o con errore.
+## Lanciarla
 
-Il percorso disegnato dalle frecce è l’ordine dei passaggi. **Disponi** riordina la tela. Un pannello elenca i problemi da correggere, e **Anteprima** mostra cosa invierà ogni passaggio senza eseguire nulla.
+**Lancia…** apre un unico foglio con chi costruisce le sue Spec e le regole di ogni Spec non ancora iniziata. **Chi costruisce le sue Spec** parte dall’agente della missione che ha pianificato la catena (il suo provider, modello ed effort), oppure da quello del progetto per una catena creata a mano; cambialo come faresti per una missione. Non c’è un limite per l’intera catena: ogni Spec ha il proprio. Poi:
 
-Un buon loop controlla il proprio lavoro: dopo ogni modifica, esegue un controllo e, se fallisce, rimanda l’errore per farlo correggere. Dai a ogni ruolo solo l’accesso che gli serve.
+- Ogni Spec viene costruita da sola da un nuovo agente che riceve solo quella Spec, nella propria conversazione.
+- La successiva parte quando quella prima è stata consegnata e i suoi controlli passano (o non ne ha). Non aspetta che tu unisca.
+- Tutte condividono lo stesso checkout e lo stesso branch, quindi nulla viene reinstallato tra l’una e l’altra. Tutto ciò che una Spec ha lasciato senza commit viene messo da parte su un branch suo prima che parta la successiva.
+- Ogni Spec passa il proprio cancello: le sue prove, una verifica di tutto e una revisione di ciò che ha cambiato.
 
-## Agenti, modelli ed effort
+Una catena mantiene il suo ordine. Avviare singolarmente la sua prima Spec, dal vivo o su un rail, mette in moto anche la catena: le Spec successive seguono sullo stesso branch. Una Spec più avanti nella catena dice dopo quale viene, invece di offrire di avviarla, e una volta che la catena è in corso è la catena stessa ad avviare ogni Spec.
 
-Seleziona un passaggio agente per scegliere il suo provider, modello ed effort di ragionamento, oppure lasciali vuoti per usare quelli della missione o del rail. I passaggi con lo stesso ruolo in un loop condividono queste impostazioni.
+## Quando qualcosa si mette di mezzo
 
-## Fissare i limiti
+- **Una Spec si ferma**: quelle dietro aspettano; una catena non ne salta mai una. Riprendila o rilanciala; una volta consegnata, la catena va avanti da sola. Scartala e il suo lavoro viene messo da parte su un branch suo; la catena prosegue da dov’era.
+- **Metti in pausa** impedisce che partano nuove Spec. Quella già al lavoro continua. **Lancia di nuovo** riprende la catena.
+- Scrivere nella conversazione della Spec in costruzione la porta dal vivo, come sempre; la catena la aspetta.
 
-Apri **Impostazioni avanzate ▸ Limiti di esecuzione**, così un loop non gira mai all’infinito:
+## Unirla
 
-| Limite | Cosa fa |
-| --- | --- |
-| **Iterazioni massime** | Quante volte può ripetersi |
-| **Timeout (min)** | Quanto può durare l’intera esecuzione. 0 significa nessun limite di tempo |
-| **Costo max ($)** | Si ferma prima del passaggio successivo quando l’esecuzione è costata questa cifra. Può superarla di un passaggio |
-
-## Pubblicare ed eseguire
-
-Un loop è una **Bozza** finché non premi **Pubblica**. Mentre modifichi un loop pubblicato, i rail continuano a usare l’ultima versione pubblicata. Non puoi modificare né eliminare un loop mentre è in esecuzione.
-
-I loop pubblicati che richiedono una spec compaiono nel selettore dei loop del rail. Gli altri partono con **Esegui**, dove scegli il progetto, il provider e il modello, e facoltativamente **Metti in pausa e chiedi a (USD)**, una cifra alla quale l’esecuzione ti chiede se proseguire.
-
-In un progetto con più repository, scegli il repository di ogni comando.
-
-Usa **Esporta** e **Importa** per spostare i loop tra computer.
-
-## Convertire i loop più vecchi
-
-I loop creati con il motore precedente potrebbero non partire più. Se un rail lo dice, apri il loop in **Loop** e scegli **Converti in Core**. Salva una bozza; rivedila e pubblicala. L’originale si può comunque esportare.
-
-**Verifica della migrazione a Core** compare finché hai loop più vecchi. Premi **Verifica** per vedere quali richiedono attenzione. Non cambia nulla.
+Quando tutte le Spec sono finite, la scheda offre **Unisci** per la pull request che condividono, e lo stesso fa il pannello di ciascuna delle sue Spec: vedi [l’unione](../missions/3-review-and-delivery.md#merging). Fino ad allora, una Spec della catena già consegnata dice che viene unita con la sua catena. Quando la pull request è stata unita, tutte le sue Spec si chiudono.

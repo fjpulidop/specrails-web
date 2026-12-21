@@ -1,66 +1,51 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Einen Loop wählen und seiner Rail folgen
+# Eine Spec live oder allein bauen
 
-Eine Rail ist die Spur, auf der Specs gebaut werden. Ihr Loop ist der Ablauf, dem sie folgt, und jeder Start ist ein Lauf. Eine Mission kann Rails für dich starten; auf dem Board startest du sie selbst.
+Ein Agent baut eine Spec vom Anfang bis zur Lieferung, im eigenen Gespräch der Spec. Er arbeitet in einer eigenen Arbeitskopie, auf seinem eigenen Branch, nie in deinem Projektordner. Er kann lesen, planen, Code schreiben, das Projekt und seine Tests ausführen und Sub-Agenten nutzen. Was sich ändert, ist, ob du dabei bist.
 
-## Eine Rail starten
+## Live
 
-1. Ziehe eine Spec auf eine Rail oder drücke `M` auf einer fokussierten Karte und wähle die Rail.
-2. Prüfe Engine, Modell und Loop. Hat das Projekt mehrere Repositorys, prüfe auch sie.
-3. Drücke **Starten**.
+Wähle **Live bauen** bei einer gespeicherten Spec. Du bleibst im Gespräch (das Panel zeigt **Mit dir**), und der Agent fragt dich, bevor er:
 
-In einem Git-Repository arbeitet jeder Lauf in seiner eigenen isolierten Kopie, sodass mehrere Rails gleichzeitig laufen können, ohne deinen Ordner anzufassen. In einem Ordner ohne Git arbeitet der Lauf direkt an deinen Dateien, und es gibt keinen Pull Request.
+- ein Kriterium ändert,
+- etwas außerhalb der Spec repariert,
+- den Pull Request öffnet: Wenn alles besteht, wartet **Alles besteht. Liefern?** auf dein **Liefern**.
 
-Specs auf derselben Rail werden zusammen in einem Lauf gebaut. Lege unabhängige Specs auf getrennte Rails. **Rail hinzufügen** erstellt eine weitere, und **Alle starten** startet nach deiner Bestätigung jede bereite Rail.
+Er fragt bei Zweifeln, die das Ergebnis verändern würden. Standardmäßig gibt es kein Limit für Zeit oder Ausgaben: Du schaust ja zu.
 
-## Was eine Rail ausführt {#rail-loops}
+## Allein, auf einem Rail
 
-Der Loop, den du für eine Spec wählst, ist **Implement**:
+Wähle **Auf einem Rail starten…**. Der Dialog zeigt zuerst das **Limit** der Spec (die längste Zeit, die der Agent arbeiten darf, und das Meiste, das er ausgeben darf) und die anderen Regeln unter **Weitere Regeln**. **Starten** legt los (das Panel zeigt **Auf einem Rail**).
 
-1. Ein Architekt plant die Änderung.
-2. Ein Entwickler baut sie.
-3. Specrails führt die Prüfungen deines Projekts aus.
-4. Ein Prüfer vergleicht das Ergebnis mit der Spec.
+Niemand ist dabei, also fragt der Agent nicht: Er entscheidet und hält fest, warum, repariert alles, was zwischen ihm und der Lieferung steht, und liefert selbst. Eine **Aufsicht** hält ihn innerhalb der [Regeln](2-the-job-detail-view.md) der Spec in Gang:
 
-Finden die Prüfungen oder der Prüfer ein Problem, korrigiert ein Fixer es, und sie schauen noch einmal hin. Besteht alles, wird die Arbeit zu einer [Lieferung](../missions/3-review-and-delivery.md), über die du entscheidest.
+- Ein Zug endet ohne Lieferung: Sie sagt dem Agenten, er soll weitermachen.
+- Der größte Teil des Limits ist verbraucht: Sie sagt dem Agenten, er soll zu einer Lieferung kommen.
+- Derselbe Fehler immer wieder: zuerst eine Warnung, den Ansatz zu ändern, dann ein Stopp.
+- Das Nutzungslimit des Anbieters, eine verlorene Verbindung oder ein aufgebrauchtes [Ausgabenlimit](../insights/1-analytics-and-cost-tracking.md#daily-budget): Sie wartet und setzt fort. Wartezeit zählt nicht.
+- Die App startet neu: Das Rail setzt fort.
+- Nach der Lieferung schlagen die Checks des Pull Requests fehl, oder er lässt sich nicht mehr sauber mergen: Sie weckt den Agenten, um das zu beheben.
 
-Die Auswahl listet auch deine eigenen Loops, darunter die aus der [Vorlagengalerie](5-the-loop-builder.md). Hat die Spec eine [Triage](../specs/1-specs-and-the-backlog.md#triage) und du hast keinen Loop gewählt, startet die Rail mit dem empfohlenen.
+**Was die Aufsicht getan hat** im Spec-Panel listet jedes dieser Ereignisse, eine Zeile pro Ereignis.
 
-Drei weitere Loops gehören zur App, werden aber nicht auf einer Rail gewählt:
+Nur eine begrenzte Zahl von Rails arbeitet gleichzeitig; die übrigen zeigen **Wartet auf den Start**, bis ein Platz frei wird.
 
-- **PR-CI reparieren** repariert einen Pull Request. Er startet über **CI / Konflikte reparieren** an einer Lieferung, über das Angebot einer Mission oder über **Auf einem PR ausführen…** in **Loops**.
-- **Auf Mobilgerät testen** öffnet deine App auf einem Gerät. Er braucht das Plugin Tapflow und startet nach einer Lieferung oder über **Loops**.
-- Die [Intent-Übergabe](../missions/6-intent-mode.md#intent-hand-off) startet, wenn du **Übergeben** drückst.
+## Zwischen beiden wechseln
 
-## Prognose für Zeit und Kosten {#launch-forecast}
+- **Von live zu allein**: **Allein weitermachen lassen…**. Dasselbe Gespräch, dieselbe Arbeitskopie; der Agent macht weiter, ohne zu fragen.
+- **Von allein zu live**: Schreib in sein Gespräch, oder wähle **Live mit ihm arbeiten**. Die Aufsicht hört auf zu drängen, und der Agent antwortet dir.
 
-Vor dem Start zeigt die Rail, wie lange Läufe wie dieser normalerweise dauern und was sie normalerweise kosten, zum Beispiel *Üblicherweise 6–9 Min. · 2–4 $ für solche Läufe*. Sie stammt aus deinen eigenen abgeschlossenen Läufen in diesem Projekt mit derselben Engine. Bis es mindestens fünf gibt, steht dort **Noch nicht genug Verlauf**. Die Kosten erscheinen nur, wenn die Engine nach Nutzung abrechnet. Es ist eine Schätzung, keine Rechnung.
+## Wenn ein Rail stoppt
 
-**Könnte am Budget pausieren** heißt, dass dieser Lauf eines deiner [Ausgabenlimits](../insights/1-analytics-and-cost-tracking.md#daily-budget) erreichen könnte. Ist ein Limit aufgebraucht, werden Starts abgelehnt, bis du es erhöhst oder es zurückgesetzt wird.
+Eine allein gebaute Spec stoppt nur, wenn eine Regel sie stoppt oder wenn sie etwas braucht, das nur ein Mensch hat (einen Schlüssel, ein Konto, eine Berechtigung). Sie stoppt sauber: Der Agent hält fest, wo er steht, die Arbeit bleibt in ihrer Arbeitskopie, und die Spec zeigt **Gestoppt durch** und die Regel. Der Posteingang zeigt sie, mit drei Möglichkeiten:
 
-## Warum ein Lauf vor dem Start wartet
+- **Live wieder aufnehmen**: mit dem Agenten im Gespräch weitermachen.
+- **Mit mehr Spielraum erneut starten…**: ihr geben, was ihr fehlte, etwa ein höheres Limit, und sie erneut starten. Sie macht dort weiter, wo sie gestoppt hat: dieselbe Arbeit, dieselben Entscheidungen und Befunde.
+- **Verwerfen**: die Spec fallen lassen. Ihre Arbeit bleibt, und sie lässt sich wiederherstellen.
 
-- **Kein freier Platz.** Die App führt nur so viele Rails gleichzeitig aus, wie dein Computer, das Projekt und der KI-Anbieter erlauben. Der Lauf sagt, worauf er wartet (ein freier Laufplatz, die CPU, Speicher oder das Kontingent des Anbieters), und startet von selbst.
-- **Review-Limit.** Unter **Projekteinstellungen ▸ Budget** kannst du ein **Review-Limit** setzen: wie viele Lieferungen gleichzeitig auf dich warten dürfen. Ist es erreicht, entscheide über eine, bevor du etwas Neues startest.
-- **Eine fehlgeschlagene Prüfung.** **Alle starten** prüft den freien Speicherplatz und ob deine Engines und GitHub angemeldet sind. Behebe eine fehlgeschlagene Prüfung und wähle dann **Erneut prüfen**.
+## Die Liste der Rails {#rails-list}
 
-## Nutzungslimits {#usage-limits}
+**Rails** listet jede Spec, die der Agent allein baut: in der rechten Hälfte des Boards und im Seitenpanel einer Mission. Jede Zeile zeigt ihren Zustand (**Wartet auf den Start**, **Arbeitet allein**, **Liefert**, **Beobachtet die Checks**, pausiert wegen eines Nutzungslimits, der Verbindung oder eines Ausgabenlimits, **Geliefert** oder **Gestoppt**), Zeit und Ausgaben im Verhältnis zu ihrem Limit und die letzte Zeile der Aufsicht. Klicke auf eine Zeile, um ihr Gespräch zu öffnen. Eine Spec, die zu einer Kette gehört, erscheint stattdessen auf der Karte ihrer Kette, mit denselben Angaben.
 
-Abos begrenzen, wie viel du in einem Zeitraum nutzen kannst. Erreicht ein Lauf dieses Limit, pausiert er, statt fehlzuschlagen, und macht von selbst weiter, wenn das Limit zurückgesetzt wird. Du kannst auch wählen:
-
-- **Jetzt fortsetzen**.
-- **Nicht von selbst fortsetzen**, um ihn pausiert zu lassen.
-- **Jetzt fortsetzen mit** einem anderen Anbieter, wenn der Lauf es zulässt. Die bisherige Arbeit bleibt erhalten.
-
-In einer Mission wählst du, ob es beim Zurücksetzen des Limits oder jetzt mit einem anderen Anbieter weitergeht.
-
-## Pausieren oder stoppen
-
-Auf einer laufenden Rail wartet **Pausieren**, bis der aktuelle Schritt fertig ist, und **Fortsetzen** macht mit demselben Lauf weiter. **Stoppen** beendet ihn; du kannst ihn später trotzdem [fortsetzen](2-the-job-detail-view.md). Läufe, die nicht pausieren können, zeigen nur **Stoppen**.
-
-## Auf einem Integrationsbranch arbeiten {#integration-branch}
-
-Der Integrationsbranch ist der Ort, an dem deine Arbeit zusammenkommt, zum Beispiel `staging`. Neue Arbeit zweigt von ihm ab, und **Lokal integrieren** führt in ihn zusammen. Lege ihn unter **Projekteinstellungen ▸ Branch** fest. Bleibt er leer, ist es der Standardbranch des Repositorys.
-
-Jedes Repository kann einen eigenen haben: **Projekteinstellungen ▸ Allgemein**, dann **Bearbeiten** am Repository. Dort kannst du auch **Nach lokaler Integration pushen** einschalten, das den Branch nach jeder lokalen Integration zusätzlich nach `origin` pusht. Es pusht nie mit Force: Wird der Push abgelehnt, sagt die Lieferung das, und deine Arbeit bleibt auf diesem Computer.
+Wenn ein Rail liefert oder stoppt oder darum bittet, ein Kriterium zu ändern, bekommst du eine Benachrichtigung auf dem Desktop und auf dem Handy.

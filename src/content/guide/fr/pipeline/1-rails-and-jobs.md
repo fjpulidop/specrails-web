@@ -1,66 +1,51 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Choisir un loop et suivre son rail
+# Construire une Spec en direct ou seul
 
-Un rail est la voie où les specs sont construites. Son loop est le processus qu'il suit, et chaque lancement est une exécution. Une mission peut lancer des rails pour vous ; sur le Tableau, vous les lancez vous-même.
+Un agent construit une Spec, du début à la livraison, dans la conversation propre à la Spec. Il travaille dans un checkout à lui, sur sa propre branche, jamais dans le dossier de votre projet. Il peut lire, planifier, écrire du code, lancer le projet et ses tests, et utiliser des sous-agents. Ce qui change, c'est si vous êtes là.
 
-## Lancer un rail
+## En direct
 
-1. Faites glisser une spec sur un rail, ou appuyez sur `M` sur une carte ciblée et choisissez le rail.
-2. Vérifiez le moteur, le modèle et le loop. Si le projet a plusieurs dépôts, vérifiez-les aussi.
-3. Appuyez sur **Lancer**.
+Choisissez **La construire en direct** sur une Spec enregistrée. Vous restez dans la conversation (le panneau indique **Avec vous**) et l'agent vous demande avant :
 
-Dans un dépôt Git, chaque exécution travaille dans sa propre copie isolée : plusieurs rails peuvent donc tourner en même temps sans toucher à votre dossier. Dans un dossier sans Git, l'exécution travaille directement sur vos fichiers et il n'y a pas de pull request.
+- d'amender un critère,
+- de corriger quelque chose en dehors de la Spec,
+- d'ouvrir la pull request : quand tout passe, **Tout passe. La livrer ?** attend votre **Livrer**.
 
-Les specs d'un même rail sont construites ensemble en une seule exécution. Mettez les specs indépendantes sur des rails séparés. **Ajouter un rail** en crée un autre, et **Tout lancer** démarre chaque rail prêt après votre confirmation.
+Il pose les questions sur les doutes qui changeraient le résultat. Par défaut, il n'y a aucune limite de temps ni de dépenses : vous regardez.
 
-## Ce qu'un rail exécute {#rail-loops}
+## Seul, sur un rail
 
-Le loop à choisir pour une spec est **Implement** :
+Choisissez **Lancer sur un rail…**. La boîte de dialogue montre d'abord la **limite** de la Spec (le temps maximal pendant lequel l'agent peut travailler et le maximum qu'il peut dépenser) et les autres règles sous **Plus de règles**. **Lancer** la démarre (le panneau indique **Sur un rail**).
 
-1. Un architecte planifie le changement.
-2. Un développeur le construit.
-3. Specrails lance les vérifications de votre projet.
-4. Un relecteur compare le résultat à la spec.
+Personne n'est présent, donc l'agent ne demande pas : il décide et note pourquoi, corrige tout ce qui le sépare de la livraison, et livre lui-même. Un **superviseur** le fait avancer dans le respect des [règles](2-the-job-detail-view.md) de la Spec :
 
-Si les vérifications ou le relecteur trouvent un problème, un correcteur le corrige et ils regardent de nouveau. Quand tout passe, le travail devient une [livraison](../missions/3-review-and-delivery.md) sur laquelle vous décidez.
+- Un tour qui se termine sans livraison : il dit à l'agent de continuer.
+- La plus grande partie de la limite utilisée : il dit à l'agent d'aller vers une livraison.
+- Le même échec encore et encore : d'abord un avertissement pour changer d'approche, puis un arrêt.
+- La limite d'utilisation du fournisseur, une connexion perdue ou une [limite de dépenses](../insights/1-analytics-and-cost-tracking.md#daily-budget) épuisée : il attend et reprend. Le temps d'attente ne compte pas.
+- L'application redémarre : le rail reprend.
+- Après la livraison, les vérifications de la pull request échouent ou elle ne fusionne plus proprement : il réveille l'agent pour les corriger.
 
-Le sélecteur liste aussi vos propres loops, y compris ceux que vous ajoutez depuis la [galerie de modèles](5-the-loop-builder.md). Si la spec a un [triage](../specs/1-specs-and-the-backlog.md#triage) et que vous n'avez pas choisi de loop, le rail démarre avec celui qui est recommandé.
+**Ce qu’a fait le superviseur**, dans le panneau de la Spec, liste chacune de ces actions, une ligne chacune.
 
-Trois autres loops sont fournis avec l'application mais ne se choisissent pas sur un rail :
+Un nombre limité de rails travaillent en même temps ; les autres affichent **En attente de démarrage** jusqu'à ce qu'une place se libère.
 
-- **Réparer la CI de la PR** répare une pull request. Il démarre depuis **Corriger CI / conflits** sur une livraison, depuis une proposition d'une mission, ou depuis **Exécuter sur une PR…** dans **Loops**.
-- **Tester sur appareil mobile** ouvre votre application sur un appareil. Il nécessite le plugin Tapflow, et démarre après une livraison ou depuis **Loops**.
-- La [remise d'un Intent](../missions/6-intent-mode.md#intent-hand-off) démarre quand vous appuyez sur **Remettre**.
+## Passer de l'un à l'autre
 
-## Prévision de durée et de coût {#launch-forecast}
+- **Du direct au seul** : **Le laisser continuer seul…**. Même conversation, même checkout ; l'agent continue sans demander.
+- **Du seul au direct** : écrivez dans sa conversation, ou choisissez **Travailler avec lui en direct**. Le superviseur cesse de pousser et l'agent vous répond.
 
-Avant de lancer, le rail indique combien de temps durent en général des exécutions comme celle-ci et ce qu'elles coûtent, par exemple *En général 6–9 min · 2–4 $ pour ce type d'exécution*. Cela vient de vos propres exécutions terminées dans ce projet avec le même moteur. Tant qu'il n'y en a pas au moins cinq, il affiche **Pas encore assez d'historique**. Le coût n'apparaît que si le moteur facture à l'usage. C'est une estimation, pas une facture.
+## Quand un rail s'arrête
 
-**Peut se mettre en pause au budget** signifie que cette exécution pourrait atteindre l'une de vos [limites de dépense](../insights/1-analytics-and-cost-tracking.md#daily-budget). Une fois une limite épuisée, les lancements sont refusés jusqu'à ce que vous la releviez ou qu'elle se réinitialise.
+Une Spec construite seule ne s'arrête que lorsqu'une règle l'arrête, ou quand elle a besoin de quelque chose que seule une personne possède (une clé, un compte, une permission). Elle s'arrête proprement : l'agent note où il en est, le travail reste dans son checkout, et la Spec indique **Arrêtée par** et la règle. À traiter l'affiche, avec trois choix :
 
-## Pourquoi une exécution attend avant de démarrer
+- **La reprendre en direct** : continuer avec l'agent dans la conversation.
+- **Relancer avec plus de marge…** : lui donner ce qui lui manquait, comme une limite plus haute, et la relancer. Elle reprend là où elle s'est arrêtée : le même travail, les mêmes décisions et les mêmes remarques.
+- **Abandonner** : mettre la Spec de côté. Son travail reste et elle peut être restaurée.
 
-- **Aucun emplacement libre.** L'application ne fait tourner à la fois que le nombre de rails que votre ordinateur, le projet et le fournisseur d'IA permettent. L'exécution dit ce qu'elle attend (un emplacement d'exécution libre, le CPU, la mémoire ou le quota du fournisseur) et démarre toute seule.
-- **Limite de revue.** Dans **Paramètres du projet ▸ Budget**, vous pouvez définir une **Limite de revue** : combien de livraisons peuvent vous attendre en même temps. Quand elle est atteinte, décidez d'une livraison avant d'en lancer une nouvelle.
-- **Une vérification échouée.** **Tout lancer** vérifie l'espace disque libre et si vos moteurs et GitHub sont connectés. Corrigez la vérification échouée, puis **Vérifier à nouveau**.
+## La liste des rails {#rails-list}
 
-## Limites d'usage {#usage-limits}
+**Rails** liste chaque Spec que l'agent construit seul : sur la moitié droite du Tableau, et dans le panneau latéral d'une mission. Chaque ligne montre son état (**En attente de démarrage**, **Travaille seul**, **Livraison en cours**, **Surveillance des checks**, en pause pour une limite d'utilisation, la connexion ou une limite de dépenses, **Livrée** ou **Arrêtée**), le temps et la dépense par rapport à sa limite, et la dernière ligne du superviseur. Cliquez sur une ligne pour ouvrir sa conversation. Une Spec qui fait partie d'une chaîne apparaît plutôt sur la carte de sa chaîne, avec les mêmes informations.
 
-Les abonnements limitent ce que vous pouvez utiliser sur une période. Quand une exécution atteint cette limite, elle se met en pause au lieu d'échouer, et reprend toute seule à la réinitialisation. Vous pouvez aussi choisir :
-
-- **Reprendre maintenant**.
-- **Ne pas reprendre automatiquement**, pour la laisser en pause.
-- **Continuer maintenant avec** un autre fournisseur, quand l'exécution le permet. Le travail déjà fait est conservé.
-
-Dans une mission, choisissez de continuer à la réinitialisation de la limite ou tout de suite avec un autre fournisseur.
-
-## Mettre en pause ou arrêter
-
-Sur un rail en cours, **Mettre en pause** attend la fin de l'étape en cours, et **Reprendre** continue la même exécution. **Arrêter** y met fin ; vous pouvez encore la [continuer](2-the-job-detail-view.md) plus tard. Les exécutions qui ne peuvent pas se mettre en pause n'affichent que **Arrêter**.
-
-## Travailler sur une branche d'intégration {#integration-branch}
-
-La branche d'intégration est l'endroit où votre travail se rejoint, par exemple `staging`. Le nouveau travail part d'elle et **Intégrer en local** fusionne dedans. Définissez-la dans **Paramètres du projet ▸ Branche**. Laissée vide, c'est la branche par défaut du dépôt.
-
-Chaque dépôt peut avoir la sienne : **Paramètres du projet ▸ Général**, puis **Modifier** sur le dépôt. Vous pouvez aussi y activer **Pousser après l'intégration locale**, qui pousse en plus la branche vers `origin` après chaque intégration locale. Il ne force jamais : si le push est rejeté, la livraison l'indique et votre travail reste sur cet ordinateur.
+Quand un rail livre ou s'arrête, ou demande à amender un critère, vous recevez une notification sur le bureau et sur votre téléphone.

@@ -1,21 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Scegliere un provider e le sue capacità {#provider-capabilities}
+# Checkout e porte
 
-Ogni rail può usare un provider di IA e un modello diversi. Non tutti offrono le stesse opzioni, quindi i controlli che vedi dipendono dalla tua scelta.
+Una Spec viene costruita in un checkout tutto suo: un worktree Git per ogni repository che modifica, tutti sullo stesso branch, tenuti fuori dalla cartella del tuo progetto. La tua cartella e il tuo branch restano intatti, quindi più Spec possono essere costruite contemporaneamente.
 
-## Controllare che sia disponibile
+## Branch
 
-Installa il provider e accedi, poi controlla il suo stato in **Impostazioni ▸ Provider di IA**. Un provider installato può comunque fallire se la sua sessione è scaduta o la quota è esaurita.
+Ogni checkout parte dal branch di integrazione del repository (**Impostazioni progetto ▸ Branch**, oppure quello di ogni repository in **Generale**). Costruire di nuovo la Spec, o rilanciarla, prosegue negli stessi checkout. Una [catena](5-the-loop-builder.md) usa un solo checkout e un solo branch per tutte le sue Spec.
 
-## Sceglierlo
+Specrails non lascia nessuno dei suoi file nel checkout, e solo Specrails fa commit e push da lì.
 
-Il rail mostra il selettore del motore quando il progetto ha più di un provider. Scegli il motore prima di premere **Avvia**; il modello e l’effort di ragionamento compaiono quando si applicano.
+## Porte {#ports}
 
-Un progetto può anche dare a ogni ruolo, come sviluppatore o revisore, il proprio provider e modello. Un loop può fissarli per i propri passaggi, e il lancio di una missione usa il provider, il modello e l’effort della missione a meno che tu non li cambi sulla scheda di lancio.
+Due Spec costruite contemporaneamente cercherebbero entrambe la stessa porta quando avviano un server o eseguono test end-to-end. Per questo il checkout di ogni Spec riceve un proprio piccolo blocco di porte: ogni processo avviato lì riceve `PORT` (a meno che non imposti la propria) e `SPECRAILS_RUN_PORT`, `SPECRAILS_RUN_PORT_RANGE_START` e `SPECRAILS_RUN_PORT_RANGE_END`. Fai in modo che il tuo server di sviluppo e la configurazione dei test leggano `PORT` e non si scontreranno. La vista dei [processi in background](../insights/4-background-processes.md) mostra cosa serve ciascuno.
 
-Se una combinazione non è possibile, l’esecuzione non parte e dice perché. Per esempio, non ogni provider può rispondere nel formato richiesto da un passaggio.
+## Quando una Spec è finita
 
-## Confrontare in modo corretto
+Quando una Spec viene chiusa o scartata, i processi che la sua costruzione ha lasciato in esecuzione vengono fermati. Un giorno dopo i suoi checkout vengono tolti dal disco. Non si perde nulla:
 
-Per confrontare due provider, usa la stessa spec, lo stesso codice di partenza e gli stessi controlli. Tieni separati i costi riportati da quelli stimati. Vedi i [profili degli agenti](../agents/2-profiles-and-the-balanced-default.md) e i [costi](../insights/1-analytics-and-cost-tracking.md).
+- Ciò che nessuno ha messo in un commit viene prima messo da parte su un branch suo.
+- Il branch della Spec resta.
+- Ripristinare la Spec e costruirla di nuovo rimonta i checkout dove era il suo lavoro.
+
+Un checkout che serve ancora a un’altra Spec, come quello di una catena non ancora finita, viene conservato.

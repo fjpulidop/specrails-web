@@ -1,29 +1,46 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Rascunhos, contratos e âmbito congelado
+# Por dentro de uma Spec
 
-Um rascunho é uma spec em que ainda está a trabalhar. Quando lança uma spec, a execução guarda uma cópia própria, por isso editar a spec mais tarde não altera o trabalho já em curso.
+Uma Spec guardada conserva o que foi acordado e, à medida que é construída, tudo o que lhe aconteceu. Nada do que veio antes é reescrito: os factos novos são acrescentados.
 
-## Rascunhos
+## O que contém
 
-Escolha **Guardar como rascunho** numa conversa [Explore](3-add-spec-explore-mode.md) para a guardar para mais tarde. O rascunho aparece no quadro com a etiqueta **Rascunho** e pode ainda não ter prioridade. **Continuar a editar** volta a abrir a conversa onde a deixou. Os rascunhos nunca são apagados automaticamente.
+- **O que foi acordado**: título, problema, resultado, critérios, restrições, o que fica fora do âmbito e, com vários repositórios, onde é construída. Veja [do Intent à Spec](../missions/6-intent-mode.md).
+- **Decisões**: o que o agente decidiu e a Spec não dizia, cada uma com o seu motivo (`D1`, `D2`…).
+- **Emendas**: um critério acrescentado, alterado ou retirado, com o seu motivo. Em direto, o agente pergunta e você aceita ou rejeita. Sozinho, aplica a emenda e regista-a.
+- **Provas**: como se demonstra cada critério, um teste ou alguma evidência, ou uma nota para você julgar.
+- **Verificações e revisões**: a última execução das verificações do projeto e todas as constatações da revisão.
+- **As regras** sob as quais é construída, e quanto já trabalhou e gastou.
+- **A entrega**: o seu pull request, ou o ramo local.
 
-## A Contract Layer
+## O painel da Spec
 
-A Contract Layer é um complemento opcional que torna uma spec mais precisa para os agentes. Tem cinco secções:
+Na conversa que a constrói, a linha por cima da caixa de mensagem abre o **painel da Spec**: o mesmo quadro da situação que o agente vê.
 
-- **Contrato de nomes**: os nomes exatos a usar.
-- **Formatos de dados**: o aspeto dos dados.
-- **Máquina de estados**: os estados por que a funcionalidade passa.
-- **Invariantes**: o que tem de ser sempre verdade.
-- **Lista de ficheiros a alterar**: os ficheiros que deve mudar.
+- Cada critério e o seu estado: **Sem prova**, **Com prova**, **Verificado no conteúdo atual**, **Cabe-lhe julgar**, ou **Retirado** por uma emenda.
+- **O que falta para entregar**: critérios sem prova, emendas à sua espera, constatações que bloqueiam, conteúdo não verificado ou não revisto.
+- **Última verificação**, **Revisão**, **Decisões e emendas**, **Regras e limite** e **O que o supervisor fez**.
+- **À sua espera**, no topo: uma linha por cada coisa que tem de decidir.
 
-Ajuda mais quando a alteração tem de encaixar bem no código existente. Uma alteração pequena e independente não precisa dela.
+## O que pode fazer com ela
 
-Para a acrescentar, ative **Enriquecer com Contract Layer** em **Ajuste fino** ao criar a spec, ou escolha **Máx** ou **Desktop** no [seletor de contexto](3-add-spec-explore-mode.md#context-scope). Se falhar, uma mensagem oferece **Repetir**. Na spec, um bloco **Contract Layer** mostra quantas das cinco secções têm conteúdo.
+**Mais ações** no painel ou no seu documento:
 
-Trate a lista de ficheiros como uma proposta, não como um facto.
+| Ação | O que faz |
+| --- | --- |
+| **Abrir a conversa da Spec** | Vai para a missão que a constrói |
+| **Alterar as regras** | O limite e as outras [regras](../pipeline/2-the-job-detail-view.md) desta Spec |
+| **Adicionar a uma cadeia…** | Constrói-a depois de outras, no mesmo ramo. Veja [as cadeias](../pipeline/5-the-loop-builder.md) |
+| **Fechá-la** | O seu trabalho está integrado: não lhe acontecerá mais nada |
+| **Retirar a entrega** | Fecha o seu pull request. O trabalho fica e a Spec aguarda, parada |
+| **Descartar** | Põe a Spec de lado. O seu trabalho fica onde está, e pode ser restaurada |
+| **Restaurar** | Traz de volta uma Spec descartada |
 
-## Alterar uma spec que já está a correr
+Uma Spec entregue oferece **Integrar** assim que o GitHub aceita o seu pull request, e fecha-se logo que este é integrado; quando algo o trava, pode pedir ao seu agente que o corrija. Veja [a integração](../missions/3-review-and-delivery.md#merging).
 
-Editar a spec altera as execuções futuras, não a que está em curso. Para corrigir trabalho já feito, use **Pedir alterações** na respetiva [entrega](../missions/3-review-and-delivery.md) ou [adicione um adendo](1-specs-and-the-backlog.md) à spec. Para um objetivo diferente, atualize a spec e lance-a de novo.
+Um dia depois de uma Spec ser fechada ou descartada, o seu checkout é retirado do disco; tudo o que não estava num commit é primeiro guardado à parte num ramo. Restaurar a Spec e construí-la de novo volta a montá-lo. Veja [checkouts e portas](../pipeline/4-picking-an-engine-per-rail.md).
+
+## Onde fica guardada
+
+Cada Spec é uma pasta em `~/.specrails/projects/<project>/specs/`, com o seu Markdown e as suas evidências. Não está no seu repositório. Veja [onde ficam os seus dados](../settings/4-where-your-data-lives.md).

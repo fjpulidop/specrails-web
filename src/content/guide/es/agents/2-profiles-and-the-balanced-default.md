@@ -1,28 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Usa perfiles
+# Mira qué consume una misión
 
-Un perfil guarda qué modelo usa cada rol de agente, así que puedes elegir un conjunto de modelos por rail. Los perfiles son opcionales: sin uno, cada rol usa su modelo habitual.
+**Consumo**, junto al cuadro de mensaje, muestra los tokens y el coste de la misión, por agente: el agente principal y sus sub-agentes. Te avisa cuando la conversación ocupa la mayor parte de la ventana del agente. Cuando está casi llena, `/compact` (o **Empezar de cero con un resumen**) inicia una sesión nueva que solo conoce un resumen de la misión. Tu historial se conserva.
 
-## Crea tu primer perfil
+## Sub-agentes {#sub-agents}
 
-Abre la [página Agentes](1-meet-the-agents.md) y su pestaña **Perfiles**. Si aún no hay perfiles, elige uno:
+Algunos proveedores reparten una tarea entre sub-agentes que trabajan en paralelo. Están activados por defecto, y cada uno suma al coste. Desactívalos en **Ajustes del proyecto ▸ Sub-agentes**, o elige ahí, en **Ejecutar sub-agentes con**, otro proveedor y otro modelo para ellos.
 
-- **Migrar desde los agentes actuales** crea un perfil llamado `default` con los tres roles y el modelo por defecto de tu proveedor. Empieza por aquí.
-- **Perfil en blanco** empieza vacío.
+Desktop detecta los CLI instalados, como Claude Code y Codex. Cada tarea tiene sus propias opciones. Para los subagentes puedes usar el proveedor de la misión o elegir Claude o Codex en los ajustes del proyecto. La lista muestra los que Desktop detecta y conserva la selección guardada.
 
-Los perfiles funcionan con Claude. Codex y los motores locales no los usan.
+## Conectores
 
-## Úsalo en un rail
+Las misiones pueden usar los conectores y servidores MCP que configuraste en Claude o Codex. Empiezan activados, y algunos añaden miles de tokens a cada petición. **Ajustes ▸ Proveedores de IA ▸ Conectores en las misiones** los enumera: desactiva los que no necesites. **Medir tamaños** estima cuánto añade cada uno.
 
-Cuando un proyecto tiene un perfil, sus rails muestran un selector de perfil si ejecutan Implement con Claude. Elige un perfil, o **Sin perfil**; el rail lo recuerda.
-
-La elección queda fijada al lanzar. Editar o borrar un perfil después no cambia una ejecución que ya empezó.
-
-Si no eliges ninguno, Specrails usa el perfil llamado `default`, si existe.
-
-## Compáralos
-
-Ejecuta specs parecidas con perfiles distintos y abre la pestaña **Uso**. Muestra los trabajos de cada perfil, cuántos terminaron bien, cuánto tardaron y los tokens que gastaron. Un modelo más barato que necesita más reintentos puede no ahorrar nada.
-
-Siguiente: [elige un modelo por rol](3-customizing-models-per-agent.md).
+[Trabaja con varias misiones](4-custom-agents-catalog.md)

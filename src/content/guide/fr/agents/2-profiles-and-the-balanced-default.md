@@ -1,28 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Utiliser les profils
+# Voir ce qu'une mission consomme
 
-Un profil enregistre le modèle utilisé par chaque rôle d'agent : vous pouvez ainsi choisir un jeu de modèles par rail. Les profils sont facultatifs : sans profil, chaque rôle utilise son modèle habituel.
+**Consommation**, à côté de la zone de message, montre les tokens et le coût de la mission, par agent : l'agent principal et ses sous-agents. Elle vous prévient quand la conversation remplit la plus grande partie de la fenêtre de contexte de l'agent. Quand elle est presque pleine, `/compact` (ou **Repartir de zéro avec un résumé**) démarre une nouvelle session qui ne connaît qu'un résumé de la mission. Votre historique reste.
 
-## Créer votre premier profil
+## Sous-agents {#sub-agents}
 
-Ouvrez la [page Agents](1-meet-the-agents.md) puis son onglet **Profils**. Tant qu'il n'y a pas de profil, choisissez l'une des options :
+Certains fournisseurs répartissent une tâche entre des sous-agents qui travaillent en parallèle. Ils sont activés par défaut, et chacun s'ajoute au coût. Désactivez-les dans **Paramètres du projet ▸ Sous-agents**, ou choisissez-y, sous **Exécuter les sous-agents avec**, un autre fournisseur et un autre modèle pour eux.
 
-- **Migrer depuis les agents actuels** crée un profil nommé `default` avec les trois rôles et le modèle par défaut de votre fournisseur. Commencez par là.
-- **Profil vierge** part de zéro.
+Desktop détecte les CLI installés, comme Claude Code et Codex. Les options varient selon la tâche. Pour les sous-agents, utilisez le fournisseur de la mission ou choisissez Claude ou Codex dans les paramètres du projet. La liste affiche les fournisseurs détectés et conserve votre choix enregistré.
 
-Les profils fonctionnent avec Claude. Codex et les moteurs locaux ne les utilisent pas.
+## Connecteurs
 
-## L'utiliser sur un rail
+Les missions peuvent utiliser les connecteurs et les serveurs MCP que vous avez configurés dans Claude ou Codex. Ils démarrent activés, et certains ajoutent des milliers de tokens à chaque requête. **Paramètres ▸ Fournisseurs d'IA ▸ Connecteurs dans les missions** les liste : désactivez ceux dont vous n'avez pas besoin. **Mesurer les tailles** estime ce que chacun ajoute.
 
-Dès qu'un projet a un profil, un sélecteur de profil apparaît sur ses rails lorsqu'ils exécutent Implement avec Claude. Choisissez un profil, ou **Aucun profil** ; le rail s'en souvient.
-
-Le choix est figé au lancement. Modifier ou supprimer un profil plus tard ne change pas une exécution déjà démarrée.
-
-Si vous n'en choisissez aucun, Specrails utilise le profil nommé `default`, s'il existe.
-
-## Les comparer
-
-Lancez des specs similaires avec des profils différents, puis ouvrez l'onglet **Utilisation**. Il montre pour chaque profil ses jobs, le nombre de réussites, leur durée et les tokens consommés. Un modèle moins cher qui demande plus de relances ne fait peut-être pas économiser quoi que ce soit.
-
-Ensuite : [choisir un modèle par rôle](3-customizing-models-per-agent.md).
+[Travailler avec plusieurs missions](4-custom-agents-catalog.md)

@@ -1,63 +1,47 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Inspecciona una ejecución antes de reintentar
+# Reglas y límites
 
-Abre una ejecución desde **Trabajos**, un rail o una misión para ver qué está haciendo, qué necesita de ti y por qué se detuvo.
+Una Spec construida sola es la Spec más sus reglas, y nada más. El agente resuelve todo lo demás por su cuenta; si seguir supusiera romper una regla, se para y dice cuál. Solo tú cambias las reglas: el agente que construye la Spec no puede.
 
-## Qué muestra la página
+## Las reglas de un rail
 
-La línea superior muestra el estado, el tiempo y el paso actual. Debajo están las pestañas:
+| Regla | Qué significa | Por defecto |
+| --- | --- | --- |
+| **Límite** | El tiempo máximo que el agente puede trabajar y lo máximo que puede gastar en esta Spec. El tiempo esperando un límite de uso o la red no cuenta | Cuatro horas de trabajo, sin límite de gasto |
+| **La máquina** | Nada de sudo, nada de configuración del sistema, nada de descargas a ciegas, nada de credenciales. Instala herramientas solo para el usuario actual | Estricta |
+| **No bajar el listón** | Nunca pasa borrando o desactivando tests ni bajando un umbral. Un test equivocado se corrige, y lo dice | Activada |
+| **Lo que solo tiene una persona** | Claves, cuentas, pagos, permisos de otros. Se para y dice lo que necesita | Se para |
+| **Sin avance** | El mismo fallo una y otra vez: primero un aviso para que cambie de enfoque, después se para | Un aviso a la tercera repetición, una parada a la sexta |
+| **Fallo de Specrails** | Cuando falla el propio Specrails, lo reintenta y después se para. Nunca lo rodea | Un reintento |
 
-- **Motivos del fallo**, si la ejecución falló. Dice **Continuar** si la detuviste tú.
-- **Grafo de ejecución**: el camino que siguió la ejecución. Elige un paso para ver sus intentos; **Solo el camino recorrido** oculta el resto.
-- **Detalle del registro**: cada paso con su salida. Las vistas **Pasos**, **Historia** y **Log** muestran más o menos. Desplázate hacia arriba para leer y usa **Reanudar seguimiento** para volver al paso en vivo.
+Las mismas reglas valen en vivo, salvo que en vivo no hay límite de tiempo ni de gasto a menos que pongas uno.
 
-Un trabajo sencillo tiene una sola pestaña **Log** en lugar del grafo. Junto a las pestañas, **Detalles** muestra el coste, los turnos y los tokens. El coste es la cifra real del proveedor, así que puede aparecer solo al final.
+## Cámbialas para una Spec
 
-La página de una ejecución terminada separa **Implementación**, **Validación**, **Archivo** y **Entrega**. Una ejecución puede terminar sin que se cumpla su spec, así que mira **Validación** y no solo si la ejecución tuvo éxito.
+Cada regla se puede cambiar para una Spec: en el diálogo **Lanzar en un rail**, con **Relanzar con más margen…** o con **Cambiar sus reglas**. Algunos ejemplos:
 
-## Guía una ejecución
+- **Límite**: más, menos o ninguno.
+- **La máquina**: **Permitido solo para esta Spec**, una línea por cada instalación o acceso que necesite. Permite algo concreto en lugar de relajar toda la regla: es tu ordenador y nadie está mirando.
+- **No bajar el listón**: desactivada, para una Spec que quita una función y sus tests.
+- **Lo que solo tiene una persona**: **Entregado de antemano**, una línea por cada cosa que va a necesitar y dónde encontrarla.
+- **Sin avance**: cambia **Avisar a las** y **Parar a las**, o desactívala.
+- **Fallo de Specrails**: más **Reintentos**.
 
-- **Pausar** se detiene tras el paso actual; **Reanudar** continúa la misma ejecución. Algunas ejecuciones no se pueden pausar.
-- **Detener ejecución** la termina. El trabajo se conserva y puedes continuarla más tarde.
-- Si la ejecución admite instrucciones, escribe una bajo el log. El agente la lee en su siguiente turno.
+Cada cambio queda escrito en la Spec, marcado como **cambiada para esta Spec**, y aparece en su pull request.
 
-Si la ejecución te pregunta algo, la pregunta aparece sobre ese cuadro, y también en Pendientes y en la misión. Elige una opción o escribe tu respuesta. Puede tratarse de una [comprobación que falla o un cambio que nadie pidió](../missions/3-review-and-delivery.md#run-questions).
+## Los valores por defecto del proyecto
 
-Eliges el esfuerzo de razonamiento antes de lanzar, en la tarjeta de lanzamiento de la misión o en el rail, cuando el loop y el motor lo permiten.
+Toda Spec nueva empieza con las reglas del proyecto. Cámbialas en **Ajustes del proyecto ▸ Reglas ▸ Reglas de un rail**, o marca **Usar también estas reglas en las próximas Specs de este proyecto** al lanzar una. **Volver a las de Specrails** restaura los valores por defecto.
 
-## Cuando una ejecución falla
+## Límites de gasto
 
-**Motivos del fallo** dice qué pasó y dónde, por ejemplo tests fallidos, un límite de uso, una herramienta que falta, un puerto en uso, tareas sin terminar o un tiempo agotado. Si los registros no lo dicen, muestra **Causa desconocida**. Debajo están las vías para seguir que pueden funcionar, cada una con lo que hace:
+El límite de la Spec es solo para esa Spec. Los [límites de gasto](../insights/1-analytics-and-cost-tracking.md#daily-budget) diarios, semanales y mensuales, del proyecto y de toda la app, están por encima. Mientras uno está agotado:
 
-| Acción | Qué hace |
-| --- | --- |
-| **Continuar** | Conserva todo el trabajo y sigue desde el paso que falló |
-| **Continuar a revisión** | La manda a revisión, con lo que queda como comprobaciones para que hagas tú |
-| **Editar la spec y relanzar** | Abre la spec; lánzala de nuevo tras cambiarla |
-| **Arreglar el entorno** | Muestra lo que necesita tu ordenador y el comando que ejecutar |
-| **Empezar de nuevo** | Ejecuta otra vez desde el principio, sin el trabajo de este intento. Está en el menú **⋯** |
+- Los rails esperan (**Esperando a que se renueve o se suba un límite de gasto.**) y siguen solos en cuanto se renueva o lo subes.
+- Se rechaza lanzar una Spec para que se construya sola.
+- Construir en vivo sigue: tú estás delante.
 
-Un **puerto en uso** no es un fallo del cambio: detén el otro proceso y ejecútala de nuevo.
+## Las barandillas que nunca cambian
 
-Bajo la tarjeta, **Análisis de IA** lee el log y explica la causa, citando las líneas que usó. Puede sugerir opciones en **Elige cómo seguir**; haz clic en una, o escribe la tuya con **Otra instrucción…**. Es la opinión de una IA, así que comprueba las líneas que cita.
-
-Si una ejecución se detiene de la misma manera varias veces, la página lo dice. Elige otra vía en lugar de repetirla.
-
-## Intentos
-
-Cada vez que continúas, la ejecución se convierte en un nuevo intento del mismo trabajo. La página muestra cuál estás mirando y te deja abrir los demás; solo el último cuenta como pendiente.
-
-Cuando Specrails sabe cómo arreglar un fallo, continúa una vez por sí solo y lo dice. Nunca lo hace con credenciales, gasto o límites de uso, ni con una ejecución que detuviste. Desactívalo en **Ajustes ▸ Proveedores de IA ▸ Continuar ejecuciones fallidas**.
-
-Para repetir parte de un loop, elige un intento terminado en el grafo y **Repetir desde aquí**.
-
-## Ejecuciones guardadas
-
-Abre **Ejecuciones guardadas** en la página **Trabajos** para continuar una ejecución después de que la app se cerrara o fallara. Si un paso se interrumpió mientras cambiaba archivos, mira primero sus cambios y elige qué pasos continuar. Los pasos completados no se repiten.
-
-Las ejecuciones se conservan indefinidamente. Para borrar las antiguas, abre **Conservación del historial**, fija los días, guarda y usa **Previsualizar limpieza** antes de **Eliminar historial caducado**. Las ejecuciones activas y las entregas pendientes nunca se borran. El log del trabajo y los costes siempre se conservan.
-
-## Compara e informa
-
-En **Trabajos**, **Comparar 2 trabajos** muestra dos ejecuciones lado a lado. Para informar de un problema, consulta [diagnósticos](../settings/3-pipeline-telemetry-and-diagnostics.md).
+Algunas cosas no son reglas sino cómo está hecho Specrails, en vivo o solo: mientras se define, el agente no puede cambiar nada; solo construye en su propio checkout; no puede guardar una Spec, cambiar sus reglas, dar un criterio por cumplido sin una prueba que pase ni aprobar su propia revisión; y solo Specrails hace commit, push y abre la pull request. Consulta también la [política de seguridad de los agentes](6-agent-safety-policy.md).

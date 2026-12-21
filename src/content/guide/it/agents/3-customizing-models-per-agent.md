@@ -1,29 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Scegliere un modello per ruolo
+# Connettori
 
-Pianificare una modifica è più difficile che fare un semplice ritocco. Un profilo ti permette di dare a ogni ruolo il modello che si merita.
+Le missioni possono usare i connettori e i server MCP che hai configurato in Claude o Codex. Partono attivi, e alcuni aggiungono migliaia di token a ogni richiesta. **Impostazioni ▸ Provider di IA ▸ Connettori nelle missioni** li elenca: disattiva quelli che non ti servono. **Misura dimensioni** stima quanto aggiunge ciascuno.
 
-## Cambiare un modello
+## Vedere cosa usa una missione
 
-1. Apri la [pagina Agenti](1-meet-the-agents.md), poi **Profili**.
-2. Seleziona un profilo.
-3. Scegli un modello per ogni agente.
-4. Scegli **Salva**.
+**Consumo**, accanto alla casella del messaggio, mostra i token e il costo della missione, per agente: l’agente principale e i suoi sotto-agenti. Ti avvisa quando la conversazione riempie gran parte della finestra dell’agente. Quando è quasi piena, `/compact` (oppure **Ricomincia con un riepilogo**) avvia una nuova sessione che conosce solo un riepilogo della missione. La tua cronologia resta.
 
-La prossima esecuzione con quel profilo usa i nuovi modelli. Le esecuzioni già avviate mantengono i loro.
+## Sotto-agenti {#sub-agents}
 
-## Tieni due profili
+Alcuni provider dividono un’attività tra sotto-agenti che lavorano in parallelo. Sono attivi per impostazione predefinita, e ognuno aggiunge costo. Disattivali in **Impostazioni progetto ▸ Sotto-agenti**, oppure scegli lì, in **Esegui i sub-agenti con**, un altro provider e un altro modello per loro.
 
-Un modo semplice di lavorare è usare **Duplica** su `default` due volte e cambiare solo i modelli:
+Desktop rileva le CLI installate, come Claude Code e Codex. Le opzioni variano in base all’attività. Per i sottoagenti puoi usare il provider della missione o scegliere Claude o Codex nelle impostazioni del progetto. L’elenco mostra i provider rilevati e conserva la selezione salvata.
 
-- `fast`: modelli più economici, per modifiche piccole e sicure.
-- `max`: i tuoi modelli più potenti, per codice che non conosci o modifiche grandi.
-
-I nomi usano lettere minuscole, cifre e trattini. Un profilo deve mantenere i tre ruoli; se qualcosa non va, **Salva** resta disattivato e ti dice quanti problemi correggere.
-
-Tieni un modello potente sul revisore anche in `fast`: è l’ultimo controllo prima che il risultato arrivi a te.
-
-## Senza profili
-
-Puoi anche scegliere l’[IA e il modello di un rail](../pipeline/4-picking-an-engine-per-rail.md). Per i tuoi loop, imposta gli agenti e i loro modelli nel [Loop Builder](../pipeline/5-the-loop-builder.md).
+[Lavorare con più missioni](4-custom-agents-catalog.md)

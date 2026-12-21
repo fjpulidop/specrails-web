@@ -1,63 +1,47 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Inspecter une exécution avant de réessayer
+# Règles et limites
 
-Ouvrez une exécution depuis **Jobs**, un rail ou une mission pour voir ce qu'elle fait, ce qu'elle attend de vous et pourquoi elle s'est arrêtée.
+Une Spec construite seule, c'est la Spec plus ses règles, et rien de plus. L'agent tranche tout le reste lui-même ; si continuer impliquait d'enfreindre une règle, il s'arrête et dit laquelle. Vous seul changez les règles : l'agent qui construit la Spec ne le peut pas.
 
-## Ce que montre la page
+## Les règles d'un rail
 
-La ligne du haut indique l'état, la durée et l'étape en cours. En dessous se trouvent les onglets :
+| Règle | Ce qu'elle signifie | Par défaut |
+| --- | --- | --- |
+| **Limite** | Le temps maximal pendant lequel l'agent peut travailler et le maximum qu'il peut dépenser sur cette Spec. Le temps passé à attendre une limite d'utilisation ou le réseau ne compte pas | Quatre heures de travail, aucune limite de dépenses |
+| **La machine** | Pas de sudo, pas de configuration système, pas de téléchargements à l'aveugle, pas d'identifiants. Il installe des outils pour l'utilisateur actuel uniquement | Stricte |
+| **Ne pas baisser la barre** | Il ne réussit jamais en supprimant ou en désactivant des tests ni en abaissant un seuil. Un test faux est corrigé, et il le dit | Activée |
+| **Ce que seule une personne possède** | Clés, comptes, paiements, permissions d'autrui. Il s'arrête et dit ce dont il a besoin | Il s'arrête |
+| **Aucun progrès** | Le même échec encore et encore : d'abord un avertissement pour changer d'approche, puis il s'arrête | Un avertissement à la troisième répétition, un arrêt à la sixième |
+| **Échec de Specrails** | Quand c'est Specrails lui-même qui échoue, il réessaie, puis s'arrête. Il ne contourne jamais le problème | Une nouvelle tentative |
 
-- **Causes de l'échec**, si l'exécution a échoué. Il indique **Continuer** si vous l'avez arrêtée.
-- **Graphe d'exécution** : le chemin suivi par l'exécution. Choisissez une étape pour voir ses tentatives ; **Seulement le chemin suivi** masque le reste.
-- **Détail du journal** : chaque étape avec sa sortie. Les vues **Étapes**, **Récit** et **Journal** en montrent plus ou moins. Remontez pour lire, et utilisez **Reprendre le suivi** pour revenir à l'étape en direct.
+Les mêmes règles s'appliquent en direct, sauf qu'en direct il n'y a aucune limite de temps ni de dépenses, à moins que vous n'en fixiez une.
 
-Un job simple a un seul onglet **Journal** au lieu du graphe. À côté des onglets, **Détails** montre le coût, les tours et les tokens. Le coût est le chiffre réel du fournisseur : il peut donc n'apparaître qu'à la fin.
+## Les modifier pour une Spec
 
-La page d'une exécution terminée distingue **Implémentation**, **Validation**, **Archivage** et **Livraison**. Une exécution peut se terminer sans que sa spec soit satisfaite : regardez donc **Validation**, et pas seulement si l'exécution a réussi.
+Chaque règle peut être modifiée pour une Spec : dans la boîte de dialogue **Lancer sur un rail**, avec **Relancer avec plus de marge…**, ou avec **Modifier ses règles**. Quelques exemples :
 
-## Guider une exécution
+- **Limite** : plus, moins, ou aucune.
+- **La machine** : **Autorisé pour cette Spec uniquement**, une ligne par installation ou accès dont elle a besoin. Autorisez quelque chose de précis plutôt que d'assouplir toute la règle : c'est votre ordinateur et personne ne regarde.
+- **Ne pas baisser la barre** : désactivée, pour une Spec qui supprime une fonctionnalité et ses tests.
+- **Ce que seule une personne possède** : **Fourni à l’avance**, une ligne par chose dont elle aura besoin et où la trouver.
+- **Aucun progrès** : modifiez **Avertir à** et **Arrêter à**, ou désactivez-la.
+- **Échec de Specrails** : plus de **Nouvelles tentatives**.
 
-- **Mettre en pause** s'arrête après l'étape en cours ; **Reprendre** continue la même exécution. Certaines exécutions ne peuvent pas se mettre en pause.
-- **Arrêter l'exécution** y met fin. Le travail est conservé et vous pourrez la continuer plus tard.
-- Si l'exécution accepte des instructions, écrivez-en une sous le journal. L'agent la lit à son prochain tour.
+Chaque changement est inscrit dans la Spec, marqué **modifiée pour cette Spec**, et apparaît dans sa pull request.
 
-Si l'exécution vous pose une question, elle apparaît au-dessus de cette zone, ainsi que dans la liste À traiter et dans la mission. Choisissez une option ou écrivez votre réponse. Il peut s'agir d'une [vérification qui échoue ou d'un changement que personne n'a demandé](../missions/3-review-and-delivery.md#run-questions).
+## Les valeurs par défaut du projet
 
-Vous choisissez l'effort de raisonnement avant le lancement, sur la carte de lancement de la mission ou sur le rail, quand le loop et le moteur le permettent.
+Chaque nouvelle Spec démarre avec les règles du projet. Modifiez-les dans **Paramètres du projet ▸ Règles ▸ Règles d’un rail**, ou cochez **Utiliser aussi ces règles pour les prochaines Specs de ce projet** quand vous en lancez une. **Revenir à celles de Specrails** rétablit les valeurs par défaut.
 
-## Quand une exécution échoue
+## Limites de dépenses
 
-**Causes de l'échec** dit ce qui s'est passé et où, par exemple des tests échoués, une limite d'usage, un outil manquant, un port déjà utilisé, des tâches inachevées ou un délai dépassé. Si les enregistrements ne le disent pas, il affiche **Cause inconnue**. En dessous figurent les façons de continuer qui peuvent marcher, chacune avec ce qu'elle fait :
+La limite de la Spec ne vaut que pour cette Spec. Les [limites de dépenses](../insights/1-analytics-and-cost-tracking.md#daily-budget) quotidiennes, hebdomadaires et mensuelles, pour le projet et pour toute l'application, s'appliquent au-dessus. Tant que l'une d'elles est épuisée :
 
-| Action | Ce qu'elle fait |
-| --- | --- |
-| **Continuer** | Garde tout le travail et reprend à l'étape qui a échoué |
-| **Continuer vers la revue** | L'envoie en revue, avec ce qui reste sous forme de vérifications à faire pour vous |
-| **Modifier la spec et relancer** | Ouvre la spec ; relancez-la après l'avoir modifiée |
-| **Réparer l'environnement** | Montre ce dont votre ordinateur a besoin et la commande à lancer |
-| **Recommencer** | Relance depuis le début, sans le travail de cette tentative. Elle se trouve dans le menu **⋯** |
+- Les rails attendent (**En attente de la réinitialisation ou du relèvement d’une limite de dépenses.**) et reprennent d'eux-mêmes dès qu'elle se réinitialise ou que vous la relevez.
+- Lancer une Spec seule est refusé.
+- La construction en direct continue : vous êtes là.
 
-Un **port déjà utilisé** n'est pas un échec du changement : arrêtez l'autre processus et relancez.
+## Les garde-fous qui ne changent jamais
 
-Sous la carte, **Analyse IA** lit le journal et explique la cause, en citant les lignes qu'elle a utilisées. Elle peut suggérer des choix sous **Choisis comment continuer** ; cliquez sur l'un d'eux, ou écrivez le vôtre avec **Autre instruction…**. C'est l'avis d'une IA : vérifiez donc les lignes qu'elle cite.
-
-Si une exécution s'arrête plusieurs fois de la même façon, la page le dit. Choisissez une autre voie plutôt que de répéter la même.
-
-## Tentatives
-
-Chaque fois que vous continuez, l'exécution devient une nouvelle tentative du même travail. La page montre laquelle vous regardez et vous laisse ouvrir les autres ; seule la dernière compte comme en attente.
-
-Quand Specrails sait comment réparer un échec, il continue une fois de lui-même et le dit. Il ne le fait jamais pour des identifiants, des limites de dépense ou d'usage, ni pour une exécution que vous avez arrêtée. Désactivez cela dans **Paramètres ▸ Fournisseurs d'IA ▸ Continuer les exécutions en échec**.
-
-Pour répéter une partie d'un loop, choisissez une tentative terminée dans le graphe puis **Reprendre à partir d'ici**.
-
-## Exécutions enregistrées
-
-Ouvrez **Exécutions enregistrées** sur la page **Jobs** pour continuer une exécution après la fermeture ou le plantage de l'application. Si une étape a été interrompue pendant qu'elle modifiait des fichiers, regardez d'abord ses changements et choisissez les étapes à continuer. Les étapes terminées ne sont pas répétées.
-
-Les exécutions sont conservées indéfiniment. Pour supprimer les anciennes, ouvrez **Conservation de l'historique**, définissez le nombre de jours, enregistrez, et utilisez **Aperçu du nettoyage** avant **Supprimer les historiques expirés**. Les exécutions actives et les livraisons en attente ne sont jamais supprimées. Le journal et les coûts du job restent toujours.
-
-## Comparer et signaler
-
-Dans **Jobs**, **Comparer 2 jobs** montre deux exécutions côte à côte. Pour signaler un problème, voir les [diagnostics](../settings/3-pipeline-telemetry-and-diagnostics.md).
+Certaines choses ne sont pas des règles mais la façon dont Specrails est fait, en direct ou seul : pendant la définition, l'agent ne peut rien modifier ; il ne construit que dans son propre checkout ; il ne peut pas enregistrer une Spec, modifier ses règles, marquer un critère comme rempli sans une preuve qui passe, ni approuver sa propre revue ; et seul Specrails commite, pousse et ouvre la pull request. Voir aussi la [politique de sécurité des agents](6-agent-safety-policy.md).

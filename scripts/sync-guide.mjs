@@ -1,3 +1,4 @@
+import { desktopArticles } from './desktop-guide.mjs';
 import { syncAgentDocs } from './sync-agent-docs.mjs';
 import { mkdir, readFile, rm, writeFile, readdir } from 'node:fs/promises';
 import { resolve, dirname, posix } from 'node:path';
@@ -16,10 +17,9 @@ const headingText = text => text.replace(/\s*\{#[a-z0-9-]+\}\s*$/i, '').trim();
 async function desktopGuide(desktopSource) {
   const root = resolve(desktopSource, 'docs/guide');
   const pages = new Map();
-  for (const language of GUIDE_LANGUAGES) for (const category of GUIDE_CATEGORIES) {
-    for (const file of await readdir(resolve(root, language, category))) {
-      const key = `${language}/${category}/${file}`;
-      pages.set(key, `${marker}\n\n${await readFile(resolve(root, key), 'utf8')}`);
+  for (const language of GUIDE_LANGUAGES) {
+    for (const [file, body] of await desktopArticles(root, language, GUIDE_CATEGORIES)) {
+      pages.set(`${language}/${file}`, `${marker}\n\n${body}`);
     }
   }
   return pages;

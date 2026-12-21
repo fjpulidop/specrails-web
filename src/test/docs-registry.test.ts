@@ -55,7 +55,7 @@ describe("docs-registry", () => {
   it("does not serve a stale translation as current", async () => {
     const doc = getDocBySlug('pipeline-the-loop-builder', 'fr')!;
     expect(doc).toMatchObject({language:'fr',contentLanguage:'en',isFallback:true});
-    expect(await loadDocContent(doc)).toContain('# Build a reusable custom loop');
+    expect(await loadDocContent(doc)).toContain('# Chains');
     for (const language of ['fr','de','pt','it','zh','ja'] as const) {
       for (const slug of ['getting-started','missions-first-mission','missions-review-and-delivery']) {
         const translated = getDocBySlug(slug, language)!;

@@ -2,32 +2,35 @@
 
 # La politique de sécurité des agents
 
-Les agents des rails, des loops, des sessions Intent et des missions travaillent sans vous demander avant chaque commande. Quelques actions sont trop risquées pour leur être laissées : Specrails vérifie donc chaque appel d’outil d’un agent Claude par rapport à une courte liste d’interdictions avant qu’il ne s’exécute.
+Les agents qui construisent une Spec, et les agents des missions, travaillent sans vous demander avant chaque commande. Quelques actions sont trop risquées pour leur être laissées, donc Specrails vérifie chaque appel d'outil d'un agent Claude par rapport à une courte liste d'interdictions avant qu'il ne s'exécute.
 
 ## Ce qui est bloqué
 
 | Bloqué | Pourquoi |
 | --- | --- |
-| Push forcé (`--force`, `--force-with-lease`, `+branch`, `--mirror`) | Il réécrit l’historique partagé |
-| Push vers la branche d’intégration | Le travail n’y arrive que par une pull request qu’une personne fusionne |
-| Supprimer une branche distante, ou des branches protégées et des branches extérieures à l’exécution | Les branches sont nettoyées avec la livraison |
-| `git reset --hard` hors de la propre branche de l’exécution | Il peut détruire le travail de quelqu’un d’autre |
-| Fusionner une pull request | C’est vous qui décidez de ce qui est fusionné |
-| Suppressions récursives hors du worktree et des dossiers temporaires de l’exécution, ou dont la cible ne peut pas être connue | Seuls les fichiers de l’exécution peuvent être effacés |
-| Lire ou écrire des identifiants comme `~/.ssh`, `~/.aws`, les trousseaux et le coffre de secrets de Specrails | Les agents n’ont jamais besoin de vos clés |
-| Modifier les propres fichiers de la politique | Pour qu’un agent ne puisse pas la désactiver |
+| Le force-push (`--force`, `--force-with-lease`, `+branch`, `--mirror`) | Il réécrit l'historique partagé |
+| Pousser vers la branche d'intégration | Le travail n'y arrive que par une pull request qu'une personne fusionne |
+| Supprimer une branche distante, ou les branches protégées et les branches autres que celle de la Spec | Les branches appartiennent à leur Spec |
+| `git reset --hard` en dehors de la branche propre à la Spec | Il peut détruire le travail de quelqu'un d'autre |
+| Fusionner une pull request | C'est vous qui décidez de ce qui est fusionné |
+| Les suppressions récursives en dehors du checkout de la Spec et des dossiers temporaires, ou avec une cible impossible à connaître | Seuls les fichiers propres à la Spec peuvent être effacés |
+| Lire ou écrire des identifiants comme `~/.ssh`, `~/.aws`, les trousseaux et le coffre de secrets de Specrails | Les agents n'ont jamais besoin de vos clés |
+| Modifier les propres fichiers de la politique | Pour qu'un agent ne puisse pas la désactiver |
 
-Tout le reste s’exécute comme avant.
+Tout le reste s'exécute comme avant.
+
+## Processus laissés en marche
+
+Pendant qu'il construit une Spec, un agent qui lance depuis son propre shell quelque chose qui continue de tourner (le serveur de votre app, un watcher), détaché avec `nohup`, `setsid`, `disown` ou un `&` final, est refusé et invité à le lancer via Specrails. Le processus apparaît alors dans **Processus** de la mission, avec ses journaux et de quoi l'arrêter : voir [les processus en arrière-plan](../insights/4-background-processes.md). Le travail parallèle que la même commande attend, ainsi qu'un serveur qu'elle démarre et arrête elle-même, passent.
 
 ## Ce que vous voyez
 
-L’agent reçoit la raison et poursuit sans cette action, ou explique ce dont il a besoin. Le log de l’exécution ou la mission affiche une ligne **Bloqué par la politique Specrails** avec la règle et la raison, et l’audit des actions des agents enregistre chaque refus.
+L'agent reçoit la raison et continue sans cette action, ou explique ce dont il a besoin. La conversation affiche une ligne **Bloqué par la politique Specrails** avec la règle et la raison, et l'audit des actions des agents enregistre chaque refus (voir [diagnostiquer un problème avec des preuves](../settings/3-pipeline-telemetry-and-diagnostics.md)).
 
-## Où elle s’applique
+## Où elle s'applique
 
-- Les rails, loops et sessions Intent isolés, chacun dans son propre worktree, et les missions.
-- Les agents Claude uniquement. Pour les exécutions Codex, Specrails continue de vérifier la branche et la livraison après chaque tour.
-- macOS et Linux ; la politique n’est pas encore installée sous Windows.
-- Les exécutions qui travaillent directement dans le dossier de votre projet au lieu d’un worktree ne sont pas couvertes.
+- Les agents qui construisent une Spec, chacun dans son propre checkout, et les missions.
+- Les agents Claude uniquement. Avec les autres fournisseurs, Specrails voit la commande pendant qu'elle s'exécute et arrête le travail ; la branche et la livraison sont toujours faites par Specrails, pas par l'agent.
+- macOS et Linux ; la politique n'est pas encore installée sous Windows.
 
-C’est un garde-fou, pas un bac à sable : il arrête les commandes destructrices courantes, mais il ne rend pas sûr un agent hostile. Si la vérification elle-même échoue, un appel qui ressemble à un élément de la liste est quand même bloqué ; les autres appels passent. Continuez à examiner la [livraison](../missions/3-review-and-delivery.md) avant de l’accepter.
+C'est un garde-fou, pas un bac à sable : il arrête les commandes destructrices courantes, mais il ne rend pas sûr un agent hostile. Si la vérification elle-même échoue, un appel qui ressemble à quelque chose de la liste est quand même bloqué ; les autres appels passent. Continuez à lire la [livraison](../missions/3-review-and-delivery.md) avant de la fusionner. Les [règles d'un rail](2-the-job-detail-view.md) ajoutent leurs propres limites par-dessus.

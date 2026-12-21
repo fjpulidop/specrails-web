@@ -1,43 +1,19 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Definire una spec in Explore
+# Controllare con un lettore nuovo
 
-Explore è una conversazione con l’IA accanto a una bozza della spec. Usalo quando devi indagare o decidere qualcosa prima di costruire.
+Prima che venga salvato, Specrails dà l’Intent a un lettore nuovo: un altro modello che non ha visto la vostra conversazione, esattamente come lo riceverebbe un agente che lo costruisce da solo. Il lettore segnala i criteri vaghi, le parti del risultato che nessun criterio copre e tutto ciò che dovrebbe indovinare. Può suggerire di dividere un Intent che contiene due risultati indipendenti.
 
-## Iniziare la conversazione
+Ogni segnalazione sta accanto a ciò che riguarda. **Usa il suggerimento**, **Aggiungi come criterio**, riscrivilo tu, oppure scegli **Va bene così**. Una segnalazione che pone una domanda ha un suo campo di risposta: scrivi la tua risposta, oppure scegli **Lo lasci all’agente**. In entrambi i casi diventa una delle domande aperte. L’agente nella conversazione vede le stesse segnalazioni e può aiutarti a risolverle. **Controlla con un lettore nuovo** lo rilegge; dopo la prima lettura, viene letto solo ciò che è cambiato.
 
-1. Clicca **Nuova spec** e scegli **Explore**.
-2. Descrivi l’idea, anche se grezza. **Da un sito web** apre una pagina web e ti lascia catturarne una parte.
-3. Premi **Continua**.
+## Salvarlo
 
-Chiedi all’IA di guardare come funzionano le cose oggi e di confrontare le opzioni. Rispondi alle domande che cambiano il design.
+**Prima di poterlo salvare** elenca ciò che manca: un titolo, un problema, un risultato, almeno un criterio, criteri in attesa della tua accettazione, domande né risposte né lasciate all’agente, e segnalazioni del lettore non risolte. Quando non manca nulla, **Salva come Spec**.
 
-## Scegliere quanto vede l’IA {#context-scope}
+Una Spec salvata riceve il suo numero e compare sul Board. Poi costruiscila: **Costruiscila dal vivo** oppure **Lancia su un rail…**. Vedi [dal vivo o da sola](../pipeline/1-rails-and-jobs.md). Oppure lasciala salvata e costruiscila più tardi.
 
-Prima di continuare, apri la riga **Contesto** e muovi il cursore:
+## Un piano di più Spec
 
-| Livello | Cosa può leggere l’IA |
-| --- | --- |
-| **Minimo** | Solo il tuo messaggio. Il più veloce ed economico |
-| **Leggero** | Anche le tue spec |
-| **Standard** | Anche le spec OpenSpec del progetto |
-| **Ricco** | Anche il codice del progetto |
-| **Max** | Come Ricco, e aggiunge un [Contract Layer](4-drafts-and-contract-layer.md) quando salvi |
-| **Desktop** | Come Max, più i server MCP del progetto e quelli che hai approvato |
+Per qualcosa di più grande, l’agente può presentare più Intent in ordine: un piano. Una striscia sopra la casella del messaggio lo mostra (**Piano di N Specs**). Ogni Intent viene accettato, letto e salvato come qualsiasi altro. Una volta salvati tutti, il piano può essere lanciato come [catena](../pipeline/5-the-loop-builder.md).
 
-Ogni livello costa di più; la riga mostra una stima quando c’è. **Affina** attiva o disattiva ogni opzione a mano. Alcuni motori non le supportano tutte.
-
-## Modificare la bozza
-
-La bozza a destra cambia mentre parli, e puoi modificarla direttamente: titolo, priorità, repository, etichette, descrizione, criteri di accettazione e **Fuori ambito**.
-
-Leggila prima di salvare. Poter leggere un repository non significa che la spec possa cambiarlo: contano solo i repository selezionati nella bozza.
-
-## Salvarla
-
-- **Crea spec** la aggiunge al backlog, oppure **Aggiorna spec** se stavi modificandone una esistente.
-- **Rivedi** mostra prima cosa cambierà.
-- **Salva come bozza** conserva la conversazione come spec in bozza. Aprila più tardi con **Continua a modificare**.
-- Minimizzare tiene la conversazione a portata di mano senza salvare una spec.
-
-Quando è pronta, mettila su [un rail](../pipeline/1-rails-and-jobs.md).
+[Dall’Intent alla Spec](../missions/6-intent-mode.md)

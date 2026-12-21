@@ -1,27 +1,39 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Eigene Agenten hinzufügen
+# Mit mehreren Missionen arbeiten
 
-Ein eigener Agent ist eine Rolle, die du selbst schreibst, zum Beispiel eine, die Sicherheits- oder Datenbankänderungen prüft. Füge ihn hinzu, wenn du immer wieder dieselbe spezialisierte Arbeit brauchst.
+Mit dem Agenten zu sprechen ist der wichtigste Weg, mit Specrails zu arbeiten. Diese Seite zeigt, wo der Chat ist, wie du mehrere Missionen nebeneinander hältst und was eine Mission verbraucht.
 
-## Einen erstellen
+## Wo der Chat ist
 
-Öffne die [Seite „Agenten“](1-meet-the-agents.md) und dann **Katalog**. Wähle, wie du anfangen willst:
+- **In Mission** (wo du anfängst) ist die Mission der Chat. Er füllt das Fenster, und die linke Seitenleiste listet deine Projekte und Missionen.
+- **Im Board** wartet der Agent in einer schwebenden Blase. Klicke darauf oder drücke **Cmd+Shift+A** (**Ctrl+Shift+A** unter Windows und Linux), um zu sprechen, während du das Board ansiehst.
 
-- **Vorlage**: eine Bibliothek fertiger Agenten für Entwicklung, Tests, Sicherheit, Produkt und mehr. Wähle **Im Studio öffnen →**, um einen anzupassen.
-- **Generieren**: Beschreibe den Agenten, und Claude entwirft ihn für dich.
-- **Leer**: Schreibe ihn von Grund auf.
+## Sehen, was eine Mission verbraucht
 
-Sein Name muss mit `custom-` beginnen. Prüfe den Text und speichere ihn. Später hilft dir **AI Edit**, ihn zu verbessern.
+**Verbrauch** neben dem Nachrichtenfeld zeigt die Tokens und Kosten der Mission, nach Agent: der Hauptagent und seine Sub-Agenten. Er warnt dich, wenn das Gespräch den Großteil des Fensters des Agenten füllt. Ist es fast voll, beginnt `/compact` (oder **Neu beginnen mit Zusammenfassung**) eine neue Sitzung, die nur eine Zusammenfassung der Mission kennt. Dein Verlauf bleibt erhalten.
 
-Die drei eingebauten Rollen stehen ebenfalls im Katalog, schreibgeschützt. **Dupliziere** eine, um von ihr auszugehen.
+## In mehreren Missionen nebeneinander arbeiten
 
-## Einen guten schreiben
+- **Eine neben die andere öffnen.** Ziehe eine Mission aus der Seitenleiste auf die, in der du bist. Oder klicke mit der rechten Maustaste darauf und wähle **Geteilte Ansicht**, **Rechts öffnen** oder **Unten öffnen**.
+- **Daneben eine neue starten.** Nutze den Pfeil neben **Neue Mission**: **Rechts öffnen**, **Unten öffnen** oder **In neuem Fenster öffnen**.
+- **Anordnen.** **Bereiche teilen und anordnen** oben in jeder Mission verschiebt, tauscht, maximiert oder schließt einen Bereich. Ziehe die Linie zwischen zwei Bereichen, um ihre Größe zu ändern. Einen Bereich zu schließen stoppt die Mission nie.
 
-Gib ihm genau eine enge Aufgabe. Sag, was er ansehen soll, was er tun muss und was er antworten muss. Zum Beispiel: „Vergleiche eine API-Änderung mit dem Code, der sie aufruft, und liste jede Inkompatibilität auf.“
+## Deine Missionen in Ordnung halten
 
-## Verwenden
+- **Umbenennen:** Doppelklicke auf den Namen in der Seitenleiste.
+- **Filtern:** Das Symbol neben **Projekte** zeigt **Alle**, **Aktiv** (arbeiten gerade) oder **Archiviert**.
+- **Favoriten:** **Zu Favoriten hinzufügen** hält eine Mission oben. Dein Smartphone zeigt [dieselben Favoriten](../integrations/4-mobile-companion.md).
+- **Archivieren** hält eine fertige Mission schreibgeschützt, bis du sie mit **Wiederherstellen** zurückholst. Gelöschte Missionen bleiben 30 Tage unter **Zuletzt gelöscht**.
 
-Füge den Agenten einem [Profil](2-profiles-and-the-balanced-default.md) hinzu und dazu eine Routing-Regel, die festlegt, welche Aufgaben er bekommt. Arbeit ohne passende Regel geht an den Entwickler. Zeigt keine Regel auf deinen Agenten, warnt dich Specrails beim Speichern.
+Markiere Text in einer Mission, um ihn weiterzuverwenden: **Dazu fragen** (eine Zwischenfrage, die nicht gespeichert wird), **Zur Mission hinzufügen** oder **Separate Mission starten**.
 
-Eigene Agenten gehören zum Projekt und werden zusammen mit den eigenen Daten von Specrails gespeichert, nicht in deinem Repository. Nimm sie in dein [Backup](../settings/4-where-your-data-lives.md) auf.
+## Sub-Agenten {#sub-agents}
+
+Manche Anbieter teilen eine Aufgabe auf Sub-Agenten auf, die parallel arbeiten. Sie sind standardmäßig an, und jeder erhöht die Kosten. Schalte sie unter **Projekteinstellungen ▸ Sub-Agenten** aus oder wähle dort unter **Sub-Agenten ausführen mit** einen anderen Anbieter und ein anderes Modell für sie.
+
+Desktop erkennt installierte CLIs wie Claude Code und Codex. Die Auswahl hängt von der Aufgabe ab. Für Subagenten kannst du den Anbieter der Mission verwenden oder in den Projekteinstellungen Claude oder Codex auswählen. Die Liste zeigt erkannte Anbieter und behält deine gespeicherte Auswahl bei.
+
+## Konnektoren
+
+Missionen können die Konnektoren und MCP-Server nutzen, die du in Claude oder Codex eingerichtet hast. Sie sind anfangs an, und manche fügen jeder Anfrage Tausende Tokens hinzu. **Einstellungen ▸ KI-Anbieter ▸ Konnektoren in Missionen** listet sie auf: Schalte die aus, die du nicht brauchst. **Größen messen** schätzt, wie viel jeder hinzufügt.

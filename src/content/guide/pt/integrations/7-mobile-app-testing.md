@@ -1,66 +1,20 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Testar apps móveis
+# Tapflow
 
-Com o plugin Tapflow, o Specrails compila a sua app iOS ou Android, abre-a num simulador numa janela e deixa-o a si ou ao agente experimentá-la. Nada é publicado nem integrado.
+O Tapflow transmite o iOS Simulator e os emuladores Android para dentro do Specrails. Com ele ativo, um agente que constrói uma Spec pode executar num dispositivo a app que constrói e os seus próprios testes. **Instalar** executa a configuração do Tapflow, que pode pedir a sua palavra-passe e instalar o Android SDK. Depois, **Ativar Tapflow** enquanto testa e **Desativar Tapflow** no fim; os dispositivos arrancam quando são precisos. Requer macOS em Apple Silicon.
 
-## O que precisa
+## O catálogo
 
-**Um Mac com Apple Silicon.** O Tapflow não funciona no Windows, no Linux nem em Macs Intel, nem para iOS nem para Android. Nesses computadores, o seu cartão em Plugins diz **não disponível**.
+| Plugin | Âmbito | O que faz |
+| --- | --- | --- |
+| **Headroom AI** | Todo o Specrails | Envia os pedidos do Claude e do Codex por um proxy local que poupa tokens |
+| **Tapflow** | Todo o Specrails | Executa simuladores de iPhone e emuladores Android, para que os agentes possam testar as apps móveis que constroem |
+| **Jira** | Um projeto | Mantém as Specs de um projeto sincronizadas com um [quadro Jira](3-jira-integration.md) |
+| **Serena** | Um projeto | Ajuda o agente a orientar-se no código por símbolos e referências, não só por texto |
 
-| Para testar em | Também precisa de |
-| --- | --- |
-| **Simulador iOS** | Xcode 26 ou 27 |
-| **Emulador Android** | O SDK do Android; a configuração pode instalá-lo por si |
+Um plugin **Global** aplica-se em todo o lado. Um plugin de **Projeto** só afeta os projetos em que o configurar.
 
-Funciona com apps nativas iOS e Android, Flutter, React Native e Expo. As apps correm em simuladores e emuladores, não num telemóvel físico.
+Cada cartão tem um botão: **Instalar**, **Gerir** depois de instalado, ou **Rever** quando algo precisa da sua atenção.
 
-## Configurar
-
-1. Abra **Plugins** na barra lateral esquerda e escolha **Instalar** no cartão do **Tapflow**.
-2. Prima **Instalar**. A configuração corre num terminal ali mesmo. Responda às perguntas: pode pedir a palavra-passe do seu Mac, instalar o SDK do Android ou abrir as Definições do Sistema.
-3. Quando terminar, ligue o Tapflow com o respetivo interruptor.
-
-Ligue-o só enquanto testa. **Configurar iOS e Android** volta a executar a configuração.
-
-## Executar a app
-
-Há três formas:
-
-- **Depois de uma entrega.** A missão mostra um cartão **Testar em dispositivo móvel**. Prima **Testar no dispositivo** ou escolha **iOS**, **Android** ou **Ambas**. **Agora não** oculta-o.
-- **A qualquer momento.** Abra **Loops**, encontre **Testar em dispositivo móvel** e prima **Executar num dispositivo…**. Escolha o projeto, o que testar (**Código atual**, **Uma entrega em revisão** ou **Um branch**), a plataforma e, se quiser, o dispositivo. Prima **Executar no dispositivo**.
-- **Peça ao agente.** Numa missão, diga «executa a app no iPhone». Enquanto constrói num [Intent](../missions/6-intent-mode.md), ele executa o código desse Intent.
-
-Quando a app está pronta, o respetivo dispositivo abre numa janela. Use o rato como se fosse o dedo. **Abrir**, no cartão, traz a janela de volta. Cerca de um minuto depois de a fechar, o dispositivo desliga-se para libertar memória.
-
-## Ver as alterações em direto
-
-Depois de uma missão lançar a app, o cartão mostra como as suas edições lá chegam:
-
-| A sua app | O que acontece |
-| --- | --- |
-| **React Native, Expo** | **Fast Refresh**: os ficheiros guardados aplicam-se sozinhos |
-| **Flutter** | **Hot reload**: os ficheiros guardados aplicam-se sozinhos. **Hot restart** reinicia o código da app |
-| **iOS ou Android nativo** | Prima **Recompilar** para compilar e abrir de novo no mesmo dispositivo |
-
-## Ver por dentro da app
-
-O cartão de uma app em execução também tem:
-
-- **Logs da app**: o que a app escreve enquanto corre, e os seus crashes.
-- **Controlos do dispositivo**: mudar a localização, abrir uma ligação, enviar um push, definir permissões, alternar entre claro e escuro, e mais. Alguns são só de uma plataforma, e a app diz-o.
-- **Depurar**: o CPU e a memória da app. No iOS, também os pedidos de rede.
-
-## Executar os testes
-
-**Executar testes**, no cartão, executa os testes que o seu projeto já tem e os respetivos linters. Se algo falhar, vê qual teste e onde.
-
-O agente também pode guardar **flows da app**: pequenos scripts que percorrem a app com toques e verificam o resultado. Peça-lhe um, por exemplo «guarda um flow que inicia sessão e abre o carrinho». Quando há um flow, **Flows**, junto à caixa de mensagem, executa um ou **Executar todos**.
-
-## Se algo correr mal
-
-- **O Tapflow está desligado.** Ligue-o em **Plugins ▸ Tapflow**.
-- **A assinatura Android não está configurada neste Mac.** A compilação precisa de um ficheiro de assinatura que não está no seu Mac. Escolha **Configurar a assinatura** ou **Assinar com uma chave temporária** para experimentar a app mesmo assim.
-- **Uma app no dispositivo está a impedir.** Já está instalada uma app com outra assinatura. Prima o botão **Desinstalar**; os dados dessa app no emulador perdem-se.
-- **O dispositivo está bloqueado.** Desbloqueie-o, introduza o PIN e prima **Executar novamente**.
-- **A compilação falha.** **Abrir log** mostra cada passo.
+[Adicionar plugins](2-plugins.md)

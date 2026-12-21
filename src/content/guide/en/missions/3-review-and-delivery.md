@@ -1,75 +1,67 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Review and deliver the change
+# Verification, review and delivery
 
-When a run finishes, its work waits for you in a delivery. Look at what changed and how it was checked, then decide what happens to it. Nothing reaches your project or GitHub until you say so.
+A Spec is done when Specrails accepts its delivery, not when the agent says so. Delivering goes through the same gate, live or alone, and stops at the first step that fails, saying exactly what is missing.
 
-## Choose what happens to a delivery {#pr-decision}
+1. **Every criterion has its proof**, or a note when it is for you to judge.
+2. **A full verification** of the current content passes, with no new failures.
+3. **An independent review** against the Spec approves it.
+4. **A clean delivery**: Specrails commits the work, pushes the branch and opens a draft pull request.
 
-The delivery card shows one main button for the next step and **Review**, which opens the review packet. The rest is under **More actions**.
+## Proof of each criterion
 
-| Action | What it does |
-| --- | --- |
-| **Create PR** | Pushes the branch and opens a draft pull request |
-| **Publish** | Opens the draft pull request for your team's review |
-| **Integrate locally** | Merges the result into your integration branch on this computer. No GitHub needed; you confirm first |
-| **Checkout** | Puts the branch in your project folder so you can try it |
-| **Discard** | Closes the delivery and returns its specs to the backlog. You confirm first |
+For each criterion the agent records how it is shown:
 
-Specrails never merges a pull request: you or your reviewers do it in GitHub.
+- **A test**: the command that runs it. It must pass when recorded, and again on the final content.
+- **Evidence**: a command whose output shows it, or a capture. Specrails keeps the output outside your repository.
+- **A note**, for a criterion for you to judge: where to look and what you should see. The delivery lists it for you.
 
-A run normally opens a new pull request. To add its work to one that is already open, choose **New PR** on the rail before you launch and pick the pull request, or type its number. The run works on that branch and pushes to it. Pull requests from forks cannot be used.
+Which test proves which criterion is kept in the Spec, not in your code: your tests carry no Specrails names.
 
-## Read the review packet
+## Verification
 
-**Overview** holds the verdict, the decision buttons and these sections, when they apply:
+Verification runs the project's checks, plus each criterion's proof, on the content as it is. Each failure comes classified, so you can tell what the change broke from what was already broken:
 
-- **What to look at**: the AI reviewer's short list of risks, code no test covers and checks only a person can do. Start here.
-- **Merge preview**: whether the change still merges cleanly.
-- **Needs human eyes**: project rules no automatic check can verify.
-- **Requirements demonstrated**: how many of the spec's requirements a passing test proves.
-- **Derivation**: for a change built in [Intent](6-intent-mode.md), how much of it the spec explains.
-- **Worth a look before you accept**: warnings, such as dependencies that did not install, a low reviewer score, code without tests or **Not verified locally**.
-- **What you asked for**, **What was done**, **What the agent did** and **How it was checked**. The last one keeps apart what Specrails measured, what the AI reported and what the reviewer scored.
+| Class | What it means | Holds the delivery? |
+| --- | --- | --- |
+| A failure of this change | The change broke it | Yes |
+| Already failing before | It fails the same on the starting code | No; it is reported |
+| Passed on a second try | It failed, then passed when run again | No; it is reported |
+| Could not start on this machine | Something is missing on this computer | Yes; the agent fixes the machine |
 
-Read **Not a clean delivery** with care: the change passed, but on weaker evidence. A check may have failed and then passed when it ran again, a check may have been dropped by your decision, or the change may have been integrated without verifying it again.
+Content that has not changed since the last verification is not verified again: the last result stands. **Last verification** in the Spec panel says whether it still describes the content as it is now.
 
-**Changes** shows every changed file, in **Unified** or **Split** layout, with the reviewer's notes under the lines they are about. Select lines and choose **Ask agent for a change** to save the note on the spec for its next run. The **Open in** button opens the file in the editor chosen in **Settings ▸ Code**. Use `j` / `k` to move between files, `n` / `p` between notes and `v` to mark a file as viewed.
+The project's checks are the commands in **Project settings ▸ Verification commands**. With none set, Specrails uses the checks it finds in the repository, and otherwise the ones the agent proposes; the delivery says so. See [your project's checks and rules](../settings/7-existing-projects.md).
 
-To have something changed now, choose **Ask for changes** on the Overview and describe it. The agent continues on the same branch and updates this delivery. **Throw this away** discards it.
+## Review
 
-## When the base branch has moved
+The review happens only on content that passes its checks. Another agent, which cannot change anything, reads the Spec with its amendments and decisions, the diff, the verification and the proof of each criterion. It uses the model the project chooses for reviews; by default, the provider and model of the conversation that builds the Spec.
 
-Specrails checks each delivery against its base branch as it is now, without touching your folder. It tells you when the change conflicts with the base, when it collides with another rail's delivery and how many commits the base has moved. This needs Git 2.38 or later.
+It answers with findings (`R1`, `R2`…), each tied to a criterion, a constraint, something nobody asked for or a defect, and each marked **Blocks** or **Note**. It also checks that each proof really shows its criterion, that no amendment lowers what was asked, and what the change touched outside the Spec, such as existing tests it changed or removed.
 
-- **Conflicts.** If the packet offers **Resolve and verify**, an agent resolves the conflict in the delivery's own copy and runs the checks again. The original delivery stays available, and you still decide whether to integrate.
-- **The base changed the same files.** **Integrate locally** stops and says the combined result was never verified. Choose **Update and verify** to bring the delivery up to date and check it again, or **Integrate anyway**.
+There is one full review, then up to two review rounds that look only at what changed and at the earlier findings. Notes never hold the delivery back; they go into the pull request. If the reviews run out and a finding still blocks:
 
-## Integrate locally with uncommitted changes
+- **Live**, you choose: **Deliver with the findings in sight**, or go on working with the agent.
+- **Alone**, the rail delivers the draft with the findings listed at the top.
 
-You do not need a clean folder. Changes that do not touch the delivered files stay where they are. Overlapping changes are saved in a Git stash and put back afterwards. If putting them back conflicts, the integration stays, the stash is kept and the card offers **Restore my changes**.
+## Delivery
 
-## Keep the pull request green {#pr-ci}
+Delivering commits only the work (none of Specrails' own files), pushes the Spec's branch and opens a draft pull request in each repository. Specrails writes the description from the Spec: each criterion with its proof, decisions, amendments, repairs outside the Spec, what was already failing, what passed only on a second try and what is left for you to look at.
 
-After you create a pull request from a mission, the conversation offers to watch and fix its CI. Choose **Start**, or use **Fix CI / conflicts** on the delivery later. The **Fix PR CI** loop waits for the checks, fixes the failing ones, resolves conflicts with the base branch, verifies on your computer and pushes to the same pull request until the checks pass.
+- A repository with no remote is delivered on its local branch, and the Spec says which.
+- Delivering again after more work adds commits to the same pull request. History is never rewritten.
+- Work done after a live delivery shows **Deliver again** on the Spec. Each delivery opens one more review round that looks at what was put right, so a fixed finding closes instead of going out as open.
+- After a delivery built alone, the rail watches the pull request's checks and fixes them, or a conflict with the base branch, within the same limit. When the checks pass, the rail is over.
 
-It never force-pushes, weakens a check, publishes, merges or closes the pull request. If it cannot finish, it stops and says why.
+## Merging {#merging}
 
-## When a run asks you something {#run-questions}
+Once it is delivered, the Spec panel says whether GitHub lets its pull request in now, and offers **Merge**. The agent never merges: you do, from here or on GitHub.
 
-A run may stop to ask you instead of guessing, in the mission, the inbox, the rail and the run window. It costs nothing while it waits. The usual questions:
+- **Merge** is on only when every pull request of the Spec can be merged: its checks pass, it merges cleanly and the repository asks for nothing more.
+- After you confirm, Specrails merges exactly the commit whose checks passed (if anything was pushed since, GitHub refuses), takes a draft out of draft first, and uses a merge commit where the repository allows one. The branch is kept or deleted as the repository says. The Spec closes at once.
+- While it cannot be merged yet, the row says why and reads GitHub again every half minute.
+- What its agent can put right, the button asks it to, in the Spec's own mission: **Resolve conflicts** (the base branch moved on), **Fix the checks** (a check fails) or **Bring up to date** (the repository asks for it before merging). The agent brings the base branch in with a merge, never a rebase, puts it right and delivers again to the same pull request; pressing the button is your yes to that delivery. Until the pull request moves, the row says the agent is at it.
+- An approval the repository wants, or another of its rules, is for a person: the row says so, with no button.
 
-- **A check keeps failing**, or passes only sometimes: try another correction, run the checks again or stop.
-- **The reviewer still has objections** after the automatic corrections: allow one more round or stop.
-- **The change does something nobody asked for** (Intent): keep it as a requirement, revert it or go back to Intent.
-- **A check cannot run on this computer**: fix the computer and run it again, or leave that check out. Leaving it out makes the delivery count as weaker evidence.
-
-Pick an option or write your own answer.
-
-## Several repositories
-
-Each repository has its own delivery and its own pull request, and you decide on each one. If one depends on another, deliver in order: going first is refused with **Merge the pull requests it depends on first**. You can still force it with **Ship it anyway**.
-
-## If a delivery is blocked
-
-Read the reason on the card, solve it and use the button it offers, such as **Retry**. Do not delete the run's worktree to make the card disappear: it may hold the only copy of the work.
+A pull request merged on GitHub closes its Spec too, a few minutes later. **Take the delivery back** closes the pull request; the work stays and the Spec waits, stopped, to be taken up again.

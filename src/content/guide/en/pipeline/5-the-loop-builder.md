@@ -1,55 +1,35 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Build a reusable custom loop {#loop-builder}
+# Chains
 
-A loop is the process a rail follows: a set of connected steps that repeats until the work is done. **Loops** holds the ones that come with the app, the ones you make and a gallery of templates. They are shared by all your projects.
+A chain is several saved Specs, in order, launched at once. They are built one after another on one branch and end in one pull request, with a section for each Spec.
 
-## Start from one that exists
+## Make a chain
 
-- **Built-in.** **Implement** and **Fix PR CI** come with the app, plus **Test in Mobile Device** with the mobile testing plugin. You can edit them: after you publish, your version is used everywhere. **Restore original** goes back to the one that came with the app, and **Duplicate** makes a separate copy. They cannot be deleted.
-- **Templates.** Click **Use template** to get a copy, adjust it and publish it. For example, **Freestyle** hands the spec to the model with full freedom, **SDD Quick (OpenSpec)** follows a short spec-first process, and **Drift sweep** compares your specs with the code without changing anything. Templates marked **Needs spec** run on a rail; **Standalone** ones run from **Loops**.
-- **From scratch.** Click **New loop**.
+- **From a plan.** In a mission, the agent can present several Intents in order. Once they are all saved, the plan is ready to launch as a chain.
+- **By hand.** On a saved Spec, choose **Add to a chain…**, then pick a **Chain** or a **New chain** with its name.
 
-## Build it
+Chains show above the [rails](1-rails-and-jobs.md#rails-list), each as a card: its Specs in order, how many are finished and where it stands (**Ready to launch**, **Working**, **Waiting for its checks**, **A Spec stopped**, **Held** or **Done**). Each Spec shows its place, such as **2/3**, and the one waiting says **Waits for #12**. A Spec on a rail shows in its row what the rails list shows (how its rail stands, the supervisor's last line, time and spend), and is not listed again below.
 
-Drag steps from the list on the left and connect them. Select a step to configure it. The main kinds are:
+On the card you can **Rename** it, **Move up** or **Move down** a Spec, **Take out of the chain** a Spec, or **Dissolve** the chain: its Specs stay as they are, each on its own.
 
-- **AI**: a prompt or an agent role that does the work.
-- **Verify** and **Shell**: run your checks or a command.
-- **Decision** and **Condition**: choose where to go next. This is how a loop repeats.
-- **Approval** and **Question**: wait for you.
-- **End**: finishes as success or failure.
+## Launch it
 
-The path the arrows draw is the order of the steps. **Arrange** tidies the canvas. A panel lists the problems to fix, and **Preview** shows what each step will send without running anything.
+**Launch…** opens one sheet with who builds its Specs and the rules for every Spec that has not started yet. **Who builds its Specs** starts from the agent of the mission that planned the chain (its provider, model and effort), or the project's for a chain made by hand; change it as you would a mission's. There is no limit for the whole chain: each Spec has its own. Then:
 
-A good loop checks its own work: after each change, run a check, and if it fails send the failure back to be fixed. Give each role only the access it needs.
+- Each Spec is built alone by a new agent that receives only that Spec, in its own conversation.
+- The next one starts when the one before it is delivered and its checks pass (or it has none). It does not wait for you to merge.
+- All of them share the same checkout and branch, so nothing is reinstalled between them. Anything a Spec left uncommitted is set aside on a branch of its own before the next one starts.
+- Each Spec passes its own gate: its proofs, a verification of everything, and a review of what it changed.
 
-## Agents, models and effort
+A chain keeps its order. Starting its first Spec by itself, live or on a rail, sets the chain going too: the next Specs follow on the same branch. A later Spec says which one it comes after instead of offering to start, and once the chain runs it starts each Spec itself.
 
-Select an agent step to choose its provider, model and reasoning effort, or leave them empty to use those of the mission or rail. Steps with the same role in a loop share these settings.
+## When something gets in the way
 
-## Set limits
+- **A Spec stops**: the ones behind it wait; a chain never skips one. Take it up or relaunch it; once it is delivered, the chain goes on by itself. Discard it and its work is set aside on its own branch; the chain goes on from where it was.
+- **Hold** stops new Specs from starting. The one already at work goes on. **Launch again** resumes the chain.
+- Writing in the conversation of the Spec being built takes it live, as always; the chain waits for it.
 
-Open **Advanced settings ▸ Run limits**, so a loop never runs forever:
+## Merge it
 
-| Limit | What it does |
-| --- | --- |
-| **Max iterations** | How many times it may go round |
-| **Timeout (min)** | How long the whole run may take. 0 means no time limit |
-| **Max cost ($)** | Stops before the next step once the run has cost this much. It may go over by one step |
-
-## Publish and run
-
-A loop is a **Draft** until you press **Publish**. While you edit a published loop, rails keep using the last published version. You cannot change or delete a loop while it is running.
-
-Published loops that need a spec appear in the rail's loop picker. Others start with **Run**, where you choose the project, provider and model, and optionally **Pause and ask at (USD)**, an amount at which the run asks you whether to go on.
-
-In a project with several repositories, choose the repository of each command.
-
-Use **Export** and **Import** to move loops between computers.
-
-## Convert older loops
-
-Loops made with the previous engine may no longer start. If a rail says so, open the loop in **Loops** and choose **Convert to Core**. It saves a draft; review it and publish it. The original can still be exported.
-
-**Core migration check** appears while you have older loops. Press **Check** to see which ones need attention. It changes nothing.
+Once every Spec has finished, the card offers **Merge** for the pull request they share, and so does the panel of each of its Specs: see [merging](../missions/3-review-and-delivery.md#merging). Until then, a delivered Spec of the chain says it is merged with its chain. When the pull request is in, all its Specs close.

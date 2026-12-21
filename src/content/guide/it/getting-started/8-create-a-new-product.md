@@ -1,52 +1,50 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Creare un nuovo prodotto
+# Glossario {#glossary}
 
-Quando hai un’idea ma ancora nessun codice, il Project Builder la trasforma in un piano, in un nuovo repository e in un primo insieme di spec pronte da costruire.
+Vieni da Claude Code o Codex? Specrails mantiene il modo in cui già lavori, una conversazione con un agente sul tuo repository, e ci aggiunge attorno qualche parola. Ognuna corrisponde a qualcosa che conosci.
 
-## Descrivi l’idea
+| Specrails | Nella tua CLI | Cosa aggiunge Specrails |
+| --- | --- | --- |
+| Missione | La tua chat | Conservata per progetto, con la sua cronologia e le Spec che ha definito |
+| Intent | Ciò che dici all’agente prima che cominci | Messo per iscritto come problema, risultato e criteri di accettazione, e controllato prima di essere salvato |
+| Spec | Il prompt che incolleresti | Salvata, con criteri che richiedono ciascuno una prova prima della consegna |
+| Rail | Una sessione che lasci in esecuzione | L’agente costruisce una Spec da solo, entro le sue regole, finché non è consegnata |
+| Catena | Più sessioni una dopo l’altra | Spec costruite in ordine su un solo branch, che finiscono in una sola pull request |
+| Board | Il tuo elenco di issue | Ogni Spec con il suo stato, e i rail che le costruiscono |
 
-1. Scegli **Aggiungi progetto** nella barra laterale, poi **Nuovo progetto**.
-2. Scegli l’IA e scrivi una o due frasi sulla tua app. Se preferisci non decidere, scegli **Sorprendimi**: il Builder propone tutto e tu approvi o cambi.
-3. Rispondi alle brevi domande del Builder.
+## Missione {#mission}
 
-In questa fase il Builder si limita a parlare e pianificare. Funziona con le IA che possono girare in modalità di sola lettura, quindi alcune potrebbero non essere disponibili.
+Una missione è la tua chat: una conversazione con un agente, legata a un progetto, come in Claude Code o Codex. Scegli il provider, il modello e l’effort. L’agente legge il tuo repository e risponde con parole tue. Una missione conserva tutta la sua cronologia, così puoi tornarci. Vedi [la tua prima missione](../missions/1-first-mission.md).
 
-Puoi uscire in qualsiasi momento. Il piano viene salvato: la prossima volta che apri il Builder, riprendilo da **Continua da dove eri rimasto**.
+## Intent {#intent}
 
-## Approva il blueprint
+Un Intent è ciò che vuoi, messo per iscritto prima che qualsiasi cosa venga costruita: il problema, il risultato e i criteri di accettazione, più i vincoli e ciò che è fuori ambito. L’agente lo scrive dalla vostra conversazione; tu accetti ogni criterio e rispondi alle sue domande aperte. Un lettore nuovo controlla che possa essere costruito da qualcuno che non ha mai visto la conversazione. Una volta salvato, diventa una Spec. Vedi [dall’Intent alla Spec](../missions/6-intent-mode.md).
 
-Il pannello **Blueprint** si compila mentre parli: il prodotto, il flusso principale, la piattaforma, lo stack, le milestone e le eventuali ipotesi. In Mission prende il posto del pannello laterale; se non lo vedi, mostra la barra laterale destra con il pulsante nella barra del titolo o con **Option+Cmd+B** (**Ctrl+Alt+B**).
+## Spec {#spec}
 
-Quando tutto è deciso, scegli **Approva e genera le spec**, oppure scrivi cosa vuoi cambiare. Il Builder scrive da 5 a 10 spec per la prima milestone e ne controlla la qualità. Clicca su una spec nel pannello per leggerla per intero.
+Una Spec è un Intent salvato: cosa costruire e perché, mai come. I suoi criteri cambiano solo tramite emendamento. Mentre viene costruita raccoglie decisioni, prove, verifiche e revisioni, e la sua consegna finisce in una pull request. Vedi [le Spec e il Board](../specs/1-specs-and-the-backlog.md).
 
-**Pronto a creare le spec?** mostra cosa manca. Se il controllo trova problemi, scegli **Chiedi al Builder di correggerli**.
+## Rail {#rail}
 
-## Crea il progetto
+Un rail è una Spec costruita da sola: lo stesso agente e la stessa conversazione, senza nessuno presente. Un supervisore fa andare avanti l’agente e lo tiene alle regole della Spec: un limite di tempo e di spesa, i controlli del progetto e poche altre. Puoi lasciare più rail al lavoro durante la notte e guardare la mattina cosa hanno consegnato, nell’app o sul telefono. Scrivi nella sua conversazione e prosegue dal vivo, con te. Vedi [dal vivo o da sola](../pipeline/1-rails-and-jobs.md).
 
-Scegli **Crea le spec**. Finché non confermi il modulo successivo, non viene scritto nulla su disco:
+## Catena {#chain}
 
-- **Nome del progetto** e **Posizione**: una nuova cartella, oppure una vuota.
-- **Provider IA**: quelli che il progetto può usare.
-- **Crea repository GitHub privato**: facoltativo. Compare se la CLI di GitHub è installata e richiede che tu abbia effettuato l’accesso.
+Una catena è un insieme di Spec salvate costruite una dopo l’altra, su un solo branch, che finiscono in una sola pull request. La successiva parte quando quella prima è stata consegnata e i suoi controlli passano. Vedi [le catene](../pipeline/5-the-loop-builder.md).
 
-**Crea progetto** crea la cartella e il suo repository Git, aggiunge il progetto a Specrails e mette le spec nel suo backlog con l’etichetta **M1**.
+## Board {#board}
 
-## Lancia la prima milestone
+Il Board mostra le tue Spec, ognuna con il suo stato, e i rail che le costruiscono. Missione serve per parlare; il Board per vedere tutto insieme. Passa dall’uno all’altra in cima alla barra laterale. Vedi [orientarsi](5-the-dashboard-tour.md).
 
-Scegli **Lancia la Milestone 1**, oppure **Apri il progetto** per dare prima un’occhiata. Per lanciarla più tardi, apri **Blueprint** nella barra laterale destra del progetto, dove puoi anche scegliere l’IA che la esegue.
+## Cosa compare e quando {#interface-level}
 
-Le spec vengono eseguite una alla volta, ciascuna sul proprio rail, nell’ordine delle loro dipendenze. **Quando una spec è completamente costruita, Specrails la unisce da solo nel tuo branch di integrazione locale**, così la successiva si basa su di essa. **Continua automaticamente** decide cosa succede dopo:
+Una nuova installazione parte come una chat: una missione con il tuo repository, come nella tua CLI. Il resto compare quando diventa utile:
 
-- **Attivo**: la spec successiva parte da sola.
-- **Disattivato**: Specrails si ferma dopo ciascuna e aspetta **Avvia il prossimo rail**.
+- **Spec**: appena esiste una Spec o una catena di Spec.
+- **Rail**: appena una Spec viene costruita da sola su un rail.
+- **Board**: con l’uno o l’altro.
 
-Una milestone si mette in pausa se una spec fallisce o non può essere unita. Compare allora nell’[inbox](7-search-inbox-and-live-board.md#inbox) con **Riprendi**. **Annulla catena** smette di lanciare altre spec; ciò che è già in esecuzione continua.
+Aprirne uno una volta lo mantiene. Per vedere subito tutto, scegli **Mostra tutto** in fondo alla barra laterale, oppure **Impostazioni ▸ Aspetto ▸ Interfaccia ▸ Mostra tutto**. Un’installazione già in uso mantiene l’interfaccia completa. I client MCP possono cambiare la stessa impostazione con `specrails_settings` (sezione `interface`).
 
-Per rivedere ogni modifica prima che venga unita, lancia tu stesso le spec dal Board. Vedi [rail e job](../pipeline/1-rails-and-jobs.md).
-
-## Pianifica le prossime milestone
-
-**Blueprint** mostra l’avanzamento di ogni milestone. Per la prossima pianificata, scegli **Genera M2**. Il Builder legge il codice che hai ora e propone le sue spec. Regolale parlando, poi aggiungile al backlog con il pulsante **Commit … specs as M2**.
-
-Funziona solo per i progetti creati con il Builder. Per il codice che hai già, [aggiungi un progetto esistente](4-adding-your-first-project.md).
+Le note «Vieni da Claude Code o Codex?» compaiono una volta ciascuna, la prima volta che incontri un concetto. **Mostra di nuovo i suggerimenti**, nelle stesse impostazioni, le fa tornare.

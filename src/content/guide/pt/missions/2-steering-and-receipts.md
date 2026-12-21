@@ -1,16 +1,18 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Pôr em fila, orientar e perceber as verificações
+# Pôr em fila, orientar e ler os recibos
 
-Pode preparar a mensagem seguinte enquanto um agente trabalha, ou orientá-lo de imediato. Enviar uma mensagem nunca pára o agente.
+Pode preparar a mensagem seguinte enquanto um agente trabalha, ou orientá-lo de imediato. Enviar uma mensagem nunca para o agente.
 
 ## Pôr em fila ou orientar
 
-Enviar durante uma execução põe a mensagem em fila para o turno seguinte. As mensagens pendentes oferecem **Orientar**, eliminar e **Editar**. Com o compositor vazio, **↑**/**↓** também percorre a fila, para poder editar no próprio sítio uma mensagem em fila; eliminar uma mostra **Anular** durante alguns segundos. A edição usa o compositor, para que as referências, os anexos e o rascunho possam ser recuperados. Quando a entrega já está em curso, estas ações ficam desativadas para não alterar uma mensagem que o agente pode já ter recebido.
+Enviar durante um turno põe a mensagem em fila para o turno seguinte. As mensagens pendentes oferecem **Orientar**, eliminar e **Editar**. Com o compositor vazio, **↑**/**↓** também percorre a fila, para poder editar no próprio sítio uma mensagem em fila; eliminar uma mostra **Anular** durante alguns segundos. Quando a entrega já está em curso, estas ações ficam desativadas para não alterar uma mensagem que o agente pode já ter recebido.
 
 Com o Claude e o Codex, o agente recebe uma mensagem orientada enquanto trabalha. Os outros motores recebem-na no próximo ponto seguro ou no início do turno seguinte. Orientar não desfaz o que o agente já fez.
 
-## Ler as confirmações de entrega
+Escrever na conversa de uma Spec que está a ser construída sozinha volta a pô-la em direto: o agente responde-lhe e deixa de continuar por si. Veja [em direto ou sozinho](../pipeline/1-rails-and-jobs.md).
+
+## Ler os recibos de entrega
 
 | Ícone | Significado |
 | --- | --- |
@@ -18,8 +20,12 @@ Com o Claude e o Codex, o agente recebe uma mensagem orientada enquanto trabalha
 | Dois vistos cinzentos | **Entregue ao agente**: a mensagem chegou |
 | Dois vistos verdes | **Lido pelo agente**: o agente confirmou que leu a mensagem |
 
-Passe o cursor sobre a confirmação para ver a explicação. Uma resposta posterior do modelo não prova, por si só, que uma correção foi lida. A **Entrega não confirmada** não é reenviada em silêncio; veja a mensagem antes de decidir o que voltar a enviar.
+Passe o cursor sobre o recibo para ver a explicação. Uma resposta posterior do modelo não prova, por si só, que uma correção foi lida. A **Entrega não confirmada** não é reenviada em silêncio; veja a mensagem antes de decidir o que voltar a enviar.
 
-Use **Parar** quando quiser que o agente deixe de trabalhar.
+## Teclado e comandos
 
-Para limitar o que o agente pode fazer sozinho, mude o seu [nível de permissão](1-first-mission.md#permission-levels).
+**Esc** interrompe o turno em curso: um aviso oferece **Desfazer** por um instante, e um segundo **Esc** para-o de imediato. **⌘↵** (Ctrl+Enter no Windows e no Linux) envia mesmo com um menu aberto, e **⌘K** (Ctrl+K) devolve o cursor ao compositor.
+
+Escreva **/** no início do compositor para ver os comandos: `/model`, `/effort`, `/plan`, `/compact` (ou `/fresh`), `/interrupt`, `/steer`, `/queue`, `/cost` e `/help`. Qualquer outro texto que comece com **/** é enviado ao agente tal como o escreveu. Escreva **@** para mencionar um ficheiro ou uma Spec: `@spec:` e `@file:` restringem a lista, e basta que as letras estejam por ordem (`@agcomp` encontra `AgentComposer.tsx`).
+
+Enquanto o agente trabalha, cada chamada a uma ferramenta aparece como uma linha com a sua duração; selecione-a para ver a entrada e a saída completas. As edições de ficheiros mostram as alterações em linha.

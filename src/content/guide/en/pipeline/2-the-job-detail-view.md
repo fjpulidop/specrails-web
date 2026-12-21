@@ -1,63 +1,47 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Inspect a run before retrying
+# Rules and limits
 
-Open a run from **Jobs**, a rail or a mission to see what it is doing, what it needs from you and why it stopped.
+A Spec built alone is the Spec plus its rules, and nothing more. The agent settles everything else by itself; if going on would mean breaking a rule, it stops and says which one. Only you change the rules: the agent that builds the Spec cannot.
 
-## What the page shows
+## The rules of a rail
 
-The top line shows the status, the time and the current step. Below it are the tabs:
+| Rule | What it means | By default |
+| --- | --- | --- |
+| **Limit** | The most time the agent may work and the most it may spend on this Spec. Time waiting for a usage limit or the network does not count | Four hours of work, no limit on spend |
+| **The machine** | No sudo, no system configuration, no blind downloads, no credentials. It installs tools for the current user only | Strict |
+| **Keep the bar** | It never passes by deleting or disabling tests or lowering a threshold. A wrong test is corrected, and it says so | On |
+| **What only a person has** | Keys, accounts, payments, permissions of others. It stops and says what it needs | It stops |
+| **No progress** | The same failure again and again: first a warning to change approach, then it stops | A warning at the third repeat, a stop at the sixth |
+| **Failure of Specrails** | When Specrails itself fails it retries, then stops. It never works around it | One retry |
 
-- **Failure reasons**, if the run failed. It reads **Continue** if you stopped it.
-- **Execution graph**: the path the run took. Choose a step to see its attempts; **Only the path taken** hides the rest.
-- **Log detail**: each step with its output. The **Steps**, **Story** and **Log** views show more or less of it. Scroll up to read, and use **Resume follow** to go back to the live step.
+The same rules hold live, except that live there is no limit on time or spend unless you set one.
 
-A simple job has one **Log** tab instead of the graph. Next to the tabs, **Details** shows the cost, turns and tokens. The cost is the provider's real figure, so it may appear only at the end.
+## Change them for one Spec
 
-The page of a finished run separates **Implementation**, **Validation**, **Archive** and **Delivery**. A run can finish without its spec being met, so look at **Validation** and not only at whether the run succeeded.
+Every rule can be changed for one Spec: in the **Launch on a rail** dialog, with **Relaunch with more margin…**, or with **Change its rules**. Some examples:
 
-## Guide a run
+- **Limit**: more, less, or none.
+- **The machine**: **Allowed for this Spec only**, one line per install or access it needs. Allow something specific rather than relaxing the whole rule: it is your computer and nobody is watching.
+- **Keep the bar**: off, for a Spec that removes a feature and its tests.
+- **What only a person has**: **Handed over in advance**, one line per thing it will need and where to find it.
+- **No progress**: change **Warn at** and **Stop at**, or turn it off.
+- **Failure of Specrails**: more **Retries**.
 
-- **Pause** stops after the current step; **Resume** continues the same run. Some runs cannot pause.
-- **Stop run** ends it. The work is kept and you can continue it later.
-- If the run accepts instructions, write one under the log. The agent reads it at its next turn.
+Each change is written in the Spec, marked **changed for this Spec**, and appears in its pull request.
 
-If the run asks you something, the question appears above that box, and also in the inbox and the mission. Choose an option or write your answer. It may be about a [failing check or a change nobody requested](../missions/3-review-and-delivery.md#run-questions).
+## The project's defaults
 
-You choose the reasoning effort before launching, on the mission's launch card or on the rail, when the loop and the engine allow it.
+Every new Spec starts with the project's rules. Change them in **Project settings ▸ Rules ▸ Rules of a rail**, or tick **Also use these rules for the next Specs of this project** when you launch one. **Back to the ones Specrails starts with** restores the defaults.
 
-## When a run fails
+## Spending limits
 
-**Failure reasons** says what happened and where, for example failed tests, a usage limit, a missing tool, a port in use, unfinished tasks or a timeout. If the records do not say, it shows **Unknown cause**. Under it are the ways forward that can work, each with what it does:
+The Spec's limit is only for that Spec. Daily, weekly and monthly [spending limits](../insights/1-analytics-and-cost-tracking.md#daily-budget), for the project and for the whole app, hold above it. While one is used up:
 
-| Action | What it does |
-| --- | --- |
-| **Continue** | Keeps all the work and goes on from the step that failed |
-| **Continue to review** | Sends it to review, with what is left as checks for you to do |
-| **Edit spec and relaunch** | Opens the spec; launch it again after changing it |
-| **Fix the environment** | Shows what your computer needs and the command to run |
-| **Start over** | Runs again from the beginning, without this attempt's work. It is in the **⋯** menu |
+- Rails wait (**Waiting for a spending limit to reset or be raised**) and go on by themselves once it resets or you raise it.
+- Launching a Spec alone is refused.
+- Building live goes on: you are there.
 
-A **port in use** is not a failure of the change: stop the other process and run it again.
+## The guard rails that never change
 
-Under the card, **AI analysis** reads the log and explains the cause, quoting the lines it used. It can suggest choices under **Pick how to go on**; click one, or write your own with **Other instruction…**. It is an AI's opinion, so check the lines it quotes.
-
-If a run stops the same way several times, the page says so. Choose another way forward instead of repeating it.
-
-## Attempts
-
-Each time you continue, the run becomes a new attempt of the same work. The page shows which one you are looking at and lets you open the others; only the latest counts as pending.
-
-When Specrails knows how to fix a failure, it continues once by itself and says so. It never does this for credentials, spend or usage limits, or a run you stopped. Turn it off in **Settings ▸ AI providers ▸ Continue failed runs**.
-
-To repeat part of a loop, choose a finished attempt in the graph and **Repeat from here**.
-
-## Saved runs
-
-Open **Saved runs** on the **Jobs** page to continue a run after the app closed or crashed. If a step was interrupted while changing files, look at its changes first and choose which steps to continue. Completed steps are not repeated.
-
-Runs are kept indefinitely. To delete old ones, open **History retention**, set the days, save, and use **Preview cleanup** before **Delete expired history**. Active runs and pending deliveries are never deleted. The job log and costs always stay.
-
-## Compare and report
-
-In **Jobs**, **Compare 2 jobs** shows two runs side by side. To report a problem, see [diagnostics](../settings/3-pipeline-telemetry-and-diagnostics.md).
+Some things are not rules but how Specrails is made, live or alone: while defining, the agent cannot change anything; it builds only in its own checkout; it cannot save a Spec, change its rules, mark a criterion as met without a proof that passes, or approve its own review; and only Specrails commits, pushes and opens the pull request. See also the [agent safety policy](6-agent-safety-policy.md).

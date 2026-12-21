@@ -1,75 +1,67 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Rivedere e consegnare la modifica
+# Verifica, revisione e consegna
 
-Quando un’esecuzione finisce, il suo lavoro ti aspetta in una consegna. Guarda cosa è cambiato e come è stato controllato, poi decidi cosa farne. Nulla arriva al tuo progetto o a GitHub finché non lo dici tu.
+Una Spec è fatta quando Specrails accetta la sua consegna, non quando lo dice l’agente. La consegna passa per lo stesso cancello, dal vivo o da sola, e si ferma al primo passo che non riesce, dicendo esattamente cosa manca.
 
-## Scegliere cosa succede a una consegna {#pr-decision}
+1. **Ogni criterio ha la sua prova**, oppure una nota quando sta a te giudicarlo.
+2. **Una verifica completa** del contenuto attuale passa, senza nuovi fallimenti.
+3. **Una revisione indipendente** rispetto alla Spec la approva.
+4. **Una consegna pulita**: Specrails fa il commit del lavoro, il push del branch e apre una pull request in bozza.
 
-La scheda della consegna mostra un pulsante principale per il passaggio successivo e **Revisione**, che apre il pacchetto di revisione. Il resto è sotto **Altre azioni**.
+## La prova di ogni criterio
 
-| Azione | Cosa fa |
-| --- | --- |
-| **Crea PR** | Esegue il push del branch e apre una pull request in bozza |
-| **Pubblica** | Apre la pull request in bozza per la revisione del tuo team |
-| **Integra in locale** | Unisce il risultato nel tuo branch di integrazione su questo computer. Non serve GitHub; prima confermi |
-| **Passa al branch** | Mette il branch nella cartella del tuo progetto così puoi provarlo |
-| **Scarta** | Chiude la consegna e riporta le sue spec nel backlog. Prima confermi |
+Per ogni criterio l’agente registra come viene dimostrato:
 
-Specrails non unisce mai una pull request: lo fai tu o i tuoi revisori su GitHub.
+- **Un test**: il comando che lo esegue. Deve passare quando viene registrato, e di nuovo sul contenuto finale.
+- **Una prova**: un comando il cui output lo mostra, oppure una cattura. Specrails conserva l’output fuori dal tuo repository.
+- **Una nota**, per un criterio a tuo giudizio: dove guardare e cosa dovresti vedere. La consegna la elenca per te.
 
-Di solito un’esecuzione apre una nuova pull request. Per aggiungere il suo lavoro a una già aperta, scegli **Nuova PR** sul rail prima di lanciare e seleziona la pull request, oppure digita il suo numero. L’esecuzione lavora su quel branch e vi fa il push. Le pull request da fork non si possono usare.
+Quale test dimostra quale criterio è conservato nella Spec, non nel tuo codice: i tuoi test non portano nomi di Specrails.
 
-## Leggere il pacchetto di revisione
+## Verifica
 
-**Panoramica** contiene il verdetto, i pulsanti di decisione e queste sezioni, quando valgono:
+La verifica esegue i controlli del progetto, più la prova di ogni criterio, sul contenuto così com’è. Ogni fallimento arriva classificato, così puoi distinguere ciò che la modifica ha rotto da ciò che era già rotto:
 
-- **Cosa guardare**: l’elenco breve del revisore IA con rischi, codice che nessun test copre e controlli che solo una persona può fare. Parti da qui.
-- **Anteprima del merge**: se la modifica si unisce ancora senza conflitti.
-- **Serve un occhio umano**: regole del progetto che nessun controllo automatico può verificare.
-- **Requisiti dimostrati**: quanti requisiti della spec sono provati da un test che passa.
-- **Derivazione**: per una modifica costruita in [Intent](6-intent-mode.md), quanta parte è spiegata dalla spec.
-- **Da guardare prima di accettare**: avvisi, come dipendenze non installate, un punteggio basso del revisore, codice senza test o **Non verificato in locale**.
-- **Cosa hai chiesto**, **Cosa è stato fatto**, **Cosa ha fatto l'agente** e **Come è stato verificato**. L’ultimo tiene separato ciò che Specrails ha misurato, ciò che l’IA ha riportato e ciò che il revisore ha valutato.
+| Classe | Cosa significa | Blocca la consegna? |
+| --- | --- | --- |
+| Un fallimento di questa modifica | La modifica l’ha rotto | Sì |
+| Falliva già prima | Fallisce allo stesso modo sul codice di partenza | No; viene segnalato |
+| Passato al secondo tentativo | È fallito, poi è passato rieseguendolo | No; viene segnalato |
+| Non è riuscito a partire su questa macchina | Manca qualcosa su questo computer | Sì; l’agente sistema la macchina |
 
-Leggi con attenzione **Non è una consegna pulita**: la modifica ha superato i controlli, ma su prove più deboli. Un controllo può essere fallito e poi passato alla riesecuzione, un controllo può essere stato escluso per tua decisione, oppure la modifica può essere stata integrata senza verificarla di nuovo.
+Il contenuto che non è cambiato dall’ultima verifica non viene verificato di nuovo: vale l’ultimo risultato. **Ultima verifica** nel pannello della Spec dice se descrive ancora il contenuto così com’è adesso.
 
-**Modifiche** mostra ogni file modificato, in layout **Unificato** o **Affiancato**, con le note del revisore sotto le righe a cui si riferiscono. Seleziona delle righe e scegli **Chiedi una modifica all'agente** per salvare la nota sulla spec per la sua prossima esecuzione. Il pulsante **Apri in** apre il file nell’editor scelto in **Impostazioni ▸ Codice**. Usa `j` / `k` per spostarti tra i file, `n` / `p` tra le note e `v` per segnare un file come visto.
+I controlli del progetto sono i comandi in **Impostazioni progetto ▸ Comandi di verifica**. Se non ce ne sono, Specrails usa i controlli che trova nel repository, e altrimenti quelli che propone l’agente; la consegna lo dice. Vedi [i controlli e le regole del tuo progetto](../settings/7-existing-projects.md).
 
-Per far cambiare qualcosa subito, scegli **Chiedi modifiche** nella Panoramica e descrivilo. L’agente continua sullo stesso branch e aggiorna questa consegna. **Butta via** la scarta.
+## Revisione
 
-## Quando il branch di base si è spostato
+La revisione avviene solo su un contenuto che supera i suoi controlli. Un altro agente, che non può modificare nulla, legge la Spec con i suoi emendamenti e decisioni, il diff, la verifica e la prova di ogni criterio. Usa il modello che il progetto sceglie per le revisioni; per impostazione predefinita, il provider e il modello della conversazione che costruisce la Spec.
 
-Specrails controlla ogni consegna rispetto al suo branch di base com’è adesso, senza toccare la tua cartella. Ti dice quando la modifica è in conflitto con la base, quando collide con la consegna di un altro rail e di quanti commit si è spostata la base. Serve Git 2.38 o successivo.
+Risponde con rilievi (`R1`, `R2`…), ognuno legato a un criterio, a un vincolo, a qualcosa che nessuno ha chiesto o a un difetto, e ognuno segnato come **Blocca** o **Nota**. Controlla anche che ogni prova dimostri davvero il suo criterio, che nessun emendamento abbassi ciò che è stato chiesto, e cosa la modifica ha toccato fuori dalla Spec, per esempio test esistenti che ha modificato o rimosso.
 
-- **Conflitti.** Se il pacchetto offre **Risolvi e verifica**, un agente risolve il conflitto nella copia della consegna ed esegue di nuovo i controlli. La consegna originale resta disponibile, e decidi comunque tu se integrare.
-- **La base ha cambiato gli stessi file.** **Integra in locale** si ferma e dice che il risultato combinato non è mai stato verificato. Scegli **Aggiorna e verifica** per aggiornare la consegna e controllarla di nuovo, oppure **Integra comunque**.
+C’è una revisione completa, poi fino a due giri di revisione che guardano solo ciò che è cambiato e i rilievi precedenti. Le note non bloccano mai la consegna; finiscono nella pull request. Se le revisioni si esauriscono e un rilievo blocca ancora:
 
-## Integrare in locale con modifiche non committate
+- **Dal vivo**, scegli tu: **Consegna con i rilievi in vista**, oppure continua a lavorare con l’agente.
+- **Da sola**, il rail consegna la bozza con i rilievi elencati in cima.
 
-Non serve una cartella pulita. Le modifiche che non toccano i file consegnati restano dove sono. Quelle che si sovrappongono vengono salvate in uno stash Git e rimesse a posto dopo. Se rimetterle crea un conflitto, l’integrazione resta, lo stash viene conservato e la scheda offre **Ripristina le mie modifiche**.
+## Consegna
 
-## Tenere verde la pull request {#pr-ci}
+La consegna fa il commit solo del lavoro (nessuno dei file propri di Specrails), il push del branch della Spec e apre una pull request in bozza in ogni repository. Specrails scrive la descrizione a partire dalla Spec: ogni criterio con la sua prova, decisioni, emendamenti, correzioni fuori dalla Spec, ciò che falliva già, ciò che è passato solo al secondo tentativo e ciò che resta da guardare a te.
 
-Dopo che crei una pull request da una missione, la conversazione offre di seguire e correggere la sua CI. Scegli **Avvia**, oppure usa **Correggi CI / conflitti** sulla consegna più tardi. Il loop **Correggi CI della PR** aspetta i controlli, corregge quelli che falliscono, risolve i conflitti con il branch di base, verifica sul tuo computer ed esegue il push sulla stessa pull request finché i controlli non passano.
+- Un repository senza remoto viene consegnato sul suo branch locale, e la Spec dice quale.
+- Consegnare di nuovo dopo altro lavoro aggiunge commit alla stessa pull request. La cronologia non viene mai riscritta.
+- Se si lavora dopo una consegna dal vivo, la Spec mostra **Consegna di nuovo**. Ogni consegna apre un altro giro di review che guarda ciò che è stato corretto, così un rilievo risolto si chiude invece di uscire aperto.
+- Dopo una consegna costruita da sola, il rail sorveglia i controlli della pull request e li corregge, o corregge un conflitto con il branch di base, entro lo stesso limite. Quando i controlli passano, il rail è finito.
 
-Non fa mai un push forzato, non indebolisce un controllo, non pubblica, non unisce né chiude la pull request. Se non riesce a finire, si ferma e dice perché.
+## Unione {#merging}
 
-## Quando un’esecuzione ti chiede qualcosa {#run-questions}
+Una volta consegnata, il pannello della Spec dice se GitHub accetta adesso la sua pull request, e offre **Unisci**. L’agente non unisce mai: lo fai tu, da qui o su GitHub.
 
-Un’esecuzione può fermarsi a chiederti qualcosa invece di tirare a indovinare, nella missione, nell’inbox, sul rail e nella finestra dell’esecuzione. Non costa nulla mentre aspetta. Le domande più comuni:
+- **Unisci** è attivo solo quando ogni pull request della Spec si può unire: i suoi controlli passano, si unisce senza conflitti e il repository non chiede nient’altro.
+- Dopo la tua conferma, Specrails unisce esattamente il commit i cui controlli sono passati (se nel frattempo è stato fatto un altro push, GitHub rifiuta), se è una bozza prima la segna come pronta, e usa un commit di merge dove il repository lo consente. Il branch viene mantenuto o eliminato come dice il repository. La Spec si chiude subito.
+- Finché non si può ancora unire, la riga dice perché e rilegge GitHub ogni mezzo minuto.
+- Ciò che il suo agente può sistemare, il pulsante glielo chiede, nella missione stessa della Spec: **Risolvi i conflitti** (il branch di base è andato avanti), **Sistema i controlli** (un controllo fallisce) o **Aggiorna** (il repository lo chiede prima dell’unione). L’agente integra il branch di base con un merge, mai con un rebase, sistema il problema e consegna di nuovo nella stessa pull request; premere il pulsante è il tuo sì a quella consegna. Finché la pull request non cambia, la riga dice che l’agente ci sta lavorando.
+- Un’approvazione che il repository richiede, o un’altra delle sue regole, spetta a una persona: la riga lo dice, senza pulsante.
 
-- **Un controllo continua a fallire**, o passa solo a volte: prova un’altra correzione, riesegui i controlli o fermati.
-- **Il revisore ha ancora obiezioni** dopo le correzioni automatiche: consenti un altro giro o fermati.
-- **La modifica fa qualcosa che nessuno ha chiesto** (Intent): tienila come requisito, annullala o torna in Intent.
-- **Un controllo non può essere eseguito su questo computer**: sistema il computer e riesegui, oppure lascia fuori quel controllo. Lasciarlo fuori fa contare la consegna come prova più debole.
-
-Scegli un’opzione o scrivi la tua risposta.
-
-## Più repository
-
-Ogni repository ha la propria consegna e la propria pull request, e decidi su ciascuna. Se una dipende da un’altra, consegna in ordine: andare per prima viene rifiutato con **Prima unisci le pull request da cui dipende**. Puoi comunque forzarlo con **Procedi comunque**.
-
-## Se una consegna è bloccata
-
-Leggi il motivo sulla scheda, risolvilo e usa il pulsante che offre, come **Riprova**. Non eliminare il worktree dell’esecuzione per far sparire la scheda: potrebbe contenere l’unica copia del lavoro.
+Anche una pull request unita su GitHub chiude la sua Spec, qualche minuto dopo. **Ritira la consegna** chiude la pull request; il lavoro resta e la Spec aspetta, ferma, di essere ripresa.

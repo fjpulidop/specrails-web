@@ -1,21 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Einen Anbieter und seine Fähigkeiten wählen {#provider-capabilities}
+# Arbeitskopien und Ports
 
-Jede Rail kann einen anderen KI-Anbieter und ein anderes Modell nutzen. Nicht alle bieten dieselben Optionen, deshalb hängen die Bedienelemente, die du siehst, von deiner Wahl ab.
+Eine Spec wird in einer eigenen Arbeitskopie gebaut: ein Git-Worktree für jedes Repository, das sie ändert, alle auf demselben Branch, außerhalb deines Projektordners. Dein eigener Ordner und Branch bleiben unberührt, sodass mehrere Specs gleichzeitig gebaut werden können.
 
-## Prüfen, ob er verfügbar ist
+## Branches
 
-Installiere den Anbieter, melde dich an und prüfe dann seinen Status unter **Einstellungen ▸ KI-Anbieter**. Ein installierter Anbieter kann trotzdem fehlschlagen, wenn seine Sitzung abgelaufen ist oder sein Kontingent aufgebraucht ist.
+Jede Arbeitskopie startet vom Integrations-Branch des Repositorys (**Projekteinstellungen ▸ Branch**, oder der jedes Repositorys unter **Allgemein**). Wird die Spec erneut gebaut oder neu gestartet, geht es in denselben Arbeitskopien weiter. Eine [Kette](5-the-loop-builder.md) nutzt eine Arbeitskopie und einen Branch für alle ihre Specs.
 
-## Ihn wählen
+Specrails hinterlässt keine eigenen Dateien in der Arbeitskopie, und nur Specrails committet und pusht von dort.
 
-Die Rail zeigt die Engine-Auswahl, wenn das Projekt mehr als einen Anbieter hat. Wähle die Engine, bevor du **Starten** drückst; Modell und Denkaufwand erscheinen, wenn sie zutreffen.
+## Ports {#ports}
 
-Ein Projekt kann auch jeder Rolle, etwa Entwickler oder Prüfer, einen eigenen Anbieter und ein eigenes Modell geben. Ein Loop kann sie für seine eigenen Schritte festlegen, und ein Missionsstart nutzt Anbieter, Modell und Aufwand der Mission, solange du sie auf der Startkarte nicht änderst.
+Zwei gleichzeitig gebaute Specs würden beide nach demselben Port greifen, wenn sie einen Server starten oder End-to-End-Tests ausführen. Deshalb bekommt die Arbeitskopie jeder Spec einen eigenen kleinen Block von Ports: Jeder dort gestartete Prozess erhält `PORT` (sofern er keinen eigenen setzt) sowie `SPECRAILS_RUN_PORT`, `SPECRAILS_RUN_PORT_RANGE_START` und `SPECRAILS_RUN_PORT_RANGE_END`. Lass deinen Dev-Server und deine Testkonfiguration `PORT` lesen, dann kommen sie sich nicht in die Quere. Die Ansicht [Hintergrundprozesse](../insights/4-background-processes.md) zeigt, was jeder bereitstellt.
 
-Ist eine Kombination nicht möglich, startet der Lauf nicht und sagt, warum. Zum Beispiel kann nicht jeder Anbieter in dem Format antworten, das ein Schritt braucht.
+## Wenn eine Spec vorbei ist
 
-## Fair vergleichen
+Wenn eine Spec geschlossen oder verworfen wird, werden die Prozesse gestoppt, die ihr Bau laufen ließ. Einen Tag später werden ihre Arbeitskopien von der Festplatte entfernt. Nichts geht verloren:
 
-Um zwei Anbieter zu vergleichen, nutze dieselbe Spec, denselben Ausgangscode und dieselben Prüfungen. Halte gemeldete Kosten von geschätzten getrennt. Siehe [Agentenprofile](../agents/2-profiles-and-the-balanced-default.md) und [Kosten](../insights/1-analytics-and-cost-tracking.md).
+- Was niemand committet hat, wird vorher auf einem eigenen Branch beiseitegelegt.
+- Der Branch der Spec bleibt.
+- Wird die Spec wiederhergestellt und erneut gebaut, werden die Arbeitskopien dort wieder eingebunden, wo ihre Arbeit war.
+
+Eine Arbeitskopie, die eine andere Spec noch braucht, etwa die einer Kette, die noch nicht vorbei ist, bleibt erhalten.

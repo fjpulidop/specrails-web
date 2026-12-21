@@ -1,28 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Use profiles
+# See what a mission uses
 
-A profile saves which model each agent role uses, so you can choose a set of models per rail. Profiles are optional: without one, every role uses its usual model.
+**Usage**, next to the message box, shows the tokens and cost of the mission, by agent: the main agent and its sub-agents. It warns you when the conversation fills most of the agent's window. When it is nearly full, `/compact` (or **Start fresh with a summary**) begins a new session that knows only a summary of the mission. Your history stays.
 
-## Create your first profile
+## Sub-agents {#sub-agents}
 
-Open the [Agents page](1-meet-the-agents.md) and its **Profiles** tab. With no profiles yet, choose one:
+Some providers split a task among sub-agents that work in parallel. They are on by default, and each one adds to the cost. Turn them off in **Project settings ▸ Sub-agents**, or choose there, under **Run sub-agents with**, another provider and model for them.
 
-- **Migrate from current agents** creates a profile called `default` with the three roles and your provider's default model. Start here.
-- **Blank profile** starts empty.
+Desktop detects installed CLIs such as Claude Code and Codex. Each task has its own options. For sub-agents, use the mission provider or choose Claude or Codex in project settings. The list shows detected providers and keeps your saved selection.
 
-Profiles work with Claude. Codex and local engines don't use them.
+## Connectors
 
-## Use it on a rail
+Missions can use the connectors and MCP servers you set up in Claude or Codex. They start on, and some add thousands of tokens to every request. **Settings ▸ AI providers ▸ Connectors in missions** lists them: switch off the ones you don't need. **Measure sizes** estimates how much each one adds.
 
-Once a project has a profile, a profile selector appears on its rails when they run Implement with Claude. Choose a profile, or **No profile**; the rail remembers it.
-
-The choice is fixed when you launch. Editing or deleting a profile later does not change a run that already started.
-
-If you choose none, Specrails uses the profile called `default` when there is one.
-
-## Compare them
-
-Run similar specs with different profiles, then open the **Usage** tab. It shows each profile's jobs, how many succeeded, how long they took and the tokens they used. A cheaper model that needs more retries may not save anything.
-
-Next: [choose a model per role](3-customizing-models-per-agent.md).
+[Work with several missions](4-custom-agents-catalog.md)

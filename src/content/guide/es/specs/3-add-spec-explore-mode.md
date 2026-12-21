@@ -1,43 +1,19 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Da forma a una spec en Explore
+# Compruébalo con un lector nuevo
 
-Explore es una conversación con la IA junto a un borrador de la spec. Úsalo cuando necesitas investigar o decidir algo antes de construir.
+Antes de guardarlo, Specrails da el Intent a un lector nuevo: otro modelo que no ha visto tu conversación, tal como lo recibiría un agente que lo construyera solo. El lector señala los criterios vagos, las partes del resultado que ningún criterio cubre y todo lo que tendría que adivinar. Puede sugerir dividir un Intent que contiene dos resultados independientes.
 
-## Empieza la conversación
+Cada señal aparece junto a lo que afecta. **Usar la sugerencia**, **Añadir como criterio**, reescríbelo tú, o elige **Así está bien**. Una señal que hace una pregunta tiene su propio hueco para responder: escribe tu respuesta o elige **Déjaselo al agente**. En los dos casos pasa a ser una de las preguntas abiertas. El agente de la conversación ve las mismas señales y puede ayudar a resolverlas. **Comprobar con un lector nuevo** lo lee de nuevo; después de la primera lectura, solo se lee lo que ha cambiado.
 
-1. Pulsa **Nueva spec** y elige **Explore**.
-2. Describe la idea, por vaga que sea. **Desde una web** abre una página web y te deja capturar parte de ella.
-3. Pulsa **Continuar**.
+## Guárdalo
 
-Pide a la IA que mire cómo funcionan las cosas hoy y que compare opciones. Responde a las preguntas que cambian el diseño.
+**Antes de poder guardarlo** enumera lo que falta: un título, un problema, un resultado, al menos un criterio, criterios a la espera de que los aceptes, preguntas ni respondidas ni dejadas al agente, y señales del lector sin resolver. Cuando no falta nada, **Guardar como Spec**.
 
-## Elige cuánto ve la IA {#context-scope}
+Una Spec guardada recibe su número y aparece en el Tablero. Después constrúyela: **Construirla en vivo** o **Lanzar en un rail…**. Consulta [en vivo o solo](../pipeline/1-rails-and-jobs.md). O déjala guardada y constrúyela más tarde.
 
-Antes de continuar, abre la línea **Contexto:** y mueve el control deslizante:
+## Un plan de varias Specs
 
-| Nivel | Qué puede leer la IA |
-| --- | --- |
-| **Mínimo** | Solo tu mensaje. El más rápido y barato |
-| **Ligero** | También tus specs |
-| **Estándar** | También las specs OpenSpec del proyecto |
-| **Amplio** | También el código del proyecto |
-| **Max** | Igual que Amplio, y añade una [Contract Layer](4-drafts-and-contract-layer.md) al guardar |
-| **Desktop** | Igual que Max, más los servidores MCP del proyecto y los que aprobaste |
+Para algo más grande, el agente puede presentar varios Intents en orden: un plan. Una franja sobre el cuadro de mensaje lo muestra (**Plan de N Specs**). Cada Intent se acepta, se lee y se guarda como cualquier otro. Cuando están todos guardados, el plan se puede lanzar como una [cadena](../pipeline/5-the-loop-builder.md).
 
-Cada paso cuesta más; la línea muestra una estimación cuando la hay. **Ajuste fino** activa o desactiva cada opción a mano. Algunos motores no admiten todas.
-
-## Edita el borrador
-
-El borrador de la derecha cambia mientras conversas, y puedes editarlo directamente: título, prioridad, repositorios, etiquetas, descripción, criterios de aceptación y **Fuera de alcance**.
-
-Léelo antes de guardar. Poder leer un repositorio no significa que la spec pueda cambiarlo: solo cuentan los repositorios seleccionados en el borrador.
-
-## Guárdala
-
-- **Crear spec** la añade al backlog, o **Actualizar spec** si estabas editando una existente.
-- **Revisión** muestra primero qué va a cambiar.
-- **Guardar como borrador** conserva la conversación como una spec en borrador. Ábrela más tarde con **Seguir editando**.
-- Minimizar mantiene la conversación a mano sin guardar una spec.
-
-Cuando esté lista, ponla en [un rail](../pipeline/1-rails-and-jobs.md).
+[Del Intent a la Spec](../missions/6-intent-mode.md)

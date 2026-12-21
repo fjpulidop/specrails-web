@@ -2,43 +2,41 @@
 
 # Vedere quanto spendi
 
-Analisi mostra dove va la tua spesa in IA e ti permette di fissare dei limiti.
+Analytics mostra dove va la tua spesa in IA e ti permette di fissarle dei limiti.
 
-## Leggere la pagina Analisi
+## Leggere la pagina Analytics
 
-La pagina **Analisi** di un progetto conta ogni chiamata di IA di quel progetto: rail, loop e job, scrittura delle spec, riepiloghi dei file, analisi degli errori e i turni di missione e di Intent legati al progetto. Le missioni senza un progetto associato sono contate solo nella vista di tutti i progetti. Ogni chiamata appartiene a una di cinque categorie che dicono perché è stata spesa: **Implementazione**, **Missioni**, **Spec**, **Codice** e **Supporto**.
+La pagina **Analytics** di un progetto conta ogni chiamata all’IA in quel progetto: la costruzione delle Spec (l’agente, il lettore nuovo e il revisore), le missioni legate al progetto e le spiegazioni del codice. Le missioni senza progetto vengono contate solo nella vista di tutti i progetti.
 
 Dall’alto in basso trovi:
 
 - **Spesa**: il totale del periodo, confrontato con quello precedente.
 - **Dove sono finiti i soldi** e **Timeline giornaliera**.
 - **Per provider** e **Modelli**.
-- **Budget**.
+- **Limiti di spesa**.
 - **Top spec**: le più costose.
-- **Tutte le invocazioni**: ogni chiamata di IA, una per riga.
-- **Altre ripartizioni**: tempo fino alla decisione, economia dei loop e altri confronti.
+- **Tutte le invocazioni**: ogni chiamata all’IA, una per riga.
 
-Filtra per periodo, categoria e motore in alto. Il menu di esportazione scarica un riepilogo o ogni riga, in CSV o JSON, con gli stessi filtri. Il costo di una spec compare sotto il suo titolo. Per tutti i progetti insieme, scegli **Analisi di tutti i progetti** nella barra del titolo.
+Filtra per periodo, categoria e motore in alto. Il menu di esportazione scarica un riepilogo o tutte le righe, in CSV o JSON, con gli stessi filtri. Quanto ha speso una Spec compare anche nel suo pannello, rispetto al suo limite. Per tutti i progetti insieme, scegli **Analytics di tutti i progetti** nella barra del titolo.
 
-## Confronta cose confrontabili
+Un importo non disponibile non è una chiamata gratuita. Il costo stimato (motori che non lo riportano) è segnalato come tale, e quando tutti i motori sono su un piano in abbonamento il totale è una stima di quanto costerebbe a consumo, non denaro addebitato. Gli abbonamenti dei provider e gli addebiti di strumenti esterni sono separati dai registri di Specrails.
 
-Controlla provider, modello, durata, token e costo dell’esecuzione, dove disponibili. Un importo non disponibile non significa un’esecuzione gratuita. Il costo stimato (per i motori che non lo riportano) è segnato come tale, e quando ogni motore è su un abbonamento il totale è una stima equivalente alle API, non denaro addebitato. Abbonamenti dei provider, limiti dell’account e costi di strumenti esterni sono separati dalla cronologia locale di Specrails.
+## Fissare limiti di spesa {#daily-budget}
 
-Confronta esecuzioni con ambito e criteri di accettazione simili. Includi i nuovi tentativi e il lavoro di revisione: un primo tentativo economico può dare un risultato finale più costoso. Le esecuzioni fallite e interrotte restano fuori dalle medie dei costi ma contano nel totale delle esecuzioni e nel tasso di errori.
+Apri l’**Analytics** di un progetto e vai a **Limiti di spesa**. Fissa limiti **giornalieri, settimanali e mensili** per questo progetto e per l’intera app. Seguono la tua ora locale. Lascia una casella vuota per non avere limite. Si applica il più basso tra il limite del progetto e quello dell’intera app. Anche **Impostazioni ▸ Avanzate** mostra il limite giornaliero dell’intera app.
 
-## Fissare i limiti di spesa {#daily-budget}
+Mentre un limite è esaurito:
 
-Apri **Analisi** di un progetto e vai a **Budget**. Puoi impostare:
+- Le Spec costruite da sole aspettano, e ripartono da sole quando il limite si azzera o lo aumenti.
+- Lanciare una Spec da sola viene rifiutato.
+- Costruire dal vivo continua: ci sei tu a guardare.
 
-- **Limiti giornalieri, settimanali e mensili**, per questo progetto o per l’intera app. Seguono la tua ora locale.
-- **Un limite per esecuzione.** Un’esecuzione si ferma e te lo chiede quando il suo costo raggiunge la cifra.
+Da gestire mostra il limite raggiunto con **Aumenta limite**.
 
-Lascia vuoto un campo per nessun limite. Vale il più basso tra i limiti del progetto e quelli dell’app.
+Ogni Spec ha anche un proprio limite di tempo e di spesa, fissato quando la lanci. Vedi [regole e limiti](../pipeline/2-the-job-detail-view.md).
 
-Quando un limite viene raggiunto, la coda si ferma, i rail non partono e un loop in corso si ferma tra un passaggio e l’altro. L’inbox offre allora **Aumenta limite**. Un loop che aspetta solo il limite giornaliero riprende da solo il giorno dopo.
+**Proiezione a fine mese** ed **E se: calcolarlo con un altro modello** sono stime. Con un piano in abbonamento il pannello mostra turni e limiti del piano invece di dollari.
 
-Il limite per esecuzione viene controllato prima di ogni passaggio di IA, quindi un singolo passaggio molto costoso può comunque superarlo. **Proiezione a fine mese** ed **E se: calcolarlo con un altro modello** sono stime. Con un abbonamento il pannello mostra turni e limiti del piano invece dei dollari.
+## Controllare i limiti del tuo provider
 
-## Controlla i limiti del tuo provider
-
-I limiti del provider sono separati e conta tutto ciò che usi su quell’account, anche fuori da Specrails. La barra di stato e **Impostazioni ▸ Utilizzo abbonamenti** mostrano ogni finestra di utilizzo e quando si azzera. Vedi i [provider di IA](../integrations/1-ai-providers.md).
+I limiti del tuo provider sono separati, e conta tutto ciò che usi su quell’account, anche fuori da Specrails. La barra di stato e **Impostazioni ▸ Utilizzo abbonamenti** mostrano ogni finestra di utilizzo e quando si azzera. Una Spec costruita da sola che ne raggiunge uno si mette in pausa e riprende quando si azzera. Vedi [provider di IA](../integrations/1-ai-providers.md).

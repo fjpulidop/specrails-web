@@ -1,29 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Choisir un modèle par rôle
+# Connecteurs
 
-Planifier un changement est plus difficile que faire une simple modification. Un profil vous permet de donner à chaque rôle d'agent le modèle qu'il mérite.
+Les missions peuvent utiliser les connecteurs et les serveurs MCP que vous avez configurés dans Claude ou Codex. Ils démarrent activés, et certains ajoutent des milliers de tokens à chaque requête. **Paramètres ▸ Fournisseurs d'IA ▸ Connecteurs dans les missions** les liste : désactivez ceux dont vous n'avez pas besoin. **Mesurer les tailles** estime ce que chacun ajoute.
 
-## Changer un modèle
+## Voir ce qu'une mission consomme
 
-1. Ouvrez la [page Agents](1-meet-the-agents.md), puis **Profils**.
-2. Sélectionnez un profil.
-3. Choisissez un modèle pour chaque agent.
-4. Choisissez **Enregistrer**.
+**Consommation**, à côté de la zone de message, montre les tokens et le coût de la mission, par agent : l'agent principal et ses sous-agents. Elle vous prévient quand la conversation remplit la plus grande partie de la fenêtre de contexte de l'agent. Quand elle est presque pleine, `/compact` (ou **Repartir de zéro avec un résumé**) démarre une nouvelle session qui ne connaît qu'un résumé de la mission. Votre historique reste.
 
-La prochaine exécution avec ce profil utilise les nouveaux modèles. Les exécutions déjà lancées gardent les leurs.
+## Sous-agents {#sub-agents}
 
-## Garder deux profils
+Certains fournisseurs répartissent une tâche entre des sous-agents qui travaillent en parallèle. Ils sont activés par défaut, et chacun s'ajoute au coût. Désactivez-les dans **Paramètres du projet ▸ Sous-agents**, ou choisissez-y, sous **Exécuter les sous-agents avec**, un autre fournisseur et un autre modèle pour eux.
 
-Une façon simple de travailler : **Dupliquer** `default` deux fois et ne changer que les modèles :
+Desktop détecte les CLI installés, comme Claude Code et Codex. Les options varient selon la tâche. Pour les sous-agents, utilisez le fournisseur de la mission ou choisissez Claude ou Codex dans les paramètres du projet. La liste affiche les fournisseurs détectés et conserve votre choix enregistré.
 
-- `fast` : des modèles moins chers, pour les changements petits et sans risque.
-- `max` : vos modèles les plus puissants, pour du code peu familier ou de gros changements.
-
-Les noms s'écrivent avec des lettres minuscules, des chiffres et des tirets. Un profil doit conserver les trois rôles ; en cas de problème, **Enregistrer** reste désactivé et indique combien de points corriger.
-
-Gardez un modèle puissant pour le relecteur, même dans `fast` : c'est la dernière vérification avant que le résultat ne vous parvienne.
-
-## Sans profils
-
-Vous pouvez aussi choisir l'[IA et le modèle d'un rail](../pipeline/4-picking-an-engine-per-rail.md). Pour vos propres loops, définissez les agents et leurs modèles dans le [Loop Builder](../pipeline/5-the-loop-builder.md).
+[Travailler avec plusieurs missions](4-custom-agents-catalog.md)

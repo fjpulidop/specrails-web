@@ -1,75 +1,67 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Revisa y entrega el cambio
+# Verificación, revisión y entrega
 
-Cuando una ejecución termina, su trabajo te espera en una entrega. Mira qué cambió y cómo se comprobó, y decide qué pasa con ello. Nada llega a tu proyecto ni a GitHub hasta que tú lo digas.
+Una Spec está terminada cuando Specrails acepta su entrega, no cuando el agente lo dice. Entregar pasa por la misma puerta, en vivo o sola, y se detiene en el primer paso que falla, diciendo exactamente qué falta.
 
-## Elige qué pasa con una entrega {#pr-decision}
+1. **Cada criterio tiene su prueba**, o una nota cuando queda a tu juicio.
+2. **Una verificación completa** del contenido actual pasa, sin fallos nuevos.
+3. **Una revisión independiente** contra la Spec la aprueba.
+4. **Una entrega limpia**: Specrails hace commit del trabajo, sube la rama y abre una pull request en borrador.
 
-La tarjeta de entrega muestra un botón principal para el siguiente paso y **Revisar**, que abre el paquete de revisión. El resto está en **Más acciones**.
+## La prueba de cada criterio
 
-| Acción | Qué hace |
-| --- | --- |
-| **Crear PR** | Hace push de la rama y abre una pull request en borrador |
-| **Publicar** | Abre la pull request en borrador para la revisión de tu equipo |
-| **Integrar en local** | Fusiona el resultado en tu rama de integración en este ordenador. No hace falta GitHub; confirmas antes |
-| **Cambiar a la rama** | Pone la rama en la carpeta de tu proyecto para que la pruebes |
-| **Descartar** | Cierra la entrega y devuelve sus specs al backlog. Confirmas antes |
+Para cada criterio el agente deja registrado cómo se demuestra:
 
-Specrails nunca fusiona una pull request: lo haces tú o tus revisores en GitHub.
+- **Un test**: el comando que lo pasa. Tiene que pasar al registrarlo, y otra vez sobre el contenido final.
+- **Una evidencia**: un comando cuya salida lo muestra, o una captura. Specrails guarda la salida fuera de tu repositorio.
+- **Una nota**, para un criterio que queda a tu juicio: dónde mirar y qué deberías ver. La entrega te la lista.
 
-Una ejecución normalmente abre una pull request nueva. Para añadir su trabajo a una que ya está abierta, elige **PR nueva** en el rail antes de lanzar y elige la pull request, o escribe su número. La ejecución trabaja en esa rama y hace push a ella. No se pueden usar pull requests de forks.
+Qué test demuestra qué criterio se guarda en la Spec, no en tu código: tus tests no llevan nombres de Specrails.
 
-## Lee el paquete de revisión
+## Verificación
 
-**Resumen** contiene el veredicto, los botones de decisión y estas secciones, cuando corresponden:
+La verificación pasa las comprobaciones del proyecto, más la prueba de cada criterio, sobre el contenido tal como está. Cada fallo llega clasificado, para que distingas lo que rompió el cambio de lo que ya estaba roto:
 
-- **Qué mirar**: la lista corta del revisor de IA con riesgos, código que ningún test cubre y comprobaciones que solo puede hacer una persona. Empieza por aquí.
-- **Vista previa de la fusión**: si el cambio todavía se fusiona sin conflictos.
-- **Requiere ojo humano**: reglas del proyecto que ninguna comprobación automática puede verificar.
-- **Requisitos demostrados**: cuántos requisitos de la spec demuestra un test que pasa.
-- **Derivación**: para un cambio construido en [Intent](6-intent-mode.md), cuánto de él explica la spec.
-- **Merece un vistazo antes de aceptar**: avisos, como dependencias que no se instalaron, una puntuación baja del revisor, código sin tests o **Sin verificar en local**.
-- **Lo que pediste**, **Lo que se hizo**, **Qué hizo el agente** y **Cómo se comprobó**. La última separa lo que midió Specrails, lo que informó la IA y lo que puntuó el revisor.
+| Clase | Qué significa | ¿Frena la entrega? |
+| --- | --- | --- |
+| Un fallo de este cambio | Lo rompió el cambio | Sí |
+| Ya fallaba antes | Falla igual sobre el código de partida | No; se informa |
+| Pasó al segundo intento | Falló, y luego pasó al repetirlo | No; se informa |
+| No pudo arrancar en esta máquina | Falta algo en este ordenador | Sí; el agente arregla la máquina |
 
-Lee con cuidado **No es una entrega limpia**: el cambio pasó, pero con evidencias más débiles. Puede que una comprobación fallara y luego pasara al repetirla, que una comprobación se omitiera por decisión tuya, o que el cambio se integrara sin volver a verificarlo.
+El contenido que no ha cambiado desde la última verificación no se vuelve a verificar: el último resultado sigue valiendo. **Última verificación**, en el panel de la Spec, dice si todavía describe el contenido tal como está ahora.
 
-**Cambios** muestra cada archivo cambiado, en disposición **Unificado** o **División**, con las notas del revisor bajo las líneas a las que se refieren. Selecciona líneas y pulsa **Pedir un cambio al agente** para guardar la nota en la spec para su próxima ejecución. El botón **Abrir en** abre el archivo en el editor elegido en **Ajustes ▸ Código**. Usa `j` / `k` para moverte entre archivos, `n` / `p` entre notas y `v` para marcar un archivo como visto.
+Las comprobaciones del proyecto son los comandos de **Ajustes del proyecto ▸ Comandos de verificación**. Si no hay ninguno, Specrails usa las comprobaciones que encuentra en el repositorio y, si no, las que propone el agente; la entrega lo dice. Consulta [las comprobaciones y reglas de tu proyecto](../settings/7-existing-projects.md).
 
-Para que se cambie algo ahora, pulsa **Pedir cambios** en el Resumen y descríbelo. El agente continúa en la misma rama y actualiza esta entrega. **Tirar esto** la descarta.
+## Revisión
 
-## Cuando la rama base se ha movido
+La revisión solo se hace sobre contenido que pasa sus comprobaciones. Otro agente, que no puede cambiar nada, lee la Spec con sus enmiendas y decisiones, el diff, la verificación y la prueba de cada criterio. Usa el modelo que el proyecto elige para las revisiones; por defecto, el proveedor y el modelo de la conversación que construye la Spec.
 
-Specrails comprueba cada entrega con su rama base tal como está ahora, sin tocar tu carpeta. Te avisa cuando el cambio entra en conflicto con la base, cuando choca con la entrega de otro rail y cuántos commits se ha movido la base. Esto necesita Git 2.38 o posterior.
+Responde con hallazgos (`R1`, `R2`…), cada uno ligado a un criterio, a una restricción, a algo que nadie pidió o a un defecto, y cada uno marcado como **Bloquea** o **Nota**. También comprueba que cada prueba demuestra de verdad su criterio, que ninguna enmienda rebaja lo que se pidió, y qué tocó el cambio fuera de la Spec, como tests existentes que cambió o quitó.
 
-- **Conflictos.** Si el paquete ofrece **Resolver y verificar**, un agente resuelve el conflicto en la copia propia de la entrega y vuelve a ejecutar las comprobaciones. La entrega original sigue disponible, y tú decides si integrar.
-- **La base cambió los mismos archivos.** **Integrar en local** se detiene y dice que el resultado combinado nunca se verificó. Pulsa **Actualizar y verificar** para poner la entrega al día y comprobarla de nuevo, o **Integrar igualmente**.
+Hay una revisión completa y después hasta dos rondas de revisión que miran solo lo que cambió y los hallazgos anteriores. Las notas nunca frenan la entrega; van a la pull request. Si las revisiones se agotan y un hallazgo sigue bloqueando:
 
-## Integra en local con cambios sin confirmar
+- **En vivo**, eliges tú: **Entregar con los hallazgos a la vista**, o seguir trabajando con el agente.
+- **Sola**, el rail entrega el borrador con los hallazgos listados al principio.
 
-No necesitas una carpeta limpia. Los cambios que no tocan los archivos entregados se quedan donde están. Los cambios que se solapan se guardan en un stash de Git y se vuelven a poner después. Si al volver a ponerlos hay conflicto, la integración se mantiene, el stash se conserva y la tarjeta ofrece **Restaurar mis cambios**.
+## Entrega
 
-## Mantén la pull request en verde {#pr-ci}
+Entregar hace commit solo del trabajo (ninguno de los archivos propios de Specrails), sube la rama de la Spec y abre una pull request en borrador en cada repositorio. Specrails escribe la descripción a partir de la Spec: cada criterio con su prueba, las decisiones, las enmiendas, los arreglos ajenos a la Spec, lo que ya fallaba, lo que solo pasó al segundo intento y lo que queda para que lo mires tú.
 
-Después de crear una pull request desde una misión, la conversación se ofrece a vigilar y arreglar su CI. Pulsa **Iniciar**, o usa **Arreglar CI / conflictos** en la entrega más tarde. El loop **Arreglar CI del PR** espera a las comprobaciones, arregla las que fallan, resuelve conflictos con la rama base, verifica en tu ordenador y hace push a la misma pull request hasta que las comprobaciones pasan.
+- Un repositorio sin remoto se entrega en su rama local, y la Spec dice en cuál.
+- Volver a entregar después de más trabajo añade commits a la misma pull request. El historial nunca se reescribe.
+- Si se trabaja después de una entrega en vivo, la Spec muestra **Entregar de nuevo**. Cada entrega abre una ronda más de review que mira lo corregido, así un hallazgo arreglado se cierra en vez de salir como abierto.
+- Después de una entrega construida sola, el rail vigila las comprobaciones de la pull request y las arregla, o un conflicto con la rama base, dentro del mismo límite. Cuando las comprobaciones pasan, el rail termina.
 
-Nunca hace push forzado, debilita una comprobación, publica, fusiona ni cierra la pull request. Si no puede terminar, se detiene y dice por qué.
+## Fusionar {#merging}
 
-## Cuando una ejecución te pregunta algo {#run-questions}
+Una vez entregada, el panel de la Spec dice si GitHub deja entrar ya su pull request, y ofrece **Fusionar**. El agente nunca fusiona: lo haces tú, desde aquí o en GitHub.
 
-Una ejecución puede detenerse para preguntarte en lugar de adivinar, en la misión, en Pendientes, en el rail y en la ventana de la ejecución. No cuesta nada mientras espera. Las preguntas habituales:
+- **Fusionar** solo se activa cuando todas las pull requests de la Spec se pueden fusionar: sus comprobaciones pasan, se fusionan limpiamente y el repositorio no pide nada más.
+- Cuando confirmas, Specrails fusiona exactamente el commit cuyas comprobaciones pasaron (si se ha subido algo después, GitHub lo rechaza), antes marca como lista una pull request en borrador y usa un commit de fusión si el repositorio lo permite. La rama se conserva o se borra según diga el repositorio. La Spec se cierra en el momento.
+- Mientras todavía no se puede fusionar, la fila dice por qué y vuelve a consultar GitHub cada medio minuto.
+- Lo que su agente puede arreglar, el botón se lo pide, en la propia misión de la Spec: **Resolver conflictos** (la rama base ha avanzado), **Arreglar comprobaciones** (falla una comprobación) o **Poner al día** (el repositorio lo pide antes de fusionar). El agente trae la rama base con una fusión, nunca con un rebase, lo arregla y vuelve a entregar a la misma pull request; pulsar el botón es tu sí a esa entrega. Hasta que la pull request cambie, la fila dice que el agente está en ello.
+- Una aprobación que pide el repositorio, u otra de sus reglas, le toca a una persona: la fila lo dice, sin botón.
 
-- **Una comprobación sigue fallando**, o pasa solo a veces: prueba otra corrección, vuelve a ejecutar las comprobaciones o detén la ejecución.
-- **El revisor sigue teniendo objeciones** tras las correcciones automáticas: permite una ronda más o detén la ejecución.
-- **El cambio hace algo que nadie pidió** (Intent): consérvalo como requisito, revierte o vuelve a Intent.
-- **Una comprobación no puede ejecutarse en este ordenador**: arregla el ordenador y ejecútala de nuevo, o deja fuera esa comprobación. Dejarla fuera hace que la entrega cuente como evidencia más débil.
-
-Elige una opción o escribe tu propia respuesta.
-
-## Varios repositorios
-
-Cada repositorio tiene su propia entrega y su propia pull request, y decides sobre cada una. Si una depende de otra, entrega en orden: ir primero se rechaza con **Primero mergea los PRs de los que depende**. Aun así puedes forzarlo con **Forzar de todos modos**.
-
-## Si una entrega está bloqueada
-
-Lee el motivo en la tarjeta, resuélvelo y usa el botón que ofrece, como **Reintentar**. No borres el worktree de la ejecución para hacer desaparecer la tarjeta: puede contener la única copia del trabajo.
+Una pull request fusionada en GitHub también cierra su Spec, unos minutos después. **Retirar la entrega** cierra la pull request; el trabajo se queda y la Spec espera, parada, a que la retomen.

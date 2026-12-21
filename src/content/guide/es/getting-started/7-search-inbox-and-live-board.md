@@ -1,34 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Búsqueda, pendientes y tablero en vivo
+# Pendientes {#inbox}
 
-Tres lugares te ayudan a seguir varios proyectos a la vez: la paleta de comandos encuentra cosas y ejecuta acciones, la bandeja **Pendientes** lista lo que espera por ti, y el tablero en vivo muestra todas las ejecuciones en una sola vista.
+El botón **Pendientes** de la barra de título (**Cmd+Shift+I**, **Ctrl+Alt+I** en Windows y Linux) abre **Pendientes**: todo lo que, en cualquier proyecto, espera por ti. Nada de lo que hay ahí avanza hasta que respondes.
 
-## Busca y actúa con ⌘K
+## Qué lista
 
-Pulsa **Cmd+K** (**Ctrl+K** en Windows y Linux). Con el cuadro vacío, **Volver a** lista tus misiones y trabajos más recientes; **Cmd/Ctrl+1** a **6** abre uno directamente. Escribe para buscar misiones, proyectos, specs y trabajos recientes, o empieza con un prefijo para buscar en una sola fuente:
-
-| Prefijo | Busca |
+| Elemento | Qué espera de ti |
 | --- | --- |
-| `#` | Specs del proyecto abierto; `#12` encuentra la spec 12 |
-| `@` | Misiones, por título y contenido de la conversación |
-| `/` | Ajustes de Desktop y del proyecto, abiertos en el bloque correcto |
-| `f:` | Archivos del proyecto abierto |
-| `log:` | Un índice compacto de los logs de trabajos: comandos, nombres de loops, fases y diagnósticos de fallos |
-| `?` | Páginas y encabezados de esta guía |
-| `>` | Acciones: nueva spec, lanzar o mover una spec, abrir su revisión, entregar o pausar un Intent, cambiar de tema o de modo, ejecutar un loop, deshacer y más |
+| **Spec detenido** | Una Spec construida sola se ha parado y dice qué regla la paró. Retómala en vivo, relánzala con más margen o descártala |
+| **Piden cambiar un criterio** | El agente pide añadir, cambiar o retirar un criterio. Acéptalo o recházalo |
+| **Listo: espera tu palabra** | Una Spec construida en vivo pasó todas las comprobaciones y espera tu visto bueno para entregarse |
+| **Hallazgos de la revisión aún lo bloquean** | Las revisiones se agotaron con hallazgos que bloquean. Entrega con los hallazgos a la vista, o sigue trabajando |
+| **Cadena a la espera de un Spec detenido**, **Cadena retenida** | Una [cadena](../pipeline/5-the-loop-builder.md) no puede seguir hasta que actúes |
+| Un límite de gasto alcanzado | Los rails esperan hasta que el límite se renueve o lo subas. Consulta [límites de gasto](../insights/1-analytics-and-cost-tracking.md#daily-budget) |
+| **Falló la sincronización con Jira** | El movimiento de una Spec no pudo llegar a su incidencia de Jira. Consulta [Jira](../integrations/3-jira-integration.md) |
+| **Espera tu respuesta** | Una misión te pregunta algo, o espera a que vuelva su conexión |
 
-La búsqueda ignora mayúsculas y acentos. Las acciones solo aparecen donde funcionan, y cada una muestra su atajo de teclado.
+Los elementos se agrupan por proyecto. Cada fila tiene un botón principal, como **Abrir Spec**, **Abrir cadena**, **Abrir misión**, **Reintentar** o **Subir límite**. **Más acciones** ofrece **Posponer 1 hora**, **Posponer hasta mañana**, **Hecho**, **Marcar como leído** o **Marcar como no leído**, y silenciar el proyecto. Un elemento pospuesto o hecho vuelve solo si cambia su estado.
 
-## Responde a los pendientes {#inbox}
-
-El botón **Pendientes** de la barra de título (**Cmd+Shift+I**, **Ctrl+Alt+I** en Windows y Linux) abre la lista de lo que necesita tu atención: revisiones listas para decidir, preguntas que un agente espera que respondas, ejecuciones fallidas o bloqueadas, ejecuciones pausadas en un límite de gasto, actualizaciones de Jira que no se pudieron sincronizar, hitos en pausa y tarjetas de misión que esperan tu decisión, agrupadas por proyecto.
-
-Cada fila tiene un botón principal, como **Abrir revisión**, **Responder**, **Reanudar**, **Reintentar** o **Subir límite**. **Más acciones** ofrece **Posponer 1 hora**, **Posponer hasta mañana**, **Hecho**, **Marcar como leído** o **Marcar como no leído**, y silenciar el proyecto. Un elemento pospuesto o hecho vuelve solo si cambia su estado.
-
-## Vigila todas las ejecuciones en el tablero en vivo {#live-board}
-
-Abre el **Tablero en vivo** desde la barra de título o con **Cmd+Shift+B** (**Ctrl+Shift+B**). **Por estado** muestra **Requiere atención** (los mismos elementos y el mismo número que en Pendientes), **En curso** y **Terminado hoy**; **Por misión** agrupa las ejecuciones bajo la misión que las lanzó. Cada tarjeta muestra el estado de la ejecución, su paso, el motor, el tiempo transcurrido, el coste cuando se conoce y la misma acción principal que en Pendientes. El coste de una ejecución lleva **~** cuando es una estimación. Filtra por proyecto, tipo o motor. En la app nativa el tablero se abre en una ventana propia, así que puedes dejarlo en una segunda pantalla.
+Los mismos elementos llegan a tu móvil en [Companion](../integrations/4-mobile-companion.md) y a cualquier asistente conectado por [MCP](../integrations/5-mcp-server.md).
 
 ## Elige tus notificaciones {#attention}
 
@@ -36,16 +27,8 @@ Specrails te avisa cuando algo te necesita. Cómo lo hace depende de dónde est�
 
 - **Fuera de la app**: una notificación del sistema.
 - **Dentro de la app, en otro sitio**: un aviso pequeño.
-- **Ya lo estás viendo**: nada. Una ejecución atascada es la excepción: siempre te avisa.
+- **Ya lo estás viendo**: nada.
 
-En **Ajustes ▸ Notificaciones**, **Avisarme** activa o desactiva todo. En **Avisarme de**, elige qué quieres oír:
+En **Ajustes ▸ Notificaciones**, **Avisarme** activa o desactiva todo. En **Avisarme de**, elige de qué quieres enterarte: preguntas y respuestas, revisiones listas (una entrega que te espera), fallos (una Spec que se ha parado), límites de gasto y trabajo terminado mientras estás fuera.
 
-| Categoría | Te avisa cuando |
-| --- | --- |
-| **Preguntas y respuestas** | Un agente espera tu respuesta, o una misión ha respondido |
-| **Revisiones listas** | Una entrega o una pull request espera tu decisión |
-| **Fallos** | Una ejecución falló, quedó bloqueada o dejó de avanzar |
-| **Límites de gasto** | Una ejecución se pausó en un límite de gasto o en el límite de uso del proveedor |
-| **Trabajos terminados** | Un trabajo terminó mientras estabas fuera de la app |
-
-También puedes añadir un sonido, ocultar la **Insignia del Dock** (cuántos elementos pendientes no has visto) o desactivar un proyecto. Los elementos de un proyecto silenciado siguen apareciendo en Pendientes.
+También puedes añadir un sonido, ocultar la **Insignia del Dock** (cuántos elementos de Pendientes no has visto) o desactivar un proyecto. Los elementos de un proyecto silenciado siguen apareciendo en Pendientes.

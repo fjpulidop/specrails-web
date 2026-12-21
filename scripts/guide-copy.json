@@ -1,0 +1,66 @@
+{
+  "es": {
+    "mission": "En cada misión, elige entre los proveedores del selector. El modelo y las opciones de esfuerzo dependen del proveedor.",
+    "agents": "Desktop detecta los CLI instalados, como Claude Code y Codex. Cada tarea tiene sus propias opciones. Para los subagentes puedes usar el proveedor de la misión o elegir Claude o Codex en los ajustes del proyecto. La lista muestra los que Desktop detecta y conserva la selección guardada.",
+    "demo": "La demo usa datos de ejemplo y se abre sin emparejar. Para trabajar con tus proyectos, empareja el móvil con Desktop y mantén Desktop abierto.",
+    "signal": "El emparejamiento por código y la reconexión usan un buzón temporal en specrails.dev para intercambiar datos de conexión. Los archivos del proyecto se transmiten directamente entre los dispositivos.",
+    "context": "Ajusta la ventana de contexto a la capacidad real del servidor. El editor admite desde 4096 tokens y el ajuste para modelos pequeños usa 32768.",
+    "cost": "Desktop pide confirmación si se lanzan varias ejecuciones, si desconoce el coste o si la estimación supera el umbral. Una sola ejecución dentro del límite puede empezar sin aviso. Las acciones irreversibles siempre requieren confirmación."
+  },
+  "en": {
+    "mission": "In each mission, choose from the providers in the selector. The model and effort options depend on the provider.",
+    "agents": "Desktop detects installed CLIs such as Claude Code and Codex. Each task has its own options. For sub-agents, use the mission provider or choose Claude or Codex in project settings. The list shows detected providers and keeps your saved selection.",
+    "demo": "The demo uses sample data and opens without pairing. To work with your projects, pair your phone with Desktop and keep Desktop running.",
+    "signal": "Pairing by code and reconnecting use a temporary mailbox at specrails.dev to exchange connection details. Project files travel directly between devices.",
+    "context": "Match the context window to your server’s capacity. The editor accepts 4096 tokens or more. The small-model preset uses 32768.",
+    "cost": "Desktop asks for confirmation for multiple runs, an unknown cost or an estimate above the threshold. A single run within the limit can start without a prompt. Irreversible actions always require confirmation."
+  },
+  "fr": {
+    "mission": "Dans chaque mission, choisissez un fournisseur dans le sélecteur. Les modèles et les niveaux d’effort dépendent du fournisseur.",
+    "agents": "Desktop détecte les CLI installés, comme Claude Code et Codex. Les options varient selon la tâche. Pour les sous-agents, utilisez le fournisseur de la mission ou choisissez Claude ou Codex dans les paramètres du projet. La liste affiche les fournisseurs détectés et conserve votre choix enregistré.",
+    "demo": "La démo utilise des données fictives et s’ouvre sans jumelage. Pour travailler sur vos projets, jumelez votre téléphone avec Desktop et laissez Desktop ouvert.",
+    "signal": "Le jumelage par code et la reconnexion utilisent une boîte temporaire sur specrails.dev pour échanger les paramètres de connexion. Les fichiers du projet passent directement d’un appareil à l’autre.",
+    "context": "Adaptez la fenêtre de contexte à la capacité du serveur. L’éditeur accepte au moins 4096 jetons et le préréglage pour les petits modèles en utilise 32768.",
+    "cost": "Desktop demande confirmation pour plusieurs exécutions, un coût inconnu ou une estimation supérieure au seuil. Une seule exécution dans la limite peut démarrer sans avertissement. Les actions irréversibles exigent toujours une confirmation."
+  },
+  "de": {
+    "mission": "Wähle für jede Mission einen Anbieter aus der Liste. Modelle und Aufwandstufen hängen vom Anbieter ab.",
+    "agents": "Desktop erkennt installierte CLIs wie Claude Code und Codex. Die Auswahl hängt von der Aufgabe ab. Für Subagenten kannst du den Anbieter der Mission verwenden oder in den Projekteinstellungen Claude oder Codex auswählen. Die Liste zeigt erkannte Anbieter und behält deine gespeicherte Auswahl bei.",
+    "demo": "Die Demo zeigt Beispieldaten und lässt sich ohne Kopplung öffnen. Für deine Projekte musst du dein Smartphone mit Desktop koppeln und Desktop geöffnet lassen.",
+    "signal": "Bei der Kopplung per Code und beim erneuten Verbinden tauschen die Geräte Verbindungsdaten über ein temporäres Postfach auf specrails.dev aus. Projektdateien werden direkt zwischen den Geräten übertragen.",
+    "context": "Passe das Kontextfenster an die Kapazität des Servers an. Der Editor akzeptiert mindestens 4096 Token. Die Voreinstellung für kleine Modelle verwendet 32768.",
+    "cost": "Desktop fragt bei mehreren Läufen, unbekannten Kosten oder einer Schätzung über dem Schwellenwert nach. Ein einzelner Lauf innerhalb des Limits kann ohne Rückfrage starten. Unwiderrufliche Aktionen erfordern immer eine Bestätigung."
+  },
+  "pt": {
+    "mission": "Em cada missão, escolhe um dos fornecedores do seletor. Os modelos e os níveis de esforço dependem do fornecedor.",
+    "agents": "O Desktop deteta os CLI instalados, como Claude Code e Codex. As opções variam consoante a tarefa. Para os subagentes, usa o fornecedor da missão ou escolhe Claude ou Codex nas definições do projeto. A lista mostra os fornecedores detetados e mantém a seleção guardada.",
+    "demo": "A demonstração usa dados de exemplo e abre sem emparelhamento. Para trabalhar nos teus projetos, emparelha o telemóvel com o Desktop e mantém o Desktop aberto.",
+    "signal": "O emparelhamento por código e a religação usam uma caixa temporária em specrails.dev para trocar dados de ligação. Os ficheiros do projeto passam diretamente entre os dispositivos.",
+    "context": "Ajusta a janela de contexto à capacidade do servidor. O editor aceita a partir de 4096 tokens e a predefinição para modelos pequenos usa 32768.",
+    "cost": "O Desktop pede confirmação para várias execuções, quando desconhece o custo ou quando a estimativa ultrapassa o limiar. Uma única execução dentro do limite pode começar sem aviso. As ações irreversíveis exigem sempre confirmação."
+  },
+  "it": {
+    "mission": "In ogni missione scegli un provider dal selettore. I modelli e i livelli di effort dipendono dal provider.",
+    "agents": "Desktop rileva le CLI installate, come Claude Code e Codex. Le opzioni variano in base all’attività. Per i sottoagenti puoi usare il provider della missione o scegliere Claude o Codex nelle impostazioni del progetto. L’elenco mostra i provider rilevati e conserva la selezione salvata.",
+    "demo": "La demo usa dati di esempio e si apre senza abbinamento. Per lavorare sui tuoi progetti, abbina il telefono a Desktop e lascia Desktop aperto.",
+    "signal": "L’abbinamento tramite codice e la riconnessione usano una casella temporanea su specrails.dev per scambiare i dati di connessione. I file del progetto passano direttamente da un dispositivo all’altro.",
+    "context": "Adatta la finestra di contesto alla capacità del server. L’editor accetta almeno 4096 token e la preimpostazione per i modelli piccoli ne usa 32768.",
+    "cost": "Desktop chiede conferma per più esecuzioni, se il costo è sconosciuto o se la stima supera la soglia. Una sola esecuzione entro il limite può iniziare senza avviso. Le azioni irreversibili richiedono sempre conferma."
+  },
+  "zh": {
+    "mission": "在每个任务中，从选择器列出的提供商中选择。可用模型和推理强度取决于提供商。",
+    "agents": "Desktop 会检测已安装的 CLI，例如 Claude Code 和 Codex。不同操作的可选项有所不同。子代理可以沿用任务的提供商，也可以在项目设置中选择 Claude 或 Codex。列表显示检测到的提供商，并保留已保存的选择。",
+    "demo": "演示使用示例数据，无需配对即可打开。要处理自己的项目，请将手机与 Desktop 配对，并保持 Desktop 运行。",
+    "signal": "使用代码配对和重新连接时，设备会通过 specrails.dev 上的临时信箱交换连接信息。项目文件直接在设备之间传输。",
+    "context": "根据服务器的实际容量设置上下文窗口。编辑器允许的最小值为 4096 个 token，小模型预设使用 32768 个 token。",
+    "cost": "如果要运行多次、费用未知或预估费用超过阈值，Desktop 会要求确认。限额内的单次运行可能无需提示即可开始。不可撤销的操作始终需要确认。"
+  },
+  "ja": {
+    "mission": "ミッションごとに一覧からプロバイダーを選びます。選べるモデルと推論の強度はプロバイダーによって異なります。",
+    "agents": "Desktop は Claude Code や Codex など、インストール済みの CLI を検出します。選択肢は作業によって異なります。サブエージェントにはミッションと同じプロバイダーを使うか、プロジェクト設定で Claude または Codex を選べます。一覧には検出されたプロバイダーと保存済みの選択が表示されます。",
+    "demo": "デモはサンプルデータを使うため、ペアリングせずに開けます。自分のプロジェクトで作業するには、スマートフォンを Desktop とペアリングし、Desktop を起動したままにしてください。",
+    "signal": "コードによるペアリングと再接続では、specrails.dev の一時メールボックスを使って接続情報を交換します。プロジェクトのファイルは端末間で直接転送されます。",
+    "context": "コンテキストウィンドウはサーバーの容量に合わせます。エディターの最小値は 4096 トークンで、小型モデル向けの設定では 32768 トークンを使います。",
+    "cost": "複数回実行する場合、費用が不明な場合、見積額がしきい値を超える場合は Desktop が確認を求めます。上限内の単発の実行は確認なしで始まることがあります。取り消せない操作には必ず確認が必要です。"
+  }
+}

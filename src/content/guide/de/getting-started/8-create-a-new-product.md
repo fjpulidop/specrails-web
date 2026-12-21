@@ -1,52 +1,50 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ein neues Produkt erstellen
+# Glossar {#glossary}
 
-Wenn du eine Idee, aber noch keinen Code hast, macht der Project Builder daraus einen Plan, ein neues Repository und einen ersten Satz Specs, die bereit zum Bauen sind.
+Du kommst von Claude Code oder Codex? Specrails behält deine Arbeitsweise bei, ein Gespräch mit einem Agenten über dein Repository, und ergänzt ein paar Begriffe drumherum. Jeder entspricht etwas, das du schon kennst.
 
-## Die Idee beschreiben
+| Specrails | In deiner CLI | Was Specrails ergänzt |
+| --- | --- | --- |
+| Mission | Dein Chat | Pro Projekt gespeichert, mit ihrem Verlauf und den Specs, die sie festgelegt hat |
+| Intent | Was du dem Agenten sagst, bevor er anfängt | Aufgeschrieben als Problem, Ergebnis und Akzeptanzkriterien und geprüft, bevor er gespeichert wird |
+| Spec | Der Prompt, den du einfügen würdest | Gespeichert, mit Kriterien, die vor der Lieferung jeweils einen Nachweis brauchen |
+| Rail | Eine Session, die du laufen lässt | Der Agent baut eine Spec allein, innerhalb ihrer Regeln, bis sie geliefert ist |
+| Kette | Mehrere Sessions nacheinander | Specs, in Reihenfolge auf einem Branch gebaut, die in einem Pull Request enden |
+| Board | Deine Aufgabenliste | Jede Spec mit ihrem Zustand und die Rails, die sie bauen |
 
-1. Wähle in der Seitenleiste **Projekt hinzufügen** und dann **Neues Projekt**.
-2. Wähle die KI und schreibe ein oder zwei Sätze über deine App. Wenn du lieber nichts entscheiden willst, wähle **Überrasch mich**: Der Builder schlägt alles vor, und du bestätigst oder änderst es.
-3. Beantworte die kurzen Fragen des Builders.
+## Mission {#mission}
 
-In dieser Phase redet und plant der Builder nur. Er arbeitet mit KIs, die in einem schreibgeschützten Modus laufen können, deshalb sind manche vielleicht nicht verfügbar.
+Eine Mission ist dein Chat: ein Gespräch mit einem Agenten, an ein Projekt gebunden, wie in Claude Code oder Codex. Du wählst den Anbieter, das Modell und den Aufwand. Der Agent liest dein Repository und antwortet in deinen Worten. Eine Mission behält ihren ganzen Verlauf, du kannst also zu ihr zurückkehren. Siehe [deine erste Mission](../missions/1-first-mission.md).
 
-Du kannst jederzeit aufhören. Dein Plan wird gespeichert: Wenn du den Builder das nächste Mal öffnest, mach unter **Dort weitermachen, wo du aufgehört hast** weiter.
+## Intent {#intent}
 
-## Den Blueprint freigeben
+Ein Intent ist das, was du willst, aufgeschrieben, bevor etwas gebaut wird: das Problem, das Ergebnis und die Akzeptanzkriterien, dazu Rahmenbedingungen und was nicht zum Umfang gehört. Der Agent schreibt ihn aus eurem Gespräch; du nimmst jedes Kriterium an und beantwortest seine offenen Fragen. Ein unvoreingenommener Leser prüft, ob ihn jemand bauen kann, der das Gespräch nie gesehen hat. Gespeichert wird er zu einer Spec. Siehe [vom Intent zur Spec](../missions/6-intent-mode.md).
 
-Das Panel **Blueprint** füllt sich während des Gesprächs: das Produkt, sein Kernablauf, die Plattform, der Stack, die Meilensteine und alle Annahmen. In Mission ersetzt es das Seitenpanel; siehst du es nicht, zeige die rechte Seitenleiste mit der Schaltfläche in der Titelleiste oder mit **Option+Cmd+B** (**Ctrl+Alt+B**).
+## Spec {#spec}
 
-Ist alles entschieden, wähle **Freigeben und Specs erzeugen** oder schreibe, was du ändern willst. Der Builder schreibt 5 bis 10 Specs für den ersten Meilenstein und prüft ihre Qualität. Klicke im Panel auf eine Spec, um sie ganz zu lesen.
+Eine Spec ist ein gespeicherter Intent: was gebaut werden soll und warum, nie wie. Ihre Kriterien ändern sich nur durch eine Kriterienänderung. Während sie gebaut wird, sammelt sie Entscheidungen, Nachweise, Verifizierungen und Reviews, und ihre Lieferung endet in einem Pull Request. Siehe [Specs und das Board](../specs/1-specs-and-the-backlog.md).
 
-**Bereit, die Specs zu erstellen?** zeigt, was noch fehlt. Findet die Prüfung Probleme, wähle **Builder um Korrektur bitten**.
+## Rail {#rail}
 
-## Das Projekt erstellen
+Ein Rail ist eine Spec, die allein gebaut wird: derselbe Agent und dasselbe Gespräch, ohne dass jemand dabei ist. Eine Aufsicht hält den Agenten in Gang und an die Regeln der Spec: ein Limit für Zeit und Ausgaben, die Checks des Projekts und ein paar weitere. Du kannst mehrere Rails über Nacht arbeiten lassen und dir morgens ansehen, was sie geliefert haben, in der App oder auf dem Handy. Schreib in sein Gespräch, und es geht live weiter, mit dir. Siehe [live oder allein](../pipeline/1-rails-and-jobs.md).
 
-Wähle **Specs erstellen**. Bis du das nächste Formular bestätigst, wird nichts auf die Festplatte geschrieben:
+## Kette {#chain}
 
-- **Projektname** und **Speicherort**: ein neuer Ordner oder ein leerer.
-- **KI-Anbieter**: die, die das Projekt nutzen darf.
-- **Privates GitHub-Repository erstellen**: optional. Es erscheint, wenn die GitHub CLI installiert ist, und du musst dort angemeldet sein.
+Eine Kette sind mehrere gespeicherte Specs, die nacheinander auf einem Branch gebaut werden und in einem Pull Request enden. Die nächste beginnt, wenn die vorherige geliefert ist und ihre Checks bestehen. Siehe [Ketten](../pipeline/5-the-loop-builder.md).
 
-**Projekt erstellen** legt den Ordner und sein Git-Repository an, fügt das Projekt zu Specrails hinzu und legt die Specs mit dem Label **M1** in sein Backlog.
+## Board {#board}
 
-## Den ersten Meilenstein starten
+Das Board zeigt deine Specs, jede mit ihrem Zustand, und die Rails, die sie bauen. Mission ist zum Reden da, das Board, um alles auf einmal zu sehen. Du wechselst oben in der Seitenleiste. Siehe [dich zurechtfinden](5-the-dashboard-tour.md).
 
-Wähle **Meilenstein 1 starten** oder **Projekt öffnen**, um zuerst zu schauen. Um ihn später zu starten, öffne **Blueprint** in der rechten Seitenleiste des Projekts; dort wählst du auch die KI, die ihn ausführt.
+## Was wann erscheint {#interface-level}
 
-Die Specs laufen nacheinander, jede auf einer eigenen Rail, in der Reihenfolge ihrer Abhängigkeiten. **Ist eine Spec fertig gebaut, führt Specrails sie von selbst in deinen lokalen Integrationsbranch zusammen**, sodass die nächste darauf aufbaut. **Automatisch fortfahren** entscheidet, was dann passiert:
+Eine neue Installation beginnt als Chat: eine Mission mit deinem Repository, wie in deiner CLI. Der Rest erscheint, sobald er nützlich wird:
 
-- **Ein**: Die nächste Spec startet von allein.
-- **Aus**: Specrails hält nach jeder an und wartet auf **Nächstes Rail starten**.
+- **Specs**: sobald es eine Spec oder eine Kette von Specs gibt.
+- **Rails**: sobald eine Spec allein auf einem Rail gebaut wird.
+- **Das Board**: mit einem der beiden.
 
-Ein Meilenstein pausiert, wenn eine Spec fehlschlägt oder sich nicht zusammenführen lässt. Dann erscheint er in der [Liste Offen](7-search-inbox-and-live-board.md#inbox) mit **Fortsetzen**. **Kette abbrechen** startet keine weiteren Specs; was schon läuft, läuft weiter.
+Einmal geöffnet, bleibt es sichtbar. Um sofort alles zu sehen, wähle **Alles anzeigen** unten in der Seitenleiste oder **Einstellungen ▸ Darstellung ▸ Oberfläche ▸ Alles anzeigen**. Eine Installation, die schon genutzt wurde, behält die vollständige Oberfläche. MCP-Clients ändern dieselbe Einstellung mit `specrails_settings` (Abschnitt `interface`).
 
-Willst du jede Änderung prüfen, bevor sie zusammengeführt wird, starte die Specs stattdessen selbst vom Board. Siehe [Rails und Jobs](../pipeline/1-rails-and-jobs.md).
-
-## Die nächsten Meilensteine planen
-
-**Blueprint** zeigt den Fortschritt jedes Meilensteins. Wähle für den nächsten geplanten **M2 generieren**. Der Builder liest den Code, den du jetzt hast, und schlägt seine Specs vor. Passe sie im Gespräch an und füge sie dann mit der Schaltfläche **… Specs als M2 übernehmen** zum Backlog hinzu.
-
-Das funktioniert nur für Projekte, die mit dem Builder erstellt wurden. Für Code, den du schon hast, [füge ein bestehendes Projekt hinzu](4-adding-your-first-project.md).
+Die Hinweise „Du kommst von Claude Code oder Codex?“ erscheinen je einmal, wenn du einem Begriff zum ersten Mal begegnest. **Tipps wieder anzeigen** in denselben Einstellungen holt sie zurück.

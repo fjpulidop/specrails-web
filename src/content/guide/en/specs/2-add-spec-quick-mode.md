@@ -1,26 +1,22 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Create a spec with Quick or Raw
+# A plan of several Specs
 
-Quick turns a clear request into a spec you can review. Raw saves exactly what you write, without using AI. If you know the problem but not the solution, use [Intent](../missions/6-intent-mode.md), the mode **New spec** opens in.
+For something bigger, the agent can present several Intents in order: a plan. A strip above the message box shows it (**Plan of N Specs**). Each Intent is accepted, read and saved like any other. Once they are all saved, the plan can be launched as a [chain](../pipeline/5-the-loop-builder.md).
 
-## Quick: let the AI write it
+## Accept the criteria
 
-1. Click **New spec** and choose **Quick**.
-2. Say who needs the change, what should happen and how you will check it. Attach mockups or documents, or use **From a website** to capture part of a web page.
-3. In a project with several repositories, choose which ones it changes.
-4. Press **Generate spec**. A message shows the time; **View** opens the spec when it is ready.
+The criteria are yours. The agent proposes their wording, marked **Worded by the agent**; none counts until you **Accept** it (**Accept the N pending** takes them all). You can change, remove or **Add a criterion**.
 
-The **Context:** line shows how much of your project the AI reads before writing. Open it to move the [context slider](3-add-spec-explore-mode.md#context-scope): more context takes longer and costs more, but the spec fits your code better.
+Each criterion has a kind:
 
-Inside it, **Fine-tune** has **Enrich with Contract Layer**, which adds the exact names, data and files the change should use. See [the Contract Layer](4-drafts-and-contract-layer.md).
+- **Can be checked**: a test or some evidence will show it.
+- **For you to judge**: only you can say whether it is met, for example “it looks calm”. It never holds a delivery back; the delivery lists it for you to look at.
 
-Read the result before you launch it. Correct anything the AI assumed.
+## Save it
 
-## Raw: write it yourself
+**Before it can be saved** lists what is missing: a title, a problem, an outcome, at least one criterion, criteria waiting for your acceptance, questions neither answered nor left to the agent, and reader's marks not settled. When nothing is missing, **Save as Spec**.
 
-Choose **Raw**, write or paste the spec, set the title, priority and labels, and press **Create**. No AI runs. You can add an intent later from the spec.
+A saved Spec gets its number and appears on the Board. Then build it: **Build it live** or **Launch on a rail…**. See [live or alone](../pipeline/1-rails-and-jobs.md). Or leave it saved and build it later.
 
-## Saving does not launch anything
-
-The spec goes to the backlog. To build it, put it on [a rail](../pipeline/1-rails-and-jobs.md). If there are decisions left to make, continue in [Explore](3-add-spec-explore-mode.md).
+[From Intent to Spec](../missions/6-intent-mode.md)

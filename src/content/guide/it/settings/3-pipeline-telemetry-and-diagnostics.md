@@ -2,32 +2,22 @@
 
 # Diagnosticare un problema con delle prove {#telemetry}
 
-Una buona segnalazione identifica la versione dell’applicazione, l’operazione coinvolta e l’errore osservabile senza esporre dati del progetto non correlati.
+Una segnalazione utile identifica la versione dell’applicazione, l’operazione interessata e l’errore osservabile senza esporre dati del progetto non pertinenti.
 
-## Annotare lo stato rilevante
+## Raccogliere lo stato rilevante
 
-Annota il tuo sistema operativo, la versione di Specrails, il provider di IA, l’esecuzione o la missione, il passaggio che è fallito e l’errore esatto. Se l’app sembra vuota, controlla prima la barra di stato: potrebbe aver solo perso il suo server locale, e i tuoi dati ci sono ancora.
+Annota il tuo sistema operativo, la versione di Specrails, il provider di IA, la missione o la Spec, il passo che non è riuscito e l’errore esatto. Se l’app sembra vuota, controlla prima la barra di stato: potrebbe aver solo perso il suo server locale, e i tuoi dati sono ancora lì.
 
-Per i problemi di consegna, indica il repository, il branch e l’azione. Conserva le modifiche locali e i worktree finché l’errore non è stato capito. Per i problemi del browser, di’ se hai usato l’app nativa o la versione nel browser.
+Per una Spec, annota il suo numero, il suo stato e cosa dice il suo pannello in **Ultima verifica** e **Cosa ha fatto il supervisore**. Conserva il suo checkout e il suo branch finché l’errore non è stato capito. Per problemi del browser, indica se hai usato l’app nativa o la versione browser.
 
 ## Salvare una segnalazione
 
-**Segnala un problema** salva uno ZIP sul tuo computer; non viene caricato nulla. Aprilo da **Impostazioni ▸ Info**, dal banner dopo l’arresto del server, oppure scrivendo *segnala un problema* nella palette dei comandi. Prima di salvare, la finestra elenca ogni file e ne mostra il contenuto: versioni e sistema operativo, impostazioni dell’app senza segreti, log del server, arresti imprevisti e momenti in cui l’app non rispondeva. Token, chiavi, password e credenziali negli URL vengono oscurati e la tua cartella home compare come `~`, ma leggi comunque i file prima di condividerli: il nome di un progetto o di un file può comunque comparire.
+**Segnala un problema** salva uno ZIP sul tuo computer; non viene caricato nulla. Aprilo da **Impostazioni ▸ Info**, dal banner dopo un arresto del server, oppure scrivendo *segnala un problema* nella palette dei comandi. Prima di salvare, la finestra elenca ogni file e ne mostra il contenuto. Vedi [se il server locale si arresta](9-server-recovery-and-problem-reports.md#report-a-problem).
 
-## Se il server locale si ferma
+## Registro delle azioni degli agenti
 
-Specrails lo riavvia da solo e ti dice perché si è fermato. Vedi [se il server locale si ferma](9-server-recovery-and-problem-reports.md).
+**Impostazioni progetto ▸ Audit degli agenti ▸ Registro delle azioni degli agenti** tiene un log di ciò che gli agenti hanno letto, scritto, eseguito, chiamato tramite MCP o scaricato in questo progetto, comprese tutte le azioni che la [policy di sicurezza degli agenti](../pipeline/6-agent-safety-policy.md) ha bloccato. Scegli per quanti giorni conservarlo. Il contenuto dei file e i valori d’ambiente non vengono mai salvati. Non viene inviato nulla da nessuna parte.
 
 ## Condividere una segnalazione circoscritta
 
-Rimuovi credenziali, token di sessione e sorgenti non correlati da log o schermate. Invia i passaggi per riprodurre il problema e ciò che ti aspettavi tramite l’[issue tracker](https://github.com/fjpulidop/specrails-desktop/issues) del progetto.
-
-## Telemetria della pipeline
-
-La telemetria della pipeline registra in locale tracce, metriche e log dei job di pipeline in coda, nel formato standard OpenTelemetry. È attiva per impostazione predefinita nei progetti senza una scelta salvata; disattivala in **Impostazioni del progetto ▸ Telemetria ▸ Telemetria della pipeline**. Quando un job ha la telemetria, il pulsante **Esporta diagnostica** nella pagina del job scarica uno ZIP con i metadati del job, i segnali, il log e un riepilogo leggibile. Le esecuzioni dei loop e le missioni non vengono registrate. Nulla viene inviato da nessuna parte.
-
-La stessa sezione ha l’**Audit delle azioni degli agenti**: un registro di ciò che gli agenti hanno letto, scritto ed eseguito in questo progetto. Scegli per quanti giorni conservarlo; puoi esportarlo da un job o dalla revisione. Il contenuto dei file e i valori dell’ambiente non vengono mai salvati.
-
-## Prove di completamento
-
-Ogni esecuzione di un loop conserva il proprio risultato, con o senza telemetria. Mostra separatamente se l’esecuzione è terminata, se il lavoro è stato accettato e cosa è stato consegnato. Vedi come [leggere il risultato dell’implementazione](../pipeline/2-the-job-detail-view.md).
+Rimuovi credenziali, token di sessione e codice sorgente non pertinente da log o screenshot. Invia i passi che riproducono il problema, e ciò che ti aspettavi, tramite l’[issue tracker](https://github.com/fjpulidop/specrails-desktop/issues) del progetto.

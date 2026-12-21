@@ -1,29 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Escolher um modelo por papel
+# Conectores
 
-Planear uma alteração é mais difícil do que fazer uma edição simples. Um perfil permite dar a cada papel de agente o modelo que merece.
+As missões podem usar os conectores e os servidores MCP que configurou no Claude ou no Codex. Começam ativos, e alguns acrescentam milhares de tokens a cada pedido. **Definições ▸ Fornecedores de IA ▸ Conectores nas missões** lista-os: desative os que não precisa. **Medir tamanhos** estima quanto acrescenta cada um.
 
-## Alterar um modelo
+## Ver o que uma missão consome
 
-1. Abra a [página Agentes](1-meet-the-agents.md) e depois **Perfis**.
-2. Selecione um perfil.
-3. Escolha um modelo para cada agente.
-4. Escolha **Guardar**.
+**Consumo**, ao lado da caixa de mensagem, mostra os tokens e o custo da missão, por agente: o agente principal e os seus subagentes. Avisa-o quando a conversa ocupa a maior parte da janela do agente. Quando estiver quase cheia, `/compact` (ou **Recomeçar com um resumo**) inicia uma nova sessão que só conhece um resumo da missão. O seu histórico mantém-se.
 
-A execução seguinte com esse perfil usa os novos modelos. As execuções já iniciadas mantêm os seus.
+## Subagentes {#sub-agents}
 
-## Manter dois perfis
+Alguns fornecedores dividem uma tarefa por subagentes que trabalham em paralelo. Estão ativos por predefinição, e cada um aumenta o custo. Desative-os em **Definições do projeto ▸ Subagentes**, ou escolha aí, em **Executar subagentes com**, outro fornecedor e modelo para eles.
 
-Uma forma simples de trabalhar é **Duplicar** o `default` duas vezes e alterar só os modelos:
+O Desktop deteta os CLI instalados, como Claude Code e Codex. As opções variam consoante a tarefa. Para os subagentes, usa o fornecedor da missão ou escolhe Claude ou Codex nas definições do projeto. A lista mostra os fornecedores detetados e mantém a seleção guardada.
 
-- `fast`: modelos mais baratos, para alterações pequenas e seguras.
-- `max`: os seus modelos mais fortes, para código desconhecido ou alterações grandes.
-
-Os nomes usam letras minúsculas, algarismos e hífenes. Um perfil tem de manter os três papéis; se algo estiver errado, **Guardar** fica desativado e indica quantos problemas tem de corrigir.
-
-Mantenha um modelo forte no revisor, mesmo no `fast`: é a última verificação antes de o resultado chegar até si.
-
-## Sem perfis
-
-Também pode escolher a [IA e o modelo de um rail](../pipeline/4-picking-an-engine-per-rail.md). Para os seus próprios loops, defina os agentes e os respetivos modelos no [Loop Builder](../pipeline/5-the-loop-builder.md).
+[Trabalhar com várias missões](4-custom-agents-catalog.md)

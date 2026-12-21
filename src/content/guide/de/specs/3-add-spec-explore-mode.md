@@ -1,43 +1,19 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Eine Spec in Explore formen
+# Mit einem neuen Leser prüfen
 
-Explore ist ein Gespräch mit der KI neben einem Entwurf der Spec. Nutze es, wenn du etwas untersuchen oder entscheiden musst, bevor gebaut wird.
+Bevor er gespeichert wird, gibt Specrails den Intent einem neuen Leser: einem anderen Modell, das dein Gespräch nicht gesehen hat, genau so, wie ihn ein Agent bekäme, der ihn allein baut. Der Leser markiert vage Kriterien, Teile des Ergebnisses, die kein Kriterium abdeckt, und alles, was er raten müsste. Er kann vorschlagen, einen Intent aufzuteilen, der zwei unabhängige Ergebnisse enthält.
 
-## Das Gespräch beginnen
+Jede Markierung steht neben dem, was sie betrifft. Wähle **Vorschlag übernehmen** oder **Als Kriterium hinzufügen**, formuliere es selbst um oder wähle **Passt so**. Eine Markierung, die eine Frage stellt, hat ein eigenes Antwortfeld: Schreib Deine Antwort oder wähle **Überlass es dem Agenten**. In beiden Fällen wird sie zu einer der offenen Fragen. Der Agent im Gespräch sieht dieselben Markierungen und kann helfen, sie zu klären. **Mit neuem Leser prüfen** liest ihn erneut; nach dem ersten Lesen wird nur gelesen, was sich geändert hat.
 
-1. Klicke **Neue Spec** und wähle **Explore**.
-2. Beschreibe die Idee, so grob sie ist. **Von einer Website** öffnet eine Webseite und lässt dich einen Teil davon erfassen.
-3. Drücke **Weiter**.
+## Ihn speichern
 
-Bitte die KI, sich anzusehen, wie die Dinge heute funktionieren, und Optionen zu vergleichen. Beantworte die Fragen, die das Design verändern.
+**Vor dem Speichern noch offen** listet auf, was fehlt: ein Titel, ein Problem, ein Ergebnis, mindestens ein Kriterium, Kriterien, die auf deine Annahme warten, Fragen, die weder beantwortet noch dem Agenten überlassen sind, und nicht geklärte Markierungen des Lesers. Fehlt nichts mehr, wähle **Als Spec speichern**.
 
-## Wählen, wie viel die KI sieht {#context-scope}
+Eine gespeicherte Spec bekommt ihre Nummer und erscheint auf dem Board. Dann bau sie: **Live bauen** oder **Auf einem Rail starten…**. Siehe [live oder allein](../pipeline/1-rails-and-jobs.md). Oder lass sie gespeichert und bau sie später.
 
-Öffne vor dem Weitermachen die Zeile **Kontext:** und bewege den Regler:
+## Ein Plan aus mehreren Specs
 
-| Stufe | Was die KI lesen kann |
-| --- | --- |
-| **Minimal** | Nur deine Nachricht. Am schnellsten und günstigsten |
-| **Leicht** | Auch deine Specs |
-| **Standard** | Auch die OpenSpec-Specs des Projekts |
-| **Umfangreich** | Auch den Code des Projekts |
-| **Max** | Wie Umfangreich, und fügt beim Speichern einen [Contract Layer](4-drafts-and-contract-layer.md) hinzu |
-| **Desktop** | Wie Max, plus die MCP-Server des Projekts und die, die du freigegeben hast |
+Für etwas Größeres kann der Agent mehrere Intents in einer Reihenfolge vorlegen: einen Plan. Ein Streifen über dem Nachrichtenfeld zeigt ihn (**Plan mit N Specs**). Jeder Intent wird wie jeder andere angenommen, gelesen und gespeichert. Sind alle gespeichert, kann der Plan als [Kette](../pipeline/5-the-loop-builder.md) gestartet werden.
 
-Jede Stufe kostet mehr; die Zeile zeigt eine Schätzung, wenn es eine gibt. Die **Feinabstimmung** schaltet jede Option von Hand an oder aus. Manche Engines unterstützen nicht alle.
-
-## Den Entwurf bearbeiten
-
-Der Entwurf rechts ändert sich, während ihr sprecht, und du kannst ihn direkt bearbeiten: Titel, Priorität, Repositorys, Labels, Beschreibung, Abnahmekriterien und **Nicht im Umfang**.
-
-Lies ihn vor dem Speichern. Ein Repository lesen zu können heißt nicht, dass die Spec es ändern darf: Nur die im Entwurf ausgewählten Repositorys zählen.
-
-## Speichern
-
-- **Spec erstellen** fügt sie dem Backlog hinzu, oder **Spec aktualisieren**, wenn du eine bestehende bearbeitet hast.
-- **Review** zeigt zuerst, was sich ändern wird.
-- **Als Entwurf speichern** behält das Gespräch als Entwurfs-Spec. Öffne ihn später mit **Weiter bearbeiten**.
-- Minimieren hält das Gespräch griffbereit, ohne eine Spec zu speichern.
-
-Ist sie bereit, lege sie auf [eine Rail](../pipeline/1-rails-and-jobs.md).
+[Vom Intent zur Spec](../missions/6-intent-mode.md)

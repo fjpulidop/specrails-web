@@ -1,43 +1,19 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Shape a spec in Explore
+# Check with a fresh reader
 
-Explore is a conversation with the AI beside a draft of the spec. Use it when you need to investigate or decide something before building.
+Before it is saved, Specrails gives the Intent to a fresh reader: another model that has not seen your conversation, exactly as an agent building it alone would receive it. The reader marks vague criteria, parts of the outcome no criterion covers, and anything it would have to guess. It may suggest splitting an Intent that holds two independent results.
 
-## Start the conversation
-
-1. Click **New spec** and choose **Explore**.
-2. Describe the idea, however rough. **From a website** opens a web page and lets you capture part of it.
-3. Press **Continue**.
-
-Ask the AI to look at how things work today and to compare options. Answer the questions that change the design.
-
-## Choose how much the AI sees {#context-scope}
-
-Before you continue, open the **Context:** line and move the slider:
-
-| Level | What the AI can read |
-| --- | --- |
-| **Minimal** | Only your message. The fastest and cheapest |
-| **Light** | Also your specs |
-| **Standard** | Also the project's OpenSpec specs |
-| **Rich** | Also the project's code |
-| **Max** | Same as Rich, and adds a [Contract Layer](4-drafts-and-contract-layer.md) when you save |
-| **Desktop** | Same as Max, plus the project's MCP servers and the ones you approved |
-
-Each step costs more; the line shows an estimate when there is one. **Fine-tune** turns each option on or off by hand. Some engines do not support all of them.
-
-## Edit the draft
-
-The draft on the right changes as you talk, and you can edit it directly: title, priority, repositories, labels, description, acceptance criteria and **Out of scope**.
-
-Read it before saving. Being able to read a repository does not mean the spec may change it: only the repositories selected in the draft count.
+Each mark sits next to what it affects. **Use the suggestion**, **Add as a criterion**, rewrite it yourself, or choose **It is fine as it is**. A mark that asks a question has its own answer box: write your answer, or choose **Leave it to the agent**. Either way it becomes one of the open questions. The agent in the conversation sees the same marks and can help settle them. **Check with a fresh reader** reads it again; after the first reading, only what changed is read.
 
 ## Save it
 
-- **Create spec** adds it to the backlog, or **Update spec** if you were editing an existing one.
-- **Review** shows what will change first.
-- **Save as draft** keeps the conversation as a draft spec. Open it later with **Continue editing**.
-- Minimizing keeps the conversation at hand without saving a spec.
+**Before it can be saved** lists what is missing: a title, a problem, an outcome, at least one criterion, criteria waiting for your acceptance, questions neither answered nor left to the agent, and reader's marks not settled. When nothing is missing, **Save as Spec**.
 
-When it is ready, put it on [a rail](../pipeline/1-rails-and-jobs.md).
+A saved Spec gets its number and appears on the Board. Then build it: **Build it live** or **Launch on a rail…**. See [live or alone](../pipeline/1-rails-and-jobs.md). Or leave it saved and build it later.
+
+## A plan of several Specs
+
+For something bigger, the agent can present several Intents in order: a plan. A strip above the message box shows it (**Plan of N Specs**). Each Intent is accepted, read and saved like any other. Once they are all saved, the plan can be launched as a [chain](../pipeline/5-the-loop-builder.md).
+
+[From Intent to Spec](../missions/6-intent-mode.md)

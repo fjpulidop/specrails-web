@@ -1,52 +1,50 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Create a new product
+# Glossary {#glossary}
 
-When you have an idea but no code yet, the Project Builder turns it into a plan, a new repository and a first set of specs ready to build.
+Coming from Claude Code or Codex? Specrails keeps the way you already work, a conversation with an agent about your repository, and adds a few words around it. Each one maps to something you know.
 
-## Describe the idea
+| Specrails | In your CLI | What Specrails adds |
+| --- | --- | --- |
+| Mission | Your chat | Kept per project, with its history and the Specs it defined |
+| Intent | What you tell the agent before it starts | Written down as a problem, an outcome and acceptance criteria, and checked before it is saved |
+| Spec | The prompt you would paste | Saved, with criteria that each need a proof before delivery |
+| Rail | A session you leave running | The agent builds a Spec alone, within its rules, until it is delivered |
+| Chain | Several sessions one after another | Specs built in order on one branch, ending in one pull request |
+| Board | Your issue list | Every Spec with its state, and the rails building them |
 
-1. Choose **Add project** in the sidebar, then **New project**.
-2. Choose the AI and write one or two sentences about your app. If you would rather not decide, choose **Surprise me**: the Builder proposes everything and you approve or change it.
-3. Answer the Builder's short questions.
+## Mission {#mission}
 
-The Builder only talks and plans at this stage. It works with AIs that can run in a read-only mode, so some may not be available.
+A mission is your chat: one conversation with an agent, pinned to a project, as in Claude Code or Codex. You choose the provider, the model and the effort. The agent reads your repository and answers in your words. A mission keeps its whole history, so you can come back to it. See [your first mission](../missions/1-first-mission.md).
 
-You can leave at any time. Your plan is saved: the next time you open the Builder, pick it up under **Continue where you left off**.
+## Intent {#intent}
 
-## Approve the blueprint
+An Intent is what you want, written down before anything is built: the problem, the outcome and the acceptance criteria, plus constraints and what is out of scope. The agent writes it from your conversation; you accept each criterion and answer its open questions. A fresh reader checks it can be built by someone who never saw the conversation. Saved, it becomes a Spec. See [from Intent to Spec](../missions/6-intent-mode.md).
 
-The **Blueprint** panel fills in as you talk: the product, its core flow, the platform, the stack, the milestones and any assumptions. In Mission it takes the place of the side panel; if you don't see it, show the right sidebar with the button in the title bar or **Option+Cmd+B** (**Ctrl+Alt+B**).
+## Spec {#spec}
 
-When everything is decided, choose **Approve & generate specs**, or type what you want to change. The Builder writes 5 to 10 specs for the first milestone and checks their quality. Click a spec in the panel to read it in full.
+A Spec is a saved Intent: what to build and why, never how. Its criteria change only by amendment. While it is built it gathers decisions, proofs, verifications and reviews, and its delivery ends in a pull request. See [Specs and the Board](../specs/1-specs-and-the-backlog.md).
 
-**Ready to create specs?** shows what is missing. If the check finds problems, choose **Ask the Builder to fix these**.
+## Rail {#rail}
 
-## Create the project
+A rail is a Spec being built alone: the same agent and the same conversation, with nobody present. A supervisor keeps the agent going and holds it to the Spec's rules: a time and spend limit, the project's checks and a few more. You can leave several rails working overnight and look at what they delivered in the morning, on the app or on your phone. Write in its conversation and it goes on live, with you. See [live or alone](../pipeline/1-rails-and-jobs.md).
 
-Choose **Create specs**. Until you confirm the next form, nothing is written to disk:
+## Chain {#chain}
 
-- **Project name** and **Location**: a new folder, or an empty one.
-- **AI providers**: those the project may use.
-- **Create private GitHub repository**: optional. It appears when the GitHub CLI is installed, and needs you to be signed in to it.
+A chain is several saved Specs built one after another, on one branch, ending in one pull request. The next one starts when the one before it is delivered and its checks pass. See [chains](../pipeline/5-the-loop-builder.md).
 
-**Create project** makes the folder and its Git repository, adds the project to Specrails and puts the specs in its backlog with the label **M1**.
+## Board {#board}
 
-## Launch the first milestone
+The Board shows your Specs, each with its state, and the rails building them. Mission is for talking; the Board is for seeing everything at once. Switch between them at the top of the sidebar. See [find your way around](5-the-dashboard-tour.md).
 
-Choose **Launch Milestone 1**, or **Open the project** to look first. To launch it later, open **Blueprint** in the project's right sidebar, where you can also choose the AI that runs it.
+## What appears when {#interface-level}
 
-The specs run one at a time, each on its own rail, in the order they depend on each other. **When a spec is fully built, Specrails merges it into your local integration branch by itself**, so the next one builds on it. **Continue automatically** decides what happens then:
+A new install starts as a chat: a mission with your repository, as in your CLI. The rest appears when it becomes useful:
 
-- **On**: the next spec starts on its own.
-- **Off**: Specrails stops after each one and waits for **Launch next rail**.
+- **Specs**: once a Spec or a chain of Specs exists.
+- **Rails**: once a Spec is built alone on a rail.
+- **The Board**: with either of them.
 
-A milestone pauses if a spec fails or cannot be merged. It then appears in the [inbox](7-search-inbox-and-live-board.md#inbox) with **Resume**. **Cancel chain** stops launching more specs; what is already running continues.
+Opening any of them once keeps it. To see everything now, choose **Show everything** at the bottom of the sidebar, or **Settings ▸ Appearance ▸ Interface ▸ Show everything**. An install that was already in use keeps the full interface. MCP clients can change the same setting with `specrails_settings` (section `interface`).
 
-To review every change before it is merged, launch the specs yourself from the Board instead. See [rails and jobs](../pipeline/1-rails-and-jobs.md).
-
-## Plan the next milestones
-
-**Blueprint** shows each milestone's progress. For the next planned one, choose **Generate M2**. The Builder reads the code you have now and proposes its specs. Adjust them by talking, then add them to the backlog with the **Commit … specs as M2** button.
-
-This works only for projects created with the Builder. For code you already have, [add an existing project](4-adding-your-first-project.md).
+The "Coming from Claude Code or Codex?" notes show once each, the first time you meet a concept. **Show the tips again**, in the same settings, brings them back.

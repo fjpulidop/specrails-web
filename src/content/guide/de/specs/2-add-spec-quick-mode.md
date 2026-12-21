@@ -1,26 +1,22 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Eine Spec mit Quick oder Raw erstellen
+# Ein Plan aus mehreren Specs
 
-Quick macht aus einer klaren Anfrage eine Spec, die du prüfen kannst. Raw speichert genau das, was du schreibst, ohne KI. Kennst du das Problem, aber nicht die Lösung, nutze [Intent](../missions/6-intent-mode.md), den Modus, in dem **Neue Spec** sich öffnet.
+Für etwas Größeres kann der Agent mehrere Intents in einer Reihenfolge vorlegen: einen Plan. Ein Streifen über dem Nachrichtenfeld zeigt ihn (**Plan mit N Specs**). Jeder Intent wird wie jeder andere angenommen, gelesen und gespeichert. Sind alle gespeichert, kann der Plan als [Kette](../pipeline/5-the-loop-builder.md) gestartet werden.
 
-## Quick: die KI schreibt es
+## Die Kriterien annehmen
 
-1. Klicke **Neue Spec** und wähle **Quick**.
-2. Sag, wer die Änderung braucht, was passieren soll und wie du es prüfst. Hänge Mockups oder Dokumente an oder nutze **Von einer Website**, um einen Teil einer Webseite zu erfassen.
-3. Wähle in einem Projekt mit mehreren Repositorys, welche sie ändert.
-4. Drücke **Spec generieren**. Eine Meldung zeigt die Zeit; **Ansehen** öffnet die Spec, wenn sie fertig ist.
+Die Kriterien gehören dir. Der Agent schlägt ihren Wortlaut vor, markiert mit **Vom Agenten formuliert**; keines zählt, bevor du es mit **Annehmen** annimmst (**Alle N offenen annehmen** nimmt alle). Du kannst sie ändern, entfernen oder mit **Kriterium hinzufügen** ergänzen.
 
-Die Zeile **Kontext:** zeigt, wie viel von deinem Projekt die KI liest, bevor sie schreibt. Öffne sie, um den [Kontext-Regler](3-add-spec-explore-mode.md#context-scope) zu bewegen: Mehr Kontext dauert länger und kostet mehr, aber die Spec passt besser zu deinem Code.
+Jedes Kriterium hat eine Art:
 
-Darin hat die **Feinabstimmung** die Option **Mit Contract Layer anreichern**, die die genauen Namen, Daten und Dateien hinzufügt, die die Änderung nutzen soll. Siehe [den Contract Layer](4-drafts-and-contract-layer.md).
+- **Prüfbar**: Ein Test oder ein Nachweis wird es zeigen.
+- **Dein Urteil**: Nur du kannst sagen, ob es erfüllt ist, zum Beispiel „es wirkt ruhig“. Es hält eine Lieferung nie auf; die Lieferung listet es für dich zum Ansehen auf.
 
-Lies das Ergebnis, bevor du es startest. Korrigiere alles, was die KI angenommen hat.
+## Ihn speichern
 
-## Raw: selbst schreiben
+**Vor dem Speichern noch offen** listet auf, was fehlt: ein Titel, ein Problem, ein Ergebnis, mindestens ein Kriterium, Kriterien, die auf deine Annahme warten, Fragen, die weder beantwortet noch dem Agenten überlassen sind, und nicht geklärte Markierungen des Lesers. Fehlt nichts mehr, wähle **Als Spec speichern**.
 
-Wähle **Raw**, schreibe oder füge die Spec ein, lege Titel, Priorität und Labels fest und drücke **Erstellen**. Es läuft keine KI. Einen Intent kannst du später von der Spec aus hinzufügen.
+Eine gespeicherte Spec bekommt ihre Nummer und erscheint auf dem Board. Dann bau sie: **Live bauen** oder **Auf einem Rail starten…**. Siehe [live oder allein](../pipeline/1-rails-and-jobs.md). Oder lass sie gespeichert und bau sie später.
 
-## Speichern startet nichts
-
-Die Spec kommt ins Backlog. Um sie zu bauen, lege sie auf [eine Rail](../pipeline/1-rails-and-jobs.md). Sind noch Entscheidungen offen, mach in [Explore](3-add-spec-explore-mode.md) weiter.
+[Vom Intent zur Spec](../missions/6-intent-mode.md)

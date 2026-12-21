@@ -1,27 +1,39 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Añade agentes personalizados
+# Trabaja con varias misiones
 
-Un agente personalizado es un rol que escribes tú, por ejemplo uno que revise la seguridad o los cambios en la base de datos. Añádelo cuando pidas una y otra vez el mismo trabajo especializado.
+Hablar con el agente es la forma principal de trabajar con Specrails. Esta página explica dónde está el chat, cómo tener varias misiones una junto a otra y qué consume una misión.
 
-## Crea uno
+## Dónde está el chat
 
-Abre la [página Agentes](1-meet-the-agents.md) y luego **Catálogo**. Elige cómo empezar:
+- **En Misión** (donde empiezas), la misión es el chat. Ocupa la ventana, y la barra lateral izquierda enumera tus proyectos y misiones.
+- **En el Tablero**, el agente espera en una burbuja flotante. Haz clic en ella, o pulsa **Cmd+Shift+A** (**Ctrl+Shift+A** en Windows y Linux), para hablar mientras miras el tablero.
 
-- **Plantilla**: una biblioteca de agentes listos para ingeniería, tests, seguridad, producto y más. Pulsa **Abrir en el Studio →** para adaptar uno.
-- **Generar**: describe el agente y Claude te prepara un borrador.
-- **En blanco**: escríbelo desde cero.
+## Mira qué consume una misión
 
-Su nombre debe empezar por `custom-`. Revisa el texto y guárdalo. Después, **Edición IA** te ayuda a mejorarlo.
+**Consumo**, junto al cuadro de mensaje, muestra los tokens y el coste de la misión, por agente: el agente principal y sus sub-agentes. Te avisa cuando la conversación ocupa la mayor parte de la ventana del agente. Cuando está casi llena, `/compact` (o **Empezar de cero con un resumen**) inicia una sesión nueva que solo conoce un resumen de la misión. Tu historial se conserva.
 
-Los tres roles integrados también están en el catálogo, de solo lectura. **Duplica** uno para partir de él.
+## Trabaja en varias misiones a la vez
 
-## Escribe uno bueno
+- **Abre una junto a otra.** Arrastra una misión desde la barra lateral sobre aquella en la que estás. O haz clic derecho sobre ella y elige **Vista dividida**, **Abrir a la derecha** o **Abrir debajo**.
+- **Empieza una nueva a su lado.** Usa la flecha junto a **Nueva misión**: **Abrir a la derecha**, **Abrir debajo** o **Abrir en una ventana nueva**.
+- **Organízalas.** **Dividir y organizar paneles**, en la parte superior de cada misión, mueve, intercambia, maximiza o cierra un panel. Arrastra la línea entre dos paneles para cambiar su tamaño. Cerrar un panel nunca detiene la misión.
 
-Dale una sola tarea concreta. Indica qué debe mirar, qué debe hacer y qué debe responder. Por ejemplo: «Compara un cambio de API con el código que la llama y enumera todas las incompatibilidades».
+## Mantén tus misiones en orden
 
-## Úsalo
+- **Renombrar:** haz doble clic en el nombre en la barra lateral.
+- **Filtrar:** el icono junto a **Proyectos** muestra las misiones **Todas**, **Activas** (trabajando ahora mismo) o **Archivadas**.
+- **Favoritas:** **Añadir a favoritas** mantiene una misión arriba del todo. Tu teléfono muestra [las mismas favoritas](../integrations/4-mobile-companion.md).
+- **Archivar** deja una misión terminada en solo lectura hasta que la recuperas con **Restaurar**. Las misiones eliminadas se quedan en **Eliminados recientemente** durante 30 días.
 
-Añade el agente a un [perfil](2-profiles-and-the-balanced-default.md) y una regla de enrutado que indique qué tareas recibe. El trabajo sin una regla que coincida va al desarrollador. Si ninguna regla apunta a tu agente, Specrails te avisa al guardar.
+Selecciona texto en una misión para volver a usarlo: **Preguntar sobre esto** (una pregunta aparte que no se guarda), **Añadir a la misión** o **Empezar una misión aparte**.
 
-Los agentes personalizados pertenecen al proyecto y se guardan con los datos propios de Specrails, no en tu repositorio. Inclúyelos en tu [copia de seguridad](../settings/4-where-your-data-lives.md).
+## Sub-agentes {#sub-agents}
+
+Algunos proveedores reparten una tarea entre sub-agentes que trabajan en paralelo. Están activados por defecto, y cada uno suma al coste. Desactívalos en **Ajustes del proyecto ▸ Sub-agentes**, o elige ahí, en **Ejecutar sub-agentes con**, otro proveedor y otro modelo para ellos.
+
+Desktop detecta los CLI instalados, como Claude Code y Codex. Cada tarea tiene sus propias opciones. Para los subagentes puedes usar el proveedor de la misión o elegir Claude o Codex en los ajustes del proyecto. La lista muestra los que Desktop detecta y conserva la selección guardada.
+
+## Conectores
+
+Las misiones pueden usar los conectores y servidores MCP que configuraste en Claude o Codex. Empiezan activados, y algunos añaden miles de tokens a cada petición. **Ajustes ▸ Proveedores de IA ▸ Conectores en las misiones** los enumera: desactiva los que no necesites. **Medir tamaños** estima cuánto añade cada uno.

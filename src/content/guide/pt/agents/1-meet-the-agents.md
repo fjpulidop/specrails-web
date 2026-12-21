@@ -1,36 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Compreender os papéis dos agentes {#agents}
+# Subagentes {#sub-agents}
 
-Quando um rail executa o Implement, o trabalho é dividido entre agentes especializados. Cada um tem uma só função, por isso vê onde uma alteração foi planeada, feita e verificada.
+Alguns fornecedores dividem uma tarefa por subagentes que trabalham em paralelo. Estão ativos por predefinição, e cada um aumenta o custo. Desative-os em **Definições do projeto ▸ Subagentes**, ou escolha aí, em **Executar subagentes com**, outro fornecedor e modelo para eles.
 
-## Quem faz o quê
+O Desktop deteta os CLI instalados, como Claude Code e Codex. As opções variam consoante a tarefa. Para os subagentes, usa o fornecedor da missão ou escolhe Claude ou Codex nas definições do projeto. A lista mostra os fornecedores detetados e mantém a seleção guardada.
 
-| Papel | O que faz |
-| --- | --- |
-| **Arquiteto** (`sr-architect`) | Lê a spec e o seu código e planeia a alteração |
-| **Programador** (`sr-developer`) | Escreve o código e os testes |
-| **Revisor** (`sr-reviewer`) | Verifica o resultado face à spec e pode devolvê-lo |
+## Ver o que uma missão consome
 
-O agente com quem fala numa missão é outro. Esse explora, cria specs e lança execuções; estes três trabalham dentro de uma execução.
+**Consumo**, ao lado da caixa de mensagem, mostra os tokens e o custo da missão, por agente: o agente principal e os seus subagentes. Avisa-o quando a conversa ocupa a maior parte da janela do agente. Quando estiver quase cheia, `/compact` (ou **Recomeçar com um resumo**) inicia uma nova sessão que só conhece um resumo da missão. O seu histórico mantém-se.
 
-Todos os papéis recebem primeiro o [intent](../missions/6-intent-mode.md) da spec: porque se quer a alteração e o que deve alcançar.
+## Conectores
 
-## Abrir a página Agentes
+As missões podem usar os conectores e os servidores MCP que configurou no Claude ou no Codex. Começam ativos, e alguns acrescentam milhares de tokens a cada pedido. **Definições ▸ Fornecedores de IA ▸ Conectores nas missões** lista-os: desative os que não precisa. **Medir tamanhos** estima quanto acrescenta cada um.
 
-A página Agentes pertence a um projeto e não tem um botão próprio:
-
-1. Mude para **Quadro** e escolha o projeto.
-2. Prima **Cmd+4** (**Ctrl+4** no Windows e no Linux).
-
-Tem três separadores:
-
-- **Perfis**: guarde os modelos que cada papel usa. Veja os [perfis](2-profiles-and-the-balanced-default.md).
-- **Utilização**: como correram os jobs de cada perfil.
-- **Catálogo**: leia os três papéis e acrescente [agentes personalizados](4-custom-agents-catalog.md).
-
-Não precisa desta página para trabalhar com o Specrails. Os papéis já vêm na app e não precisam de configuração.
-
-## Verifique o resultado, não o rótulo
-
-O nome de um papel não prova que o trabalho ficou bem feito. Abra o [job](../pipeline/2-the-job-detail-view.md) para ver cada passo, as verificações que correram e o que o revisor encontrou.
+[Trabalhar com várias missões](4-custom-agents-catalog.md)

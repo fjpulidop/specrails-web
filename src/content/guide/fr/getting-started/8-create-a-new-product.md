@@ -1,52 +1,50 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Créer un nouveau produit
+# Glossaire {#glossary}
 
-Quand vous avez une idée mais pas encore de code, le Constructeur de projets la transforme en plan, en nouveau dépôt et en premier lot de specs prêtes à construire.
+Vous venez de Claude Code ou de Codex ? Specrails garde votre façon de travailler, une conversation avec un agent à propos de votre dépôt, et ajoute quelques mots autour. Chacun correspond à quelque chose que vous connaissez déjà.
 
-## Décrire l'idée
+| Specrails | Dans votre CLI | Ce que Specrails ajoute |
+| --- | --- | --- |
+| Mission | Votre chat | Gardée par projet, avec son historique et les Specs qu'elle a définies |
+| Intent | Ce que vous dites à l'agent avant qu'il commence | Mis par écrit sous forme de problème, de résultat attendu et de critères d'acceptation, et vérifié avant d'être enregistré |
+| Spec | Le prompt que vous colleriez | Enregistrée, avec des critères qui demandent chacun une preuve avant la livraison |
+| Rail | Une session que vous laissez tourner | L'agent construit une Spec seul, dans le respect de ses règles, jusqu'à la livrer |
+| Chaîne | Plusieurs sessions l'une après l'autre | Des Specs construites dans l'ordre sur une seule branche, qui se terminent par une seule pull request |
+| Tableau | Votre liste de tâches | Chaque Spec avec son état, et les rails qui les construisent |
 
-1. Choisissez **Ajouter un projet** dans la barre latérale, puis **Nouveau projet**.
-2. Choisissez l'IA et écrivez une ou deux phrases sur votre application. Si vous préférez ne pas décider, choisissez **Surprenez-moi** : le Constructeur propose tout et vous approuvez ou modifiez.
-3. Répondez aux courtes questions du Constructeur.
+## Mission {#mission}
 
-À ce stade, le Constructeur ne fait que discuter et planifier. Il fonctionne avec les IA capables de tourner en lecture seule : certaines peuvent donc ne pas être disponibles.
+Une mission est votre chat : une conversation avec un agent, rattachée à un projet, comme dans Claude Code ou Codex. Vous choisissez le fournisseur, le modèle et l'effort. L'agent lit votre dépôt et répond avec vos mots. Une mission garde tout son historique, vous pouvez donc y revenir. Voir [votre première mission](../missions/1-first-mission.md).
 
-Vous pouvez partir à tout moment. Votre plan est enregistré : à la prochaine ouverture du Constructeur, retrouvez-le sous **Reprendre où vous en étiez**.
+## Intent {#intent}
 
-## Approuver le blueprint
+Un Intent est ce que vous voulez, mis par écrit avant que quoi que ce soit ne soit construit : le problème, le résultat attendu et les critères d'acceptation, plus les contraintes et ce qui est hors périmètre. L'agent l'écrit à partir de votre conversation ; vous acceptez chaque critère et répondez à ses questions ouvertes. Un lecteur neuf vérifie qu'il peut être construit par quelqu'un qui n'a jamais vu la conversation. Une fois enregistré, il devient une Spec. Voir [de l'Intent à la Spec](../missions/6-intent-mode.md).
 
-Le panneau **Blueprint** se remplit au fil de la discussion : le produit, son flux principal, la plateforme, la stack, les jalons et les hypothèses. Dans Mission, il remplace le panneau latéral ; si vous ne le voyez pas, affichez la barre latérale droite avec le bouton de la barre de titre ou **Option+Cmd+B** (**Ctrl+Alt+B**).
+## Spec {#spec}
 
-Quand tout est décidé, choisissez **Approuver et générer les specs**, ou écrivez ce que vous voulez changer. Le Constructeur rédige 5 à 10 specs pour le premier jalon et vérifie leur qualité. Cliquez sur une spec dans le panneau pour la lire en entier.
+Une Spec est un Intent enregistré : quoi construire et pourquoi, jamais comment. Ses critères ne changent que par amendement. Pendant qu'elle est construite, elle accumule des décisions, des preuves, des vérifications et des revues, et sa livraison se termine par une pull request. Voir [les Specs et le Tableau](../specs/1-specs-and-the-backlog.md).
 
-**Prêt à créer les specs ?** indique ce qui manque. Si la vérification trouve des problèmes, choisissez **Demander au Constructeur de corriger**.
+## Rail {#rail}
 
-## Créer le projet
+Un rail est une Spec construite seule : le même agent et la même conversation, sans personne présent. Un superviseur fait avancer l'agent et le tient aux règles de la Spec : une limite de temps et de dépenses, les vérifications du projet et quelques autres. Vous pouvez laisser plusieurs rails travailler la nuit et regarder le matin ce qu'ils ont livré, dans l'application ou sur votre téléphone. Écrivez dans sa conversation et il continue en direct, avec vous. Voir [en direct ou seul](../pipeline/1-rails-and-jobs.md).
 
-Choisissez **Créer les specs**. Tant que vous n'avez pas confirmé le formulaire suivant, rien n'est écrit sur le disque :
+## Chaîne {#chain}
 
-- **Nom du projet** et **Emplacement** : un nouveau dossier, ou un dossier vide.
-- **Fournisseurs d'IA** : ceux que le projet peut utiliser.
-- **Créer un dépôt GitHub privé** : facultatif. Il apparaît quand la CLI GitHub est installée, et vous devez y être connecté.
+Une chaîne est un ensemble de Specs enregistrées, construites l'une après l'autre, sur une seule branche, et qui se termine par une seule pull request. La suivante démarre quand la précédente est livrée et que ses vérifications passent. Voir [les chaînes](../pipeline/5-the-loop-builder.md).
 
-**Créer le projet** crée le dossier et son dépôt Git, ajoute le projet à Specrails et place les specs dans son backlog avec le label **M1**.
+## Tableau {#board}
 
-## Lancer le premier jalon
+Le Tableau montre vos Specs, chacune avec son état, et les rails qui les construisent. Mission sert à discuter ; le Tableau, à tout voir d'un coup. Passez de l'un à l'autre en haut de la barre latérale. Voir [repérez-vous](5-the-dashboard-tour.md).
 
-Choisissez **Lancer le Jalon 1**, ou **Ouvrir le projet** pour regarder d'abord. Pour le lancer plus tard, ouvrez **Blueprint** dans la barre latérale droite du projet, où vous pouvez aussi choisir l'IA qui l'exécute.
+## Ce qui apparaît, et quand {#interface-level}
 
-Les specs s'exécutent une par une, chacune sur son propre rail, dans l'ordre de leurs dépendances. **Quand une spec est entièrement construite, Specrails la fusionne lui-même dans votre branche d'intégration locale**, afin que la suivante s'appuie dessus. **Continuer automatiquement** décide de la suite :
+Une nouvelle installation commence comme un chat : une mission avec votre dépôt, comme dans votre CLI. Le reste apparaît quand il devient utile :
 
-- **Activé** : la spec suivante démarre toute seule.
-- **Désactivé** : Specrails s'arrête après chacune et attend **Lancer le rail suivant**.
+- **Les Specs** : dès qu'une Spec ou une chaîne de Specs existe.
+- **Les rails** : dès qu'une Spec est construite seule sur un rail.
+- **Le Tableau** : avec l'un ou l'autre.
 
-Un jalon se met en pause si une spec échoue ou ne peut pas être fusionnée. Il apparaît alors dans [À traiter](7-search-inbox-and-live-board.md#inbox) avec **Reprendre**. **Annuler la chaîne** arrête le lancement de nouvelles specs ; ce qui tourne déjà continue.
+Ouvrir l'un d'eux une fois le garde visible. Pour tout voir tout de suite, choisissez **Tout afficher** en bas de la barre latérale, ou **Paramètres ▸ Apparence ▸ Interface ▸ Tout afficher**. Une installation déjà utilisée garde l'interface complète. Les clients MCP peuvent modifier le même réglage avec `specrails_settings` (section `interface`).
 
-Pour relire chaque changement avant sa fusion, lancez plutôt les specs vous-même depuis le Tableau. Voir [rails et jobs](../pipeline/1-rails-and-jobs.md).
-
-## Planifier les jalons suivants
-
-**Blueprint** montre l'avancement de chaque jalon. Pour le prochain jalon planifié, choisissez **Générer M2**. Le Constructeur lit le code que vous avez maintenant et propose ses specs. Ajustez-les en discutant, puis ajoutez-les au backlog avec le bouton **Valider … specs comme M2**.
-
-Cela ne fonctionne que pour les projets créés avec le Constructeur. Pour du code que vous avez déjà, [ajoutez un projet existant](4-adding-your-first-project.md).
+Les notes « Vous venez de Claude Code ou de Codex ? » s'affichent une fois chacune, la première fois que vous rencontrez une notion. **Réafficher les conseils**, dans les mêmes réglages, les fait revenir.

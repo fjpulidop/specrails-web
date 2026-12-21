@@ -1,34 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Recherche, À traiter et Tableau en direct
+# À traiter {#inbox}
 
-Trois endroits vous aident à suivre plusieurs projets à la fois : la palette de commandes trouve des éléments et exécute des actions, la liste **À traiter** recense ce qui vous attend, et le Tableau en direct affiche toutes les exécutions dans une seule vue.
+Le bouton **À traiter** de la barre de titre (**Cmd+Shift+I**, **Ctrl+Alt+I** sous Windows et Linux) ouvre **À traiter** : tout ce qui vous attend, dans tous les projets. Rien n'y bouge tant que vous ne répondez pas.
 
-## Chercher et agir avec ⌘K
+## Ce qu'elle liste
 
-Appuyez sur **Cmd+K** (**Ctrl+K** sous Windows et Linux). Quand la zone est vide, **Reprendre** liste vos missions et jobs les plus récents ; **Cmd/Ctrl+1** à **6** en ouvre un directement. Tapez pour chercher dans les missions, les projets, les specs et les jobs récents, ou commencez par un préfixe pour chercher dans une seule source :
-
-| Préfixe | Cherche dans |
+| Élément | Ce qui vous attend |
 | --- | --- |
-| `#` | Les specs du projet ouvert ; `#12` trouve la spec 12 |
-| `@` | Les missions, par titre et par contenu de conversation |
-| `/` | Les paramètres de Desktop et du projet, ouverts au bon bloc |
-| `f:` | Les fichiers du projet ouvert |
-| `log:` | Un index compact des logs de jobs : commandes, noms de loops, phases et diagnostics d'échec |
-| `?` | Les pages et les titres de ce guide |
-| `>` | Les actions : nouvelle spec, lancer ou déplacer une spec, ouvrir sa revue, remettre ou suspendre un Intent, changer de thème ou de mode, exécuter un loop, annuler, et plus encore |
+| **Spec arrêté** | Une Spec construite seule s'est arrêtée et indique quelle règle l'a arrêtée. Reprenez-la en direct, relancez-la avec plus de marge ou abandonnez-la |
+| **Modification d'un critère demandée** | L'agent demande d'ajouter, de modifier ou de retirer un critère. Acceptez ou refusez |
+| **Prêt : attend votre accord** | Une Spec construite en direct a passé toutes les vérifications et attend votre feu vert pour être livrée |
+| **Des remarques de revue bloquent encore** | Les revues sont épuisées et des remarques bloquent toujours. Livrez avec les remarques sous les yeux, ou continuez à travailler |
+| **Chaîne en attente d'un Spec arrêté**, **Chaîne retenue** | Une [chaîne](../pipeline/5-the-loop-builder.md) ne peut pas continuer tant que vous n'agissez pas |
+| Une limite de dépenses atteinte | Les rails attendent que la limite se réinitialise ou que vous la releviez. Voir [les limites de dépenses](../insights/1-analytics-and-cost-tracking.md#daily-budget) |
+| **Échec de la synchronisation Jira** | Le déplacement d'une Spec n'a pas pu atteindre son ticket Jira. Voir [Jira](../integrations/3-jira-integration.md) |
+| **Attend votre réponse** | Une mission vous pose une question, ou attend le retour de sa connexion |
 
-La recherche ignore la casse et les accents. Les actions n'apparaissent que là où elles fonctionnent, et chacune affiche son raccourci clavier.
+Les éléments sont regroupés par projet. Chaque ligne a un bouton principal, comme **Ouvrir le Spec**, **Ouvrir la chaîne**, **Ouvrir la mission**, **Réessayer** ou **Relever le plafond**. **Plus d'actions** propose **Reporter d'1 heure**, **Reporter à demain**, **Terminé**, **Marquer comme lu** ou **Marquer comme non lu**, ainsi que la mise en sourdine du projet. Un élément reporté ou terminé revient tout seul si son état change.
 
-## Traiter la liste À traiter {#inbox}
-
-Le bouton **À traiter** de la barre de titre (**Cmd+Shift+I**, **Ctrl+Alt+I** sous Windows et Linux) ouvre la liste **Attention requise** : revues prêtes à décider, questions auxquelles un agent attend une réponse, exécutions en échec ou bloquées, exécutions en pause à une limite de dépense, mises à jour Jira qui n'ont pas pu se synchroniser, jalons en pause et cartes de mission qui attendent votre décision, regroupés par projet.
-
-Chaque ligne a un bouton principal, comme **Ouvrir la revue**, **Répondre**, **Reprendre**, **Réessayer** ou **Relever le plafond**. **Plus d'actions** propose **Reporter d'1 heure**, **Reporter à demain**, **Terminé**, **Marquer comme lu** ou **Marquer comme non lu**, ainsi que couper les notifications du projet. Un élément reporté ou terminé revient de lui-même si son état change.
-
-## Suivre toutes les exécutions sur le Tableau en direct {#live-board}
-
-Ouvrez le **Tableau en direct** depuis la barre de titre ou avec **Cmd+Shift+B** (**Ctrl+Shift+B**). **Par état** affiche **Attention requise** (les mêmes éléments et le même compteur que la liste À traiter), **En cours** et **Terminé aujourd'hui** ; **Par mission** regroupe les exécutions sous la mission qui les a lancées. Chaque carte affiche l'état de l'exécution, l'étape, le moteur, le temps écoulé, le coût quand il est connu et la même action principale que dans la liste À traiter. Le coût d'une exécution est marqué d'un **~** quand il s'agit d'une estimation. Filtrez par projet, type ou moteur. Dans l'application native, le tableau s'ouvre dans sa propre fenêtre, que vous pouvez garder sur un second écran.
+Les mêmes éléments arrivent sur votre téléphone dans [Companion](../integrations/4-mobile-companion.md) et dans tout assistant connecté via [MCP](../integrations/5-mcp-server.md).
 
 ## Choisir vos notifications {#attention}
 
@@ -36,16 +27,8 @@ Specrails vous prévient quand quelque chose a besoin de vous. La façon dont il
 
 - **Hors de l'application** : une notification système.
 - **Dans l'application, ailleurs** : un petit toast.
-- **Vous êtes déjà en train de le regarder** : rien. Une exécution figée fait exception : elle vous notifie toujours.
+- **Déjà en train de le regarder** : rien.
 
-Dans **Paramètres ▸ Notifications**, **M'avertir** active ou désactive tout. Sous **M'avertir pour**, choisissez ce que vous voulez entendre :
+Dans **Paramètres ▸ Notifications**, **M'avertir** active ou désactive tout. Sous **M'avertir pour**, choisissez ce dont vous voulez être informé : questions et réponses, revues prêtes (une livraison qui vous attend), échecs (une Spec qui s'est arrêtée), limites de dépenses, et travail terminé pendant votre absence.
 
-| Catégorie | Vous êtes prévenu quand |
-| --- | --- |
-| **Questions et réponses** | Un agent attend votre réponse, ou une mission a répondu |
-| **Revues prêtes** | Une livraison ou une pull request attend votre décision |
-| **Échecs** | Une exécution a échoué, s'est bloquée ou ne bouge plus |
-| **Limites de dépense** | Une exécution s'est mise en pause à une limite de dépense ou à la limite d'usage du fournisseur |
-| **Jobs terminés** | Un job s'est terminé pendant que vous étiez loin de l'application |
-
-Vous pouvez aussi ajouter un son, masquer le **Badge du Dock** (le nombre d'éléments À traiter que vous n'avez pas vus) ou désactiver un projet. Les éléments d'un projet coupé restent visibles dans la liste À traiter.
+Vous pouvez aussi ajouter un son, masquer le **Badge du Dock** (le nombre d'éléments À traiter que vous n'avez pas vus) ou désactiver un projet. Les éléments d'un projet mis en sourdine s'affichent toujours dans À traiter.

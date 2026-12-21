@@ -1,21 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Elige un proveedor y sus capacidades {#provider-capabilities}
+# Checkouts y puertos
 
-Cada rail puede usar un proveedor de IA y un modelo distintos. No todos ofrecen las mismas opciones, así que los controles que ves dependen de tu elección.
+Una Spec se construye en un checkout propio: un worktree de Git por cada repositorio que cambia, todos en la misma rama, guardados fuera de la carpeta de tu proyecto. Tu propia carpeta y tu rama quedan intactas, así que se pueden construir varias Specs a la vez.
 
-## Comprueba que está disponible
+## Ramas
 
-Instala el proveedor e inicia sesión, y comprueba su estado en **Ajustes ▸ Proveedores de IA**. Un proveedor instalado todavía puede fallar si su sesión ha caducado o se ha agotado su cuota.
+Cada checkout parte de la rama de integración del repositorio (**Ajustes del proyecto ▸ Rama base**, o la de cada repositorio en **General**). Volver a construir la Spec, o relanzarla, sigue en los mismos checkouts. Una [cadena](5-the-loop-builder.md) usa un solo checkout y una sola rama para todas sus Specs.
 
-## Elígelo
+Specrails no deja ninguno de sus propios archivos en el checkout, y solo Specrails hace commit y push desde él.
 
-El rail muestra el selector de motor cuando el proyecto tiene más de un proveedor. Elige el motor antes de pulsar **Lanzar**; el modelo y el esfuerzo de razonamiento aparecen cuando se aplican.
+## Puertos {#ports}
 
-Un proyecto también puede dar a cada rol, como desarrollador o revisor, su propio proveedor y modelo. Un loop puede fijarlos para sus propios pasos, y el lanzamiento de una misión usa el proveedor, el modelo y el esfuerzo de la misión salvo que los cambies en la tarjeta de lanzamiento.
+Dos Specs construidas a la vez intentarían usar el mismo puerto al arrancar un servidor o pasar tests de extremo a extremo. Por eso el checkout de cada Spec recibe su propio pequeño bloque de puertos: cada proceso arrancado ahí recibe `PORT` (salvo que ponga el suyo) y `SPECRAILS_RUN_PORT`, `SPECRAILS_RUN_PORT_RANGE_START` y `SPECRAILS_RUN_PORT_RANGE_END`. Haz que tu servidor de desarrollo y la configuración de tus tests lean `PORT` y no chocarán. La vista de [procesos en segundo plano](../insights/4-background-processes.md) muestra qué sirve cada uno.
 
-Si una combinación no es posible, la ejecución no empieza y dice por qué. Por ejemplo, no todos los proveedores pueden responder en el formato que necesita un paso.
+## Cuando una Spec termina
 
-## Compara con justicia
+Cuando una Spec se cierra o se descarta, se detienen los procesos que su construcción dejó en marcha. Un día después, sus checkouts se quitan del disco. No se pierde nada:
 
-Para comparar dos proveedores, usa la misma spec, el mismo código de partida y las mismas comprobaciones. Mantén aparte los costes informados y los estimados. Consulta los [perfiles de agentes](../agents/2-profiles-and-the-balanced-default.md) y los [costes](../insights/1-analytics-and-cost-tracking.md).
+- Lo que nadie confirmó se aparta antes en una rama propia.
+- La rama de la Spec se queda.
+- Restaurar la Spec y volver a construirla monta de nuevo los checkouts donde estaba su trabajo.
+
+Un checkout que todavía necesita otra Spec, como el de una cadena que no ha terminado, se conserva.

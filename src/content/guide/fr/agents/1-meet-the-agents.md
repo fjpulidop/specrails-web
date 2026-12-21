@@ -1,36 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Comprendre les rôles des agents {#agents}
+# Sous-agents {#sub-agents}
 
-Quand un rail exécute Implement, le travail est réparti entre des agents spécialisés. Chacun a une seule mission : vous voyez ainsi où un changement a été planifié, écrit et vérifié.
+Certains fournisseurs répartissent une tâche entre des sous-agents qui travaillent en parallèle. Ils sont activés par défaut, et chacun s'ajoute au coût. Désactivez-les dans **Paramètres du projet ▸ Sous-agents**, ou choisissez-y, sous **Exécuter les sous-agents avec**, un autre fournisseur et un autre modèle pour eux.
 
-## Qui fait quoi
+Desktop détecte les CLI installés, comme Claude Code et Codex. Les options varient selon la tâche. Pour les sous-agents, utilisez le fournisseur de la mission ou choisissez Claude ou Codex dans les paramètres du projet. La liste affiche les fournisseurs détectés et conserve votre choix enregistré.
 
-| Rôle | Ce qu'il fait |
-| --- | --- |
-| **Architecte** (`sr-architect`) | Lit la spec et votre code, puis planifie le changement |
-| **Développeur** (`sr-developer`) | Écrit le code et les tests |
-| **Relecteur** (`sr-reviewer`) | Vérifie le résultat par rapport à la spec et peut le renvoyer |
+## Voir ce qu'une mission consomme
 
-L'agent avec lequel vous discutez dans une mission est un autre agent. Il explore, crée des specs et lance des exécutions ; ces trois rôles travaillent à l'intérieur d'une exécution.
+**Consommation**, à côté de la zone de message, montre les tokens et le coût de la mission, par agent : l'agent principal et ses sous-agents. Elle vous prévient quand la conversation remplit la plus grande partie de la fenêtre de contexte de l'agent. Quand elle est presque pleine, `/compact` (ou **Repartir de zéro avec un résumé**) démarre une nouvelle session qui ne connaît qu'un résumé de la mission. Votre historique reste.
 
-Chaque rôle reçoit d'abord l'[intent](../missions/6-intent-mode.md) de la spec : pourquoi le changement est voulu et ce qu'il doit accomplir.
+## Connecteurs
 
-## Ouvrir la page Agents
+Les missions peuvent utiliser les connecteurs et les serveurs MCP que vous avez configurés dans Claude ou Codex. Ils démarrent activés, et certains ajoutent des milliers de tokens à chaque requête. **Paramètres ▸ Fournisseurs d'IA ▸ Connecteurs dans les missions** les liste : désactivez ceux dont vous n'avez pas besoin. **Mesurer les tailles** estime ce que chacun ajoute.
 
-La page Agents appartient à un projet et n'a pas de bouton à elle :
-
-1. Passez sur **Tableau** et choisissez le projet.
-2. Appuyez sur **Cmd+4** (**Ctrl+4** sous Windows et Linux).
-
-Elle comporte trois onglets :
-
-- **Profils** : enregistrez les modèles utilisés par les rôles. Voir les [profils](2-profiles-and-the-balanced-default.md).
-- **Utilisation** : comment se sont déroulés les jobs de chaque profil.
-- **Catalogue** : lisez les trois rôles et ajoutez des [agents personnalisés](4-custom-agents-catalog.md).
-
-Vous n'avez pas besoin de cette page pour travailler avec Specrails. Les rôles sont inclus dans l'application et ne demandent aucune configuration.
-
-## Vérifier le résultat, pas l'étiquette
-
-Le nom d'un rôle ne prouve pas que son travail était bon. Ouvrez le [job](../pipeline/2-the-job-detail-view.md) pour voir chaque étape, les vérifications effectuées et ce que le relecteur a trouvé.
+[Travailler avec plusieurs missions](4-custom-agents-catalog.md)

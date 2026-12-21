@@ -1,29 +1,46 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Brouillons, contrats et périmètre figé
+# L'intérieur d'une Spec
 
-Un brouillon est une spec sur laquelle vous travaillez encore. Une fois que vous lancez une spec, l'exécution en garde sa propre copie : modifier la spec plus tard ne change donc pas le travail déjà en cours.
+Une Spec enregistrée garde ce qui a été convenu et, au fil de sa construction, tout ce qui lui est arrivé. Rien d'antérieur n'est réécrit : les nouveaux faits s'ajoutent.
 
-## Brouillons
+## Ce qu'elle contient
 
-Choisissez **Enregistrer comme brouillon** dans une conversation [Explore](3-add-spec-explore-mode.md) pour la garder pour plus tard. Le brouillon apparaît sur le tableau avec une étiquette **Brouillon** et peut ne pas avoir encore de priorité. **Continuer l'édition** rouvre la conversation là où vous l'avez laissée. Les brouillons ne sont jamais supprimés automatiquement.
+- **Ce qui a été convenu** : titre, problème, résultat attendu, critères, contraintes, ce qui est hors périmètre et, avec plusieurs dépôts, où elle est construite. Voir [de l'Intent à la Spec](../missions/6-intent-mode.md).
+- **Décisions** : ce que l'agent a tranché et que la Spec ne disait pas, chacune avec sa raison (`D1`, `D2`…).
+- **Amendements** : un critère ajouté, modifié ou retiré, avec sa raison. En direct, l'agent demande et vous acceptez ou refusez. Seul, il applique l'amendement et l'enregistre.
+- **Preuves** : comment chaque critère est démontré, par un test ou par des éléments probants, ou une note que vous jugerez.
+- **Vérifications et revues** : la dernière exécution des vérifications du projet et chaque remarque de revue.
+- **Les règles** sous lesquelles elle est construite, et ce qu'elle a déjà travaillé et dépensé.
+- **La livraison** : sa pull request, ou la branche locale.
 
-## Le Contract Layer
+## Le panneau de la Spec
 
-Le Contract Layer est un ajout facultatif qui rend une spec plus précise pour les agents. Il comporte cinq sections :
+Dans la conversation qui la construit, la ligne au-dessus de la zone de saisie ouvre le **panneau de la Spec** : la même image que celle que voit l'agent.
 
-- **Contrat de nommage** : les noms exacts à utiliser.
-- **Formes de données** : à quoi ressemblent les données.
-- **Machine à états** : les états par lesquels passe la fonctionnalité.
-- **Invariants** : ce qui doit toujours être vrai.
-- **Liste des fichiers touchés** : les fichiers qu'elle doit modifier.
+- Chaque critère et où il en est : **Sans preuve**, **Avec preuve**, **Vérifié sur le contenu actuel**, **À vous de juger**, ou **Retiré** par un amendement.
+- **Ce qu’il reste avant de livrer** : critères sans preuve, amendements qui vous attendent, remarques bloquantes, contenu non vérifié ou non relu.
+- **Dernière vérification**, **Revue**, **Décisions et amendements**, **Règles et limite** et **Ce qu’a fait le superviseur**.
+- **En attente de vous**, en haut : une ligne par chose que vous devez décider.
 
-Il aide surtout quand le changement doit s'ajuster étroitement au code existant. Un petit changement indépendant n'en a pas besoin.
+## Ce que vous pouvez en faire
 
-Pour l'ajouter, activez **Enrichir avec le Contract Layer** dans **Réglages fins** à la création de la spec, ou choisissez **Max** ou **Desktop** dans [le curseur de contexte](3-add-spec-explore-mode.md#context-scope). En cas d'échec, un message propose **Réessayer**. Dans la spec, un bloc **Contract Layer** indique combien des cinq sections ont du contenu.
+**Plus d'actions** dans le panneau ou sur son document :
 
-Considérez la liste des fichiers comme une proposition, pas comme un fait.
+| Action | Ce qu'elle fait |
+| --- | --- |
+| **Ouvrir sa conversation** | Va à la mission qui la construit |
+| **Modifier ses règles** | La limite et les autres [règles](../pipeline/2-the-job-detail-view.md) de cette Spec |
+| **Ajouter à une chaîne…** | La construit après d'autres, sur la même branche. Voir [les chaînes](../pipeline/5-the-loop-builder.md) |
+| **La fermer** | Son travail est intégré : il ne lui arrivera plus rien |
+| **Retirer la livraison** | Ferme sa pull request. Le travail reste et la Spec attend, arrêtée |
+| **Abandonner** | Met la Spec de côté. Son travail reste où il est, et elle peut être restaurée |
+| **Restaurer** | Fait revenir une Spec abandonnée |
 
-## Modifier une spec déjà en cours d'exécution
+Une Spec livrée propose **Fusionner** une fois que GitHub accepte sa pull request, et se ferme dès qu'elle est fusionnée ; si quelque chose la retient, vous pouvez demander à son agent d'y remédier. Voir [la fusion](../missions/3-review-and-delivery.md#merging).
 
-Modifier la spec change les exécutions futures, pas celle en cours. Pour corriger un travail déjà fait, utilisez **Demander des changements** sur sa [livraison](../missions/3-review-and-delivery.md) ou [ajoutez un addendum](1-specs-and-the-backlog.md) à la spec. Pour un autre objectif, mettez la spec à jour et relancez-la.
+Un jour après qu'une Spec a été fermée ou abandonnée, son checkout est retiré du disque ; ce qui n'était pas commité est d'abord mis de côté sur une branche. Restaurer la Spec et la reconstruire le remet en place. Voir [checkouts et ports](../pipeline/4-picking-an-engine-per-rail.md).
+
+## Où elle est conservée
+
+Chaque Spec est un dossier sous `~/.specrails/projects/<project>/specs/`, avec son Markdown et ses éléments probants. Elle n'est pas dans votre dépôt. Voir [où vivent vos données](../settings/4-where-your-data-lives.md).

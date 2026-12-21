@@ -1,26 +1,22 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Créer une spec avec Quick ou Raw
+# Un plan de plusieurs Specs
 
-Quick transforme une demande claire en spec que vous pouvez relire. Raw enregistre exactement ce que vous écrivez, sans IA. Si vous connaissez le problème mais pas la solution, utilisez [Intent](../missions/6-intent-mode.md), le mode dans lequel **Nouvelle spec** s'ouvre.
+Pour quelque chose de plus gros, l'agent peut présenter plusieurs Intents dans l'ordre : un plan. Une bande au-dessus de la zone de message l'affiche (**Plan de N Specs**). Chaque Intent est accepté, relu et enregistré comme n'importe quel autre. Une fois tous enregistrés, le plan peut être lancé comme une [chaîne](../pipeline/5-the-loop-builder.md).
 
-## Quick : laisser l'IA l'écrire
+## Accepter les critères
 
-1. Cliquez sur **Nouvelle spec** et choisissez **Quick**.
-2. Dites qui a besoin du changement, ce qui doit se passer et comment vous le vérifierez. Joignez des maquettes ou des documents, ou utilisez **Depuis un site web** pour capturer une partie d'une page web.
-3. Dans un projet à plusieurs dépôts, choisissez ceux qu'il modifie.
-4. Appuyez sur **Générer la spec**. Un message indique la durée ; **Voir** ouvre la spec quand elle est prête.
+Les critères sont à vous. L'agent propose leur formulation, marquée **Rédigé par l'agent** ; aucun ne compte tant que vous ne l'avez pas accepté avec **Accepter** (**Accepter les N en attente** les prend tous). Vous pouvez en modifier, en retirer ou **Ajouter un critère**.
 
-La ligne **Contexte :** indique quelle part de votre projet l'IA lit avant d'écrire. Ouvrez-la pour déplacer le [curseur de contexte](3-add-spec-explore-mode.md#context-scope) : plus de contexte prend plus de temps et coûte plus cher, mais la spec s'accorde mieux à votre code.
+Chaque critère a un type :
 
-À l'intérieur, **Réglages fins** contient **Enrichir avec le Contract Layer**, qui ajoute les noms, les données et les fichiers exacts que le changement doit utiliser. Voir [le Contract Layer](4-drafts-and-contract-layer.md).
+- **Vérifiable** : un test ou une preuve le montrera.
+- **À vous de juger** : vous seul pouvez dire s'il est rempli, par exemple « ça paraît calme ». Il ne retient jamais une livraison ; la livraison le liste pour que vous le regardiez.
 
-Lisez le résultat avant de le lancer. Corrigez tout ce que l'IA a supposé.
+## L'enregistrer
 
-## Raw : l'écrire vous-même
+**Avant de pouvoir l'enregistrer** liste ce qui manque : un titre, un problème, un résultat, au moins un critère, des critères en attente de votre accord, des questions ni répondues ni laissées à l'agent, et des remarques du lecteur non réglées. Quand rien ne manque, **Enregistrer comme Spec**.
 
-Choisissez **Raw**, écrivez ou collez la spec, définissez le titre, la priorité et les labels, puis appuyez sur **Créer**. Aucune IA ne s'exécute. Vous pouvez ajouter un intent plus tard depuis la spec.
+Une Spec enregistrée reçoit son numéro et apparaît sur le Tableau. Ensuite, construisez-la : **La construire en direct** ou **Lancer sur un rail…**. Voir [en direct ou seul](../pipeline/1-rails-and-jobs.md). Ou laissez-la enregistrée et construisez-la plus tard.
 
-## Enregistrer ne lance rien
-
-La spec va dans le backlog. Pour la construire, placez-la sur [un rail](../pipeline/1-rails-and-jobs.md). S'il reste des décisions à prendre, continuez dans [Explore](3-add-spec-explore-mode.md).
+[De l'Intent à la Spec](../missions/6-intent-mode.md)

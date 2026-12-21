@@ -2,43 +2,41 @@
 
 # Ver o que gasta
 
-As Análises mostram para onde vai o seu gasto em IA e permitem definir limites.
+As Análises mostram para onde vai o seu gasto em IA e permitem definir-lhe limites.
 
 ## Ler a página Análises
 
-A página **Análises** de um projeto contabiliza todas as chamadas de IA desse projeto: rails, loops e jobs, escrita de specs, resumos de ficheiros, análise de falhas e os turnos de missões e de Intent fixados ao projeto. As missões sem projeto fixado só são contabilizadas na vista de todos os projetos. Cada chamada pertence a uma de cinco categorias que dizem porque se gastou: **Implementação**, **Missões**, **Specs**, **Código** e **Suporte**.
+A página **Análises** de um projeto contabiliza todas as chamadas de IA desse projeto: a construção de Specs (o agente, o leitor novo e o revisor), as missões fixadas ao projeto e as explicações de código. As missões sem projeto fixado só são contabilizadas na vista de todos os projetos.
 
 De cima para baixo encontra:
 
 - **Gastos**: o total do período, comparado com o anterior.
 - **Para onde foi o dinheiro** e **Cronologia diária**.
 - **Por fornecedor** e **Modelos**.
-- **Orçamento**.
+- **Limites de gasto**.
 - **Top specs**: as mais caras.
 - **Todas as invocações**: todas as chamadas de IA, uma por linha.
-- **Mais desagregações**: tempo até à decisão, economia dos loops e outras comparações.
 
-Filtre por período, categoria e motor no topo. O menu de exportação descarrega um resumo ou todas as linhas, em CSV ou JSON, com os mesmos filtros. O custo de uma spec aparece sob o seu título. Para todos os projetos em conjunto, escolha **Análises de todos os projetos** na barra de título.
+Filtre por período, categoria e motor no topo. O menu de exportação descarrega um resumo ou todas as linhas, em CSV ou JSON, com os mesmos filtros. O que uma Spec já gastou também aparece no seu painel, face ao seu próprio limite. Para todos os projetos em conjunto, escolha **Análises de todos os projetos** na barra de título.
 
-## Comparar o que é comparável
-
-Inspecione o fornecedor, o modelo, a duração, os tokens e o custo da execução, quando disponíveis. Um montante indisponível não significa uma execução gratuita. O custo estimado (de motores que não o comunicam) está assinalado como tal e, quando todos os motores estão num plano de subscrição, o total é uma estimativa equivalente à API, não dinheiro cobrado. As subscrições dos fornecedores, os limites da conta e os custos de ferramentas externas são independentes do histórico local do Specrails.
-
-Compare execuções com âmbito e critérios de aceitação semelhantes. Inclua as repetições e o trabalho de revisão: uma primeira tentativa barata pode dar um resultado final mais caro. As execuções falhadas e abortadas ficam fora das médias de custo, mas contam no total de execuções e na taxa de falhas.
+Um montante indisponível não é uma chamada gratuita. O custo estimado (de motores que não o comunicam) está assinalado como tal e, quando todos os motores estão num plano de subscrição, o total é uma estimativa do que custaria por utilização, não dinheiro cobrado. As subscrições dos fornecedores e os custos de ferramentas externas são independentes dos registos do próprio Specrails.
 
 ## Definir limites de gasto {#daily-budget}
 
-Abra as **Análises** de um projeto e vá a **Orçamento**. Pode definir:
+Abra as **Análises** de um projeto e vá a **Limites de gasto**. Defina limites **diários, semanais e mensais** para este projeto e para toda a app. Seguem a sua hora local. Deixe uma caixa vazia para não ter limite. Aplica-se o menor entre o limite do projeto e o da app. **Definições ▸ Avançado** também mostra o limite diário de toda a app.
 
-- **Limites diários, semanais e mensais**, para este projeto ou para toda a app. Seguem a sua hora local.
-- **Um limite por execução.** Uma execução pára e pergunta-lhe quando o seu próprio custo atinge o valor.
+Enquanto um limite está esgotado:
 
-Deixe uma caixa vazia para não ter limite. Aplica-se o menor entre o limite do projeto e o da app.
+- As Specs construídas sozinhas esperam, e continuam sozinhas quando o limite reinicia ou o aumenta.
+- Lançar uma Spec sozinha é recusado.
+- A construção em direto continua: está lá para a acompanhar.
 
-Quando um limite é atingido, a fila fica em pausa, os rails não são lançados e um loop em curso pára entre passos. As suas pendências oferecem então **Aumentar limite**. Um loop que só espera pelo limite diário continua sozinho no dia seguinte.
+As suas Pendências mostram o limite atingido com **Aumentar limite**.
 
-O limite por execução é verificado antes de cada passo de IA, por isso um passo muito caro ainda o pode ultrapassar. A **Projeção para o fim do mês** e **E se: calcular com outro modelo** são estimativas. Num plano de subscrição, o painel mostra turnos e limites do plano em vez de dólares.
+Cada Spec tem também o seu próprio limite de tempo e de gasto, definido quando a lança. Veja [regras e limites](../pipeline/2-the-job-detail-view.md).
 
-## Verificar os limites do fornecedor
+A **Projeção para o fim do mês** e **E se: calcular com outro modelo** são estimativas. Num plano de subscrição, o painel mostra turnos e limites do plano em vez de dólares.
 
-Os limites do seu fornecedor são independentes e conta tudo o que usa nessa conta, também fora do Specrails. A barra de estado e **Definições ▸ Utilização de subscrições** mostram cada janela de utilização e quando reinicia. Veja os [fornecedores de IA](../integrations/1-ai-providers.md).
+## Verificar os limites do seu fornecedor
+
+Os limites do seu fornecedor são independentes, e conta tudo o que usa nessa conta, também fora do Specrails. A barra de estado e **Definições ▸ Utilização de subscrições** mostram cada janela de utilização e quando reinicia. Uma Spec construída sozinha que atinja um deles fica em pausa e retoma quando reinicia. Veja [fornecedores de IA](../integrations/1-ai-providers.md).

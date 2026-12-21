@@ -1,29 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ein Modell pro Rolle wählen
+# Konnektoren
 
-Eine Änderung zu planen ist schwieriger als eine einfache Bearbeitung. Mit einem Profil gibst du jeder Agentenrolle das Modell, das sie verdient.
+Missionen können die Konnektoren und MCP-Server nutzen, die du in Claude oder Codex eingerichtet hast. Sie sind anfangs an, und manche fügen jeder Anfrage Tausende Tokens hinzu. **Einstellungen ▸ KI-Anbieter ▸ Konnektoren in Missionen** listet sie auf: Schalte die aus, die du nicht brauchst. **Größen messen** schätzt, wie viel jeder hinzufügt.
 
-## Ein Modell ändern
+## Sehen, was eine Mission verbraucht
 
-1. Öffne die [Seite „Agenten“](1-meet-the-agents.md) und dann **Profile**.
-2. Wähle ein Profil aus.
-3. Wähle für jeden Agenten ein Modell.
-4. Wähle **Speichern**.
+**Verbrauch** neben dem Nachrichtenfeld zeigt die Tokens und Kosten der Mission, nach Agent: der Hauptagent und seine Sub-Agenten. Er warnt dich, wenn das Gespräch den Großteil des Fensters des Agenten füllt. Ist es fast voll, beginnt `/compact` (oder **Neu beginnen mit Zusammenfassung**) eine neue Sitzung, die nur eine Zusammenfassung der Mission kennt. Dein Verlauf bleibt erhalten.
 
-Der nächste Lauf mit diesem Profil verwendet die neuen Modelle. Bereits gestartete Läufe behalten ihre.
+## Sub-Agenten {#sub-agents}
 
-## Zwei Profile behalten
+Manche Anbieter teilen eine Aufgabe auf Sub-Agenten auf, die parallel arbeiten. Sie sind standardmäßig an, und jeder erhöht die Kosten. Schalte sie unter **Projekteinstellungen ▸ Sub-Agenten** aus oder wähle dort unter **Sub-Agenten ausführen mit** einen anderen Anbieter und ein anderes Modell für sie.
 
-Einfach arbeitest du so: **Dupliziere** `default` zweimal und ändere nur die Modelle:
+Desktop erkennt installierte CLIs wie Claude Code und Codex. Die Auswahl hängt von der Aufgabe ab. Für Subagenten kannst du den Anbieter der Mission verwenden oder in den Projekteinstellungen Claude oder Codex auswählen. Die Liste zeigt erkannte Anbieter und behält deine gespeicherte Auswahl bei.
 
-- `fast`: günstigere Modelle für kleine, sichere Änderungen.
-- `max`: deine stärksten Modelle für unbekannten Code oder große Änderungen.
-
-Namen bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen. Ein Profil muss die drei Rollen behalten; stimmt etwas nicht, bleibt **Speichern** deaktiviert und sagt dir, wie viele Probleme du beheben musst.
-
-Lass auch in `fast` ein starkes Modell auf dem Prüfer: Er ist die letzte Kontrolle, bevor das Ergebnis bei dir ankommt.
-
-## Ohne Profile
-
-Du kannst auch [KI und Modell einer Rail](../pipeline/4-picking-an-engine-per-rail.md) wählen. Für eigene Loops legst du die Agenten und ihre Modelle im [Loop Builder](../pipeline/5-the-loop-builder.md) fest.
+[Mit mehreren Missionen arbeiten](4-custom-agents-catalog.md)

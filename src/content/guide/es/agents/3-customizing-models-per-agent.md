@@ -1,29 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Elige un modelo por rol
+# Conectores
 
-Planificar un cambio es más difícil que hacer una edición sencilla. Un perfil te permite dar a cada rol de agente el modelo que merece.
+Las misiones pueden usar los conectores y servidores MCP que configuraste en Claude o Codex. Empiezan activados, y algunos añaden miles de tokens a cada petición. **Ajustes ▸ Proveedores de IA ▸ Conectores en las misiones** los enumera: desactiva los que no necesites. **Medir tamaños** estima cuánto añade cada uno.
 
-## Cambia un modelo
+## Mira qué consume una misión
 
-1. Abre la [página Agentes](1-meet-the-agents.md) y luego **Perfiles**.
-2. Selecciona un perfil.
-3. Elige un modelo para cada agente.
-4. Pulsa **Guardar**.
+**Consumo**, junto al cuadro de mensaje, muestra los tokens y el coste de la misión, por agente: el agente principal y sus sub-agentes. Te avisa cuando la conversación ocupa la mayor parte de la ventana del agente. Cuando está casi llena, `/compact` (o **Empezar de cero con un resumen**) inicia una sesión nueva que solo conoce un resumen de la misión. Tu historial se conserva.
 
-La próxima ejecución con ese perfil usará los modelos nuevos. Las que ya empezaron conservan los suyos.
+## Sub-agentes {#sub-agents}
 
-## Ten dos perfiles
+Algunos proveedores reparten una tarea entre sub-agentes que trabajan en paralelo. Están activados por defecto, y cada uno suma al coste. Desactívalos en **Ajustes del proyecto ▸ Sub-agentes**, o elige ahí, en **Ejecutar sub-agentes con**, otro proveedor y otro modelo para ellos.
 
-Una forma sencilla de trabajar es **Duplicar** `default` dos veces y cambiar solo los modelos:
+Desktop detecta los CLI instalados, como Claude Code y Codex. Cada tarea tiene sus propias opciones. Para los subagentes puedes usar el proveedor de la misión o elegir Claude o Codex en los ajustes del proyecto. La lista muestra los que Desktop detecta y conserva la selección guardada.
 
-- `fast`: modelos más baratos, para cambios pequeños y seguros.
-- `max`: tus modelos más potentes, para código desconocido o cambios grandes.
-
-Los nombres usan minúsculas, dígitos y guiones. Un perfil debe conservar los tres roles; si algo falla, **Guardar** queda desactivado y te dice cuántos problemas debes corregir.
-
-Deja un modelo potente en el revisor incluso en `fast`: es la última comprobación antes de que el resultado llegue a ti.
-
-## Sin perfiles
-
-También puedes elegir la [IA y el modelo de un rail](../pipeline/4-picking-an-engine-per-rail.md). Para tus propios loops, define los agentes y sus modelos en el [Loop Builder](../pipeline/5-the-loop-builder.md).
+[Trabaja con varias misiones](4-custom-agents-catalog.md)

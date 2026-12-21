@@ -1,21 +1,25 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Choose a provider and its capabilities {#provider-capabilities}
+# Checkouts and ports
 
-Each rail can use a different AI provider and model. Not all of them offer the same options, so the controls you see depend on your choice.
+A Spec is built in a checkout of its own: a Git worktree for each repository it changes, all on the same branch, kept outside your project folder. Your own folder and branch stay untouched, so several Specs can be built at once.
 
-## Check that it is available
+## Branches
 
-Install and sign in to the provider, then check its status in **Settings ▸ AI providers**. An installed provider can still fail if its session has expired or its quota has run out.
+Each checkout starts from the repository's integration branch (**Project settings ▸ Branch**, or each repository's in **General**). Building the Spec again, or relaunching it, goes on in the same checkouts. A [chain](5-the-loop-builder.md) uses one checkout and one branch for all its Specs.
 
-## Choose it
+Specrails leaves none of its own files in the checkout, and only Specrails commits and pushes from it.
 
-The rail shows the engine picker when the project has more than one provider. Pick the engine before pressing **Play**; the model and reasoning effort appear when they apply.
+## Ports {#ports}
 
-A project can also give each role, such as developer or reviewer, its own provider and model. A loop can fix them for its own steps, and a mission launch uses the mission's provider, model and effort unless you change them on the launch card.
+Two Specs built at once would both reach for the same port when they start a server or run end-to-end tests. So each Spec's checkout gets its own small block of ports: every process started there receives `PORT` (unless it sets its own) and `SPECRAILS_RUN_PORT`, `SPECRAILS_RUN_PORT_RANGE_START` and `SPECRAILS_RUN_PORT_RANGE_END`. Make your dev server and test config read `PORT` and they will not collide. The [background processes](../insights/4-background-processes.md) view shows what each one serves.
 
-If a combination is not possible, the run does not start and says why. For example, not every provider can reply in the format a step needs.
+## When a Spec is over
 
-## Compare fairly
+When a Spec is closed or discarded, the processes its build left running are stopped. A day later its checkouts are taken off the disk. Nothing is lost:
 
-To compare two providers, use the same spec, the same starting code and the same checks. Keep reported costs apart from estimated ones. See [agent profiles](../agents/2-profiles-and-the-balanced-default.md) and [costs](../insights/1-analytics-and-cost-tracking.md).
+- What nobody committed is first set aside on a branch of its own.
+- The Spec's branch stays.
+- Restoring the Spec and building it again mounts the checkouts back where its work was.
+
+A checkout that another Spec still needs, such as the one of a chain that is not over, is kept.

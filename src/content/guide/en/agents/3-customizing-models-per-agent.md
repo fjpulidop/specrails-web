@@ -1,29 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Choose a model per role
+# Connectors
 
-Planning a change is harder than making a simple edit. A profile lets you give each agent role the model it deserves.
+Missions can use the connectors and MCP servers you set up in Claude or Codex. They start on, and some add thousands of tokens to every request. **Settings ▸ AI providers ▸ Connectors in missions** lists them: switch off the ones you don't need. **Measure sizes** estimates how much each one adds.
 
-## Change a model
+## See what a mission uses
 
-1. Open the [Agents page](1-meet-the-agents.md), then **Profiles**.
-2. Select a profile.
-3. Choose a model for each agent.
-4. Choose **Save**.
+**Usage**, next to the message box, shows the tokens and cost of the mission, by agent: the main agent and its sub-agents. It warns you when the conversation fills most of the agent's window. When it is nearly full, `/compact` (or **Start fresh with a summary**) begins a new session that knows only a summary of the mission. Your history stays.
 
-The next run with that profile uses the new models. Runs already started keep theirs.
+## Sub-agents {#sub-agents}
 
-## Keep two profiles
+Some providers split a task among sub-agents that work in parallel. They are on by default, and each one adds to the cost. Turn them off in **Project settings ▸ Sub-agents**, or choose there, under **Run sub-agents with**, another provider and model for them.
 
-A simple way to work is to **Duplicate** `default` twice and change only the models:
+Desktop detects installed CLIs such as Claude Code and Codex. Each task has its own options. For sub-agents, use the mission provider or choose Claude or Codex in project settings. The list shows detected providers and keeps your saved selection.
 
-- `fast`: cheaper models, for small and safe changes.
-- `max`: your strongest models, for unfamiliar code or large changes.
-
-Names use lowercase letters, digits and hyphens. A profile must keep the three roles; if something is wrong, **Save** stays off and tells you how many issues to fix.
-
-Keep a strong model on the reviewer even in `fast`: it is the last check before the result reaches you.
-
-## Without profiles
-
-You can also choose the [AI and model of a rail](../pipeline/4-picking-an-engine-per-rail.md). For your own loops, set the agents and their models in the [Loop Builder](../pipeline/5-the-loop-builder.md).
+[Work with several missions](4-custom-agents-catalog.md)

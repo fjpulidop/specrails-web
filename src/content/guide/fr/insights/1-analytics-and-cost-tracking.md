@@ -6,39 +6,37 @@ Analytics montre où va votre dépense d'IA et vous permet de la limiter.
 
 ## Lire la page Analytics
 
-La page **Analytics** d'un projet compte chaque appel d'IA de ce projet : rails, loops et jobs, rédaction de specs, résumés de fichiers, analyse d'échecs, ainsi que les tours de mission et d'Intent rattachés au projet. Les missions sans projet rattaché ne sont comptées que dans la vue de tous les projets. Chaque appel appartient à l'une de cinq catégories qui disent pourquoi il a été dépensé : **Implémentation**, **Missions**, **Specs**, **Code** et **Support**.
+La page **Analytics** d'un projet compte chaque appel d'IA de ce projet : la construction des Specs (l'agent, le lecteur neuf et le relecteur), les missions rattachées au projet et les explications de code. Les missions sans projet rattaché ne sont comptées que dans la vue de tous les projets.
 
 De haut en bas, vous trouvez :
 
 - **Dépenses** : le total de la période, comparé à la précédente.
 - **Où est passé l'argent** et **Chronologie quotidienne**.
 - **Par fournisseur** et **Modèles**.
-- **Budget**.
+- **Limites de dépense**.
 - **Top specs** : les plus coûteuses.
-- **Toutes les invocations** : chaque appel d'IA, une ligne chacun.
-- **Plus de répartitions** : délai de décision, économie des loops et autres comparaisons.
+- **Toutes les invocations** : chaque appel d'IA, un par ligne.
 
-Filtrez par période, catégorie et moteur en haut. Le menu d'export télécharge un résumé ou toutes les lignes, en CSV ou en JSON, avec les mêmes filtres. Le coût d'une spec apparaît sous son titre. Pour tous les projets ensemble, choisissez **Analytics de tous les projets** dans la barre de titre.
+Filtrez par période, catégorie et moteur en haut. Le menu d'export télécharge un résumé ou toutes les lignes, en CSV ou en JSON, avec les mêmes filtres. Ce qu'une Spec a dépensé s'affiche aussi dans son panneau, face à sa propre limite. Pour tous les projets ensemble, choisissez **Analytics de tous les projets** dans la barre de titre.
 
-## Comparer ce qui est comparable
-
-Examinez le fournisseur, le modèle, la durée, les tokens et le coût de l'exécution quand ils sont disponibles. Un montant indisponible ne signifie pas une exécution gratuite. Un coût estimé (moteurs qui ne le communiquent pas) est signalé comme tel, et quand tous les moteurs sont sous abonnement, le total est une estimation équivalente en API, pas de l'argent facturé. Les abonnements des fournisseurs, les limites de compte et les frais d'outils externes sont distincts de l'historique local de Specrails.
-
-Comparez des exécutions de périmètre et de critères d'acceptation similaires. Incluez les relances et le travail de revue : une première tentative peu coûteuse peut donner un résultat final plus cher. Les exécutions échouées ou interrompues restent hors des moyennes de coût, mais comptent dans le total des exécutions et le taux d'échec.
+Un montant indisponible ne veut pas dire un appel gratuit. Le coût estimé (moteurs qui ne le communiquent pas) est signalé comme tel, et quand tous les moteurs sont sur un abonnement, le total est une estimation de ce que cela coûterait à l'usage, pas de l'argent facturé. Les abonnements des fournisseurs et les frais d'outils externes sont distincts des relevés de Specrails.
 
 ## Fixer des limites de dépense {#daily-budget}
 
-Ouvrez **Analytics** d'un projet et allez à **Budget**. Vous pouvez définir :
+Ouvrez **Analytics** d'un projet et allez à **Limites de dépense**. Fixez des limites **quotidiennes, hebdomadaires et mensuelles** pour ce projet, et pour toute l'app. Elles suivent votre heure locale. Laissez une case vide pour ne pas avoir de limite. C'est la plus basse des limites du projet et de l'app qui s'applique. **Paramètres ▸ Avancé** montre aussi la limite quotidienne de l'app.
 
-- **Des limites quotidiennes, hebdomadaires et mensuelles**, pour ce projet ou pour toute l'application. Elles suivent votre heure locale.
-- **Une limite par exécution.** Une exécution se met en pause et vous demande quand son propre coût atteint le montant.
+Tant qu'une limite est atteinte :
 
-Laissez un champ vide pour ne pas fixer de limite. La plus basse entre la limite du projet et celle de l'application s'applique.
+- Les Specs construites seules attendent, et reprennent d'elles-mêmes quand la limite se réinitialise ou que vous la relevez.
+- Lancer une Spec seule est refusé.
+- La construction en direct continue : vous êtes là pour la suivre.
 
-Quand une limite est atteinte, la file se met en pause, les rails ne se lancent pas et un loop en cours s'arrête entre deux étapes. Votre liste À traiter propose alors **Relever le plafond**. Un loop qui n'attend que la limite quotidienne reprend de lui-même le lendemain.
+La liste **À traiter** signale la limite atteinte avec **Relever le plafond**.
 
-La limite par exécution est vérifiée avant chaque étape d'IA : une étape très coûteuse peut donc encore la dépasser. **Projection de fin de mois** et **Et si : chiffrer avec un autre modèle** sont des estimations. Avec un abonnement, le panneau affiche les tours et les limites du forfait au lieu de dollars.
+Chaque Spec a aussi sa propre limite de temps et de dépense, fixée au lancement. Voir [règles et limites](../pipeline/2-the-job-detail-view.md).
+
+**Projection de fin de mois** et **Et si : chiffrer avec un autre modèle** sont des estimations. Sur un abonnement, le panneau montre des tours et les limites du forfait au lieu de dollars.
 
 ## Vérifier les limites de votre fournisseur
 
-Les limites de votre fournisseur sont distinctes, et tout ce que vous utilisez sur ce compte compte, y compris en dehors de Specrails. La barre d'état et **Paramètres ▸ Utilisation des abonnements** montrent chaque fenêtre d'usage et le moment de sa réinitialisation. Voir [fournisseurs d'IA](../integrations/1-ai-providers.md).
+Les limites de votre fournisseur sont distinctes, et tout ce que vous utilisez sur ce compte compte, y compris en dehors de Specrails. La barre d'état et **Paramètres ▸ Utilisation des abonnements** montrent chaque fenêtre d'utilisation et le moment où elle se réinitialise. Une Spec construite seule qui en atteint une se met en pause et reprend à la réinitialisation. Voir [fournisseurs d'IA](../integrations/1-ai-providers.md).

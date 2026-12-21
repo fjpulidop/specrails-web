@@ -30,7 +30,7 @@ describe("DocsSidebar", () => {
 
   it("marks the active doc entry as active (border style)", () => {
     renderSidebar("/docs/agents-meet-the-agents");
-    const agentsLink = screen.getByRole("link", { name: /understand the agent roles/i });
+    const agentsLink = screen.getByRole("link", { name: /^Sub-agents$/i });
     expect(agentsLink.className).toMatch(/border-brand-cyan/);
   });
 

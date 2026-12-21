@@ -1,66 +1,51 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Elige un loop y sigue su rail
+# Construye una Spec en vivo o sola
 
-Un rail es el carril donde se construyen las specs. Su loop es el proceso que sigue, y cada lanzamiento es una ejecución. Una misión puede lanzar rails por ti; en el Tablero los lanzas tú.
+Un agente construye una Spec, de principio a entrega, en la propia conversación de la Spec. Trabaja en un checkout propio, en su propia rama, nunca en la carpeta de tu proyecto. Puede leer, planificar, escribir código, arrancar el proyecto y sus tests, y usar subagentes. Lo que cambia es si tú estás delante.
 
-## Lanza un rail
+## En vivo
 
-1. Arrastra una spec a un rail, o pulsa `M` en una tarjeta enfocada y elige el rail.
-2. Comprueba el motor, el modelo y el loop. Si el proyecto tiene varios repositorios, comprueba también cuáles.
-3. Pulsa **Lanzar**.
+Elige **Construirla en vivo** en una Spec guardada. Te quedas en la conversación (el panel dice **Contigo**) y el agente te pregunta antes de:
 
-En un repositorio Git, cada ejecución trabaja en su propia copia aislada, así que varios rails pueden ejecutarse a la vez sin tocar tu carpeta. En una carpeta sin Git, la ejecución trabaja directamente sobre tus archivos y no hay pull request.
+- enmendar un criterio,
+- arreglar algo ajeno a la Spec,
+- abrir la pull request: cuando todo pasa, **Todo pasa. ¿La entrego?** espera a que pulses **Entregar**.
 
-Las specs del mismo rail se construyen juntas en una sola ejecución. Pon las specs independientes en rails distintos. **Añadir rail** crea otro, y **Lanzar todos** arranca todos los rails listos tras tu confirmación.
+Pregunta las dudas que cambiarían el resultado. Por defecto no hay límite de tiempo ni de gasto: tú estás mirando.
 
-## Qué ejecuta un rail {#rail-loops}
+## Sola, en un rail
 
-El loop que debes elegir para una spec es **Implement**:
+Elige **Lanzar en un rail…**. El diálogo muestra primero el **límite** de la Spec (el tiempo máximo que puede trabajar el agente y lo máximo que puede gastar) y las demás reglas en **Más reglas**. **Lanzar** la pone en marcha (el panel dice **En un rail**).
 
-1. Un arquitecto planifica el cambio.
-2. Un desarrollador lo construye.
-3. Specrails ejecuta las comprobaciones de tu proyecto.
-4. Un revisor compara el resultado con la spec.
+No hay nadie delante, así que el agente no pregunta: decide y deja registrado por qué, arregla lo que se interponga entre él y la entrega, y entrega por su cuenta. Un **supervisor** lo mantiene en marcha dentro de las [reglas](2-the-job-detail-view.md) de la Spec:
 
-Si las comprobaciones o el revisor encuentran un problema, un corrector lo arregla y vuelven a mirar. Cuando todo pasa, el trabajo se convierte en una [entrega](../missions/3-review-and-delivery.md) sobre la que decides.
+- Un turno que acaba sin entrega: le dice al agente que siga.
+- Casi todo el límite gastado: le dice al agente que vaya a la entrega.
+- El mismo fallo una y otra vez: primero un aviso para que cambie de enfoque, después una parada.
+- El límite de uso del proveedor, una conexión perdida o un [límite de gasto](../insights/1-analytics-and-cost-tracking.md#daily-budget) agotado: espera y continúa. El tiempo de espera no cuenta.
+- La app se reinicia: el rail continúa.
+- Después de la entrega, las comprobaciones de la pull request fallan o ya no se fusiona limpiamente: despierta al agente para que lo arregle.
 
-El selector también lista tus propios loops, incluidos los que añades desde la [galería de plantillas](5-the-loop-builder.md). Si la spec tiene un [triaje](../specs/1-specs-and-the-backlog.md#triage) y no has elegido loop, el rail empieza con el recomendado.
+**Lo que hizo el supervisor**, en el panel de la Spec, lista cada una de estas cosas, una línea cada una.
 
-Otros tres loops vienen con la app pero no se eligen en un rail:
+Solo trabajan a la vez un número limitado de rails; el resto muestra **Esperando para empezar** hasta que queda una plaza libre.
 
-- **Arreglar CI del PR** repara una pull request. Empieza desde **Arreglar CI / conflictos** en una entrega, desde la oferta de una misión, o desde **Ejecutar sobre una PR…** en **Loops**.
-- **Probar en dispositivo móvil** abre tu app en un dispositivo. Necesita el plugin Tapflow, y empieza tras una entrega o desde **Loops**.
-- La [entrega de un Intent](../missions/6-intent-mode.md#intent-hand-off) empieza cuando pulsas **Entregar**.
+## Cambia de uno a otro
 
-## Previsión de tiempo y coste {#launch-forecast}
+- **De en vivo a sola**: **Que siga solo…**. La misma conversación, el mismo checkout; el agente sigue sin preguntar.
+- **De sola a en vivo**: escribe en su conversación, o elige **Trabajar con él en vivo**. El supervisor deja de empujar y el agente te responde.
 
-Antes de lanzar, el rail muestra cuánto suelen tardar ejecuciones como esta y cuánto suelen costar, por ejemplo *Normalmente 6–9 min · 2–4 $ para ejecuciones como esta*. Sale de tus propias ejecuciones terminadas en este proyecto con el mismo motor. Hasta que hay al menos cinco, dice **Aún no hay suficiente historial**. El coste aparece solo cuando el motor cobra por uso. Es una estimación, no una factura.
+## Cuando un rail se para
 
-**Puede pausarse por el límite** significa que esta ejecución podría alcanzar uno de tus [límites de gasto](../insights/1-analytics-and-cost-tracking.md#daily-budget). Cuando se agota un límite, se rechazan los lanzamientos hasta que lo subas o se reinicie.
+Una Spec construida sola solo se para cuando una regla la para, o cuando necesita algo que solo tiene una persona (una clave, una cuenta, un permiso). Se para limpiamente: el agente deja registrado dónde está, el trabajo se queda en su checkout y la Spec dice **Parada por** y la regla. Aparece en Pendientes, con tres opciones:
 
-## Por qué una ejecución espera antes de empezar
+- **Retomarla en vivo**: sigue con el agente en la conversación.
+- **Relanzar con más margen…**: dale lo que le faltaba, como un límite más alto, y lánzala de nuevo. Sigue donde se paró: el mismo trabajo, las mismas decisiones y los mismos hallazgos.
+- **Descartar**: abandona la Spec. Su trabajo se queda y se puede restaurar.
 
-- **No hay hueco libre.** La app ejecuta a la vez solo tantos rails como permitan tu ordenador, el proyecto y el proveedor de IA. La ejecución dice qué espera (un hueco libre, la CPU, la memoria o la cuota del proveedor) y empieza sola.
-- **Límite de revisión.** En **Ajustes del proyecto ▸ Presupuesto** puedes fijar un **Límite de revisión**: cuántas entregas pueden esperarte a la vez. Cuando se alcanza, decide sobre una antes de lanzar algo nuevo.
-- **Una comprobación fallida.** **Lanzar todos** comprueba el espacio libre en disco y si tus motores y GitHub tienen la sesión iniciada. Arregla la comprobación fallida y pulsa **Comprobar de nuevo**.
+## La lista de rails {#rails-list}
 
-## Límites de uso {#usage-limits}
+**Rails** lista cada Spec que el agente construye solo: en la mitad derecha del Tablero, y en el panel lateral de una misión. Cada fila muestra su estado (**Esperando para empezar**, **Trabajando sola**, **Entregando**, **Vigilando las comprobaciones**, en pausa por un límite de uso, la conexión o un límite de gasto, **Entregada** o **Parada**), el tiempo y el gasto frente a su límite, y la última línea del supervisor. Haz clic en una fila para abrir su conversación. Una Spec de una cadena aparece, en cambio, en la tarjeta de su cadena, con los mismos datos.
 
-Los planes de suscripción limitan cuánto puedes usar en un periodo. Cuando una ejecución alcanza ese límite, se pausa en lugar de fallar, y se reanuda sola cuando el límite se reinicia. También puedes elegir:
-
-- **Reanudar ahora**.
-- **No reanudar sola**, para dejarla en pausa.
-- **Continuar ahora con** otro proveedor, cuando la ejecución lo permite. El trabajo hecho hasta ahora se conserva.
-
-En una misión, elige si continuar cuando el límite se reinicie o ahora con otro proveedor.
-
-## Pausar o detener
-
-En un rail en marcha, **Pausar** espera a que termine el paso actual, y **Reanudar** continúa la misma ejecución. **Detener** la termina; todavía puedes [continuarla](2-the-job-detail-view.md) más tarde. Las ejecuciones que no se pueden pausar muestran solo **Detener**.
-
-## Trabaja en una rama de integración {#integration-branch}
-
-La rama de integración es donde se junta tu trabajo, por ejemplo `staging`. El trabajo nuevo parte de ella e **Integrar en local** fusiona en ella. Se fija en **Ajustes del proyecto ▸ Rama base**. Si la dejas vacía, es la rama por defecto del repositorio.
-
-Cada repositorio puede tener la suya: **Ajustes del proyecto ▸ General** y luego **Editar** en el repositorio. Ahí también puedes activar **Hacer push tras integrar en local**, que además hace push de la rama a `origin` después de cada integración local. Nunca fuerza: si se rechaza el push, la entrega lo dice y tu trabajo se queda en este ordenador.
+Cuando un rail entrega o se para, o pide enmendar un criterio, recibes una notificación en el escritorio y en tu móvil.

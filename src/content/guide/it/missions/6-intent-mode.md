@@ -1,90 +1,55 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Intent: di’ il problema, non la soluzione {#intent-mode}
+# Dall’Intent alla Spec
 
-**Intent** è il modo in cui il lavoro inizia in Specrails. Descrivi il problema e il risultato che vuoi; Specrails ricava da lì la spec e tu la rivedi.
+Prima che qualsiasi cosa venga costruita, l’agente mette per iscritto ciò che vuoi come **Intent**. Quando è completo e lo hai accettato, lo salvi come **Spec**: da quel momento è ciò che l’agente costruisce, e i suoi criteri cambiano solo tramite emendamento.
 
-## L’intent
+## La scheda Intent
 
-Un intent ha sei parti, e nessuna è la soluzione:
+Quando l’agente ti ha capito, presenta l’Intent. Una riga sopra la casella del messaggio lo mostra, e il **pannello della Spec** si apre da solo la prima volta. Puoi correggere ogni campo a mano, oppure dicendolo all’agente.
 
-| Parte | Cosa ci va |
+| Campo | Cosa contiene |
 | --- | --- |
-| **Problema** | Cosa non va oggi, per chi, e quando fa male |
-| **Risultato cercato** | Cosa è vero una volta risolto |
-| **Come lo sapremo** | Segnali che puoi osservare; diventano criteri di accettazione |
-| **Chi e cosa riguarda** | Persone, schermate o sistemi |
-| **Vincoli** | Limiti che ogni soluzione deve rispettare |
-| **Domande aperte** | Ciò che ancora nessuno sa |
+| **Titolo** | Una riga che gli dà un nome |
+| **Problema** | Perché vale la pena farlo |
+| **Risultato** | Cosa sarà vero quando sarà fatto |
+| **Criteri** | Ciascuno, qualcosa che chiunque può guardare per rispondere sì o no |
+| **Vincoli** | Cosa va rispettato: tecnica, compatibilità, stile |
+| **Fuori ambito** | Cosa non va toccato |
+| **Domande aperte** | Ciò che l’agente non ha potuto chiarire leggendo il codice |
+| **Repository** | Con più repository: quelli che il suo lavoro modifica |
 
-Se nomini una soluzione (“aggiungi una cache Redis”), l’intent conserva a cosa serve (“l’API risponde in meno di 200 ms”). La tua soluzione diventa un vincolo se la richiedi, o una domanda aperta se è solo un’opzione.
+Un Intent dice cosa e perché, mai come. Il come spetta all’agente. Se devi imporre una parte del come, mettila in **Vincoli**. In un progetto con più repository, **Repository** dice quali modifica il suo lavoro. L’agente li individua leggendo il codice; tu li correggi nell’Intent, o nella Spec salvata finché non viene costruita. Senza di essi non si salva né si costruisce.
 
-## Da dove nasce un intent
+## Accettare i criteri
 
-- **In una missione.** L’agente ti intervista e mostra una scheda **Intent**. Se la tua richiesta può essere letta in due modi, scegline uno con **Rispondi con questo**. Rispondi a ogni domanda aperta sulla scheda con **Rispondi qui**, poi invia tutte le risposte insieme con il pulsante in fondo. Una volta concordato, la scheda dice **Concordato**. Per saltare questo passaggio in una missione, invia `#noframe`; `#frame` lo riporta.
-- **In Aggiungi spec.** Descrivi il problema e premi **Scrivere l’intent e una spec**.
-- **Su qualsiasi spec.** L’intent sta sopra la descrizione; una spec che non ne ha offre **Aggiungi intent**.
+I criteri sono tuoi. L’agente ne propone la formulazione, segnata come **Formulato dall’agente**; nessuno conta finché non lo **Accetti** (**Accetta i N in sospeso** li prende tutti). Puoi modificarli, rimuoverli o usare **Aggiungi un criterio**.
 
-Ogni agente che lavora sulla spec legge prima l’intent.
+Ogni criterio ha un tipo:
 
-## Esplora o Delega
+- **Verificabile**: un test o una prova lo dimostrerà.
+- **A tuo giudizio**: solo tu puoi dire se è soddisfatto, per esempio “trasmette calma”. Non blocca mai una consegna; la consegna lo elenca perché tu lo guardi.
 
-Un intent concordato offre due modi di proseguire:
+## Risolvere le domande aperte
 
-- **Esplora** lo costruisce insieme a un agente, e la spec nasce da ciò che hai costruito. Usalo quando la forma non è ancora chiara, o quando hai bisogno di vederla.
-- **Delega** fa scrivere la spec all’agente perché tu la riveda, e un rail la costruisce con [Implement](../pipeline/1-rails-and-jobs.md). Usalo quando sai già cosa vuoi.
+Rispondi a ogni domanda, oppure scegli **Decidi tu**: l’agente deciderà mentre costruisce e annoterà perché.
 
-## Avviare una sessione Intent
+## Controllare con un lettore nuovo
 
-Scegli **Esplora**, poi **Inizia a esplorare**. Specrails crea una copia separata del progetto sul suo branch, dove l’agente può scrivere codice. Il tuo branch principale non viene toccato. Sul board compare una spec con l’etichetta **In Intent**; clicca l’etichetta per tornare alla missione.
+Prima che venga salvato, Specrails dà l’Intent a un lettore nuovo: un altro modello che non ha visto la vostra conversazione, esattamente come lo riceverebbe un agente che lo costruisce da solo. Il lettore segnala i criteri vaghi, le parti del risultato che nessun criterio copre e tutto ciò che dovrebbe indovinare. Può suggerire di dividere un Intent che contiene due risultati indipendenti.
 
-Puoi anche esplorare una spec già esistente: scegli **Esplora con l’agente** dal suo menu. Quando viene consegnata, la spec viene riscritta a partire da ciò che è stato costruito e il suo testo originale resta come commento.
+Ogni segnalazione sta accanto a ciò che riguarda. **Usa il suggerimento**, **Aggiungi come criterio**, riscrivilo tu, oppure scegli **Va bene così**. Una segnalazione che pone una domanda ha un suo campo di risposta: scrivi la tua risposta, oppure scegli **Lo lasci all’agente**. In entrambi i casi diventa una delle domande aperte. L’agente nella conversazione vede le stesse segnalazioni e può aiutarti a risolverle. **Controlla con un lettore nuovo** lo rilegge; dopo la prima lettura, viene letto solo ciò che è cambiato.
 
-## Restare al comando mentre costruisci
+## Salvarlo
 
-Una barra sopra il campo del messaggio mostra lo stato dell’Intent. Aprila per vedere il branch, i file modificati e il costo reale finora.
+**Prima di poterlo salvare** elenca ciò che manca: un titolo, un problema, un risultato, almeno un criterio, criteri in attesa della tua accettazione, domande né risposte né lasciate all’agente, e segnalazioni del lettore non risolte. Quando non manca nulla, **Salva come Spec**.
 
-- **Vedi modifiche** elenca ogni file modificato.
-- **Sospendi Intent** ferma l’agente e tiene tutto. **Riprendi Intent** continua, anche dopo aver riavviato l’app.
-- **Scarta** elimina la copia, il suo branch e la spec creata per essa, dopo la tua conferma. Una spec che esisteva prima torna com’era.
-- **Scrivi in qualsiasi momento** per interrompere l’agente e reindirizzarlo.
-- **Anteprima** apre la tua app quando l’agente l’ha avviata. Chiedigli di avviarla se non l’ha proposto.
+Una Spec salvata riceve il suo numero e compare sul Board. Poi costruiscila: **Costruiscila dal vivo** oppure **Lancia su un rail…**. Vedi [dal vivo o da sola](../pipeline/1-rails-and-jobs.md). Oppure lasciala salvata e costruiscila più tardi.
 
-Se la copia dell’Intent va persa, la barra dice che serve una revisione. **Chiudi questo Intent** esce da Intent e conserva il suo branch.
+## Un piano di più Spec
 
-Una missione ha un solo Intent alla volta. Fuori da Intent, l’agente in una missione non scrive nel tuo codice.
+Per qualcosa di più grande, l’agente può presentare più Intent in ordine: un piano. Una striscia sopra la casella del messaggio lo mostra (**Piano di N Specs**). Ogni Intent viene accettato, letto e salvato come qualsiasi altro. Una volta salvati tutti, il piano può essere lanciato come [catena](../pipeline/5-the-loop-builder.md).
 
-## Lavorare su più repository
+## Spec senza conversazione
 
-Un Intent può cambiare più repository. La scheda li nomina, e l’agente può aggiungerne un altro quando gli serve. Ogni repository ha la propria copia, tutte sullo stesso nome di branch, e la propria pull request quando affidi. Se uno dipende da un altro, Specrails registra l’ordine in cui unirli.
-
-Vedi [un progetto, più repository](../getting-started/6-multiple-repositories.md).
-
-## Affidare {#intent-hand-off}
-
-Quando sei soddisfatto del risultato, premi **Affida**. È disponibile quando almeno un file è cambiato. Si apre la scheda **Trasforma questo Intent in una PR revisionata** con rail, motore e modello già scelti; **Cambia impostazioni** ti lascia sceglierne altri. Premi **Lancia**, oppure **Non ancora** per tornare indietro.
-
-Il rail poi:
-
-1. Scrive la spec a partire da ciò che hai costruito.
-2. Esegue i controlli del progetto.
-3. Rivede la modifica e corregge ciò che i controlli o il revisore hanno segnalato.
-4. Archivia la spec finita e prepara la consegna.
-
-Il risultato compare nella missione come consegna da [rivedere](3-review-and-delivery.md). Con più repository c’è un solo affidamento e una pull request per ciascuno.
-
-Se si ferma prima della consegna, il tuo lavoro è al sicuro. Usa **Torna in Intent** per continuare con l’agente, che riceve cosa è andato storto, oppure **Rilancia** per riprovare. L’esecuzione può anche [chiederti qualcosa](3-review-and-delivery.md#run-questions), per esempio se tenere una modifica che nessuno ha richiesto.
-
-## Controlli prima della revisione {#checks}
-
-La modifica va al revisore solo dopo che i controlli passano. Specrails esegue i comandi in **Impostazioni del progetto ▸ Comandi di verifica** oppure, se non ce ne sono, i controlli che trova nel repository, più quelli proposti dalla modifica stessa.
-
-Se un controllo non può essere eseguito su questo computer (manca uno strumento, o un registry privato rifiuta l’accesso), l’esecuzione si ferma o ti chiede cosa fare. Se la tua CI esegue quel controllo, apri **Cambia impostazioni** prima di lanciare e attiva **Lascia la verifica alla CI se un controllo non può essere eseguito qui**. L’esecuzione continua allora, il pacchetto e la pull request dicono che è **Non verificato in locale**, e dovresti controllare la CI prima di unire. I controlli che possono essere eseguiti devono comunque passare.
-
-## Jira
-
-Un intent non viene mai inviato a Jira, e nulla raggiunge Jira mentre esplori. In un progetto collegato a [Jira](../integrations/3-jira-integration.md), il ticket viene creato quando la consegna raggiunge la revisione.
-
-## Se non riesci ad avviare
-
-Se **Inizia a esplorare** è disattivato, la scheda dice cosa manca. Aggiorna Specrails Core in **Impostazioni ▸ Aggiornamenti** se ne chiede uno più recente.
+Anche un assistente collegato tramite [MCP](../integrations/5-mcp-server.md) può presentare un Intent. Passa per gli stessi controlli, e salvarlo resta compito tuo. Una Spec più vecchia senza criteri si apre come Intent la prima volta che la costruisci.

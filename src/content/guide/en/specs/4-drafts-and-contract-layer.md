@@ -1,29 +1,46 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Drafts, contracts and frozen scope
+# Inside a Spec
 
-A draft is a spec you are still working on. Once you launch a spec, the run keeps its own copy, so editing the spec later does not change work already under way.
+A saved Spec keeps what was agreed and, as it is built, everything that happened to it. Nothing earlier is rewritten: new facts are added.
 
-## Drafts
+## What it holds
 
-Choose **Save as draft** in an [Explore](3-add-spec-explore-mode.md) conversation to keep it for later. The draft appears on the board with a **Draft** label and may have no priority yet. **Continue editing** reopens the conversation where you left it. Drafts are never deleted automatically.
+- **What was agreed**: title, problem, outcome, criteria, constraints, what is out of scope and, with several repositories, where it is built. See [from Intent to Spec](../missions/6-intent-mode.md).
+- **Decisions**: what the agent settled that the Spec did not say, each with its reason (`D1`, `D2`…).
+- **Amendments**: a criterion added, changed or retired, with its reason. Live, the agent asks and you accept or reject. Alone, it applies the amendment and records it.
+- **Proofs**: how each criterion is shown, a test or some evidence, or a note for you to judge.
+- **Verifications and reviews**: the last run of the project's checks and every review finding.
+- **The rules** it is built under, and what it has worked and spent.
+- **The delivery**: its pull request, or the local branch.
 
-## The Contract Layer
+## The Spec panel
 
-The Contract Layer is an optional addition that makes a spec more precise for the agents. It has five sections:
+In the conversation that builds it, the row above the message box opens the **Spec panel**: the same picture the agent sees.
 
-- **Naming contract**: the exact names to use.
-- **Data shapes**: what the data looks like.
-- **State machine**: the states the feature goes through.
-- **Invariants**: what must always be true.
-- **File touch list**: the files it should change.
+- Each criterion and how it stands: **Nothing shows it yet**, **Has a proof**, **Verified on the current content**, **For you to judge**, or **Retired** by an amendment.
+- **Left before it can be delivered**: criteria without a proof, amendments waiting for you, blocking findings, content not verified or not reviewed.
+- **Last verification**, **Review**, **Decisions and amendments**, **Rules and limit** and **What the supervisor did**.
+- **Waiting for you**, at the top: one row per thing you have to decide.
 
-It helps most when the change has to fit closely with existing code. A small, independent change does not need it.
+## What you can do with it
 
-To add it, turn on **Enrich with Contract Layer** in **Fine-tune** when you create the spec, or choose **Max** or **Desktop** in [the context slider](3-add-spec-explore-mode.md#context-scope). If it fails, a message offers **Retry**. In the spec, a **Contract Layer** block shows how many of the five sections have content.
+**More actions** in the panel or on its document:
 
-Treat the list of files as a proposal, not a fact.
+| Action | What it does |
+| --- | --- |
+| **Open its conversation** | Goes to the mission that builds it |
+| **Change its rules** | The limit and the other [rules](../pipeline/2-the-job-detail-view.md) for this Spec |
+| **Add to a chain…** | Builds it after others, on the same branch. See [chains](../pipeline/5-the-loop-builder.md) |
+| **Close it** | Its work is in: nothing more will happen to it |
+| **Take the delivery back** | Closes its pull request. The work stays and the Spec waits, stopped |
+| **Discard** | Drops the Spec. Its work stays where it is, and it can be restored |
+| **Restore** | Brings a discarded Spec back |
 
-## Change a spec that is already running
+A delivered Spec offers **Merge** once GitHub lets its pull request in, and closes as soon as it is merged; when something holds it back, its agent can be asked to put it right. See [merging](../missions/3-review-and-delivery.md#merging).
 
-Editing the spec changes future runs, not the one in progress. To correct work already done, use **Ask for changes** on its [delivery](../missions/3-review-and-delivery.md) or [add an addendum](1-specs-and-the-backlog.md) to the spec. For a different goal, update the spec and launch it again.
+A day after a Spec is closed or discarded, its checkout is taken off the disk; anything not committed is first set aside on a branch. Restoring the Spec and building it again mounts it back. See [checkouts and ports](../pipeline/4-picking-an-engine-per-rail.md).
+
+## Where it is kept
+
+Each Spec is a folder under `~/.specrails/projects/<project>/specs/`, with its Markdown and its evidence. It is not in your repository. See [where your data lives](../settings/4-where-your-data-lives.md).

@@ -1,36 +1,17 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Die Agentenrollen verstehen {#agents}
+# Sub-Agenten {#sub-agents}
 
-Wenn eine Rail Implement ausführt, teilen sich spezialisierte Agenten die Arbeit. Jeder hat genau eine Aufgabe. So siehst du, wo eine Änderung geplant, gebaut und geprüft wurde.
+Manche Anbieter teilen eine Aufgabe auf Sub-Agenten auf, die parallel arbeiten. Sie sind standardmäßig an, und jeder erhöht die Kosten. Schalte sie unter **Projekteinstellungen ▸ Sub-Agenten** aus oder wähle dort unter **Sub-Agenten ausführen mit** einen anderen Anbieter und ein anderes Modell für sie.
 
-## Wer macht was
+Desktop erkennt installierte CLIs wie Claude Code und Codex. Die Auswahl hängt von der Aufgabe ab. Für Subagenten kannst du den Anbieter der Mission verwenden oder in den Projekteinstellungen Claude oder Codex auswählen. Die Liste zeigt erkannte Anbieter und behält deine gespeicherte Auswahl bei.
 
-| Rolle | Aufgabe |
-| --- | --- |
-| **Architekt** (`sr-architect`) | Liest die Spec und deinen Code und plant die Änderung |
-| **Entwickler** (`sr-developer`) | Schreibt den Code und die Tests |
-| **Prüfer** (`sr-reviewer`) | Prüft das Ergebnis gegen die Spec und kann es zurückschicken |
+## Sehen, was eine Mission verbraucht
 
-Der Agent, mit dem du in einer Mission sprichst, ist ein anderer. Er erkundet, legt Specs an und startet Läufe; diese drei arbeiten innerhalb eines Laufs.
+**Verbrauch** neben dem Nachrichtenfeld zeigt die Tokens und Kosten der Mission, nach Agent: der Hauptagent und seine Sub-Agenten. Er warnt dich, wenn das Gespräch den Großteil des Fensters des Agenten füllt. Ist es fast voll, beginnt `/compact` (oder **Neu beginnen mit Zusammenfassung**) eine neue Sitzung, die nur eine Zusammenfassung der Mission kennt. Dein Verlauf bleibt erhalten.
 
-Jede Rolle bekommt zuerst den [Intent](../missions/6-intent-mode.md) der Spec: warum die Änderung gewünscht ist und was sie erreichen muss.
+## Konnektoren
 
-## Die Seite „Agenten“ öffnen
+Missionen können die Konnektoren und MCP-Server nutzen, die du in Claude oder Codex eingerichtet hast. Sie sind anfangs an, und manche fügen jeder Anfrage Tausende Tokens hinzu. **Einstellungen ▸ KI-Anbieter ▸ Konnektoren in Missionen** listet sie auf: Schalte die aus, die du nicht brauchst. **Größen messen** schätzt, wie viel jeder hinzufügt.
 
-Die Seite „Agenten“ gehört zu einem Projekt und hat keine eigene Schaltfläche:
-
-1. Wechsle zu **Board** und wähle das Projekt.
-2. Drücke **Cmd+4** (unter Windows und Linux **Ctrl+4**).
-
-Sie hat drei Tabs:
-
-- **Profile**: Lege fest, welche Modelle die Rollen verwenden. Siehe [Profile](2-profiles-and-the-balanced-default.md).
-- **Nutzung**: Wie die Jobs der einzelnen Profile gelaufen sind.
-- **Katalog**: Lies die drei Rollen und füge [eigene Agenten](4-custom-agents-catalog.md) hinzu.
-
-Diese Seite brauchst du nicht, um mit Specrails zu arbeiten. Die Rollen sind in der App enthalten und brauchen keine Einrichtung.
-
-## Das Ergebnis prüfen, nicht den Namen
-
-Der Name einer Rolle beweist nicht, dass ihre Arbeit gut war. Öffne den [Job](../pipeline/2-the-job-detail-view.md), um jeden Schritt, die durchgeführten Prüfungen und die Befunde des Prüfers zu sehen.
+[Mit mehreren Missionen arbeiten](4-custom-agents-catalog.md)

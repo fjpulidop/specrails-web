@@ -2,43 +2,41 @@
 
 # Sehen, was du ausgibst
 
-Analytics zeigt, wohin deine KI-Ausgaben fließen, und lässt dich Limits dafür setzen.
+Analytics zeigt, wohin deine KI-Ausgaben gehen, und lässt dich Limits dafür setzen.
 
 ## Die Analytics-Seite lesen
 
-Die Seite **Analytics** eines Projekts zählt jeden KI-Aufruf in diesem Projekt: Rails, Loops und Jobs, das Schreiben von Specs, Dateizusammenfassungen, Fehleranalysen sowie die Mission- und Intent-Turns, die ans Projekt angeheftet sind. Missionen ohne angeheftetes Projekt zählen nur in der Ansicht für alle Projekte. Jeder Aufruf gehört zu einer von fünf Kategorien, die sagen, wofür er ausgegeben wurde: **Umsetzung**, **Missionen**, **Specs**, **Code** und **Support**.
+Die Seite **Analytics** eines Projekts zählt jeden KI-Aufruf in diesem Projekt: das Bauen von Specs (der Agent, der neue Leser und der Reviewer), die an das Projekt gebundenen Missionen und Code-Erklärungen. Missionen ohne gebundenes Projekt werden nur in der Ansicht aller Projekte gezählt.
 
 Von oben nach unten findest du:
 
 - **Ausgaben**: die Summe für den Zeitraum, verglichen mit dem davor.
 - **Wofür das Geld ausgegeben wurde** und **Täglicher Verlauf**.
 - **Nach Provider** und **Modelle**.
-- **Budget**.
+- **Ausgabenlimits**.
 - **Top-Specs**: die teuersten.
 - **Alle Aufrufe**: jeder KI-Aufruf, einer pro Zeile.
-- **Weitere Aufschlüsselungen**: Zeit bis zur Entscheidung, Loop-Wirtschaftlichkeit und weitere Vergleiche.
 
-Filtere oben nach Zeitraum, Kategorie und Engine. Das Exportmenü lädt mit denselben Filtern eine Zusammenfassung oder jede Zeile als CSV oder JSON herunter. Die Kosten einer Spec stehen unter ihrem Titel. Für alle Projekte zusammen wähle in der Titelleiste **Analytics aller Projekte**.
+Filtere oben nach Zeitraum, Kategorie und Engine. Das Exportmenü lädt eine Zusammenfassung oder jede Zeile herunter, als CSV oder JSON, mit denselben Filtern. Was eine Spec ausgegeben hat, siehst du auch in ihrem Panel, gemessen an ihrem eigenen Limit. Für alle Projekte zusammen wähle **Analytics aller Projekte** in der Titelleiste.
 
-## Gleiches mit Gleichem vergleichen
+Ein nicht verfügbarer Betrag ist kein kostenloser Aufruf. Geschätzte Kosten (bei Engines, die sie nicht melden) sind als solche markiert, und wenn jede Engine über ein Abo läuft, ist die Summe eine Schätzung dessen, was es bei Abrechnung pro Nutzung kosten würde, kein berechnetes Geld. Abos der Anbieter und Kosten externer Tools sind von den eigenen Aufzeichnungen von Specrails getrennt.
 
-Sieh dir Anbieter, Modell, Dauer, Tokens und Kosten des Laufs an, soweit verfügbar. Ein nicht verfügbarer Betrag heißt nicht, dass der Lauf kostenlos war. Geschätzte Kosten (bei Engines, die sie nicht melden) sind als solche markiert, und wenn jede Engine über ein Abo läuft, ist die Summe eine Schätzung auf API-Basis, kein abgebuchtes Geld. Abos von Anbietern, Kontolimits und Gebühren externer Tools sind getrennt vom lokalen Verlauf von Specrails.
+## Ausgabenlimits setzen {#daily-budget}
 
-Vergleiche Läufe mit ähnlichem Umfang und ähnlichen Abnahmekriterien. Rechne Wiederholungen und Review-Arbeit mit: Ein günstiger erster Versuch kann zu einem teureren Endergebnis führen. Fehlgeschlagene und abgebrochene Läufe bleiben aus den Kostendurchschnitten heraus, zählen aber in der Run-Summe und der Fehlerquote.
+Öffne die **Analytics** eines Projekts und geh zu **Ausgabenlimits**. Setze **tägliche, wöchentliche und monatliche** Limits für dieses Projekt und für die ganze App. Sie richten sich nach deiner Ortszeit. Lass ein Feld leer für kein Limit. Es gilt das niedrigere der Limits von Projekt und App. **Einstellungen ▸ Erweitert** zeigt auch das tägliche Limit der ganzen App.
 
-## Budget festlegen {#daily-budget}
+Solange ein Limit aufgebraucht ist:
 
-Öffne die **Analytics** eines Projekts und gehe zu **Budget**. Du kannst festlegen:
+- Specs, die allein gebaut werden, warten und machen von selbst weiter, sobald das Limit zurückgesetzt wird oder du es erhöhst.
+- Eine Spec allein zu starten wird abgelehnt.
+- Live-Bauen geht weiter: Du bist da und siehst zu.
 
-- **Tages-, Wochen- und Monatslimits**, für dieses Projekt oder für die ganze App. Sie folgen deiner lokalen Zeit.
-- **Ein Limit pro Lauf.** Ein Lauf pausiert und fragt dich, wenn seine eigenen Kosten den Betrag erreichen.
+Deine Liste **Offen** zeigt das erreichte Limit mit **Limit erhöhen**.
 
-Lass ein Feld leer, wenn es kein Limit geben soll. Es gilt das niedrigere von Projekt- und App-weitem Limit.
+Jede Spec hat außerdem ihr eigenes Zeit- und Ausgabenlimit, das du beim Starten festlegst. Siehe [Regeln und Limits](../pipeline/2-the-job-detail-view.md).
 
-Ist ein Limit erreicht, pausiert die Warteschlange, Rails starten nicht, und ein laufender Loop hält zwischen den Schritten an. Dann bietet dir die Liste Offen **Limit erhöhen** an. Ein Loop, der nur auf das Tageslimit wartet, macht am nächsten Tag von selbst weiter.
+**Prognose zum Monatsende** und **Was wäre, wenn: mit einem anderen Modell berechnen** sind Schätzungen. Bei einem Abo zeigt das Panel Züge und Abo-Limits statt Dollar.
 
-Das Limit pro Lauf wird vor jedem KI-Schritt geprüft, ein sehr teurer Schritt kann es also trotzdem überschreiten. **Prognose zum Monatsende** und **Was wäre, wenn: mit einem anderen Modell berechnen** sind Schätzungen. Bei einem Abo zeigt das Panel statt Dollar Turns und Abo-Limits.
+## Die eigenen Limits deines Anbieters prüfen
 
-## Die Limits deines Anbieters prüfen
-
-Die Limits deines Anbieters sind davon getrennt, und alles, was du mit diesem Konto nutzt, zählt, auch außerhalb von Specrails. Die Statusleiste und **Einstellungen ▸ Abonnementnutzung** zeigen jedes Nutzungsfenster und wann es zurückgesetzt wird. Siehe [KI-Anbieter](../integrations/1-ai-providers.md).
+Die Limits deines Anbieters sind davon getrennt, und alles, was du mit diesem Konto nutzt, zählt mit, auch außerhalb von Specrails. Die Statusleiste und **Einstellungen ▸ Abonnementnutzung** zeigen jedes Nutzungsfenster und wann es zurückgesetzt wird. Eine allein gebaute Spec, die eines erreicht, pausiert und macht weiter, sobald es zurückgesetzt wird. Siehe [KI-Anbieter](../integrations/1-ai-providers.md).

@@ -1,27 +1,39 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Ajouter des agents personnalisés
+# Travailler avec plusieurs missions
 
-Un agent personnalisé est un rôle que vous écrivez vous-même, par exemple un rôle qui relit les changements de sécurité ou de base de données. Ajoutez-en un quand vous demandez sans cesse le même travail spécialisé.
+Parler à l'agent est la principale façon de travailler avec Specrails. Cette page explique où se trouve le chat, comment garder plusieurs missions côte à côte et ce qu'une mission consomme.
 
-## En créer un
+## Où est le chat
 
-Ouvrez la [page Agents](1-meet-the-agents.md), puis **Catalogue**. Choisissez comment commencer :
+- **Dans Mission** (là où vous commencez), la mission est le chat. Elle remplit la fenêtre, et la barre latérale gauche liste vos projets et vos missions.
+- **Dans le Tableau**, l'agent attend dans une bulle flottante. Cliquez dessus, ou appuyez sur **Cmd+Shift+A** (**Ctrl+Shift+A** sous Windows et Linux), pour lui parler pendant que vous regardez le tableau.
 
-- **Modèle** : une bibliothèque d'agents prêts à l'emploi pour l'ingénierie, les tests, la sécurité, le produit et plus encore. Choisissez **Ouvrir dans le Studio →** pour en adapter un.
-- **Générer** : décrivez l'agent et Claude en rédige un brouillon.
-- **Vierge** : écrivez-le de zéro.
+## Voir ce qu'une mission consomme
 
-Son nom doit commencer par `custom-`. Relisez le texte et enregistrez. Plus tard, **AI Edit** vous aide à l'améliorer.
+**Consommation**, à côté de la zone de message, montre les tokens et le coût de la mission, par agent : l'agent principal et ses sous-agents. Elle vous prévient quand la conversation remplit la plus grande partie de la fenêtre de contexte de l'agent. Quand elle est presque pleine, `/compact` (ou **Repartir de zéro avec un résumé**) démarre une nouvelle session qui ne connaît qu'un résumé de la mission. Votre historique reste.
 
-Les trois rôles intégrés figurent aussi dans le catalogue, en lecture seule. **Dupliquer** l'un d'eux pour partir de lui.
+## Travailler dans plusieurs missions côte à côte
 
-## En écrire un bon
+- **Ouvrir l'une à côté de l'autre.** Faites glisser une mission depuis la barre latérale sur celle où vous êtes. Ou faites un clic droit dessus et choisissez **Vue partagée**, **Ouvrir à droite** ou **Ouvrir en dessous**.
+- **En démarrer une nouvelle à côté.** Utilisez la flèche à côté de **Nouvelle mission** : **Ouvrir à droite**, **Ouvrir en dessous** ou **Ouvrir dans une nouvelle fenêtre**.
+- **Les organiser.** **Diviser et organiser les panneaux**, en haut de chaque mission, déplace, échange, agrandit ou ferme un panneau. Faites glisser la ligne entre deux panneaux pour les redimensionner. Fermer un panneau n'arrête jamais la mission.
 
-Donnez-lui une seule mission, bien délimitée. Dites ce qu'il doit examiner, ce qu'il doit faire et ce qu'il doit répondre. Par exemple : « Compare un changement d'API avec le code qui l'appelle et liste toutes les incompatibilités. »
+## Garder vos missions en ordre
 
-## L'utiliser
+- **Renommer :** double-cliquez sur le nom dans la barre latérale.
+- **Filtrer :** l'icône à côté de **Projets** affiche **Toutes**, **Actives** (qui travaillent en ce moment) ou **Archivées**.
+- **Favorites :** **Ajouter aux favorites** garde une mission en haut. Votre téléphone affiche [les mêmes favorites](../integrations/4-mobile-companion.md).
+- **Archiver** garde une mission terminée en lecture seule jusqu'à ce que vous choisissiez **Restaurer**. Les missions supprimées restent dans **Supprimés récemment** pendant 30 jours.
 
-Ajoutez l'agent à un [profil](2-profiles-and-the-balanced-default.md), avec une règle de routage qui indique les tâches qu'il reçoit. Le travail sans règle correspondante va au développeur. Si aucune règle ne désigne votre agent, Specrails vous prévient à l'enregistrement.
+Sélectionnez du texte dans une mission pour le réutiliser : **Poser une question** (une question à part, qui n'est pas enregistrée), **Ajouter à la mission** ou **Démarrer une autre mission**.
 
-Les agents personnalisés appartiennent au projet et sont conservés avec les données propres de Specrails, pas dans votre dépôt. Incluez-les dans votre [sauvegarde](../settings/4-where-your-data-lives.md).
+## Sous-agents {#sub-agents}
+
+Certains fournisseurs répartissent une tâche entre des sous-agents qui travaillent en parallèle. Ils sont activés par défaut, et chacun s'ajoute au coût. Désactivez-les dans **Paramètres du projet ▸ Sous-agents**, ou choisissez-y, sous **Exécuter les sous-agents avec**, un autre fournisseur et un autre modèle pour eux.
+
+Desktop détecte les CLI installés, comme Claude Code et Codex. Les options varient selon la tâche. Pour les sous-agents, utilisez le fournisseur de la mission ou choisissez Claude ou Codex dans les paramètres du projet. La liste affiche les fournisseurs détectés et conserve votre choix enregistré.
+
+## Connecteurs
+
+Les missions peuvent utiliser les connecteurs et les serveurs MCP que vous avez configurés dans Claude ou Codex. Ils démarrent activés, et certains ajoutent des milliers de tokens à chaque requête. **Paramètres ▸ Fournisseurs d'IA ▸ Connecteurs dans les missions** les liste : désactivez ceux dont vous n'avez pas besoin. **Mesurer les tailles** estime ce que chacun ajoute.

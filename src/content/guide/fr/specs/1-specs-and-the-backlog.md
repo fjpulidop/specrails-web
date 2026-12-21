@@ -1,55 +1,43 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Specs et backlog partagé {#specs-backlog}
+# Les Specs et le Tableau {#specs-backlog}
 
-Une spec est l'accord sur un changement : ce qui doit se passer, où cela s'arrête et comment vous le vérifierez. Les specs de votre projet forment un seul backlog, partagé par les missions et le Tableau.
+Une Spec est l'accord sur un changement : le problème, le résultat attendu et les critères d'acceptation. Les Specs de votre projet forment une seule liste, partagée par les missions et le Tableau.
 
-## Écrire une spec utile
+## D'où vient une Spec
 
-Décrivez le problème, le comportement attendu, les critères d'acceptation et les limites. Donnez des exemples et dites ce qui se passe quand quelque chose tourne mal. Listez ce que la spec laisse **Hors périmètre**, pour que l'agent n'ajoute pas des idées voisines.
+Chaque Spec naît d'une conversation. **Nouvelle spec** sur le Tableau (**⌘↵**) ouvre une nouvelle mission dans le projet ; l'agent définit l'[Intent](../missions/6-intent-mode.md) avec vous et vous l'enregistrez. Un Intent encore en cours de définition s'affiche déjà sur le Tableau.
 
-Chaque critère doit être quelque chose que vous pouvez voir ou tester.
+## Son état
 
-## En créer une
+Chaque carte montre l'état de sa Spec :
 
-Cliquez sur **Nouvelle spec**. La fenêtre s'ouvre dans **Intent** : décrivez le problème, et Specrails écrit l'[intent](../missions/6-intent-mode.md) et la spec que vous relirez. Les autres modes :
+| État | Ce qu'il signifie |
+| --- | --- |
+| **Intent** | Encore en cours de définition |
+| **Enregistrée** | Prête à être construite |
+| **En construction** | Un agent la construit, avec vous ou **Sur un rail** |
+| **Arrêtée** | Construite seule, elle s'est arrêtée ; la carte indique quelle règle l'a arrêtée |
+| **Livrée** | Sa pull request est ouverte |
+| **Fermée** | Son travail est intégré : la pull request a été fusionnée, ou vous l'avez fermée |
+| **Abandonnée** | Mise de côté ; elle peut être restaurée |
 
-- [Quick](2-add-spec-quick-mode.md), pour une demande claire.
-- [Explore](3-add-spec-explore-mode.md), pour la mettre au point en conversation.
-- Raw, pour écrire la spec vous-même sans IA.
+Une Spec d'une [chaîne](../pipeline/5-the-loop-builder.md) indique sa place dans celle-ci, par exemple **2/3**. Choisissez un état au-dessus du tableau pour ne voir que ces Specs.
+
+Une carte suit sa Spec. Déplacer une carte à la main ne déplace sa Spec que lorsque cela a un sens : vers abandonnée, ou vers fermée quand elle est livrée. Les autres déplacements sont refusés, car une Spec change d'état au fil de sa construction.
+
+## Ouvrir une Spec
+
+Cliquez sur une carte pour lire la Spec comme un document : le problème, le résultat attendu et les critères, les décisions et les amendements, la preuve de chaque critère, les remarques de revue, les règles qu'elle avait, sa pull request et un lien vers sa conversation. Voir [l'intérieur d'une Spec](4-drafts-and-contract-layer.md).
 
 ## Organiser le tableau
 
-Une spec est en **Brouillon**, **À faire**, **En cours**, **En révision**, **Terminé** ou **Annulé**, et a une priorité de **Critique** à **Basse**. Choisissez un statut au-dessus du tableau pour ne voir que ces specs ; **Actives** montre tout ce qui bouge encore et **Tous** les montre toutes.
+Cherchez par titre, numéro, étiquette ou clé Jira, affinez la liste avec **Filtres** (étiquettes, epic, sprint, statut Jira) et enregistrez la disposition avec **Vues**.
 
-Cherchez avec `/`, réduisez la liste avec **Filtres** et enregistrez la disposition avec **Vues**.
-
-Faites glisser une carte pour la déplacer vers un autre statut ou un autre rail. Au clavier, appuyez sur `M` sur une carte ciblée et choisissez où elle va.
-
-Pour travailler sur plusieurs specs à la fois, sélectionnez-les avec `x`, Ctrl/Cmd+clic ou Shift+clic. Une barre permet de les déplacer, de leur mettre un label, de les prioriser, de les placer sur un rail, de les lancer ou de les supprimer. **Lancer la sélection** donne à chaque spec son propre rail libre.
-
-## Triage : taille, risque et loop {#triage}
-
-Specrails estime chaque spec nouvelle ou modifiée qui est en **Brouillon** ou **À faire**. L'étiquette sur la carte indique la taille (XS à XL), le loop recommandé et le degré de certitude. Survolez-la pour lire pourquoi, si le changement touche des API publiques, des données ou la sécurité, et quels fichiers il modifiera probablement. **Recalculer** refait l'estimation ; survolez une carte qui n'en a pas et cliquez sur **Triage**.
-
-Un rail sans loop choisi démarre avec celui qui est recommandé. Vous pouvez toujours en choisir un autre.
-
-## Itérer avec des addenda
-
-Quand une spec a déjà du travail derrière elle et que vous voulez plus, utilisez **Ajouter un addendum** plutôt que de réécrire la description. C'est une courte note d'un seul type : demande de changement, retour de revue, clarification ou contrainte. Les addenda ouverts accompagnent le prochain lancement de la spec, et le dossier de revue indique si chacun a été appliqué.
-
-## La chronologie de la spec {#spec-timeline}
-
-Ouvrez une spec et choisissez **Chronologie** pour lire toute son histoire : modifications, addenda, missions, exécutions, pull requests et revues, chacune avec un lien vers l'endroit où cela s'est passé. Le coût apparaît à côté de ce qui l'a dépensé ; les montants estimés sont marqués « est. ».
-
-**Exporter la passation** enregistre cette histoire en Markdown ou en HTML, ou copie une description de pull request. Tout ce qui ressemble à un secret est masqué d'abord.
+Pour agir sur plusieurs Specs à la fois, sélectionnez-les avec `x`, Ctrl/Cmd-clic ou Maj-clic. Une barre vous permet de les étiqueter, de leur donner une priorité ou de les supprimer.
 
 ## Supprimés récemment {#recently-deleted}
 
-Supprimer, déplacer ou changer le label d'une spec se fait aussitôt, sans confirmation. Un message **Annuler** apparaît pendant quelques secondes, et **Cmd/Ctrl+Z** fait la même chose.
+Supprimer une Spec ou changer ses étiquettes se fait tout de suite, sans confirmation. Un message **Annuler** apparaît pendant quelques secondes, et **Cmd/Ctrl+Z** fait la même chose.
 
-Une spec ou une mission supprimée reste dans **Paramètres du projet ▸ Supprimés récemment** pendant 30 jours. Vous pouvez l'y restaurer ou la supprimer définitivement.
-
-## Plusieurs dépôts
-
-Une spec qui modifie plusieurs dépôts reste une seule spec, avec ces dépôts sélectionnés. Sans sélection, elle utilise le dépôt principal. Voir [un projet, plusieurs dépôts](../getting-started/6-multiple-repositories.md).
+Une Spec ou une mission supprimée reste dans **Paramètres du projet ▸ Supprimés récemment** pendant 30 jours. Vous pouvez l'y restaurer ou la supprimer définitivement. Supprimer n'est pas abandonner : une Spec abandonnée reste sur le Tableau, avec son travail.

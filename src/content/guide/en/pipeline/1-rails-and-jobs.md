@@ -1,66 +1,51 @@
 <!-- guide-revision: mission-first-v1 -->
 
-# Choose a loop and follow its rail
+# Build a Spec live or alone
 
-A rail is the lane where specs get built. Its loop is the process it follows, and each launch is a run. A mission can launch rails for you; on the Board you launch them yourself.
+One agent builds a Spec, from start to delivery, in the Spec's own conversation. It works in a checkout of its own, on its own branch, never in your project folder. It can read, plan, write code, run the project and its tests, and use sub-agents. What changes is whether you are there.
 
-## Launch a rail
+## Live
 
-1. Drag a spec onto a rail, or press `M` on a focused card and pick the rail.
-2. Check the engine, the model and the loop. If the project has several repositories, check those too.
-3. Press **Play**.
+Choose **Build it live** on a saved Spec. You stay in the conversation (the panel says **With you**) and the agent asks you before it:
 
-In a Git repository, each run works in its own isolated copy, so several rails can run at once without touching your folder. In a folder without Git, the run works directly on your files and there is no pull request.
+- amends a criterion,
+- fixes something outside the Spec,
+- opens the pull request: when everything passes, **Everything passes. Deliver it?** waits for your **Deliver**.
 
-Specs on the same rail are built together in one run. Put independent specs on separate rails. **Add rail** creates another one, and **Launch all** starts every ready rail after you confirm.
+It asks about doubts that would change the result. There is no limit on time or spend by default: you are watching.
 
-## What a rail runs {#rail-loops}
+## Alone, on a rail
 
-The loop to pick for a spec is **Implement**:
+Choose **Launch on a rail…**. The dialog shows the Spec's **limit** first (the most time the agent may work and the most it may spend) and the other rules under **More rules**. **Launch** starts it (the panel says **On a rail**).
 
-1. An architect plans the change.
-2. A developer builds it.
-3. Specrails runs your project's checks.
-4. A reviewer compares the result with the spec.
+Nobody is present, so the agent does not ask: it decides and records why, fixes whatever stands between it and the delivery, and delivers by itself. A **supervisor** keeps it going within the Spec's [rules](2-the-job-detail-view.md):
 
-If the checks or the reviewer find a problem, a fixer corrects it and they look again. When everything passes, the work becomes a [delivery](../missions/3-review-and-delivery.md) for you to decide on.
+- A turn that ends without a delivery: it tells the agent to go on.
+- Most of the limit used: it tells the agent to get to a delivery.
+- The same failure again and again: first a warning to change approach, then a stop.
+- The provider's usage limit, a lost connection or a used-up [spending limit](../insights/1-analytics-and-cost-tracking.md#daily-budget): it waits and resumes. Waiting time does not count.
+- The app restarts: the rail resumes.
+- After the delivery, the pull request's checks fail or it no longer merges cleanly: it wakes the agent to fix them.
 
-The picker also lists your own loops, including those you add from the [templates gallery](5-the-loop-builder.md). If the spec has a [triage](../specs/1-specs-and-the-backlog.md#triage) and you have not chosen a loop, the rail starts with the recommended one.
+**What the supervisor did** in the Spec panel lists each of these, one line each.
 
-Three other loops come with the app but are not picked on a rail:
+A limited number of rails work at once; the rest show **Waiting to start** until a place frees up.
 
-- **Fix PR CI** repairs a pull request. It starts from **Fix CI / conflicts** on a delivery, from a mission's offer, or from **Run on a PR…** in **Loops**.
-- **Test in Mobile Device** opens your app on a device. It needs the Tapflow plugin, and starts after a delivery or from **Loops**.
-- The [Intent hand-off](../missions/6-intent-mode.md#intent-hand-off) starts when you press **Hand off**.
+## Switch between them
 
-## Time and cost forecast {#launch-forecast}
+- **From live to alone**: **Let it go on alone…**. Same conversation, same checkout; the agent goes on without asking.
+- **From alone to live**: write in its conversation, or choose **Work with it live**. The supervisor stops pushing and the agent answers you.
 
-Before you launch, the rail shows how long runs like this usually take and what they usually cost, for example *Usually 6–9 min · $2–4 for runs like this*. It comes from your own finished runs in this project with the same engine. Until there are at least five, it says **Not enough history yet**. The cost appears only when the engine bills for use. It is an estimate, not a bill.
+## When a rail stops
 
-**May pause at the limit** means this run could reach one of your [spend limits](../insights/1-analytics-and-cost-tracking.md#daily-budget). Once a limit is used up, launches are refused until you raise it or it resets.
+A Spec built alone stops only when a rule stops it, or when it needs something only a person has (a key, an account, a permission). It stops cleanly: the agent records where it is, the work stays in its checkout, and the Spec says **Stopped by** and the rule. The inbox shows it, with three choices:
 
-## Why a run waits before starting
+- **Take it up live**: go on with the agent in the conversation.
+- **Relaunch with more margin…**: give it what it lacked, such as a higher limit, and launch it again. It goes on where it stopped: the same work, decisions and findings.
+- **Discard**: drop the Spec. Its work stays and it can be restored.
 
-- **No free slot.** The app runs only as many rails at once as your computer, the project and the AI provider allow. The run says what it waits for (a free run slot, the CPU, memory or the provider's quota) and starts by itself.
-- **Review limit.** In **Project settings ▸ Spend limits** you can set a **Review limit**: how many deliveries may wait for you at once. When it is reached, decide on one before launching something new.
-- **A failed check.** **Launch all** checks the free disk space and whether your engines and GitHub are signed in. Fix a failed check, then **Check again**.
+## The rails list {#rails-list}
 
-## Usage limits {#usage-limits}
+**Rails** lists every Spec the agent builds alone: on the right half of the Board, and in a mission's side panel. Each row shows its state (**Waiting to start**, **Working alone**, **Delivering**, **Watching the checks**, paused for a usage limit, the connection or a spending limit, **Delivered** or **Stopped**), the time and spend against its limit, and the supervisor's last line. Click a row to open its conversation. A Spec of a chain shows in its chain's card instead, with the same facts.
 
-Subscription plans limit how much you can use in a period. When a run reaches that limit it pauses instead of failing, and resumes by itself when the limit resets. You can also choose:
-
-- **Resume now**.
-- **Don't resume on its own**, to leave it paused.
-- **Continue now with** another provider, when the run allows it. The work done so far is kept.
-
-In a mission, choose whether to continue when the limit resets or now with another provider.
-
-## Pause or stop
-
-On a running rail, **Pause** waits for the current step to finish, and **Resume** continues the same run. **Stop** ends it; you can still [continue it](2-the-job-detail-view.md) later. Runs that cannot pause show only **Stop**.
-
-## Work on an integration branch {#integration-branch}
-
-The integration branch is where your work comes together, for example `staging`. New work branches from it and **Integrate locally** merges into it. Set it in **Project settings ▸ Branch**. Left empty, it is the repository's default branch.
-
-Each repository can have its own: **Project settings ▸ General**, then **Edit** on the repository. There you can also turn on **Push after integrating locally**, which also pushes the branch to `origin` after each local integration. It never forces: if the push is rejected, the delivery says so and your work stays on this computer.
+When a rail delivers or stops, or asks to amend a criterion, you get a notification on the desktop and on your phone.
