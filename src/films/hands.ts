@@ -81,9 +81,22 @@ export function find(win: StageWindow, target: Target): Rect | null {
   return element && rectOf(element);
 }
 
+/** True while the app does not let it be used: it is still doing the thing before. */
+export const resting = (win: StageWindow, target: Target): boolean => !win.specrailsDemo?.find && (findElement(win, target)?.matches(":disabled") ?? false);
+
 function rectOf(element: Element): Rect {
   const { x, y, width: w, height: h } = element.getBoundingClientRect();
   return { x, y, w, h };
+}
+
+/** What a pencil would go round: a control whole, and of anything else, its words rather than the line they are on. */
+export function ink(win: StageWindow, target: Target): Rect | null {
+  const element = win.specrailsDemo?.find ? null : findElement(win, target);
+  if (!element || element.matches(CLICKABLE) || element.querySelector(CLICKABLE)) return null;
+  const range = win.document.createRange();
+  range.selectNodeContents(element);
+  const { x, y, width: w, height: h } = range.getBoundingClientRect();
+  return w > 0 && h > 0 ? { x, y, w, h } : null;
 }
 
 /** Where a person would press it: its centre, or its start when it is a wide field. */
@@ -115,7 +128,9 @@ export function press(win: StageWindow, x: number, y: number): void {
   send(win, element, "pointerdown", x, y, 1);
   send(win, element, "mousedown", x, y, 1);
   const field = element.closest<HTMLElement>("input,textarea,[contenteditable=true],button,[tabindex]");
-  field?.focus({ preventScroll: true });
+  // Pressing anywhere else leaves the field one was in.
+  if (field) field.focus({ preventScroll: true });
+  else (win.document.activeElement as HTMLElement | null)?.blur?.();
 }
 
 export function release(win: StageWindow, x: number, y: number): void {
@@ -144,7 +159,9 @@ export function write(win: StageWindow, target: Target, text: string): void {
 export function key(win: StageWindow, name: string): void {
   const element = win.document.activeElement ?? win.document.body;
   const init = { key: name, code: name, bubbles: true, cancelable: true };
-  element.dispatchEvent(new win.KeyboardEvent("keydown", init));
+  const goes = element.dispatchEvent(new win.KeyboardEvent("keydown", init));
+  // What the browser itself does with a real key: Enter in a one-line field sends its form.
+  if (goes && name === "Enter" && element.matches("input")) (element as HTMLInputElement).form?.requestSubmit();
   element.dispatchEvent(new win.KeyboardEvent("keyup", init));
 }
 

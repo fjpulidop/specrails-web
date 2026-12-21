@@ -67,7 +67,10 @@ jobs:
       - run: npm run test:docs-sync
       - run: npm run test:coverage
       # prebuild checks the committed guide generators before compiling assets.
+      # A site that is going to be published needs the demos demos.json pins.
       - run: npm run build
+        env:
+          REQUIRE_DEMOS: ${{ inputs.publish_artifact }}
       - name: Upload verified site
         if: ${{ inputs.publish_artifact }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2

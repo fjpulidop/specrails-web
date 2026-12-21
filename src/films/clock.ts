@@ -8,6 +8,8 @@ type Job = { id: number; at: number; every?: number; run: () => void };
 type DemoWindow = Window & typeof globalThis;
 
 const FRAME = 16;
+/** How long a transition of the apps takes, more or less. */
+const CATCH_UP = 200;
 
 export class StageClock {
   /** Milliseconds the apps have lived. */
@@ -18,6 +20,7 @@ export class StageClock {
   private windows = new Set<DemoWindow>();
   private ids = 1;
   private busy = false;
+  private caughtUp = 0;
 
   /** The date and time the apps show, from here on. */
   setStory(date: Date): void {
@@ -36,7 +39,7 @@ export class StageClock {
     };
     const drop = (id?: number) => void this.jobs.delete(Number(id));
     const elapsed = () => this.now;
-    const date = () => this.story + this.now;
+    const date = () => Math.floor(this.story + this.now);
     const RealDate = win.Date;
     class StoryDate extends RealDate {
       constructor(...args: unknown[]) {
@@ -58,11 +61,20 @@ export class StageClock {
       cancelAnimationFrame: (id: number) => void this.frames.delete(id),
     });
     win.performance.now = elapsed;
+    // An animation the app starts at a moment of its own time starts at that moment of the page's.
+    const started = win.Animation && Object.getOwnPropertyDescriptor(win.Animation.prototype, "startTime");
+    if (started?.set)
+      Object.defineProperty(win.Animation.prototype, "startTime", {
+        ...started,
+        set(this: Animation, at: number | null) {
+          started.set!.call(this, at === null ? null : Number(win.document.timeline.currentTime ?? 0) - (elapsed() - at));
+        },
+      });
   }
 
   /** The app was taken away: nothing of it runs any more. */
   reset(): void {
-    this.now = 0;
+    this.now = this.caughtUp = 0;
     this.jobs.clear();
     this.frames.clear();
     this.windows.clear();
@@ -76,6 +88,23 @@ export class StageClock {
         else if (!still && animation.playState === "paused") animation.play();
       }
     }
+  }
+
+  /**
+   * What CSS had begun and would have ended by now, when the film goes faster than CSS does.
+   * The apps hear that it ended in the next frame of the page, so there is one for them.
+   */
+  private async catchUp(): Promise<void> {
+    this.caughtUp = this.now;
+    let ended = false;
+    for (const win of this.windows)
+      for (const animation of win.document?.getAnimations?.() ?? [])
+        if (Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)))
+          this.attempt(() => {
+            animation.finish();
+            ended = true;
+          });
+    if (ended) await pageFrame();
   }
 
   private due(until: number): Job | undefined {
@@ -128,6 +157,7 @@ export class StageClock {
       const end = this.now + ms;
       while (this.now < end) {
         if (reached()) return true;
+        if (this.now - this.caughtUp >= CATCH_UP) await this.catchUp();
         const next = this.due(end);
         const until = Math.min(end, Math.max(next?.at ?? this.now + 50, this.now + FRAME));
         this.runDue(until);
@@ -151,4 +181,13 @@ const breathe = () =>
     if (!channel) return void window.setTimeout(resolve, 0);
     waiting.push(resolve);
     channel.port2.postMessage(0);
+  });
+/** The next frame of the page itself; a page that is not in sight has none. */
+const pageFrame = () =>
+  new Promise<void>((resolve) => {
+    const late = window.setTimeout(resolve, 60);
+    window.requestAnimationFrame(() => {
+      window.clearTimeout(late);
+      resolve();
+    });
   });

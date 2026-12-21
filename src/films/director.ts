@@ -177,7 +177,7 @@ export class Director {
           this.at(start, async () => {
             const win = await this.wait(act.at, "desktop");
             const rect = win && hands.reveal(win, act.at, this.fast);
-            if (rect) this.mark(rect, act.shape ?? "ring", act.note ? this.text[act.note] : undefined);
+            if (rect) this.mark((act.shape !== "line" && hands.ink(win, act.at)) || rect, act.shape ?? "ring", act.note ? this.text[act.note] : undefined);
           });
           break;
         case "pass":
@@ -233,7 +233,8 @@ export class Director {
   private async wait(target: Target, on: Stage): Promise<StageWindow | null> {
     const win = this.set.window(on);
     if (!win) return null;
-    const there = () => hands.find(win, target) !== null;
+    // On the phone, what is further down has to be brought before it can be touched.
+    const there = () => (on === "phone" ? hands.reveal(win, target) : hands.find(win, target)) !== null && !hands.resting(win, target);
     if (there() || (await this.clock.hurry(PATIENCE, there))) return win;
     this.missing.push(`${on}: ${JSON.stringify(target)}`);
     console.error("[film] not on the screen", on, target);

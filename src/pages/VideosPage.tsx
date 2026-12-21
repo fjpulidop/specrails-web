@@ -162,7 +162,7 @@ export default function VideosPage() {
         <section ref={sectionRef} aria-labelledby="featured-title" className="mt-12 scroll-mt-28">
           <div
             ref={playerRef}
-            className="relative aspect-video overflow-hidden rounded-frame border border-border/70 bg-surface-1 shadow-glow-brand"
+            className="relative aspect-[4/5] overflow-hidden rounded-frame border border-border/70 bg-surface-1 shadow-glow-brand sm:aspect-video"
           >
             {playing ? (
               <>

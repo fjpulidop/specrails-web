@@ -41,6 +41,7 @@ specrails/
 # Web manager tool (separate utility)
 .claude/web-manager/
 
-# The demo build of Specrails Desktop (made in specrails-desktop), copied in before a build
+# The demo builds of the apps, taken from their releases before a build (scripts/demos.mjs)
+public/.*-demo-*/
 public/desktop-demo/
 public/companion-demo/
