@@ -15,7 +15,7 @@ const say = (data: unknown, source: MessageEventSource | null) => act(() => void
 
 describe("DesktopScene", () => {
   it("frames the app's own demo in the site's language and theme, covered until the scene is there", () => {
-    render(<I18nProvider><DesktopScene scene="intent" /></I18nProvider>);
+    render(<I18nProvider><DesktopScene tab="intent" /></I18nProvider>);
     const url = new URL(frame().src);
     expect(url.pathname).toBe("/desktop-demo/demo.html");
     expect(Object.fromEntries(url.searchParams)).toEqual({ scene: "intent", lang: "en", theme: "graphite" });
@@ -27,7 +27,7 @@ describe("DesktopScene", () => {
   });
 
   it("follows the site's theme without starting the scene over", () => {
-    render(<I18nProvider><DesktopScene scene="intent" /></I18nProvider>);
+    render(<I18nProvider><DesktopScene tab="intent" /></I18nProvider>);
     const before = frame();
     const post = vi.spyOn(before.contentWindow!, "postMessage");
     say({ type: "specrails-demo:ready" }, before.contentWindow);

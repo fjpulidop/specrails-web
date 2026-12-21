@@ -43,3 +43,4 @@ specrails/
 
 # The demo build of Specrails Desktop (made in specrails-desktop), copied in before a build
 public/desktop-demo/
+public/companion-demo/

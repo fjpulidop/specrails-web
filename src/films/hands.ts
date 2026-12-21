@@ -1,0 +1,148 @@
+/*
+ * What a person does in the app, done by a film: find something on the screen,
+ * press it, write in it. In Specrails Desktop a target is named by the key of
+ * its label in the app's own locales, so one script serves the eight
+ * languages; in Companion, by the key its code gives it.
+ */
+export interface Target {
+  /** A label of the app, by its locale key: `specPanel:actions.save`. */
+  key?: string;
+  /** What fills the label's gaps. */
+  vars?: Record<string, unknown>;
+  /** A text as it is on the screen. */
+  text?: string;
+  /** Enough that it starts, or contains, the text. */
+  match?: "exact" | "starts" | "has";
+  css?: string;
+  /** Where to look for it. */
+  in?: Target;
+  /** Which one, when there are several; -1 is the last. */
+  nth?: number;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** What a demo build lends the page around it. */
+interface DemoHandle {
+  /** Desktop: a label in the language of the scene. */
+  t?: (key: string, vars?: Record<string, unknown>) => string;
+  /** Companion: where a widget is on its screen. */
+  find?: (key: string) => Rect | null;
+  /** Companion: writes in the field that has the focus. */
+  write?: (text: string) => void;
+}
+
+export type StageWindow = Window & typeof globalThis & { specrailsDemo?: DemoHandle };
+
+const CLICKABLE = "button,a,input,textarea,select,label,summary,[role=button],[role=tab],[role=menuitem],[role=menuitemradio],[role=option],[role=switch],[role=checkbox],[role=radio],[contenteditable=true]";
+const LABELS = ["aria-label", "placeholder", "title", "alt"] as const;
+const clean = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
+
+function visible(element: Element): boolean {
+  const box = element.getBoundingClientRect();
+  if (box.width < 1 || box.height < 1) return false;
+  return element.checkVisibility?.({ checkOpacity: false, checkVisibilityCSS: true }) ?? true;
+}
+
+function byText(root: ParentNode, wanted: string, match: NonNullable<Target["match"]>): Element[] {
+  const says = (text: string) => (match === "exact" ? text === wanted : match === "starts" ? text.startsWith(wanted) : text.includes(wanted));
+  const found: Element[] = [];
+  for (const element of root.querySelectorAll("*")) {
+    if (element.closest("script,style,svg:not([aria-label])")) continue;
+    const labelled = LABELS.some((name) => element.hasAttribute(name) && says(clean(element.getAttribute(name))));
+    if (!labelled && !says(clean(element.textContent))) continue;
+    if (visible(element)) found.push(element);
+  }
+  // The smallest one that says it, and what a person would press around it.
+  const inner = found.filter((element) => !found.some((other) => other !== element && element.contains(other)));
+  const pressable = inner.map((element) => element.closest(CLICKABLE) ?? element);
+  return [...new Set(pressable)];
+}
+
+export function findElement(win: StageWindow, target: Target): Element | null {
+  const root = target.in ? findElement(win, target.in) : win.document;
+  if (!root) return null;
+  const wanted = target.text ?? (target.key ? clean(win.specrailsDemo?.t?.(target.key, target.vars)) : undefined);
+  let found: Element[] = target.css ? [...root.querySelectorAll(target.css)].filter(visible) : [];
+  if (wanted !== undefined) found = target.css ? found.filter((element) => byText({ querySelectorAll: () => [element, ...element.querySelectorAll("*")] } as unknown as ParentNode, wanted, target.match ?? "exact").length) : byText(root, wanted, target.match ?? "exact");
+  const nth = target.nth ?? 0;
+  return found[nth < 0 ? found.length + nth : nth] ?? null;
+}
+
+export function find(win: StageWindow, target: Target): Rect | null {
+  if (win.specrailsDemo?.find) return target.key ? win.specrailsDemo.find(target.key) : null;
+  const box = findElement(win, target)?.getBoundingClientRect();
+  return box ? { x: box.x, y: box.y, w: box.width, h: box.height } : null;
+}
+
+/** Where a person would press it: its centre, or its start when it is a wide field. */
+export const centre = ({ x, y, w, h }: Rect) => ({ x: x + Math.min(w / 2, 160), y: y + h / 2 });
+
+function elementAt(win: StageWindow, x: number, y: number): Element {
+  let element: Element | null = win.document.elementFromPoint(x, y);
+  while (element?.shadowRoot) {
+    const inner = element.shadowRoot.elementFromPoint(x, y);
+    if (!inner || inner === element) break;
+    element = inner;
+  }
+  return element ?? win.document.body;
+}
+
+function send(win: StageWindow, element: Element, type: string, x: number, y: number, buttons: number): void {
+  const init = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, button: 0, buttons, view: win, detail: 1 };
+  element.dispatchEvent(type.startsWith("pointer") ? new win.PointerEvent(type, { ...init, pointerId: 1, pointerType: "mouse", isPrimary: true }) : new win.MouseEvent(type, init));
+}
+
+/** The pointer rests on a point. */
+export function hover(win: StageWindow, x: number, y: number): void {
+  const element = elementAt(win, x, y);
+  for (const type of ["pointerover", "pointerenter", "mouseover", "mouseenter", "pointermove", "mousemove"]) send(win, element, type, x, y, 0);
+}
+
+export function press(win: StageWindow, x: number, y: number): void {
+  const element = elementAt(win, x, y);
+  send(win, element, "pointerdown", x, y, 1);
+  send(win, element, "mousedown", x, y, 1);
+  const field = element.closest<HTMLElement>("input,textarea,[contenteditable=true],button,[tabindex]");
+  field?.focus({ preventScroll: true });
+}
+
+export function release(win: StageWindow, x: number, y: number): void {
+  const element = elementAt(win, x, y);
+  send(win, element, "pointerup", x, y, 0);
+  send(win, element, "mouseup", x, y, 0);
+  if (!win.specrailsDemo?.find) send(win, element, "click", x, y, 0);
+}
+
+/** The field says `text`, as if its last letter had just been typed. */
+export function write(win: StageWindow, target: Target, text: string): void {
+  if (win.specrailsDemo?.write) return win.specrailsDemo.write(text);
+  const element = findElement(win, target);
+  if (!element) return;
+  if (element instanceof win.HTMLInputElement || element instanceof win.HTMLTextAreaElement) {
+    const owner = element instanceof win.HTMLInputElement ? win.HTMLInputElement : win.HTMLTextAreaElement;
+    Object.getOwnPropertyDescriptor(owner.prototype, "value")?.set?.call(element, text);
+    element.dispatchEvent(new win.InputEvent("input", { bubbles: true, inputType: "insertText", data: text.slice(-1) }));
+  } else {
+    element.textContent = text;
+    element.dispatchEvent(new win.InputEvent("input", { bubbles: true, inputType: "insertText", data: text.slice(-1) }));
+  }
+}
+
+/** A key pressed where the focus is. */
+export function key(win: StageWindow, name: string): void {
+  const element = win.document.activeElement ?? win.document.body;
+  const init = { key: name, code: name, bubbles: true, cancelable: true };
+  element.dispatchEvent(new win.KeyboardEvent("keydown", init));
+  element.dispatchEvent(new win.KeyboardEvent("keyup", init));
+}
+
+/** Brings it to the middle of what scrolls around it. */
+export function scrollTo(win: StageWindow, target: Target): void {
+  findElement(win, target)?.scrollIntoView({ block: "center", behavior: "smooth" });
+}

@@ -5,10 +5,10 @@ import type { DemoId } from "@/lib/demo-copy";
 export const SCENE_LOADERS: Record<DemoId, () => Promise<{ default: ComponentType }>> = {
   intent: () => import("@/components/demos/IntentScene"),
   rails: () => import("@/components/demos/RailsDemo"),
-  loops: () => import("@/components/demos/LoopsDemo"),
+  loops: () => import("@/components/demos/CompanionScene"),
   providers: () => import("@/components/demos/ProvidersDemo"),
   observability: () => import("@/components/demos/ObservabilityDemo"),
-  mcp: () => import("@/components/demos/McpDemo"),
+  mcp: () => import("@/components/demos/McpScene"),
   projects: () => import("@/components/demos/ProjectsDemo"),
 };
 
