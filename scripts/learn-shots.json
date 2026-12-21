@@ -1,0 +1,503 @@
+[
+  [
+    {
+      "visible": "Active 20",
+      "captions": {
+        "en": "Board shows active specs beside the rails.",
+        "es": "Board muestra las Specs activas junto a los raíles.",
+        "fr": "Board affiche les Specs actives à côté des rails.",
+        "de": "Board zeigt aktive Specs neben den Rails.",
+        "pt": "Board mostra as Specs ativas ao lado dos rails.",
+        "it": "Board mostra le Spec attive accanto ai rail.",
+        "zh": "Board 在轨道旁显示活跃的 Spec。",
+        "ja": "Board には進行中の Spec とレールが並びます。"
+      }
+    },
+    {
+      "visible": "backend.*Clear all",
+      "captions": {
+        "en": "Open Filters to see the labels.",
+        "es": "Abre Filters para ver las etiquetas.",
+        "fr": "Ouvrez Filters pour voir les libellés.",
+        "de": "Öffne Filters für die Labels.",
+        "pt": "Abra Filters para ver as etiquetas.",
+        "it": "Apri Filters per vedere le etichette.",
+        "zh": "打开 Filters 查看标签。",
+        "ja": "Filters でラベルを表示します。"
+      }
+    },
+    {
+      "visible": "backend.*Clear all",
+      "captions": {
+        "en": "Select backend in the list.",
+        "es": "Selecciona backend en la lista.",
+        "fr": "Sélectionnez backend dans la liste.",
+        "de": "Wähle backend aus der Liste.",
+        "pt": "Selecione backend na lista.",
+        "it": "Seleziona backend nell’elenco.",
+        "zh": "在列表中选择 backend。",
+        "ja": "一覧から backend を選びます。"
+      }
+    },
+    {
+      "visible": "Active 7.*Label: backend",
+      "captions": {
+        "en": "Done closes the list. Seven specs match.",
+        "es": "Done cierra la lista. Quedan siete Specs.",
+        "fr": "Done ferme la liste. Il reste sept Specs.",
+        "de": "Done schließt die Liste. Sieben Specs passen.",
+        "pt": "Done fecha a lista. Restam sete Specs.",
+        "it": "Done chiude l’elenco. Restano sette Spec.",
+        "zh": "点 Done 关闭列表，留下七个匹配的 Spec。",
+        "ja": "Done で閉じると、該当する Spec が7件残ります。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "Existing project.*New project",
+      "captions": {
+        "en": "Add project offers three starting points.",
+        "es": "Add project ofrece tres formas de empezar.",
+        "fr": "Add project propose trois points de départ.",
+        "de": "Add project bietet drei Einstiegsmöglichkeiten.",
+        "pt": "Add project oferece três formas de começar.",
+        "it": "Add project offre tre modi per iniziare.",
+        "zh": "Add project 有三种起步方式。",
+        "ja": "Add project には3つの選択肢があります。"
+      }
+    },
+    {
+      "visible": "Display name",
+      "captions": {
+        "en": "For an existing project, the display name is optional.",
+        "es": "En un proyecto existente, el nombre visible es opcional.",
+        "fr": "Pour un projet existant, le nom affiché est facultatif.",
+        "de": "Bei bestehenden Projekten ist der Anzeigename optional.",
+        "pt": "Num projeto existente, o nome de exibição é opcional.",
+        "it": "Per un progetto esistente il nome visualizzato è facoltativo.",
+        "zh": "现有项目的显示名称可选。",
+        "ja": "既存プロジェクトの表示名は任意です。"
+      }
+    },
+    {
+      "visible": "Existing project.*New project",
+      "captions": {
+        "en": "Open Add project again and choose New project.",
+        "es": "Vuelve a Add project y elige New project.",
+        "fr": "Revenez à Add project et choisissez New project.",
+        "de": "Öffne Add project erneut und wähle New project.",
+        "pt": "Volte a Add project e escolha New project.",
+        "it": "Torna ad Add project e scegli New project.",
+        "zh": "重新打开 Add project，选择 New project。",
+        "ja": "再び Add project を開き、New project を選びます。"
+      }
+    },
+    {
+      "visible": "Where to create it",
+      "captions": {
+        "en": "Enter a name and a location for the repository.",
+        "es": "Indica el nombre y la ubicación del repositorio.",
+        "fr": "Indiquez le nom et l’emplacement du dépôt.",
+        "de": "Gib Namen und Speicherort des Repositorys an.",
+        "pt": "Indique o nome e a localização do repositório.",
+        "it": "Indica nome e posizione del repository.",
+        "zh": "填写仓库名称和位置。",
+        "ja": "リポジトリ名と保存先を指定します。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "What should ship next",
+      "captions": {
+        "en": "Open Mission in my-saas-app.",
+        "es": "Abre Mission en my-saas-app.",
+        "fr": "Ouvrez Mission dans my-saas-app.",
+        "de": "Öffne Mission in my-saas-app.",
+        "pt": "Abra Mission em my-saas-app.",
+        "it": "Apri Mission in my-saas-app.",
+        "zh": "在 my-saas-app 中打开 Mission。",
+        "ja": "my-saas-app で Mission を開きます。"
+      }
+    },
+    {
+      "visible": "Current app project",
+      "captions": {
+        "en": "@ opens the reference picker.",
+        "es": "@ abre el selector de referencias.",
+        "fr": "@ ouvre le sélecteur de références.",
+        "de": "@ öffnet die Referenzauswahl.",
+        "pt": "@ abre o seletor de referências.",
+        "it": "@ apre la scelta dei riferimenti.",
+        "zh": "@ 打开引用选择器。",
+        "ja": "@ で参照先を選べます。"
+      }
+    },
+    {
+      "visible": "\\/model",
+      "captions": {
+        "en": "/ lists commands such as /model.",
+        "es": "/ muestra comandos como /model.",
+        "fr": "/ affiche des commandes comme /model.",
+        "de": "/ zeigt Befehle wie /model.",
+        "pt": "/ mostra comandos como /model.",
+        "it": "/ mostra comandi come /model.",
+        "zh": "/ 列出 /model 等命令。",
+        "ja": "/ で /model などのコマンドを表示します。"
+      }
+    },
+    {
+      "visible": "Model.*Effort",
+      "captions": {
+        "en": "Sonnet is selected with Medium effort.",
+        "es": "Está seleccionado Sonnet con esfuerzo medio.",
+        "fr": "Sonnet est sélectionné avec un effort moyen.",
+        "de": "Sonnet ist mit mittlerem Aufwand ausgewählt.",
+        "pt": "Sonnet está selecionado com esforço médio.",
+        "it": "È selezionato Sonnet con impegno medio.",
+        "zh": "已选择 Sonnet，推理强度为中。",
+        "ja": "Sonnet が選択され、推論強度は中です。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "Rename",
+      "captions": {
+        "en": "Open the Live activity feed menu on the right.",
+        "es": "Abre el menú de Live activity feed a la derecha.",
+        "fr": "Ouvrez le menu de Live activity feed à droite.",
+        "de": "Öffne rechts das Menü von Live activity feed.",
+        "pt": "Abra o menu de Live activity feed à direita.",
+        "it": "Apri il menu di Live activity feed a destra.",
+        "zh": "打开右侧 Live activity feed 的菜单。",
+        "ja": "右の Live activity feed のメニューを開きます。"
+      }
+    },
+    {
+      "visible": "Rename the chain",
+      "captions": {
+        "en": "Open the rename dialog.",
+        "es": "Abre el diálogo para cambiar el nombre.",
+        "fr": "Ouvrez la fenêtre de renommage.",
+        "de": "Öffne den Dialog zum Umbenennen.",
+        "pt": "Abra a janela para mudar o nome.",
+        "it": "Apri la finestra per rinominare la catena.",
+        "zh": "打开重命名对话框。",
+        "ja": "名前変更の画面を開きます。"
+      }
+    },
+    {
+      "visible": "Rename",
+      "captions": {
+        "en": "Back in the chain, find the second spec.",
+        "es": "De vuelta en la cadena, busca la segunda Spec.",
+        "fr": "Dans la chaîne, repérez la deuxième Spec.",
+        "de": "Suche in der Kette die zweite Spec.",
+        "pt": "Na cadeia, localize a segunda Spec.",
+        "it": "Nella catena trova la seconda Spec.",
+        "zh": "回到链中，找到第二个 Spec。",
+        "ja": "チェーンに戻り、2番目の Spec を探します。"
+      }
+    },
+    {
+      "visible": "Move down.*Take out of the chain",
+      "captions": {
+        "en": "Move up is disabled. The first spec is already running.",
+        "es": "Move up está desactivado. La primera Spec ya está en ejecución.",
+        "fr": "Move up est désactivé. La première Spec est déjà en cours.",
+        "de": "Move up ist deaktiviert. Die erste Spec läuft bereits.",
+        "pt": "Move up está desativado. A primeira Spec já está em execução.",
+        "it": "Move up è disattivato. La prima Spec è già in esecuzione.",
+        "zh": "第一项 Spec 已在运行，因此 Move up 不可用。",
+        "ja": "最初の Spec が実行中のため、Move up は無効です。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "Appearance",
+      "captions": {
+        "en": "Open Settings from the top bar.",
+        "es": "Abre Settings desde la barra superior.",
+        "fr": "Ouvrez Settings dans la barre du haut.",
+        "de": "Öffne oben Settings.",
+        "pt": "Abra Settings na barra superior.",
+        "it": "Apri Settings nella barra superiore.",
+        "zh": "从顶部栏打开 Settings。",
+        "ja": "上部のバーから Settings を開きます。"
+      }
+    },
+    {
+      "visible": "MCP server off",
+      "captions": {
+        "en": "In MCP, the demo server is off.",
+        "es": "En MCP, el servidor de la demo está apagado.",
+        "fr": "Dans MCP, le serveur de démo est arrêté.",
+        "de": "Unter MCP ist der Demo-Server aus.",
+        "pt": "Em MCP, o servidor de demonstração está desligado.",
+        "it": "In MCP il server demo è spento.",
+        "zh": "在 MCP 中，演示服务器已关闭。",
+        "ja": "MCP のデモサーバーは停止中です。"
+      }
+    },
+    {
+      "visible": "Mobile access off",
+      "captions": {
+        "en": "Mobile shows that access is also off.",
+        "es": "Mobile indica que el acceso también está desactivado.",
+        "fr": "Mobile indique que l’accès est aussi désactivé.",
+        "de": "Auch unter Mobile ist der Zugriff aus.",
+        "pt": "Mobile indica que o acesso também está desativado.",
+        "it": "Anche in Mobile l’accesso è disattivato.",
+        "zh": "Mobile 显示移动访问也已关闭。",
+        "ja": "Mobile でもアクセスはオフです。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "Headroom.*Jira.*Serena",
+      "captions": {
+        "en": "Open Plugins to see the catalog.",
+        "es": "Abre Plugins para ver el catálogo.",
+        "fr": "Ouvrez Plugins pour voir le catalogue.",
+        "de": "Öffne unter Plugins den Katalog.",
+        "pt": "Abra Plugins para ver o catálogo.",
+        "it": "Apri Plugins per vedere il catalogo.",
+        "zh": "打开 Plugins 查看目录。",
+        "ja": "Plugins でカタログを開きます。"
+      }
+    },
+    {
+      "visible": "Headroom",
+      "captions": {
+        "en": "Global shows Headroom AI.",
+        "es": "Global muestra Headroom AI.",
+        "fr": "Global affiche Headroom AI.",
+        "de": "Global zeigt Headroom AI.",
+        "pt": "Global mostra Headroom AI.",
+        "it": "Global mostra Headroom AI.",
+        "zh": "Global 显示 Headroom AI。",
+        "ja": "Global に Headroom AI が表示されます。"
+      }
+    },
+    {
+      "visible": "Jira.*Serena",
+      "captions": {
+        "en": "Project lists Jira and Serena.",
+        "es": "Project muestra Jira y Serena.",
+        "fr": "Project affiche Jira et Serena.",
+        "de": "Project zeigt Jira und Serena.",
+        "pt": "Project mostra Jira e Serena.",
+        "it": "Project mostra Jira e Serena.",
+        "zh": "Project 列出 Jira 和 Serena。",
+        "ja": "Project に Jira と Serena が並びます。"
+      }
+    },
+    {
+      "visible": "Headroom.*Jira.*Serena",
+      "captions": {
+        "en": "All brings both groups back into view.",
+        "es": "All vuelve a mostrar los dos grupos.",
+        "fr": "All réaffiche les deux groupes.",
+        "de": "All zeigt wieder beide Gruppen.",
+        "pt": "All volta a mostrar os dois grupos.",
+        "it": "All mostra di nuovo entrambi i gruppi.",
+        "zh": "All 重新显示两组。",
+        "ja": "All で両方を再表示します。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "Projects.*acme-storefront",
+      "captions": {
+        "en": "Open the menu in the Companion demo.",
+        "es": "Abre el menú de la demo de Companion.",
+        "fr": "Ouvrez le menu de la démo Companion.",
+        "de": "Öffne das Menü der Companion-Demo.",
+        "pt": "Abra o menu da demonstração do Companion.",
+        "it": "Apri il menu della demo di Companion.",
+        "zh": "打开 Companion 演示菜单。",
+        "ja": "Companion デモのメニューを開きます。"
+      }
+    },
+    {
+      "visible": "MISSIONS.*Checkout",
+      "captions": {
+        "en": "Choose acme-storefront to see its missions.",
+        "es": "Elige acme-storefront para ver sus misiones.",
+        "fr": "Choisissez acme-storefront pour voir ses missions.",
+        "de": "Wähle acme-storefront für die Missionen.",
+        "pt": "Selecione acme-storefront para ver as missões.",
+        "it": "Scegli acme-storefront per vedere le missioni.",
+        "zh": "选择 acme-storefront 查看任务。",
+        "ja": "acme-storefront のミッションを表示します。"
+      }
+    },
+    {
+      "visible": "Rate-limit the password",
+      "captions": {
+        "en": "Tap Board to see open specs.",
+        "es": "Pulsa Board para ver las Specs abiertas.",
+        "fr": "Touchez Board pour voir les Specs ouvertes.",
+        "de": "Tippe auf Board für offene Specs.",
+        "pt": "Toque em Board para ver as Specs abertas.",
+        "it": "Tocca Board per vedere le Spec aperte.",
+        "zh": "轻点 Board 查看未关闭的 Spec。",
+        "ja": "Board で未完了の Spec を表示します。"
+      }
+    },
+    {
+      "visible": "Milestone 2",
+      "captions": {
+        "en": "Rails shows the Milestone 2 chain.",
+        "es": "Rails muestra la cadena Milestone 2.",
+        "fr": "Rails affiche la chaîne Milestone 2.",
+        "de": "Rails zeigt die Kette Milestone 2.",
+        "pt": "Rails mostra a cadeia Milestone 2.",
+        "it": "Rails mostra la catena Milestone 2.",
+        "zh": "Rails 显示 Milestone 2 链。",
+        "ja": "Rails に Milestone 2 のチェーンが表示されます。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "Rate-limit the password",
+      "captions": {
+        "en": "Find the password reset spec on the board.",
+        "es": "Busca en el tablero la Spec de restablecimiento de contraseña.",
+        "fr": "Repérez la Spec de réinitialisation du mot de passe.",
+        "de": "Suche auf dem Board die Spec zum Zurücksetzen des Passworts.",
+        "pt": "Procure no quadro a Spec de redefinição de senha.",
+        "it": "Cerca la Spec per il ripristino della password.",
+        "zh": "在看板找到重置密码的 Spec。",
+        "ja": "ボードでパスワード再設定の Spec を探します。"
+      }
+    },
+    {
+      "visible": "Spec #14.*CRITERIA",
+      "captions": {
+        "en": "Spec 14 is an Intent with three criteria.",
+        "es": "La Spec 14 es un Intent con tres criterios.",
+        "fr": "La Spec 14 est un Intent avec trois critères.",
+        "de": "Spec 14 ist ein Intent mit drei Kriterien.",
+        "pt": "A Spec 14 é um Intent com três critérios.",
+        "it": "La Spec 14 è un Intent con tre criteri.",
+        "zh": "Spec 14 是有三项标准的 Intent。",
+        "ja": "Spec 14 は基準が3つある Intent です。"
+      }
+    },
+    {
+      "visible": "Open its conversation.*Discard",
+      "captions": {
+        "en": "Open the menu to read the options without choosing one.",
+        "es": "Abre el menú para leer las opciones sin elegir ninguna.",
+        "fr": "Ouvrez le menu pour lire les options sans en choisir.",
+        "de": "Öffne das Menü, ohne eine Aktion auszuwählen.",
+        "pt": "Abra o menu para ler as opções sem escolher nenhuma.",
+        "it": "Apri il menu per leggere le opzioni senza sceglierne una.",
+        "zh": "打开菜单查看选项，暂不选择。",
+        "ja": "メニューを開き、選択せずに内容を確認します。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "Waiting for the network.*Stopped by its limit",
+      "captions": {
+        "en": "Open the inbox to see both alerts.",
+        "es": "Abre la bandeja para ver los dos avisos.",
+        "fr": "Ouvrez la boîte de réception pour voir les deux alertes.",
+        "de": "Öffne den Posteingang mit beiden Hinweisen.",
+        "pt": "Abra a caixa de entrada para ver os dois avisos.",
+        "it": "Apri la posta in arrivo per vedere i due avvisi.",
+        "zh": "打开收件箱查看两条提醒。",
+        "ja": "受信トレイで2件の通知を確認します。"
+      }
+    },
+    {
+      "visible": "Discard the Spec",
+      "captions": {
+        "en": "See options lists actions for the stopped spec.",
+        "es": "See options muestra las acciones para la Spec detenida.",
+        "fr": "See options affiche les actions pour la Spec arrêtée.",
+        "de": "See options zeigt Aktionen für die gestoppte Spec.",
+        "pt": "See options mostra as ações para a Spec parada.",
+        "it": "See options mostra le azioni per la Spec ferma.",
+        "zh": "See options 列出已暂停 Spec 的操作。",
+        "ja": "See options で停止した Spec の操作を確認します。"
+      }
+    },
+    {
+      "visible": "Waiting for the network",
+      "captions": {
+        "en": "Return to the inbox and find the network alert.",
+        "es": "Vuelve a la bandeja y busca el aviso de red.",
+        "fr": "Revenez à la boîte de réception et repérez l’alerte réseau.",
+        "de": "Suche im Posteingang die Netzwerkmeldung.",
+        "pt": "Volte à caixa de entrada e localize o aviso de rede.",
+        "it": "Torna alla posta in arrivo e cerca l’avviso di rete.",
+        "zh": "返回收件箱，找到网络提醒。",
+        "ja": "受信トレイに戻りネットワークの通知を探します。"
+      }
+    },
+    {
+      "visible": "Wait for the network.*Stop waiting",
+      "captions": {
+        "en": "The menu offers to retry now or wait for the network.",
+        "es": "El menú permite reintentar ahora o esperar a que vuelva la red.",
+        "fr": "Le menu propose de réessayer ou d’attendre le réseau.",
+        "de": "Du kannst es erneut versuchen oder auf das Netz warten.",
+        "pt": "O menu permite tentar de novo ou esperar pela rede.",
+        "it": "Puoi riprovare ora o attendere la rete.",
+        "zh": "可立即重试或等待网络恢复。",
+        "ja": "今すぐ再試行するか、ネットワークの復旧を待てます。"
+      }
+    }
+  ],
+  [
+    {
+      "visible": "Last 7 days",
+      "captions": {
+        "en": "Open analytics for all projects. The first view covers seven days.",
+        "es": "Abre las estadísticas de todos los proyectos. La primera vista abarca siete días.",
+        "fr": "Ouvrez les statistiques de tous les projets sur sept jours.",
+        "de": "Öffne die Statistik aller Projekte für sieben Tage.",
+        "pt": "Abra as estatísticas de todos os projetos dos últimos sete dias.",
+        "it": "Apri le statistiche di tutti i progetti per sette giorni.",
+        "zh": "打开所有项目的分析，初始范围为七天。",
+        "ja": "全プロジェクトの分析を開くと、まず7日間が表示されます。"
+      }
+    },
+    {
+      "visible": "Last 30 days",
+      "captions": {
+        "en": "Select 30d for the last thirty days.",
+        "es": "Selecciona 30d para ver los últimos treinta días.",
+        "fr": "Sélectionnez 30d pour les trente derniers jours.",
+        "de": "Wähle 30d für die letzten dreißig Tage.",
+        "pt": "Selecione 30d para ver os últimos trinta dias.",
+        "it": "Seleziona 30d per gli ultimi trenta giorni.",
+        "zh": "选择 30d 查看最近三十天。",
+        "ja": "30d で直近30日間を表示します。"
+      }
+    },
+    {
+      "visible": "Last 90 days",
+      "captions": {
+        "en": "Switch to 90d to see costs by project over ninety days.",
+        "es": "Cambia a 90d para ver los costes por proyecto en noventa días.",
+        "fr": "Passez à 90d pour voir les coûts par projet sur quatre-vingt-dix jours.",
+        "de": "Wechsle zu 90d für die Projektkosten der letzten neunzig Tage.",
+        "pt": "Mude para 90d para ver os custos por projeto em noventa dias.",
+        "it": "Passa a 90d per i costi per progetto degli ultimi novanta giorni.",
+        "zh": "切换到 90d 查看九十天内各项目的费用。",
+        "ja": "90d で90日間のプロジェクト別費用を表示します。"
+      }
+    }
+  ]
+]

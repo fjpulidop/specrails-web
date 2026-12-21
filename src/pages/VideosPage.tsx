@@ -63,6 +63,7 @@ export default function VideosPage() {
   useSeo({ title: c.seoTitle, description: c.intro, canonical: "https://specrails.dev/learn" });
 
   const [selectedId, setSelectedId] = useState<VideoId>(FEATURED.id);
+  const [expanded, setExpanded] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -74,6 +75,14 @@ export default function VideosPage() {
   const selected = VIDEOS.find((v) => v.id === selectedId) ?? FEATURED;
   const sc = c.videos[selected.id];
   const playerSrc = selected.src ? `${selected.src}?lang=${languageId}` : undefined;
+  const recapAt = 6 + sc.cues.length * 7;
+  const card = [sc.title, sc.summary].join(" · ");
+  const transcript = [
+    { at: 0, text: card },
+    ...sc.cues.map((text, index) => ({ at: 6 + index * 7, text })),
+    { at: recapAt, text: card },
+    { at: recapAt + 6, text: [sc.title, c.videos[VIDEOS[selected.episode + 1]?.id]?.title].filter(Boolean).join(" → ") },
+  ];
   const availIndex = AVAILABLE.findIndex((v) => v.id === selected.id);
   const prevAvail = availIndex > 0 ? AVAILABLE[availIndex - 1] : undefined;
   const nextAvail = availIndex >= 0 ? AVAILABLE[availIndex + 1] : undefined;
@@ -90,6 +99,7 @@ export default function VideosPage() {
   }, []);
 
   const closePlayer = () => {
+    setExpanded(false);
     setPlaying(false);
     setEnded(false);
     setCountdown(null);
@@ -108,12 +118,21 @@ export default function VideosPage() {
     if (!el) return;
     try {
       const request = el.requestFullscreen ?? el.webkitRequestFullscreen;
-      const result = request?.call(el);
-      if (result && typeof (result as Promise<void>).catch === "function") (result as Promise<void>).catch(() => {});
+      if (!request) setExpanded(true);
+      else Promise.resolve(request.call(el)).catch(() => setExpanded(true));
     } catch {
-      /* fullscreen refused (iframe policy, old browser): the inline player keeps working */
+      setExpanded(true);
     }
   };
+
+  useEffect(() => {
+    if (!expanded) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [expanded]);
 
   /* When the embedded episode ends, offer the next one. */
   useEffect(() => {
@@ -163,7 +182,8 @@ export default function VideosPage() {
         <section ref={sectionRef} aria-labelledby="featured-title" className="mt-12 scroll-mt-28">
           <div
             ref={playerRef}
-            className="relative aspect-video overflow-hidden rounded-frame border border-border/70 bg-surface-1 shadow-glow-brand"
+            className={cn("overflow-hidden border border-border/70 bg-surface-1 shadow-glow-brand",
+              expanded ? "fixed inset-0 z-[100] h-dvh w-screen" : "relative aspect-video rounded-frame")}
           >
             {playing && playerSrc ? (
               <>
@@ -177,9 +197,9 @@ export default function VideosPage() {
                 />
                 <button
                   type="button"
-                  onClick={closePlayer}
+                  onClick={expanded ? () => setExpanded(false) : closePlayer}
                   aria-label={c.close}
-                  className="absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-background/80 text-muted-foreground backdrop-blur hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="absolute left-[6%] top-[1%] z-20 flex h-11 w-11 -translate-x-1/4 items-center justify-center rounded-full border border-border/70 bg-background/80 text-muted-foreground backdrop-blur hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -294,6 +314,17 @@ export default function VideosPage() {
               </p>
               <h2 id="featured-title" className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{sc.title}</h2>
               <p className="mt-2 text-muted-foreground">{sc.summary}</p>
+              <details key={selected.id} className="mt-2 text-sm text-muted-foreground">
+                <summary className="cursor-pointer hover:text-foreground">{c.transcript}</summary>
+                <ol className="mt-3 space-y-2">
+                  {transcript.map(({ at, text }) => (
+                    <li key={at} className="flex gap-3">
+                      <span className="font-mono">0:{String(at).padStart(2, "0")}</span>
+                      {text}
+                    </li>
+                  ))}
+                </ol>
+              </details>
             </div>
             {playerSrc && (
               <button

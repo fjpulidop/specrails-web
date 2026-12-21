@@ -1,0 +1,794 @@
+{
+  "en": [
+    {
+      "title": "The Specrails board",
+      "summary": "Find the specs tagged backend in Desktop.",
+      "cues": [
+        "Board shows active specs beside the rails.",
+        "Open Filters to see the labels.",
+        "Select backend in the list.",
+        "Done closes the list. Seven specs match."
+      ]
+    },
+    {
+      "title": "Add a project",
+      "summary": "Compare the forms for existing and new repositories.",
+      "cues": [
+        "Add project offers three starting points.",
+        "For an existing project, the display name is optional.",
+        "Open Add project again and choose New project.",
+        "Enter a name and a location for the repository."
+      ]
+    },
+    {
+      "title": "Prepare a mission",
+      "summary": "Explore references, commands and model settings before sending a message.",
+      "cues": [
+        "Open Mission in my-saas-app.",
+        "@ opens the reference picker.",
+        "/ lists commands such as /model.",
+        "Sonnet is selected with Medium effort."
+      ]
+    },
+    {
+      "title": "A chain of specs",
+      "summary": "Inspect the name and order of the Live activity feed chain.",
+      "cues": [
+        "Open the Live activity feed menu on the right.",
+        "Open the rename dialog.",
+        "Back in the chain, find the second spec.",
+        "Move up is disabled. The first spec is already running."
+      ]
+    },
+    {
+      "title": "MCP and mobile access",
+      "summary": "Check both connection settings in Desktop.",
+      "cues": [
+        "Open Settings from the top bar.",
+        "In MCP, the demo server is off.",
+        "Mobile shows that access is also off."
+      ]
+    },
+    {
+      "title": "Plugins",
+      "summary": "Compare global tools with integrations for each project.",
+      "cues": [
+        "Open Plugins to see the catalog.",
+        "Global shows Headroom AI.",
+        "Project lists Jira and Serena.",
+        "All brings both groups back into view."
+      ]
+    },
+    {
+      "title": "Companion",
+      "summary": "Go from the project menu to the rails on your phone.",
+      "cues": [
+        "Open the menu in the Companion demo.",
+        "Choose acme-storefront to see its missions.",
+        "Tap Board to see open specs.",
+        "Rails shows the Milestone 2 chain."
+      ]
+    },
+    {
+      "title": "Read an Intent",
+      "summary": "Inspect Spec 14 and its options in Companion.",
+      "cues": [
+        "Find the password reset spec on the board.",
+        "Spec 14 is an Intent with three criteria.",
+        "Open the menu to read the options without choosing one."
+      ]
+    },
+    {
+      "title": "When work stops",
+      "summary": "Compare a spending limit with a lost connection in Companion.",
+      "cues": [
+        "Open the inbox to see both alerts.",
+        "See options lists actions for the stopped spec.",
+        "Return to the inbox and find the network alert.",
+        "The menu offers to retry now or wait for the network."
+      ]
+    },
+    {
+      "title": "Costs across projects",
+      "summary": "Explore three time ranges in Desktop analytics.",
+      "cues": [
+        "Open analytics for all projects. The first view covers seven days.",
+        "Select 30d for the last thirty days.",
+        "Switch to 90d to see costs by project over ninety days."
+      ]
+    }
+  ],
+  "es": [
+    {
+      "title": "El tablero de Specrails",
+      "summary": "Encuentra las Specs con la etiqueta backend en Desktop.",
+      "cues": [
+        "Board muestra las Specs activas junto a los raíles.",
+        "Abre Filters para ver las etiquetas.",
+        "Selecciona backend en la lista.",
+        "Done cierra la lista. Quedan siete Specs."
+      ]
+    },
+    {
+      "title": "Añadir un proyecto",
+      "summary": "Compara los formularios para repositorios existentes y nuevos.",
+      "cues": [
+        "Add project ofrece tres formas de empezar.",
+        "En un proyecto existente, el nombre visible es opcional.",
+        "Vuelve a Add project y elige New project.",
+        "Indica el nombre y la ubicación del repositorio."
+      ]
+    },
+    {
+      "title": "Preparar una misión",
+      "summary": "Explora referencias, comandos y ajustes del modelo antes de enviar un mensaje.",
+      "cues": [
+        "Abre Mission en my-saas-app.",
+        "@ abre el selector de referencias.",
+        "/ muestra comandos como /model.",
+        "Está seleccionado Sonnet con esfuerzo medio."
+      ]
+    },
+    {
+      "title": "Una cadena de Specs",
+      "summary": "Consulta el nombre y el orden de la cadena Live activity feed.",
+      "cues": [
+        "Abre el menú de Live activity feed a la derecha.",
+        "Abre el diálogo para cambiar el nombre.",
+        "De vuelta en la cadena, busca la segunda Spec.",
+        "Move up está desactivado. La primera Spec ya está en ejecución."
+      ]
+    },
+    {
+      "title": "MCP y acceso móvil",
+      "summary": "Consulta los dos ajustes de conexión en Desktop.",
+      "cues": [
+        "Abre Settings desde la barra superior.",
+        "En MCP, el servidor de la demo está apagado.",
+        "Mobile indica que el acceso también está desactivado."
+      ]
+    },
+    {
+      "title": "Plugins",
+      "summary": "Compara las herramientas globales con las integraciones de cada proyecto.",
+      "cues": [
+        "Abre Plugins para ver el catálogo.",
+        "Global muestra Headroom AI.",
+        "Project muestra Jira y Serena.",
+        "All vuelve a mostrar los dos grupos."
+      ]
+    },
+    {
+      "title": "Companion",
+      "summary": "Ve del menú de proyectos a los raíles desde el móvil.",
+      "cues": [
+        "Abre el menú de la demo de Companion.",
+        "Elige acme-storefront para ver sus misiones.",
+        "Pulsa Board para ver las Specs abiertas.",
+        "Rails muestra la cadena Milestone 2."
+      ]
+    },
+    {
+      "title": "Leer un Intent",
+      "summary": "Consulta la Spec 14 y sus opciones en Companion.",
+      "cues": [
+        "Busca en el tablero la Spec de restablecimiento de contraseña.",
+        "La Spec 14 es un Intent con tres criterios.",
+        "Abre el menú para leer las opciones sin elegir ninguna."
+      ]
+    },
+    {
+      "title": "Cuando el trabajo se detiene",
+      "summary": "Compara un límite de gasto con una pérdida de conexión en Companion.",
+      "cues": [
+        "Abre la bandeja para ver los dos avisos.",
+        "See options muestra las acciones para la Spec detenida.",
+        "Vuelve a la bandeja y busca el aviso de red.",
+        "El menú permite reintentar ahora o esperar a que vuelva la red."
+      ]
+    },
+    {
+      "title": "Costes por proyecto",
+      "summary": "Explora tres periodos en las estadísticas de Desktop.",
+      "cues": [
+        "Abre las estadísticas de todos los proyectos. La primera vista abarca siete días.",
+        "Selecciona 30d para ver los últimos treinta días.",
+        "Cambia a 90d para ver los costes por proyecto en noventa días."
+      ]
+    }
+  ],
+  "fr": [
+    {
+      "title": "Le tableau Specrails",
+      "summary": "Retrouvez les Specs portant le libellé backend dans Desktop.",
+      "cues": [
+        "Board affiche les Specs actives à côté des rails.",
+        "Ouvrez Filters pour voir les libellés.",
+        "Sélectionnez backend dans la liste.",
+        "Done ferme la liste. Il reste sept Specs."
+      ]
+    },
+    {
+      "title": "Ajouter un projet",
+      "summary": "Comparez les formulaires pour les dépôts existants et nouveaux.",
+      "cues": [
+        "Add project propose trois points de départ.",
+        "Pour un projet existant, le nom affiché est facultatif.",
+        "Revenez à Add project et choisissez New project.",
+        "Indiquez le nom et l’emplacement du dépôt."
+      ]
+    },
+    {
+      "title": "Préparer une mission",
+      "summary": "Explorez les références, commandes et réglages du modèle avant l’envoi.",
+      "cues": [
+        "Ouvrez Mission dans my-saas-app.",
+        "@ ouvre le sélecteur de références.",
+        "/ affiche des commandes comme /model.",
+        "Sonnet est sélectionné avec un effort moyen."
+      ]
+    },
+    {
+      "title": "Une chaîne de Specs",
+      "summary": "Examinez le nom et l’ordre de la chaîne Live activity feed.",
+      "cues": [
+        "Ouvrez le menu de Live activity feed à droite.",
+        "Ouvrez la fenêtre de renommage.",
+        "Dans la chaîne, repérez la deuxième Spec.",
+        "Move up est désactivé. La première Spec est déjà en cours."
+      ]
+    },
+    {
+      "title": "MCP et accès mobile",
+      "summary": "Vérifiez les deux réglages de connexion dans Desktop.",
+      "cues": [
+        "Ouvrez Settings dans la barre du haut.",
+        "Dans MCP, le serveur de démo est arrêté.",
+        "Mobile indique que l’accès est aussi désactivé."
+      ]
+    },
+    {
+      "title": "Extensions",
+      "summary": "Comparez les outils globaux aux intégrations par projet.",
+      "cues": [
+        "Ouvrez Plugins pour voir le catalogue.",
+        "Global affiche Headroom AI.",
+        "Project affiche Jira et Serena.",
+        "All réaffiche les deux groupes."
+      ]
+    },
+    {
+      "title": "Companion",
+      "summary": "Passez du menu des projets aux rails sur mobile.",
+      "cues": [
+        "Ouvrez le menu de la démo Companion.",
+        "Choisissez acme-storefront pour voir ses missions.",
+        "Touchez Board pour voir les Specs ouvertes.",
+        "Rails affiche la chaîne Milestone 2."
+      ]
+    },
+    {
+      "title": "Lire un Intent",
+      "summary": "Consultez la Spec 14 et ses options dans Companion.",
+      "cues": [
+        "Repérez la Spec de réinitialisation du mot de passe.",
+        "La Spec 14 est un Intent avec trois critères.",
+        "Ouvrez le menu pour lire les options sans en choisir."
+      ]
+    },
+    {
+      "title": "Quand le travail s’arrête",
+      "summary": "Comparez une limite de dépenses et une déconnexion dans Companion.",
+      "cues": [
+        "Ouvrez la boîte de réception pour voir les deux alertes.",
+        "See options affiche les actions pour la Spec arrêtée.",
+        "Revenez à la boîte de réception et repérez l’alerte réseau.",
+        "Le menu propose de réessayer ou d’attendre le réseau."
+      ]
+    },
+    {
+      "title": "Coûts par projet",
+      "summary": "Explorez trois périodes dans les statistiques de Desktop.",
+      "cues": [
+        "Ouvrez les statistiques de tous les projets sur sept jours.",
+        "Sélectionnez 30d pour les trente derniers jours.",
+        "Passez à 90d pour voir les coûts par projet sur quatre-vingt-dix jours."
+      ]
+    }
+  ],
+  "de": [
+    {
+      "title": "Das Specrails-Board",
+      "summary": "Finde in Desktop die Specs mit dem Label backend.",
+      "cues": [
+        "Board zeigt aktive Specs neben den Rails.",
+        "Öffne Filters für die Labels.",
+        "Wähle backend aus der Liste.",
+        "Done schließt die Liste. Sieben Specs passen."
+      ]
+    },
+    {
+      "title": "Projekt hinzufügen",
+      "summary": "Vergleiche die Formulare für bestehende und neue Repositories.",
+      "cues": [
+        "Add project bietet drei Einstiegsmöglichkeiten.",
+        "Bei bestehenden Projekten ist der Anzeigename optional.",
+        "Öffne Add project erneut und wähle New project.",
+        "Gib Namen und Speicherort des Repositorys an."
+      ]
+    },
+    {
+      "title": "Mission vorbereiten",
+      "summary": "Erkunde vor dem Senden Referenzen, Befehle und Modelleinstellungen.",
+      "cues": [
+        "Öffne Mission in my-saas-app.",
+        "@ öffnet die Referenzauswahl.",
+        "/ zeigt Befehle wie /model.",
+        "Sonnet ist mit mittlerem Aufwand ausgewählt."
+      ]
+    },
+    {
+      "title": "Eine Kette von Specs",
+      "summary": "Prüfe Namen und Reihenfolge der Kette Live activity feed.",
+      "cues": [
+        "Öffne rechts das Menü von Live activity feed.",
+        "Öffne den Dialog zum Umbenennen.",
+        "Suche in der Kette die zweite Spec.",
+        "Move up ist deaktiviert. Die erste Spec läuft bereits."
+      ]
+    },
+    {
+      "title": "MCP und mobiler Zugriff",
+      "summary": "Prüfe beide Verbindungseinstellungen in Desktop.",
+      "cues": [
+        "Öffne oben Settings.",
+        "Unter MCP ist der Demo-Server aus.",
+        "Auch unter Mobile ist der Zugriff aus."
+      ]
+    },
+    {
+      "title": "Plugins",
+      "summary": "Vergleiche globale Werkzeuge mit Integrationen pro Projekt.",
+      "cues": [
+        "Öffne unter Plugins den Katalog.",
+        "Global zeigt Headroom AI.",
+        "Project zeigt Jira und Serena.",
+        "All zeigt wieder beide Gruppen."
+      ]
+    },
+    {
+      "title": "Companion",
+      "summary": "Wechsle auf dem Handy vom Projektmenü zu den Rails.",
+      "cues": [
+        "Öffne das Menü der Companion-Demo.",
+        "Wähle acme-storefront für die Missionen.",
+        "Tippe auf Board für offene Specs.",
+        "Rails zeigt die Kette Milestone 2."
+      ]
+    },
+    {
+      "title": "Ein Intent lesen",
+      "summary": "Sieh dir Spec 14 und ihre Optionen in Companion an.",
+      "cues": [
+        "Suche auf dem Board die Spec zum Zurücksetzen des Passworts.",
+        "Spec 14 ist ein Intent mit drei Kriterien.",
+        "Öffne das Menü, ohne eine Aktion auszuwählen."
+      ]
+    },
+    {
+      "title": "Wenn die Arbeit stockt",
+      "summary": "Vergleiche in Companion ein Ausgabenlimit mit einem Verbindungsabbruch.",
+      "cues": [
+        "Öffne den Posteingang mit beiden Hinweisen.",
+        "See options zeigt Aktionen für die gestoppte Spec.",
+        "Suche im Posteingang die Netzwerkmeldung.",
+        "Du kannst es erneut versuchen oder auf das Netz warten."
+      ]
+    },
+    {
+      "title": "Kosten nach Projekt",
+      "summary": "Sieh dir drei Zeiträume in Desktop Analytics an.",
+      "cues": [
+        "Öffne die Statistik aller Projekte für sieben Tage.",
+        "Wähle 30d für die letzten dreißig Tage.",
+        "Wechsle zu 90d für die Projektkosten der letzten neunzig Tage."
+      ]
+    }
+  ],
+  "pt": [
+    {
+      "title": "O quadro do Specrails",
+      "summary": "Encontre as Specs com a etiqueta backend no Desktop.",
+      "cues": [
+        "Board mostra as Specs ativas ao lado dos rails.",
+        "Abra Filters para ver as etiquetas.",
+        "Selecione backend na lista.",
+        "Done fecha a lista. Restam sete Specs."
+      ]
+    },
+    {
+      "title": "Adicionar um projeto",
+      "summary": "Compare os formulários para repositórios existentes e novos.",
+      "cues": [
+        "Add project oferece três formas de começar.",
+        "Num projeto existente, o nome de exibição é opcional.",
+        "Volte a Add project e escolha New project.",
+        "Indique o nome e a localização do repositório."
+      ]
+    },
+    {
+      "title": "Preparar uma missão",
+      "summary": "Explore referências, comandos e ajustes do modelo antes do envio.",
+      "cues": [
+        "Abra Mission em my-saas-app.",
+        "@ abre o seletor de referências.",
+        "/ mostra comandos como /model.",
+        "Sonnet está selecionado com esforço médio."
+      ]
+    },
+    {
+      "title": "Uma cadeia de Specs",
+      "summary": "Veja o nome e a ordem da cadeia Live activity feed.",
+      "cues": [
+        "Abra o menu de Live activity feed à direita.",
+        "Abra a janela para mudar o nome.",
+        "Na cadeia, localize a segunda Spec.",
+        "Move up está desativado. A primeira Spec já está em execução."
+      ]
+    },
+    {
+      "title": "MCP e acesso móvel",
+      "summary": "Consulte os dois ajustes de conexão no Desktop.",
+      "cues": [
+        "Abra Settings na barra superior.",
+        "Em MCP, o servidor de demonstração está desligado.",
+        "Mobile indica que o acesso também está desativado."
+      ]
+    },
+    {
+      "title": "Plugins",
+      "summary": "Compare ferramentas globais com integrações por projeto.",
+      "cues": [
+        "Abra Plugins para ver o catálogo.",
+        "Global mostra Headroom AI.",
+        "Project mostra Jira e Serena.",
+        "All volta a mostrar os dois grupos."
+      ]
+    },
+    {
+      "title": "Companion",
+      "summary": "Vá do menu de projetos aos rails no celular.",
+      "cues": [
+        "Abra o menu da demonstração do Companion.",
+        "Selecione acme-storefront para ver as missões.",
+        "Toque em Board para ver as Specs abertas.",
+        "Rails mostra a cadeia Milestone 2."
+      ]
+    },
+    {
+      "title": "Ler um Intent",
+      "summary": "Veja a Spec 14 e as opções no Companion.",
+      "cues": [
+        "Procure no quadro a Spec de redefinição de senha.",
+        "A Spec 14 é um Intent com três critérios.",
+        "Abra o menu para ler as opções sem escolher nenhuma."
+      ]
+    },
+    {
+      "title": "Quando o trabalho para",
+      "summary": "Compare um limite de gastos e uma desconexão no Companion.",
+      "cues": [
+        "Abra a caixa de entrada para ver os dois avisos.",
+        "See options mostra as ações para a Spec parada.",
+        "Volte à caixa de entrada e localize o aviso de rede.",
+        "O menu permite tentar de novo ou esperar pela rede."
+      ]
+    },
+    {
+      "title": "Custos por projeto",
+      "summary": "Explore três períodos nas estatísticas do Desktop.",
+      "cues": [
+        "Abra as estatísticas de todos os projetos dos últimos sete dias.",
+        "Selecione 30d para ver os últimos trinta dias.",
+        "Mude para 90d para ver os custos por projeto em noventa dias."
+      ]
+    }
+  ],
+  "it": [
+    {
+      "title": "La bacheca di Specrails",
+      "summary": "Trova le Spec con etichetta backend in Desktop.",
+      "cues": [
+        "Board mostra le Spec attive accanto ai rail.",
+        "Apri Filters per vedere le etichette.",
+        "Seleziona backend nell’elenco.",
+        "Done chiude l’elenco. Restano sette Spec."
+      ]
+    },
+    {
+      "title": "Aggiungere un progetto",
+      "summary": "Confronta i moduli per repository esistenti e nuovi.",
+      "cues": [
+        "Add project offre tre modi per iniziare.",
+        "Per un progetto esistente il nome visualizzato è facoltativo.",
+        "Torna ad Add project e scegli New project.",
+        "Indica nome e posizione del repository."
+      ]
+    },
+    {
+      "title": "Preparare una missione",
+      "summary": "Esplora riferimenti, comandi e impostazioni del modello prima dell’invio.",
+      "cues": [
+        "Apri Mission in my-saas-app.",
+        "@ apre la scelta dei riferimenti.",
+        "/ mostra comandi come /model.",
+        "È selezionato Sonnet con impegno medio."
+      ]
+    },
+    {
+      "title": "Una catena di Spec",
+      "summary": "Controlla nome e ordine della catena Live activity feed.",
+      "cues": [
+        "Apri il menu di Live activity feed a destra.",
+        "Apri la finestra per rinominare la catena.",
+        "Nella catena trova la seconda Spec.",
+        "Move up è disattivato. La prima Spec è già in esecuzione."
+      ]
+    },
+    {
+      "title": "MCP e accesso mobile",
+      "summary": "Controlla le due impostazioni di connessione in Desktop.",
+      "cues": [
+        "Apri Settings nella barra superiore.",
+        "In MCP il server demo è spento.",
+        "Anche in Mobile l’accesso è disattivato."
+      ]
+    },
+    {
+      "title": "Plugin",
+      "summary": "Confronta gli strumenti globali con le integrazioni per progetto.",
+      "cues": [
+        "Apri Plugins per vedere il catalogo.",
+        "Global mostra Headroom AI.",
+        "Project mostra Jira e Serena.",
+        "All mostra di nuovo entrambi i gruppi."
+      ]
+    },
+    {
+      "title": "Companion",
+      "summary": "Passa dal menu dei progetti ai rail sul telefono.",
+      "cues": [
+        "Apri il menu della demo di Companion.",
+        "Scegli acme-storefront per vedere le missioni.",
+        "Tocca Board per vedere le Spec aperte.",
+        "Rails mostra la catena Milestone 2."
+      ]
+    },
+    {
+      "title": "Leggere un Intent",
+      "summary": "Consulta la Spec 14 e le sue opzioni in Companion.",
+      "cues": [
+        "Cerca la Spec per il ripristino della password.",
+        "La Spec 14 è un Intent con tre criteri.",
+        "Apri il menu per leggere le opzioni senza sceglierne una."
+      ]
+    },
+    {
+      "title": "Quando il lavoro si ferma",
+      "summary": "Confronta un limite di spesa con una disconnessione in Companion.",
+      "cues": [
+        "Apri la posta in arrivo per vedere i due avvisi.",
+        "See options mostra le azioni per la Spec ferma.",
+        "Torna alla posta in arrivo e cerca l’avviso di rete.",
+        "Puoi riprovare ora o attendere la rete."
+      ]
+    },
+    {
+      "title": "Costi per progetto",
+      "summary": "Esplora tre periodi nelle statistiche di Desktop.",
+      "cues": [
+        "Apri le statistiche di tutti i progetti per sette giorni.",
+        "Seleziona 30d per gli ultimi trenta giorni.",
+        "Passa a 90d per i costi per progetto degli ultimi novanta giorni."
+      ]
+    }
+  ],
+  "zh": [
+    {
+      "title": "Specrails 看板",
+      "summary": "在 Desktop 中查找带有 backend 标签的 Spec。",
+      "cues": [
+        "Board 在轨道旁显示活跃的 Spec。",
+        "打开 Filters 查看标签。",
+        "在列表中选择 backend。",
+        "点 Done 关闭列表，留下七个匹配的 Spec。"
+      ]
+    },
+    {
+      "title": "添加项目",
+      "summary": "对比现有仓库和新仓库的表单。",
+      "cues": [
+        "Add project 有三种起步方式。",
+        "现有项目的显示名称可选。",
+        "重新打开 Add project，选择 New project。",
+        "填写仓库名称和位置。"
+      ]
+    },
+    {
+      "title": "准备任务",
+      "summary": "发送前查看引用、命令和模型设置。",
+      "cues": [
+        "在 my-saas-app 中打开 Mission。",
+        "@ 打开引用选择器。",
+        "/ 列出 /model 等命令。",
+        "已选择 Sonnet，推理强度为中。"
+      ]
+    },
+    {
+      "title": "Spec 链",
+      "summary": "查看 Live activity feed 链的名称和顺序。",
+      "cues": [
+        "打开右侧 Live activity feed 的菜单。",
+        "打开重命名对话框。",
+        "回到链中，找到第二个 Spec。",
+        "第一项 Spec 已在运行，因此 Move up 不可用。"
+      ]
+    },
+    {
+      "title": "MCP 和移动访问",
+      "summary": "在 Desktop 中检查两项连接设置。",
+      "cues": [
+        "从顶部栏打开 Settings。",
+        "在 MCP 中，演示服务器已关闭。",
+        "Mobile 显示移动访问也已关闭。"
+      ]
+    },
+    {
+      "title": "插件",
+      "summary": "对比全局工具和项目集成。",
+      "cues": [
+        "打开 Plugins 查看目录。",
+        "Global 显示 Headroom AI。",
+        "Project 列出 Jira 和 Serena。",
+        "All 重新显示两组。"
+      ]
+    },
+    {
+      "title": "Companion",
+      "summary": "在手机上从项目菜单进入轨道。",
+      "cues": [
+        "打开 Companion 演示菜单。",
+        "选择 acme-storefront 查看任务。",
+        "轻点 Board 查看未关闭的 Spec。",
+        "Rails 显示 Milestone 2 链。"
+      ]
+    },
+    {
+      "title": "阅读 Intent",
+      "summary": "在 Companion 查看 Spec 14 及其选项。",
+      "cues": [
+        "在看板找到重置密码的 Spec。",
+        "Spec 14 是有三项标准的 Intent。",
+        "打开菜单查看选项，暂不选择。"
+      ]
+    },
+    {
+      "title": "工作暂停时",
+      "summary": "在 Companion 对比开销上限与连接中断。",
+      "cues": [
+        "打开收件箱查看两条提醒。",
+        "See options 列出已暂停 Spec 的操作。",
+        "返回收件箱，找到网络提醒。",
+        "可立即重试或等待网络恢复。"
+      ]
+    },
+    {
+      "title": "各项目费用",
+      "summary": "在 Desktop 分析中查看三个时间范围。",
+      "cues": [
+        "打开所有项目的分析，初始范围为七天。",
+        "选择 30d 查看最近三十天。",
+        "切换到 90d 查看九十天内各项目的费用。"
+      ]
+    }
+  ],
+  "ja": [
+    {
+      "title": "Specrails のボード",
+      "summary": "Desktop で backend ラベルの付いた Spec を探します。",
+      "cues": [
+        "Board には進行中の Spec とレールが並びます。",
+        "Filters でラベルを表示します。",
+        "一覧から backend を選びます。",
+        "Done で閉じると、該当する Spec が7件残ります。"
+      ]
+    },
+    {
+      "title": "プロジェクトを追加",
+      "summary": "既存と新規のリポジトリの入力欄を比べます。",
+      "cues": [
+        "Add project には3つの選択肢があります。",
+        "既存プロジェクトの表示名は任意です。",
+        "再び Add project を開き、New project を選びます。",
+        "リポジトリ名と保存先を指定します。"
+      ]
+    },
+    {
+      "title": "ミッションの準備",
+      "summary": "送信前に参照、コマンド、モデル設定を確認します。",
+      "cues": [
+        "my-saas-app で Mission を開きます。",
+        "@ で参照先を選べます。",
+        "/ で /model などのコマンドを表示します。",
+        "Sonnet が選択され、推論強度は中です。"
+      ]
+    },
+    {
+      "title": "Spec のチェーン",
+      "summary": "Live activity feed の名前と順序を確認します。",
+      "cues": [
+        "右の Live activity feed のメニューを開きます。",
+        "名前変更の画面を開きます。",
+        "チェーンに戻り、2番目の Spec を探します。",
+        "最初の Spec が実行中のため、Move up は無効です。"
+      ]
+    },
+    {
+      "title": "MCP とモバイルアクセス",
+      "summary": "Desktop で2つの接続設定を確認します。",
+      "cues": [
+        "上部のバーから Settings を開きます。",
+        "MCP のデモサーバーは停止中です。",
+        "Mobile でもアクセスはオフです。"
+      ]
+    },
+    {
+      "title": "プラグイン",
+      "summary": "全体で使うツールとプロジェクトごとの連携を比べます。",
+      "cues": [
+        "Plugins でカタログを開きます。",
+        "Global に Headroom AI が表示されます。",
+        "Project に Jira と Serena が並びます。",
+        "All で両方を再表示します。"
+      ]
+    },
+    {
+      "title": "Companion",
+      "summary": "スマホのプロジェクトメニューからレールに移動します。",
+      "cues": [
+        "Companion デモのメニューを開きます。",
+        "acme-storefront のミッションを表示します。",
+        "Board で未完了の Spec を表示します。",
+        "Rails に Milestone 2 のチェーンが表示されます。"
+      ]
+    },
+    {
+      "title": "Intent を読む",
+      "summary": "Companion で Spec 14 とその選択肢を確認します。",
+      "cues": [
+        "ボードでパスワード再設定の Spec を探します。",
+        "Spec 14 は基準が3つある Intent です。",
+        "メニューを開き、選択せずに内容を確認します。"
+      ]
+    },
+    {
+      "title": "作業が止まったとき",
+      "summary": "Companion で支出上限と接続切れの違いを確認します。",
+      "cues": [
+        "受信トレイで2件の通知を確認します。",
+        "See options で停止した Spec の操作を確認します。",
+        "受信トレイに戻りネットワークの通知を探します。",
+        "今すぐ再試行するか、ネットワークの復旧を待てます。"
+      ]
+    },
+    {
+      "title": "プロジェクト別の費用",
+      "summary": "Desktop の分析画面で3つの期間を確認します。",
+      "cues": [
+        "全プロジェクトの分析を開くと、まず7日間が表示されます。",
+        "30d で直近30日間を表示します。",
+        "90d で90日間のプロジェクト別費用を表示します。"
+      ]
+    }
+  ]
+}

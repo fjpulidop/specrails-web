@@ -221,3 +221,31 @@ describe("VideosPage", () => {
     }
   });
 });
+
+it("keeps the transcript, poster number and playback time in step with the selected film", () => {
+  const { container } = renderPage();
+  for (const entry of VIDEOS) {
+    const { title, summary, cues } = en.videos[entry.id];
+    const button = screen.getByRole("button", { name: `${en.play}: ${title}` });
+    expect((button.closest("li") ?? button)?.textContent).toContain(`EP.${String(entry.episode).padStart(2, "0")}`);
+    fireEvent.click(button);
+    fireEvent.click(screen.getByText(en.transcript));
+    const transcript = container.querySelector("details")!;
+    expect(transcript).toBeVisible();
+    expect(transcript).toHaveTextContent(summary);
+    const rows = within(transcript).getAllByRole("listitem");
+    expect(rows).toHaveLength(cues.length + 3);
+    cues.forEach((line, i) => {
+      expect(rows[i + 1]).toHaveTextContent(line);
+      expect(rows[i + 1]).toHaveTextContent("0:" + String(6 + 7 * i).padStart(2, "0"));
+    });
+    const end = Number(entry.duration!.split(":")[1]);
+    expect(rows[0]).toHaveTextContent("0:00");
+    expect(rows[rows.length - 2]).toHaveTextContent("0:" + (end - 12));
+    expect(rows[rows.length - 2]).toHaveTextContent(summary);
+    expect(rows[rows.length - 1]).toHaveTextContent("0:" + (end - 6));
+    expect(rows[rows.length - 1]).toHaveTextContent(title);
+    expect(entry.duration).toBe("0:" + (18 + cues.length * 7));
+    expect(container.querySelector("iframe")).toHaveAttribute("src", `${entry.src}?lang=en&embed=1`);
+  }
+});

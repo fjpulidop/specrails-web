@@ -1,0 +1,232 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0f0e0d;
+  overflow: hidden;
+  color: #e6e1d9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+canvas {
+  display: block;
+  background: #131211;
+}
+#ui {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 10, 9, 0.5);
+  transition: opacity 0.3s;
+}
+#ui.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 28px 32px 24px;
+  border-radius: 12px;
+  background: #1c1b19;
+  border: 1px solid #2e2c29;
+  box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.7);
+  max-width: min(440px, 88vw);
+}
+.card h1 {
+  margin: 0;
+  font:
+    500 30px/1.15 Newsreader,
+    Georgia,
+    serif;
+  color: #ece7df;
+}
+.card p {
+  margin: 0;
+  color: #a8a299;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+button,
+.btn {
+  font:
+    500 15px/1 -apple-system,
+    BlinkMacSystemFont,
+    Inter,
+    sans-serif;
+  min-height: 44px;
+  padding: 0 18px 0 16px;
+  border-radius: 999px;
+  border: 1px solid #ededed;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+button svg,
+.btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+#play {
+  background: #ededed;
+  color: #1a1a1a;
+}
+#play:hover {
+  background: #ffffff;
+}
+#rec,
+#dl {
+  background: transparent;
+  color: #ece7df;
+  border-color: #45423d;
+}
+#rec:hover,
+#dl:hover {
+  border-color: #ece7df;
+}
+button:focus-visible,
+.btn:focus-visible,
+#langs a:focus-visible {
+  outline: 2px solid #e58f65;
+  outline-offset: 3px;
+}
+#langs {
+  font-size: 13px;
+  line-height: 1.9;
+}
+#langs a,
+#langs strong {
+  margin-right: 12px;
+  white-space: nowrap;
+  display: inline-block;
+}
+#langs a {
+  color: #a8a299;
+  text-underline-offset: 3px;
+}
+#langs strong {
+  color: #ece7df;
+  font-weight: 600;
+}
+.embed #rec,
+.embed #langs,
+.embed #keys,
+.embed #dl {
+  display: none !important;
+}
+#unmute {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid #45423d;
+  background: #1c1b19;
+  color: #ece7df;
+  font:
+    500 14px/1 -apple-system,
+    Inter,
+    sans-serif;
+  cursor: pointer;
+  align-items: center;
+  gap: 8px;
+}
+#back {
+  position: fixed;
+  left: 16px;
+  top: 14px;
+  display: none;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #45423d;
+  background: #1c1b19;
+  color: #ece7df;
+  font:
+    500 14px/1 -apple-system,
+    Inter,
+    sans-serif;
+  text-decoration: none;
+  z-index: 5;
+}
+#back:hover {
+  border-color: #ece7df;
+}
+#recdot {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  font:
+    500 13px/1 "IBM Plex Mono",
+    ui-monospace,
+    Menlo,
+    monospace;
+  color: #e58f65;
+  display: none;
+}
+::selection {
+  background: #e58f65;
+  color: #131211;
+}
+
+#pause {
+  position: fixed;
+  left: 6%;
+  top: max(47px, calc(35% - 22px));
+  transform: translateX(-25%);
+  background: #1c1b19cc;
+  color: #ece7df;
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+  display: flex;
+}
+#pause[hidden] {
+  display: none;
+}
+#cv {
+  cursor: pointer;
+}
+
+/* Keep the product side of the canvas clear even when autoplay starts muted. */
+.embed #unmute {
+  left: calc(6% + 34px);
+  right: auto;
+  top: max(47px, calc(35% - 22px));
+  bottom: auto;
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.embed #unmuteL {
+  display: none;
+}
+@media (max-width: 410px) {
+  .embed #unmute {
+    left: 44px;
+  }
+  .embed #pause {
+    left: 0;
+    transform: none;
+  }
+}
