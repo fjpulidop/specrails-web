@@ -1,3 +1,4 @@
+import { ConnectedSimulation } from "@/components/demos/companion/useCompanionDemo";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanionPair } from "@/components/demos/companion/CompanionPair";
@@ -30,7 +31,7 @@ function run(actions: DemoAction[], from: DemoState = INITIAL_STATE): DemoState 
 
 function renderPair() {
   render(
-    <CompanionPair
+    <ConnectedSimulation.Provider value><CompanionPair
       labels={{
         phone: demo.phoneLabel,
         desktop: demo.desktopLabel,
@@ -42,7 +43,7 @@ function renderPair() {
         tryTitle: "Try it here",
       }}
       tries={TRIES}
-    />,
+    /></ConnectedSimulation.Provider>,
   );
   return {
     phone: within(screen.getByRole("group", { name: demo.phoneLabel })),
@@ -237,7 +238,7 @@ describe("CompanionPair", () => {
     window.localStorage.setItem("specrails-web:language", "es");
     render(
       <I18nProvider>
-        <CompanionPair
+        <ConnectedSimulation.Provider value><CompanionPair
           labels={{
             phone: COMPANION_DEMO_COPY.es.phoneLabel,
             desktop: COMPANION_DEMO_COPY.es.desktopLabel,
@@ -249,7 +250,7 @@ describe("CompanionPair", () => {
             tryTitle: "Pruébalo aquí",
           }}
           tries={TRIES}
-        />
+        /></ConnectedSimulation.Provider>
       </I18nProvider>,
     );
     vi.useRealTimers();

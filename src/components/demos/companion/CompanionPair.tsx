@@ -1,7 +1,9 @@
+import { useTheme } from "@/hooks/useTheme";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, CircleHelp, GitPullRequestArrow, MessagesSquare, RotateCcw, type LucideIcon } from "lucide-react";
 import { CompanionControls, CompanionPhone } from "@/components/demos/CompanionDemo";
 import { cn } from "@/lib/utils";
+import { AppWindow } from "../AppFrame";
 import { DesktopMirror } from "./DesktopMirror";
 import { deriveMirror, usePulse } from "./mirror";
 import { MOMENTS, type MomentId } from "./model";
@@ -96,6 +98,7 @@ interface CompanionPairProps {
 }
 
 export function CompanionPair({ labels, tries, className }: CompanionPairProps) {
+  const theme = useTheme();
   const demo = useCompanionDemo();
   const { s, t, act } = demo;
   const mirror = useMemo(() => deriveMirror(s, t), [s, t]);
@@ -160,7 +163,13 @@ export function CompanionPair({ labels, tries, className }: CompanionPairProps) 
 
       <div className="relative min-w-0 md:col-start-1 md:row-start-1">
         <Link sent={mirror.sent?.id ?? null} />
-        <DesktopMirror mirror={mirror} label={labels.desktop} fromPhone={labels.fromPhone} />
+        {s.screen ? (
+          <div role="group" aria-label={labels.desktop}>
+            <AppWindow bare title="Specrails Desktop">
+              <img src={theme==="light"?"/demos/light/mobile.webp":"/demos/mobile.webp"} alt="Settings · Mobile · Companion" className="h-[124px] w-full object-cover object-[center_33%] md:h-[341px] md:object-contain" />
+            </AppWindow>
+          </div>
+        ) : <DesktopMirror mirror={mirror} label={labels.desktop} fromPhone={labels.fromPhone} />}
       </div>
 
       <CompanionControls

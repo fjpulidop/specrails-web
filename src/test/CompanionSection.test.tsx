@@ -1,3 +1,4 @@
+import { ConnectedSimulation } from "@/components/demos/companion/useCompanionDemo";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -7,11 +8,11 @@ import { COMPANION_APP_COPY, COMPANION_DEMO_COPY } from "@/lib/companion-demo-co
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 
-function renderSection(standalone = false) {
+function renderSection(standalone = false, connected = false) {
   return render(
     <MemoryRouter>
       <I18nProvider>
-        <CompanionSection standalone={standalone} />
+        <ConnectedSimulation.Provider value={connected}><CompanionSection standalone={standalone} /></ConnectedSimulation.Provider>
       </I18nProvider>
     </MemoryRouter>,
   );
@@ -138,7 +139,7 @@ describe("CompanionSection", () => {
   });
 
   it("pairs the phone with a Desktop window that mirrors it", () => {
-    renderSection();
+    renderSection(false, true);
     const desktop = within(screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.desktopLabel }));
     expect(desktop.getByText("Ready for review")).toBeInTheDocument();
     expect(desktop.getByText("Waiting for your answer")).toBeInTheDocument();
@@ -147,7 +148,7 @@ describe("CompanionSection", () => {
   });
 
   it("a trigger opens its moment on the phone, and deciding there changes Desktop", () => {
-    renderSection();
+    renderSection(false, true);
     const t = COMPANION_APP_COPY.en;
     const phone = within(screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.phoneLabel }));
     const desktop = within(screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.desktopLabel }));

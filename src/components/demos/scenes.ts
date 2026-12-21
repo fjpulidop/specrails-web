@@ -1,15 +1,15 @@
 import { lazy, type ComponentType } from "react";
 import type { DemoId } from "@/lib/demo-copy";
 
-/** Every replica scene is its own chunk. */
+/** Load the shared player on demand. Only the active scene loads images. */
 export const SCENE_LOADERS: Record<DemoId, () => Promise<{ default: ComponentType }>> = {
-  intent: () => import("@/components/demos/IntentDemo"),
-  rails: () => import("@/components/demos/RailsDemo"),
-  loops: () => import("@/components/demos/LoopsDemo"),
-  providers: () => import("@/components/demos/ProvidersDemo"),
-  observability: () => import("@/components/demos/ObservabilityDemo"),
-  mcp: () => import("@/components/demos/McpDemo"),
-  projects: () => import("@/components/demos/ProjectsDemo"),
+  intent: () => import("./DesktopTour").then(({ desktopScene }) => ({ default: desktopScene("intent") })),
+  rails: () => import("./DesktopTour").then(({ desktopScene }) => ({ default: desktopScene("rails") })),
+  loops: () => import("./DesktopTour").then(({ desktopScene }) => ({ default: desktopScene("loops") })),
+  providers: () => import("./DesktopTour").then(({ desktopScene }) => ({ default: desktopScene("providers") })),
+  observability: () => import("./DesktopTour").then(({ desktopScene }) => ({ default: desktopScene("observability") })),
+  mcp: () => import("./DesktopTour").then(({ desktopScene }) => ({ default: desktopScene("mcp") })),
+  projects: () => import("./DesktopTour").then(({ desktopScene }) => ({ default: desktopScene("projects") })),
 };
 
 export const SCENES: Record<DemoId, ComponentType> = {

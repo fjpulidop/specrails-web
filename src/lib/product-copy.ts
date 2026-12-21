@@ -45,8 +45,7 @@ const en: ProductCopy = {
   navigation: "Main navigation",
   learn: "Explore the guide",
   workflowTitle: "A clear path from idea to implementation.",
-  workflowBody:
-    "A conversation gives direction. A spec makes the outcome concrete. Loops turn your development process into repeatable steps.",
+  workflowBody: "A mission sets the direction. A Spec defines the outcome. A chain orders dependent Specs.",
   steps: [
     {
       title: "Start a mission",
@@ -58,7 +57,7 @@ const en: ProductCopy = {
     },
     {
       title: "Put it on Rails",
-      body: "Run a built-in loop or design your own. Follow execution, dependencies and validation.",
+      body: "A chain orders dependent Specs.",
     },
     {
       title: "Review and deliver",
@@ -103,8 +102,7 @@ const en: ProductCopy = {
     },
     { title: "Check your agent limits", body: "See local Claude and Codex subscription usage in the footer. Hover to inspect usage windows, reset countdowns and the last successful update." },
   ],
-  loopNote:
-    "Built-in loops to get started. A visual builder to make the process yours.",
+  loopNote: "A chain runs its Specs in sequence. Hold it before dissolving it.",
   companionTitle: "Keep the work moving from your phone.",
   companionBody:
     "Specrails Companion is the phone and tablet app for your own Specrails Desktop. Decide deliveries, answer what needs you, steer missions while the agent writes, recover stopped runs and start the next mission, under the same rules and confirmations as Desktop.",
@@ -113,7 +111,7 @@ const en: ProductCopy = {
     "Companion pairs with your Desktop over an encrypted direct connection: no cloud workspace, no Companion account. Desktop does the work, must stay on and needs its latest release. Notifications are local, while the app is open.",
   docsTitle: "Understand the workflow. Make it your own.",
   docsBody:
-    "Practical guides for your first mission, multi-repository projects, loops, review and working from your phone.",
+    "Practical guides for your first mission, multi-repository projects, review and working from your phone.",
   closing: "What will your next mission be?",
   local: "Open source. Local workspace. Your agent subscriptions.",
 };
@@ -131,8 +129,7 @@ const es: ProductCopy = {
   navigation: "Navegación principal",
   learn: "Explorar la guía",
   workflowTitle: "Un camino claro de la idea a la implementación.",
-  workflowBody:
-    "La conversación da dirección. La spec concreta el resultado. Los loops convierten tu proceso de desarrollo en pasos repetibles.",
+  workflowBody: "La misión marca la dirección. La Spec define el resultado. Una cadena ordena las Specs dependientes.",
   steps: [
     {
       title: "Inicia una misión",
@@ -144,7 +141,7 @@ const es: ProductCopy = {
     },
     {
       title: "Ponla en los Rails",
-      body: "Ejecuta un loop de serie o diseña el tuyo. Sigue la ejecución, las dependencias y la validación.",
+      body: "Una cadena ordena las Specs dependientes.",
     },
     {
       title: "Revisa y entrega",
@@ -189,8 +186,7 @@ const es: ProductCopy = {
     },
     { title: "Consulta los límites de tus agentes", body: "Consulta el uso local de Claude y Codex en el pie. Pasa el ratón para ver las ventanas de uso, el tiempo hasta el reinicio y la última actualización correcta." },
   ],
-  loopNote:
-    "Loops de serie para empezar. Un constructor visual para adaptarlos a tu proceso.",
+  loopNote: "Una cadena ejecuta las Specs en orden. Ponla en pausa antes de disolverla.",
   companionTitle: "Que el trabajo siga avanzando desde tu móvil.",
   companionBody:
     "Specrails Companion es la app de móvil y tablet para tu propio Specrails Desktop. Decide entregas, responde a lo que te necesita, guía misiones mientras el agente escribe, recupera ejecuciones detenidas y lanza la siguiente misión, con las mismas reglas y confirmaciones que en Desktop.",
@@ -199,7 +195,7 @@ const es: ProductCopy = {
     "Companion se vincula con tu Desktop mediante una conexión directa cifrada: sin espacio de trabajo en la nube y sin cuenta de Companion. Desktop hace el trabajo, debe seguir encendido y necesita su última versión. Las notificaciones son locales, mientras la app está abierta.",
   docsTitle: "Conoce el flujo. Adáptalo a ti.",
   docsBody:
-    "Guías prácticas para tu primera misión, proyectos con varios repositorios, loops, revisión y trabajo desde el móvil.",
+    "Guías prácticas para tu primera misión, proyectos con varios repositorios, revisión y trabajo desde el móvil.",
   closing: "¿Cuál será tu próxima misión?",
   local:
     "Código abierto. Espacio de trabajo local. Tus suscripciones de agentes.",
@@ -218,8 +214,7 @@ const fr: ProductCopy = {
   navigation: "Navigation principale",
   learn: "Explorer le guide",
   workflowTitle: "Un chemin clair de l’idée à l’implémentation.",
-  workflowBody:
-    "La conversation donne la direction. La spec précise le résultat. Les loops rendent les étapes répétables.",
+  workflowBody: "La mission donne la direction. La Spec définit le résultat. La chaîne ordonne les Specs dépendantes.",
   steps: [
     {
       title: "Lancez une mission",
@@ -231,7 +226,7 @@ const fr: ProductCopy = {
     },
     {
       title: "Passez aux Rails",
-      body: "Lancez un loop intégré ou le vôtre. Suivez l’exécution et la validation.",
+      body: "La chaîne ordonne les Specs dépendantes.",
     },
     {
       title: "Vérifiez et livrez",
@@ -276,8 +271,7 @@ const fr: ProductCopy = {
     },
     { title: "Consultez les limites de vos agents", body: "Consultez l’usage local de Claude et Codex en pied de fenêtre. Survolez-le pour voir les limites, le délai de réinitialisation et la dernière mise à jour réussie." },
   ],
-  loopNote:
-    "Des loops intégrés pour démarrer. Un éditeur visuel pour votre méthode.",
+  loopNote: "Une chaîne exécute ses Specs dans l’ordre. Suspendez-la avant de la dissoudre.",
   companionTitle: "Faites avancer le travail depuis votre téléphone.",
   companionBody:
     "Specrails Companion est l’app mobile et tablette de votre propre Specrails Desktop. Tranchez les livraisons, répondez à ce qui vous attend, orientez les missions pendant que l’agent écrit, relancez les exécutions arrêtées et démarrez la mission suivante, avec les mêmes règles et confirmations que sur Desktop.",
@@ -286,7 +280,7 @@ const fr: ProductCopy = {
     "Companion s’associe à votre Desktop par une connexion directe chiffrée : pas d’espace de travail dans le cloud, pas de compte Companion. Desktop fait le travail, doit rester allumé et nécessite sa dernière version. Les notifications sont locales, tant que l’app est ouverte.",
   docsTitle: "Comprenez la méthode. Adaptez-la.",
   docsBody:
-    "Des guides pour votre première mission, les projets multi-dépôts, les loops, la revue et le mobile.",
+    "Des guides pour votre première mission, les projets multi-dépôts, les chaînes, la revue et le mobile.",
   closing: "Quelle sera votre prochaine mission ?",
   local: "Code ouvert. Espace local. Vos abonnements aux agents.",
 };
@@ -304,8 +298,7 @@ const de: ProductCopy = {
   navigation: "Hauptnavigation",
   learn: "Anleitung lesen",
   workflowTitle: "Ein klarer Weg von der Idee zur Umsetzung.",
-  workflowBody:
-    "Das Gespräch gibt die Richtung vor. Die Spec definiert das Ergebnis. Loops machen den Ablauf wiederholbar.",
+  workflowBody: "Die Mission gibt die Richtung vor. Die Spec beschreibt das Ziel. Eine Kette ordnet abhängige Specs.",
   steps: [
     {
       title: "Mission starten",
@@ -317,7 +310,7 @@ const de: ProductCopy = {
     },
     {
       title: "Auf Rails ausführen",
-      body: "Starte einen integrierten oder eigenen Loop. Verfolge Ausführung und Validierung.",
+      body: "Eine Kette ordnet abhängige Specs.",
     },
     {
       title: "Prüfen und liefern",
@@ -362,8 +355,7 @@ const de: ProductCopy = {
     },
     { title: "Agentenlimits im Blick", body: "Prüfe die lokale Claude- und Codex-Nutzung in der Fußleiste. Beim Überfahren erscheinen Limits, Reset-Zeiten und die letzte erfolgreiche Aktualisierung." },
   ],
-  loopNote:
-    "Integrierte Loops für den Einstieg. Ein visueller Builder für deinen Ablauf.",
+  loopNote: "Eine Kette führt Specs nacheinander aus. Halte sie vor dem Auflösen an.",
   companionTitle: "Bring die Arbeit vom Handy aus voran.",
   companionBody:
     "Specrails Companion ist die Handy- und Tablet-App für dein eigenes Specrails Desktop. Entscheide über Lieferungen, beantworte, was auf dich wartet, lenke Missionen, während der Agent schreibt, rette gestoppte Läufe und starte die nächste Mission – mit denselben Regeln und Bestätigungen wie auf Desktop.",
@@ -372,7 +364,7 @@ const de: ProductCopy = {
     "Companion koppelt sich über eine verschlüsselte Direktverbindung mit deinem Desktop: kein Cloud-Workspace, kein Companion-Konto. Desktop erledigt die Arbeit, muss eingeschaltet bleiben und braucht die neueste Version. Benachrichtigungen sind lokal, solange die App geöffnet ist.",
   docsTitle: "Verstehe den Ablauf. Mach ihn zu deinem.",
   docsBody:
-    "Anleitungen für Missionen, mehrere Repositories, Loops, Reviews und mobile Arbeit.",
+    "Anleitungen für Missionen, mehrere Repositories, Reviews und mobile Arbeit.",
   closing: "Was ist deine nächste Mission?",
   local: "Open Source. Lokaler Arbeitsbereich. Deine Agenten-Abonnements.",
 };
@@ -390,8 +382,7 @@ const pt: ProductCopy = {
   navigation: "Navegação principal",
   learn: "Explorar o guia",
   workflowTitle: "Um caminho claro da ideia à implementação.",
-  workflowBody:
-    "A conversa orienta. A spec define o resultado. Os loops tornam as etapas repetíveis.",
+  workflowBody: "A missão orienta. A Spec define o resultado. A cadeia ordena as Specs dependentes.",
   steps: [
     {
       title: "Inicie uma missão",
@@ -403,7 +394,7 @@ const pt: ProductCopy = {
     },
     {
       title: "Execute nos Rails",
-      body: "Use um loop integrado ou crie o seu. Acompanhe execução e validação.",
+      body: "A cadeia ordena as Specs dependentes.",
     },
     {
       title: "Revise e entregue",
@@ -448,8 +439,7 @@ const pt: ProductCopy = {
     },
     { title: "Consulte os limites dos agentes", body: "Veja o uso local de Claude e Codex no rodapé. Passe o rato para consultar os limites, o tempo até à reposição e a última atualização bem-sucedida." },
   ],
-  loopNote:
-    "Loops integrados para começar. Um construtor visual para seu processo.",
+  loopNote: "Uma cadeia executa as Specs por ordem. Suspenda-a antes de a dissolver.",
   companionTitle: "Faça o trabalho avançar pelo celular.",
   companionBody:
     "Specrails Companion é o app de celular e tablet para o seu próprio Specrails Desktop. Decida entregas, responda ao que precisa de você, conduza missões enquanto o agente escreve, recupere execuções paradas e inicie a próxima missão, com as mesmas regras e confirmações do Desktop.",
@@ -458,7 +448,7 @@ const pt: ProductCopy = {
     "O Companion se conecta ao seu Desktop por uma ligação direta criptografada: sem espaço de trabalho na nuvem, sem conta do Companion. O Desktop faz o trabalho, precisa ficar ligado e exige a versão mais recente. As notificações são locais, enquanto o app está aberto.",
   docsTitle: "Conheça o fluxo. Adapte ao seu jeito.",
   docsBody:
-    "Guias para missões, projetos com vários repositórios, loops, revisão e trabalho pelo celular.",
+    "Guias para missões, projetos com vários repositórios, revisão e trabalho pelo celular.",
   closing: "Qual será sua próxima missão?",
   local: "Código aberto. Espaço local. Suas assinaturas de agentes.",
 };
@@ -476,8 +466,7 @@ const it: ProductCopy = {
   navigation: "Navigazione principale",
   learn: "Esplora la guida",
   workflowTitle: "Un percorso chiaro dall’idea all’implementazione.",
-  workflowBody:
-    "La conversazione orienta. La spec definisce il risultato. I loop rendono ripetibile il processo.",
+  workflowBody: "La missione dà la direzione. La Spec definisce il risultato. Una catena ordina le Spec dipendenti.",
   steps: [
     {
       title: "Avvia una missione",
@@ -489,7 +478,7 @@ const it: ProductCopy = {
     },
     {
       title: "Esegui sui Rails",
-      body: "Usa un loop integrato o creane uno. Segui esecuzione e validazione.",
+      body: "Una catena ordina le Spec dipendenti.",
     },
     {
       title: "Rivedi e consegna",
@@ -534,8 +523,7 @@ const it: ProductCopy = {
     },
     { title: "Controlla i limiti degli agenti", body: "Consulta l’utilizzo locale di Claude e Codex nel piè di pagina. Passa il mouse per vedere limiti, tempi di ripristino e ultimo aggiornamento riuscito." },
   ],
-  loopNote:
-    "Loop integrati per iniziare. Un costruttore visuale per il tuo processo.",
+  loopNote: "Una catena esegue le Spec in ordine. Sospendila prima di scioglierla.",
   companionTitle: "Fai avanzare il lavoro dal telefono.",
   companionBody:
     "Specrails Companion è l’app per telefono e tablet del tuo Specrails Desktop. Decidi le consegne, rispondi a ciò che ti aspetta, guida le missioni mentre l’agente scrive, recupera le esecuzioni ferme e avvia la missione successiva, con le stesse regole e conferme di Desktop.",
@@ -544,7 +532,7 @@ const it: ProductCopy = {
     "Companion si abbina al tuo Desktop tramite una connessione diretta cifrata: nessuno spazio di lavoro nel cloud, nessun account Companion. Desktop fa il lavoro, deve restare acceso e richiede l’ultima versione. Le notifiche sono locali, mentre l’app è aperta.",
   docsTitle: "Comprendi il flusso. Fallo tuo.",
   docsBody:
-    "Guide per missioni, progetti con più repository, loop, revisione e lavoro dal telefono.",
+    "Guide per missioni, progetti con più repository, revisione e lavoro dal telefono.",
   closing: "Quale sarà la tua prossima missione?",
   local: "Codice aperto. Spazio locale. I tuoi abbonamenti agli agenti.",
 };
@@ -562,13 +550,13 @@ const zh: ProductCopy = {
   navigation: "主导航",
   learn: "阅读指南",
   workflowTitle: "从想法到实现，路径清晰。",
-  workflowBody: "对话确定方向，规格明确结果，循环让开发流程可以重复执行。",
+  workflowBody: "任务指明方向，Spec 定义结果，任务链安排有依赖关系的 Spec。",
   steps: [
     { title: "开始任务", body: "描述目标，并添加项目、文件与浏览器上下文。" },
     { title: "形成规格", body: "在共享待办中定义范围、验收标准和涉及的仓库。" },
     {
       title: "在 Rails 上运行",
-      body: "使用内置或自定义循环，跟踪执行与验证。",
+      body: "任务指明方向，Spec 定义结果，任务链安排有依赖关系的 Spec。",
     },
     { title: "审查并交付", body: "检查修改与结果，选择将实现纳入项目的方式。" },
   ],
@@ -609,7 +597,7 @@ const zh: ProductCopy = {
     },
     { title: "查看代理用量限制", body: "在页脚查看本地 Claude 和 Codex 订阅用量。悬停可查看用量窗口、重置倒计时和最近一次成功更新。" },
   ],
-  loopNote: "内置循环帮助你起步，可视化构建器让流程适合你。",
+  loopNote: "任务链按顺序执行 Spec。解散前需先暂停。",
   companionTitle: "在手机上，让工作持续推进。",
   companionBody:
     "Specrails Companion 是你自己的 Specrails Desktop 的手机和平板应用。审定交付、回复待你处理的事项、在 Agent 编写时引导任务、恢复中断的运行并开启下一个任务，规则和确认步骤与 Desktop 完全一致。",
@@ -617,7 +605,7 @@ const zh: ProductCopy = {
   companionNote:
     "Companion 通过加密直连与你的 Desktop 配对：没有云端工作区，也无需 Companion 账号。工作由 Desktop 执行，它必须保持开启并更新到最新版本。通知仅在本地显示，且需应用处于打开状态。",
   docsTitle: "理解流程，让它适合你。",
-  docsBody: "查看首个任务、多仓库项目、循环、审查与移动工作的实用指南。",
+  docsBody: "查看首个任务、多仓库项目、审查与移动工作的实用指南。",
   closing: "你的下一个任务是什么？",
   local: "开源。本地工作空间。使用你的智能体订阅。",
 };
@@ -635,8 +623,7 @@ const ja: ProductCopy = {
   navigation: "メインナビゲーション",
   learn: "ガイドを読む",
   workflowTitle: "アイデアから実装まで、明確な道筋。",
-  workflowBody:
-    "会話で方向を決め、Spec で成果を定義し、Loop で開発手順を繰り返せるようにします。",
+  workflowBody: "ミッションが方向性を、Spec が成果を示します。チェーンで依存する Spec の順序を決めます。",
   steps: [
     {
       title: "ミッションを開始",
@@ -648,7 +635,7 @@ const ja: ProductCopy = {
     },
     {
       title: "Rails で実行",
-      body: "組み込みまたは独自の Loop で実行と検証を追跡します。",
+      body: "ミッションが方向性を、Spec が成果を示します。チェーンで依存する Spec の順序を決めます。",
     },
     {
       title: "確認して届ける",
@@ -695,7 +682,7 @@ const ja: ProductCopy = {
     },
     { title: "エージェントの使用枠を確認", body: "フッターでローカルの Claude と Codex の使用量を確認。カーソルを合わせると使用枠、リセットまでの時間、最終成功更新を表示します。" },
   ],
-  loopNote: "組み込み Loop ですぐに開始。ビジュアルビルダーで独自の流れに。",
+  loopNote: "チェーンは順番に Spec を実行します。解除する前に一時停止します。",
   companionTitle: "スマートフォンから、仕事を前へ。",
   companionBody:
     "Specrails Companion は、あなたの Specrails Desktop のためのスマートフォン・タブレット用アプリです。デリバリーの判断、対応待ちへの回答、エージェントが書いている最中のミッションの舵取り、停止した実行の復旧、次のミッションの開始まで、Desktop と同じルールと確認のもとで行えます。",
@@ -704,7 +691,7 @@ const ja: ProductCopy = {
     "Companion は暗号化された直接接続であなたの Desktop とペアリングします。クラウドのワークスペースも Companion のアカウントもありません。作業は Desktop が行うため、起動したまま最新版にしておく必要があります。通知はアプリを開いている間のローカル通知です。",
   docsTitle: "流れを理解し、自分のものに。",
   docsBody:
-    "最初のミッション、複数リポジトリ、Loop、レビュー、モバイル操作の実用ガイド。",
+    "最初のミッション、複数リポジトリ、レビュー、モバイル操作の実用ガイド。",
   closing: "次のミッションは何ですか？",
   local: "オープンソース。ローカルの作業空間。自分のエージェント契約。",
 };

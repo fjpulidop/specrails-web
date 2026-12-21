@@ -40,6 +40,9 @@ export interface MissionState {
 }
 
 export interface DemoState {
+  screen?: import("./frames").Screen;
+  trail?: import("./frames").Screen[];
+  ahead?: import("./frames").Screen[];
   history: ScreenId[];
   index: number;
   /** Direction of the last navigation, for the transition. */
@@ -106,6 +109,8 @@ export const INITIAL_STATE: DemoState = {
 };
 
 export type DemoAction =
+  | { type: "observe"; screen: import("./frames").Screen }
+  | { type: "blocked" }
   | { type: "point"; target: string | null }
   | { type: "push"; screen: ScreenId }
   | { type: "root"; screen: ScreenId }

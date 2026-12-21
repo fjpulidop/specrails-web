@@ -1,3 +1,4 @@
+import { ConnectedSimulation } from "@/components/demos/companion/useCompanionDemo";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanionDemo } from "@/components/demos/CompanionDemo";
@@ -47,7 +48,7 @@ describe("CompanionDemo", () => {
   });
 
   it("starts on Home with what needs you, and nothing moves until it starts", () => {
-    render(<CompanionDemo />);
+    render(<ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>);
     expect(screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.phoneLabel })).toBeInTheDocument();
     expect(screen.getByText(t.homeTitle)).toBeInTheDocument();
     const needs = screen.getByRole("region", { name: t.homeTitle });
@@ -58,7 +59,7 @@ describe("CompanionDemo", () => {
   });
 
   it("opens a ready review and creates the pull request after confirming", () => {
-    render(<CompanionDemo />);
+    render(<ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>);
     click(/Rate-limit the password reset endpoint/);
     expect(screen.getByText(t.whatChanged)).toBeInTheDocument();
     expect(screen.getByText(t.reviewWhat)).toBeInTheDocument();
@@ -89,7 +90,7 @@ describe("CompanionDemo", () => {
   });
 
   it("queues a message while the agent works, then steers the turn with it", () => {
-    render(<CompanionDemo />);
+    render(<ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>);
     openMissionFromMenu();
     expect(screen.getByText(t.thinking)).toBeInTheDocument();
     const card = screen.getByRole("article", { name: t.implementation });
@@ -116,7 +117,7 @@ describe("CompanionDemo", () => {
   });
 
   it("delivers a queued message on the next turn when it is not steered", () => {
-    render(<CompanionDemo />);
+    render(<ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>);
     openMissionFromMenu();
     fireEvent.change(screen.getByRole("textbox", { name: "Message the mission" }), {
       target: { value: "Add a changelog entry too." },
@@ -135,7 +136,7 @@ describe("CompanionDemo", () => {
   });
 
   it("recovers a failed run from the project's Jobs", () => {
-    render(<CompanionDemo />);
+    render(<ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>);
     openMissionFromMenu();
     click(t.board);
     expect(screen.getByText("#16 · Add Apple Pay to the checkout flow")).toBeInTheDocument();
@@ -155,7 +156,7 @@ describe("CompanionDemo", () => {
   });
 
   it("walks history like a browser: Back, Forward and Escape", () => {
-    render(<CompanionDemo />);
+    render(<ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>);
     const phone = screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.phoneLabel });
     openMissionFromMenu();
     click(t.board);
@@ -175,7 +176,7 @@ describe("CompanionDemo", () => {
   });
 
   it("swipes right to go Back", () => {
-    render(<CompanionDemo />);
+    render(<ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>);
     click(/Rate-limit the password reset endpoint/);
     const layer = screenRegion().parentElement!.parentElement!;
     pointer(layer, "pointerdown", 20, 300);
@@ -186,7 +187,7 @@ describe("CompanionDemo", () => {
   });
 
   it("replays the tour from Home", () => {
-    render(<CompanionDemo />);
+    render(<ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>);
     openMissionFromMenu();
     click(COMPANION_DEMO_COPY.en.replay);
     expect(screen.getByText(t.homeTitle)).toBeInTheDocument();
@@ -196,7 +197,7 @@ describe("CompanionDemo", () => {
     window.localStorage.setItem("specrails-web:language", "es");
     render(
       <I18nProvider>
-        <CompanionDemo />
+        <ConnectedSimulation.Provider value><CompanionDemo /></ConnectedSimulation.Provider>
       </I18nProvider>,
     );
     expect(screen.getByText(COMPANION_APP_COPY.es.homeTitle)).toBeInTheDocument();

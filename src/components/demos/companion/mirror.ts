@@ -1,3 +1,4 @@
+import { focused } from "./observation-model";
 import { useEffect, useRef, type RefObject } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { CompanionAppCopy } from "@/lib/companion-demo-copy";
@@ -47,7 +48,7 @@ export function deriveMirror(s: DemoState, t: CompanionAppCopy): MirrorState {
     agent = t.thinking;
   }
   return {
-    focus: momentOf(current(s)),
+    focus: s.screen ? focused(s.screen) : momentOf(current(s)),
     delivery: s.prCreated ? "draft" : "review",
     question: s.answer ? "running" : "waiting",
     answer: s.answer === ANSWER_SCRIPTED ? t.answerA : s.answer,

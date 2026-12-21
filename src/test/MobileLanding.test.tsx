@@ -1,3 +1,4 @@
+import { ConnectedSimulation } from "@/components/demos/companion/useCompanionDemo";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,11 +29,11 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const show = (entry = "/") =>
+const show = (entry = "/", connected = false) =>
   render(
     <I18nProvider>
       <MemoryRouter initialEntries={[entry]}>
-        <Index />
+        <ConnectedSimulation.Provider value={connected}><Index /></ConnectedSimulation.Provider>
       </MemoryRouter>
     </I18nProvider>,
   );
@@ -53,8 +54,8 @@ describe("the landing on a phone", () => {
   });
 
   it("a trigger opens its moment, and deciding it ticks it", () => {
-    show();
-    fireEvent.click(screen.getByRole("button", { name: "Decide a delivery" }));
+    show("/", true);
+    fireEvent.click(screen.getByRole("button", { name: "Review an Intent" }));
     const phoneReplica = document.querySelector<HTMLElement>('[aria-roledescription="phone"]')!;
     fireEvent.click(within(phoneReplica).getByRole("button", { name: "Create the pull request" }));
     fireEvent.click(within(phoneReplica).getByRole("button", { name: "Yes, go ahead" }));

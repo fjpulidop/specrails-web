@@ -30,10 +30,10 @@ import { cn } from "@/lib/utils";
  * The landing opens on the product itself: a short headline and, right under
  * it, a full-width live replica of Specrails Desktop that the visitor can type
  * into. The scenes follow the path of a piece of work — a mission, the rails,
- * the loop behind them, providers, what it cost, driving it from an agent —
+ * their chains, providers, what it cost, driving it from an agent —
  * and end on adding your own project.
  *
- * Every scene is code-split. The first one is the hero, so its chunk is
+ * The scene player is code-split. The first one is the hero, so its chunk is
  * requested as soon as the page script runs; the others once the page is idle. Restart remounts a scene,
  * which replays its script. `#demo-<id>` opens a scene from anywhere.
  */

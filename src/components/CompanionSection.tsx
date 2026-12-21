@@ -9,8 +9,8 @@ import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
-/** Bump when the screenshots under public/companion/ are regenerated. */
-export const COMPANION_SCREENS_VERSION = "20261208";
+import { screenSrc } from "./demos/companion/frames";
+export { COMPANION_SCREENS_VERSION } from "./demos/companion/frames";
 
 /** Real app screens (demo data), in the order of `COMPANION_COPY.moments`. */
 const momentScreens = ["delivery", "inbox", "mission", "recover"] as const;
@@ -19,11 +19,7 @@ const moreScreens = ["rails", "search", "analytics"] as const;
 /** In the order of `COMPANION_COPY.how`. */
 const howIcons = [QrCode, LockKeyhole, ShieldCheck, Monitor];
 
-function screenSrc(name: string) {
-  return `/companion/screen-${name}.webp?v=${COMPANION_SCREENS_VERSION}`;
-}
-
-/** A real Companion screenshot in a quiet device frame (1206×2622 sources). */
+/** A real Companion screenshot in a quiet device frame (603×1311 sources). */
 function PhoneShot({ name, alt, className }: { name: string; alt: string; className?: string }) {
   return (
     <div
@@ -56,8 +52,8 @@ function Moment({ moment, screen }: { moment: CompanionMoment; screen: string })
 }
 
 /**
- * Specrails Companion: the pitch next to a playable pair, the phone app and
- * the Specrails Desktop window it drives, with four triggers for the four
+ * Specrails Companion: the pitch next to a playable pair, the phone in observation mode and
+ * the mobile settings on Desktop, with four triggers for the four
  * moments worth trying. Standalone (`/companion`) it adds the real app's
  * screens, the rest of the app and how pairing and the connection work.
  */
@@ -106,7 +102,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
             auto: demo.auto,
             manual: demo.manual,
             replay: demo.replay,
-            hint: demo.tryIt,
+            hint: companion.screensNote,
             tryTitle: companion.demoTitle,
           }}
           tries={companion.moments.map((moment, index) => ({ title: moment.title, line: companion.tries[index] }))}

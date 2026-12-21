@@ -59,6 +59,7 @@ import {
   PrimaryButton,
   Tap,
 } from "@/components/demos/companion/ui";
+import { Observation } from "./companion/Observation";
 import { useCompanionDemo, type CompanionDemoController } from "@/components/demos/companion/useCompanionDemo";
 import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
 import { useTheme } from "@/hooks/useTheme";
@@ -593,6 +594,11 @@ export function CompanionPhone({ demo, label, frameless = false, native = false,
 
   // ── Keyboard (manual mode): Esc closes or goes Back, Alt+←/→ walk history ──
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (s.screen && (e.key === "Escape" || (e.altKey && ["ArrowLeft","ArrowRight"].includes(e.key)))) {
+      act({type:e.key==="ArrowRight"?"forward":"back"});
+      e.preventDefault();
+      return;
+    }
     if (e.key === "Escape") {
       if (s.sheet) act({ type: "sheet", sheet: null });
       else if (s.menu) act({ type: "menu", open: false });
@@ -690,6 +696,11 @@ export function CompanionPhone({ demo, label, frameless = false, native = false,
             >
               {!frameless && <StatusBar />}
               <div className="absolute inset-x-0 bottom-0" style={{ top: frameless ? 0 : STATUS_H }}>
+                {s.screen ? (
+                  <div className="absolute inset-0 grid place-items-center [container-type:size]" style={{bottom:frameless ? 0 : 20}}>
+                    <Observation pointer={s.pointer} screen={s.screen} act={act} blocked={!!s.toast} />
+                  </div>
+                ) : <>
                 {/* Sidebar, under the content */}
                 <div
                   className={cn("absolute inset-y-0 left-0", animating && "transition-[transform,opacity] [transition-duration:420ms] motion-reduce:transition-none", EASE)}
@@ -800,6 +811,7 @@ export function CompanionPhone({ demo, label, frameless = false, native = false,
                 ) : null}
 
                 <Sheets {...ctx} />
+                </>}
               </div>
 
               {/* Autoplay finger: a touch that lands, and the Back swipe it performs */}
