@@ -1,0 +1,23 @@
+# Gitleaks 8.21.2 matches "access" in the path to 8-accessibility.md.
+# Each value was verified against SHA-256(trim(markdown)) for de, en, es, fr, it, ja, pt, zh.
+# Keep the commit prefix so later edits at the same path and line still get scanned.
+
+# Desktop v4.0.0 docs/guide/<lang>/settings/8-accessibility.md
+56c6cb70311115446eba7fb3d81df2c07e05fcd3:docs/auditoria/referencia.json:generic-api-key:40
+56c6cb70311115446eba7fb3d81df2c07e05fcd3:docs/auditoria/referencia.json:generic-api-key:81
+56c6cb70311115446eba7fb3d81df2c07e05fcd3:docs/auditoria/referencia.json:generic-api-key:122
+56c6cb70311115446eba7fb3d81df2c07e05fcd3:docs/auditoria/referencia.json:generic-api-key:163
+56c6cb70311115446eba7fb3d81df2c07e05fcd3:docs/auditoria/referencia.json:generic-api-key:204
+56c6cb70311115446eba7fb3d81df2c07e05fcd3:docs/auditoria/referencia.json:generic-api-key:245
+56c6cb70311115446eba7fb3d81df2c07e05fcd3:docs/auditoria/referencia.json:generic-api-key:286
+56c6cb70311115446eba7fb3d81df2c07e05fcd3:docs/auditoria/referencia.json:generic-api-key:327
+
+# Web v1.23.0 src/content/guide/<lang>/settings/8-accessibility.md without the revision header
+8e8fa040a9708e5c58b33c9db320632d64f4d492:docs/auditoria/web-1.23.json:generic-api-key:43
+8e8fa040a9708e5c58b33c9db320632d64f4d492:docs/auditoria/web-1.23.json:generic-api-key:90
+8e8fa040a9708e5c58b33c9db320632d64f4d492:docs/auditoria/web-1.23.json:generic-api-key:137
+8e8fa040a9708e5c58b33c9db320632d64f4d492:docs/auditoria/web-1.23.json:generic-api-key:184
+8e8fa040a9708e5c58b33c9db320632d64f4d492:docs/auditoria/web-1.23.json:generic-api-key:231
+8e8fa040a9708e5c58b33c9db320632d64f4d492:docs/auditoria/web-1.23.json:generic-api-key:278
+8e8fa040a9708e5c58b33c9db320632d64f4d492:docs/auditoria/web-1.23.json:generic-api-key:325
+8e8fa040a9708e5c58b33c9db320632d64f4d492:docs/auditoria/web-1.23.json:generic-api-key:372
