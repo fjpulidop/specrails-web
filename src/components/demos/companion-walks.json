@@ -1,0 +1,13 @@
+{
+  "moments": [
+    [{ "key": "open-menu" }, { "key": "menu-mission-demo-mission-47" }, { "key": "pill-spec" }],
+    [{ "key": "open-menu" }, { "key": "menu-mission-demo-mission-55" }],
+    [{ "key": "open-menu" }, { "key": "menu-project-demo-project-001" }, { "key": "section-board" }, { "key": "Rails" }],
+    [{ "key": "open-menu" }, { "key": "menu-inbox" }, { "key": "See options" }]
+  ],
+  "more": [
+    [{ "key": "open-menu" }, { "key": "menu-project-demo-project-001" }, { "key": "section-board" }, { "key": "Specs" }],
+    [{ "key": "open-menu" }, { "key": "menu-search-field" }],
+    [{ "key": "open-menu" }, { "key": "menu-project-demo-project-001" }, { "key": "section-analytics" }]
+  ]
+}

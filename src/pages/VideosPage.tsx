@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Clock, Maximize2, Play, RotateCcw, X } from 
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
-import SpecrailsLogo from "@/components/SpecrailsLogo";
+import { EpisodePoster } from "@/components/EpisodePoster";
 import { FilmPlayer } from "@/films/FilmPlayer";
 import { EPISODES, type Episode } from "@/films/episodes";
 import { useSeo } from "@/hooks/useSeo";
@@ -17,21 +17,6 @@ const AUTOPLAY_SECONDS = 5;
 
 /** The episode shown first. */
 const FEATURED = VIDEOS.find((v) => v.episode === FEATURED_EPISODE) ?? VIDEOS[0];
-
-/* A poster drawn with the brand mark; the featured one animates its arrow. */
-function EpisodePoster({ entry, featured }: { entry: VideoEntry; featured?: boolean }) {
-  return (
-    <div className="absolute inset-0 overflow-hidden bg-surface-0">
-      <div className="hero-glow absolute inset-0 opacity-90" aria-hidden="true" />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-        <SpecrailsLogo height={featured ? 48 : 28} animated={featured} />
-        <span className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
-          EP.{String(entry.episode).padStart(2, "0")}
-        </span>
-      </div>
-    </div>
-  );
-}
 
 /* A ring that empties as the autoplay countdown runs out. */
 function CountdownRing({ left }: { left: number }) {
@@ -289,16 +274,14 @@ export default function VideosPage() {
               <h2 id="featured-title" className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{sc.title}</h2>
               <p className="mt-2 text-muted-foreground">{sc.summary}</p>
             </div>
-            {(
-              <button
-                type="button"
-                onClick={enterFullscreen}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border/70 px-4 text-sm text-muted-foreground transition-colors hover:border-brand-cyan/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Maximize2 className="h-4 w-4" />
-                {c.fullscreen}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={enterFullscreen}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border/70 px-4 text-sm text-muted-foreground transition-colors hover:border-brand-cyan/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Maximize2 className="h-4 w-4" />
+              {c.fullscreen}
+            </button>
           </div>
 
           {(previous || next) && (

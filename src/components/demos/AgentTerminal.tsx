@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CornerDownLeft } from "lucide-react";
-import { useInterval } from "@/hooks/useScriptedDemo";
+import { useInterval } from "@/hooks/useInterval";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useI18n } from "@/lib/i18n";
 import { TERMINAL_COPY } from "@/lib/terminal-copy";
@@ -173,7 +173,7 @@ export function AgentTerminal({
   return (
     <section
       aria-label="Claude Code"
-      className={cn("app-replica flex flex-col overflow-hidden rounded-[12px] border border-app-line/15 bg-app-chrome font-mono text-[12px] leading-relaxed text-app-fg antialiased", className)}
+      className={cn("app-window flex flex-col overflow-hidden rounded-[12px] border border-app-line/15 bg-app-chrome font-mono text-[12px] leading-relaxed text-app-fg antialiased", className)}
     >
       <header className="relative flex h-8 shrink-0 items-center border-b border-app-line/10 px-3">
         <span className="flex gap-2" aria-hidden="true">

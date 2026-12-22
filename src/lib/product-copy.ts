@@ -8,7 +8,6 @@ export interface ProductCopy {
   title: string;
   accent: string;
   intro: string;
-  explore: string;
   workflow: string;
   skip: string;
   theme: string;
@@ -18,7 +17,6 @@ export interface ProductCopy {
   workflowTitle: string;
   workflowBody: string;
   steps: [Feature, Feature, Feature, Feature];
-  featureTitle: string;
   featureIntro: string;
   features: Feature[];
   companionTitle: string;
@@ -30,676 +28,637 @@ export interface ProductCopy {
   closing: string;
   local: string;
 }
-const en: ProductCopy = {
-  eyebrow: "YOUR WORKSPACE FOR AGENTIC SOFTWARE",
-  title: "Start with a mission.",
-  accent: "Ship with a plan.",
-  intro:
-    "Bring your idea, your repositories and your favorite agent. Specrails connects the conversation, the spec and the work — all the way to review.",
-  explore: "Try the live demos",
-  workflow: "Workflow",
-  skip: "Skip to content",
-  theme: "Change color theme",
-  menu: "Open menu",
-  navigation: "Main navigation",
-  learn: "Explore the guide",
-  workflowTitle: "A clear path from idea to implementation.",
-  workflowBody:
-    "A conversation gives direction. A spec makes the outcome concrete. Loops turn your development process into repeatable steps.",
-  steps: [
-    {
-      title: "Start a mission",
-      body: "Describe the outcome. Add project, file and browser context to the conversation.",
-    },
-    {
-      title: "Make it a spec",
-      body: "Define scope, acceptance criteria and the repositories involved in one shared backlog.",
-    },
-    {
-      title: "Put it on Rails",
-      body: "Run a built-in loop or design your own. Follow execution, dependencies and validation.",
-    },
-    {
-      title: "Review and deliver",
-      body: "Inspect changes and results. Choose how the implementation joins your project.",
-    },
-  ],
-  featureTitle: "The context you need. The control you expect.",
-  featureIntro:
-    "Everything around the agent matters, too. Specrails keeps the tools for understanding and directing the work close at hand.",
-  features: [
-    {
-      title: "One project, many repositories",
-      body: "Keep a shared backlog for frontend, backend and more. Assign repository scope to specs and coordinate their jobs.",
-    },
-    {
-      title: "A conversation that keeps moving",
-      body: "Send more context during execution. Edit pending messages, remove them or steer the active agent when supported.",
-    },
-    {
-      title: "Isolated work, deliberate delivery",
-      body: "Use worktrees to keep implementations separate. Review the diff and choose the next step from the mission.",
-    },
-    {
-      title: "See beyond the progress indicator",
-      body: "Inspect job activity and process logs, including past runs. Stop a process and understand failures with the evidence in view.",
-    },
-    {
-      title: "Show the agent what you mean",
-      body: "Browse your app, select a region and annotate the capture. Attach visual context directly to the mission.",
-    },
-    {
-      title: "Make room for focused work",
-      body: "Compare missions side by side with Split View, or detach one into its own Desktop window. Keep both conversations within reach.",
-    },
-    {
-      title: "Explore the code behind the work",
-      body: "Browse files across repositories, search code, inspect history and diffs, and generate a file summary to understand its role.",
-    },
-    {
-      title: "Connect your existing workflow",
-      body: "Use local specs and configured GitHub or Jira integrations. The Specrails MCP gives mission agents tools to inspect context and operate project workflows.",
-    },
-    { title: "Check your agent limits", body: "See local Claude and Codex subscription usage in the footer. Hover to inspect usage windows, reset countdowns and the last successful update." },
-  ],
-  companionTitle: "Keep the work moving from your phone.",
-  companionBody:
-    "Specrails Companion is the phone and tablet app for your own Specrails Desktop. Decide deliveries, answer what needs you, steer missions while the agent writes, recover stopped runs and start the next mission, under the same rules and confirmations as Desktop.",
-  companionCta: "Open Companion",
-  companionNote:
-    "Companion pairs with your Desktop over an encrypted direct connection: no cloud workspace, no Companion account. Desktop does the work, must stay on and needs its latest release. Notifications are local, while the app is open.",
-  docsTitle: "Understand the workflow. Make it your own.",
-  docsBody:
-    "Practical guides for your first mission, multi-repository projects, loops, review and working from your phone.",
-  closing: "What will your next mission be?",
-  local: "Open source. Local workspace. Your agent subscriptions.",
-};
-const es: ProductCopy = {
-  eyebrow: "TU ESPACIO PARA CREAR SOFTWARE CON AGENTES",
-  title: "Empieza con una misión.",
-  accent: "Entrega con un plan.",
-  intro:
-    "Trae tu idea, tus repositorios y tu agente favorito. Specrails conecta la conversación, la spec y el trabajo hasta la revisión final.",
-  explore: "Prueba las demos",
-  workflow: "Flujo de trabajo",
-  skip: "Saltar al contenido",
-  theme: "Cambiar tema de color",
-  menu: "Abrir menú",
-  navigation: "Navegación principal",
-  learn: "Explorar la guía",
-  workflowTitle: "Un camino claro de la idea a la implementación.",
-  workflowBody:
-    "La conversación da dirección. La spec concreta el resultado. Los loops convierten tu proceso de desarrollo en pasos repetibles.",
-  steps: [
-    {
-      title: "Inicia una misión",
-      body: "Describe el resultado. Añade contexto del proyecto, archivos y navegador a la conversación.",
-    },
-    {
-      title: "Conviértela en una spec",
-      body: "Define el alcance, los criterios de aceptación y los repositorios en un backlog común.",
-    },
-    {
-      title: "Ponla en los Rails",
-      body: "Ejecuta un loop de serie o diseña el tuyo. Sigue la ejecución, las dependencias y la validación.",
-    },
-    {
-      title: "Revisa y entrega",
-      body: "Inspecciona los cambios y resultados. Decide cómo incorporar la implementación al proyecto.",
-    },
-  ],
-  featureTitle: "El contexto que necesitas. El control que esperas.",
-  featureIntro:
-    "Todo lo que rodea al agente también importa. Specrails reúne las herramientas para entender y dirigir el trabajo.",
-  features: [
-    {
-      title: "Un proyecto, muchos repositorios",
-      body: "Comparte un backlog entre frontend, backend y más. Asigna repositorios a las specs y coordina sus jobs.",
-    },
-    {
-      title: "Una conversación que sigue contigo",
-      body: "Añade contexto durante la ejecución. Edita o borra mensajes pendientes, o guía al agente activo cuando el proveedor lo permita.",
-    },
-    {
-      title: "Trabajo aislado, entrega consciente",
-      body: "Separa las implementaciones con worktrees. Revisa el diff y elige el siguiente paso desde la misión.",
-    },
-    {
-      title: "Más allá del indicador de progreso",
-      body: "Inspecciona la actividad y los logs de procesos, también de ejecuciones anteriores. Detén procesos y entiende los fallos con sus evidencias.",
-    },
-    {
-      title: "Enséñale al agente lo que quieres",
-      body: "Navega por tu aplicación, selecciona una región y anota la captura. Adjunta contexto visual directamente a la misión.",
-    },
-    {
-      title: "Espacio para concentrarte",
-      body: "Compara misiones con Split View o abre una en su propia ventana de Desktop. Ten ambas conversaciones a mano.",
-    },
-    {
-      title: "Explora el c\u00F3digo detr\u00E1s del trabajo",
-      body: "Navega por los archivos de tus repositorios, busca c\u00F3digo, inspecciona el historial y los diffs, y genera un resumen para entender cada archivo.",
-    },
-    {
-      title: "Conecta tu forma de trabajar",
-      body: "Usa specs locales y las integraciones configuradas de GitHub o Jira. El MCP de Specrails ofrece al agente herramientas para consultar contexto y operar los flujos del proyecto.",
-    },
-    { title: "Consulta los límites de tus agentes", body: "Consulta el uso local de Claude y Codex en el pie. Pasa el ratón para ver las ventanas de uso, el tiempo hasta el reinicio y la última actualización correcta." },
-  ],
-  companionTitle: "Que el trabajo siga avanzando desde tu móvil.",
-  companionBody:
-    "Specrails Companion es la app de móvil y tablet para tu propio Specrails Desktop. Decide entregas, responde a lo que te necesita, guía misiones mientras el agente escribe, recupera ejecuciones detenidas y lanza la siguiente misión, con las mismas reglas y confirmaciones que en Desktop.",
-  companionCta: "Abrir Companion",
-  companionNote:
-    "Companion se vincula con tu Desktop mediante una conexión directa cifrada: sin espacio de trabajo en la nube y sin cuenta de Companion. Desktop hace el trabajo, debe seguir encendido y necesita su última versión. Las notificaciones son locales, mientras la app está abierta.",
-  docsTitle: "Conoce el flujo. Adáptalo a ti.",
-  docsBody:
-    "Guías prácticas para tu primera misión, proyectos con varios repositorios, loops, revisión y trabajo desde el móvil.",
-  closing: "¿Cuál será tu próxima misión?",
-  local:
-    "Código abierto. Espacio de trabajo local. Tus suscripciones de agentes.",
-};
-const fr: ProductCopy = {
-  eyebrow: "VOTRE ESPACE DE DÉVELOPPEMENT AVEC DES AGENTS",
-  title: "Commencez par une mission.",
-  accent: "Livrez avec un plan.",
-  intro:
-    "Votre idée, vos dépôts et votre agent préféré. Specrails relie la conversation, la spec et le travail jusqu’à la revue.",
-  explore: "Essayer les démos",
-  workflow: "Méthode",
-  skip: "Aller au contenu",
-  theme: "Changer de thème",
-  menu: "Ouvrir le menu",
-  navigation: "Navigation principale",
-  learn: "Explorer le guide",
-  workflowTitle: "Un chemin clair de l’idée à l’implémentation.",
-  workflowBody:
-    "La conversation donne la direction. La spec précise le résultat. Les loops rendent les étapes répétables.",
-  steps: [
-    {
-      title: "Lancez une mission",
-      body: "Décrivez le résultat et ajoutez le contexte du projet, des fichiers et du navigateur.",
-    },
-    {
-      title: "Écrivez une spec",
-      body: "Définissez le périmètre, les critères d’acceptation et les dépôts dans un backlog commun.",
-    },
-    {
-      title: "Passez aux Rails",
-      body: "Lancez un loop intégré ou le vôtre. Suivez l’exécution et la validation.",
-    },
-    {
-      title: "Vérifiez et livrez",
-      body: "Examinez les résultats et choisissez comment intégrer le travail au projet.",
-    },
-  ],
-  featureTitle: "Le contexte nécessaire. Le contrôle attendu.",
-  featureIntro:
-    "Les outils autour de l’agent comptent aussi. Gardez tout le nécessaire pour comprendre et orienter son travail.",
-  features: [
-    {
-      title: "Un projet, plusieurs dépôts",
-      body: "Partagez le backlog entre frontend, backend et autres dépôts. Définissez le périmètre des specs et coordonnez les jobs.",
-    },
-    {
-      title: "Une conversation continue",
-      body: "Ajoutez du contexte en cours d’exécution. Modifiez ou supprimez les messages en attente et guidez l’agent lorsque le fournisseur le permet.",
-    },
-    {
-      title: "Travail isolé, livraison choisie",
-      body: "Isolez les implémentations dans des worktrees. Examinez le diff et choisissez la suite depuis la mission.",
-    },
-    {
-      title: "Au-delà de la progression",
-      body: "Consultez l’activité et les logs persistants, arrêtez les processus et comprenez les échecs.",
-    },
-    {
-      title: "Montrez votre intention",
-      body: "Naviguez dans l’application, sélectionnez une zone et annotez la capture pour la mission.",
-    },
-    {
-      title: "De l’espace pour se concentrer",
-      body: "Comparez les missions avec Split View ou détachez-en une dans sa propre fenêtre Desktop. Gardez les deux conversations à portée de main.",
-    },
-    {
-      title: "Explorez le code derri\u00E8re le travail",
-      body: "Parcourez les fichiers des d\u00E9p\u00F4ts, recherchez du code, examinez l\u2019historique et les diffs, et g\u00E9n\u00E9rez un r\u00E9sum\u00E9 du r\u00F4le d\u2019un fichier.",
-    },
-    {
-      title: "Connectez votre m\u00E9thode",
-      body: "Utilisez les specs locales et les int\u00E9grations GitHub ou Jira configur\u00E9es. Le MCP Specrails fournit aux agents des outils de contexte et de gestion des workflows.",
-    },
-    { title: "Consultez les limites de vos agents", body: "Consultez l’usage local de Claude et Codex en pied de fenêtre. Survolez-le pour voir les limites, le délai de réinitialisation et la dernière mise à jour réussie." },
-  ],
-  companionTitle: "Faites avancer le travail depuis votre téléphone.",
-  companionBody:
-    "Specrails Companion est l’app mobile et tablette de votre propre Specrails Desktop. Tranchez les livraisons, répondez à ce qui vous attend, orientez les missions pendant que l’agent écrit, relancez les exécutions arrêtées et démarrez la mission suivante, avec les mêmes règles et confirmations que sur Desktop.",
-  companionCta: "Ouvrir Companion",
-  companionNote:
-    "Companion s’associe à votre Desktop par une connexion directe chiffrée : pas d’espace de travail dans le cloud, pas de compte Companion. Desktop fait le travail, doit rester allumé et nécessite sa dernière version. Les notifications sont locales, tant que l’app est ouverte.",
-  docsTitle: "Comprenez la méthode. Adaptez-la.",
-  docsBody:
-    "Des guides pour votre première mission, les projets multi-dépôts, les loops, la revue et le mobile.",
-  closing: "Quelle sera votre prochaine mission ?",
-  local: "Code ouvert. Espace local. Vos abonnements aux agents.",
-};
-const de: ProductCopy = {
-  eyebrow: "DEIN ARBEITSPLATZ FÜR SOFTWARE MIT AGENTEN",
-  title: "Starte mit einer Mission.",
-  accent: "Liefere mit einem Plan.",
-  intro:
-    "Deine Idee, deine Repositories und dein bevorzugter Agent. Specrails verbindet Gespräch, Spec und Umsetzung bis zum Review.",
-  explore: "Demos ausprobieren",
-  workflow: "Arbeitsablauf",
-  skip: "Zum Inhalt",
-  theme: "Farbschema ändern",
-  menu: "Menü öffnen",
-  navigation: "Hauptnavigation",
-  learn: "Anleitung lesen",
-  workflowTitle: "Ein klarer Weg von der Idee zur Umsetzung.",
-  workflowBody:
-    "Das Gespräch gibt die Richtung vor. Die Spec definiert das Ergebnis. Loops machen den Ablauf wiederholbar.",
-  steps: [
-    {
-      title: "Mission starten",
-      body: "Beschreibe das Ergebnis und ergänze Kontext aus Projekt, Dateien und Browser.",
-    },
-    {
-      title: "Spec erstellen",
-      body: "Definiere Umfang, Akzeptanzkriterien und Repositories in einem gemeinsamen Backlog.",
-    },
-    {
-      title: "Auf Rails ausführen",
-      body: "Starte einen integrierten oder eigenen Loop. Verfolge Ausführung und Validierung.",
-    },
-    {
-      title: "Prüfen und liefern",
-      body: "Prüfe Änderungen und entscheide, wie die Umsetzung in das Projekt gelangt.",
-    },
-  ],
-  featureTitle: "Der nötige Kontext. Die erwartete Kontrolle.",
-  featureIntro:
-    "Auch die Werkzeuge rund um den Agenten zählen. Verstehe und lenke die Arbeit an einem Ort.",
-  features: [
-    {
-      title: "Ein Projekt, viele Repositories",
-      body: "Ein Backlog für Frontend, Backend und mehr. Ordne Specs Repositories zu und koordiniere ihre Jobs.",
-    },
-    {
-      title: "Ein fortlaufendes Gespräch",
-      body: "Ergänze während der Ausführung Kontext. Bearbeite oder entferne wartende Nachrichten und lenke unterstützte Agenten.",
-    },
-    {
-      title: "Isoliert arbeiten, bewusst integrieren",
-      body: "Trenne Umsetzungen mit Worktrees. Prüfe den Diff und wähle den nächsten Schritt in der Mission.",
-    },
-    {
-      title: "Mehr als ein Fortschrittsbalken",
-      body: "Prüfe Aktivitäten und gespeicherte Prozesslogs, stoppe Prozesse und untersuche Fehler.",
-    },
-    {
-      title: "Zeige, was du meinst",
-      body: "Öffne deine App im Browser, wähle einen Bereich und füge der Mission eine kommentierte Aufnahme hinzu.",
-    },
-    {
-      title: "Platz für konzentrierte Arbeit",
-      body: "Vergleiche Missionen mit Split View oder öffne eine in einem eigenen Desktop-Fenster. Beide Gespräche bleiben griffbereit.",
-    },
-    {
-      title: "Erkunde den Code hinter der Arbeit",
-      body: "Durchsuche Dateien und Code in deinen Repositories, pr\u00FCfe Verlauf und Diffs und lasse die Rolle einer Datei zusammenfassen.",
-    },
-    {
-      title: "Verbinde deinen bestehenden Ablauf",
-      body: "Nutze lokale Specs und konfigurierte GitHub- oder Jira-Integrationen. Specrails MCP gibt Agenten Werkzeuge f\u00FCr Projektkontext und Arbeitsabl\u00E4ufe.",
-    },
-    { title: "Agentenlimits im Blick", body: "Prüfe die lokale Claude- und Codex-Nutzung in der Fußleiste. Beim Überfahren erscheinen Limits, Reset-Zeiten und die letzte erfolgreiche Aktualisierung." },
-  ],
-  companionTitle: "Bring die Arbeit vom Handy aus voran.",
-  companionBody:
-    "Specrails Companion ist die Handy- und Tablet-App für dein eigenes Specrails Desktop. Entscheide über Lieferungen, beantworte, was auf dich wartet, lenke Missionen, während der Agent schreibt, rette gestoppte Läufe und starte die nächste Mission – mit denselben Regeln und Bestätigungen wie auf Desktop.",
-  companionCta: "Companion öffnen",
-  companionNote:
-    "Companion koppelt sich über eine verschlüsselte Direktverbindung mit deinem Desktop: kein Cloud-Workspace, kein Companion-Konto. Desktop erledigt die Arbeit, muss eingeschaltet bleiben und braucht die neueste Version. Benachrichtigungen sind lokal, solange die App geöffnet ist.",
-  docsTitle: "Verstehe den Ablauf. Mach ihn zu deinem.",
-  docsBody:
-    "Anleitungen für Missionen, mehrere Repositories, Loops, Reviews und mobile Arbeit.",
-  closing: "Was ist deine nächste Mission?",
-  local: "Open Source. Lokaler Arbeitsbereich. Deine Agenten-Abonnements.",
-};
-const pt: ProductCopy = {
-  eyebrow: "SEU ESPAÇO PARA CRIAR SOFTWARE COM AGENTES",
-  title: "Comece com uma missão.",
-  accent: "Entregue com um plano.",
-  intro:
-    "Sua ideia, seus repositórios e seu agente favorito. O Specrails conecta a conversa, a spec e o trabalho até a revisão.",
-  explore: "Experimente as demos",
-  workflow: "Fluxo de trabalho",
-  skip: "Ir para o conteúdo",
-  theme: "Alterar tema",
-  menu: "Abrir menu",
-  navigation: "Navegação principal",
-  learn: "Explorar o guia",
-  workflowTitle: "Um caminho claro da ideia à implementação.",
-  workflowBody:
-    "A conversa orienta. A spec define o resultado. Os loops tornam as etapas repetíveis.",
-  steps: [
-    {
-      title: "Inicie uma missão",
-      body: "Descreva o resultado e adicione contexto do projeto, dos arquivos e do navegador.",
-    },
-    {
-      title: "Crie uma spec",
-      body: "Defina escopo, critérios de aceitação e repositórios em um backlog comum.",
-    },
-    {
-      title: "Execute nos Rails",
-      body: "Use um loop integrado ou crie o seu. Acompanhe execução e validação.",
-    },
-    {
-      title: "Revise e entregue",
-      body: "Inspecione os resultados e escolha como incorporar a implementação ao projeto.",
-    },
-  ],
-  featureTitle: "O contexto necessário. O controle esperado.",
-  featureIntro:
-    "As ferramentas ao redor do agente também importam. Entenda e oriente o trabalho em um só lugar.",
-  features: [
-    {
-      title: "Um projeto, muitos repositórios",
-      body: "Compartilhe o backlog entre frontend, backend e mais. Defina os repositórios das specs e coordene os jobs.",
-    },
-    {
-      title: "Uma conversa contínua",
-      body: "Adicione contexto durante a execução. Edite ou remova mensagens pendentes e oriente o agente quando houver suporte.",
-    },
-    {
-      title: "Trabalho isolado, entrega consciente",
-      body: "Separe implementações com worktrees. Revise o diff e escolha o próximo passo na missão.",
-    },
-    {
-      title: "Além do indicador de progresso",
-      body: "Explore atividade e logs persistentes, pare processos e investigue falhas.",
-    },
-    {
-      title: "Mostre o que deseja",
-      body: "Navegue pela aplicação, selecione uma região e anote a captura para a missão.",
-    },
-    {
-      title: "Espaço para se concentrar",
-      body: "Compare missões com Split View ou destaque uma para a sua própria janela de Desktop. Mantenha ambas as conversas por perto.",
-    },
-    {
-      title: "Explore o c\u00F3digo por tr\u00E1s do trabalho",
-      body: "Navegue pelos arquivos dos reposit\u00F3rios, busque c\u00F3digo, inspecione hist\u00F3rico e diffs e gere um resumo para entender cada arquivo.",
-    },
-    {
-      title: "Conecte seu fluxo de trabalho",
-      body: "Use specs locais e integra\u00E7\u00F5es configuradas de GitHub ou Jira. O MCP do Specrails oferece ferramentas de contexto e opera\u00E7\u00E3o dos fluxos do projeto aos agentes.",
-    },
-    { title: "Consulte os limites dos agentes", body: "Veja o uso local de Claude e Codex no rodapé. Passe o rato para consultar os limites, o tempo até à reposição e a última atualização bem-sucedida." },
-  ],
-  companionTitle: "Faça o trabalho avançar pelo celular.",
-  companionBody:
-    "Specrails Companion é o app de celular e tablet para o seu próprio Specrails Desktop. Decida entregas, responda ao que precisa de você, conduza missões enquanto o agente escreve, recupere execuções paradas e inicie a próxima missão, com as mesmas regras e confirmações do Desktop.",
-  companionCta: "Abrir Companion",
-  companionNote:
-    "O Companion se conecta ao seu Desktop por uma ligação direta criptografada: sem espaço de trabalho na nuvem, sem conta do Companion. O Desktop faz o trabalho, precisa ficar ligado e exige a versão mais recente. As notificações são locais, enquanto o app está aberto.",
-  docsTitle: "Conheça o fluxo. Adapte ao seu jeito.",
-  docsBody:
-    "Guias para missões, projetos com vários repositórios, loops, revisão e trabalho pelo celular.",
-  closing: "Qual será sua próxima missão?",
-  local: "Código aberto. Espaço local. Suas assinaturas de agentes.",
-};
-const it: ProductCopy = {
-  eyebrow: "IL TUO SPAZIO PER CREARE SOFTWARE CON GLI AGENTI",
-  title: "Inizia con una missione.",
-  accent: "Consegna con un piano.",
-  intro:
-    "La tua idea, i tuoi repository e il tuo agente preferito. Specrails collega la conversazione, la spec e il lavoro fino alla revisione.",
-  explore: "Prova le demo",
-  workflow: "Flusso di lavoro",
-  skip: "Vai al contenuto",
-  theme: "Cambia tema",
-  menu: "Apri menu",
-  navigation: "Navigazione principale",
-  learn: "Esplora la guida",
-  workflowTitle: "Un percorso chiaro dall’idea all’implementazione.",
-  workflowBody:
-    "La conversazione orienta. La spec definisce il risultato. I loop rendono ripetibile il processo.",
-  steps: [
-    {
-      title: "Avvia una missione",
-      body: "Descrivi il risultato e aggiungi contesto da progetto, file e browser.",
-    },
-    {
-      title: "Crea una spec",
-      body: "Definisci ambito, criteri di accettazione e repository in un backlog comune.",
-    },
-    {
-      title: "Esegui sui Rails",
-      body: "Usa un loop integrato o creane uno. Segui esecuzione e validazione.",
-    },
-    {
-      title: "Rivedi e consegna",
-      body: "Esamina i risultati e scegli come integrare il lavoro nel progetto.",
-    },
-  ],
-  featureTitle: "Il contesto necessario. Il controllo atteso.",
-  featureIntro:
-    "Anche gli strumenti attorno all’agente contano. Comprendi e orienta il lavoro in un unico spazio.",
-  features: [
-    {
-      title: "Un progetto, molti repository",
-      body: "Un backlog per frontend, backend e altro. Assegna i repository alle spec e coordina i job.",
-    },
-    {
-      title: "Una conversazione continua",
-      body: "Aggiungi contesto durante l’esecuzione. Modifica o elimina messaggi in attesa e guida gli agenti supportati.",
-    },
-    {
-      title: "Lavoro isolato, consegna consapevole",
-      body: "Separa le implementazioni con worktree. Rivedi il diff e scegli il prossimo passo nella missione.",
-    },
-    {
-      title: "Oltre la barra di avanzamento",
-      body: "Consulta attività e log persistenti, arresta processi e analizza gli errori.",
-    },
-    {
-      title: "Mostra cosa intendi",
-      body: "Naviga nell’app, seleziona una regione e annota la cattura per la missione.",
-    },
-    {
-      title: "Spazio per concentrarti",
-      body: "Confronta le missioni con Split View o aprine una nella propria finestra Desktop. Tieni entrambe le conversazioni a portata di mano.",
-    },
-    {
-      title: "Esplora il codice dietro il lavoro",
-      body: "Sfoglia i file dei repository, cerca codice, esamina cronologia e diff e genera un riepilogo del ruolo di un file.",
-    },
-    {
-      title: "Collega il tuo flusso di lavoro",
-      body: "Usa spec locali e integrazioni GitHub o Jira configurate. Il MCP Specrails offre agli agenti strumenti per il contesto e i flussi del progetto.",
-    },
-    { title: "Controlla i limiti degli agenti", body: "Consulta l’utilizzo locale di Claude e Codex nel piè di pagina. Passa il mouse per vedere limiti, tempi di ripristino e ultimo aggiornamento riuscito." },
-  ],
-  companionTitle: "Fai avanzare il lavoro dal telefono.",
-  companionBody:
-    "Specrails Companion è l’app per telefono e tablet del tuo Specrails Desktop. Decidi le consegne, rispondi a ciò che ti aspetta, guida le missioni mentre l’agente scrive, recupera le esecuzioni ferme e avvia la missione successiva, con le stesse regole e conferme di Desktop.",
-  companionCta: "Apri Companion",
-  companionNote:
-    "Companion si abbina al tuo Desktop tramite una connessione diretta cifrata: nessuno spazio di lavoro nel cloud, nessun account Companion. Desktop fa il lavoro, deve restare acceso e richiede l’ultima versione. Le notifiche sono locali, mentre l’app è aperta.",
-  docsTitle: "Comprendi il flusso. Fallo tuo.",
-  docsBody:
-    "Guide per missioni, progetti con più repository, loop, revisione e lavoro dal telefono.",
-  closing: "Quale sarà la tua prossima missione?",
-  local: "Codice aperto. Spazio locale. I tuoi abbonamenti agli agenti.",
-};
-const zh: ProductCopy = {
-  eyebrow: "与智能体一起构建软件的工作空间",
-  title: "从一个任务开始。",
-  accent: "有计划地交付。",
-  intro:
-    "带上你的想法、代码仓库和常用智能体。Specrails 将对话、规格与开发工作连接起来，直到代码审查。",
-  explore: "试用在线演示",
-  workflow: "工作流程",
-  skip: "跳至内容",
-  theme: "切换主题",
-  menu: "打开菜单",
-  navigation: "主导航",
-  learn: "阅读指南",
-  workflowTitle: "从想法到实现，路径清晰。",
-  workflowBody: "对话确定方向，规格明确结果，循环让开发流程可以重复执行。",
-  steps: [
-    { title: "开始任务", body: "描述目标，并添加项目、文件与浏览器上下文。" },
-    { title: "形成规格", body: "在共享待办中定义范围、验收标准和涉及的仓库。" },
-    {
-      title: "在 Rails 上运行",
-      body: "使用内置或自定义循环，跟踪执行与验证。",
-    },
-    { title: "审查并交付", body: "检查修改与结果，选择将实现纳入项目的方式。" },
-  ],
-  featureTitle: "需要的上下文，期待的控制力。",
-  featureIntro: "智能体周边的工具同样重要。在一个空间中理解并指导开发工作。",
-  features: [
-    {
-      title: "一个项目，多个仓库",
-      body: "前端、后端共享待办。为规格指定仓库范围并协调作业。",
-    },
-    {
-      title: "持续推进的对话",
-      body: "执行时补充上下文，编辑或删除待发消息，在提供商支持时指导正在运行的智能体。",
-    },
-    {
-      title: "隔离开发，审慎交付",
-      body: "通过 worktree 隔离实现，在任务中检查差异并选择下一步。",
-    },
-    {
-      title: "不止是进度条",
-      body: "检查活动和持久化进程日志，停止进程并分析失败原因。",
-    },
-    {
-      title: "把想法展示给智能体",
-      body: "浏览应用、选择区域并标注截图，直接附加到任务。",
-    },
-    {
-      title: "给专注留出空间",
-      body: "用 Split View 并排查看任务，或将任务移至独立 Desktop 窗口，让两个对话都触手可及。",
-    },
-    {
-      title: "\u63A2\u7D22\u5F00\u53D1\u80CC\u540E\u7684\u4EE3\u7801",
-      body: "\u6D4F\u89C8\u591A\u4E2A\u4ED3\u5E93\u7684\u6587\u4EF6\u3001\u641C\u7D22\u4EE3\u7801\u3001\u68C0\u67E5\u5386\u53F2\u4E0E\u5DEE\u5F02\uFF0C\u5E76\u751F\u6210\u6587\u4EF6\u6458\u8981\u4EE5\u4E86\u89E3\u5176\u4F5C\u7528\u3002",
-    },
-    {
-      title: "\u8FDE\u63A5\u73B0\u6709\u5DE5\u4F5C\u65B9\u5F0F",
-      body: "\u4F7F\u7528\u672C\u5730\u89C4\u683C\u548C\u5DF2\u914D\u7F6E\u7684 GitHub \u6216 Jira \u96C6\u6210\u3002Specrails MCP \u4E3A\u4EFB\u52A1\u667A\u80FD\u4F53\u63D0\u4F9B\u9879\u76EE\u4E0A\u4E0B\u6587\u4E0E\u5DE5\u4F5C\u6D41\u7A0B\u64CD\u4F5C\u5DE5\u5177\u3002",
-    },
-    { title: "查看代理用量限制", body: "在页脚查看本地 Claude 和 Codex 订阅用量。悬停可查看用量窗口、重置倒计时和最近一次成功更新。" },
-  ],
-  companionTitle: "在手机上，让工作持续推进。",
-  companionBody:
-    "Specrails Companion 是你自己的 Specrails Desktop 的手机和平板应用。审定交付、回复待你处理的事项、在 Agent 编写时引导任务、恢复中断的运行并开启下一个任务，规则和确认步骤与 Desktop 完全一致。",
-  companionCta: "打开 Companion",
-  companionNote:
-    "Companion 通过加密直连与你的 Desktop 配对：没有云端工作区，也无需 Companion 账号。工作由 Desktop 执行，它必须保持开启并更新到最新版本。通知仅在本地显示，且需应用处于打开状态。",
-  docsTitle: "理解流程，让它适合你。",
-  docsBody: "查看首个任务、多仓库项目、循环、审查与移动工作的实用指南。",
-  closing: "你的下一个任务是什么？",
-  local: "开源。本地工作空间。使用你的智能体订阅。",
-};
-const ja: ProductCopy = {
-  eyebrow: "エージェントとソフトウェアを作るワークスペース",
-  title: "ミッションから始める。",
-  accent: "計画を持って届ける。",
-  intro:
-    "アイデア、リポジトリ、お気に入りのエージェントを持ち寄りましょう。Specrails が会話、Spec、実装をレビューまでつなぎます。",
-  explore: "デモを試す",
-  workflow: "ワークフロー",
-  skip: "本文へ移動",
-  theme: "テーマを変更",
-  menu: "メニューを開く",
-  navigation: "メインナビゲーション",
-  learn: "ガイドを読む",
-  workflowTitle: "アイデアから実装まで、明確な道筋。",
-  workflowBody:
-    "会話で方向を決め、Spec で成果を定義し、Loop で開発手順を繰り返せるようにします。",
-  steps: [
-    {
-      title: "ミッションを開始",
-      body: "成果を説明し、プロジェクト、ファイル、ブラウザの情報を追加します。",
-    },
-    {
-      title: "Spec にする",
-      body: "範囲、受け入れ基準、対象リポジトリを共通バックログで定義します。",
-    },
-    {
-      title: "Rails で実行",
-      body: "組み込みまたは独自の Loop で実行と検証を追跡します。",
-    },
-    {
-      title: "確認して届ける",
-      body: "変更と結果を確認し、プロジェクトへの取り込み方を選びます。",
-    },
-  ],
-  featureTitle: "必要な情報と、期待する操作性。",
-  featureIntro:
-    "エージェントを取り巻くツールも重要です。一か所で作業を理解し、方向づけられます。",
-  features: [
-    {
-      title: "一つのプロジェクト、複数のリポジトリ",
-      body: "フロントエンドとバックエンドでバックログを共有。Spec の対象を指定し、ジョブを連携させます。",
-    },
-    {
-      title: "続けられる会話",
-      body: "実行中に情報を追加。待機中のメッセージを編集・削除し、対応エージェントに追加指示を送れます。",
-    },
-    {
-      title: "分離した作業、選べる統合",
-      body: "worktree で実装を分離し、ミッションから差分と次の操作を確認します。",
-    },
-    {
-      title: "進捗表示のその先へ",
-      body: "アクティビティと保存済みログを調べ、プロセスを停止し、失敗を分析できます。",
-    },
-    {
-      title: "意図を視覚で伝える",
-      body: "アプリを開き、領域を選択して画像に注釈を付け、ミッションに添付します。",
-    },
-    {
-      title: "集中できる作業空間",
-      body: "Split View でミッションを並べて比較したり、独立した Desktop ウィンドウで開いたりできます。両方の会話を手元に。",
-    },
-    {
-      title:
-        "\u4F5C\u696D\u306E\u88CF\u306B\u3042\u308B\u30B3\u30FC\u30C9\u3092\u63A2\u7D22",
-      body: "\u30EA\u30DD\u30B8\u30C8\u30EA\u306E\u30D5\u30A1\u30A4\u30EB\u3092\u53C2\u7167\u3057\u3001\u30B3\u30FC\u30C9\u691C\u7D22\u3001\u5C65\u6B74\u30FB\u5DEE\u5206\u306E\u78BA\u8A8D\u3001\u30D5\u30A1\u30A4\u30EB\u306E\u5F79\u5272\u306E\u8981\u7D04\u304C\u3067\u304D\u307E\u3059\u3002",
-    },
-    {
-      title:
-        "\u65E2\u5B58\u306E\u30EF\u30FC\u30AF\u30D5\u30ED\u30FC\u3068\u63A5\u7D9A",
-      body: "\u30ED\u30FC\u30AB\u30EB Spec \u3068\u8A2D\u5B9A\u6E08\u307F\u306E GitHub\u30FBJira \u9023\u643A\u3092\u5229\u7528\u3002Specrails MCP \u304C\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306B\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u60C5\u5831\u3068\u64CD\u4F5C\u30C4\u30FC\u30EB\u3092\u63D0\u4F9B\u3057\u307E\u3059\u3002",
-    },
-    { title: "エージェントの使用枠を確認", body: "フッターでローカルの Claude と Codex の使用量を確認。カーソルを合わせると使用枠、リセットまでの時間、最終成功更新を表示します。" },
-  ],
-  companionTitle: "スマートフォンから、仕事を前へ。",
-  companionBody:
-    "Specrails Companion は、あなたの Specrails Desktop のためのスマートフォン・タブレット用アプリです。デリバリーの判断、対応待ちへの回答、エージェントが書いている最中のミッションの舵取り、停止した実行の復旧、次のミッションの開始まで、Desktop と同じルールと確認のもとで行えます。",
-  companionCta: "Companion を開く",
-  companionNote:
-    "Companion は暗号化された直接接続であなたの Desktop とペアリングします。クラウドのワークスペースも Companion のアカウントもありません。作業は Desktop が行うため、起動したまま最新版にしておく必要があります。通知はアプリを開いている間のローカル通知です。",
-  docsTitle: "流れを理解し、自分のものに。",
-  docsBody:
-    "最初のミッション、複数リポジトリ、Loop、レビュー、モバイル操作の実用ガイド。",
-  closing: "次のミッションは何ですか？",
-  local: "オープンソース。ローカルの作業空間。自分のエージェント契約。",
-};
 export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
-  en,
-  es,
-  fr,
-  de,
-  pt,
-  it,
-  zh,
-  ja,
+  en: {
+    eyebrow: "YOUR WORKSPACE FOR AGENTIC SOFTWARE",
+    title: "Start with a mission.",
+    accent: "Ship with a plan.",
+    intro: "Bring your idea, your repositories and your favorite agent. Specrails takes it from a conversation to a Spec you agree on, and from there to a verified pull request.",
+    workflow: "Workflow",
+    skip: "Skip to content",
+    theme: "Change color theme",
+    menu: "Open menu",
+    navigation: "Main navigation",
+    learn: "Explore the guide",
+    workflowTitle: "A clear path from idea to pull request.",
+    workflowBody: "A conversation gives direction. A Spec says what has to be true at the end. One agent builds it and proves it, with you there or on its own.",
+    steps: [
+      {
+        title: "Start a mission",
+        body: "Say what you want, with files, images or a capture of your app. The agent asks what only you can decide.",
+      },
+      {
+        title: "Save the Spec",
+        body: "The conversation leaves an Intent: the outcome and its criteria. Accept them, change them, and it becomes a Spec.",
+      },
+      {
+        title: "Build it live, or on a rail",
+        body: "Watch the agent and steer it, or let it work alone. Chain Specs and they go one after another on one branch.",
+      },
+      {
+        title: "Review and merge",
+        body: "Every criterion has its proof, the checks pass and another agent has reviewed it. The pull request is waiting for you.",
+      },
+    ],
+    featureIntro: "Everything around the agent matters, too. Specrails keeps the tools for understanding and directing the work close at hand.",
+    features: [
+      {
+        title: "One project, many repositories",
+        body: "Frontend, backend and more in one project. The agent finds which repositories a Spec touches and delivers a pull request in each.",
+      },
+      {
+        title: "A conversation that keeps moving",
+        body: "Send more context during execution. Edit pending messages, remove them or steer the active agent when supported.",
+      },
+      {
+        title: "Nothing leaves without proof",
+        body: "Each Spec is built on a branch of its own. The harness runs your checks and a review before it delivers, and sends back what fails.",
+      },
+      {
+        title: "Know what it cost",
+        body: "Spending by project, Spec and mission. Set a limit for the day, the week or the month, and nothing new starts once it is reached.",
+      },
+      {
+        title: "Show the agent what you mean",
+        body: "Browse your app, select a region and annotate the capture. Attach visual context directly to the mission.",
+      },
+      {
+        title: "Make room for focused work",
+        body: "Compare missions side by side with Split View, or detach one into its own Desktop window. Keep both conversations within reach.",
+      },
+      {
+        title: "Explore the code behind the work",
+        body: "Browse files across repositories, search code, inspect history and diffs, and generate a file summary to understand its role.",
+      },
+      {
+        title: "Connect your existing workflow",
+        body: "Bring issues from GitHub or Jira as Specs. And any agent of yours can drive Specrails over MCP, with your yes for what needs it.",
+      },
+      {
+        title: "Your agents, your subscriptions",
+        body: "Use Claude, Codex or a local model, and pick one per mission or per Spec. Every mission shows how much of your plan you have used.",
+      },
+    ],
+    companionTitle: "Keep the work moving from your phone.",
+    companionBody: "Specrails Companion is the phone and tablet app for your own Specrails Desktop. Answer the agent, save an Intent, launch a Spec or a chain, merge what is ready and get going again what stopped, under the same rules and confirmations as Desktop.",
+    companionCta: "Open Companion",
+    companionNote: "Companion pairs with your Desktop over an encrypted direct connection: no cloud workspace, no Companion account. Desktop does the work, must stay on and needs its latest release. Notifications are local, while the app is open.",
+    docsTitle: "Understand the workflow. Make it your own.",
+    docsBody: "Practical guides for your first mission, live and unattended builds, chains, delivery and working from your phone.",
+    closing: "What will your next mission be?",
+    local: "Open source. Local workspace. Your agent subscriptions.",
+  },
+  es: {
+    eyebrow: "TU ESPACIO PARA CREAR SOFTWARE CON AGENTES",
+    title: "Empieza con una misión.",
+    accent: "Entrega con un plan.",
+    intro: "Trae tu idea, tus repositorios y tu agente favorito. Specrails la lleva de una conversación a una Spec que acordáis, y de ahí a una pull request verificada.",
+    workflow: "Flujo de trabajo",
+    skip: "Saltar al contenido",
+    theme: "Cambiar tema de color",
+    menu: "Abrir menú",
+    navigation: "Navegación principal",
+    learn: "Explorar la guía",
+    workflowTitle: "Un camino claro de la idea a la pull request.",
+    workflowBody: "La conversación da dirección. La Spec dice qué tiene que ser verdad al final. Un agente la construye y lo demuestra, contigo delante o solo.",
+    steps: [
+      {
+        title: "Inicia una misión",
+        body: "Di lo que quieres, con archivos, imágenes o una captura de tu aplicación. El agente pregunta lo que solo tú puedes decidir.",
+      },
+      {
+        title: "Guarda la Spec",
+        body: "La conversación deja un Intent: el resultado y sus criterios. Acéptalos, cámbialos, y se convierte en una Spec.",
+      },
+      {
+        title: "Constrúyela en vivo o en un rail",
+        body: "Mira al agente y guíalo, o déjalo trabajar solo. Encadena Specs y van una detrás de otra en una misma rama.",
+      },
+      {
+        title: "Revisa y fusiona",
+        body: "Cada criterio tiene su prueba, las comprobaciones pasan y otro agente la ha revisado. La pull request te espera.",
+      },
+    ],
+    featureIntro: "Todo lo que rodea al agente también importa. Specrails reúne las herramientas para entender y dirigir el trabajo.",
+    features: [
+      {
+        title: "Un proyecto, muchos repositorios",
+        body: "Frontend, backend y más en un solo proyecto. El agente encuentra qué repositorios toca cada Spec y entrega una pull request en cada uno.",
+      },
+      {
+        title: "Una conversación que sigue contigo",
+        body: "Añade contexto durante la ejecución. Edita o borra mensajes pendientes, o guía al agente activo cuando el proveedor lo permita.",
+      },
+      {
+        title: "Nada sale sin demostrarse",
+        body: "Cada Spec se construye en su propia rama. El arnés pasa tus comprobaciones y una revisión antes de entregar, y devuelve lo que falla.",
+      },
+      {
+        title: "Sabe lo que ha costado",
+        body: "El gasto por proyecto, Spec y misión. Pon un límite al día, a la semana o al mes, y nada nuevo empieza cuando se alcanza.",
+      },
+      {
+        title: "Enséñale al agente lo que quieres",
+        body: "Navega por tu aplicación, selecciona una región y anota la captura. Adjunta contexto visual directamente a la misión.",
+      },
+      {
+        title: "Espacio para concentrarte",
+        body: "Compara misiones con Split View o abre una en su propia ventana de Desktop. Ten ambas conversaciones a mano.",
+      },
+      {
+        title: "Explora el código detrás del trabajo",
+        body: "Navega por los archivos de tus repositorios, busca código, inspecciona el historial y los diffs, y genera un resumen para entender cada archivo.",
+      },
+      {
+        title: "Conecta tu forma de trabajar",
+        body: "Trae incidencias de GitHub o Jira como Specs. Y cualquier agente tuyo puede manejar Specrails por MCP, con tu sí para lo que lo necesita.",
+      },
+      {
+        title: "Tus agentes, tus suscripciones",
+        body: "Usa Claude, Codex o un modelo local, y elige uno por misión o por Spec. Cada misión muestra cuánto has gastado de tu plan.",
+      },
+    ],
+    companionTitle: "Que el trabajo siga avanzando desde tu móvil.",
+    companionBody: "Specrails Companion es la app de móvil y tablet para tu propio Specrails Desktop. Contesta al agente, guarda un Intent, lanza una Spec o una cadena, fusiona lo que está listo y retoma lo que se paró, con las mismas reglas y confirmaciones que en Desktop.",
+    companionCta: "Abrir Companion",
+    companionNote: "Companion se vincula con tu Desktop mediante una conexión directa cifrada: sin espacio de trabajo en la nube y sin cuenta de Companion. Desktop hace el trabajo, debe seguir encendido y necesita su última versión. Las notificaciones son locales, mientras la app está abierta.",
+    docsTitle: "Conoce el flujo. Adáptalo a ti.",
+    docsBody: "Guías prácticas para tu primera misión, construir en vivo o en un rail, las cadenas, la entrega y el trabajo desde el móvil.",
+    closing: "¿Cuál será tu próxima misión?",
+    local: "Código abierto. Espacio de trabajo local. Tus suscripciones de agentes.",
+  },
+  fr: {
+    eyebrow: "VOTRE ESPACE DE DÉVELOPPEMENT AVEC DES AGENTS",
+    title: "Commencez par une mission.",
+    accent: "Livrez avec un plan.",
+    intro: "Votre idée, vos dépôts et votre agent préféré. Specrails l’amène d’une conversation à une Spec convenue ensemble, puis à une pull request vérifiée.",
+    workflow: "Méthode",
+    skip: "Aller au contenu",
+    theme: "Changer de thème",
+    menu: "Ouvrir le menu",
+    navigation: "Navigation principale",
+    learn: "Explorer le guide",
+    workflowTitle: "Un chemin clair de l’idée à la pull request.",
+    workflowBody: "La conversation donne la direction. La Spec dit ce qui doit être vrai à la fin. Un agent la construit et le prouve, avec vous ou seul.",
+    steps: [
+      {
+        title: "Lancez une mission",
+        body: "Dites ce que vous voulez, avec des fichiers, des images ou une capture de votre application. L’agent demande ce que vous seul pouvez décider.",
+      },
+      {
+        title: "Enregistrez la Spec",
+        body: "La conversation laisse un Intent : le résultat et ses critères. Acceptez-les, modifiez-les, et il devient une Spec.",
+      },
+      {
+        title: "Construisez-la en direct ou sur un rail",
+        body: "Suivez l’agent et guidez-le, ou laissez-le travailler seul. Enchaînez des Specs : elles se suivent sur une même branche.",
+      },
+      {
+        title: "Relisez et fusionnez",
+        body: "Chaque critère a sa preuve, les vérifications passent et un autre agent l’a relue. La pull request vous attend.",
+      },
+    ],
+    featureIntro: "Les outils autour de l’agent comptent aussi. Gardez tout le nécessaire pour comprendre et orienter son travail.",
+    features: [
+      {
+        title: "Un projet, plusieurs dépôts",
+        body: "Frontend, backend et plus dans un seul projet. L’agent trouve les dépôts que touche une Spec et livre une pull request dans chacun.",
+      },
+      {
+        title: "Une conversation continue",
+        body: "Ajoutez du contexte en cours d’exécution. Modifiez ou supprimez les messages en attente et guidez l’agent lorsque le fournisseur le permet.",
+      },
+      {
+        title: "Rien ne sort sans preuve",
+        body: "Chaque Spec est construite sur sa propre branche. Le harnais passe vos vérifications et une revue avant de livrer, et renvoie ce qui échoue.",
+      },
+      {
+        title: "Sachez ce que cela a coûté",
+        body: "Les dépenses par projet, Spec et mission. Fixez une limite par jour, semaine ou mois : une fois atteinte, rien de nouveau ne démarre.",
+      },
+      {
+        title: "Montrez votre intention",
+        body: "Naviguez dans l’application, sélectionnez une zone et annotez la capture pour la mission.",
+      },
+      {
+        title: "De l’espace pour se concentrer",
+        body: "Comparez les missions avec Split View ou détachez-en une dans sa propre fenêtre Desktop. Gardez les deux conversations à portée de main.",
+      },
+      {
+        title: "Explorez le code derrière le travail",
+        body: "Parcourez les fichiers des dépôts, recherchez du code, examinez l’historique et les diffs, et générez un résumé du rôle d’un fichier.",
+      },
+      {
+        title: "Connectez votre méthode",
+        body: "Importez des tickets GitHub ou Jira comme Specs. Et tout agent à vous peut piloter Specrails via MCP, avec votre accord quand il le faut.",
+      },
+      {
+        title: "Vos agents, vos abonnements",
+        body: "Utilisez Claude, Codex ou un modèle local, et choisissez-en un par mission ou par Spec. Chaque mission montre ce que vous avez consommé de votre forfait.",
+      },
+    ],
+    companionTitle: "Faites avancer le travail depuis votre téléphone.",
+    companionBody: "Specrails Companion est l’app mobile et tablette de votre propre Specrails Desktop. Répondez à l’agent, enregistrez un Intent, lancez une Spec ou une chaîne, fusionnez ce qui est prêt et relancez ce qui s’est arrêté, avec les mêmes règles et confirmations que sur Desktop.",
+    companionCta: "Ouvrir Companion",
+    companionNote: "Companion s’associe à votre Desktop par une connexion directe chiffrée : pas d’espace de travail dans le cloud, pas de compte Companion. Desktop fait le travail, doit rester allumé et nécessite sa dernière version. Les notifications sont locales, tant que l’app est ouverte.",
+    docsTitle: "Comprenez la méthode. Adaptez-la.",
+    docsBody: "Des guides pour votre première mission, construire en direct ou sur un rail, les chaînes, la livraison et le mobile.",
+    closing: "Quelle sera votre prochaine mission ?",
+    local: "Code ouvert. Espace local. Vos abonnements aux agents.",
+  },
+  de: {
+    eyebrow: "DEIN ARBEITSPLATZ FÜR SOFTWARE MIT AGENTEN",
+    title: "Starte mit einer Mission.",
+    accent: "Liefere mit einem Plan.",
+    intro: "Deine Idee, deine Repositorys und dein bevorzugter Agent. Specrails führt sie vom Gespräch zu einer Spec, auf die ihr euch einigt, und von dort zu einem geprüften Pull Request.",
+    workflow: "Arbeitsablauf",
+    skip: "Zum Inhalt",
+    theme: "Farbschema ändern",
+    menu: "Menü öffnen",
+    navigation: "Hauptnavigation",
+    learn: "Anleitung lesen",
+    workflowTitle: "Ein klarer Weg von der Idee zum Pull Request.",
+    workflowBody: "Ein Gespräch gibt die Richtung vor. Eine Spec sagt, was am Ende stimmen muss. Ein Agent baut sie und belegt es, mit dir oder allein.",
+    steps: [
+      {
+        title: "Mission starten",
+        body: "Sag, was du willst, mit Dateien, Bildern oder einer Aufnahme deiner App. Der Agent fragt, was nur du entscheiden kannst.",
+      },
+      {
+        title: "Spec speichern",
+        body: "Aus dem Gespräch entsteht ein Intent: das Ergebnis und seine Kriterien. Nimm sie an oder ändere sie, und er wird zur Spec.",
+      },
+      {
+        title: "Live bauen oder auf einem Rail",
+        body: "Schau dem Agenten zu und lenke ihn, oder lass ihn allein arbeiten. Verkettete Specs folgen auf einem Branch aufeinander.",
+      },
+      {
+        title: "Prüfen und mergen",
+        body: "Jedes Kriterium hat seinen Beleg, die Prüfungen laufen durch und ein anderer Agent hat sie geprüft. Der Pull Request wartet auf dich.",
+      },
+    ],
+    featureIntro: "Auch die Werkzeuge rund um den Agenten zählen. Verstehe und lenke die Arbeit an einem Ort.",
+    features: [
+      {
+        title: "Ein Projekt, viele Repositories",
+        body: "Frontend, Backend und mehr in einem Projekt. Der Agent findet, welche Repositorys eine Spec berührt, und liefert in jedem einen Pull Request.",
+      },
+      {
+        title: "Ein fortlaufendes Gespräch",
+        body: "Ergänze während der Ausführung Kontext. Bearbeite oder entferne wartende Nachrichten und lenke unterstützte Agenten.",
+      },
+      {
+        title: "Nichts geht ohne Beleg raus",
+        body: "Jede Spec entsteht auf einem eigenen Branch. Der Harness führt deine Prüfungen und ein Review aus, bevor er liefert, und gibt zurück, was scheitert.",
+      },
+      {
+        title: "Wissen, was es gekostet hat",
+        body: "Ausgaben nach Projekt, Spec und Mission. Setze ein Limit für Tag, Woche oder Monat, und nichts Neues startet, sobald es erreicht ist.",
+      },
+      {
+        title: "Zeige, was du meinst",
+        body: "Öffne deine App im Browser, wähle einen Bereich und füge der Mission eine kommentierte Aufnahme hinzu.",
+      },
+      {
+        title: "Platz für konzentrierte Arbeit",
+        body: "Vergleiche Missionen mit Split View oder öffne eine in einem eigenen Desktop-Fenster. Beide Gespräche bleiben griffbereit.",
+      },
+      {
+        title: "Erkunde den Code hinter der Arbeit",
+        body: "Durchsuche Dateien und Code in deinen Repositories, prüfe Verlauf und Diffs und lasse die Rolle einer Datei zusammenfassen.",
+      },
+      {
+        title: "Verbinde deinen bestehenden Ablauf",
+        body: "Hol Issues aus GitHub oder Jira als Specs herein. Und jeder deiner Agenten kann Specrails über MCP steuern, mit deinem Ja, wo es nötig ist.",
+      },
+      {
+        title: "Deine Agenten, deine Abos",
+        body: "Nutze Claude, Codex oder ein lokales Modell, je Mission oder je Spec. Jede Mission zeigt, wie viel von deinem Plan verbraucht ist.",
+      },
+    ],
+    companionTitle: "Bring die Arbeit vom Handy aus voran.",
+    companionBody: "Specrails Companion ist die Handy- und Tablet-App für dein eigenes Specrails Desktop. Antworte dem Agenten, speichere einen Intent, starte eine Spec oder eine Kette, merge, was bereit ist, und bring wieder in Gang, was gestoppt hat – mit denselben Regeln und Bestätigungen wie auf Desktop.",
+    companionCta: "Companion öffnen",
+    companionNote: "Companion koppelt sich über eine verschlüsselte Direktverbindung mit deinem Desktop: kein Cloud-Workspace, kein Companion-Konto. Desktop erledigt die Arbeit, muss eingeschaltet bleiben und braucht die neueste Version. Benachrichtigungen sind lokal, solange die App geöffnet ist.",
+    docsTitle: "Verstehe den Ablauf. Mach ihn zu deinem.",
+    docsBody: "Praktische Anleitungen für deine erste Mission, Live- und Rail-Bau, Ketten, Lieferung und die Arbeit vom Handy.",
+    closing: "Was ist deine nächste Mission?",
+    local: "Open Source. Lokaler Arbeitsbereich. Deine Agenten-Abonnements.",
+  },
+  pt: {
+    eyebrow: "SEU ESPAÇO PARA CRIAR SOFTWARE COM AGENTES",
+    title: "Comece com uma missão.",
+    accent: "Entregue com um plano.",
+    intro: "Sua ideia, seus repositórios e seu agente favorito. O Specrails a leva de uma conversa a uma Spec combinada e, daí, a uma pull request verificada.",
+    workflow: "Fluxo de trabalho",
+    skip: "Ir para o conteúdo",
+    theme: "Alterar tema",
+    menu: "Abrir menu",
+    navigation: "Navegação principal",
+    learn: "Explorar o guia",
+    workflowTitle: "Um caminho claro da ideia à pull request.",
+    workflowBody: "A conversa dá a direção. A Spec diz o que precisa ser verdade no final. Um agente a constrói e comprova, com você presente ou sozinho.",
+    steps: [
+      {
+        title: "Inicie uma missão",
+        body: "Diga o que você quer, com arquivos, imagens ou uma captura do seu aplicativo. O agente pergunta o que só você pode decidir.",
+      },
+      {
+        title: "Salve a Spec",
+        body: "A conversa deixa um Intent: o resultado e seus critérios. Aceite, mude, e ele se torna uma Spec.",
+      },
+      {
+        title: "Construa ao vivo ou em um rail",
+        body: "Acompanhe o agente e oriente-o, ou deixe-o trabalhar sozinho. Encadeie Specs e elas seguem uma após a outra na mesma branch.",
+      },
+      {
+        title: "Revise e faça o merge",
+        body: "Cada critério tem sua prova, as verificações passam e outro agente a revisou. A pull request espera por você.",
+      },
+    ],
+    featureIntro: "As ferramentas ao redor do agente também importam. Entenda e oriente o trabalho em um só lugar.",
+    features: [
+      {
+        title: "Um projeto, muitos repositórios",
+        body: "Frontend, backend e mais em um só projeto. O agente descobre quais repositórios uma Spec toca e entrega uma pull request em cada um.",
+      },
+      {
+        title: "Uma conversa contínua",
+        body: "Adicione contexto durante a execução. Edite ou remova mensagens pendentes e oriente o agente quando houver suporte.",
+      },
+      {
+        title: "Nada sai sem prova",
+        body: "Cada Spec é construída em sua própria branch. O harness roda suas verificações e uma revisão antes de entregar, e devolve o que falha.",
+      },
+      {
+        title: "Saiba quanto custou",
+        body: "O gasto por projeto, Spec e missão. Defina um limite por dia, semana ou mês, e nada novo começa quando ele é atingido.",
+      },
+      {
+        title: "Mostre o que deseja",
+        body: "Navegue pela aplicação, selecione uma região e anote a captura para a missão.",
+      },
+      {
+        title: "Espaço para se concentrar",
+        body: "Compare missões com Split View ou destaque uma para a sua própria janela de Desktop. Mantenha ambas as conversas por perto.",
+      },
+      {
+        title: "Explore o código por trás do trabalho",
+        body: "Navegue pelos arquivos dos repositórios, busque código, inspecione histórico e diffs e gere um resumo para entender cada arquivo.",
+      },
+      {
+        title: "Conecte seu fluxo de trabalho",
+        body: "Traga issues do GitHub ou do Jira como Specs. E qualquer agente seu pode conduzir o Specrails via MCP, com o seu sim quando for preciso.",
+      },
+      {
+        title: "Seus agentes, suas assinaturas",
+        body: "Use Claude, Codex ou um modelo local, e escolha um por missão ou por Spec. Cada missão mostra quanto do seu plano já foi usado.",
+      },
+    ],
+    companionTitle: "Faça o trabalho avançar pelo celular.",
+    companionBody: "Specrails Companion é o app de celular e tablet para o seu próprio Specrails Desktop. Responda ao agente, salve um Intent, inicie uma Spec ou uma cadeia, faça o merge do que está pronto e retome o que parou, com as mesmas regras e confirmações do Desktop.",
+    companionCta: "Abrir Companion",
+    companionNote: "O Companion se conecta ao seu Desktop por uma ligação direta criptografada: sem espaço de trabalho na nuvem, sem conta do Companion. O Desktop faz o trabalho, precisa ficar ligado e exige a versão mais recente. As notificações são locais, enquanto o app está aberto.",
+    docsTitle: "Conheça o fluxo. Adapte ao seu jeito.",
+    docsBody: "Guias práticos para sua primeira missão, construir ao vivo ou em um rail, cadeias, entrega e trabalho pelo celular.",
+    closing: "Qual será sua próxima missão?",
+    local: "Código aberto. Espaço local. Suas assinaturas de agentes.",
+  },
+  it: {
+    eyebrow: "IL TUO SPAZIO PER CREARE SOFTWARE CON GLI AGENTI",
+    title: "Inizia con una missione.",
+    accent: "Consegna con un piano.",
+    intro: "La tua idea, i tuoi repository e il tuo agente preferito. Specrails la porta da una conversazione a una Spec concordata, e da lì a una pull request verificata.",
+    workflow: "Flusso di lavoro",
+    skip: "Vai al contenuto",
+    theme: "Cambia tema",
+    menu: "Apri menu",
+    navigation: "Navigazione principale",
+    learn: "Esplora la guida",
+    workflowTitle: "Un percorso chiaro dall’idea alla pull request.",
+    workflowBody: "La conversazione dà la direzione. La Spec dice che cosa deve essere vero alla fine. Un agente la costruisce e lo dimostra, con te o da solo.",
+    steps: [
+      {
+        title: "Avvia una missione",
+        body: "Di’ cosa vuoi, con file, immagini o una cattura della tua app. L’agente chiede ciò che solo tu puoi decidere.",
+      },
+      {
+        title: "Salva la Spec",
+        body: "La conversazione lascia un Intent: il risultato e i suoi criteri. Accettali, cambiali, e diventa una Spec.",
+      },
+      {
+        title: "Costruiscila dal vivo o su un rail",
+        body: "Guarda l’agente e indirizzalo, oppure lascialo lavorare da solo. Le Spec in catena vanno una dopo l’altra sullo stesso branch.",
+      },
+      {
+        title: "Rivedi e fai il merge",
+        body: "Ogni criterio ha la sua prova, i controlli passano e un altro agente l’ha rivista. La pull request ti aspetta.",
+      },
+    ],
+    featureIntro: "Anche gli strumenti attorno all’agente contano. Comprendi e orienta il lavoro in un unico spazio.",
+    features: [
+      {
+        title: "Un progetto, molti repository",
+        body: "Frontend, backend e altro in un solo progetto. L’agente trova quali repository tocca una Spec e consegna una pull request in ciascuno.",
+      },
+      {
+        title: "Una conversazione continua",
+        body: "Aggiungi contesto durante l’esecuzione. Modifica o elimina messaggi in attesa e guida gli agenti supportati.",
+      },
+      {
+        title: "Nulla esce senza prova",
+        body: "Ogni Spec nasce su un branch tutto suo. L’harness esegue i tuoi controlli e una revisione prima di consegnare, e rimanda indietro ciò che non passa.",
+      },
+      {
+        title: "Sapere quanto è costato",
+        body: "La spesa per progetto, Spec e missione. Imposta un limite per giorno, settimana o mese: quando è raggiunto, non parte nulla di nuovo.",
+      },
+      {
+        title: "Mostra cosa intendi",
+        body: "Naviga nell’app, seleziona una regione e annota la cattura per la missione.",
+      },
+      {
+        title: "Spazio per concentrarti",
+        body: "Confronta le missioni con Split View o aprine una nella propria finestra Desktop. Tieni entrambe le conversazioni a portata di mano.",
+      },
+      {
+        title: "Esplora il codice dietro il lavoro",
+        body: "Sfoglia i file dei repository, cerca codice, esamina cronologia e diff e genera un riepilogo del ruolo di un file.",
+      },
+      {
+        title: "Collega il tuo flusso di lavoro",
+        body: "Porta le issue di GitHub o Jira come Spec. E qualunque tuo agente può guidare Specrails via MCP, con il tuo sì quando serve.",
+      },
+      {
+        title: "I tuoi agenti, i tuoi abbonamenti",
+        body: "Usa Claude, Codex o un modello locale, uno per missione o per Spec. Ogni missione mostra quanto hai usato del tuo piano.",
+      },
+    ],
+    companionTitle: "Fai avanzare il lavoro dal telefono.",
+    companionBody: "Specrails Companion è l’app per telefono e tablet del tuo Specrails Desktop. Rispondi all’agente, salva un Intent, avvia una Spec o una catena, fai il merge di ciò che è pronto e fai ripartire ciò che si è fermato, con le stesse regole e conferme di Desktop.",
+    companionCta: "Apri Companion",
+    companionNote: "Companion si abbina al tuo Desktop tramite una connessione diretta cifrata: nessuno spazio di lavoro nel cloud, nessun account Companion. Desktop fa il lavoro, deve restare acceso e richiede l’ultima versione. Le notifiche sono locali, mentre l’app è aperta.",
+    docsTitle: "Comprendi il flusso. Fallo tuo.",
+    docsBody: "Guide pratiche per la prima missione, costruire dal vivo o su un rail, le catene, la consegna e il lavoro dal telefono.",
+    closing: "Quale sarà la tua prossima missione?",
+    local: "Codice aperto. Spazio locale. I tuoi abbonamenti agli agenti.",
+  },
+  zh: {
+    eyebrow: "与代理一起构建软件的工作空间",
+    title: "从一个任务开始。",
+    accent: "有计划地交付。",
+    intro: "带上你的想法、代码仓库和常用的代理。Specrails 让它从一次对话变成双方认可的 Spec，再变成经过验证的拉取请求。",
+    workflow: "工作流程",
+    skip: "跳至内容",
+    theme: "切换主题",
+    menu: "打开菜单",
+    navigation: "主导航",
+    learn: "阅读指南",
+    workflowTitle: "从想法到拉取请求，路径清晰。",
+    workflowBody: "对话给出方向，Spec 写明最终必须成立的事。一个代理负责构建并拿出证明，你可以在场，也可以让它独自完成。",
+    steps: [
+      {
+        title: "开始任务",
+        body: "说出你想要什么，可附上文件、图片或应用截图。只有你能决定的事，代理会来问你。",
+      },
+      {
+        title: "保存 Spec",
+        body: "对话会留下一个 Intent：结果及其标准。接受或修改之后，它就成为 Spec。",
+      },
+      {
+        title: "实时构建，或放到 Rail 上",
+        body: "看着代理工作并随时引导，或让它独自完成。把 Spec 连成链，它们会在同一分支上依次进行。",
+      },
+      {
+        title: "评审并合并",
+        body: "每条标准都有证明，检查全部通过，另一个代理也已评审。拉取请求正等着你。",
+      },
+    ],
+    featureIntro: "代理周边的工具同样重要。在一个空间中理解并指导开发工作。",
+    features: [
+      {
+        title: "一个项目，多个仓库",
+        body: "前端、后端等都在同一个项目里。代理会找出 Spec 涉及哪些仓库，并在每个仓库交付一个拉取请求。",
+      },
+      {
+        title: "持续推进的对话",
+        body: "执行时补充上下文，编辑或删除待发消息，在提供商支持时指导正在运行的代理。",
+      },
+      {
+        title: "没有证明，绝不交付",
+        body: "每个 Spec 都在自己的分支上构建。交付之前，执行框架会运行你的检查和一次评审，未通过的会退回修改。",
+      },
+      {
+        title: "清楚花了多少",
+        body: "按项目、Spec 和任务查看花费。可设置每日、每周或每月限额，达到后不会再启动新的构建。",
+      },
+      {
+        title: "把想法展示给代理",
+        body: "浏览应用、选择区域并标注截图，直接附加到任务。",
+      },
+      {
+        title: "给专注留出空间",
+        body: "用 Split View 并排查看任务，或将任务移至独立 Desktop 窗口，让两个对话都触手可及。",
+      },
+      {
+        title: "探索开发背后的代码",
+        body: "浏览多个仓库的文件、搜索代码、检查历史与差异，并生成文件摘要以了解其作用。",
+      },
+      {
+        title: "连接现有工作方式",
+        body: "把 GitHub 或 Jira 的 issue 作为 Spec 带进来。你的任何代理都能通过 MCP 驾驭 Specrails，需要你点头的仍由你决定。",
+      },
+      {
+        title: "你的代理，你的订阅",
+        body: "使用 Claude、Codex 或本地模型，可按任务或 Spec 分别选择。每个任务都会显示套餐已用多少。",
+      },
+    ],
+    companionTitle: "在手机上，让工作持续推进。",
+    companionBody: "Specrails Companion 是你自己的 Specrails Desktop 的手机和平板应用。回复代理、保存 Intent、启动 Spec 或链、合并已就绪的工作、让停下来的继续，规则和确认步骤与 Desktop 完全一致。",
+    companionCta: "打开 Companion",
+    companionNote: "Companion 通过加密直连与你的 Desktop 配对：没有云端工作区，也无需 Companion 账号。工作由 Desktop 执行，它必须保持开启并更新到最新版本。通知仅在本地显示，且需应用处于打开状态。",
+    docsTitle: "理解流程，让它适合你。",
+    docsBody: "实用指南：第一个任务、实时或在 Rail 上构建、链、交付，以及用手机工作。",
+    closing: "你的下一个任务是什么？",
+    local: "开源。本地工作空间。使用你的代理订阅。",
+  },
+  ja: {
+    eyebrow: "エージェントとソフトウェアを作るワークスペース",
+    title: "ミッションから始める。",
+    accent: "計画を持って届ける。",
+    intro: "アイデア、リポジトリ、お気に入りのエージェントを持ち寄りましょう。会話から合意した Spec へ、そして検証済みのプルリクエストまで、Specrails が導きます。",
+    workflow: "ワークフロー",
+    skip: "本文へ移動",
+    theme: "テーマを変更",
+    menu: "メニューを開く",
+    navigation: "メインナビゲーション",
+    learn: "ガイドを読む",
+    workflowTitle: "アイデアからプルリクエストまで、明快な道筋。",
+    workflowBody: "会話が方向を決め、Spec が最後に成り立つべきことを示します。1つのエージェントが、あなたと一緒に、または単独で構築し、証明します。",
+    steps: [
+      {
+        title: "ミッションを開始",
+        body: "ファイルや画像、アプリのキャプチャを添えて、やりたいことを伝えます。あなたにしか決められないことは、エージェントが尋ねます。",
+      },
+      {
+        title: "Spec を保存する",
+        body: "会話から Intent が生まれます。成果とその基準です。承認または変更すると、Spec になります。",
+      },
+      {
+        title: "ライブで、またはレールで構築する",
+        body: "エージェントを見ながら導くことも、任せることもできます。チェーンにした Spec は、1つのブランチで順番に進みます。",
+      },
+      {
+        title: "レビューしてマージする",
+        body: "すべての基準に証明があり、チェックに合格し、別のエージェントがレビュー済みです。プルリクエストがあなたを待っています。",
+      },
+    ],
+    featureIntro: "エージェントを取り巻くツールも重要です。一か所で作業を理解し、方向づけられます。",
+    features: [
+      {
+        title: "一つのプロジェクト、複数のリポジトリ",
+        body: "フロントエンドもバックエンドも1つのプロジェクトに。エージェントが Spec に関わるリポジトリを見つけ、それぞれにプルリクエストを届けます。",
+      },
+      {
+        title: "続けられる会話",
+        body: "実行中に情報を追加。待機中のメッセージを編集・削除し、対応エージェントに追加指示を送れます。",
+      },
+      {
+        title: "証明なしには何も出さない",
+        body: "Spec はそれぞれ専用のブランチで構築されます。納品の前にハーネスがチェックとレビューを行い、不合格のものは差し戻します。",
+      },
+      {
+        title: "いくらかかったかが分かる",
+        body: "プロジェクト、Spec、ミッション別の支出。1日、1週間、1か月の上限を決めておけば、達したあとに新しい構築は始まりません。",
+      },
+      {
+        title: "意図を視覚で伝える",
+        body: "アプリを開き、領域を選択して画像に注釈を付け、ミッションに添付します。",
+      },
+      {
+        title: "集中できる作業空間",
+        body: "Split View でミッションを並べて比較したり、独立した Desktop ウィンドウで開いたりできます。両方の会話を手元に。",
+      },
+      {
+        title: "作業の裏にあるコードを探索",
+        body: "リポジトリのファイルを参照し、コード検索、履歴・差分の確認、ファイルの役割の要約ができます。",
+      },
+      {
+        title: "既存のワークフローと接続",
+        body: "GitHub や Jira の課題を Spec として取り込めます。あなたのエージェントも MCP で Specrails を操作でき、必要なところではあなたの承認を求めます。",
+      },
+      {
+        title: "あなたのエージェント、あなたのサブスクリプション",
+        body: "Claude、Codex、ローカルモデルを、ミッションや Spec ごとに選べます。プランの使用量は各ミッションに表示されます。",
+      },
+    ],
+    companionTitle: "スマートフォンから、仕事を前へ。",
+    companionBody: "Specrails Companion は、あなたの Specrails Desktop のためのスマートフォン・タブレット用アプリです。エージェントへの返答、Intent の保存、Spec やチェーンの起動、準備ができたもののマージ、止まったものの再開まで、Desktop と同じルールと確認のもとで行えます。",
+    companionCta: "Companion を開く",
+    companionNote: "Companion は暗号化された直接接続であなたの Desktop とペアリングします。クラウドのワークスペースも Companion のアカウントもありません。作業は Desktop が行うため、起動したまま最新版にしておく必要があります。通知はアプリを開いている間のローカル通知です。",
+    docsTitle: "流れを理解し、自分のものに。",
+    docsBody: "最初のミッション、ライブとレールでの構築、チェーン、納品、スマートフォンでの作業までの実践ガイド。",
+    closing: "次のミッションは何ですか？",
+    local: "オープンソース。ローカルの作業空間。自分のエージェント契約。",
+  },
 };

@@ -94,7 +94,7 @@ export const STAGE_HEIGHT = "h-[577px] md:h-[557px] lg:h-[calc(clamp(520px,calc(
 export function DesktopFrame({ demo: { frame, src, ready }, title, className }: { demo: AppDemo; title: string; className?: string }) {
   const { languageId } = useI18n();
   return (
-    <div className={cn("app-replica relative overflow-hidden rounded-[14px] border border-app-line/10 bg-app-bg shadow-glow-brand", className)}>
+    <div className={cn("app-window relative overflow-hidden rounded-[14px] border border-app-line/10 bg-app-bg shadow-glow-brand", className)}>
       {src && (
         <iframe
           ref={frame}

@@ -19,7 +19,7 @@ function setup(path='/docs/getting-started') {
 }
 beforeEach(()=>{window.localStorage.clear(); load.mockReset().mockResolvedValue('# Loaded article\n\n## Example\n\nCurrent content.');});
 describe('DocPage',()=>{
-  it('loads a valid article before displaying its text and navigation',async()=>{setup(); expect(screen.getByRole('status')).toHaveTextContent('Loading guide'); expect(await screen.findByRole('heading',{name:'Loaded article'})).toBeInTheDocument(); expect(screen.getByRole('link',{name:/Next Install and connect/i})).toHaveAttribute('href','/docs/getting-started-installing-and-first-run');});
+  it('loads a valid article before displaying its text and navigation',async()=>{setup(); expect(screen.getByRole('status')).toHaveTextContent('Loading guide'); expect(await screen.findByRole('heading',{name:'Loaded article'})).toBeInTheDocument(); expect(screen.getByRole('link',{name:/Next\s*Install and connect/i})).toHaveAttribute('href','/docs/getting-started-installing-and-first-run');});
   it('returns an index link for an unknown route without loading',()=>{setup('/docs/unknown');expect(screen.getByRole('heading',{name:'Guide not found'})).toBeInTheDocument();expect(screen.getByRole('link',{name:'Guide overview'})).toHaveAttribute('href','/docs');expect(load).not.toHaveBeenCalled();});
   it('marks an English fallback while keeping interface copy localized',async()=>{
     window.localStorage.setItem('specrails-web:language','fr');setup('/docs/building-rules-and-limits');

@@ -5,22 +5,18 @@ import {
   ArrowRight,
   BarChart3,
   Compass,
-  Cpu,
   FolderPlus,
   LayoutGrid,
   MousePointerClick,
   RotateCcw,
   Smartphone,
   Terminal,
-  Workflow,
 } from "lucide-react";
 import { StageScale } from "@/components/StageScale";
 import { Button } from "@/components/ui/button";
-import { SCENE_LOADERS, SCENES } from "@/components/demos/scenes";
-import { DemoWorldProvider } from "@/components/demos/world";
-import { isPhoneLayout } from "@/hooks/usePhoneLayout";
+import { StageScene } from "@/components/demos/StageScene";
 import { COMPANION_COPY } from "@/lib/companion-copy";
-import { DEMO_COPY, STAGE_ORDER, type DemoId } from "@/lib/demo-copy";
+import { DEMO_COPY, DEMO_IDS, type DemoId } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
 import { LANDING_COPY } from "@/lib/landing-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
@@ -28,27 +24,22 @@ import { cn } from "@/lib/utils";
 
 /*
  * The landing opens on the product itself: a short headline and, right under
- * it, a full-width live replica of Specrails Desktop that the visitor can type
- * into. The scenes follow the path of a piece of work — a mission, the rails,
- * the loop behind them, providers, what it cost, driving it from an agent —
- * and end on adding your own project.
+ * it, Specrails Desktop at full width, running for real over sample data. The
+ * scenes follow the path of a piece of work — an intent, the rails — and then
+ * what surrounds it: projects, what it cost, driving it from another agent, and
+ * the phone.
  *
- * Every scene is code-split. The first one is the hero, so its chunk is
- * requested as soon as the page script runs; the others once the page is idle. Restart remounts a scene,
- * which replays its script. `#demo-<id>` opens a scene from anywhere.
+ * The app of a scene is asked for once the page has loaded, so it never competes
+ * with it. Restart remounts a scene, which starts it over. `#demo-<id>` opens a
+ * scene from anywhere.
  */
-// The hero scene starts downloading with the page, in parallel with the app shell
-// (a phone opens on Companion instead: see MobileLanding).
-if (!isPhoneLayout()) void SCENE_LOADERS.intent().catch(() => undefined);
-
 const ICONS: Record<DemoId, ComponentType<{ className?: string }>> = {
   intent: Compass,
   rails: LayoutGrid,
-  loops: Workflow,
-  providers: Cpu,
-  observability: BarChart3,
-  mcp: Terminal,
   projects: FolderPlus,
+  analytics: BarChart3,
+  mcp: Terminal,
+  companion: Smartphone,
 };
 
 /**
@@ -66,7 +57,7 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   }
 }
 
-const isScene = (value: string): value is DemoId => (STAGE_ORDER as readonly string[]).includes(value);
+const isScene = (value: string): value is DemoId => (DEMO_IDS as readonly string[]).includes(value);
 
 export function LandingStage() {
   const { languageId, content } = useI18n();
@@ -76,27 +67,14 @@ export function LandingStage() {
   const c = LANDING_COPY[languageId];
   const [active, setActive] = useState<DemoId>(() => {
     const id = hash.startsWith("#demo-") ? hash.slice(6) : "";
-    return isScene(id) ? id : STAGE_ORDER[0];
+    return isScene(id) ? id : DEMO_IDS[0];
   });
   const [run, setRun] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Partial<Record<DemoId, HTMLButtonElement | null>>>({});
-  const Scene = SCENES[active];
   const scene = demos.tabs[active];
-  const index = STAGE_ORDER.indexOf(active);
-  const next = STAGE_ORDER[index + 1];
-
-  // The other scenes arrive while the visitor reads the first one.
-  useEffect(() => {
-    const warm = () => Object.values(SCENE_LOADERS).forEach((load) => void load().catch(() => undefined));
-    const idle = window.requestIdleCallback;
-    if (typeof idle === "function") {
-      const id = idle(warm, { timeout: 4000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(warm, 2500);
-    return () => window.clearTimeout(id);
-  }, []);
+  const index = DEMO_IDS.indexOf(active);
+  const next = DEMO_IDS[index + 1];
 
   // `#demo-rails` (the app index, a shared link) opens that scene on the stage.
   useEffect(() => {
@@ -122,7 +100,7 @@ export function LandingStage() {
   };
 
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const last = STAGE_ORDER.length - 1;
+    const last = DEMO_IDS.length - 1;
     const target =
       event.key === "ArrowRight" || event.key === "ArrowDown"
         ? index === last ? 0 : index + 1
@@ -135,7 +113,7 @@ export function LandingStage() {
               : -1;
     if (target < 0) return;
     event.preventDefault();
-    select(STAGE_ORDER[target], true);
+    select(DEMO_IDS[target], true);
   };
 
   const restartButton = (className: string) => (
@@ -208,7 +186,7 @@ export function LandingStage() {
             aria-label={c.scenes}
             className="-mx-5 flex min-w-0 flex-1 snap-x snap-mandatory gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0 short:flex-none short:flex-col short:gap-0 short:overflow-visible short:border-l short:border-border [&::-webkit-scrollbar]:hidden"
           >
-            {STAGE_ORDER.map((id, position) => {
+            {DEMO_IDS.map((id, position) => {
               const Icon = ICONS[id];
               const selected = id === active;
               return (
@@ -270,7 +248,6 @@ export function LandingStage() {
           aria-labelledby={`demo-tab-${active}`}
           className="mt-3 motion-safe:animate-[stage-rise_700ms_cubic-bezier(0.22,1,0.36,1)_both] short:col-start-2 short:row-span-2 short:row-start-2 short:mt-0 short:[--stage-fit:clamp(380px,calc(100svh-17.75rem),600px)]"
         >
-          <DemoWorldProvider>
             <StageScale>
               <Suspense
                 fallback={
@@ -290,11 +267,10 @@ export function LandingStage() {
                     </div>
                   }
                 >
-                  <Scene />
+                  <StageScene id={active} />
                 </SceneBoundary>
               </Suspense>
             </StageScale>
-          </DemoWorldProvider>
 
           <div className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start short:mt-3 short:block">
             <div className="short:flex short:flex-col-reverse short:gap-1">

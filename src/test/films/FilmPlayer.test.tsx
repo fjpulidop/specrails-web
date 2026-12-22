@@ -100,4 +100,100 @@ describe("FilmPlayer", () => {
     fireEvent(document, new Event("visibilitychange"));
     expect(screen.getByRole("button", { name: ui.play })).toBeVisible();
   });
+
+  it("goes back and forth by key and by its bar, and starts over once it has ended", async () => {
+    const { container, frame, say } = await started();
+    const status = () => container.querySelector("[data-film]")!.getAttribute("data-status");
+    const again = async () => {
+      expect(status()).toBe("loading");
+      say("Specrails Desktop", "specrails-demo:ready");
+      say("Specrails Companion", "specrails-demo:ready");
+      await waitFor(() => expect(status()).toBe("playing"));
+    };
+    const time = () => Number(container.textContent!.match(/0:(\d\d) \/ 0:\d\d/)![1]);
+    const first = frame("Specrails Desktop").src;
+    fireEvent.keyDown(screen.getByRole("group"), { key: "ArrowRight" });
+    // A film is live: another moment is another showing of the apps.
+    expect(frame("Specrails Desktop").src).not.toBe(first);
+    await again();
+    expect(time()).toBeGreaterThanOrEqual(7);
+    fireEvent.keyDown(screen.getByRole("group"), { key: "ArrowLeft" });
+    await again();
+    expect(time()).toBeLessThan(3);
+    const bar = screen.getByRole("button", { name: ui.seek });
+    bar.getBoundingClientRect = () => ({ left: 100, width: 200 }) as DOMRect;
+    fireEvent.click(bar, { detail: 1, clientX: 200 });
+    await again();
+    expect(Math.abs(time() - LENGTH / 2)).toBeLessThan(1.5);
+    // The press of a key on the bar has no place in it.
+    fireEvent.click(bar, { detail: 0 });
+    expect(status()).toBe("playing");
+    await run(LENGTH * 1000);
+    expect(status()).toBe("ended");
+    fireEvent.click(screen.getByRole("button", { name: ui.play }));
+    await again();
+    expect(time()).toBeLessThan(3);
+  });
+
+  it("hands what each app says to the other, and only what comes from them", async () => {
+    const { frame } = await started();
+    const desktop = vi.spyOn(frame("Specrails Desktop").contentWindow!, "postMessage");
+    const phone = vi.spyOn(frame("Specrails Companion").contentWindow!, "postMessage");
+    const hello = { type: "specrails-demo:phone", frame: "{}" };
+    const from = (source: Window | null, data: unknown) => act(() => void window.dispatchEvent(new MessageEvent("message", { data, source })));
+    from(frame("Specrails Companion").contentWindow, hello);
+    expect(desktop).toHaveBeenCalledWith(hello, window.location.origin);
+    from(window, hello);
+    from(frame("Specrails Desktop").contentWindow, "not one of ours");
+    expect(phone).not.toHaveBeenCalled();
+    from(frame("Specrails Desktop").contentWindow, hello);
+    expect(phone).toHaveBeenCalledWith(hello, window.location.origin);
+  });
+
+  it("mutes, fills the screen, and leaves the browser's own shortcuts alone", async () => {
+    const { container } = await started();
+    const film = screen.getByRole("group");
+    const full = vi.fn(() => Promise.resolve());
+    film.requestFullscreen = full;
+    const mute = screen.getByRole("button", { name: ui.mute });
+    fireEvent.keyDown(film, { key: "m" });
+    expect(mute).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(mute);
+    expect(mute).toHaveAttribute("aria-pressed", "false");
+    fireEvent.keyDown(film, { key: "f" });
+    fireEvent.click(screen.getByRole("button", { name: ui.fullscreen }));
+    expect(full).toHaveBeenCalledTimes(2);
+    fireEvent.keyDown(film, { key: "f", metaKey: true });
+    fireEvent.keyDown(film, { key: "x" });
+    expect(full).toHaveBeenCalledTimes(2);
+    expect(container.querySelector("[data-film]")).toHaveAttribute("data-status", "playing");
+    // A button keeps its own space bar.
+    fireEvent.keyDown(mute, { key: " ", code: "Space" });
+    expect(container.querySelector("[data-film]")).toHaveAttribute("data-status", "playing");
+  });
+
+  it("offers the sound when the browser holds it back", async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValueOnce(new DOMException("", "NotAllowedError")).mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue(undefined);
+    film.music = { src: "/score.m4a" } as Film["music"];
+    try {
+      await started();
+      const offer = await screen.findByRole("button", { name: ui.soundOn });
+      await act(async () => fireEvent.click(offer));
+      expect(play).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole("button", { name: ui.soundOn })).toBeNull();
+    } finally {
+      delete film.music;
+    }
+  });
+
+  it("on a tall screen puts the line under the window", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(390);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(487);
+    const { container } = await started();
+    await run((TITLE_SECONDS + 0.5) * 1000);
+    const sheet = container.querySelector<HTMLElement>("[data-film] > div")!;
+    expect(sheet.style.width).toBe("1080px");
+    expect(sheet).toHaveTextContent("The only line");
+  });
 });

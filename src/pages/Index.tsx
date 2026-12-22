@@ -5,10 +5,10 @@ import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
 import LandingStage from "@/components/LandingStage";
 import MobileLanding from "@/components/MobileLanding";
-import { PHONE_SCENES } from "@/components/demos/scenes";
 import { usePhoneLayout } from "@/hooks/usePhoneLayout";
 import CompanionSection from "@/components/CompanionSection";
 import { DocumentationShowcase, ProductIndex } from "@/components/ProductLanding";
+import { PHONE_SCENES } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 
@@ -28,7 +28,7 @@ export default function Index() {
     const go = (behavior: ScrollBehavior) =>
       document.getElementById(hash.slice(1))?.scrollIntoView({ behavior });
     go(reduce ? "instant" : "smooth");
-    // Sections above the target (e.g. the lazy-loaded demos) can grow after the
+    // Sections above the target can grow after the
     // first paint; settle on the anchor again once the layout has caught up.
     const settle = window.setTimeout(() => go("instant"), 700);
     return () => window.clearTimeout(settle);

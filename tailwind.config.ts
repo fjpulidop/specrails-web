@@ -70,51 +70,24 @@ export default {
         "accent-warning": "hsl(var(--accent-warning))",
         "accent-danger": "hsl(var(--accent-danger))",
         "accent-info": "hsl(var(--accent-info))",
-        // ── Specrails Desktop replica (interactive demos) ──
+        // ── The window around Specrails Desktop ──
         app: {
           bg: "hsl(var(--app-bg))",
           chrome: "hsl(var(--app-chrome))",
-          sidebar: "hsl(var(--app-sidebar))",
           card: "hsl(var(--app-card))",
-          surface: "hsl(var(--app-surface))",
           fg: "hsl(var(--app-fg))",
           muted: "hsl(var(--app-muted))",
-          soft: "hsl(var(--app-soft))",
           line: "hsl(var(--app-line))",
           primary: "hsl(var(--app-primary))",
-          intent: "hsl(var(--app-intent))",
           success: "hsl(var(--app-success))",
-          info: "hsl(var(--app-info))",
-          warning: "hsl(var(--app-warning))",
-          danger: "hsl(var(--app-danger))",
-          review: "hsl(var(--app-review))",
-          violet: "hsl(var(--app-violet))",
-          chart: "hsl(var(--app-chart))",
-          highlight: "hsl(var(--app-highlight))",
-          segment: "hsl(var(--app-segment))",
-          claude: "hsl(var(--app-claude))",
-          high: "hsl(var(--app-high))",
-          // macOS window controls in the replica title bar
+          // macOS window controls in the title bar
           traffic: { red: "#ff5f57", yellow: "#febc2e", green: "#28c840" },
         },
-        // ── Specrails Companion replica (phone demo) ──
+        // ── The phone around Specrails Companion ──
         companion: {
           bg: "hsl(var(--companion-bg))",
-          surface: "hsl(var(--companion-surface))",
-          "surface-alt": "hsl(var(--companion-surface-alt))",
-          primary: "hsl(var(--companion-primary))",
-          "on-primary": "hsl(var(--companion-on-primary))",
-          "on-danger": "hsl(var(--companion-on-danger))",
-          "bg-deep": "hsl(var(--companion-bg-deep))",
-          mark: "hsl(var(--companion-mark))",
-          secondary: "hsl(var(--companion-secondary))",
-          success: "hsl(var(--companion-success))",
-          warning: "hsl(var(--companion-warning))",
-          danger: "hsl(var(--companion-danger))",
-          info: "hsl(var(--companion-info))",
           fg: "hsl(var(--companion-fg))",
           muted: "hsl(var(--companion-muted))",
-          border: "hsl(var(--companion-border))",
           bezel: "hsl(var(--companion-bezel))",
           "bezel-edge": "hsl(var(--companion-bezel-edge))",
           island: "hsl(var(--companion-island))",
@@ -146,15 +119,15 @@ export default {
         },
       },
       borderRadius: {
-        // Each step reads an override first: the app replicas set the Desktop
-        // client's own radius scale (6 / 6 / 10 / 14) on their window, so the
-        // same utilities give the app's corners inside a replica.
-        sm: "var(--replica-radius-sm, calc(var(--radius) - 4px))",
-        md: "var(--replica-radius-md, calc(var(--radius) - 2px))",
-        lg: "var(--replica-radius-lg, var(--radius))",
-        xl: "var(--replica-radius-xl, 0.75rem)",
-        "2xl": "var(--replica-radius-xl, 1rem)",
-        "3xl": "var(--replica-radius-xl, 1.5rem)",
+        // Each step reads an override first: the app window sets the Desktop
+        // client's own radius scale (6 / 6 / 10 / 14) on it, so the
+        // same utilities give the app's corners inside it.
+        sm: "var(--app-radius-sm, calc(var(--radius) - 4px))",
+        md: "var(--app-radius-md, calc(var(--radius) - 2px))",
+        lg: "var(--app-radius-lg, var(--radius))",
+        xl: "var(--app-radius-xl, 0.75rem)",
+        "2xl": "var(--app-radius-xl, 1rem)",
+        "3xl": "var(--app-radius-xl, 1.5rem)",
         card: "var(--radius-card)",
         frame: "var(--radius-frame)",
         pill: "9999px",
@@ -177,64 +150,15 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "section-nav-up": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-2px)" },
-        },
-        "section-nav-down": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(2px)" },
-        },
         // Landing stage: the app window comes up into place on load.
         "stage-rise": {
           "0%": { opacity: "0", transform: "translateY(18px) scale(0.985)" },
           "100%": { opacity: "1", transform: "none" },
         },
-        // Desktop `lamp-ring`: the soft 2s ring of a live status lamp.
-        "lamp-ring": {
-          "0%": { opacity: "0.5", transform: "scale(1)" },
-          "70%, 100%": { opacity: "0", transform: "scale(2.2)" },
-        },
-        // Desktop `rail-travel`: the pill fades in and travels the line (container-relative).
-        "rail-travel": {
-          "0%": { transform: "translateX(0)", opacity: "0" },
-          "12%": { opacity: "1" },
-          "100%": { transform: "translateX(calc(100cqw - 2rem))", opacity: "1" },
-        },
-        // Desktop `mark-travel` / `mark-arrive`: the arrow cut runs through the pill
-        // (viewBox units), leaves right, re-enters left and settles: no seam.
-        "mark-travel": {
-          "0%": { transform: "translateX(0)", animationTimingFunction: "cubic-bezier(0.6, 0, 1, 0.5)" },
-          "30%": { transform: "translateX(230px)", animationTimingFunction: "steps(1, end)" },
-          "30.01%": { transform: "translateX(-280px)", animationTimingFunction: "cubic-bezier(0, 0.5, 0.35, 1)" },
-          "62%": { transform: "translateX(0)" },
-          "100%": { transform: "translateX(0)" },
-        },
-        "mark-arrive": {
-          "0%": { transform: "translateX(-280px)" },
-          "100%": { transform: "translateX(0)" },
-        },
-        // Companion replica: a short "haptic" nudge when a notification lands.
-        "companion-buzz": {
-          "0%, 100%": { transform: "translateX(0)" },
-          "20%": { transform: "translateX(-2px) rotate(-0.3deg)" },
-          "40%": { transform: "translateX(2px) rotate(0.3deg)" },
-          "60%": { transform: "translateX(-1.5px)" },
-          "80%": { transform: "translateX(1px)" },
-        },
-        // Companion replica: the QR viewfinder's scan line.
-        "companion-scan": {
-          "0%": { top: "10%" },
-          "100%": { top: "86%" },
-        },
       },
       animation: {
-        "companion-buzz": "companion-buzz 0.42s ease-in-out",
-        "companion-scan": "companion-scan 1.6s ease-in-out infinite alternate",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "section-nav-up": "section-nav-up 1.5s ease-in-out infinite",
-        "section-nav-down": "section-nav-down 1.5s ease-in-out infinite",
       },
     },
   },
@@ -242,7 +166,7 @@ export default {
   plugins: [
     require("tailwindcss-animate"),
     // `short:` — a wide but low window (a laptop): the landing stage goes side
-    // by side so the app replica keeps a window's proportions above the fold.
+    // by side so the app window keeps a window's proportions above the fold.
     // A variant and not a `screens` entry: a raw screen turns off every `max-*`
     // variant. `:root` gives it the weight to win over `lg:` / `xl:`.
     plugin(({ addVariant }) => addVariant("short", "@media (min-width: 1024px) and (max-height: 999px) { :root & }")),

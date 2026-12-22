@@ -36,27 +36,27 @@ const featureGuides = [
   "getting-started-multiple-repositories",
   "missions-steering-and-receipts",
   "building-verification-review-and-delivery",
-  "insights-background-processes",
+  "insights-spend-and-limits",
   "missions-browser-and-capture",
   "missions-mission-windows",
   "insights-code-explorer",
   "integrations-mcp-server",
-  "getting-started-the-dashboard-tour",
+  "integrations-ai-providers",
 ];
 const stepIcons = [MessageSquare, FileText, Network, CheckCheck];
 
-/** The replica scene that shows each workflow step and each feature, if any. */
-const stepScenes: DemoId[] = ["intent", "intent", "loops", "rails"];
+/** The scene that shows each workflow step and each feature, if any. */
+const stepScenes: DemoId[] = ["intent", "intent", "rails", "rails"];
 const featureScenes: (DemoId | null)[] = [
   "projects",
   "intent",
   "rails",
-  "observability",
+  "analytics",
   null,
   null,
   null,
   "mcp",
-  "providers",
+  null,
 ];
 
 /** Jumps to the live stage with that scene open. */
@@ -75,7 +75,7 @@ function SeeItLive({ scene, label }: { scene: DemoId; label: string }) {
 /**
  * The app in one index: the path of a piece of work as a rail of four stops,
  * next to everything that surrounds the agent. Rows are not a brochure: each
- * one opens the matching scene of the live replica, or its guide.
+ * one opens the matching scene of the app, or its guide.
  */
 export function ProductIndex({ scenes }: { scenes?: readonly DemoId[] }) {
   const { languageId } = useI18n();
@@ -135,7 +135,7 @@ export function ProductIndex({ scenes }: { scenes?: readonly DemoId[] }) {
             {c.features.map((feature, index) => {
               const Icon = featureIcons[index];
               const mapped = featureScenes[index];
-              // A phone shows only some of the scenes.
+              // A phone has only some of the scenes.
               const scene = mapped && (!scenes || scenes.includes(mapped)) ? mapped : null;
               return (
                 <li

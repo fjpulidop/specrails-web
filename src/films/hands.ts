@@ -36,6 +36,8 @@ interface DemoHandle {
   reveal?: (target: Target) => void;
   /** Companion: writes in the field that has the focus. */
   write?: (text: string) => void;
+  /** Companion: closes every screen and sheet over the first one. */
+  start?: () => void;
 }
 
 export type StageWindow = Window & typeof globalThis & { specrailsDemo?: DemoHandle };

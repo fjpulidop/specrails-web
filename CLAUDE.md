@@ -27,11 +27,11 @@ src/
 ├── content/
 │   ├── guide/         # Product guide: 8 languages, same file names (see its README.md)
 │   └── for-agents/    # Agent runbook copied from Desktop's docs/agents
-├── hooks/             # useReleaseManifest, useSeo, useTheme, useScrollAnimation, ...
+├── hooks/             # useReleaseManifest, useSeo, useTheme, usePhoneLayout, ...
 ├── lib/               # Per-language copy, i18n, docs registry and generated guide index
 └── test/              # Vitest suites
-scripts/               # Guide/agent-doc generators, audit gate, recordings
-public/                # Static assets, product recordings, llms.txt, for-agents/
+scripts/               # Guide/agent-doc generators, audit gate, demo builds (demos.mjs), Companion pictures
+public/                # Static assets, pictures of Companion per language, llms.txt, for-agents/
 docs/                  # Contributor notes (release verification)
 openspec/              # Specs and change history
 ```
@@ -80,6 +80,7 @@ Layer-specific conventions are in `.claude/rules/` (loaded conditionally per lay
 - Colors come from the theme's CSS custom properties, in both light and dark themes
 - shadcn/ui components must be used where applicable — no custom reimplementations
 - `/companion-app/` is published by specrails-companion, not by this repo: never commit a copy of the app, and keep the `companion-app/**` exclude in `release.yml`
+- The demos and the Learn films run the real apps: `desktop-demo/` and `companion-demo/` are downloaded at the versions pinned in `demos.json`, never committed and never redrawn here
 - No backend — this is a static SPA, do not add server-side code
 - CI enforces 80% coverage — include Vitest tests for new behavior
 - Guide changes must be followed by `npm run docs:sync`; commit the generated files with the articles. UI labels in the guide must match Desktop's locale strings for each language

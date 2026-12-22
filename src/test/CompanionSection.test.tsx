@@ -1,200 +1,145 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanionSection } from "@/components/CompanionSection";
+import { MOMENT_WALKS } from "@/components/demos/phone-walk";
 import { COMPANION_COPY } from "@/lib/companion-copy";
-import { COMPANION_APP_COPY, COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
+import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
+import { companionScreen, MOMENT_SCREENS, MORE_SCREENS } from "@/lib/companion-screens";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 
-function renderSection(standalone = false) {
-  return render(
+vi.mock("@/components/demos/phone-walk", async (original) => ({
+  ...(await original<typeof import("@/components/demos/phone-walk")>()),
+  walk: vi.fn(async () => true),
+}));
+const { walk } = await import("@/components/demos/phone-walk");
+
+/** Tells the section that it is about to be seen. */
+let comeNear: () => void;
+
+beforeEach(() => {
+  vi.mocked(walk).mockClear();
+  comeNear = () => undefined;
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(seen: IntersectionObserverCallback) {
+        comeNear = () => act(() => seen([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver));
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const renderSection = (standalone = false) =>
+  render(
     <MemoryRouter>
       <I18nProvider>
         <CompanionSection standalone={standalone} />
       </I18nProvider>
     </MemoryRouter>,
   );
-}
 
-function hrefs(): (string | null)[] {
-  return screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-}
-
-describe("Companion demo copy", () => {
-  it("covers all 8 languages with complete strings", () => {
-    expect(LANGUAGE_IDS).toHaveLength(8);
-    for (const id of LANGUAGE_IDS) {
-      const copy = COMPANION_DEMO_COPY[id];
-      expect(copy, id).toBeDefined();
-      const values = [
-        copy.tryIt,
-        copy.auto,
-        copy.manual,
-        copy.replay,
-        copy.phoneLabel,
-        copy.desktopLabel,
-        copy.fromPhone,
-      ];
-      for (const value of values) expect(value.trim().length, id).toBeGreaterThan(0);
-    }
-  });
-
-  it("is actually translated outside English", () => {
-    for (const id of LANGUAGE_IDS.filter((language) => language !== "en")) {
-      expect(COMPANION_DEMO_COPY[id].tryIt, id).not.toBe(COMPANION_DEMO_COPY.en.tryIt);
-      expect(COMPANION_DEMO_COPY[id].replay, id).not.toBe(COMPANION_DEMO_COPY.en.replay);
-      expect(COMPANION_DEMO_COPY[id].fromPhone, id).not.toBe(COMPANION_DEMO_COPY.en.fromPhone);
-    }
-  });
-});
+const hrefs = () => screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+const frame = (app: "Desktop" | "Companion") => screen.getByTitle(new RegExp(`^Specrails ${app}`)) as HTMLIFrameElement;
+const say = (data: unknown, from: HTMLIFrameElement) => act(() => void window.dispatchEvent(new MessageEvent("message", { data, source: from.contentWindow })));
+const texts = (value: unknown): string[] => (typeof value === "string" ? [value] : Object.values(value as object).flatMap(texts));
 
 describe("Companion copy", () => {
   it("covers all 8 languages with complete, translated strings", () => {
+    const english = texts(COMPANION_COPY.en);
     for (const id of LANGUAGE_IDS) {
-      const copy = COMPANION_COPY[id];
-      expect(copy, id).toBeDefined();
-      expect(copy.moments, id).toHaveLength(4);
-      expect(copy.more, id).toHaveLength(3);
-      expect(copy.how, id).toHaveLength(4);
-      expect(copy.tries, id).toHaveLength(4);
-      const values = [
-        copy.hero,
-        copy.discover,
-        copy.caption,
-        copy.screensTitle,
-        copy.screensNote,
-        copy.moreTitle,
-        copy.tablet,
-        copy.howTitle,
-        copy.demoTitle,
-        ...copy.tries,
-        ...[...copy.moments, ...copy.more].flatMap((m) => [m.title, m.body, m.alt]),
-        ...copy.how.flatMap((h) => [h.title, h.body]),
-        PRODUCT_COPY[id].companionTitle,
-        PRODUCT_COPY[id].companionBody,
-        PRODUCT_COPY[id].companionNote,
-      ];
-      for (const value of values) expect(value.trim().length, id).toBeGreaterThan(0);
-      if (id !== "en") {
-        expect(copy.moments[0].title, id).not.toBe(COMPANION_COPY.en.moments[0].title);
-        expect(copy.how[1].body, id).not.toBe(COMPANION_COPY.en.how[1].body);
-        expect(copy.tries[0], id).not.toBe(COMPANION_COPY.en.tries[0]);
-        expect(PRODUCT_COPY[id].companionTitle, id).not.toBe(PRODUCT_COPY.en.companionTitle);
-      }
+      const copy = texts(COMPANION_COPY[id]);
+      expect(copy).toHaveLength(english.length);
+      for (const value of [...copy, ...texts(COMPANION_DEMO_COPY[id])]) expect(value.trim(), id).not.toBe("");
+      if (id !== "en") expect(copy.filter((value) => english.includes(value) && value.length > 12), id).toEqual([]);
     }
+  });
+
+  it("has a walk and a line for each moment", () => {
+    expect(MOMENT_WALKS).toHaveLength(COMPANION_COPY.en.moments.length);
+    expect(COMPANION_COPY.en.tries).toHaveLength(COMPANION_COPY.en.moments.length);
   });
 
   it("stays honest about how Companion works", () => {
     const note = PRODUCT_COPY.en.companionNote;
-    expect(note).toMatch(/encrypted/i);
-    expect(note).toMatch(/no cloud workspace/i);
-    expect(note).toMatch(/local/i);
-    expect(note).toMatch(/latest/i);
+    for (const word of [/encrypted/i, /no cloud workspace/i, /local/i, /latest/i]) expect(note).toMatch(word);
   });
 });
 
 describe("CompanionSection", () => {
-  it("keeps the anchor, heading, copy and CTAs of the Companion showcase", () => {
+  it("keeps the anchor, heading, copy and links", () => {
     const { container } = renderSection();
     expect(container.querySelector("section#companion")).not.toBeNull();
-    expect(
-      screen.getByRole("heading", { level: 2, name: PRODUCT_COPY.en.companionTitle }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(PRODUCT_COPY.en.companionBody)).toBeInTheDocument();
-    expect(screen.getByText(PRODUCT_COPY.en.companionNote)).toBeInTheDocument();
-    expect(screen.getByText(COMPANION_COPY.en.caption)).toBeInTheDocument();
-
-    const links = hrefs();
-    expect(links).toContain("/companion-app/");
-    expect(links).toContain("/docs/integrations-mobile-companion");
-    expect(links).toContain("/companion");
-    expect(screen.getByText(PRODUCT_COPY.en.companionCta)).toBeInTheDocument();
-    expect(screen.getByText(COMPANION_COPY.en.discover)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: PRODUCT_COPY.en.companionTitle })).toBeInTheDocument();
+    for (const text of [PRODUCT_COPY.en.companionBody, PRODUCT_COPY.en.companionNote, COMPANION_COPY.en.caption, COMPANION_COPY.en.discover]) expect(screen.getByText(text)).toBeInTheDocument();
+    for (const link of ["/companion-app/", "/docs/integrations-mobile-companion", "/companion"]) expect(hrefs()).toContain(link);
+    // The still screens and how it works live on /companion only.
+    expect(screen.queryByText(COMPANION_COPY.en.screensTitle)).toBeNull();
+    expect(screen.queryByText(COMPANION_COPY.en.howTitle)).toBeNull();
   });
 
-  it("embeds the playable phone replica", () => {
+  it("shows the two apps themselves, and hands each one's frames to the other", () => {
     renderSection();
-    expect(
-      screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.phoneLabel }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: COMPANION_DEMO_COPY.en.replay })).toBeInTheDocument();
+    // Two whole apps are not loaded for somebody who never scrolls this far.
+    expect(screen.queryByTitle(/^Specrails/)).toBeNull();
+    comeNear();
+    const [desktop, phone] = [frame("Desktop"), frame("Companion")];
+    expect(new URL(desktop.src).searchParams.get("scene")).toBe("companion");
+    expect(new URL(phone.src).pathname).toBe("/companion-demo/index.html");
+    const [toDesktop, toPhone] = [vi.spyOn(desktop.contentWindow!, "postMessage"), vi.spyOn(phone.contentWindow!, "postMessage")];
+    const hello = { type: "specrails-demo:phone", frame: '{"type":"hello"}' };
+    say(hello, phone);
+    expect(toDesktop).toHaveBeenCalledWith(hello, window.location.origin);
+    expect(toPhone).not.toHaveBeenCalled();
+    say(hello, desktop);
+    expect(toPhone).toHaveBeenCalledWith(hello, window.location.origin);
   });
 
-  it("turns the four moments into triggers instead of a strip of screenshots", () => {
+  it("a moment walks the phone there once both apps are ready", async () => {
     renderSection();
-    const copy = COMPANION_COPY.en;
-    const triggers = within(screen.getByRole("group", { name: copy.demoTitle }));
-    copy.moments.forEach((moment, index) => {
-      const trigger = triggers.getByRole("button", { name: new RegExp(moment.title) });
-      expect(trigger).toHaveTextContent(copy.tries[index]);
-      expect(trigger).toHaveAttribute("aria-pressed", "false");
-    });
-    expect(screen.queryByRole("img", { name: copy.moments[0].alt })).toBeNull();
-    expect(screen.queryByText(copy.screensTitle)).toBeNull();
-    // The extra screens and how-it-works live on /companion only.
-    expect(screen.queryByText(copy.howTitle)).toBeNull();
-    expect(screen.queryByText(copy.more[0].title)).toBeNull();
+    const moments = within(screen.getByRole("group", { name: COMPANION_COPY.en.demoTitle }));
+    const chain = moments.getByRole("button", { name: new RegExp(COMPANION_COPY.en.moments[2].title) });
+    expect(chain).toHaveTextContent(COMPANION_COPY.en.tries[2]);
+    expect(chain).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(chain);
+    expect(chain).toHaveAttribute("aria-pressed", "true");
+    expect(chain).toHaveAttribute("aria-busy", "true");
+    expect(walk).not.toHaveBeenCalled();
+    say({ type: "specrails-demo:ready" }, frame("Companion"));
+    expect(walk).not.toHaveBeenCalled();
+    await act(async () => say({ type: "specrails-demo:ready" }, frame("Desktop")));
+    expect(walk).toHaveBeenCalledWith(frame("Companion").contentWindow, MOMENT_WALKS[2], expect.anything());
+    expect(chain).toHaveAttribute("aria-busy", "false");
   });
 
-  it("pairs the phone with a Desktop window that mirrors it", () => {
+  it("another moment stops the walk to the one before", async () => {
     renderSection();
-    const desktop = within(screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.desktopLabel }));
-    expect(desktop.getByText("Ready for review")).toBeInTheDocument();
-    expect(desktop.getByText("Waiting for your answer")).toBeInTheDocument();
-    expect(desktop.getByText("Failed")).toBeInTheDocument();
-    expect(desktop.queryByText(COMPANION_DEMO_COPY.en.fromPhone)).toBeNull();
+    comeNear();
+    say({ type: "specrails-demo:ready" }, frame("Companion"));
+    say({ type: "specrails-demo:ready" }, frame("Desktop"));
+    const [first, second] = COMPANION_COPY.en.moments.map(({ title }) => screen.getByRole("button", { name: new RegExp(title) }));
+    await act(async () => fireEvent.click(first));
+    await act(async () => fireEvent.click(second));
+    const [before, after] = vi.mocked(walk).mock.calls.map(([, , { signal }]) => signal);
+    expect(before.aborted).toBe(true);
+    expect(after.aborted).toBe(false);
   });
 
-  it("a trigger opens its moment on the phone, and deciding there changes Desktop", () => {
-    renderSection();
-    const t = COMPANION_APP_COPY.en;
-    const phone = within(screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.phoneLabel }));
-    const desktop = within(screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.desktopLabel }));
-    const trigger = screen.getByRole("button", { name: new RegExp(COMPANION_COPY.en.moments[0].title) });
-
-    fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute("aria-pressed", "true");
-    expect(phone.getByText(t.whatChanged)).toBeInTheDocument();
-
-    fireEvent.click(phone.getByRole("button", { name: t.createPr }));
-    fireEvent.click(within(phone.getByRole("dialog", { name: t.confirmPrTitle })).getByRole("button", { name: t.confirmYes }));
-
-    expect(desktop.queryByText("Ready for review")).toBeNull();
-    expect(desktop.getByText("Draft PR")).toBeInTheDocument();
-    expect(desktop.getByText("#41")).toBeInTheDocument();
-    expect(desktop.getByText("Publish")).toBeInTheDocument();
-    expect(desktop.getByText(COMPANION_DEMO_COPY.en.fromPhone)).toBeInTheDocument();
-  });
-
-  it("keeps the real screens on the standalone page, under the pair", () => {
-    renderSection(true);
-    expect(screen.getByRole("group", { name: COMPANION_DEMO_COPY.en.desktopLabel })).toBeInTheDocument();
-    expect(screen.getByText(COMPANION_COPY.en.screensTitle)).toBeInTheDocument();
-    for (const moment of COMPANION_COPY.en.moments) {
-      expect(screen.getByAltText(moment.alt).getAttribute("src")).toMatch(/^\/companion\/screen-[a-z]+\.webp\?v=/);
-    }
-  });
-
-  it("renders as the page heading when standalone", () => {
-    renderSection(true);
-    expect(
-      screen.getByRole("heading", { level: 1, name: PRODUCT_COPY.en.companionTitle }),
-    ).toBeInTheDocument();
-    expect(hrefs()).not.toContain("/companion");
-    expect(hrefs()).toContain("/companion-app/");
-  });
-
-  it("follows the selected language", () => {
+  it("adds the app's screens to its own page, in the visitor's language", () => {
     window.localStorage.setItem("specrails-web:language", "es");
-    renderSection();
-    expect(
-      screen.getByRole("heading", { level: 2, name: PRODUCT_COPY.es.companionTitle }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: new RegExp(COMPANION_COPY.es.moments[0].title) })).toHaveTextContent(
-      COMPANION_COPY.es.tries[0],
-    );
-    expect(screen.getByRole("button", { name: COMPANION_DEMO_COPY.es.replay })).toBeInTheDocument();
-    expect(screen.getByText(PRODUCT_COPY.es.companionCta)).toBeInTheDocument();
+    renderSection(true);
+    expect(screen.getByRole("heading", { level: 1, name: PRODUCT_COPY.es.companionTitle })).toBeInTheDocument();
+    expect(hrefs()).not.toContain("/companion");
+    expect(screen.getByText(COMPANION_COPY.es.howTitle)).toBeInTheDocument();
+    COMPANION_COPY.es.moments.forEach(({ alt }, index) => expect(screen.getByAltText(alt)).toHaveAttribute("src", companionScreen("es", MOMENT_SCREENS[index])));
+    COMPANION_COPY.es.more.forEach(({ alt }, index) => expect(screen.getByAltText(alt)).toHaveAttribute("src", companionScreen("es", MORE_SCREENS[index])));
   });
 });
