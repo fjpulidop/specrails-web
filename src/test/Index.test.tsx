@@ -34,11 +34,11 @@ describe("Index page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Start with a mission.",
     );
-    /* Live replicas of the app replace the old screen recordings. */
+    /* The app, live, replaces the old screen recordings. */
     expect(screen.getAllByRole("tab").length).toBeGreaterThanOrEqual(3);
     /* The page opens on the app itself: the first scene is a mission in Intent. */
     expect(screen.getByRole("tab", { name: /intent/i })).toHaveAttribute("aria-selected", "true");
-    expect(await screen.findByRole("textbox", { name: "Message to the agent" })).toBeInTheDocument();
+    expect(await screen.findByTitle(/^Specrails Desktop/)).toBeInTheDocument();
     expect(document.querySelector("video")).toBeNull();
     expect(document.querySelector("#main-content")).toBeInTheDocument();
   });

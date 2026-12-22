@@ -19,7 +19,7 @@
 
 ## About Specrails
 
-Specrails is one app: [Specrails Desktop](https://github.com/fjpulidop/specrails-desktop). You start a mission with the AI coding CLI you already use (Claude Code, Codex CLI, Gemini CLI or Kimi Code) or a local OpenAI-compatible engine, turn it into a spec, run it through implementation loops and review the result, across one or several repositories. [Companion](https://specrails.dev/companion) lets you follow and steer missions from your phone.
+Specrails is one app: [Specrails Desktop](https://github.com/fjpulidop/specrails-desktop). You start a mission with the AI coding CLI you already use (Claude Code, Codex CLI, Gemini CLI or Kimi Code) or a local OpenAI-compatible engine, agree with the agent on what it is (an Intent), save it as a Spec and have it built, live with you or alone on a rail, up to a verified pull request across one or several repositories. [Companion](https://specrails.dev/companion) lets you follow and steer missions from your phone.
 
 Desktop includes its engine, [Specrails Core](https://github.com/fjpulidop/specrails-core) (the `specrails-core` package). Desktop uses Core to prepare each project's workflow and to run implementations, and applies Core updates itself. Core is not a separate product: nobody installs, runs or updates it by hand, and this site never presents it that way — no Core product page, no CLI reference and no `npx specrails-core` instructions. The guide explains it in [Core is built into Desktop](https://specrails.dev/docs/getting-started#core-is-built-into-desktop).
 
@@ -72,6 +72,16 @@ npm run dev
 | `npm run docs:check` | Verify generated guide and agent files are current |
 | `npm run test:docs-sync` | Test the guide and agent-doc generators |
 
+### The demos
+
+The landing, the Companion section and the Learn films run Specrails Desktop and Companion themselves, in demo mode. Each app publishes its demo build with its GitHub release; `demos.json` pins the version and checksum of each one, and the build downloads them to `public/desktop-demo/` and `public/companion-demo/`.
+
+```sh
+npm run demos                                     # Download the pinned demo builds
+node scripts/demos.mjs pin desktop v4.1.0         # Pin another release (or: pin companion v1.2.0)
+node scripts/companion-screens.mjs [address]      # Retake the still pictures of Companion, with the site running
+```
+
 ### End-to-End Tests
 
 ```sh
@@ -84,9 +94,9 @@ npx playwright test
 
 ```
 src/
-├── App.tsx                 # Routes: /, /download, /companion, /learn, /privacy, /docs, /replica; /core redirects to the guide
+├── App.tsx                 # Routes: /, /download, /companion, /learn, /privacy, /docs; /core redirects to the guide
 ├── pages/                  # Index (landing), DownloadPage, CompanionPage, PrivacyPage, docs pages, NotFound
-├── components/             # Landing (LandingStage, MobileLanding, app replicas in demos/), Navbar, FooterSection, docs UI
+├── components/             # Landing (LandingStage, MobileLanding, the framed demos in demos/), Navbar, FooterSection, docs UI
 │   └── ui/                 # shadcn/ui primitives
 ├── content/
 │   ├── guide/<language>/   # Product guide articles (see src/content/guide/README.md)
@@ -100,7 +110,7 @@ openspec/                   # OpenSpec specs and change history for this site
 
 ## Features
 
-- **Landing you can touch** — An interactive replica of Specrails Desktop; on phones, Companion first
+- **Landing you can touch** — Specrails Desktop and Companion themselves, in demo mode with sample data; on phones, Companion first
 - **Light and dark** — Follows the visitor's system; the navigation's sun / moon button saves a choice
 - **Download page** — Installers and checksums read from Desktop's latest GitHub Release, with a link to all releases
 - **Product guide** — 47 articles in eight languages (English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese), with search and a generated sitemap
@@ -110,11 +120,11 @@ openspec/                   # OpenSpec specs and change history for this site
 
 ## Contributing
 
-Contributions are welcome! Whether it's fixing a typo, improving the guide or polishing a page — feel free to open a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and the DCO sign-off.
+Contributions are welcome! Whether it's fixing a typo, improving the guide or polishing a page — feel free to open a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and conventions.
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feat/your-feature`)
-3. Commit your changes with a sign-off (`git commit -s -m 'feat: add your feature'`)
+3. Commit your changes (`git commit -m 'feat: add your feature'`)
 4. Push to the branch (`git push origin feat/your-feature`)
 5. Open a Pull Request
 

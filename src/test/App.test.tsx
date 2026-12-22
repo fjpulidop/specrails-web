@@ -42,18 +42,24 @@ describe("App", () => {
     expect(screen.getByTestId("page-index")).toBeInTheDocument();
   });
 
-  it("sends legacy /core links to the guide section on Desktop's built-in engine", async () => {
+  it("sends legacy /core links to the start of the guide", async () => {
     window.history.replaceState(null, "", "/core");
     render(<App />);
     expect(await screen.findByTestId("page-docs-layout")).toBeInTheDocument();
     expect(window.location.pathname).toBe("/docs/getting-started");
-    expect(window.location.hash).toBe("#core-is-built-into-desktop");
   });
 
-  it("sends the removed Batch Implement guide route to the rails guide", async () => {
+  it("sends a guide page that no longer exists to the page that replaced it", async () => {
     window.history.replaceState(null, "", "/docs/pipeline-batch-implement-and-multi-feature");
     render(<App />);
     expect(await screen.findByTestId("page-docs-layout")).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/docs/pipeline-rails-and-jobs");
+    expect(window.location.pathname).toBe("/docs/building-live-or-alone");
+  });
+
+  it("sends a removed guide page nothing replaced to the guide index", async () => {
+    window.history.replaceState(null, "", "/docs/integrations-mobile-app-testing");
+    render(<App />);
+    expect(await screen.findByTestId("page-docs-layout")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/docs");
   });
 });

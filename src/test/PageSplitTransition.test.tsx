@@ -234,6 +234,6 @@ describe("splitsOnTheWayTo", () => {
   });
   it("stays out of the way while reading the documentation", () => {
     expect(splitsOnTheWayTo(url("/docs/getting-started"), at("/docs"))).toBe(false);
-    expect(splitsOnTheWayTo(url("/docs/pipeline-rails-and-jobs"), at("/docs/getting-started"))).toBe(false);
+    expect(splitsOnTheWayTo(url("/docs/building-live-or-alone"), at("/docs/getting-started"))).toBe(false);
   });
 });

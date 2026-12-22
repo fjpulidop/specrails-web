@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-const RECORDINGS = ["specrails-mission-control-real", "specrails-board-real", "specrails-loop-builder-real"].map(file => ({ file }));
 
 const read = (file) => readFileSync(resolve("public", file));
 describe("Published product assets", () => {
@@ -27,14 +26,17 @@ describe("Published product assets", () => {
       }
     }
   });
-  it("includes both formats and a poster for every current recording", () => {
-    const manifest = JSON.parse(read("product/recordings.json").toString());
-    assert.equal(manifest.sampleData, true);
-    assert.equal(manifest.theme, "specrails");
-    assert.match(manifest.desktopCommit, /^[a-f0-9]{40}$/);
-    for (const clip of RECORDINGS) {
-      assert.ok(manifest.recordings.find((item) => item.file === clip.file));
-      for (const extension of ["mp4", "webm", "png"]) assert.ok(read(`product/${clip.file}.${extension}`).length > 10_000);
+  it("has every still screen of Companion in every language of the site", () => {
+    const source = readFileSync(resolve("src/lib/companion-screens.ts"), "utf8");
+    const names = [...source.matchAll(/_SCREENS = \[(.*?)\]/g)].flatMap(([, list]) => JSON.parse(`[${list}]`));
+    assert.equal(names.length, 7);
+    const languages = JSON.parse(readFileSync(resolve("src/lib/i18n.tsx"), "utf8").match(/LANGUAGE_IDS = (\[.*?\])/)[1]);
+    for (const language of languages) {
+      for (const name of ["home", "home-light", ...names]) {
+        const picture = read(`companion/${language}/${name}.webp`);
+        assert.equal(picture.subarray(8, 12).toString(), "WEBP", `${language}/${name}`);
+        assert.ok(picture.length > 5_000, `${language}/${name} is empty`);
+      }
     }
   });
 });

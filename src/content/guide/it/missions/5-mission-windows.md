@@ -1,4 +1,4 @@
-<!-- guide-revision: mission-first-v1 -->
+<!-- guide-revision: intent-spec-v2 -->
 
 # Tenere una missione nella propria finestra
 

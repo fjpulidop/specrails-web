@@ -1,39 +1,23 @@
 import { ArrowRight, ArrowUpRight, LockKeyhole, Monitor, QrCode, ShieldCheck, Tablet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { CompanionPair } from "@/components/demos/companion/CompanionPair";
+import { CompanionPair } from "@/components/demos/CompanionPair";
 import { SpecrailsLogo } from "@/components/SpecrailsLogo";
 import { COMPANION_COPY, type CompanionMoment } from "@/lib/companion-copy";
-import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
+import { companionScreen, MOMENT_SCREENS, MORE_SCREENS, type CompanionScreen } from "@/lib/companion-screens";
 import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
-import { cn } from "@/lib/utils";
 
-/** Bump when the screenshots under public/companion/ are regenerated. */
-export const COMPANION_SCREENS_VERSION = "20261208";
-
-/** Real app screens (demo data), in the order of `COMPANION_COPY.moments`. */
-const momentScreens = ["delivery", "inbox", "mission", "recover"] as const;
-/** In the order of `COMPANION_COPY.more`. */
-const moreScreens = ["rails", "search", "analytics"] as const;
 /** In the order of `COMPANION_COPY.how`. */
 const howIcons = [QrCode, LockKeyhole, ShieldCheck, Monitor];
 
-function screenSrc(name: string) {
-  return `/companion/screen-${name}.webp?v=${COMPANION_SCREENS_VERSION}`;
-}
-
-/** A real Companion screenshot in a quiet device frame (1206×2622 sources). */
-function PhoneShot({ name, alt, className }: { name: string; alt: string; className?: string }) {
+/** A Companion screen as it is, in a quiet device frame. */
+function PhoneShot({ screen, alt }: { screen: CompanionScreen; alt: string }) {
+  const { languageId } = useI18n();
   return (
-    <div
-      className={cn(
-        "rounded-[1.9rem] border border-border bg-surface-2 p-1.5 shadow-xl",
-        className,
-      )}
-    >
+    <div className="rounded-[1.9rem] border border-border bg-surface-2 p-1.5 shadow-xl">
       <img
-        src={screenSrc(name)}
+        src={companionScreen(languageId, screen)}
         alt={alt}
         width={603}
         height={1311}
@@ -45,10 +29,10 @@ function PhoneShot({ name, alt, className }: { name: string; alt: string; classN
   );
 }
 
-function Moment({ moment, screen }: { moment: CompanionMoment; screen: string }) {
+function Moment({ moment, screen }: { moment: CompanionMoment; screen: CompanionScreen }) {
   return (
     <li className="flex w-[68vw] max-w-[17rem] shrink-0 snap-start flex-col sm:w-auto sm:max-w-none">
-      <PhoneShot name={screen} alt={moment.alt} />
+      <PhoneShot screen={screen} alt={moment.alt} />
       <h4 className="mt-5 text-pretty font-medium">{moment.title}</h4>
       <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{moment.body}</p>
     </li>
@@ -56,16 +40,15 @@ function Moment({ moment, screen }: { moment: CompanionMoment; screen: string })
 }
 
 /**
- * Specrails Companion: the pitch next to a playable pair, the phone app and
- * the Specrails Desktop window it drives, with four triggers for the four
- * moments worth trying. Standalone (`/companion`) it adds the real app's
+ * Specrails Companion: the pitch next to the two apps themselves, the phone and
+ * the Specrails Desktop it drives, with four buttons for the four moments worth
+ * trying. Standalone (`/companion`) it adds the real app's
  * screens, the rest of the app and how pairing and the connection work.
  */
 export function CompanionSection({ standalone = false }: { standalone?: boolean }) {
   const { languageId } = useI18n();
   const c = PRODUCT_COPY[languageId];
   const companion = COMPANION_COPY[languageId];
-  const demo = COMPANION_DEMO_COPY[languageId];
   const Heading = standalone ? "h1" : "h2";
 
   return (
@@ -78,7 +61,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
           : "relative mx-auto max-w-6xl scroll-mt-12 py-20 sm:py-24 short:scroll-mt-6 short:py-20"
       }
     >
-      {/* Phone width: the pitch, then the replica (the hero), then the links. From lg: pitch and links beside it. */}
+      {/* Phone width: the pitch, then the app, then the links. From lg: pitch and links beside it. */}
       <div className="grid gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,39rem)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,43.5rem)] xl:gap-x-14">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <p className="mb-6 flex items-center short:mb-4 gap-2.5 text-sm font-medium text-foreground">
@@ -97,20 +80,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
           <p className="mt-4 max-w-xl text-pretty text-base font-medium text-foreground">{companion.caption}</p>
         </div>
 
-        <CompanionPair
-          className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
-          labels={{
-            phone: demo.phoneLabel,
-            desktop: demo.desktopLabel,
-            fromPhone: demo.fromPhone,
-            auto: demo.auto,
-            manual: demo.manual,
-            replay: demo.replay,
-            hint: demo.tryIt,
-            tryTitle: companion.demoTitle,
-          }}
-          tries={companion.moments.map((moment, index) => ({ title: moment.title, line: companion.tries[index] }))}
-        />
+        <CompanionPair className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start" />
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-8 short:mt-6">
           <div className="flex flex-wrap gap-3">
@@ -155,7 +125,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
               className="-mx-5 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
             >
               {companion.moments.map((moment, index) => (
-                <Moment key={momentScreens[index]} moment={moment} screen={momentScreens[index]} />
+                <Moment key={MOMENT_SCREENS[index]} moment={moment} screen={MOMENT_SCREENS[index]} />
               ))}
             </ul>
           </div>
@@ -164,7 +134,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
             <h3 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{companion.moreTitle}</h3>
             <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:max-w-4xl">
               {companion.more.map((moment, index) => (
-                <Moment key={moreScreens[index]} moment={moment} screen={moreScreens[index]} />
+                <Moment key={MORE_SCREENS[index]} moment={moment} screen={MORE_SCREENS[index]} />
               ))}
             </ul>
             <p className="mt-10 flex max-w-2xl items-start gap-3 text-pretty text-sm leading-relaxed text-muted-foreground">

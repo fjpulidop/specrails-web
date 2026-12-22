@@ -19,10 +19,11 @@
     "test:coverage": "vitest run --coverage --maxWorkers=2",
     "docs:sync": "node scripts/sync-guide.mjs",
     "docs:check": "node scripts/sync-guide.mjs --check",
-    "test:docs-sync": "node --test scripts/sync-guide.test.mjs scripts/audit-gate.test.mjs",
+    "test:docs-sync": "node --test scripts/sync-guide.test.mjs scripts/audit-gate.test.mjs scripts/demos.test.mjs",
     "test:companion-signal": "node --test scripts/companion-signal.test.mjs",
     "audit:gate": "node scripts/audit-gate.mjs",
-    "prebuild": "npm run docs:check && npm run test:product-assets",
+    "demos": "node scripts/demos.mjs",
+    "prebuild": "npm run docs:check && npm run test:product-assets && node scripts/demos.mjs",
     "prebuild:dev": "npm run docs:check",
     "check:types": "tsc -p tsconfig.app.json --noEmit",
     "test:product-assets": "node --test scripts/product-assets.test.mjs"
@@ -99,14 +100,14 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
-    "jsdom": "^20.0.3",
+    "jsdom": "^29.1.1",
     "lovable-tagger": "^1.1.13",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.57.1",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vitest": "^4.1.11"
   }
 }

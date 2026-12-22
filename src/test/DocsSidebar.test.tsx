@@ -29,13 +29,13 @@ describe("DocsSidebar", () => {
   });
 
   it("marks the active doc entry as active (border style)", () => {
-    renderSidebar("/docs/agents-meet-the-agents");
-    const agentsLink = screen.getByRole("link", { name: /understand the agent roles/i });
-    expect(agentsLink.className).toMatch(/border-brand-cyan/);
+    renderSidebar("/docs/building-chains");
+    const chainsLink = screen.getByRole("link", { name: /^chains$/i });
+    expect(chainsLink.className).toMatch(/border-brand-cyan/);
   });
 
   it("non-active entries do not have active border style", () => {
-    renderSidebar("/docs/agents-meet-the-agents");
+    renderSidebar("/docs/building-chains");
     const links = screen.getAllByRole("link");
     const inactive = links.filter(
       (l) => !l.className.includes("border-brand-cyan")

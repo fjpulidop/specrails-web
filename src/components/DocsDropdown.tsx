@@ -4,7 +4,7 @@ import { getDocBySlug } from '@/lib/docs-registry';
 import { getDocsCopy } from '@/lib/docs-copy';
 import { useI18n } from '@/lib/i18n';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-const journeys = ['getting-started', 'missions-first-mission', 'missions-review-and-delivery', 'integrations-mobile-companion'];
+const journeys = ['getting-started', 'missions-first-mission', 'building-verification-review-and-delivery', 'integrations-mobile-companion'];
 export function DocsDropdown() {
   const {languageId, content} = useI18n(); const copy = getDocsCopy(languageId);
   return <DropdownMenu>
