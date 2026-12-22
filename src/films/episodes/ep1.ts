@@ -9,7 +9,7 @@ export const film: Film = {
   episode: 1,
   scene: "projects",
   from: "2026-12-17T09:40",
-  music: { src: "/videos/score-1.m4a", seconds: 121.68 },
+  music: { src: "/scores/score-1.m4a", seconds: 121.68 },
   beats: [
     { say: "idea", acts: [{ do: "point", at: { css: "article" } }] },
     { say: "plan", acts: [{ do: "look", at: test("workspace-plan-repository"), zoom: 1.25 }, { do: "mark", at: { text: "shop-web", in: { css: "[data-testid=workspace-plan-card]" } } }] },

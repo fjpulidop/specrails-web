@@ -9,7 +9,7 @@ export const film: Film = {
   episode: 9,
   scene: "plugins",
   from: "2026-12-17T09:10",
-  music: { src: "/videos/score-9.m4a", seconds: 160.87 },
+  music: { src: "/scores/score-9.m4a", seconds: 160.87 },
   beats: [
     { say: "plugins", acts: [{ do: "press", at: { key: "integrations:plugins.page.title", in: { css: "nav" } } }, { do: "wait", seconds: 1 }] },
     { say: "two", acts: [{ do: "mark", at: { key: "integrations:plugins.groups.global.title", nth: 1 }, shape: "line" }, { do: "wait", seconds: 0.5 }, { do: "mark", at: { key: "integrations:plugins.groups.project.title", nth: -1 }, shape: "line" }] },

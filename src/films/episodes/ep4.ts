@@ -9,7 +9,7 @@ export const film: Film = {
   episode: 4,
   scene: "deliver",
   from: "2026-12-17T11:20",
-  music: { src: "/videos/score-4.m4a", seconds: 155.57 },
+  music: { src: "/scores/score-4.m4a", seconds: 155.57 },
   beats: [
     { say: "ready", acts: [{ do: "look", at: test("spec-deliver"), zoom: 1.3 }, { do: "mark", at: test("spec-deliver") }] },
     { say: "proof", acts: [{ do: "look", at: test("spec-criteria"), zoom: 1.35 }] },

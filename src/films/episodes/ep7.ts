@@ -9,7 +9,7 @@ export const film: Film = {
   episode: 7,
   scene: "rails",
   from: "2026-12-17T16:10",
-  music: { src: "/videos/score-7.m4a", seconds: 138.03 },
+  music: { src: "/scores/score-7.m4a", seconds: 138.03 },
   beats: [
     { say: "stopped", acts: [{ do: "look", at: rail(48), zoom: 1.3 }, { do: "mark", at: rail(48) }] },
     { say: "inbox", acts: [{ do: "look", at: "all" }, { do: "press", at: test("inbox-button") }, { do: "wait", seconds: 1 }] },
