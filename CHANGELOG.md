@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.24.3](https://github.com/fjpulidop/specrails-web/compare/v1.24.2...v1.24.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **ci:** retry the upload by its cause, and step aside when someone was faster ([e17c424](https://github.com/fjpulidop/specrails-web/commit/e17c424fa336fc7c2e27902b03acab02ae8c1528))
+* **ci:** the upload is retried by its cause, and steps aside when someone was faster ([3c41d6c](https://github.com/fjpulidop/specrails-web/commit/3c41d6cf55f62ef954bcc6809b7b6e8517316998))
+
 ## [1.24.2](https://github.com/fjpulidop/specrails-web/compare/v1.24.1...v1.24.2) (2026-12-22)
 
 
