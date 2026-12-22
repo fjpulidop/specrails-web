@@ -41,3 +41,9 @@ Vitest 4's source mapping exposes branches omitted by the older report; the
 80% thresholds remain unchanged. Behavioral regressions cover invalid release
 metadata, shared-request cancellation, platform fallback, video visibility,
 autoplay rejection and reduced-motion behavior. No coverage exclusions were added.
+
+## When the upload fails
+
+The host sometimes does not answer GitHub's machines (`Timeout (control socket)`). Nothing is published then, and the *Deploy retry* workflow uploads again from another machine, up to three times. Any other failure is left for a person.
+
+The upload ends by checking the published site: the front page, the pages by their address, the Companion app, and the pairing mailbox (`/companion-signal.php`), which installed builds call to pair and reconnect.

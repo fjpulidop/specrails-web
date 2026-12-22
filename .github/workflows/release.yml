@@ -176,4 +176,19 @@ jobs:
             exit 1
           fi
           echo "Companion app present"
+          # Installed builds pair and reconnect through this address: an empty room answers 204.
+          MAILBOX=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 --retry 3 "$SITE_URL/companion-signal.php?room=smoke-test-0001&slot=offer")
+          if [ "$MAILBOX" != 204 ]; then
+            echo "::error::Smoke test failed — the pairing mailbox answered HTTP $MAILBOX: phones cannot pair or reconnect"
+            exit 1
+          fi
+          echo "Pairing mailbox answers"
+          for page in companion learn download docs; do
+            STATUS=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 15 --retry 3 "$SITE_URL/$page")
+            if [ "$STATUS" -ne 200 ]; then
+              echo "::error::Smoke test failed — $SITE_URL/$page returned HTTP $STATUS"
+              exit 1
+            fi
+          done
+          echo "Pages open by their address"
           echo "Smoke test passed."

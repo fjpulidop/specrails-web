@@ -1,0 +1,39 @@
+name: Deploy retry
+
+# The host sometimes does not answer GitHub's machines ("Timeout (control socket)"), and nothing is
+# published. Another machine usually gets through, so this runs the upload again, at most three times
+# per release. Only the upload: a failed test, rehearsal or smoke test stays red for a person to look at.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Upload again when only the upload failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          failed=$(gh api "$RUN/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "failure") | .name as $job | .steps[] | select(.conclusion == "failure") | "\($job): \(.name)"] | join("; ")')
+          echo "Failed: $failed"
+          if [ "$failed" != "deploy: Deploy to Hostinger via FTP" ]; then
+            echo "Not only the upload: left for a person."
+            exit 0
+          fi
+          sleep 45
+          gh api -X POST "$RUN/rerun-failed-jobs"
