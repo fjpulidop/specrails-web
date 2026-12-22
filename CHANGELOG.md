@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.24.1](https://github.com/fjpulidop/specrails-web/compare/v1.24.0...v1.24.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* Companion's page and /videos open when their address is typed ([bd9cd69](https://github.com/fjpulidop/specrails-web/commit/bd9cd695f50c8174630c500687f658a5c9179b1e))
+* Companion's page and /videos open when their address is typed ([056f769](https://github.com/fjpulidop/specrails-web/commit/056f769b9a14db9d49bcab10f9fa117c63ab4b7a))
+
 ## [1.24.0](https://github.com/fjpulidop/specrails-web/compare/v1.23.0...v1.24.0) (2026-12-22)
 
 
