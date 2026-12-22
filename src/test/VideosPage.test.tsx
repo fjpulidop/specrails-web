@@ -2,12 +2,32 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import VideosPage from "@/pages/VideosPage";
+import { EPISODES } from "@/films/episodes";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { FEATURED_EPISODE, VIDEOS, VIDEOS_COPY } from "@/lib/videos-copy";
 
+/* The film itself is tested in `films/`: here it is what the page puts on and hears from. */
+const player = vi.hoisted(() => ({ ended: undefined as (() => void) | undefined, mounts: 0 }));
+vi.mock("@/films/FilmPlayer", async () => {
+  const { useEffect } = await import("react");
+  return {
+    FilmPlayer: ({ film, onEnded }: { film: { id: string }; onEnded: () => void }) => {
+      player.ended = onEnded;
+      useEffect(() => void player.mounts++, []);
+      return <div data-testid="film">{film.id}</div>;
+    },
+  };
+});
+
 const en = VIDEOS_COPY.en;
-const AVAILABLE = VIDEOS.filter((v) => v.src);
-const LATEST = AVAILABLE[AVAILABLE.length - 1];
+const LATEST = VIDEOS[VIDEOS.length - 1];
+const film = () => screen.queryByTestId("film")?.textContent ?? null;
+/* The script of an episode is code that loads when it is asked for. */
+const load = () => act(async () => void (await vi.dynamicImportSettled()));
+const playEpisode = async (id: keyof typeof en.videos) => {
+  fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos[id].title}` }));
+  await load();
+};
 
 afterEach(async () => {
   vi.useRealTimers();
@@ -17,27 +37,17 @@ afterEach(async () => {
   });
 });
 
-function renderPage() {
+function renderPage(address = "/learn") {
   return render(
     <I18nProvider>
-      <MemoryRouter initialEntries={["/learn"]}>
+      <MemoryRouter initialEntries={[address]}>
         <VideosPage />
       </MemoryRouter>
     </I18nProvider>,
   );
 }
 
-/* What an embedded player posts to the page when its episode ends. */
-function postEnded(episode: number) {
-  act(() => {
-    window.dispatchEvent(
-      new MessageEvent("message", {
-        data: { type: "specrails:video-ended", episode },
-        origin: window.location.origin,
-      }),
-    );
-  });
-}
+const end = () => act(() => player.ended?.());
 
 /* Advance the autoplay countdown one second at a time so each re-render schedules the next tick. */
 function tick(seconds: number) {
@@ -51,173 +61,121 @@ function tick(seconds: number) {
 describe("VideosPage", () => {
   it("lists the episodes in series order, numbered from 0 without gaps", () => {
     expect(VIDEOS.map((v) => v.episode)).toEqual(VIDEOS.map((_, i) => i));
-    /* Adding a project is the first lesson after the overview. */
-    expect(VIDEOS[1].id).toBe("ep1");
-    expect(en.videos[VIDEOS[1].id].title).toBe("Add a project");
+    expect(VIDEOS.map((v) => v.id)).toEqual(Object.keys(EPISODES));
   });
 
   it("features Ep. 0 (the overview) without loading the player until asked", () => {
-    const { container } = renderPage();
+    renderPage();
     expect(FEATURED_EPISODE).toBe(0);
     expect(screen.getByRole("heading", { level: 1, name: en.title })).toBeVisible();
-    expect(container.querySelector("iframe")).toBeNull();
+    expect(film()).toBeNull();
+    expect(screen.getByRole("heading", { level: 2, name: en.videos.ep0.title })).toBeVisible();
+    for (const entry of VIDEOS) expect(screen.getAllByRole("heading", { name: en.videos[entry.id].title }).length).toBeGreaterThan(0);
+  });
+
+  it("opens on the episode the address names", () => {
+    renderPage("/learn?ep=5");
+    expect(screen.getByRole("heading", { level: 2, name: en.videos.ep5.title })).toBeVisible();
+    cleanup();
+    renderPage("/learn?ep=77");
     expect(screen.getByRole("heading", { level: 2, name: en.videos.ep0.title })).toBeVisible();
   });
 
-  it("loads the episode player in the site language when played, and closes it", () => {
-    const { container } = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep1.title}` }));
-    const iframe = container.querySelector("iframe");
-    expect(iframe).not.toBeNull();
-    expect(iframe).toHaveAttribute("src", "/videos/specrails-ep1.html?lang=en&embed=1");
-    expect(iframe).toHaveAttribute("allowfullscreen");
+  it("plays the episode asked for, and closes it", async () => {
+    renderPage();
+    await playEpisode("ep1");
+    expect(film()).toBe("ep1");
+    expect(screen.getByRole("heading", { level: 2, name: en.videos.ep1.title })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: en.close }));
-    expect(container.querySelector("iframe")).toBeNull();
+    expect(film()).toBeNull();
   });
 
-  it("plays another available episode when its card is clicked", () => {
-    const { container } = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep0.title}` }));
-    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep0.html?lang=en&embed=1");
-    expect(screen.getByRole("heading", { level: 2, name: en.videos.ep0.title })).toBeVisible();
-  });
-
-  it("puts the embedded player into fullscreen instead of linking to the standalone page", () => {
+  it("puts the player into fullscreen", async () => {
     const request = vi.fn(() => Promise.resolve());
     Object.defineProperty(HTMLElement.prototype, "requestFullscreen", { configurable: true, writable: true, value: request });
-    const { container } = renderPage();
-    expect(container.querySelector('a[href^="/videos/"]')).toBeNull();
+    renderPage();
     fireEvent.click(screen.getByRole("button", { name: en.fullscreen }));
-    const iframe = container.querySelector("iframe");
-    expect(iframe).toHaveAttribute("src", "/videos/specrails-ep0.html?lang=en&embed=1");
+    await load();
+    expect(film()).toBe("ep0");
     expect(request).toHaveBeenCalledTimes(1);
     delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
   });
 
-  it("offers the next episode when one ends and starts it after the countdown", () => {
+  it("offers the next episode when one ends and starts it after the countdown", async () => {
+    renderPage();
+    await playEpisode("ep0");
     vi.useFakeTimers();
-    const { container } = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep0.title}` }));
-    postEnded(0);
+    end();
     const overlay = screen.getByRole("region", { name: en.upNext });
-    expect(overlay).toBeVisible();
     expect(within(overlay).getByText(en.videos.ep1.title)).toBeVisible();
-    const watchNext = within(overlay).getByRole("button", { name: en.watchNext });
-    expect(watchNext).toHaveFocus();
+    expect(within(overlay).getByRole("button", { name: en.watchNext })).toHaveFocus();
     expect(within(overlay).getByRole("button", { name: en.replay })).toBeVisible();
     tick(5);
-    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep1.html?lang=en&embed=1");
+    vi.useRealTimers();
+    await load();
+    expect(film()).toBe("ep1");
     expect(screen.queryByRole("region", { name: en.upNext })).toBeNull();
   });
 
-  it("cancels the autoplay countdown", () => {
+  it("does not go on by itself once the viewer cancels or touches what it offers", async () => {
+    renderPage();
+    await playEpisode("ep0");
     vi.useFakeTimers();
-    const { container } = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep0.title}` }));
-    postEnded(0);
+    end();
     fireEvent.click(screen.getByRole("button", { name: en.cancel }));
     tick(6);
-    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep0.html?lang=en&embed=1");
-    expect(screen.getByRole("region", { name: en.upNext })).toBeVisible();
+    expect(film()).toBe("ep0");
+    end();
+    fireEvent.keyDown(screen.getByRole("region", { name: en.upNext }), { key: "Tab" });
+    tick(6);
+    expect(film()).toBe("ep0");
+    end();
+    fireEvent.pointerDown(screen.getByRole("region", { name: en.upNext }));
+    tick(6);
+    expect(film()).toBe("ep0");
   });
 
-  it("chains every episode to the next one", () => {
+  it("offers a replay and the episode list after the last episode, without autoplay", async () => {
+    renderPage();
+    await playEpisode(LATEST.id);
     vi.useFakeTimers();
-    const { container } = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep0.title}` }));
-    for (const entry of AVAILABLE.slice(1)) {
-      postEnded(entry.episode - 1);
-      tick(5);
-      expect(container.querySelector("iframe")).toHaveAttribute("src", `${entry.src}?lang=en&embed=1`);
-    }
-  });
-
-  it("offers a replay and the episode list after the last episode, without autoplay", () => {
-    vi.useFakeTimers();
-    const { container } = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep9.title}` }));
-    postEnded(LATEST.episode);
+    end();
     const overlay = screen.getByRole("region", { name: en.upNext });
     expect(within(overlay).queryByRole("button", { name: en.watchNext })).toBeNull();
     expect(within(overlay).getByRole("button", { name: en.replay })).toHaveFocus();
     expect(within(overlay).getByRole("link", { name: en.allEpisodes })).toHaveAttribute("href", "#episodes");
     tick(6);
-    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep9.html?lang=en&embed=1");
+    expect(film()).toBe(LATEST.id);
   });
 
-  it("ignores ended messages from other origins", () => {
+  it("links to the previous and next episodes", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep9.title}` }));
-    act(() => {
-      window.dispatchEvent(
-        new MessageEvent("message", { data: { type: "specrails:video-ended", episode: LATEST.episode }, origin: "https://example.com" }),
-      );
-    });
-    expect(screen.queryByRole("region", { name: en.upNext })).toBeNull();
-  });
-
-  it("links to the previous and next available episodes", () => {
-    const { container } = renderPage();
     /* The featured overview has no previous episode; on to Ep. 1, then back. */
     expect(screen.queryByRole("button", { name: new RegExp(`^${en.prevEpisode}:`) })).toBeNull();
-    const next = screen.getByRole("button", { name: `${en.nextEpisode}: ${en.videos.ep1.title}` });
-    fireEvent.click(next);
-    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep1.html?lang=en&embed=1");
+    fireEvent.click(screen.getByRole("button", { name: `${en.nextEpisode}: ${en.videos.ep1.title}` }));
+    await load();
+    expect(film()).toBe("ep1");
     expect(screen.getByRole("button", { name: `${en.prevEpisode}: ${en.videos.ep0.title}` })).toBeVisible();
     expect(screen.getByRole("button", { name: `${en.nextEpisode}: ${en.videos.ep2.title}` })).toBeVisible();
   });
 
-  it("lists every episode and marks only the unavailable ones as coming soon", () => {
+  it("replays the episode that just ended from its beginning", async () => {
     renderPage();
-    for (const entry of VIDEOS) {
-      expect(screen.getAllByRole("heading", { name: en.videos[entry.id].title }).length).toBeGreaterThan(0);
-    }
-    expect(screen.queryAllByText(en.comingSoon)).toHaveLength(VIDEOS.filter((v) => !v.src).length);
-  });
-
-  it("replays the episode that just ended", () => {
-    vi.useFakeTimers();
-    const { container } = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep0.title}` }));
-    const first = container.querySelector("iframe");
-    postEnded(0);
+    await playEpisode("ep0");
+    const before = player.mounts;
+    end();
     fireEvent.click(screen.getByRole("button", { name: en.replay }));
     expect(screen.queryByRole("region", { name: en.upNext })).toBeNull();
-    const again = container.querySelector("iframe");
-    expect(again).toHaveAttribute("src", "/videos/specrails-ep0.html?lang=en&embed=1");
-    expect(again).not.toBe(first);
-  });
-
-  it("stops the countdown when the viewer interacts with the overlay", () => {
-    vi.useFakeTimers();
-    const { container } = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep0.title}` }));
-    postEnded(0);
-    fireEvent.keyDown(screen.getByRole("region", { name: en.upNext }), { key: "Tab" });
-    tick(6);
-    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep0.html?lang=en&embed=1");
-    postEnded(0);
-    fireEvent.pointerDown(screen.getByRole("region", { name: en.upNext }));
-    tick(6);
-    expect(container.querySelector("iframe")).toHaveAttribute("src", "/videos/specrails-ep0.html?lang=en&embed=1");
-  });
-
-  it("ignores an ended message from a different episode", () => {
-    renderPage();
-    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep0.title}` }));
-    postEnded(4);
-    expect(screen.queryByRole("region", { name: en.upNext })).toBeNull();
+    expect(film()).toBe("ep0");
+    expect(player.mounts).toBe(before + 1);
   });
 
   it("has complete copy for every site language", () => {
     for (const id of LANGUAGE_IDS) {
       const c = VIDEOS_COPY[id];
-      expect(c.nav.length).toBeGreaterThan(0);
-      for (const key of ["fullscreen", "upNext", "watchNext", "replay", "cancel", "allEpisodes", "prevEpisode", "nextEpisode", "moreEpisodes"] as const) {
-        expect(c[key].length).toBeGreaterThan(0);
-      }
+      expect(Object.keys(c)).toEqual(Object.keys(en));
+      for (const value of Object.values(c)) if (typeof value === "string") expect(value.length).toBeGreaterThan(0);
       expect(c.startsIn).toContain("{n}");
-      for (const entry of VIDEOS) expect(c.videos[entry.id].title.length).toBeGreaterThan(0);
     }
   });
 });

@@ -1,21 +1,23 @@
-<!-- guide-revision: mission-first-v1 -->
+<!-- guide-revision: intent-spec-v2 -->
 
 # Das Projekt-Terminal verwenden {#integrated-terminal}
 
 Das integrierte Terminal gibt dir eine eigene Shell neben deinen Missionen und deinem Board.
 
-## Öffnen
+## Es öffnen
 
-Drücke **Cmd+J** (**Ctrl+J** unter Windows und Linux) oder nutze den Schalter am rechten Ende der Statusleiste. Du kannst bis zu zehn Sitzungen pro Projekt behalten, jede in einem eigenen Tab, den du umbenennen kannst. Sie starten im Projektordner mit deinem Shell-Profil und laufen weiter, wenn du das Panel ausblendest, Tabs oder das Projekt wechselst; nur das Schließen einer Sitzung beendet sie. Der Zustand des Panels wird pro Projekt gemerkt, und **Cmd+F** durchsucht den Scrollback.
+Außerhalb einer Mission drückst du **Cmd+J** (**Ctrl+J** unter Windows und Linux) oder nutzt den Schalter am rechten Ende der Statusleiste. Du kannst bis zu zehn Sitzungen pro Projekt behalten, jede in einem eigenen Tab, den du umbenennen kannst. Sie starten im Projektordner mit deinem Shell-Profil und laufen weiter, wenn du das Panel ausblendest, den Tab oder das Projekt wechselst; nur das Schließen einer Sitzung beendet sie. Der Zustand des Panels wird pro Projekt gemerkt, und **Cmd+F** durchsucht den Verlauf.
 
-## Das Verzeichnis bestätigen
+Innerhalb einer Mission ist das Terminal ein Tab der Mission, kein unteres Panel, und die Statusleiste hat keinen Schalter dafür. Nutze die Terminal-Schaltfläche in der Titelleiste der Mission oder **Cmd+J** (**Ctrl+J**), um zwischen Terminal und Gespräch zu wechseln. **+** öffnet ein weiteres, ein Doppelklick auf den Tab benennt es um, und das Schließen beendet seine Sitzung. Solange die Mission eine Spec baut, starten neue Terminals im Checkout dieser Spec, sonst im Projektordner. Die Tabs einer Mission werden nach dem Beenden der App nicht wiederhergestellt. Die Schaltfläche **▶** an einem Befehl in einer Antwort führt ihn direkt dort aus und zeigt seine Ausgabe in einem Kasten darunter, wo du ihn anhalten oder in einem Terminal-Tab öffnen kannst.
 
-Prüfe das gewählte Projekt, das Repository und das aktuelle Verzeichnis, bevor du einen Befehl ausführst. In einem Projekt mit mehreren Repositorys können ähnliche relative Pfade auf verschiedenen Code zeigen. Ein Terminal-Tab folgt nicht automatisch einem Lieferungs-Worktree oder einem anderen Repository, das du anderswo ausgewählt hast.
+## Das Verzeichnis prüfen
 
-Nutze die dokumentierten Entwicklungs- und Verifikationsbefehle des Projekts. Lass lang laufende Dienste sichtbar und beende den Prozess, den du gestartet hast, wenn du ihn nicht mehr brauchst.
+Prüfe das ausgewählte Projekt, das Repository und das aktuelle Verzeichnis, bevor du einen Befehl ausführst. In einem Projekt mit mehreren Repositorys können ähnliche relative Pfade auf unterschiedlichen Code zeigen. Ein außerhalb einer Mission geöffnetes Terminal folgt nicht der Arbeitskopie einer Spec: Um dir anzusehen, was ein Agent gerade baut, wechsle mit `cd` in diese Arbeitskopie.
 
-## Dienste beobachten, die ein Agent gestartet hat
+Nutze die dokumentierten Entwicklungs- und Prüfbefehle des Projekts. Halte lang laufende Dienste sichtbar und stoppe den Prozess, den du gestartet hast, wenn du ihn nicht mehr brauchst.
 
-Für einen Server, der über die Hintergrundwerkzeuge der Mission gestartet wurde, öffne [Prozesse](4-background-processes.md). Diese Ansicht behält begrenzte Logs und die Prozessidentität, auch wenn der Live-Chip verschwunden ist.
+## Dienste von Agenten beobachten
 
-Terminalausgaben und Prozess-Logs können Anwendungsdaten oder Geheimnisse enthalten. Prüfe sie, bevor du sie kopierst oder an einen anderen Dienst anhängst.
+Für einen Server, den ein Agent gestartet hat, öffne [Prozesse](4-background-processes.md). Diese Ansicht behält begrenzte Logs und die Identität des Prozesses, auch nachdem der Live-Chip verschwunden ist.
+
+Terminalausgaben und Prozesslogs können Anwendungsdaten oder Geheimnisse enthalten. Sieh sie dir an, bevor du sie kopierst oder an einen anderen Dienst anhängst.

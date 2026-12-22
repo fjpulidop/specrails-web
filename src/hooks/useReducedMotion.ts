@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * Tracks `prefers-reduced-motion: reduce`, live. Mirrors HeroMesh's check so
- * JS-driven motion (autoplay, scripted showcase loops, scrollIntoView) can opt
+ * Tracks `prefers-reduced-motion: reduce`, live, so JS-driven motion can opt
  * out in sync with the global CSS reduced-motion contract in index.css.
  */
 export function useReducedMotion(): boolean {

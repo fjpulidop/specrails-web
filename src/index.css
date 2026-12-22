@@ -14,7 +14,9 @@
  */
 
 @layer base {
-  :root {
+  /* A film is always in graphite, whatever the site's theme. */
+  :root,
+  [data-film] {
     /* ── Surface ladder (dark) — cards step UP from the page ───────────── */
     --surface-0: 0 0% 10%;       /* #1a1a1a  page background (graphite) */
     --surface-1: 0 0% 12%;       /* #1f1f1f  section bands          */
@@ -22,53 +24,24 @@
     --surface-3: 0 0% 18%;       /* hover / active elevated surface */
     --rail:      0 0% 50%;       /* neutral graphic rails           */
 
-    /* ── Specrails Desktop replica (interactive demos) ─────────────────────
-     * Mirrors specrails-desktop client `[data-theme="graphite"]` tokens, the
-     * app's default theme: the demos are framed replicas of its window. */
+    /* ── The window around Specrails Desktop, and the terminal beside it ───
+     * Desktop's own `[data-theme="graphite"]` tokens: the app inside the
+     * window brings its colours, the frame has to match them. */
     --app-bg:        0 0% 10%;
     --app-chrome:    0 0% 8%;      /* title bar = background-deep */
-    --app-sidebar:   0 0% 8%;
     --app-card:      0 0% 13%;
-    --app-surface:   0 0% 15%;
     --app-fg:        0 0% 93%;
     --app-muted:     0 0% 64%;
-    --app-soft:      0 0% 82%;
     --app-line:      0 0% 100%;
     --app-primary:   0 0% 93%;     /* graphite: active and selected states are white */
-    --app-intent:    168 50% 56%;
     --app-success:   145 52% 56%;
-    --app-info:      205 80% 66%;
-    --app-warning:   36 85% 62%;
-    --app-danger:    0 72% 68%;
-    --app-review:    295 50% 74%;
-    --app-violet:    268 52% 72%;    /* rail pill end, brand violet */
-    --app-chart:     187 72% 52%;    /* graphite `chart[0]` (themes.ts): first Recharts series and first category/project colour. Charts only, never chrome */
-    --app-highlight: 48 85% 64%;
-    --app-segment:   0 0% 17%;       /* selected segment / hovered row */
-    --app-claude:    15 63% 60%;
-    --app-high:      10 78% 60%;
 
-    /* ── Specrails Companion replica (phone demo) ──────────────────────────
-     * Mirrors specrails-companion `lib/core/theme.dart` AppPalette (dark =
-     * graphite, like the desktop app).
-     * The replica's own Light toggle swaps them via
-     * `[data-companion-theme="light"]` below; the site theme never does. */
+    /* ── The phone around Specrails Companion ─────────────────────────────
+     * Companion's `AppPalette`, for the status bar and what covers the app
+     * while it loads. The phone sets its theme (`data-companion-theme`). */
     --companion-bg:          0 0% 10%;     /* #1a1a1a background     */
-    --companion-surface:     0 0% 13%;     /* #212121 surface        */
-    --companion-surface-alt: 0 0% 16%;     /* #292929 surfaceAlt     */
-    --companion-primary:     0 0% 93%;     /* #ededed primary (white) */
-    --companion-on-primary:  0 0% 10%;
-    --companion-on-danger:   0 0% 10%;
-    --companion-bg-deep:     0 0% 8%;      /* side menu / deep surface */
-    --companion-mark:        0 0% 100%;    /* brand mark: pure white  */
-    --companion-secondary:   0 0% 70%;     /* #b3b3b3 secondary      */
-    --companion-success:     145 52% 56%;  /* success                */
-    --companion-warning:     36 85% 62%;   /* warning                */
-    --companion-danger:      0 72% 68%;    /* danger                 */
-    --companion-info:        205 80% 66%;  /* info / running (app: #63B4EE) */
     --companion-fg:          0 0% 93%;     /* #ededed textPrimary    */
     --companion-muted:       0 0% 64%;     /* #a3a3a3 textMuted      */
-    --companion-border:      0 0% 18%;     /* #2e2e2e border         */
     --companion-bezel:       0 0% 9%;      /* device frame            */
     --companion-bezel-edge:  0 0% 26%;     /* device frame highlight  */
     --companion-island:      0 0% 0%;      /* dynamic island          */
@@ -97,7 +70,6 @@
     --secondary-foreground: 0 0% 8%;
     --accent:             0 0% 93%;
     --accent-foreground:  0 0% 8%;
-    --accent-cyan:        0 0% 93%;
 
     /* Monochrome: the old cyan→violet sweeps resolve to white → grey. */
     --gradient-primary: linear-gradient(120deg, hsl(0 0% 95%) 0%, hsl(0 0% 82%) 100%);
@@ -133,9 +105,6 @@
     --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
     --reveal-distance: 12px;
     --reveal-duration: 700ms;
-
-    --glass-bg: 0 0% 13% / 0.5;
-    --glass-border: 0 0% 40% / 0.22;
 
     /* ── DEPRECATED aliases → new tokens (keep ~1 release) ─────────────── */
     --dracula-bg:      0 0% 10%;
@@ -174,29 +143,15 @@
     --surface-3: 0 0% 91%;       /* hover / active          */
     --rail:      0 0% 55%;
 
-    /* Specrails Desktop replica: graphite-light */
+    /* Specrails Desktop: graphite-light */
     --app-bg:        0 0% 99%;
     --app-chrome:    0 0% 96%;
-    --app-sidebar:   0 0% 96%;
     --app-card:      0 0% 100%;
-    --app-surface:   0 0% 95%;
     --app-fg:        0 0% 11%;
     --app-muted:     0 0% 38%;
-    --app-soft:      0 0% 24%;
     --app-line:      0 0% 0%;
     --app-primary:   0 0% 11%;
-    --app-intent:    170 70% 26%;
     --app-success:   148 70% 28%;
-    --app-info:      208 72% 38%;
-    --app-warning:   32 92% 32%;
-    --app-danger:    0 68% 45%;
-    --app-review:    295 42% 42%;
-    --app-violet:    268 45% 50%;
-    --app-chart:     190 78% 32%;
-    --app-highlight: 43 92% 28%;
-    --app-segment:   0 0% 91%;
-    --app-claude:    15 58% 45%;
-    --app-high:      10 72% 44%;
 
     --background:        0 0% 99%;
     --background-darker: 0 0% 96%;
@@ -219,7 +174,6 @@
     --secondary-foreground: 0 0% 99%;
     --accent:               0 0% 11%;
     --accent-foreground:    0 0% 99%;
-    --accent-cyan:          0 0% 11%;
 
     --gradient-primary: linear-gradient(120deg, hsl(0 0% 9%) 0%, hsl(0 0% 22%) 100%);
     --gradient-primary-hover: linear-gradient(120deg, hsl(0 0% 0%) 0%, hsl(0 0% 16%) 100%);
@@ -241,9 +195,6 @@
     --glow-brand:    0 24px 60px -24px hsl(0 0% 0% / 0.22);
     --glow-violet:   0 24px 60px -24px hsl(0 0% 0% / 0.18);
     --glow-elevated: 0 8px 24px -14px hsl(0 0% 0% / 0.2);
-
-    --glass-bg: 0 0% 100% / 0.6;
-    --glass-border: 0 0% 0% / 0.1;
 
     --dracula-bg:      0 0% 99%;
     --dracula-darker:  0 0% 97%;
@@ -268,25 +219,11 @@
     --sidebar-ring: 0 0% 45%;
   }
 
-  /* Companion replica, Light appearance (AppPalette light). Scoped to the
-   * replica's screen so the site theme and the device frame are unaffected. */
+  /* The phone in the light theme. Scoped to it: the device frame does not change. */
   [data-companion-theme="light"] {
     --companion-bg:          0 0% 99%;     /* #FCFCFC */
-    --companion-surface:     0 0% 100%;    /* #FFFFFF */
-    --companion-surface-alt: 0 0% 95%;     /* #F2F2F2 */
-    --companion-primary:     0 0% 11%;     /* #1C1C1C (monochrome) */
-    --companion-on-primary:  0 0% 100%;
-    --companion-on-danger:   0 0% 100%;
-    --companion-bg-deep:     0 0% 96%;     /* #F5F5F5 */
-    --companion-mark:        0 0% 7%;
-    --companion-secondary:   0 0% 34%;     /* #575757 */
-    --companion-success:     148 70% 28%;  /* #157944 */
-    --companion-warning:     32 92% 32%;   /* #9D5707 */
-    --companion-danger:      0 68% 45%;    /* #C12525 */
-    --companion-info:        208 72% 38%;  /* #1B66A7 */
     --companion-fg:          0 0% 11%;     /* #1C1C1C */
     --companion-muted:       0 0% 38%;     /* #616161 */
-    --companion-border:      0 0% 87%;     /* #DEDEDE */
   }
 }
 
@@ -340,51 +277,20 @@
 }
 
 @layer components {
-  /* A replica of the Desktop app keeps the app's radius scale (its
+  /* What is drawn beside the Desktop app keeps the app's radius scale (its
      --radius-control / --radius-card / --radius-panel), not the site's. */
-  .app-replica {
-    --replica-radius-sm: 6px;
-    --replica-radius-md: 6px;
-    --replica-radius-lg: 10px;
-    --replica-radius-xl: 14px;
+  .app-window {
+    --app-radius-sm: 6px;
+    --app-radius-md: 6px;
+    --app-radius-lg: 10px;
+    --app-radius-xl: 14px;
   }
 
   .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }
-
-  /* One section-heading source of truth (replaces 10× copy-pasted text-4xl) */
-  .section-heading {
-    @apply text-3xl md:text-4xl font-semibold tracking-[-0.02em] leading-[1.15];
-  }
   .eyebrow {
     @apply text-xs font-mono font-medium uppercase tracking-[0.18em] text-muted-foreground;
-  }
-
-  .glass-card {
-    background: hsl(var(--surface-2) / 0.7);
-    backdrop-filter: blur(12px);
-    border: 1px solid hsl(var(--border) / 0.7);
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.05);
-    @apply rounded-card transition-all duration-300;
-  }
-  .glass-card:hover {
-    border-color: hsl(var(--brand-cyan) / 0.4);
-  }
-
-  /* Elevated card — steps up via surface + hairline, not drop shadow */
-  .surface-card {
-    background: hsl(var(--surface-2));
-    border: 1px solid hsl(var(--border) / 0.7);
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.05), var(--glow-elevated);
-    @apply rounded-card;
-  }
-
-  .gradient-text {
-    background: var(--gradient-brand-text);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
   }
 
   .gradient-btn {
@@ -407,44 +313,15 @@
   /* On white the glow is a grey smudge. */
   :root[data-theme="light"] .hero-glow { background: none; }
 
-  /* Drifting pastel orbs (esp. light mode color moments) */
-  .brand-orb {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(64px);
-    pointer-events: none;
-  }
-
-  .section-spacious { @apply py-24 md:py-32 px-6; }
-  .section-darker  { background-color: hsl(var(--surface-1)); }
-  .section-current { background-color: hsl(var(--surface-2) / 0.4); }
-
-  .glow-purple { box-shadow: 0 0 20px hsl(var(--brand-violet) / 0.2); }
-  .glow-cyan   { box-shadow: 0 0 20px hsl(var(--brand-cyan) / 0.2); }
-  .glow-green  { box-shadow: 0 0 20px hsl(var(--accent-success) / 0.2); }
-  .glow-pink   { box-shadow: 0 0 20px hsl(var(--brand-violet) / 0.2); }
-  .glow-orange { box-shadow: 0 0 20px hsl(var(--accent-warning) / 0.2); }
-  .glow-red    { box-shadow: 0 0 20px hsl(var(--accent-danger) / 0.2); }
-  .glow-yellow { box-shadow: 0 0 20px hsl(var(--accent-warning) / 0.2); }
-
   .terminal {
     background-color: hsl(var(--surface-1));
     border: 1px solid hsl(var(--border) / 0.7);
     @apply rounded-frame font-mono;
   }
-  .terminal-dot { @apply w-3 h-3 rounded-full; }
   .terminal ::-webkit-scrollbar { width: 6px; }
   .terminal ::-webkit-scrollbar-track { background: transparent; }
   .terminal ::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.4); border-radius: 3px; }
   .terminal ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.6); }
-
-  /* Keep code blocks dark-on-light readable in light mode */
-  /* ── HTTP method badges (API Reference docs) ── */
-  .badge-get    { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-cyan/10 text-dracula-cyan border border-dracula-cyan/30; }
-  .badge-post   { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-green/10 text-dracula-green border border-dracula-green/30; }
-  .badge-patch  { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-yellow/10 text-dracula-yellow border border-dracula-yellow/30; }
-  .badge-delete { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-red/10 text-dracula-red border border-dracula-red/30; }
-  .badge-put    { @apply inline-flex px-2 py-0.5 rounded text-xs font-mono font-bold bg-dracula-orange/10 text-dracula-orange border border-dracula-orange/30; }
 
   /* ── Docs prose ── */
   .docs-prose { @apply text-foreground leading-7; }
@@ -496,185 +373,30 @@
 }
 
 @layer utilities {
-  .text-dracula-fg { color: hsl(var(--dracula-fg)); }
-  .text-dracula-comment { color: hsl(var(--dracula-comment)); }
   .text-dracula-cyan { color: hsl(var(--dracula-cyan)); }
-  .text-dracula-green { color: hsl(var(--dracula-green)); }
-  .text-dracula-orange { color: hsl(var(--dracula-orange)); }
-  .text-dracula-pink { color: hsl(var(--dracula-pink)); }
-  .text-dracula-purple { color: hsl(var(--dracula-purple)); }
-  .text-dracula-red { color: hsl(var(--dracula-red)); }
   .text-dracula-yellow { color: hsl(var(--dracula-yellow)); }
-  .bg-dracula-darker { background-color: hsl(var(--dracula-darker)); }
-  .bg-dracula-current { background-color: hsl(var(--dracula-current)); }
-  .border-dracula-comment { border-color: hsl(var(--dracula-comment) / 0.3); }
   .border-dracula-cyan { border-color: hsl(var(--dracula-cyan)); }
-  .border-dracula-purple { border-color: hsl(var(--dracula-purple)); }
-  .border-dracula-pink { border-color: hsl(var(--dracula-pink)); }
-  .border-dracula-green { border-color: hsl(var(--dracula-green)); }
-  .border-dracula-orange { border-color: hsl(var(--dracula-orange)); }
-  .border-dracula-red { border-color: hsl(var(--dracula-red)); }
-  .border-dracula-yellow { border-color: hsl(var(--dracula-yellow)); }
 
-  /* ── Scroll-reveal (consumed by <Reveal/>) ── */
-  @keyframes reveal-up {
-    from { opacity: 0; transform: translateY(var(--reveal-distance)); filter: blur(6px); }
-    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+  /* A finger that presses the Companion demo by itself. */
+  @keyframes finger-down {
+    from { opacity: 0; transform: scale(1.6); }
+    to { opacity: 1; transform: scale(1); }
   }
-  .animate-reveal { animation: reveal-up var(--reveal-duration) var(--ease-out-soft) forwards; }
-
-  @keyframes fade-up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-  .animate-fade-up { animation: fade-up 0.6s var(--ease-out-soft) forwards; opacity: 0; }
-
-  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  .animate-float { animation: float 6s ease-in-out infinite; }
-
-  @keyframes pulse-glow { 0%,100% { opacity: 0.1; } 50% { opacity: 0.25; } }
-  .animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
-
-  @keyframes hero-breath { 0%,100% { opacity: 0.85; } 50% { opacity: 1; } }
-  .animate-hero-breath { animation: hero-breath 9s ease-in-out infinite; }
-
-  .delay-100 { animation-delay: 100ms; }
-  .delay-200 { animation-delay: 200ms; }
-  .delay-300 { animation-delay: 300ms; }
-  .delay-400 { animation-delay: 400ms; }
-  .delay-500 { animation-delay: 500ms; }
-  .delay-600 { animation-delay: 600ms; }
-  .delay-700 { animation-delay: 700ms; }
-
-  /* ── Showcase animation kit (so section/showcase components never touch shared CSS) ── */
-
-  /* A glossy spec "pill" gliding along a rail */
-  @keyframes rail-pill-glide {
-    0%   { transform: translateX(0);                     opacity: 0; }
-    12%  { opacity: 1; }
-    85%  { opacity: 1; }
-    100% { transform: translateX(var(--glide-x, 220px)); opacity: 0; }
-  }
-  .animate-rail-glide { animation: rail-pill-glide 2.6s var(--ease-out-soft) infinite; }
-
-  /* Energy flowing down the rails (dashed beam) */
-  @keyframes rail-flow { from { background-position: 0 0; } to { background-position: 200% 0; } }
-  .animate-rail-flow { animation: rail-flow 2.2s linear infinite; }
-
-  /* Analytics bars rising */
-  @keyframes bar-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  .animate-bar-rise { transform-origin: bottom; animation: bar-rise 0.9s var(--ease-out-soft) forwards; }
-
-  /* Spec card materialising */
-  @keyframes card-drop { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  .animate-card-drop { animation: card-drop 0.5s var(--ease-out-soft) forwards; }
-
-  /* A "running" lane breathing */
-  @keyframes lane-pulse { 0%,100% { box-shadow: 0 0 0 0 hsl(var(--brand-cyan) / 0); } 50% { box-shadow: 0 0 24px -2px hsl(var(--brand-cyan) / 0.45); } }
-  .animate-lane-pulse { animation: lane-pulse 2s ease-in-out infinite; }
-
-  /* Looping luminosity "badge" glow for the primary Download CTAs */
-  @keyframes download-pulse {
-    0%, 100% { box-shadow: 0 0 16px -5px hsl(var(--brand-cyan) / 0.45), 0 0 22px -10px hsl(var(--brand-violet) / 0.45); }
-    50%      { box-shadow: 0 0 26px -1px hsl(var(--brand-cyan) / 0.75), 0 0 40px -6px hsl(var(--brand-violet) / 0.7); }
-  }
-  .animate-download-pulse { animation: download-pulse 2.6s ease-in-out infinite; }
-
-  /* Connector arrows — gentle directional loop */
-  @keyframes arrow-nudge-x {
-    0%, 100% { transform: translateX(-2px); opacity: 0.5; }
-    50%      { transform: translateX(3px);  opacity: 1; }
-  }
-  .animate-arrow-x { animation: arrow-nudge-x 1.7s ease-in-out infinite; }
-  @keyframes arrow-nudge-y {
-    0%, 100% { transform: translateY(-2px); opacity: 0.5; }
-    50%      { transform: translateY(3px);  opacity: 1; }
-  }
-  .animate-arrow-y { animation: arrow-nudge-y 1.7s ease-in-out infinite; }
-
-  /* Synthetic cursor click ring (showcase tours) */
-  @keyframes cursor-ping { 0% { transform: scale(0.4); opacity: 0.6; } 100% { transform: scale(1.8); opacity: 0; } }
-  .animate-cursor-ping { animation: cursor-ping 0.6s ease-out forwards; }
-
-  /* Typewriter caret */
-  @keyframes caret-blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
-  .animate-caret { animation: caret-blink 1s step-end infinite; }
-
-  /* Drifting brand orbs */
-  @keyframes drift-a { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,-30px); } }
-  @keyframes drift-b { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-50px,24px); } }
-  .animate-drift-a { animation: drift-a 22s ease-in-out infinite; }
-  .animate-drift-b { animation: drift-b 28s ease-in-out infinite; }
-
-  /* Hover-only sheen for the primary CTA (no infinite shimmer) */
-  .cta-sheen { position: relative; overflow: hidden; }
-  .cta-sheen::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(110deg, transparent 30%, hsl(0 0% 100% / 0.28) 50%, transparent 70%);
-    background-size: 220% 100%; background-position: -120% 0; background-repeat: no-repeat;
-    transition: background-position 0.7s var(--ease-out-soft);
-  }
-  .cta-sheen:hover::after { background-position: 220% 0; }
-
-  .hero-chrome-ring {
-    position: relative;
-    box-shadow: var(--glow-brand), 0 0 0 1px hsl(var(--border) / 0.5);
-  }
-  .hero-chrome-ring::after {
-    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px;
-    background: linear-gradient(135deg, hsl(var(--brand-cyan) / 0.5), hsl(var(--brand-violet) / 0) 45%, hsl(var(--brand-violet) / 0.4));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
-  }
-
-  .hero-noise {
-    /* inline SVG fractal noise — no external asset, no 404 */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.02; mix-blend-mode: overlay;
-  }
-
-  /* ── Logo chip-seating flash (kept) ── */
-  .logo-seat-rim  { opacity: 0; animation: logo-seat-rim 1.45s ease-out forwards; }
-  .logo-seat-glow { opacity: 0; animation: logo-seat-glow 1.45s ease-out forwards; }
-  .logo-seat-beam { opacity: 0; animation: logo-seat-beam 1.3s cubic-bezier(0.3,0.55,0.2,1) forwards; }
-  @keyframes logo-seat-glow { 0% { opacity: 0; } 18% { opacity: 1; } 55% { opacity: 0.8; } 100% { opacity: 0; } }
-  @keyframes logo-seat-rim  { 0% { opacity: 0; } 15% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes logo-seat-beam { 0% { stroke-dashoffset: 100; opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 }
 
 /* Reduced motion keeps color/focus feedback while replacing spatial effects. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 
-  /* Reveal content immediately; never leave a delayed entrance transparent. */
-  .animate-fade-up,
-  .animate-reveal,
-  .animate-card-drop,
-  .animate-bar-rise {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
-
   /* Decorative loops and loading icons have a stable, readable resting state. */
-  .animate-float, .animate-pulse-glow, .animate-hero-breath,
-  .animate-rail-glide, .animate-rail-flow, .animate-lane-pulse,
-  .animate-download-pulse, .animate-arrow-x, .animate-arrow-y,
-  .animate-cursor-ping, .animate-caret, .animate-drift-a, .animate-drift-b,
-  .animate-section-nav-up, .animate-section-nav-down,
-  .animate-spin, .animate-pulse, .animate-ping {
+  .animate-spin, .animate-pulse {
     animation: none !important;
-  }
-  .animate-pulse-glow { opacity: 0.1; }
-  .animate-cursor-ping { opacity: 0; }
-  .logo-seat-rim, .logo-seat-glow, .logo-seat-beam {
-    animation: none !important;
-    opacity: 0 !important;
   }
 
   /* Keep hover and state feedback without interpolating position or scale. */
   .transition, .transition-all, .transition-transform, [class*="transition-["] {
     transition-property: color, background-color, border-color, box-shadow, opacity !important;
   }
-  .cta-sheen::after { transition: none; }
 
   /* Radix surfaces fade briefly instead of sliding or zooming. The opacity
      animation still gives Presence its close lifecycle before restoring focus. */

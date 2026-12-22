@@ -53,7 +53,7 @@ export function setTheme(theme: Theme) {
 }
 
 const follow = () => applyTheme(preferredTheme());
-// Other tabs and the framed replicas share the choice through storage.
+// Other tabs and the framed apps share the choice through storage.
 const onStorage = (event: StorageEvent) => {
   if (event.key === THEME_KEY || event.key === null) follow();
 };

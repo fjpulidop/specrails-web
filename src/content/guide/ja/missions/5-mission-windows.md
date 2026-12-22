@@ -1,4 +1,4 @@
-<!-- guide-revision: mission-first-v1 -->
+<!-- guide-revision: intent-spec-v2 -->
 
 # ミッションを専用のウィンドウで開いておく
 

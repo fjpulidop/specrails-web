@@ -45,7 +45,7 @@ jobs:
           echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
       - name: Scan for secrets
-        run: '"$RUNNER_TEMP/gitleaks" detect --source . --redact --exit-code 1'
+        run: '"$RUNNER_TEMP/gitleaks" detect --source . --redact --verbose --exit-code 1'
 
   test:
     runs-on: ubuntu-latest
@@ -67,7 +67,10 @@ jobs:
       - run: npm run test:docs-sync
       - run: npm run test:coverage
       # prebuild checks the committed guide generators before compiling assets.
+      # A site that is going to be published needs the demos demos.json pins.
       - run: npm run build
+        env:
+          REQUIRE_DEMOS: ${{ inputs.publish_artifact }}
       - name: Upload verified site
         if: ${{ inputs.publish_artifact }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2

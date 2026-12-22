@@ -11,28 +11,23 @@
   <url><loc>https://specrails.dev/docs/getting-started-adding-your-first-project</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started-the-dashboard-tour</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started-multiple-repositories</loc></url>
-  <url><loc>https://specrails.dev/docs/getting-started-search-inbox-and-live-board</loc></url>
-  <url><loc>https://specrails.dev/docs/getting-started-create-a-new-product</loc></url>
+  <url><loc>https://specrails.dev/docs/getting-started-the-inbox</loc></url>
+  <url><loc>https://specrails.dev/docs/getting-started-glossary</loc></url>
   <url><loc>https://specrails.dev/docs/missions-first-mission</loc></url>
+  <url><loc>https://specrails.dev/docs/missions-from-intent-to-spec</loc></url>
   <url><loc>https://specrails.dev/docs/missions-steering-and-receipts</loc></url>
-  <url><loc>https://specrails.dev/docs/missions-review-and-delivery</loc></url>
   <url><loc>https://specrails.dev/docs/missions-browser-and-capture</loc></url>
   <url><loc>https://specrails.dev/docs/missions-mission-windows</loc></url>
-  <url><loc>https://specrails.dev/docs/missions-intent-mode</loc></url>
-  <url><loc>https://specrails.dev/docs/specs-specs-and-the-backlog</loc></url>
-  <url><loc>https://specrails.dev/docs/specs-add-spec-quick-mode</loc></url>
-  <url><loc>https://specrails.dev/docs/specs-add-spec-explore-mode</loc></url>
-  <url><loc>https://specrails.dev/docs/specs-drafts-and-contract-layer</loc></url>
-  <url><loc>https://specrails.dev/docs/pipeline-rails-and-jobs</loc></url>
-  <url><loc>https://specrails.dev/docs/pipeline-the-job-detail-view</loc></url>
-  <url><loc>https://specrails.dev/docs/pipeline-picking-an-engine-per-rail</loc></url>
-  <url><loc>https://specrails.dev/docs/pipeline-the-loop-builder</loc></url>
-  <url><loc>https://specrails.dev/docs/pipeline-agent-safety-policy</loc></url>
-  <url><loc>https://specrails.dev/docs/agents-meet-the-agents</loc></url>
-  <url><loc>https://specrails.dev/docs/agents-profiles-and-the-balanced-default</loc></url>
-  <url><loc>https://specrails.dev/docs/agents-customizing-models-per-agent</loc></url>
-  <url><loc>https://specrails.dev/docs/agents-custom-agents-catalog</loc></url>
-  <url><loc>https://specrails.dev/docs/insights-analytics-and-cost-tracking</loc></url>
+  <url><loc>https://specrails.dev/docs/missions-organize-missions</loc></url>
+  <url><loc>https://specrails.dev/docs/specs-specs-and-the-board</loc></url>
+  <url><loc>https://specrails.dev/docs/specs-inside-a-spec</loc></url>
+  <url><loc>https://specrails.dev/docs/building-live-or-alone</loc></url>
+  <url><loc>https://specrails.dev/docs/building-rules-and-limits</loc></url>
+  <url><loc>https://specrails.dev/docs/building-verification-review-and-delivery</loc></url>
+  <url><loc>https://specrails.dev/docs/building-chains</loc></url>
+  <url><loc>https://specrails.dev/docs/building-checkouts-and-ports</loc></url>
+  <url><loc>https://specrails.dev/docs/building-agent-safety-policy</loc></url>
+  <url><loc>https://specrails.dev/docs/insights-spend-and-limits</loc></url>
   <url><loc>https://specrails.dev/docs/insights-the-integrated-terminal</loc></url>
   <url><loc>https://specrails.dev/docs/insights-code-explorer</loc></url>
   <url><loc>https://specrails.dev/docs/insights-background-processes</loc></url>
@@ -41,11 +36,10 @@
   <url><loc>https://specrails.dev/docs/integrations-jira-integration</loc></url>
   <url><loc>https://specrails.dev/docs/integrations-mobile-companion</loc></url>
   <url><loc>https://specrails.dev/docs/integrations-mcp-server</loc></url>
-  <url><loc>https://specrails.dev/docs/integrations-agent-chat</loc></url>
-  <url><loc>https://specrails.dev/docs/integrations-mobile-app-testing</loc></url>
+  <url><loc>https://specrails.dev/docs/integrations-webhooks</loc></url>
   <url><loc>https://specrails.dev/docs/settings-themes</loc></url>
   <url><loc>https://specrails.dev/docs/settings-language</loc></url>
-  <url><loc>https://specrails.dev/docs/settings-pipeline-telemetry-and-diagnostics</loc></url>
+  <url><loc>https://specrails.dev/docs/settings-telemetry-and-diagnostics</loc></url>
   <url><loc>https://specrails.dev/docs/settings-where-your-data-lives</loc></url>
   <url><loc>https://specrails.dev/docs/settings-updates</loc></url>
   <url><loc>https://specrails.dev/docs/settings-project-environment</loc></url>

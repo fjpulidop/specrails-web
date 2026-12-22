@@ -4,8 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Index from "@/pages/Index";
 import { PHONE_QUERY } from "@/hooks/usePhoneLayout";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
+import { COMPANION_COPY } from "@/lib/companion-copy";
+import { PHONE_SCENES } from "@/lib/demo-copy";
+import { LANDING_COPY } from "@/lib/landing-copy";
 import { MOBILE_COPY } from "@/lib/mobile-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
+import { VIDEOS_COPY } from "@/lib/videos-copy";
 
 const original = window.matchMedia;
 let phone = true;
@@ -45,28 +49,40 @@ describe("the landing on a phone", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(PRODUCT_COPY.en.title);
     expect(screen.getByText(m.lead)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: m.deskTitle })).toBeInTheDocument();
-    expect(document.querySelector('[aria-roledescription="phone"]')).not.toBeNull();
     expect(screen.queryByRole("tab", { name: /intent/i })).toBeNull();
-    // Companion has the screen to itself: no Desktop window next to it.
-    expect(document.querySelector("[data-moment]")).toBeNull();
     expect(screen.getByRole("link", { name: m.tryCompanion })).toHaveAttribute("href", "/companion-app/");
   });
 
-  it("a trigger opens its moment, and deciding it ticks it", () => {
+  it("brings the apps only when asked, with Desktop out of sight and out of reach", () => {
     show();
-    fireEvent.click(screen.getByRole("button", { name: "Decide a delivery" }));
-    const phoneReplica = document.querySelector<HTMLElement>('[aria-roledescription="phone"]')!;
-    fireEvent.click(within(phoneReplica).getByRole("button", { name: "Create the pull request" }));
-    fireEvent.click(within(phoneReplica).getByRole("button", { name: "Yes, go ahead" }));
-    expect(phoneReplica).toHaveTextContent("Pull request open");
+    expect(document.querySelector("iframe")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: MOBILE_COPY.en.openHere }));
+    expect(screen.getByTitle(/^Specrails Companion/)).toBeInTheDocument();
+    const desktop = document.querySelector('iframe[title^="Specrails Desktop"]')!;
+    expect(desktop.closest("[inert]")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("button", { name: MOBILE_COPY.en.openHere })).toBeNull();
   });
 
-  it("sends only to the scenes it has", () => {
+  it("a moment opens the app too", () => {
+    show();
+    const moment = screen.getByRole("button", { name: new RegExp(COMPANION_COPY.en.moments[1].title) });
+    fireEvent.click(moment);
+    expect(moment).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTitle(/^Specrails Companion/)).toBeInTheDocument();
+  });
+
+  it("shows Desktop in short films, and sends only to the scenes it has", () => {
     show("/#demo-rails");
-    const scenes = screen.getByRole("group", { name: MOBILE_COPY.en.scenes });
-    expect(within(scenes).getByRole("button", { name: "Board & Rails" })).toHaveAttribute("aria-pressed", "true");
-    const targets = screen.getAllByRole("link", { name: "See it live" }).map((a) => a.getAttribute("href"));
-    for (const href of targets) expect(href).toMatch(/^\/#demo-(intent|rails|loops)$/);
+    const films = within(screen.getByRole("group", { name: MOBILE_COPY.en.scenes })).getAllByRole("button");
+    expect(films).toHaveLength(3);
+    expect(films.map((film) => film.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
+    const title = films[1].textContent!;
+    expect(screen.getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `${VIDEOS_COPY.en.play}: ${title}` })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: MOBILE_COPY.en.allFilms })).toHaveAttribute("href", "/learn");
+    const targets = screen.getAllByRole("link", { name: LANDING_COPY.en.showMe }).map((a) => a.getAttribute("href"));
+    expect(targets.length).toBeGreaterThan(0);
+    for (const href of targets) expect(PHONE_SCENES.map((id) => `/#demo-${id}`)).toContain(href);
   });
 
   it("copies the link where there is no share sheet", async () => {
@@ -76,6 +92,26 @@ describe("the landing on a phone", () => {
     await act(async () => fireEvent.click(screen.getAllByRole("button", { name: MOBILE_COPY.en.send })[0]));
     expect(writeText).toHaveBeenCalledWith("https://specrails.dev/");
     expect(screen.getByText(MOBILE_COPY.en.copied)).toBeInTheDocument();
+  });
+
+  it("uses the share sheet when there is one, and closing it is a choice", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const share = vi.fn().mockRejectedValueOnce(new DOMException("", "AbortError")).mockRejectedValueOnce(new Error("no share here"));
+    vi.stubGlobal("navigator", { ...window.navigator, language: "en", share, clipboard: { writeText } });
+    show();
+    const send = screen.getAllByRole("button", { name: MOBILE_COPY.en.send })[0];
+    await act(async () => fireEvent.click(send));
+    expect(share).toHaveBeenCalledWith({ title: "Specrails", url: "https://specrails.dev/" });
+    expect(writeText).not.toHaveBeenCalled();
+    await act(async () => fireEvent.click(send));
+    expect(writeText).toHaveBeenCalledWith("https://specrails.dev/");
+  });
+
+  it("shows the address when it cannot be copied either", async () => {
+    vi.stubGlobal("navigator", { ...window.navigator, language: "en", share: undefined, clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
+    show();
+    await act(async () => fireEvent.click(screen.getAllByRole("button", { name: MOBILE_COPY.en.send })[0]));
+    expect(screen.getByText("specrails.dev")).toBeInTheDocument();
   });
 
   it("keeps the desktop landing everywhere else", () => {

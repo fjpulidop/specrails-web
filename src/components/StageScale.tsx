@@ -2,17 +2,17 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 
 /** The width a Desktop window is laid out at before it is scaled to the stage. */
 const APP_WIDTH = 1080;
-/** Narrower stages (tablets, phones) use the replicas' own responsive layouts. */
+/** Narrower stages (tablets, phones) use the app's own responsive layout. */
 const MIN_WIDTH = 800;
 
 /**
- * Draws a replica as a Desktop window seen from a little further away: it is
+ * Draws the app as a Desktop window seen from a little further away: it is
  * laid out at the app's own width and scaled down to the room there is, so a
  * small stage shows a whole, well-proportioned window instead of a cramped one.
  * A transform (not `zoom`) keeps coordinates consistent across browsers; the
  * outer box takes the scaled height.
  */
-export function StageScale({ children }: { children: ReactNode }) {
+export function StageScale({ children, from = MIN_WIDTH }: { children: ReactNode; from?: number }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ scale: number; width: number; height: number } | null>(null);
@@ -23,7 +23,7 @@ export function StageScale({ children }: { children: ReactNode }) {
     if (!frame || !content || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const room = frame.clientWidth;
-      if (room < MIN_WIDTH || room >= APP_WIDTH) return setBox(null);
+      if (room < from || room >= APP_WIDTH) return setBox(null);
       const scale = room / APP_WIDTH;
       const height = Math.ceil(content.offsetHeight * scale);
       setBox((now) => (now && now.scale === scale && now.height === height ? now : { scale, width: APP_WIDTH, height }));
@@ -33,7 +33,7 @@ export function StageScale({ children }: { children: ReactNode }) {
     observer.observe(frame);
     observer.observe(content);
     return () => observer.disconnect();
-  }, []);
+  }, [from]);
 
   const scale = box?.scale ?? 1;
   return (
