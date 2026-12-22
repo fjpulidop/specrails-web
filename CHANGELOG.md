@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.24.2](https://github.com/fjpulidop/specrails-web/compare/v1.24.1...v1.24.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **companion:** the pairing mailbox answers again at its old address ([98924e5](https://github.com/fjpulidop/specrails-web/commit/98924e532e3bc986c356a7e672b12038e6e1d09e))
+* the pairing mailbox answers again, and films wait for a screen that is still downloading ([cdceafe](https://github.com/fjpulidop/specrails-web/commit/cdceafe402ed6374201d167606f1ed6ef97a2388))
+
 ## [1.24.1](https://github.com/fjpulidop/specrails-web/compare/v1.24.0...v1.24.1) (2026-12-22)
 
 
