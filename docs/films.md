@@ -82,7 +82,7 @@ A **beat** is one line in the margin (`say`, a name in the texts) and what the p
 
 You do not time the beats. Each lasts what its acts take, or what its line takes to be read in the slowest of the eight languages, so the film is the same in all of them. What the score leaves free is shared out as breathing room, up to 20 %. A film must fit in its score: a test fails when it does not. If a film becomes too long, shorten lines first.
 
-Never add a `wait` to give the app time to get ready: the director makes the app live until the target is there and enabled. A `wait` is for the viewer's eye.
+Never add a `wait` to give the app time to get ready: the director makes the app live until the target is there and enabled, and gives a screen that is still downloading up to nine real seconds. A `wait` is for the viewer's eye.
 
 ### Targets
 
