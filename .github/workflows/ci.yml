@@ -48,8 +48,9 @@ jobs:
         run: '"$RUNNER_TEMP/gitleaks" detect --source . --redact --verbose --exit-code 1'
 
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The browser that rehearses the films (Playwright 1.58) does not run on Ubuntu 26.04 yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
         with:
@@ -65,12 +66,22 @@ jobs:
       - run: npm run audit:gate
       - run: npm run check:types
       - run: npm run test:docs-sync
+      # The Companion signaling mailbox, on PHP's own server (skipped where PHP is missing).
+      - run: npm run test:companion-signal
       - run: npm run test:coverage
       # prebuild checks the committed guide generators before compiling assets.
-      # A site that is going to be published needs the demos demos.json pins.
+      # It takes the latest demos of the apps (scripts/demos.mjs): what is going to be published needs both.
       - run: npm run build
         env:
-          REQUIRE_DEMOS: ${{ inputs.publish_artifact }}
+          REQUIRE_DEMOS: ${{ inputs.publish_artifact || github.event_name != 'push' }}
+          GITHUB_TOKEN: ${{ github.token }}
+      # The films press buttons of those apps: a release that moved one stops here, not on the site.
+      - name: Install the browser that rehearses the films
+        if: ${{ inputs.publish_artifact || github.event_name != 'push' }}
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Rehearse the films in every language
+        if: ${{ inputs.publish_artifact || github.event_name != 'push' }}
+        run: npm run test:films
       - name: Upload verified site
         if: ${{ inputs.publish_artifact }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2

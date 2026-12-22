@@ -182,7 +182,8 @@ export function FilmPlayer({ film, texts, onEnded, at = 0, className }: FilmPlay
       sound,
       (change) => setMoment((now) => ({ ...now, ...change })),
     );
-    if (import.meta.env.DEV) Object.assign(window, { specrailsFilm: { director, line, pause, show: (t: number) => show(t) } });
+    // For scripts/rehearse-films.mjs, which plays the site that is going to be published.
+    if (import.meta.env.DEV || navigator.webdriver) Object.assign(window, { specrailsFilm: { director, line, pause, show: (t: number) => show(t) } });
     director.open();
     const query = (more: Record<string, string>) => new URLSearchParams({ lang: languageId, ...more }).toString();
     setSources({

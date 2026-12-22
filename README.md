@@ -74,11 +74,14 @@ npm run dev
 
 ### The demos
 
-The landing, the Companion section and the Learn films run Specrails Desktop and Companion themselves, in demo mode. Each app publishes its demo build with its GitHub release; `demos.json` pins the version and checksum of each one, and the build downloads them to `public/desktop-demo/` and `public/companion-demo/`.
+The landing, the Companion section and the Learn films run Specrails Desktop and Companion themselves, in demo mode. Each app publishes its demo build with its GitHub release, and every build of the site downloads the latest one to `public/desktop-demo/` and `public/companion-demo/`. There is no version to update here: publishing the site again is enough. A demo built by hand and copied into its folder is left alone; delete the folder to go back to the released one.
+
+The films press buttons of those apps, so before anything is published CI plays all of them in every language on the finished site. When a release of an app moves something a film needs, it fails and names the film, the language and what was missing: fix the script in `src/films/episodes/`. [How the films are made](docs/films.md) explains how to change one.
 
 ```sh
-npm run demos                                     # Download the pinned demo builds
-node scripts/demos.mjs pin desktop v4.1.0         # Pin another release (or: pin companion v1.2.0)
+npm run demos                                     # Download the latest demo builds
+npm run test:films                                # Rehearse every film on dist/ (after npm run build)
+npm run test:films -- ep5 es                      # Only one, in one language
 node scripts/companion-screens.mjs [address]      # Retake the still pictures of Companion, with the site running
 ```
 
