@@ -162,8 +162,8 @@ export default {
       },
     },
   },
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   plugins: [
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     require("tailwindcss-animate"),
     // `short:` — a wide but low window (a laptop): the landing stage goes side
     // by side so the app window keeps a window's proportions above the fold.

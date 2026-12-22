@@ -5,15 +5,19 @@ Define how specrails.dev shows Specrails working: the landing stage, the Compani
 
 ## Requirements
 ### Requirement: The demos are the applications themselves
-The website SHALL show Specrails Desktop and Specrails Companion through their own demo builds, framed from the same origin, and MUST NOT redraw their interface. The demo builds MUST come from releases of each application, at the versions and checksums pinned in `demos.json`, and MUST NOT be committed to this repository.
+The website SHALL show Specrails Desktop and Specrails Companion through their own demo builds, framed from the same origin, and MUST NOT redraw their interface. The demo builds MUST come from the latest release of each application that carries one, MUST match the checksum published with them, and MUST NOT be committed to this repository.
 
-#### Scenario: Publishing without a pinned demo
-- **WHEN** the publishing build runs and `demos.json` does not pin a version of both applications
+#### Scenario: A new release of an application
+- **WHEN** the site is built after an application releases a version with its demo
+- **THEN** the site shows that version, with no change in this repository
+
+#### Scenario: A release that does not have its files yet
+- **WHEN** the newest release does not carry its demo build and an older one does
+- **THEN** the build takes the older one
+
+#### Scenario: Publishing without a demo
+- **WHEN** the publishing build cannot get the demo of both applications, or one differs from its published checksum
 - **THEN** the build fails and nothing is published
-
-#### Scenario: A demo build that does not match its checksum
-- **WHEN** the downloaded file differs from the pinned checksum
-- **THEN** the build fails
 
 ### Requirement: The demos follow the visitor
 The demos SHALL use the language and the theme of the page, use sample data only and send nothing outside the page.
@@ -42,3 +46,10 @@ The films of Learn SHALL be scripts that drive the same demo builds, with their 
 #### Scenario: Seeking
 - **WHEN** a visitor seeks to a moment of a film
 - **THEN** the applications show what they show at that moment when the film plays from the start
+
+### Requirement: Every film is rehearsed before it is published
+The publishing build SHALL play every film in every language of the site on the very files it is going to publish, and MUST publish nothing when a film asks for something that is not on the screen.
+
+#### Scenario: An application renamed a button a film presses
+- **WHEN** the latest demo no longer has it
+- **THEN** the build fails naming the film, the language and what was missing, and the published site stays as it was
