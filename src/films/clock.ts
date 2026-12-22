@@ -149,14 +149,21 @@ export class StageClock {
 
   /**
    * The apps live up to `ms` in as little time as they need, or until `reached`.
-   * Between one timer and the next the page breathes, so what they load and draw keeps up.
+   * Between one timer and the next the page breathes, so what they draw keeps up. What they download does
+   * not hurry: with a `pace`, they live at most that many seconds in each real one, and it has time to come.
    */
-  async hurry(ms: number, reached: () => boolean = () => false): Promise<boolean> {
+  async hurry(ms: number, reached: () => boolean = () => false, pace = Infinity): Promise<boolean> {
     this.busy = true;
     try {
-      const end = this.now + ms;
+      const from = this.now;
+      const end = from + ms;
+      const started = performance.now();
       while (this.now < end) {
         if (reached()) return true;
+        if (this.now - from > (performance.now() - started) * pace) {
+          await pageFrame();
+          continue;
+        }
         if (this.now - this.caughtUp >= CATCH_UP) await this.catchUp();
         const next = this.due(end);
         const until = Math.min(end, Math.max(next?.at ?? this.now + 50, this.now + FRAME));

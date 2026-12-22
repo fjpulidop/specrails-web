@@ -64,6 +64,17 @@ describe("the clock of a film", () => {
     expect(win.performance.now()).toBe(0);
   });
 
+  it("gives what the app downloads the real time it takes, without living ahead for nothing", async () => {
+    const clock = new StageClock();
+    const win = appWindow();
+    clock.install(win);
+    let arrived = false;
+    window.setTimeout(() => (arrived = true), 120);
+    expect(await clock.hurry(60_000, () => arrived, 20)).toBe(true);
+    expect(win.performance.now()).toBeLessThan(20_000);
+    expect(await clock.hurry(400, () => false, 20)).toBe(false);
+  });
+
   it("ends what CSS would have ended when it hurries, and leaves alone what has no end", async () => {
     const clock = new StageClock();
     const short = { effect: { getComputedTiming: () => ({ endTime: 200 }) }, finish: vi.fn() };

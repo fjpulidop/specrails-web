@@ -107,6 +107,9 @@ describe("the director", () => {
 
   it("lets the app live until the target is there, and writes down what never came", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    // What never comes is waited for in real seconds: here each look at the clock is one.
+    let real = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => (real += 1000));
     const { director, line, clock } = stage([{ acts: [{ do: "press", at: { css: "#later" } }, { do: "point", at: { css: "#never" } }] }]);
     const win = { Date, performance: { now: () => 0 } } as unknown as Window & typeof globalThis;
     clock.install(win);

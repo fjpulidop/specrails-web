@@ -12,6 +12,8 @@ import type { FilmSound } from "@/films/sound";
 export const APP = { width: 1180, height: 740 } as const;
 /** How long the app may be made to live to reach what the film needs, in milliseconds. */
 const PATIENCE = 180_000;
+/** … and how many of its seconds fit in a real one meanwhile: a screen may still be on its way from the network. */
+const PACE = 20;
 const EASE = "cubic-bezier(0.3, 0, 0.15, 1)";
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -235,7 +237,7 @@ export class Director {
     if (!win) return null;
     // On the phone, what is further down has to be brought before it can be touched.
     const there = () => (on === "phone" ? hands.reveal(win, target) : hands.find(win, target)) !== null && !hands.resting(win, target);
-    if (there() || (await this.clock.hurry(PATIENCE, there))) return win;
+    if (there() || (await this.clock.hurry(PATIENCE, there, PACE))) return win;
     this.missing.push(`${on}: ${JSON.stringify(target)}`);
     console.error("[film] not on the screen", on, target);
     return null;

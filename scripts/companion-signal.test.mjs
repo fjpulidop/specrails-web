@@ -5,85 +5,57 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-// The signaling mailbox, run by PHP's own server. Skipped where PHP is not installed.
+// The old address of the pairing mailbox, run by PHP's own server. Skipped where PHP is not installed.
+// What the mailbox does is tested where it lives, in the Companion repository.
 const hasPhp = spawnSync("php", ["-v"]).status === 0;
-const port = 5900 + Math.floor(Math.random() * 90);
-const base = `http://127.0.0.1:${port}/companion-signal.php`;
-let server;
-let temp;
 
-async function mailbox(room, slot, body) {
-  const response = await fetch(`${base}?room=${room}&slot=${slot}`, body === undefined ? {} : { method: "POST", body });
-  return { status: response.status, text: await response.text(), retryAfter: response.headers.get("retry-after") };
-}
-
-test.before(async () => {
-  if (!hasPhp) return;
-  temp = mkdtempSync(path.join(tmpdir(), "signal-"));
-  server = spawn("php", ["-d", `sys_temp_dir=${temp}`, "-S", `127.0.0.1:${port}`, "-t", "public"], { stdio: "ignore" });
-  for (let i = 0; i < 50; i++) {
-    try { await fetch(base); return; } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
-  }
-  throw new Error("php server did not start");
-});
-
-test.after(() => {
-  server?.kill();
-  if (temp) rmSync(temp, { recursive: true, force: true });
-});
-
-test("hands a blob over once, per room and slot", { skip: !hasPhp }, async () => {
-  assert.equal((await mailbox("device-0001", "offer", "OFFER")).status, 204);
-  assert.deepEqual(await mailbox("device-0001", "answer"), { status: 204, text: "", retryAfter: null });
-  assert.equal((await mailbox("device-0001", "offer")).text, "OFFER");
-  assert.equal((await mailbox("device-0001", "offer")).status, 204);
-  assert.equal((await mailbox("bad", "offer")).status, 400);
-  assert.equal((await mailbox("device-0001", "other")).status, 400);
-});
-
-test("a pairing code's offer is taken by whoever knows its room; guessing rooms is cut off", { skip: !hasPhp }, async () => {
-  // The phone that typed the right code gets Desktop's offer at once.
-  await mailbox("pair-RightRoomRightRoomRightRoom00", "offer", "DESKTOP_OFFER");
-  assert.equal((await mailbox("pair-RightRoomRightRoomRightRoom00", "offer")).text, "DESKTOP_OFFER");
-
-  // Asking about rooms with no offer is allowed 40 times in five minutes…
-  for (let i = 0; i < 40; i++) {
-    assert.equal((await mailbox(`pair-guess${String(i).padStart(4, "0")}guessguessguess`, "offer")).status, 204, `guess ${i}`);
-  }
-  // …then refused, even for a room that does hold an offer.
-  await mailbox("pair-RightRoomRightRoomRightRoom00", "offer", "DESKTOP_OFFER");
-  const refused = await mailbox("pair-RightRoomRightRoomRightRoom00", "offer");
-  assert.equal(refused.status, 429);
-  assert.ok(Number(refused.retryAfter) > 0 && Number(refused.retryAfter) <= 300);
-  assert.equal((await mailbox("pair-guess9999guessguessguess", "offer")).status, 429);
-
-  // Nothing else is limited: Desktop waiting for the answer, leaving its offer,
-  // and every paired device's reconnect.
-  for (let i = 0; i < 60; i++) assert.equal((await mailbox("pair-RightRoomRightRoomRightRoom00", "answer")).status, 204);
-  assert.equal((await mailbox("pair-RightRoomRightRoomRightRoom00", "offer", "AGAIN")).status, 204);
-  assert.equal((await mailbox("device-0001", "offer")).status, 204);
-  assert.equal((await mailbox("device-0001", "req", "1")).status, 204);
-  assert.equal((await mailbox("device-0001", "req")).text, "1");
-});
-
-test("once Companion has published its mailbox, this address runs that file", { skip: !hasPhp }, async () => {
-  // A site with both files, as the host has after a Companion release.
+/** A site with this repository's file and, at Companion's place, the one given. */
+async function ask(companion) {
   const site = mkdtempSync(path.join(tmpdir(), "signal-site-"));
-  const sitePort = port + 100;
+  const port = 5900 + Math.floor(Math.random() * 500);
   cpSync("public/companion-signal.php", path.join(site, "companion-signal.php"));
-  mkdirSync(path.join(site, "companion-app"));
-  writeFileSync(path.join(site, "companion-app", "signal.php"), "<?php header('X-Mailbox: companion'); http_response_code(204);");
-  const moved = spawn("php", ["-S", `127.0.0.1:${sitePort}`, "-t", site], { stdio: "ignore" });
+  if (companion) {
+    mkdirSync(path.join(site, "companion-app"));
+    writeFileSync(path.join(site, "companion-app", "signal.php"), companion);
+  }
+  const server = spawn("php", ["-S", `127.0.0.1:${port}`, "-t", site], { stdio: "ignore" });
   try {
-    let response;
-    for (let i = 0; i < 50 && !response; i++) {
-      try { response = await fetch(`http://127.0.0.1:${sitePort}/companion-signal.php?room=device-0001&slot=offer`); } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
+    for (let i = 0; i < 50; i++) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/companion-signal.php?room=device-0001&slot=offer`);
+        return { status: response.status, mailbox: response.headers.get("x-mailbox"), origin: response.headers.get("access-control-allow-origin"), text: await response.text() };
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
     }
-    assert.equal(response.headers.get("x-mailbox"), "companion");
-    // Nothing of the old copy ran after it (its CORS headers are its first lines).
-    assert.equal(response.headers.get("access-control-allow-origin"), null);
+    throw new Error("php server did not start");
   } finally {
-    moved.kill();
+    server.kill();
     rmSync(site, { recursive: true, force: true });
   }
+}
+
+test("this address runs Companion's mailbox, whatever that file declares", { skip: !hasPhp }, async () => {
+  // Names as in the real file: declaring one of them here too made every request an error 500.
+  const companion = `<?php
+const SIGNAL_TTL = 60;
+const SIGNAL_MAX_BYTES = 200000;
+const PAIR_MISS_LIMIT = 40;
+const PAIR_MISS_WINDOW = 300;
+function signal_fail(int $code, string $msg): void { http_response_code($code); exit; }
+header('X-Mailbox: ' . SIGNAL_TTL . $_GET['room'] . $_GET['slot']);
+http_response_code(204);`;
+  assert.deepEqual(await ask(companion), { status: 204, mailbox: "60device-0001offer", origin: null, text: "" });
+});
+
+test("it declares nothing of its own, so it can never clash with that file", () => {
+  const { stdout, status } = spawnSync("grep", ["-nE", "^[[:space:]]*(function|const|class|define)", "public/companion-signal.php"], { encoding: "utf8" });
+  assert.equal(status, 1, stdout);
+});
+
+test("without Companion on the host it says so, in a way a page can read", { skip: !hasPhp }, async () => {
+  const { status, origin, text } = await ask();
+  assert.equal(status, 503);
+  assert.equal(origin, "*");
+  assert.deepEqual(JSON.parse(text), { error: "mailbox not published" });
 });
