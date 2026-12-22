@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.24.0](https://github.com/fjpulidop/specrails-web/compare/v1.23.0...v1.24.0) (2026-12-22)
+
+
+### Features
+
+* **companion:** the mailbox address runs Companion's own file ([611b083](https://github.com/fjpulidop/specrails-web/commit/611b083ffee0c72f8c23771d7b671e1bd616934b))
+* **companion:** the signaling mailbox limits guessing of pairing codes ([598ff50](https://github.com/fjpulidop/specrails-web/commit/598ff500a77c9b9c5abf11cb6e4b1537e1289224))
+* **landing:** the Intent scene is Desktop itself ([4146110](https://github.com/fjpulidop/specrails-web/commit/414611095a27172a1d19bbd95460918df884c5b8))
+* **learn:** films that play the real apps ([015031d](https://github.com/fjpulidop/specrails-web/commit/015031d79853701c262c2d7ecbf316885d8572d0))
+* show the real apps in the landing page, the films and Companion's page ([bd5dca5](https://github.com/fjpulidop/specrails-web/commit/bd5dca568ed273a6aeb1026d1f50eea0fba1e129))
+* show the real apps, and bring the site up to date with the product ([bfe42f4](https://github.com/fjpulidop/specrails-web/commit/bfe42f43daca5a6629bd0b90634c704a481fd4c7))
+* the site takes the latest demos and rehearses its films; the mailbox runs Companion's file ([4d9b223](https://github.com/fjpulidop/specrails-web/commit/4d9b2235390fe368c13791daf3d4ff8e874094c1))
+* the site takes the latest demos, and rehearses the films before publishing ([f088233](https://github.com/fjpulidop/specrails-web/commit/f088233102b11b5ea6ac15e31ba5f0ca8c8ba41a))
+
 ## [1.23.0](https://github.com/fjpulidop/specrails-web/compare/v1.22.0...v1.23.0) (2026-12-10)
 
 
