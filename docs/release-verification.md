@@ -44,6 +44,6 @@ autoplay rejection and reduced-motion behavior. No coverage exclusions were adde
 
 ## When the upload fails
 
-The host sometimes does not answer GitHub's machines (`Timeout (control socket)`). Nothing is published then, and the *Deploy retry* workflow uploads again from another machine, up to three times. Any other failure is left for a person.
+The host sometimes does not answer GitHub's machines (`Timeout (control socket)`). Nothing is published then, and the *Deploy retry* workflow uploads again from another machine, up to three times. Any other failure, a wrong password included, is left for a person. If someone runs it again first, it steps aside.
 
 The upload ends by checking the published site: the front page, the pages by their address, the Companion app, and the pairing mailbox (`/companion-signal.php`), which installed builds call to pair and reconnect.
