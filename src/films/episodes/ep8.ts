@@ -10,7 +10,7 @@ export const film: Film = {
   scene: "mcp",
   from: "2026-12-17T15:30",
   view: "terminal",
-  music: { src: "/videos/score-8.m4a", seconds: 158.67 },
+  music: { src: "/scores/score-8.m4a", seconds: 158.67 },
   beats: [
     { say: "terminal", acts: [{ do: "wait", seconds: 2 }] },
     { say: "ask", acts: [{ do: "ask", seconds: 3.4 }, { do: "pass", app: 4, seconds: 3 }] },

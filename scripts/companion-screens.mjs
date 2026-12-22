@@ -1,5 +1,5 @@
 /*
- * Takes the still pictures of Companion the site shows (`public/companion/<language>`)
+ * Takes the still pictures of Companion the site shows (`public/companion-pictures/<language>`)
  * from its demo build, paired with the Desktop one, in every language:
  *
  *   npm run dev                                    # in another terminal, with both demos in public/
@@ -58,7 +58,7 @@ async function takeHome(language, folder) {
 }
 
 async function take(language) {
-  const folder = new URL(`public/companion/${language}/`, root);
+  const folder = new URL(`public/companion-pictures/${language}/`, root);
   await mkdir(folder, { recursive: true });
   await Promise.all([takeHome(language, folder), takeWalks(language, folder)]);
   console.log(`✓ ${language}`);

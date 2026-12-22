@@ -9,7 +9,7 @@ export const film: Film = {
   episode: 5,
   scene: "launch",
   from: "2026-12-17T12:10",
-  music: { src: "/videos/score-5.m4a", seconds: 129.4 },
+  music: { src: "/scores/score-5.m4a", seconds: 129.4 },
   beats: [
     { say: "three", acts: [{ do: "look", at: card(52), zoom: 1.2 }, { do: "point", at: card(51) }, { do: "wait", seconds: 0.4 }, { do: "point", at: card(52) }, { do: "wait", seconds: 0.4 }, { do: "point", at: card(53) }] },
     { say: "first", acts: [{ do: "look", at: "all" }, { do: "press", at: card(51) }, { do: "wait", seconds: 0.5 }, { do: "press", at: test("spec-panel-more") }, { do: "wait", seconds: 0.3 }, { do: "press", at: test("spec-action-chain") }, { do: "wait", seconds: 0.4 }] },

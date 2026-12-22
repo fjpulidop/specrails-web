@@ -11,7 +11,7 @@ export const film: Film = {
   episode: 2,
   scene: "idea",
   from: "2026-12-17T09:15",
-  music: { src: "/videos/score-2.m4a", seconds: 126.23 },
+  music: { src: "/scores/score-2.m4a", seconds: 126.23 },
   beats: [
     { say: "idea", acts: [{ do: "write", at: composer, text: "ask", seconds: 6 }, { do: "press", at: send }] },
     { say: "looks", acts: [{ do: "pass", app: 8, seconds: 4 }] },

@@ -8,7 +8,7 @@ export const film: Film = {
   episode: 6,
   scene: "companion",
   from: "2026-12-17T17:45",
-  music: { src: "/videos/score-6.m4a", seconds: 169.33 },
+  music: { src: "/scores/score-6.m4a", seconds: 169.33 },
   beats: [
     { say: "leaves", acts: [{ do: "show", view: "both" }, { do: "wait", seconds: 2 }] },
     { say: "same", acts: [{ do: "press", at: { key: "open-menu" }, on: "phone" }, { do: "wait", seconds: 1.4 }] },

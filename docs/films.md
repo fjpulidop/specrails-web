@@ -22,7 +22,7 @@ It has two consequences:
 | The time the apps live in | `src/films/clock.ts` |
 | The player | `src/films/FilmPlayer.tsx` |
 | The list of episodes in Learn, with title, summary and length | `src/lib/videos-copy.ts` |
-| Scores | `public/videos/score-N.m4a` |
+| Scores | `public/scores/score-N.m4a` |
 | The rehearsal | `scripts/rehearse-films.mjs` |
 
 ## The way to work
@@ -53,7 +53,7 @@ export const film: Film = {
   episode: 5,
   scene: "launch",                 // the scene of the Desktop demo it happens in
   from: "2026-12-17T12:10",        // the day and hour of the story: the apps show it too
-  music: { src: "/videos/score-5.m4a", seconds: 129.4 },
+  music: { src: "/scores/score-5.m4a", seconds: 129.4 },
   beats: [
     { say: "launch", time: "12:14", acts: [{ do: "press", at: test("chain-launch") }, { do: "wait", seconds: 1.2 }, { do: "press", at: test("chain-launch-confirm") }] },
     { say: "one", acts: [{ do: "look", at: test("spec-chain"), zoom: 1.35 }, { do: "pass", app: 14, seconds: 5 }] },
@@ -146,7 +146,7 @@ Nothing is published meanwhile, and the site stays as it was.
 1. Choose its scene, or write one in Desktop.
 2. Write `epN.ts` and `epN-text.ts`. Start from the one most like it: `ep5` for the board, `ep6` for the phone, `ep8` for the terminal.
 3. Add it to `src/films/episodes/index.ts`, and to `VIDEO_IDS`, `VIDEOS` and `VIDEOS_COPY` in `src/lib/videos-copy.ts`.
-4. Give it a score in `public/videos/`, with its real length in `music.seconds`. The ten in use are recorded-piano pieces made outside this repository, so ask the owner for a new one, or reuse one that is long enough.
+4. Give it a score in `public/scores/`, with its real length in `music.seconds`. The ten in use are recorded-piano pieces made outside this repository, so ask the owner for a new one, or reuse one that is long enough.
 5. Tests and the rehearsal find it by themselves.
 
 ## Do not break
