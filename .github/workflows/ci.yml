@@ -45,7 +45,7 @@ jobs:
           echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
       - name: Scan for secrets
-        run: '"$RUNNER_TEMP/gitleaks" detect --source . --redact --exit-code 1'
+        run: '"$RUNNER_TEMP/gitleaks" detect --source . --redact --verbose --exit-code 1'
 
   test:
     runs-on: ubuntu-latest
