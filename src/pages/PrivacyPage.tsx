@@ -3,12 +3,29 @@ import FooterSection from "@/components/FooterSection";
 import { useSeo } from "@/hooks/useSeo";
 import { useI18n } from "@/lib/i18n";
 
-const COPY = {
+/** A paragraph, or the items of a list. */
+type Block = string | string[];
+
+interface PrivacyCopy {
+  title: string;
+  intro: string;
+  updated: string;
+  sections: [title: string, body: string][];
+  cloud: {
+    title: string;
+    intro: string;
+    parts: [title: string, blocks: Block[]][];
+  };
+  contact: string;
+  contactIsPublic: string;
+}
+
+const COPY: Record<"en" | "es", PrivacyCopy> = {
   en: {
     title: "Privacy Policy",
     intro:
-      "Specrails keeps the development workspace on your computer. Some features connect to external services; this page explains the data involved.",
-    updated: "Last updated: September 6, 2026",
+      "Specrails keeps the development workspace on your computer. Some features connect to external services; this page explains the data involved. Specrails Cloud, which is optional, also keeps an encrypted copy of the projects you put in it.",
+    updated: "Last updated: December 24, 2026",
     sections: [
       [
         "Local workspace and device storage",
@@ -16,7 +33,7 @@ const COPY = {
       ],
       [
         "Companion connections",
-        "Companion connects to the paired Desktop using WebRTC. Initial pairing uses a QR code. Reconnection uses a signaling mailbox hosted at specrails.dev to exchange connection descriptions, including network candidates and device identifiers. Mailbox payloads expire after 60 seconds. Mission and project traffic travels over the encrypted peer connection, not through that mailbox. Desktop must remain running and reachable; connecting from every network is not guaranteed.",
+        "A paired Companion connects to its Desktop using WebRTC. Pairing uses a QR code or a short code. Pairing with the short code and reconnecting use a signaling mailbox hosted at specrails.dev to exchange connection descriptions, including network candidates and device identifiers. Mailbox payloads expire after 60 seconds. Mission and project traffic travels over the encrypted peer connection, not through that mailbox. That Desktop must remain running and reachable; connecting from every network is not guaranteed. The web app at specrails.dev/companion-app loads its engine and some fonts from Google (gstatic.com) and, to scan a QR code, a reader from unpkg.com; both receive those requests, with your address. The Companion at companion.specrails.dev can also sign in to Specrails Cloud, and then it needs no paired Desktop: see Specrails Cloud below.",
       ],
       [
         "AI providers and integrations",
@@ -32,17 +49,102 @@ const COPY = {
       ],
       [
         "Your controls",
-        "You can unpair Companion, revoke paired devices in Desktop and clear the app’s browser storage. Review and remove local workspace history through the relevant app features. Credentials and cached project content are separate categories: clearing only a credential is not a claim that every cached file or browser record has been erased.",
+        "You can unpair Companion, revoke paired devices in Desktop and clear the app’s browser storage. Review and remove local workspace history through the relevant app features. Credentials and cached project content are separate categories: clearing only a credential is not a claim that every cached file or browser record has been erased. Unpairing a phone does not remove it from Specrails Cloud, nor the other way round: if you use both, do both.",
       ],
     ],
+    cloud: {
+      title: "Specrails Cloud",
+      intro:
+        "Specrails Cloud is optional. It keeps the projects you choose the same on all your computers and shows them on your phone. Nothing is sent to it until you sign in, and a project only goes there when you put it in a profile.",
+      parts: [
+        [
+          "What is sent and kept",
+          [
+            [
+              "Your GitHub user name and account number, only to know who you are. Specrails asks GitHub for no permission and drops GitHub’s token at once.",
+              "The name, system and kind of your computers and phones, their public keys, when they came in and when they were last seen. A computer starts with the name it has in its system; you can change it in the app.",
+              "Your Specs, your missions with everything said in them, your settings and what each computer spends per day. All of it is encrypted before leaving your computer, with keys the server does not have.",
+              "Those keys, each copy locked so that only one of your computers or phones, or your recovery code, can open it. The recovery code itself is never sent.",
+              "What your computers and phones ask each other, encrypted for the one that receives it.",
+            ],
+            "Your repositories, the files attached to a mission and the values of environment variables are not sent.",
+            "The phone keeps its copy encrypted in the browser. Signing out erases it.",
+          ],
+        ],
+        [
+          "What the server sees",
+          [
+            "The server cannot read the names of your projects or anything written in them. It does see:",
+            [
+              "How many profiles you have, how many pieces each one holds, their size, when they change and which computer changed them.",
+              "Which computer is working on something, but not on what.",
+              "When one of your computers or phones asks another for something: which ones, when, its size, whether it is urgent and whether it was answered.",
+            ],
+          ],
+        ],
+        [
+          "What it is for",
+          [
+            "It is used to keep your computers in step, to carry what they ask each other and to show your projects on your phone. It is not sold and not used for advertising. There are no analytics in the service.",
+          ],
+        ],
+        [
+          "Where it is",
+          [
+            "The service runs on a server hosted by Hostinger. You sign in with GitHub, and while you do, the service leaves one cookie in your browser, for ten minutes at most.",
+            "To stop abuse, the service counts for some minutes how often somebody signs in, or asks for something, from the same address. The address is only in memory and goes when the server restarts, at the latest: Specrails does not write it down. Hostinger keeps its own access logs.",
+          ],
+        ],
+        [
+          "For how long",
+          [
+            [
+              "Your account and what is in it: while you have the account. An empty account may be deleted to make room when nobody has used it for thirty days, or from an hour after it was created if no computer or phone is signed in to it.",
+              "What your computers and phones ask each other: eight days. What is older is deleted little by little, each time one of them asks for something.",
+              "A computer or phone you removed: its name, system, public key and dates stay in the account, so that what it was doing still has a name. They go with the account.",
+              "The daily copies of the database: about five weeks. What you delete takes that long to leave them.",
+              "Hostinger also makes its own copies.",
+              "After you delete the account: the random number it had here and the date, to delete it again if the service ever goes back to a copy. Nobody deletes that line, but it leads to nobody once the copies are gone. If your GitHub account was invited or blocked by hand, its number also stays in the settings of the service until that is changed.",
+            ],
+          ],
+        ],
+        [
+          "What you can do",
+          [
+            [
+              "See in the app everything in your profiles, and which computers and phones can read it.",
+              "Remove a computer or a phone, or delete a profile, in Settings ▸ Profiles in Desktop.",
+              "Delete the whole account, also in Settings ▸ Profiles in Desktop. Everything kept in the service goes for good, except what is explained above. What is on your computers stays.",
+              "Remove Specrails from the authorized apps in your GitHub settings. That alone does not delete your account in Specrails Cloud.",
+            ],
+            "If you no longer have any computer that can get in, nor the recovery code, write to the project.",
+          ],
+        ],
+        [
+          "What encryption does not protect",
+          [
+            "Whoever has an unlocked computer or phone of yours can read what you can read there, and ask your computers for what you let it ask. One that you remove keeps what it had already received.",
+            "On the phone you also trust the page that serves the app, companion.specrails.dev. Whoever managed to change that page could read what your phone reads, and ask for what it can ask.",
+          ],
+        ],
+        [
+          "If you lose your computers",
+          [
+            "If you lose every computer and the recovery code, nobody can open on a new one what the service keeps, not even Specrails. Create the code in Settings ▸ Profiles and keep it where you keep your passwords.",
+          ],
+        ],
+      ],
+    },
     contact:
-      "For questions about these data flows or a correction, contact the project on GitHub.",
+      "For questions about these data flows, a correction, or an account you can no longer get into, contact the project on GitHub.",
+    contactIsPublic:
+      "Anyone can read what you write there: leave out anything private.",
   },
   es: {
     title: "Política de privacidad",
     intro:
-      "Specrails mantiene el espacio de desarrollo en tu ordenador. Algunas funciones se conectan a servicios externos; aquí explicamos los datos que intervienen.",
-    updated: "Última actualización: 6 de septiembre de 2026",
+      "Specrails mantiene el espacio de desarrollo en tu ordenador. Algunas funciones se conectan a servicios externos; aquí explicamos los datos que intervienen. Specrails Cloud, que es opcional, guarda además una copia cifrada de los proyectos que pongas en él.",
+    updated: "Última actualización: 24 de diciembre de 2026",
     sections: [
       [
         "Espacio local y almacenamiento del dispositivo",
@@ -50,7 +152,7 @@ const COPY = {
       ],
       [
         "Conexiones de Companion",
-        "Companion se conecta al Desktop vinculado mediante WebRTC. El primer enlace usa un QR. La reconexión utiliza un buzón de señalización en specrails.dev para intercambiar descripciones de conexión, incluidos candidatos de red e identificadores de dispositivo. Estos mensajes caducan a los 60 segundos. El tráfico de misiones y proyectos viaja por la conexión cifrada entre dispositivos. Desktop debe seguir ejecutándose y ser accesible; no se garantiza la conexión desde cualquier red.",
+        "Un Companion vinculado se conecta a su Desktop mediante WebRTC. Para vincularlo se usa un QR o un código corto. El código corto y la reconexión utilizan un buzón de señalización en specrails.dev para intercambiar descripciones de conexión, incluidos candidatos de red e identificadores de dispositivo. Estos mensajes caducan a los 60 segundos. El tráfico de misiones y proyectos viaja por la conexión cifrada entre dispositivos, no por ese buzón. Ese Desktop debe seguir ejecutándose y ser accesible; no se garantiza la conexión desde cualquier red. La aplicación web de specrails.dev/companion-app carga su motor y algunas tipografías de Google (gstatic.com) y, para escanear un QR, un lector de unpkg.com; ambos reciben esas peticiones, con tu dirección. El Companion de companion.specrails.dev también puede entrar en Specrails Cloud, y entonces no necesita un Desktop vinculado: lo explicamos más abajo, en Specrails Cloud.",
       ],
       [
         "Proveedores de IA e integraciones",
@@ -66,11 +168,96 @@ const COPY = {
       ],
       [
         "Tus controles",
-        "Puedes desvincular Companion, revocar dispositivos en Desktop y borrar el almacenamiento del navegador. Revisa y elimina el historial local mediante las funciones correspondientes. Las credenciales y el contenido en caché son categorías distintas: eliminar una credencial no significa que se hayan borrado todos los archivos o registros del navegador.",
+        "Puedes desvincular Companion, revocar dispositivos en Desktop y borrar el almacenamiento del navegador. Revisa y elimina el historial local mediante las funciones correspondientes. Las credenciales y el contenido en caché son categorías distintas: eliminar una credencial no significa que se hayan borrado todos los archivos o registros del navegador. Desvincular un teléfono no lo quita de Specrails Cloud, ni al revés: si usas las dos cosas, haz las dos.",
       ],
     ],
+    cloud: {
+      title: "Specrails Cloud",
+      intro:
+        "Specrails Cloud es opcional. Mantiene iguales en todos tus ordenadores los proyectos que elijas y te los enseña en el teléfono. No se le envía nada hasta que entras con tu cuenta, y un proyecto solo va allí cuando lo pones en un perfil.",
+      parts: [
+        [
+          "Qué se envía y se guarda",
+          [
+            [
+              "Tu nombre de usuario y tu número de cuenta de GitHub, solo para saber quién eres. Specrails no pide ningún permiso a GitHub y descarta su token al momento.",
+              "El nombre, el sistema y el tipo de tus ordenadores y teléfonos, sus claves públicas, cuándo entraron y cuándo se vieron por última vez. Un ordenador empieza con el nombre que tiene en su sistema; puedes cambiarlo en la app.",
+              "Tus Specs, tus misiones con todo lo que se ha dicho en ellas, tus ajustes y lo que gasta cada ordenador por día. Todo se cifra antes de salir de tu ordenador, con claves que el servidor no tiene.",
+              "Esas claves, cada copia cerrada para que solo pueda abrirla uno de tus ordenadores o teléfonos, o tu código de recuperación. El código de recuperación nunca se envía.",
+              "Lo que tus ordenadores y teléfonos se piden entre sí, cifrado para el que lo recibe.",
+            ],
+            "Tus repositorios, los archivos adjuntos a una misión y los valores de las variables de entorno no se envían.",
+            "El teléfono guarda su copia cifrada en el navegador. Al cerrar sesión se borra.",
+          ],
+        ],
+        [
+          "Qué ve el servidor",
+          [
+            "El servidor no puede leer los nombres de tus proyectos ni nada de lo que hay escrito en ellos. Sí ve:",
+            [
+              "Cuántos perfiles tienes, cuántas piezas hay en cada uno, su tamaño, cuándo cambian y qué ordenador las cambió.",
+              "Qué ordenador está trabajando en algo, pero no en qué.",
+              "Cuándo uno de tus ordenadores o teléfonos le pide algo a otro: cuáles son, a qué hora, su tamaño, si es urgente y si tuvo respuesta.",
+            ],
+          ],
+        ],
+        [
+          "Para qué se usa",
+          [
+            "Se usa para que tus ordenadores vayan a la par, para llevar lo que se piden entre sí y para enseñarte tus proyectos en el teléfono. No se vende ni se usa para publicidad. En el servicio no hay analítica.",
+          ],
+        ],
+        [
+          "Dónde está",
+          [
+            "El servicio funciona en un servidor alojado en Hostinger. Entras con GitHub y, mientras lo haces, el servicio deja una cookie en tu navegador, durante diez minutos como mucho.",
+            "Para frenar abusos, el servicio cuenta durante unos minutos cuántas veces se entra, o se le pide algo, desde la misma dirección. La dirección solo está en memoria y desaparece, como muy tarde, cuando el servidor se reinicia: Specrails no la anota. Hostinger lleva sus propios registros de acceso.",
+          ],
+        ],
+        [
+          "Durante cuánto tiempo",
+          [
+            [
+              "Tu cuenta y lo que hay en ella: mientras tengas la cuenta. Una cuenta vacía puede borrarse para dejar sitio cuando nadie la ha usado en treinta días, o desde una hora después de crearse si ningún ordenador ni teléfono tiene la sesión iniciada en ella.",
+              "Lo que tus ordenadores y teléfonos se piden entre sí: ocho días. Lo más antiguo se va borrando poco a poco, cada vez que uno de ellos pide algo.",
+              "Un ordenador o teléfono que has quitado: su nombre, su sistema, su clave pública y sus fechas siguen en la cuenta, para que lo que estaba haciendo conserve un nombre. Se van con la cuenta.",
+              "Las copias diarias de la base de datos: unas cinco semanas. Lo que borras tarda ese tiempo en salir de ellas.",
+              "Hostinger también hace sus propias copias.",
+              "Después de borrar la cuenta: el número aleatorio que tenía aquí y la fecha, para volver a borrarla si el servicio vuelve alguna vez a una copia. Esa línea no se borra, pero no lleva a nadie cuando ya no quedan copias. Si tu cuenta de GitHub se invitó o se bloqueó a mano, su número también sigue en los ajustes del servicio hasta que eso cambie.",
+            ],
+          ],
+        ],
+        [
+          "Qué puedes hacer",
+          [
+            [
+              "Ver en la app todo lo que hay en tus perfiles, y qué ordenadores y teléfonos pueden leerlo.",
+              "Quitar un ordenador o un teléfono, o borrar un perfil, en Ajustes ▸ Perfiles de Desktop.",
+              "Borrar la cuenta entera, también en Ajustes ▸ Perfiles de Desktop. Todo lo que guarda el servicio se borra para siempre, salvo lo que se explica arriba. Lo que hay en tus ordenadores se queda.",
+              "Quitar Specrails de las aplicaciones autorizadas en los ajustes de GitHub. Eso solo no borra tu cuenta de Specrails Cloud.",
+            ],
+            "Si ya no tienes ningún ordenador que pueda entrar, ni el código de recuperación, escribe al proyecto.",
+          ],
+        ],
+        [
+          "Qué no protege el cifrado",
+          [
+            "Quien tenga un ordenador o un teléfono tuyo desbloqueado puede leer lo que tú lees en él, y pedir a tus ordenadores lo que le dejes pedir. Uno que quites conserva lo que ya había recibido.",
+            "En el teléfono confías también en la página que sirve la app, companion.specrails.dev. Quien consiguiera cambiar esa página podría leer lo que lee tu teléfono, y pedir lo que él puede pedir.",
+          ],
+        ],
+        [
+          "Si pierdes tus ordenadores",
+          [
+            "Si pierdes todos los ordenadores y el código de recuperación, nadie puede abrir en uno nuevo lo que guarda el servicio, tampoco Specrails. Crea el código en Ajustes ▸ Perfiles y guárdalo donde guardas tus contraseñas.",
+          ],
+        ],
+      ],
+    },
     contact:
-      "Para consultar estos flujos de datos o pedir una corrección, contacta con el proyecto en GitHub.",
+      "Para consultar estos flujos de datos, pedir una corrección o si ya no puedes entrar en tu cuenta, contacta con el proyecto en GitHub.",
+    contactIsPublic:
+      "Cualquiera puede leer lo que escribas allí: no pongas nada privado.",
   },
 };
 const fallbackNotice = {
@@ -117,6 +304,38 @@ export default function PrivacyPage() {
                 </p>
               </section>
             ))}
+            <section aria-labelledby="cloud">
+              <h2 id="cloud" className="text-xl font-semibold">
+                {copy.cloud.title}
+              </h2>
+              <p className="mt-3 leading-relaxed text-muted-foreground">
+                {copy.cloud.intro}
+              </p>
+              {copy.cloud.parts.map(([title, blocks]) => (
+                <div key={title} className="mt-8">
+                  <h3 className="font-semibold">{title}</h3>
+                  {blocks.map((block) =>
+                    typeof block === "string" ? (
+                      <p
+                        key={block}
+                        className="mt-3 leading-relaxed text-muted-foreground"
+                      >
+                        {block}
+                      </p>
+                    ) : (
+                      <ul
+                        key={block[0]}
+                        className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted-foreground"
+                      >
+                        {block.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    ),
+                  )}
+                </div>
+              ))}
+            </section>
           </div>
           <p className="mt-10 leading-relaxed text-muted-foreground">
             {copy.contact}{" "}
@@ -126,6 +345,9 @@ export default function PrivacyPage() {
             >
               GitHub
             </a>
+          </p>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
+            {copy.contactIsPublic}
           </p>
         </article>
       </main>
