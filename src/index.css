@@ -242,6 +242,14 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Japanese: no line begins with a small kana or a long vowel mark, and a
+     heading breaks between phrases in the browsers that know how. */
+  html:lang(ja) {
+    line-break: strict;
+  }
+  :where(h1, h2, h3, h4):lang(ja) {
+    word-break: auto-phrase;
+  }
   /* A heading an address names stops below the bar, not under it. */
   :where(h2, h3)[id] {
     @apply scroll-mt-24;

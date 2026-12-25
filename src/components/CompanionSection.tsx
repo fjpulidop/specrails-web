@@ -75,7 +75,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
           <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground short:mt-5 short:text-[15px]">
             {c.companionBody}
           </p>
-          <p className="mt-4 max-w-xl text-pretty text-base font-medium text-foreground">{companion.caption}</p>
+          <p className="mt-4 max-w-xl text-pretty text-base font-medium text-foreground [word-break:auto-phrase]">{companion.caption}</p>
         </div>
 
         <CompanionPair className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start" />
