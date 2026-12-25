@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import Index from "./pages/Index.tsx";
 import { PageSplitTransition } from "@/components/PageSplitTransition";
+import { PageStart } from "@/components/PageStart";
 import { DOC_REDIRECTS, docRedirectTarget } from "@/lib/doc-redirects";
 
 // Index stays eager (the landing). Everything else is route-split so the docs
@@ -75,6 +76,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <PageStart />
         </Suspense>
       </BrowserRouter>
     </TooltipProvider>

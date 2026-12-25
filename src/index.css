@@ -241,6 +241,10 @@
   html {
     scroll-behavior: smooth;
   }
+  /* A heading an address names stops below the bar, not under it. */
+  :where(h2, h3)[id] {
+    @apply scroll-mt-24;
+  }
 
   /* Focus ring — one sitewide ring: a 1.5 px light outline, offset from the
      control so it never touches its edge. */
