@@ -455,7 +455,8 @@ export function FilmPlayer({ film, texts, onEnded, at = 0, fullscreen, className
     lendFocus(win);
     // Nobody is at its keyboard: only a field shows that it has the focus, and nobody corrects what is written in it.
     const style = win.document.createElement("style");
-    style.textContent = ":focus-visible:not(input,textarea,[contenteditable]){outline-color:transparent!important;--tw-ring-color:transparent!important}";
+    style.textContent =
+      ":focus-visible:not(input,textarea,[contenteditable]),[type=radio]:focus-visible,[type=checkbox]:focus-visible{outline-color:transparent!important;--tw-ring-color:transparent!important}";
     win.document.head?.append(style);
     win.document.documentElement.spellcheck = false;
     win.addEventListener(

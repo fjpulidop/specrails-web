@@ -290,6 +290,21 @@ describe("FilmPlayer", () => {
     expect(player).toHaveFocus();
   });
 
+  it("shows the focus of an app only where one writes, as when somebody presses with a pointer", async () => {
+    const { frame } = await started();
+    const app = frame("Specrails Desktop");
+    const page = app.contentDocument!;
+    page.write('<button></button><input type="radio"><input type="checkbox"><input type="number"><input><textarea></textarea>');
+    fireEvent.load(app);
+    const [rule] = page.styleSheets[page.styleSheets.length - 1].cssRules;
+    const { selectorText } = rule as CSSStyleRule;
+    const quiet = [...page.querySelectorAll<HTMLElement>("button, input, textarea")].filter((element) => {
+      element.focus();
+      return element.matches(selectorText);
+    });
+    expect(quiet.map((element) => element.getAttribute("type") ?? element.localName)).toEqual(["button", "radio", "checkbox"]);
+  });
+
   it("is used with the pointer without taking the focus from the app", async () => {
     const { player } = await started();
     const before = document.createElement("button");
