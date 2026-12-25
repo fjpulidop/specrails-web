@@ -20,8 +20,10 @@ const SVG = "http://www.w3.org/2000/svg";
 /** What the player lends: where the camera moves, the hands of each app, and what they wrap. */
 export interface Set {
   camera: HTMLElement;
-  /** The size the camera fills, in the film's pixels. */
-  box: { width: number; height: number };
+  /** The size the camera fills, in the film's pixels, and how big one of them is on the screen: others once it is turned. */
+  box: () => { width: number; height: number; scale: number };
+  /** The phone, which goes up and down where it does not fit whole: how tall it is, what there is of it over its app, and how much is seen, in its own pixels. */
+  phone: () => { body: HTMLElement | null; height: number; above: number; seen: number };
   /** The phone's is only there when there is a phone. */
   cursor: Record<Stage, HTMLElement | null>;
   marks: SVGSVGElement;
@@ -46,6 +48,25 @@ export interface Moment {
   phase: "title" | "story" | "close" | "end";
 }
 
+/** Each beat begins with its line; its first act comes this much later. */
+const LEAD = 0.12;
+
+/** What the picture is at second `t`, known before the apps have lived up to it. */
+export function momentAt(film: Film, line: Timeline, t: number): Moment {
+  let view = film.view ?? "desktop";
+  let beat: TimedBeat | undefined;
+  for (const begun of line.beats.filter(({ from }) => from <= t)) {
+    let start = begun.from + LEAD;
+    for (const act of begun.acts ?? []) {
+      if (act.do === "show" && start <= t) view = act.view;
+      start += actSeconds(act);
+    }
+    beat = begun;
+  }
+  const phase = t >= line.end ? "end" : t >= line.close ? "close" : beat ? "story" : "title";
+  return { phase, view, say: phase === "story" ? beat?.say : undefined, time: beat?.date ?? film.from };
+}
+
 interface Cue {
   t: number;
   run: () => void | Promise<void>;
@@ -65,17 +86,51 @@ function typed(text: string, seconds: number): Array<{ upTo: number; after: numb
   });
 }
 
+function underline({ x, y, w, h }: Rect): string {
+  const under = y + h + 3;
+  return `M${x - 2} ${under + 1} C ${x + w * 0.3} ${under - 1.5}, ${x + w * 0.65} ${under + 2.5}, ${x + w + 3} ${under - 1.5}`;
+}
+
+function ring({ x, y, w, h }: Rect): string {
+  const [cx, cy] = [x + w / 2, y + h / 2];
+  // Whole inside the window, whose edge would cut it: a row of the sidebar starts at it.
+  const [rx, ry] = [Math.min(w / 2 + 11, (Math.min(cx, APP.width - cx) - 3) / 1.1), h / 2 + 8];
+  const points = Array.from({ length: 15 }, (_, index) => {
+    const angle = -2.4 + (Math.PI * 2 * 1.1 * index) / 14;
+    const wobble = 1 + 0.045 * Math.sin(index * 2.3) + index * 0.004;
+    return `${(cx + Math.cos(angle) * rx * wobble).toFixed(1)} ${(cy + Math.sin(angle) * ry * wobble).toFixed(1)}`;
+  });
+  return `M${points[0]} ` + points.slice(1).map((point, index) => (index % 2 ? "" : "S") + point).join(" ");
+}
+
 const terminalRests = (set: Set) => () => set.terminal.resting();
+
+/** How tall the words of the apps are, and the least they may be on the visitor's screen when the camera goes to them. */
+const WORDS = 13;
+const LEGIBLE = 9.5;
+
+/** The acts of the hand; how long it stays where it has pressed, and the least that it goes away for. */
+const HANDED = ["press", "point", "write"];
+const LINGERS: Record<Stage, number> = { desktop: 0.7, phone: 0.25 };
+const AWAY = 0.8;
 
 export class Director {
   private readonly cues: Cue[] = [];
   private next = 0;
   private reached = 0;
   private running = false;
+  private catching: Promise<void> = Promise.resolve();
   private rate = 1;
+  private framed: { at: Rect | "all"; zoom: number; pan: boolean } = { at: "all", zoom: 1, pan: false };
+  /** How close the camera is, and what fits of the app in the picture, from its middle. */
   private zoom = 1;
+  private half = { x: APP.width / 2, y: APP.height / 2 };
   private focus = { x: APP.width / 2, y: APP.height / 2 };
+  /** The height of the phone's app that was used last, and how far up the phone has gone for it. */
+  private used = 0;
+  private raised = 0;
   private fast = false;
+  private closed = false;
   writing = false;
   /** What the script asked for and was not on the screen: a film that lies. */
   readonly missing: string[] = [];
@@ -90,42 +145,76 @@ export class Director {
     private readonly tell: (moment: Partial<Moment>) => void,
   ) {
     for (const beat of line.beats) this.place(beat);
+    this.restHand();
     this.at(line.close, () => {
       this.tell({ phase: "close", say: undefined });
       this.clearMarks();
     });
     this.at(line.end, () => this.tell({ phase: "end" }));
     this.cues.sort((a, b) => a.t - b.t);
-    this.look("all", 1, true);
+    this.fit();
   }
 
-  /** The date the apps show at `HH:MM` (or `YYYY-MM-DDTHH:MM`), keeping the day the story is in. */
-  private day = "";
-  private storyDate(time: string): Date {
-    if (time.includes("T")) this.day = time.slice(0, 10);
-    return new Date(time.includes("T") ? `${time}:00` : `${this.day}T${time}:00`);
-  }
-  /** Before the apps load: what they seed is dated in the story. */
+  /** Before the apps load, for what they seed is dated in the story, and again when it starts: opening them took its time. */
   open(): void {
-    this.clock.setStory(this.storyDate(this.film.from));
+    this.clock.setStory(new Date(`${this.film.from}:00`));
     this.tell({ phase: "title", time: this.film.from, view: this.film.view ?? "desktop", say: undefined });
+  }
+
+  /** The second the apps have lived up to. */
+  get second(): number {
+    return this.reached;
+  }
+
+  /** The picture has another shape: the camera looks at the same thing in it. */
+  fit(): void {
+    const fast = this.fast;
+    this.fast = true;
+    this.look(this.framed.at, this.framed.zoom, this.framed.pan);
+    this.raise(this.used);
+    this.fast = fast;
+  }
+
+  /** The apps it played with are gone: whatever it was in the middle of ends there. */
+  close(): void {
+    this.closed = true;
+    this.next = this.cues.length;
   }
 
   private at(t: number, run: Cue["run"]): void {
     this.cues.push({ t, run });
   }
 
+  /** Nobody leaves the pointer over what there is to read, nor a finger on the glass: with nothing to press for a while, the hand goes away. */
+  private restHand(): void {
+    const done: Array<{ from: number; until: number }> = [];
+    for (const beat of this.line.beats) {
+      let t = beat.from + LEAD;
+      for (const act of beat.acts ?? []) {
+        const from = t;
+        t += actSeconds(act);
+        // What it points at, it points at until the next line.
+        if (HANDED.includes(act.do)) done.push({ from, until: act.do === "point" ? beat.to : t + LINGERS[("on" in act && act.on) || "desktop"] });
+      }
+    }
+    done.forEach(({ until }, index) => {
+      if ((done[index + 1]?.from ?? Infinity) - until > AWAY) this.at(until, () => this.hand(null));
+    });
+  }
+
   private place(beat: TimedBeat): void {
+    const acts = beat.acts ?? [];
     this.at(beat.from, () => {
+      this.rate = 1;
       if (beat.time) {
-        this.clock.setStory(this.storyDate(beat.time));
-        this.tell({ time: beat.time.includes("T") ? beat.time : `${this.day}T${beat.time}` });
+        this.clock.setStory(new Date(`${beat.date}:00`));
+        this.tell({ time: beat.date });
       }
       this.clearMarks();
       this.tell({ phase: "story", say: beat.say });
     });
-    let t = beat.from + 0.12;
-    for (const act of beat.acts ?? []) {
+    let t = beat.from + LEAD;
+    for (const act of acts) {
       const start = t;
       t += actSeconds(act);
       switch (act.do) {
@@ -164,27 +253,39 @@ export class Director {
         case "scroll":
           this.at(start, async () => {
             const win = await this.wait(act.at, act.on ?? "desktop");
-            if (win) hands.reveal(win, act.at, this.fast);
+            if (win) this.bring(win, act.at);
           });
           break;
         case "look":
           this.at(start, async () => {
             if (act.at === "all") return this.look("all", 1);
+            if (act.on === "phone") {
+              const phone = await this.wait(act.at, "phone");
+              const at = phone && hands.reveal(phone, act.at);
+              if (at) this.raise(at.y + at.h / 2);
+              return;
+            }
             const win = await this.wait(act.at, "desktop");
-            const rect = win && hands.reveal(win, act.at, this.fast);
+            const rect = win && this.bring(win, act.at);
             if (rect) this.look(rect, act.zoom ?? 1.35);
           });
           break;
         case "mark":
           this.at(start, async () => {
             const win = await this.wait(act.at, "desktop");
-            const rect = win && hands.reveal(win, act.at, this.fast);
-            if (rect) this.mark((act.shape !== "line" && hands.ink(win, act.at)) || rect, act.shape ?? "ring", act.note ? this.text[act.note] : undefined);
+            const rect = win && this.bring(win, act.at);
+            if (!rect) return;
+            const { shape = "ring" } = act;
+            const lines = shape === "line" ? hands.lines(win, act.at) : [];
+            this.mark(lines.length ? lines : [hands.ink(win, act.at) ?? rect], shape, act.note ? this.text[act.note] : undefined);
           });
           break;
         case "pass":
           this.at(start, () => void (this.rate = act.app / act.seconds));
           this.at(start + act.seconds, () => void (this.rate = 1));
+          break;
+        case "hold":
+          this.at(start, () => void (this.rate = 0));
           break;
         case "show":
           this.at(start, () => this.tell({ view: act.view }));
@@ -236,17 +337,29 @@ export class Director {
     const win = this.set.window(on);
     if (!win) return null;
     // On the phone, what is further down has to be brought before it can be touched.
-    const there = () => (on === "phone" ? hands.reveal(win, target) : hands.find(win, target)) !== null && !hands.resting(win, target);
-    if (there() || (await this.clock.hurry(PATIENCE, there, PACE))) return win;
+    const there = () => this.closed || ((on === "phone" ? hands.reveal(win, target) : hands.find(win, target)) !== null && !hands.resting(win, target));
+    if (there() || (await this.clock.hurry(PATIENCE, there, PACE))) return this.closed ? null : win;
     this.missing.push(`${on}: ${JSON.stringify(target)}`);
     console.error("[film] not on the screen", on, target);
     return null;
   }
 
+  /** Scrolls to a target that is not in sight, and what was marked goes with what it marked. */
+  private bring(win: StageWindow, target: Target): Rect | null {
+    const before = hands.find(win, target);
+    const rect = hands.reveal(win, target, this.fast);
+    if (win === this.set.window("desktop") && before && rect && before.y !== rect.y) this.clearMarks();
+    return rect;
+  }
+
+  /** The hand is in one app at a time, or in none. */
+  private hand(on: Stage | null): void {
+    for (const [stage, hand] of Object.entries(this.set.cursor)) if (hand) hand.style.opacity = stage === on ? "1" : "0";
+  }
+
   private place2d(on: Stage, x: number, y: number, seconds: number): void {
-    const { cursor } = this.set;
-    for (const [stage, hand] of Object.entries(cursor)) if (hand) hand.style.opacity = stage === on ? "1" : "0";
-    const element = cursor[on];
+    this.hand(on);
+    const element = this.set.cursor[on];
     if (!element) return;
     element.style.transition = this.fast ? "none" : `transform ${seconds}s ${EASE}, opacity .2s`;
     element.style.transform = `translate(${x}px, ${y}px)`;
@@ -254,10 +367,11 @@ export class Director {
 
   private async reach(target: Target, on: Stage): Promise<void> {
     const win = await this.wait(target, on);
-    const rect = win && hands.reveal(win, target, this.fast);
+    const rect = win && this.bring(win, target);
     if (!rect) return;
-    if (on === "desktop") this.keepInView(rect);
     const { x, y } = hands.centre(rect);
+    if (on === "desktop") this.keepInView(rect);
+    else this.raise(y, 0.38);
     this.place2d(on, x, y, TAKES.move * 0.94);
     if (on === "desktop") hands.hover(win, x, y);
   }
@@ -272,6 +386,8 @@ export class Director {
   private down(target: Target, on: Stage): void {
     const at = (this.pressed = this.point(target, on));
     if (!at) return;
+    // What was marked is about to change.
+    if (on === "desktop") this.clearMarks();
     this.place2d(on, at.x, at.y, 0.08);
     this.set.cursor[on]?.setAttribute("data-down", "");
     if (!this.fast) this.sound.play(on === "phone" ? "tap" : "click");
@@ -284,61 +400,64 @@ export class Director {
     this.pressed = null;
   }
 
-  /** Seconds the camera takes; none while the film is catching up. */
-  private look(at: Rect | "all", zoom: number, now = false): void {
-    const { box, camera } = this.set;
+  /** The camera takes its time; none while the film is catching up. A `pan` keeps it as close as it is. */
+  private look(at: Rect | "all", zoom: number, pan = false): void {
+    const { camera } = this.set;
+    const box = this.set.box();
     // Where the box is taller than the window, the whole of it does not fit: the camera stays close.
     const cover = Math.max(box.width / APP.width, box.height / APP.height);
-    const scale = cover * zoom;
-    const half = { x: box.width / scale / 2, y: box.height / scale / 2 };
-    // What is read starts at its left: a label brings with it what follows on its line.
-    const wanted = at === "all" ? this.focus : { x: at.x + Math.max(at.w / 2, half.x * 0.88), y: at.y + at.h / 2 };
+    // On a small screen it comes closer than the script says, as long as what it goes to fits.
+    const near = at === "all" || pan ? 0 : Math.min(LEGIBLE / (WORDS * cover * box.scale), box.width / cover / (at.w + 48), box.height / cover / (at.h + 48));
+    this.zoom = Math.max(zoom, near);
+    const scale = cover * this.zoom;
+    const half = (this.half = { x: box.width / scale / 2, y: box.height / scale / 2 });
+    // What is read starts at its left: a label brings with it what follows on its line, and a long row loses its end, not its beginning. Where the whole does not fit, what is left out is the sidebar.
+    const wanted = at === "all" ? { x: APP.width, y: this.focus.y } : { x: at.x + half.x * Math.min(Math.max(at.w / 2 / half.x, 0.88), 0.94), y: at.y + at.h / 2 };
     this.focus = {
       x: Math.min(Math.max(wanted.x, half.x), APP.width - half.x),
       y: Math.min(Math.max(wanted.y, half.y), APP.height - half.y),
     };
-    this.zoom = zoom;
-    camera.style.transition = now || this.fast ? "none" : `transform 1.25s ${EASE}`;
+    this.framed = { at, zoom, pan };
+    camera.style.transition = this.fast ? "none" : `transform 1.25s ${EASE}`;
     camera.style.transform = `translate(${box.width / 2 - this.focus.x * scale}px, ${box.height / 2 - this.focus.y * scale}px) scale(${scale})`;
   }
 
   private keepInView(rect: Rect): void {
-    const { box } = this.set;
-    const scale = Math.max(box.width / APP.width, box.height / APP.height) * this.zoom;
-    const half = { x: box.width / scale / 2, y: box.height / scale / 2 };
-    const middle = hands.centre(rect);
-    if (Math.abs(middle.x - this.focus.x) > half.x * 0.92 || Math.abs(middle.y - this.focus.y) > half.y * 0.92) this.look(rect, this.zoom);
+    const { focus, half } = this;
+    const { x, y } = hands.centre(rect);
+    if (Math.abs(x - focus.x) > half.x * 0.92 || Math.abs(y - focus.y) > half.y * 0.92) this.look(rect, this.zoom, true);
+  }
+
+  /** The phone goes up or down until height `y` of its app is in the middle of what is seen of it; not when it is within `reach` of it. */
+  private raise(y: number, reach = 0): void {
+    const { body, height, above, seen } = this.set.phone();
+    this.used = y;
+    if (Math.abs(above + y - (this.raised + seen / 2)) <= seen * reach) return;
+    this.raised = Math.min(Math.max(0, above + y - seen / 2), Math.max(0, height - seen));
+    if (!body) return;
+    body.style.transition = this.fast ? "none" : `transform .9s ${EASE}`;
+    body.style.transform = `translateY(${-this.raised}px)`;
   }
 
   private clearMarks(): void {
     this.set.marks.replaceChildren();
   }
 
-  /** A pencil line that is not straight, or a ring that does not quite close. */
-  private mark(rect: Rect, shape: "ring" | "line", note?: string): void {
+  /** A pencil line that is not straight under each row, or a ring that does not quite close around the only one. */
+  private mark(rows: Rect[], shape: "ring" | "line", note?: string): void {
     const { marks } = this.set;
-    const path = document.createElementNS(SVG, "path");
-    const { x, y, w, h } = rect;
-    if (shape === "line") {
-      const under = y + h + 3;
-      path.setAttribute("d", `M${x - 2} ${under + 1} C ${x + w * 0.3} ${under - 1.5}, ${x + w * 0.65} ${under + 2.5}, ${x + w + 3} ${under - 1.5}`);
-    } else {
-      const [rx, ry, cx, cy] = [w / 2 + 11, h / 2 + 8, x + w / 2, y + h / 2];
-      const points = Array.from({ length: 15 }, (_, index) => {
-        const angle = -2.4 + (Math.PI * 2 * 1.1 * index) / 14;
-        const wobble = 1 + 0.045 * Math.sin(index * 2.3) + index * 0.004;
-        return `${(cx + Math.cos(angle) * rx * wobble).toFixed(1)} ${(cy + Math.sin(angle) * ry * wobble).toFixed(1)}`;
-      });
-      path.setAttribute("d", `M${points[0]} ` + points.slice(1).map((point, index) => (index % 2 ? "" : "S") + point).join(" "));
-      // An even number of points closes the last curve.
-      if ((points.length - 1) % 2) path.setAttribute("d", `${path.getAttribute("d")} ${points[points.length - 1]}`);
-    }
-    marks.append(path);
-    const length = path.getTotalLength?.() ?? 0;
-    path.style.strokeDasharray = `${length}`;
-    if (!this.fast) path.animate?.([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], { duration: 620, easing: "ease-out" });
+    const drawn = 620 / rows.length;
+    rows.forEach((row, index) => {
+      const path = document.createElementNS(SVG, "path");
+      path.setAttribute("d", shape === "line" ? underline(row) : ring(row));
+      marks.append(path);
+      const length = path.getTotalLength?.() ?? 0;
+      path.style.strokeDasharray = `${length}`;
+      if (!this.fast) path.animate?.([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], { duration: drawn, delay: drawn * index, easing: "ease-out", fill: "backwards" });
+    });
     if (!this.fast) this.sound.play("pencil");
     if (!note) return;
+    const { x, y, w, h } = rows[rows.length - 1];
     const words = document.createElementNS(SVG, "text");
     const right = x + w + 26;
     const fits = right + note.length * 11 < APP.width - 12;
@@ -355,7 +474,7 @@ export class Director {
   frame(t: number, ms: number): void {
     this.reached = t;
     this.clock.tick(ms * this.rate);
-    if (!this.running) void this.catchUp(t);
+    if (!this.running) this.catching = this.catchUp(t);
   }
 
   /** Runs what is due by second `t`, one after another. */
@@ -370,17 +489,19 @@ export class Director {
 
   /** From where it is to second `t`, as fast as the apps can live it. */
   async jump(t: number): Promise<void> {
+    await this.catching;
     this.fast = true;
     this.running = true;
     let at = this.reached;
+    const live = (until: number) => this.clock.hurry((until - at) * 1000 * this.rate, () => this.closed);
     try {
       while (this.next < this.cues.length && this.cues[this.next].t <= t) {
         const cue = this.cues[this.next++];
-        if (cue.t > at) await this.clock.hurry((cue.t - at) * 1000 * this.rate);
+        if (cue.t > at) await live(cue.t);
         at = Math.max(at, cue.t);
-        await cue.run();
+        if (!this.closed) await cue.run();
       }
-      if (t > at) await this.clock.hurry((t - at) * 1000 * this.rate);
+      if (t > at) await live(t);
       this.reached = t;
     } finally {
       this.fast = false;

@@ -155,6 +155,8 @@ export default {
           "0%": { opacity: "0", transform: "translateY(18px) scale(0.985)" },
           "100%": { opacity: "1", transform: "none" },
         },
+        // A film opening its apps.
+        "film-wait": { from: { transform: "translateX(0)" }, to: { transform: "translateX(100%)" } },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",

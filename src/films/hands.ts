@@ -91,14 +91,37 @@ function rectOf(element: Element): Rect {
   return { x, y, w, h };
 }
 
-/** What a pencil would go round: a control whole, and of anything else, its words rather than the line they are on. */
-export function ink(win: StageWindow, target: Target): Rect | null {
+/** The words of a target; none of a control, which is marked whole. */
+function wordsOf(win: StageWindow, target: Target): { element: Element; range: Range } | null {
   const element = win.specrailsDemo?.find ? null : findElement(win, target);
-  if (!element || element.matches(CLICKABLE) || element.querySelector(CLICKABLE)) return null;
+  // What can be ticked, or chosen from several, is read and not only pressed; and the next choice is too close to go round the whole.
+  if (!element || (!element.matches("label,summary,[aria-pressed]") && (element.matches(CLICKABLE) || element.querySelector(CLICKABLE)))) return null;
   const range = win.document.createRange();
   range.selectNodeContents(element);
-  const { x, y, width: w, height: h } = range.getBoundingClientRect();
-  return w > 0 && h > 0 ? { x, y, w, h } : null;
+  return { element, range };
+}
+
+/** What a pencil would go round: the words of a target rather than the line they are on. */
+export function ink(win: StageWindow, target: Target): Rect | null {
+  const box = wordsOf(win, target)?.range.getBoundingClientRect();
+  return box && box.width > 0 && box.height > 0 ? { x: box.x, y: box.y, w: box.width, h: box.height } : null;
+}
+
+/** What it would go under: each line of a sentence that takes more than one. */
+export function lines(win: StageWindow, target: Target): Rect[] {
+  const words = wordsOf(win, target);
+  const whole = ink(win, target);
+  if (!words || !whole) return [];
+  // Things one under another are not a sentence.
+  if (![...words.element.querySelectorAll("*")].every((child) => win.getComputedStyle(child).display.startsWith("inline"))) return [whole];
+  const rows: Rect[] = [];
+  for (const { x, y, width: w, height: h } of words.range.getClientRects()) {
+    if (w < 1 || h < 1) continue;
+    const row = rows.find((other) => y + h / 2 > other.y && y + h / 2 < other.y + other.h);
+    if (!row) rows.push({ x, y, w, h });
+    else Object.assign(row, { x: Math.min(row.x, x), y: Math.min(row.y, y), w: Math.max(row.x + row.w, x + w) - Math.min(row.x, x), h: Math.max(row.y + row.h, y + h) - Math.min(row.y, y) });
+  }
+  return rows.length ? rows : [whole];
 }
 
 /** Where a person would press it: its centre, or its start when it is a wide field. */

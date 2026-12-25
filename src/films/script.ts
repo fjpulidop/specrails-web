@@ -23,14 +23,16 @@ export type Act =
   | { do: "write"; at: Target; text: string; seconds: number; on?: Stage }
   | { do: "key"; name: string; on?: Stage }
   | { do: "scroll"; at: Target; on?: Stage }
-  /** The camera goes to a target of the window, or back to the whole of it. */
-  | { do: "look"; at: Target | "all"; zoom?: number }
+  /** The camera goes to a target of the window, or back to the whole of it. On the phone, to a target of its screen where not all of it fits. */
+  | { do: "look"; at: Target | "all"; zoom?: number; on?: Stage }
   /** A pencil mark on the window, with an optional note beside it. */
   | { do: "mark"; at: Target; shape?: "ring" | "line"; note?: string }
   /** The film goes on; the app too. */
   | { do: "wait"; seconds: number }
   /** The app lives this much in the meantime, seen as it goes. */
   | { do: "pass"; app: number; seconds: number }
+  /** The app stands still until the next line: what it does next belongs to it. */
+  | { do: "hold" }
   | { do: "show"; view: View }
   /** At the terminal of the agent outside: writes what it suggests next, or answers what it asks; and waits for it to finish. */
   | { do: "ask"; seconds: number }
@@ -80,6 +82,7 @@ export function actSeconds(act: Act): number {
     case "ask": return act.seconds + 0.4;
     case "wait":
     case "pass": return act.seconds;
+    case "hold": return 0;
     default: return TAKES[act.do];
   }
 }
@@ -93,6 +96,8 @@ export function readingSeconds(text: string): number {
 export interface TimedBeat extends Beat {
   from: number;
   to: number;
+  /** The day and hour it happens at, `YYYY-MM-DDTHH:MM`: an hour alone is of the day the story is in. */
+  date: string;
 }
 export interface Timeline {
   beats: TimedBeat[];
@@ -117,10 +122,12 @@ export function timeline(film: Film, texts: Partial<FilmTexts>): Timeline {
   // Room to breathe, and no more: the score fades with the last picture.
   const share = Math.min(BREATH, Math.max(0, spare) / total);
   let at = TITLE_SECONDS;
+  let date = film.from;
   const beats = film.beats.map((beat, index) => {
     const from = at;
     at += needs[index] * (1 + share);
-    return { ...beat, from, to: at };
+    if (beat.time) date = beat.time.includes("T") ? beat.time : `${date.slice(0, 10)}T${beat.time}`;
+    return { ...beat, from, to: at, date };
   });
   return { beats, close: at, end: at + CLOSE_SECONDS, length: at + CLOSE_SECONDS + END_SECONDS, spare };
 }

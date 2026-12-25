@@ -85,6 +85,15 @@ describe("the landing on a phone", () => {
     for (const href of targets) expect(PHONE_SCENES.map((id) => `/#demo-${id}`)).toContain(href);
   });
 
+  it("lets the sound of a film begin in the press that asks for it", async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    show();
+    const [first] = within(screen.getByRole("group", { name: MOBILE_COPY.en.scenes })).getAllByRole("button");
+    fireEvent.click(screen.getByRole("button", { name: `${VIDEOS_COPY.en.play}: ${first.textContent}` }));
+    expect(play).toHaveBeenCalled();
+    play.mockRestore();
+  });
+
   it("copies the link where there is no share sheet", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { ...window.navigator, language: "en", share: undefined, clipboard: { writeText } });
