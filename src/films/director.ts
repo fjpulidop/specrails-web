@@ -103,6 +103,17 @@ function ring({ x, y, w, h }: Rect): string {
   return `M${points[0]} ` + points.slice(1).map((point, index) => (index % 2 ? "" : "S") + point).join(" ");
 }
 
+/** Where all of it is, with that much room around it, as far as the window goes. */
+function around(rows: Rect[], room = 0): Rect {
+  const left = Math.max(0, Math.min(...rows.map(({ x }) => x)) - room);
+  const top = Math.max(0, Math.min(...rows.map(({ y }) => y)) - room);
+  const right = Math.min(APP.width, Math.max(...rows.map(({ x, w }) => x + w)) + room);
+  const bottom = Math.min(APP.height, Math.max(...rows.map(({ y, h }) => y + h)) + room);
+  return { x: left, y: top, w: right - left, h: bottom - top };
+}
+/** What the pencil needs around what it marks. */
+const ROOM = { ring: 14, line: 4 };
+
 const terminalRests = (set: Set) => () => set.terminal.resting();
 
 /** How tall the words of the apps are, and the least they may be on the visitor's screen when the camera goes to them. */
@@ -129,6 +140,8 @@ export class Director {
   /** The height of the phone's app that was used last, and how far up the phone has gone for it. */
   private used = 0;
   private raised = 0;
+  /** Where the marks are that were drawn since the film last said where to look. */
+  private marked: Rect | null = null;
   private fast = false;
   private closed = false;
   writing = false;
@@ -275,10 +288,11 @@ export class Director {
             const win = await this.wait(act.at, "desktop");
             const rect = win && this.bring(win, act.at);
             if (!rect) return;
-            this.keepInView(rect);
             const { shape = "ring" } = act;
             const lines = shape === "line" ? hands.lines(win, act.at) : [];
-            this.mark(lines.length ? lines : [hands.ink(win, act.at) ?? rect], shape, act.note ? this.text[act.note] : undefined);
+            const rows = lines.length ? lines : [hands.ink(win, act.at) ?? rect];
+            this.keepWhole(around(rows, ROOM[shape]));
+            this.mark(rows, shape, act.note ? this.text[act.note] : undefined);
           });
           break;
         case "pass":
@@ -407,7 +421,7 @@ export class Director {
     this.pressed = null;
   }
 
-  /** The camera takes its time; none while the film is catching up. A `pan` keeps it as close as it is. */
+  /** The camera takes its time; none while the film is catching up. A `pan` brings it no closer than it is told. */
   private look(at: Rect | "all", zoom: number, pan = false): void {
     const { camera } = this.set;
     const box = this.set.box();
@@ -425,6 +439,7 @@ export class Director {
       y: Math.min(Math.max(wanted.y, half.y), APP.height - half.y),
     };
     this.framed = { at, zoom, pan };
+    if (!pan) this.marked = null;
     camera.style.transition = this.fast ? "none" : `transform 1.25s ${EASE}`;
     camera.style.transform = `translate(${box.width / 2 - this.focus.x * scale}px, ${box.height / 2 - this.focus.y * scale}px) scale(${scale})`;
   }
@@ -433,6 +448,22 @@ export class Director {
     const { focus, half } = this;
     const { x, y } = hands.centre(rect);
     if (Math.abs(x - focus.x) > half.x * 0.92 || Math.abs(y - focus.y) > half.y * 0.92) this.look(rect, this.zoom, true);
+  }
+
+  /**
+   * What is marked is seen whole: the camera goes to what is out of the picture, and further away if it takes that. What was
+   * marked before it is seen with it when there is room for both, and is rubbed out when there is not.
+   */
+  private keepWhole(now: Rect): void {
+    const { focus, half } = this;
+    const both = this.marked ? around([this.marked, now]) : now;
+    const isSeen = now.x >= focus.x - half.x && now.x + now.w <= focus.x + half.x && now.y >= focus.y - half.y && now.y + now.h <= focus.y + half.y;
+    const hasRoom = both.w <= half.x * 2 && both.h <= half.y * 2;
+    if (!isSeen && !hasRoom) this.clearMarks();
+    const at = (this.marked = isSeen || hasRoom ? both : now);
+    if (isSeen) return;
+    const fits = Math.min((half.x * 2) / at.w, (half.y * 2) / at.h) * 0.94;
+    this.look(at, Math.max(1, this.zoom * Math.min(1, fits)), true);
   }
 
   /** The phone goes up or down until height `y` of its app is in the middle of what is seen of it; not when it is within `reach` of it. */
@@ -447,6 +478,7 @@ export class Director {
   }
 
   private clearMarks(): void {
+    this.marked = null;
     this.set.marks.replaceChildren();
   }
 

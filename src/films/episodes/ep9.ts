@@ -36,7 +36,7 @@ export const film: Film = {
     { say: "yes", time: "09:20", acts: [{ do: "press", at: test("spec-intent-alone") }, { do: "wait", seconds: 3.4 }, { do: "hold" }] },
     { say: "follows", acts: [{ do: "look", at: inJira(1), zoom: 1.35 }, { do: "wait", seconds: 0.6 }, { do: "mark", at: status }, { do: "hold" }] },
     { say: "review", time: "10:05", acts: [{ do: "pass", app: 24, seconds: 1.8 }, { do: "mark", at: status }, { do: "wait", seconds: 0.4 }, { do: "mark", at: test("spec-panel-pr"), shape: "line" }] },
-    { say: "merge", acts: [{ do: "press", at: { css: "[data-testid=spec-merge-action][data-action=merge]" } }, { do: "wait", seconds: 0.8 }, { do: "press", at: confirmMerge }] },
+    { say: "merge", acts: [{ do: "press", at: { css: "[data-testid=spec-merge-action][data-action=merge]" } }, { do: "look", at: test("spec-merge-confirm"), zoom: 1.5 }, { do: "wait", seconds: 0.4 }, { do: "press", at: confirmMerge }, { do: "look", at: inJira(1), zoom: 1.35 }] },
     { say: "done", acts: [{ do: "pass", app: 3, seconds: 1.2 }, { do: "mark", at: status }] },
   ],
 };

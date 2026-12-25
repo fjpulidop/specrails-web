@@ -71,7 +71,7 @@ A **beat** is one line in the margin (`say`, a name in the texts) and what the p
 | `key` | Presses a key where the focus is |
 | `scroll` | Brings a target into view |
 | `look` | The camera goes to a target, or back to `"all"`. On the phone, to what is used of it where it does not fit whole |
-| `mark` | A pencil ring, or a line under each row of a sentence, with an optional `note` from the texts. The camera goes to what is out of the picture |
+| `mark` | A pencil ring, or a line under each row of a sentence, with an optional `note` from the texts. The camera goes to what is out of the picture, and steps back from what does not fit in it. An earlier mark that would be left half out is rubbed out |
 | `wait` | The film and the app go on |
 | `pass` | The app lives `app` seconds in `seconds` of film: for work that takes long |
 | `hold` | The app stands still until the next line |

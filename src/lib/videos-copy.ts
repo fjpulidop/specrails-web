@@ -23,7 +23,7 @@ const SERIES: VideoEntry[] = [
   { id: "ep1", episode: 1, duration: "1:11", scene: "projects" },
   { id: "ep2", episode: 2, duration: "1:43", scene: "idea", since: "cloud" },
   { id: "ep3", episode: 3, duration: "1:34", scene: "launch" },
-  { id: "ep4", episode: 4, duration: "1:49", scene: "deliver" },
+  { id: "ep4", episode: 4, duration: "1:50", scene: "deliver" },
   { id: "ep5", episode: 5, duration: "1:39", scene: "launch" },
   { id: "ep6", episode: 6, duration: "1:19", scene: "companion", since: "cloud" },
   { id: "ep7", episode: 7, duration: "1:08", scene: "rails" },

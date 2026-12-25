@@ -226,6 +226,39 @@ describe("the director", () => {
     expect(left + APP.width / scale).toBeGreaterThan(1100);
   });
 
+  it("steps back when what it marks does not fit in the picture, as far as it takes and no more", async () => {
+    document.body.insertAdjacentHTML("beforeend", `<p id="long" data-at="100 400 700 20">Long</p>`);
+    const { director, line, camera } = stage([
+      { acts: [{ do: "look", at: { css: "#go" }, zoom: 2 }] },
+      { acts: [{ do: "mark", at: { css: "#long" } }] },
+    ]);
+    await director.jump(line.beats[0].to - 0.05);
+    const looked = seen(camera);
+    expect(looked.left + APP.width / looked.scale).toBeLessThan(800);
+    await director.jump(line.close - 0.05);
+    const { scale, left } = seen(camera);
+    expect(left).toBeLessThan(100);
+    expect(left + APP.width / scale).toBeGreaterThan(800);
+    expect(scale).toBeLessThan(looked.scale);
+    expect(scale).toBeGreaterThan(1.4);
+  });
+
+  it.each([
+    { does: "sees what it marked before together with what it marks", when: "there is room for both", at: [620, 30], drawn: 2 },
+    { does: "rubs out what it marked before", when: "there is not", at: [900, 60], drawn: 1 },
+  ])("$does when $when", async ({ at: [x, w], drawn }) => {
+    document.body.insertAdjacentHTML("beforeend", `<p id="next" data-at="${x} 300 ${w} 20">Next</p>`);
+    const { director, line, camera, marks } = stage([
+      { acts: [{ do: "look", at: { css: "#go" }, zoom: 2 }, { do: "mark", at: { css: "#words" } }, { do: "mark", at: { css: "#next" } }] },
+    ]);
+    await director.jump(line.close - 0.05);
+    const { scale, left } = seen(camera);
+    expect(marks.querySelectorAll("path")).toHaveLength(drawn);
+    expect(left).toBeLessThan(drawn > 1 ? 100 : x);
+    expect(left + APP.width / scale).toBeGreaterThan(x + w);
+    expect(scale).toBeGreaterThan(1.8);
+  });
+
   it("looks at the beginning of a row that does not fit", async () => {
     document.getElementById("words")!.setAttribute("data-at", "40 300 1100 20");
     const { director, line, camera } = stage([{ acts: [{ do: "look", at: { css: "#words" }, zoom: 2 }] }]);
