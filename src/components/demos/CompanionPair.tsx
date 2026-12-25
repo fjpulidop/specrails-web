@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CircleHelp, GitMerge, Link2, RotateCcw, Smartphone, type LucideIcon } from "lucide-react";
 import { StageScale } from "@/components/StageScale";
 import { DesktopFrame } from "@/components/demos/DesktopFrame";
-import { usePair } from "@/components/demos/pair";
+import { usePair, usePhoneWalk } from "@/components/demos/pair";
 import { PhoneFrame } from "@/components/demos/PhoneFrame";
-import { MOMENT_WALKS, walk } from "@/components/demos/phone-walk";
-import type { StageWindow } from "@/films/hands";
-import { useTheme } from "@/hooks/useTheme";
+import { MOMENT_WALKS } from "@/components/demos/phone-walk";
 import { usePhoneLayout } from "@/hooks/usePhoneLayout";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useTheme } from "@/hooks/useTheme";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
 import { companionScreen } from "@/lib/companion-screens";
@@ -21,23 +21,36 @@ import { cn } from "@/lib/utils";
  * other. Four buttons walk the phone to the four moments worth trying, pressing
  * it as a finger would; from there it is the visitor's.
  *
- * On a computer the apps load when the section comes near. On a phone they wait
- * to be asked for, and Desktop works out of sight behind Companion.
+ * On a computer the apps load when the visitor comes near the section. On a phone
+ * they wait to be asked for, and Desktop works out of sight behind Companion.
  */
 
 /** In the order of `COMPANION_COPY.moments`. */
 const ICONS: LucideIcon[] = [GitMerge, CircleHelp, Link2, RotateCcw];
 
-/** True from the moment the element is about to be seen. */
+/**
+ * True from the moment the element is seen, or is about to be by somebody who scrolls. Right under the fold of a page that
+ * has just opened it is not: two apps for whoever stays above would take from the one that they are looking at.
+ */
 function useNear(element: React.RefObject<HTMLElement>, wait: boolean): boolean {
   const [near, setNear] = useState(false);
   useEffect(() => {
     const node = element.current;
     if (!node || near || wait) return;
     if (typeof IntersectionObserver === "undefined") return setNear(true);
-    const sight = new IntersectionObserver(([entry]) => entry?.isIntersecting && setNear(true), { rootMargin: "300px" });
-    sight.observe(node);
-    return () => sight.disconnect();
+    const sights: IntersectionObserver[] = [];
+    const watch = (rootMargin: string) => {
+      const sight = new IntersectionObserver(([entry]) => entry?.isIntersecting && setNear(true), { rootMargin });
+      sight.observe(node);
+      sights.push(sight);
+    };
+    const scrolled = () => watch("600px");
+    watch("0px");
+    window.addEventListener("scroll", scrolled, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("scroll", scrolled);
+      sights.forEach((sight) => sight.disconnect());
+    };
   }, [element, near, wait]);
   return near;
 }
@@ -52,29 +65,9 @@ interface PairProps {
 function Pair({ asked, onWalked, phoneLayout }: PairProps) {
   const { languageId } = useI18n();
   const copy = COMPANION_DEMO_COPY[languageId];
-  const { desktop, phone } = usePair();
-  const [finger, setFinger] = useState<{ x: number; y: number }>();
-  const { frame, ready } = phone;
-  const paired = ready && desktop.ready;
-  const walked = useRef(onWalked);
-  walked.current = onWalked;
-
-  useEffect(() => {
-    const win = frame.current?.contentWindow as StageWindow | null | undefined;
-    if (!asked || !paired || !win) return;
-    const stop = new AbortController();
-    // Whoever touches the phone has it.
-    const taken = (event: Event) => event.isTrusted && stop.abort();
-    win.addEventListener("pointerdown", taken, true);
-    void walk(win, MOMENT_WALKS[asked.moment], { signal: stop.signal, finger: setFinger }).then(() => {
-      win.removeEventListener("pointerdown", taken, true);
-      if (!stop.signal.aborted) walked.current();
-    });
-    return () => {
-      stop.abort();
-      win.removeEventListener("pointerdown", taken, true);
-    };
-  }, [asked, frame, paired]);
+  const pair = usePair();
+  const { desktop, phone } = pair;
+  const finger = usePhoneWalk(pair, useMemo(() => asked && { steps: MOMENT_WALKS[asked.moment] }, [asked]), onWalked);
 
   const computer = <DesktopFrame demo={desktop} title={copy.desktop} className="h-[700px]" />;
   return (
@@ -103,6 +96,7 @@ export function CompanionPair({ className }: { className?: string }) {
   const { languageId } = useI18n();
   const copy = COMPANION_COPY[languageId];
   const phoneLayout = usePhoneLayout();
+  const still = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const near = useNear(box, phoneLayout);
   const [opened, setOpened] = useState(false);
@@ -115,7 +109,7 @@ export function CompanionPair({ className }: { className?: string }) {
     setOpened(true);
     setThere(false);
     setAsked({ moment });
-    if (phoneLayout) box.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    if (phoneLayout) box.current?.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
   };
   const arrived = useCallback(() => setThere(true), []);
 

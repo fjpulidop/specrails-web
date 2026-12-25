@@ -49,7 +49,7 @@ export interface AppDemo {
 }
 
 /** The demo build of an app, in the page's language and theme. `onMessage` hears what it says beyond being ready. */
-function useAppDemo(page: string, scene: string | undefined, themes: Record<"dark" | "light", string>, onMessage?: (message: DemoMessage) => void): AppDemo {
+function useAppDemo(page: string, { scene, mission }: { scene?: string; mission?: string }, themes: Record<"dark" | "light", string>, onMessage?: (message: DemoMessage) => void): AppDemo {
   const { languageId } = useI18n();
   const theme = useTheme();
   const frame = useRef<HTMLIFrameElement>(null);
@@ -70,9 +70,9 @@ function useAppDemo(page: string, scene: string | undefined, themes: Record<"dar
     setReady(false);
     setTrouble(undefined);
     return afterPageLoad(() =>
-      setSrc(`${page}?${new URLSearchParams({ ...(scene ? { scene } : {}), lang: languageId, theme: themeNow.current })}`),
+      setSrc(`${page}?${new URLSearchParams({ ...(scene ? { scene } : {}), ...(mission ? { mission } : {}), lang: languageId, theme: themeNow.current })}`),
     );
-  }, [page, scene, languageId]);
+  }, [page, scene, mission, languageId]);
 
   useEffect(() => {
     if (!src || ready || trouble) return;
@@ -106,11 +106,11 @@ function useAppDemo(page: string, scene: string | undefined, themes: Record<"dar
   return { frame, src, ready, trouble, run, restart, send };
 }
 
-/** One scene of Specrails Desktop. */
-export const useDesktopDemo = (scene: string, onMessage?: (message: DemoMessage) => void): AppDemo => useAppDemo("/desktop-demo/demo.html", scene, DESKTOP_THEME, onMessage);
+/** One scene of Specrails Desktop; with a `mission` of it, opened there. */
+export const useDesktopDemo = (scene: string, onMessage?: (message: DemoMessage) => void, mission?: string): AppDemo => useAppDemo("/desktop-demo/demo.html", { scene, mission }, DESKTOP_THEME, onMessage);
 
 /** Specrails Companion, linked to whatever Desktop the page passes its frames to (`public/companion-demo`, made in specrails-companion). */
-export const usePhoneDemo = (onMessage: (message: DemoMessage) => void): AppDemo => useAppDemo("/companion-demo/index.html", undefined, PHONE_THEME, onMessage);
+export const usePhoneDemo = (onMessage: (message: DemoMessage) => void): AppDemo => useAppDemo("/companion-demo/index.html", {}, PHONE_THEME, onMessage);
 
 /** The height of the stage a scene fills. */
 export const STAGE_HEIGHT = "h-[577px] md:h-[var(--stage-h)] lg:h-[calc(clamp(520px,calc(100svh-24rem),680px)+37px)] short:h-[calc(var(--stage-h)+37px)]";

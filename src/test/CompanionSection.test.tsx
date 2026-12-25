@@ -133,6 +133,47 @@ describe("CompanionSection", () => {
     expect(after.aborted).toBe(false);
   });
 
+  it("leaves the phone to whoever touches it", async () => {
+    vi.mocked(walk).mockReturnValueOnce(new Promise(() => undefined));
+    renderSection();
+    comeNear();
+    const touches: EventListener[] = [];
+    Object.defineProperty(frame("Companion").contentWindow, "addEventListener", { value: (_type: string, listener: EventListener) => touches.push(listener) });
+    say({ type: "specrails-demo:ready" }, frame("Companion"));
+    say({ type: "specrails-demo:ready" }, frame("Desktop"));
+    const moment = screen.getByRole("button", { name: new RegExp(COMPANION_COPY.en.moments[0].title) });
+    fireEvent.click(moment);
+    const { signal } = vi.mocked(walk).mock.calls[0][2];
+    const touch = (isTrusted: boolean) => act(() => touches.forEach((listener) => listener({ isTrusted } as Event)));
+    // The walk presses it too, and that does not end it.
+    touch(false);
+    expect(signal.aborted).toBe(false);
+    expect(moment).toHaveAttribute("aria-busy", "true");
+    touch(true);
+    expect(signal.aborted).toBe(true);
+    expect(moment).toHaveAttribute("aria-busy", "false");
+  });
+
+  it("does not load the apps for somebody who has not scrolled, however near they are", () => {
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(private seen: IntersectionObserverCallback, private options?: IntersectionObserverInit) {}
+        /** Everything on this page starts 200 px under the window. */
+        observe() {
+          this.seen([{ isIntersecting: parseInt(this.options?.rootMargin ?? "0") >= 200 } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    renderSection();
+    expect(screen.queryByTitle(/^Specrails/)).toBeNull();
+    fireEvent.scroll(window);
+    expect(frame("Desktop")).toBeInTheDocument();
+    expect(frame("Companion")).toBeInTheDocument();
+  });
+
   it("adds the app's screens to its own page, in the visitor's language", () => {
     window.localStorage.setItem("specrails-web:language", "es");
     renderSection(true);
