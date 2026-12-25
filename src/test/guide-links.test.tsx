@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GuideLink } from "@/components/GuideLink";
 import CloudPage from "@/pages/CloudPage";
+import CompanionPage from "@/pages/CompanionPage";
 import Index from "@/pages/Index";
 import { getDocBySlug } from "@/lib/docs-registry";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
@@ -31,6 +32,7 @@ describe("the links to the guide", () => {
   it.each([
     ["the landing", <Index key="landing" />, 10],
     ["Cloud", <CloudPage key="cloud" />, 12],
+    ["Companion", <CompanionPage key="companion" />, 2],
   ])("of the page of %s lead to an article that is there", async (_name, page, atLeast) => {
     show(page);
     const links = new Set([...document.querySelectorAll('main a[href^="/docs/"]')].map((link) => link.getAttribute("href")!.slice("/docs/".length)));

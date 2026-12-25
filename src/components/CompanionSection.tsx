@@ -1,15 +1,13 @@
-import { ArrowRight, ArrowUpRight, LockKeyhole, Monitor, QrCode, ShieldCheck, Tablet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Tablet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { CompanionWays, CompanionWaysNote } from "@/components/CompanionWays";
 import { CompanionPair } from "@/components/demos/CompanionPair";
 import { SpecrailsLogo } from "@/components/SpecrailsLogo";
 import { COMPANION_COPY, type CompanionMoment } from "@/lib/companion-copy";
 import { companionScreen, MOMENT_SCREENS, MORE_SCREENS, type CompanionScreen } from "@/lib/companion-screens";
 import { useI18n } from "@/lib/i18n";
 import { PRODUCT_COPY } from "@/lib/product-copy";
-
-/** In the order of `COMPANION_COPY.how`. */
-const howIcons = [QrCode, LockKeyhole, ShieldCheck, Monitor];
 
 /** A Companion screen as it is, in a quiet device frame. */
 function PhoneShot({ screen, alt }: { screen: CompanionScreen; alt: string }) {
@@ -42,8 +40,8 @@ function Moment({ moment, screen }: { moment: CompanionMoment; screen: Companion
 /**
  * Specrails Companion: the pitch next to the two apps themselves, the phone and
  * the Specrails Desktop it drives, with four buttons for the four moments worth
- * trying. Standalone (`/companion`) it adds the real app's
- * screens, the rest of the app and how pairing and the connection work.
+ * trying. Standalone (`/companion`) it adds the real app's screens, the rest
+ * of the app and the two ways of using it, side by side.
  */
 export function CompanionSection({ standalone = false }: { standalone?: boolean }) {
   const { languageId } = useI18n();
@@ -106,9 +104,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           )}
-          <p className="mt-6 max-w-xl text-pretty text-xs leading-relaxed text-muted-foreground">
-            {c.companionNote}
-          </p>
+          <CompanionWaysNote className="mt-6 max-w-xl" />
         </div>
       </div>
 
@@ -143,39 +139,7 @@ export function CompanionSection({ standalone = false }: { standalone?: boolean 
             </p>
           </div>
 
-          <div className="mt-20 border-t border-border pt-12 sm:mt-24">
-            <h3 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{companion.howTitle}</h3>
-            <ul className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2">
-              {companion.how.map((item, index) => {
-                const Icon = howIcons[index] ?? Monitor;
-                return (
-                  <li key={item.title} className="flex gap-4">
-                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-foreground" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <h4 className="text-pretty font-medium">{item.title}</h4>
-                      <p className="mt-2 max-w-prose text-pretty text-sm leading-relaxed text-muted-foreground">
-                        {item.body}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-12 flex flex-wrap gap-3">
-              <Button asChild className="h-12 rounded-full px-6">
-                <a href="/companion-app/">
-                  {c.companionCta}
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </Button>
-              <Button asChild variant="outline" className="h-12 rounded-full px-6">
-                <Link to="/docs/integrations-mobile-companion">
-                  {c.learn}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          </div>
+          <CompanionWays />
         </>
       ) : null}
     </section>

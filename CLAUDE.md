@@ -74,7 +74,7 @@ Layer-specific conventions are in `.claude/rules/` (loaded conditionally per lay
 
 - Specrails is one app: Specrails Desktop, plus Companion on the phone. Download, source and issue links point to `fjpulidop/specrails-desktop`.
 - Specrails Core (`specrails-core`) is the engine built into Desktop. Mention it only as part of Desktop — never as a product, CLI or package that people install, run or update: no `npx specrails-core` commands, no Core page, no Core-vs-Desktop comparison. Its version and updates live in Desktop Settings → Updates → Specrails Core.
-- Specrails Cloud (`/cloud`) is optional: without it Specrails needs no account and the projects stay on the computer. It builds nothing in the cloud and shares nothing with other people. Say of it only what the apps and its service do, and name computers and phones, never "devices".
+- Specrails Cloud (`/cloud`) is optional: without it Specrails needs no account and the projects stay on the computer. It builds nothing in the cloud and shares nothing with other people. Say of it only what the apps and its service do, and name computers and phones, never "devices". Companion has two ways, paired with a Desktop and through the cloud: tell apart what only one of them does.
 - Requirement: `openspec/specs/product-narrative/spec.md`. `/core` redirects to the guide section "Core is built into Desktop".
 
 ## Warnings

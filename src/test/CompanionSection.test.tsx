@@ -68,9 +68,13 @@ describe("Companion copy", () => {
     expect(COMPANION_COPY.en.tries).toHaveLength(COMPANION_COPY.en.moments.length);
   });
 
-  it("stays honest about how Companion works", () => {
-    const note = PRODUCT_COPY.en.companionNote;
-    for (const word of [/encrypted/i, /no cloud workspace/i, /local/i, /latest/i]) expect(note).toMatch(word);
+  it("stays honest about its two ways", () => {
+    const [paired, cloud] = COMPANION_COPY.en.ways;
+    for (const word of [/encrypted/i, /no account/i, /stays on/i, /latest/i, /while the app is open/i]) expect(paired.short).toMatch(word);
+    // The pitch speaks of merging, and through the cloud nobody can.
+    for (const word of [/sign in/i, /with the app closed/i, /merging, pair the phone/i]) expect(cloud.short).toMatch(word);
+    expect(paired.rows.join(" ")).toMatch(/private network such as Tailscale/);
+    expect(cloud.rows.join(" ")).toMatch(/starting a mission or merging, use the computer or pair the phone/);
   });
 });
 
@@ -79,11 +83,12 @@ describe("CompanionSection", () => {
     const { container } = renderSection();
     expect(container.querySelector("section#companion")).not.toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: PRODUCT_COPY.en.companionTitle })).toBeInTheDocument();
-    for (const text of [PRODUCT_COPY.en.companionBody, PRODUCT_COPY.en.companionNote, COMPANION_COPY.en.caption, COMPANION_COPY.en.discover]) expect(screen.getByText(text)).toBeInTheDocument();
-    for (const link of ["/companion-app/", "/docs/integrations-mobile-companion", "/companion"]) expect(hrefs()).toContain(link);
-    // The still screens and how it works live on /companion only.
+    for (const text of [PRODUCT_COPY.en.companionBody, COMPANION_COPY.en.caption, COMPANION_COPY.en.discover]) expect(screen.getByText(text)).toBeInTheDocument();
+    for (const { title, short } of COMPANION_COPY.en.ways) expect(screen.getByText(title).nextElementSibling).toHaveTextContent(short);
+    for (const link of ["/companion-app/", "https://companion.specrails.dev", "/docs/integrations-mobile-companion", "/companion"]) expect(hrefs()).toContain(link);
+    // The still screens and the two ways side by side live on /companion only.
     expect(screen.queryByText(COMPANION_COPY.en.screensTitle)).toBeNull();
-    expect(screen.queryByText(COMPANION_COPY.en.howTitle)).toBeNull();
+    expect(screen.queryByText(COMPANION_COPY.en.waysTitle)).toBeNull();
   });
 
   it("shows the two apps themselves, and hands each one's frames to the other", () => {
@@ -138,7 +143,7 @@ describe("CompanionSection", () => {
     renderSection(true);
     expect(screen.getByRole("heading", { level: 1, name: PRODUCT_COPY.es.companionTitle })).toBeInTheDocument();
     expect(hrefs()).not.toContain("/companion");
-    expect(screen.getByText(COMPANION_COPY.es.howTitle)).toBeInTheDocument();
+    expect(screen.getByText(COMPANION_COPY.es.waysTitle)).toBeInTheDocument();
     COMPANION_COPY.es.moments.forEach(({ alt }, index) => expect(screen.getByAltText(alt)).toHaveAttribute("src", companionScreen("es", MOMENT_SCREENS[index])));
     COMPANION_COPY.es.more.forEach(({ alt }, index) => expect(screen.getByAltText(alt)).toHaveAttribute("src", companionScreen("es", MORE_SCREENS[index])));
   });

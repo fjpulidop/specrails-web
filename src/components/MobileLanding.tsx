@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check, Play, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CLOUD_COMPANION } from "@/components/CompanionWays";
 import { CompanionPair } from "@/components/demos/CompanionPair";
 import { EpisodePoster } from "@/components/EpisodePoster";
 import { EPISODES, type Episode } from "@/films/episodes";
@@ -87,6 +88,10 @@ function CompanionHero() {
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </Button>
+        <a href={CLOUD_COMPANION} className="inline-flex min-h-11 items-center justify-center gap-1.5 text-sm underline-offset-4 hover:underline">
+          {companion.signIn}
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
         <Link to="/companion" className="inline-flex min-h-11 items-center justify-center text-sm text-muted-foreground underline-offset-4 hover:underline">
           {companion.discover}
         </Link>

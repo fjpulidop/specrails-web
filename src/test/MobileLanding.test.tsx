@@ -52,6 +52,7 @@ describe("the landing on a phone", () => {
     expect(screen.getByRole("heading", { name: m.deskTitle })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /intent/i })).toBeNull();
     expect(screen.getByRole("link", { name: m.tryCompanion })).toHaveAttribute("href", "/companion-app/");
+    expect(screen.getByRole("link", { name: COMPANION_COPY.en.signIn })).toHaveAttribute("href", "https://companion.specrails.dev");
     for (const link of screen.getAllByRole("link", { name: CLOUD_COPY.en.discover })) expect(link).toHaveAttribute("href", "/cloud");
   });
 

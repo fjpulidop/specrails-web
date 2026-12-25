@@ -33,9 +33,6 @@ describe("Current product journeys", () => {
       expect(
         screen.getByRole("link", { name: PRODUCT_COPY[language].companionCta }),
       ).toHaveAttribute("href", "/companion-app/");
-      expect(
-        screen.getByText(PRODUCT_COPY[language].companionNote),
-      ).toBeInTheDocument();
       const links = [
         ...container.querySelectorAll<HTMLAnchorElement>('a[href^="/docs/"]'),
       ];

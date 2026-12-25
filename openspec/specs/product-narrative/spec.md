@@ -1,7 +1,7 @@
 # product-narrative Specification
 
 ## Purpose
-Define how specrails.dev presents Specrails: Specrails Desktop, plus Companion, is the product people install, Specrails Core is the engine built into Desktop rather than a separate package or CLI, and Specrails Cloud is an optional part of Desktop and Companion. These requirements cover every place a visitor or an agent can meet Core on the site — the guide, the download page, legacy links, the agent index — keep the repository from following Core releases, and say how the cloud is told.
+Define how specrails.dev presents Specrails: Specrails Desktop, plus Companion, is the product people install, Specrails Core is the engine built into Desktop rather than a separate package or CLI, and Specrails Cloud is an optional part of Desktop and Companion. These requirements cover every place a visitor or an agent can meet Core on the site — the guide, the download page, legacy links, the agent index — keep the repository from following Core releases, and say how the cloud and the two ways of using Companion are told.
 
 ## Requirements
 ### Requirement: Desktop is the only Specrails software people install
@@ -43,6 +43,13 @@ The website SHALL present Specrails Cloud as a choice: without it Specrails need
 #### Scenario: Knowing what leaves the computer
 - **WHEN** a visitor wants to know what the cloud keeps
 - **THEN** `/cloud` lists what goes and what stays, and opens the privacy notice at the part about it
+
+### Requirement: Companion is presented with its two ways
+Wherever the website says how Companion connects, it SHALL tell apart its two ways: paired with a Desktop, at `specrails.dev/companion-app/`, with no account and with notices while the application is open; and through Specrails Cloud, at `companion.specrails.dev`, signing in, with notices also when it is closed. What only one of them does, such as merging, SHALL be told apart from what both do.
+
+#### Scenario: Choosing how to use Companion
+- **WHEN** a visitor opens `/companion`
+- **THEN** they can compare, for each way, how to begin, where it works, what it can do and when notices arrive, and open the application at the address of the one they choose
 
 ### Requirement: Links to the guide lead somewhere
 A page of the website SHALL link to an article only when the guide has it, and the tests MUST fail when a page names an article, or a heading of one, that is not there. Articles that a coming Desktop release brings are excepted until the guide has them.
