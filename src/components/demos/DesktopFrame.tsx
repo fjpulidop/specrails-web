@@ -89,7 +89,7 @@ export const useDesktopDemo = (scene: string, onMessage?: (message: DemoMessage)
 export const usePhoneDemo = (onMessage: (message: DemoMessage) => void): AppDemo => useAppDemo("/companion-demo/index.html", undefined, PHONE_THEME, onMessage);
 
 /** The height of the stage a scene fills. */
-export const STAGE_HEIGHT = "h-[577px] md:h-[557px] lg:h-[calc(clamp(520px,calc(100svh-24rem),680px)+37px)] short:h-[calc(var(--stage-h)+37px)]";
+export const STAGE_HEIGHT = "h-[577px] md:h-[var(--stage-h)] lg:h-[calc(clamp(520px,calc(100svh-24rem),680px)+37px)] short:h-[calc(var(--stage-h)+37px)]";
 
 export function DesktopFrame({ demo: { frame, src, ready }, title, className }: { demo: AppDemo; title: string; className?: string }) {
   const { languageId } = useI18n();
