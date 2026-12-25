@@ -70,7 +70,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Go on from another.",
     body: "Sign in, choose your projects and open them on each of your computers: you have their Specs, missions and settings there, and you follow them from your phone. Your projects are encrypted before they leave, and only the computers and phones you let in can read them.",
     choice: "It is up to you. Without the cloud, your projects stay on your computer, with no account.",
-    places: "Places are limited for now.",
+    places: "Places are limited.",
     discover: "Discover Cloud",
     film: "Watch the film",
     figure: {
@@ -140,7 +140,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Sigue en otro.",
     body: "Entra con tu cuenta, elige tus proyectos y ábrelos en cada uno de tus ordenadores: tendrás allí sus Specs, sus misiones y sus ajustes, y los seguirás desde el móvil. Tus proyectos se cifran antes de salir, y solo pueden leerlos los ordenadores y móviles que dejas entrar.",
     choice: "Tú eliges. Sin la nube, tus proyectos se quedan en tu ordenador y no hace falta ninguna cuenta.",
-    places: "Por ahora las plazas son limitadas.",
+    places: "Las plazas son limitadas.",
     discover: "Descubrir Cloud",
     film: "Ver la película",
     figure: {
@@ -210,7 +210,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Continuez sur un autre.",
     body: "Connectez-vous, choisissez vos projets et ouvrez-les sur chacun de vos ordinateurs : vous y retrouvez leurs Specs, leurs missions et leurs paramètres, et vous les suivez depuis votre téléphone. Vos projets sont chiffrés avant de partir, et seuls les ordinateurs et téléphones que vous laissez entrer peuvent les lire.",
     choice: "C’est vous qui choisissez. Sans le cloud, vos projets restent sur votre ordinateur, sans aucun compte.",
-    places: "Les places sont limitées pour l’instant.",
+    places: "Les places sont limitées.",
     discover: "Découvrir Cloud",
     film: "Voir le film",
     figure: {
@@ -280,7 +280,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Mach am anderen weiter.",
     body: "Melde dich an, wähle deine Projekte und öffne sie auf jedem deiner Computer: Deren Specs, Missionen und Einstellungen hast du dann auch dort, und vom Telefon aus bleibst du dran. Deine Projekte werden verschlüsselt, bevor sie deinen Computer verlassen, und nur die Computer und Telefone, die du hereinlässt, können sie lesen.",
     choice: "Du entscheidest. Ohne die Cloud bleiben deine Projekte auf deinem Computer, ganz ohne Konto.",
-    places: "Die Plätze sind vorerst begrenzt.",
+    places: "Die Plätze sind begrenzt.",
     discover: "Cloud entdecken",
     film: "Den Film ansehen",
     figure: {
@@ -350,7 +350,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Continue noutro.",
     body: "Entre com a sua conta, escolha os seus projetos e abra-os em cada um dos seus computadores: terá lá as Specs, as missões e as definições deles, e pode acompanhá-los pelo telemóvel. Os seus projetos são cifrados antes de sair, e só os conseguem ler os computadores e telemóveis que deixar entrar.",
     choice: "A escolha é sua. Sem a nuvem, os seus projetos ficam no seu computador e não é preciso nenhuma conta.",
-    places: "Por agora, os lugares são limitados.",
+    places: "Os lugares são limitados.",
     discover: "Conhecer o Cloud",
     film: "Ver o filme",
     figure: {
@@ -420,7 +420,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Continua su un altro.",
     body: "Accedi, scegli i tuoi progetti e aprili su ognuno dei tuoi computer: ci trovi le loro Spec, le missioni e le impostazioni, e li segui dal telefono. I tuoi progetti vengono cifrati prima di uscire, e possono leggerli solo i computer e i telefoni che fai entrare.",
     choice: "Decidi tu. Senza il cloud, i tuoi progetti restano sul tuo computer, senza alcun account.",
-    places: "Per ora i posti sono limitati.",
+    places: "I posti sono limitati.",
     discover: "Scopri Cloud",
     film: "Guarda il filmato",
     figure: {
@@ -490,7 +490,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "在另一台上继续。",
     body: "登录，选择你的项目，再在你的每台电脑上打开：它们的 Spec、任务和设置就都在那里，你还可以用手机跟进。你的项目在离开电脑前都会加密，只有你允许进入的电脑和手机能读取。",
     choice: "用不用由你决定。不用云端时，你的项目都留在你的电脑上，也不需要账户。",
-    places: "目前名额有限。",
+    places: "名额有限。",
     discover: "了解 Cloud",
     film: "观看短片",
     figure: {
@@ -560,7 +560,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "別の1台で続ける。",
     body: "サインインしてプロジェクトを選び、それぞれのコンピューターで開きます。Spec、ミッション、設定がそこにも揃い、スマートフォンからも見守れます。プロジェクトはコンピューターを出る前に暗号化され、読めるのはあなたが許可したコンピューターとスマートフォンだけです。",
     choice: "使うかどうかは自由です。クラウドを使わなければ、プロジェクトはあなたのコンピューターに残り、アカウントも要りません。",
-    places: "現在、利用できる枠には限りがあります。",
+    places: "利用できる枠には限りがあります。",
     discover: "Cloud を知る",
     film: "映像を見る",
     figure: {
