@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import CloudPage from "@/pages/CloudPage";
 import { PHONE_QUERY } from "@/hooks/usePhoneLayout";
 import { CLOUD_COPY } from "@/lib/cloud-copy";
@@ -60,6 +60,26 @@ describe("CloudPage", () => {
       expect(laptop).toHaveTextContent(here);
       for (const other of others) expect(other).toHaveTextContent(there);
     }
+  });
+
+  it("moves the figure while it is in sight, and not for ever", () => {
+    window.matchMedia = ((query: string) => ({ ...original(query), matches: query === PHONE_QUERY })) as typeof window.matchMedia;
+    let see: (seen: boolean) => void = () => undefined;
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(told: IntersectionObserverCallback) {
+        see = (isIntersecting) => act(() => told([{ isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver));
+      }
+      observe() {}
+      disconnect() {}
+    });
+    show();
+    const figure = screen.getByRole("figure");
+    see(false);
+    expect(figure).not.toHaveAttribute("data-running");
+    see(true);
+    expect(figure).toHaveAttribute("data-running");
+    expect(figure.innerHTML).not.toContain("infinite");
+    vi.unstubAllGlobals();
   });
 
   it("has its copy, complete and translated, in every language", () => {

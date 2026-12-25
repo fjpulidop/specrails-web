@@ -1,4 +1,5 @@
 import { Cloud, FileText, Laptop, Link2, LockKeyhole, MessageSquare, Monitor, Smartphone, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { SpecrailsLogo } from "@/components/SpecrailsLogo";
 import { CLOUD_COPY } from "@/lib/cloud-copy";
 import { useI18n } from "@/lib/i18n";
@@ -9,7 +10,8 @@ import { cn } from "@/lib/utils";
  * the computer where they are done, unreadable on the way, and readable again on
  * the other computer and the phone. A row is a rail across all of them, with the
  * mark running along it. Only transforms and opacities move, and with reduced
- * motion the marks wait halfway.
+ * motion the marks wait halfway. They run three times when it comes in sight and
+ * rest: a page that nobody touches has nothing to paint.
  */
 
 /** A Spec, a mission and a chain, in the order of `figure.rows`. */
@@ -31,7 +33,7 @@ function Rail({ leaves, className }: { leaves: string; className?: string }) {
   return (
     <span className={cn("relative block overflow-hidden", className)}>
       <span className="absolute inset-x-0 top-1/2 h-px bg-border" />
-      <span className={cn("absolute inset-0 flex items-center justify-center motion-safe:animate-[rail-run_8s_linear_var(--at)_infinite_both]", leaves)}>
+      <span className={cn("absolute inset-0 flex items-center justify-center motion-safe:group-data-[running]:animate-[rail-run_8s_linear_var(--at)_3_both]", leaves)}>
         <SpecrailsLogo height={7} />
       </span>
     </span>
@@ -86,10 +88,19 @@ export function CloudFigure({ compact = false, className }: { compact?: boolean;
   const { languageId } = useI18n();
   const c = CLOUD_COPY[languageId].figure;
   const there = c.rows.map((row) => row.there);
+  const figure = useRef<HTMLElement>(null);
+  const [inSight, setInSight] = useState(true);
+  useEffect(() => {
+    const sight = new IntersectionObserver((entries) => setInSight(entries[entries.length - 1].isIntersecting));
+    sight.observe(figure.current!);
+    return () => sight.disconnect();
+  }, []);
   return (
     <figure
+      ref={figure}
+      data-running={inSight || undefined}
       className={cn(
-        "grid md:grid-cols-[minmax(0,1fr)_2.5rem_10rem_2.5rem_minmax(0,1fr)]",
+        "group grid md:grid-cols-[minmax(0,1fr)_2.5rem_10rem_2.5rem_minmax(0,1fr)]",
         !compact && "lg:grid-cols-[minmax(0,1fr)_3.5rem_10.5rem_3.5rem_minmax(0,1fr)_1rem_11rem] xl:grid-cols-[minmax(0,1fr)_5rem_11rem_5rem_minmax(0,1fr)_1.25rem_11.5rem]",
         className,
       )}
@@ -109,7 +120,7 @@ export function CloudFigure({ compact = false, className }: { compact?: boolean;
         <ul aria-hidden="true" className="max-md:pb-1">
           {SEALED.map((text, row) => (
             <li key={text} className="flex h-7 items-center justify-center md:h-[4.5rem] md:border-t md:border-border">
-              <span className={cn("whitespace-pre text-center font-mono text-[11px] leading-5 tracking-[0.08em] text-muted-foreground opacity-70 motion-safe:animate-[sealed_8s_linear_var(--at)_infinite_both] md:w-[5.75rem] md:whitespace-normal", SEALS[row])}>{text}</span>
+              <span className={cn("whitespace-pre text-center font-mono text-[11px] leading-5 tracking-[0.08em] text-muted-foreground opacity-70 motion-safe:group-data-[running]:animate-[sealed_8s_linear_var(--at)_3_both] md:w-[5.75rem] md:whitespace-normal", SEALS[row])}>{text}</span>
             </li>
           ))}
         </ul>
