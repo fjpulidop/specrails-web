@@ -128,7 +128,8 @@ export const FilmControls = forwardRef<FilmControlsHandle, FilmControlsProps>(fu
             onStep(event.key === "ArrowUp" ? 1 : -1);
           }}
         >
-          <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/25">
+          {/* The finger is on the bar and not on what is drawn in it: a browser may give up a touch when something else comes under it. */}
+          <span className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/25">
             <span ref={done} className="absolute inset-0 origin-left bg-white" style={{ transform: "scaleX(0)" }} />
           </span>
           {/* as wide as the bar, so that a share of its own width is a share of the film */}
