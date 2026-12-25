@@ -131,7 +131,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "What the cloud does not do",
     not: [
       { title: "Build in the cloud", body: "Your computers do the work. One that is off, asleep or with Specrails closed builds nothing and sends no notices." },
-      { title: "Merge from afar", body: "You cannot ask another computer to merge, or to change a setting, a rule or a limit. Nor can your phone, through the cloud. But the settings of a project in a profile are the same on all your computers: change one here and it changes there." },
+      { title: "Merge from afar", body: "You cannot ask another computer to accept an Intent, to merge, or to change a setting, a rule or a limit. Nor can your phone, through the cloud. But the settings of a project in a profile are the same on all your computers: change one here and it changes there." },
       { title: "Share with other people", body: "A profile joins your own computers and phones. Working with others is still done with Git." },
     ],
   },
@@ -201,7 +201,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "Lo que no hace la nube",
     not: [
       { title: "Construir en la nube", body: "El trabajo lo hacen tus ordenadores. Uno apagado, en reposo o con Specrails cerrado no construye nada ni envía avisos." },
-      { title: "Fusionar desde lejos", body: "No puedes pedirle a otro ordenador que fusione, ni que cambie un ajuste, una regla o un límite. Tampoco desde el móvil, a través de la nube. Pero los ajustes de un proyecto de un perfil son los mismos en todos tus ordenadores: si cambias uno aquí, cambia allí." },
+      { title: "Fusionar desde lejos", body: "No puedes pedirle a otro ordenador que acepte un Intent, que fusione ni que cambie un ajuste, una regla o un límite. Tampoco desde el móvil, a través de la nube. Pero los ajustes de un proyecto de un perfil son los mismos en todos tus ordenadores: si cambias uno aquí, cambia allí." },
       { title: "Compartir con otras personas", body: "Un perfil une tus propios ordenadores y móviles. Para trabajar con otros sigue estando Git." },
     ],
   },
@@ -271,7 +271,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "Ce que le cloud ne fait pas",
     not: [
       { title: "Construire dans le cloud", body: "Ce sont vos ordinateurs qui travaillent. Éteint, en veille ou avec Specrails fermé, un ordinateur ne construit rien et n’envoie aucune notification." },
-      { title: "Fusionner à distance", body: "Vous ne pouvez pas demander à un autre ordinateur de fusionner, ni de changer un paramètre, une règle ou une limite. Depuis le téléphone, par le cloud, non plus. Mais les paramètres d’un projet d’un profil sont les mêmes sur tous vos ordinateurs : changez-en un ici, il change là-bas." },
+      { title: "Fusionner à distance", body: "Vous ne pouvez pas demander à un autre ordinateur d’accepter un Intent, de fusionner, ni de changer un paramètre, une règle ou une limite. Depuis le téléphone, par le cloud, non plus. Mais les paramètres d’un projet d’un profil sont les mêmes sur tous vos ordinateurs : changez-en un ici, il change là-bas." },
       { title: "Partager avec d’autres personnes", body: "Un profil réunit vos propres ordinateurs et téléphones. Pour travailler à plusieurs, il y a toujours Git." },
     ],
   },
@@ -341,7 +341,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "Was die Cloud nicht tut",
     not: [
       { title: "In der Cloud bauen", body: "Die Arbeit machen deine Computer. Ist einer aus, im Ruhezustand oder Specrails dort geschlossen, baut er nichts und schickt keine Benachrichtigungen." },
-      { title: "Aus der Ferne mergen", body: "Du kannst einen anderen Computer nicht bitten, zu mergen oder eine Einstellung, eine Regel oder ein Limit zu ändern. Vom Handy aus über die Cloud geht das auch nicht. Aber die Einstellungen eines Projekts in einem Profil sind auf allen deinen Computern dieselben: Änderst du hier eine, ändert sie sich auch dort." },
+      { title: "Aus der Ferne mergen", body: "Du kannst einen anderen Computer nicht bitten, einen Intent anzunehmen, zu mergen oder eine Einstellung, eine Regel oder ein Limit zu ändern. Vom Handy aus über die Cloud geht das auch nicht. Aber die Einstellungen eines Projekts in einem Profil sind auf allen deinen Computern dieselben: Änderst du hier eine, ändert sie sich auch dort." },
       { title: "Mit anderen teilen", body: "Ein Profil verbindet deine eigenen Computer und Handys. Für die Arbeit mit anderen gibt es weiterhin Git." },
     ],
   },
@@ -411,7 +411,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "O que a nuvem não faz",
     not: [
       { title: "Construir na nuvem", body: "Quem trabalha são os seus computadores. Um computador desligado, em suspensão ou com o Specrails fechado não constrói nada nem envia notificações." },
-      { title: "Integrar pull requests à distância", body: "Não pode pedir a outro computador que integre uma pull request, nem que mude uma definição, uma regra ou um limite. Do telefone, através da nuvem, também não. Mas as definições de um projeto de um perfil são as mesmas em todos os seus computadores: se mudar uma aqui, muda lá." },
+      { title: "Integrar pull requests à distância", body: "Não pode pedir a outro computador que aceite um Intent, que integre uma pull request, nem que mude uma definição, uma regra ou um limite. Do telefone, através da nuvem, também não. Mas as definições de um projeto de um perfil são as mesmas em todos os seus computadores: se mudar uma aqui, muda lá." },
       { title: "Partilhar com outras pessoas", body: "Um perfil junta os seus próprios computadores e telefones. Para trabalhar com outras pessoas continua a haver o Git." },
     ],
   },
@@ -481,7 +481,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "Che cosa non fa il cloud",
     not: [
       { title: "Costruire nel cloud", body: "A lavorare sono i tuoi computer. Uno spento, in sospensione o con Specrails chiuso non costruisce nulla e non invia notifiche." },
-      { title: "Unire le pull request da lontano", body: "Non puoi chiedere a un altro computer di unire una pull request, né di cambiare un’impostazione, una regola o un limite. Nemmeno dal telefono, attraverso il cloud. Ma le impostazioni di un progetto di un profilo sono le stesse su tutti i tuoi computer: se ne cambi una qui, cambia anche lì." },
+      { title: "Unire le pull request da lontano", body: "Non puoi chiedere a un altro computer di accettare un Intent, di unire una pull request, né di cambiare un’impostazione, una regola o un limite. Nemmeno dal telefono, attraverso il cloud. Ma le impostazioni di un progetto di un profilo sono le stesse su tutti i tuoi computer: se ne cambi una qui, cambia anche lì." },
       { title: "Condividere con altre persone", body: "Un profilo unisce i tuoi computer e i tuoi telefoni. Per lavorare con altri c’è sempre Git." },
     ],
   },
@@ -551,7 +551,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "云端不做什么",
     not: [
       { title: "在云端构建", body: "干活的是你的电脑。电脑关机、休眠或 Specrails 已关闭时，不会构建，也不会发送通知。" },
-      { title: "远程合并", body: "你不能让另一台电脑替你合并，也不能让它更改设置、规则或上限。从手机经由云端也不行。不过，配置档中项目的设置在你的所有电脑上都一样：在这里改了，那边也会变。" },
+      { title: "远程合并", body: "你不能让另一台电脑替你同意 Intent 或合并，也不能让它更改设置、规则或上限。从手机经由云端也不行。不过，配置档中项目的设置在你的所有电脑上都一样：在这里改了，那边也会变。" },
       { title: "与他人共享", body: "配置档连接的是你自己的电脑和手机。与他人协作仍然使用 Git。" },
     ],
   },
@@ -621,7 +621,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "クラウドがしないこと",
     not: [
       { title: "クラウドで実装する", body: "作業をするのはあなたのコンピューターです。電源が切れている、スリープ中、または Specrails を閉じているコンピューターは、何も実装せず、通知も送りません。" },
-      { title: "離れた場所からマージする", body: "別のコンピューターに、マージや、設定・ルール・上限の変更を頼むことはできません。クラウド経由のスマートフォンからも同じです。ただし、プロファイルにあるプロジェクトの設定は、すべてのコンピューターで共通です。ここで変えると、ほかのコンピューターでも変わります。" },
+      { title: "離れた場所からマージする", body: "別のコンピューターに、Intent の承認やマージ、設定・ルール・上限の変更を頼むことはできません。クラウド経由のスマートフォンからも同じです。ただし、プロファイルにあるプロジェクトの設定は、すべてのコンピューターで共通です。ここで変えると、ほかのコンピューターでも変わります。" },
       { title: "ほかの人と共有する", body: "プロファイルがつなぐのは、あなた自身のコンピューターとスマートフォンです。ほかの人との共同作業には、これまでどおり Git を使います。" },
     ],
   },

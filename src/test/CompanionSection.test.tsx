@@ -74,7 +74,7 @@ describe("Companion copy", () => {
     // The pitch speaks of merging, and through the cloud nobody can.
     for (const word of [/sign in/i, /with the app closed/i, /merging, pair the phone/i]) expect(cloud.short).toMatch(word);
     expect(paired.rows.join(" ")).toMatch(/private network such as Tailscale/);
-    expect(cloud.rows.join(" ")).toMatch(/starting a mission or merging, use the computer or pair the phone/);
+    expect(cloud.rows.join(" ")).toMatch(/starting a mission, saying yes to an Intent or merging, use the computer or pair the phone/);
   });
 });
 

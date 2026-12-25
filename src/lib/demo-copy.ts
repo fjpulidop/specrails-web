@@ -42,7 +42,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     restart: "Restart the demo",
     loading: "Loading the demo…",
     tabs: {
-      intent: { label: "Intent", title: "Start with an intent", body: "Tell your agent what you want. You agree on what it is before anything gets built, then choose how to continue.", hint: "Accept the criteria, save the Spec and watch the agent build it. This is the app itself." },
+      intent: { label: "Intent", title: "Start with an intent", body: "Tell your agent what you want. You agree on what it is before anything gets built, then choose how to continue.", hint: "Answer its question, press “Build it now” and watch the agent work. This is the app itself." },
       rails: { label: "Rails & chains", title: "Specs that build themselves", body: "An agent builds each Spec alone on its own branch. Chained, they go one after another, into one pull request.", hint: "Launch the chain “Order notices”, open the Spec that stopped, or merge the one that is ready." },
       projects: { label: "Projects", title: "Add a project by talking", body: "Say what you work on. The agent finds the repositories, or creates them, and the project is ready with them inside.", hint: "Press “Add project” and answer the agent." },
       analytics: { label: "Analytics", title: "Know what it cost", body: "Spending by project, Spec and mission, for every agent you use, and the limits you put on it.", hint: "Change the period, or press one of the Specs further down to see only what it cost." },
@@ -58,7 +58,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     restart: "Reiniciar la demo",
     loading: "Cargando la demo…",
     tabs: {
-      intent: { label: "Intent", title: "Empieza con una intención", body: "Cuéntale a tu agente qué quieres. Acordáis el qué antes de construir nada y luego eliges cómo seguir.", hint: "Acepta los criterios, guarda la Spec y mira cómo el agente la construye. Es la propia aplicación." },
+      intent: { label: "Intent", title: "Empieza con una intención", body: "Cuéntale a tu agente qué quieres. Acordáis el qué antes de construir nada y luego eliges cómo seguir.", hint: "Contesta a su pregunta, pulsa «Construir ahora» y mira cómo trabaja el agente. Es la propia aplicación." },
       rails: { label: "Rails y cadenas", title: "Specs que se construyen solas", body: "Un agente construye cada Spec solo, en su propia rama. En cadena van una detrás de otra y acaban en una sola pull request.", hint: "Lanza la cadena «Avisos de pedidos», abre la Spec que se paró o fusiona la que está lista." },
       projects: { label: "Proyectos", title: "Añade un proyecto hablando", body: "Di en qué trabajas. El agente encuentra los repositorios, o los crea, y el proyecto queda listo con ellos dentro.", hint: "Pulsa «Añadir proyecto» y contesta al agente." },
       analytics: { label: "Analíticas", title: "Mira lo que ha costado", body: "El gasto por proyecto, Spec y misión, de cada agente que usas, y los límites que le pones.", hint: "Cambia el periodo o pulsa una de las Specs de más abajo para ver solo lo que ha costado." },
@@ -74,7 +74,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     restart: "Relancer la démo",
     loading: "Chargement de la démo…",
     tabs: {
-      intent: { label: "Intent", title: "Commencez par une intention", body: "Dites à votre agent ce que vous voulez. Avant de construire, vous vous mettez d’accord sur ce qu’il faut faire, puis vous choisissez la suite.", hint: "Acceptez les critères, enregistrez la Spec et regardez l’agent la construire. C’est l’application elle-même." },
+      intent: { label: "Intent", title: "Commencez par une intention", body: "Dites à votre agent ce que vous voulez. Avant de construire, vous vous mettez d’accord sur ce qu’il faut faire, puis vous choisissez la suite.", hint: "Répondez à sa question, cliquez sur « Construire maintenant » et regardez l’agent travailler. C’est l’application elle-même." },
       rails: { label: "Rails et chaînes", title: "Des Specs qui se construisent seules", body: "Un agent construit chaque Spec seul, sur sa propre branche. En chaîne, elles se suivent et aboutissent à une seule pull request.", hint: "Lancez la chaîne « Notifications de commande », ouvrez la Spec qui s’est arrêtée ou fusionnez celle qui est prête." },
       projects: { label: "Projets", title: "Ajoutez un projet en parlant", body: "Dites sur quoi vous travaillez. L’agent trouve les dépôts, ou les crée, et le projet est prêt, dépôts compris.", hint: "Cliquez sur « Ajouter un projet » et répondez à l’agent." },
       analytics: { label: "Analytique", title: "Sachez ce que cela a coûté", body: "Les dépenses par projet, Spec et mission, pour chaque agent utilisé, et les limites que vous leur fixez.", hint: "Changez la période, ou choisissez une des Specs plus bas pour ne voir que ce qu’elle a coûté." },
@@ -90,7 +90,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     restart: "Demo neu starten",
     loading: "Demo wird geladen…",
     tabs: {
-      intent: { label: "Intent", title: "Starte mit einer Absicht", body: "Sag deinem Agenten, was du willst. Ihr klärt das Was, bevor gebaut wird, und dann wählst du den Weg.", hint: "Akzeptiere die Kriterien, speichere die Spec und sieh zu, wie der Agent sie baut. Das ist die App selbst." },
+      intent: { label: "Intent", title: "Starte mit einer Absicht", body: "Sag deinem Agenten, was du willst. Ihr klärt das Was, bevor gebaut wird, und dann wählst du den Weg.", hint: "Beantworte seine Frage, klicke auf „Jetzt bauen“ und sieh dem Agenten bei der Arbeit zu. Das ist die App selbst." },
       rails: { label: "Rails und Ketten", title: "Specs, die sich selbst bauen", body: "Ein Agent baut jede Spec allein auf ihrem eigenen Branch. In einer Kette folgt eine auf die andere, und am Ende steht ein einziger Pull Request.", hint: "Starte die Kette „Bestellbenachrichtigungen“, öffne die Spec, die gestoppt hat, oder merge die, die bereit ist." },
       projects: { label: "Projekte", title: "Projekt im Gespräch hinzufügen", body: "Sag, woran du arbeitest. Der Agent findet die Repositorys oder legt sie an, und das Projekt steht mit ihnen bereit.", hint: "Klick auf „Projekt hinzufügen“ und antworte dem Agenten." },
       analytics: { label: "Analysen", title: "Wissen, was es gekostet hat", body: "Die Ausgaben nach Projekt, Spec und Mission, für jeden Agenten, und die Limits, die du setzt.", hint: "Ändere den Zeitraum oder wähle weiter unten eine Spec, um nur zu sehen, was sie gekostet hat." },
@@ -106,7 +106,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     restart: "Reiniciar a demo",
     loading: "Carregando a demo…",
     tabs: {
-      intent: { label: "Intent", title: "Comece com uma intenção", body: "Diga ao seu agente o que você quer. Vocês combinam o que é antes de construir, e você escolhe como seguir.", hint: "Aceite os critérios, salve a Spec e veja o agente construí-la. É o próprio aplicativo." },
+      intent: { label: "Intent", title: "Comece com uma intenção", body: "Diga ao seu agente o que você quer. Vocês combinam o que é antes de construir, e você escolhe como seguir.", hint: "Responda à pergunta dele, clique em “Construir agora” e veja o agente trabalhar. É o próprio aplicativo." },
       rails: { label: "Rails e cadeias", title: "Specs que se constroem sozinhas", body: "Um agente constrói cada Spec sozinho, em sua própria branch. Em cadeia, vão uma após a outra e terminam em uma única pull request.", hint: "Inicie a cadeia “Avisos de encomendas”, abra a Spec que parou ou faça o merge da que está pronta." },
       projects: { label: "Projetos", title: "Adicione um projeto conversando", body: "Diga em que você trabalha. O agente encontra os repositórios, ou os cria, e o projeto fica pronto com eles.", hint: "Clique em “Adicionar projeto” e responda ao agente." },
       analytics: { label: "Análises", title: "Saiba quanto custou", body: "O gasto por projeto, Spec e missão, de cada agente que você usa, e os limites que você define.", hint: "Mude o período ou clique em uma das Specs mais abaixo para ver só o que ela custou." },
@@ -122,7 +122,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     restart: "Riavvia la demo",
     loading: "Caricamento della demo…",
     tabs: {
-      intent: { label: "Intent", title: "Parti da un’intenzione", body: "Di’ al tuo agente cosa vuoi. Prima di costruire concordi con lui che cosa fare, poi scegli come proseguire.", hint: "Accetta i criteri, salva la Spec e guarda l’agente mentre la costruisce. È l’app stessa." },
+      intent: { label: "Intent", title: "Parti da un’intenzione", body: "Di’ al tuo agente cosa vuoi. Prima di costruire concordi con lui che cosa fare, poi scegli come proseguire.", hint: "Rispondi alla sua domanda, premi “Costruisci ora” e guarda l’agente al lavoro. È l’app stessa." },
       rails: { label: "Rail e catene", title: "Spec che si costruiscono da sole", body: "Un agente costruisce ogni Spec da solo, sul proprio branch. In catena vanno una dopo l’altra e finiscono in un’unica pull request.", hint: "Avvia la catena “Avvisi sugli ordini”, apri la Spec che si è fermata o unisci quella pronta." },
       projects: { label: "Progetti", title: "Aggiungi un progetto parlando", body: "Di’ su cosa lavori. L’agente trova i repository, o li crea, e il progetto è pronto con i repository già dentro.", hint: "Premi “Aggiungi progetto” e rispondi all’agente." },
       analytics: { label: "Analisi", title: "Sapere quanto è costato", body: "La spesa per progetto, Spec e missione, per ogni agente che usi, e i limiti che imposti.", hint: "Cambia il periodo o premi una delle Spec più in basso per vedere solo quanto è costata." },
@@ -138,7 +138,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     restart: "重新开始演示",
     loading: "正在加载演示…",
     tabs: {
-      intent: { label: "Intent", title: "从意图开始", body: "告诉代理你想要什么。动手之前先对齐要做什么，再选择后续方式。", hint: "接受标准，保存 Spec，看代理把它构建出来。这就是应用本身。" },
+      intent: { label: "Intent", title: "从意图开始", body: "告诉代理你想要什么。动手之前先对齐要做什么，再选择后续方式。", hint: "回答它的问题，点击“立即构建”，看代理开始工作。这就是应用本身。" },
       rails: { label: "Rail 与链", title: "自动构建的 Spec", body: "代理在独立分支上单独构建每个 Spec。连成链后逐个进行，最终汇成一个拉取请求。", hint: "启动“订单通知”链，打开停下来的 Spec，或合并已经就绪的那个。" },
       projects: { label: "项目", title: "聊一聊就能添加项目", body: "说说你在做什么。代理会找到或创建所需的仓库，项目随即就绪。", hint: "点击“添加项目”，然后回答代理。" },
       analytics: { label: "分析", title: "清楚花了多少", body: "按项目、Spec 和任务查看每个代理的花费，以及你设定的上限。", hint: "切换时间范围，或点击下方列表里的一个 Spec，只看它花了多少。" },
@@ -154,7 +154,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
     restart: "デモをやり直す",
     loading: "デモを読み込み中…",
     tabs: {
-      intent: { label: "Intent", title: "意図から始める", body: "やりたいことをエージェントに伝えます。作る前に「何を」をすり合わせ、進め方を選びます。", hint: "基準を承認して Spec を保存し、エージェントが実装する様子をご覧ください。これはアプリそのものです。" },
+      intent: { label: "Intent", title: "意図から始める", body: "やりたいことをエージェントに伝えます。作る前に「何を」をすり合わせ、進め方を選びます。", hint: "質問に答えて「今すぐ実装」を押し、エージェントが作業する様子をご覧ください。これはアプリそのものです。" },
       rails: { label: "レールとチェーン", title: "自動で実装される Spec", body: "エージェントが Spec を専用のブランチで、単独で実装します。チェーンにすれば順番に進み、1つのプルリクエストにまとまります。", hint: "「注文通知」チェーンを起動する、止まった Spec を開く、準備のできた Spec をマージする。" },
       projects: { label: "プロジェクト", title: "話すだけでプロジェクトを追加", body: "何に取り組んでいるかを伝えます。エージェントがリポジトリを見つけるか作成し、プロジェクトが整います。", hint: "「プロジェクトを追加」を押して、エージェントに答える。" },
       analytics: { label: "分析", title: "いくらかかったかが分かる", body: "使っているエージェントごとに、プロジェクト、Spec、ミッション別の支出と、設定した上限を確認できます。", hint: "期間を変える、または下の一覧から Spec を選び、それだけの費用を見る。" },

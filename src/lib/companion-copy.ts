@@ -65,7 +65,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Answer the agent",
-        body: "It asks what only you can decide. Answer from wherever you are and it goes on: the Intent takes shape while you walk.",
+        body: "It asks what only you can decide. Answer from wherever you are, read its Intent on one card and say yes once.",
         alt: "A mission in which the agent asks a question and waits for the answer.",
       },
       {
@@ -120,7 +120,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "Sign in with GitHub and let the phone in from one of your computers, if both show the same letters.",
           "Anywhere. You read your projects even with every computer off, and what you ask of one that is off waits for it for up to an hour.",
-          "Launch a Spec or a chain, stop a Spec or have it delivered, and answer the agent of a mission, on the computers you allow. For the rest, such as starting a mission or merging, use the computer or pair the phone.",
+          "Launch a Spec or a chain, stop a Spec or have it delivered, and answer the agent of a mission, on the computers you allow. For the rest, such as starting a mission, saying yes to an Intent or merging, use the computer or pair the phone.",
           "With the app closed too. On an iPhone, once it is on the Home Screen.",
         ],
       },
@@ -130,7 +130,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     demoTitle: "Try it here",
     tries: [
       "Merge the pull request of Spec #47.",
-      "Answer it, and see the Intent appear.",
+      "Answer it, and say yes to its Intent.",
       "Three Specs, one pull request.",
       "It needs a key only you can create.",
     ],
@@ -149,7 +149,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Contesta al agente",
-        body: "Pregunta lo que solo tú puedes decidir. Contesta desde la calle y sigue: el Intent toma forma mientras caminas.",
+        body: "Pregunta lo que solo tú puedes decidir. Contesta desde la calle, lee su Intent en una sola tarjeta y di que sí una vez.",
         alt: "Una misión en la que el agente hace una pregunta y espera la respuesta.",
       },
       {
@@ -204,7 +204,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "Entra con GitHub y deja entrar al móvil desde uno de tus ordenadores, si los dos enseñan las mismas letras.",
           "En cualquier sitio. Lees tus proyectos aunque todos los ordenadores estén apagados, y lo que le pides a uno apagado lo espera hasta una hora.",
-          "Lanzar una Spec o una cadena, parar una Spec o mandar que se entregue, y contestar al agente de una misión, en los ordenadores que tú permitas. Para lo demás, como iniciar una misión o fusionar, usa el ordenador o vincula el móvil.",
+          "Lanzar una Spec o una cadena, parar una Spec o mandar que se entregue, y contestar al agente de una misión, en los ordenadores que tú permitas. Para lo demás, como iniciar una misión, decir que sí a un Intent o fusionar, usa el ordenador o empareja el móvil.",
           "También con la app cerrada. En un iPhone, cuando está en la pantalla de inicio.",
         ],
       },
@@ -214,7 +214,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     demoTitle: "Pruébalo aquí",
     tries: [
       "Fusiona la pull request de la Spec #47.",
-      "Contéstale y verás aparecer el Intent.",
+      "Contéstale y di que sí a su Intent.",
       "Tres Specs, una pull request.",
       "Necesita una clave que solo tú puedes crear.",
     ],
@@ -233,7 +233,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Répondre à l’agent",
-        body: "Il demande ce que vous seul pouvez décider. Répondez depuis la rue et il continue : l’Intent prend forme pendant que vous marchez.",
+        body: "Il demande ce que vous seul pouvez décider. Répondez depuis la rue, lisez son Intent sur une seule carte et dites oui une fois.",
         alt: "Une mission où l’agent pose une question et attend la réponse.",
       },
       {
@@ -288,7 +288,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "Connectez-vous avec GitHub et laissez entrer le téléphone depuis l’un de vos ordinateurs, si les deux affichent les mêmes lettres.",
           "Partout. Vous lisez vos projets même quand tous vos ordinateurs sont éteints, et ce que vous demandez à un ordinateur éteint l’attend pendant une heure au plus.",
-          "Lancer une Spec ou une chaîne, arrêter une Spec ou la faire livrer, et répondre à l’agent d’une mission, sur les ordinateurs que vous autorisez. Pour le reste, comme lancer une mission ou fusionner, utilisez l’ordinateur ou associez le téléphone.",
+          "Lancer une Spec ou une chaîne, arrêter une Spec ou la faire livrer, et répondre à l’agent d’une mission, sur les ordinateurs que vous autorisez. Pour le reste, comme lancer une mission, dire oui à un Intent ou fusionner, utilisez l’ordinateur ou appairez le téléphone.",
           "Même quand l’app est fermée. Sur un iPhone, une fois qu’elle est sur l’écran d’accueil.",
         ],
       },
@@ -298,7 +298,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     demoTitle: "Essayez ici",
     tries: [
       "Fusionnez la pull request de la Spec #47.",
-      "Répondez-lui et voyez apparaître l’Intent.",
+      "Répondez-lui et dites oui à son Intent.",
       "Trois Specs, une pull request.",
       "La Spec a besoin d’une clé que vous seul pouvez créer.",
     ],
@@ -317,7 +317,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Dem Agenten antworten",
-        body: "Er fragt, was nur du entscheiden kannst. Antworte von unterwegs, und es geht weiter: Der Intent nimmt Form an, während du gehst.",
+        body: "Er fragt, was nur du entscheiden kannst. Antworte von unterwegs, lies seinen Intent auf einer Karte und sag einmal Ja.",
         alt: "Eine Mission, in der der Agent eine Frage stellt und auf die Antwort wartet.",
       },
       {
@@ -372,7 +372,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "Melde dich mit GitHub an und lass das Handy an einem deiner Computer herein, wenn beide dieselben Buchstaben zeigen.",
           "Überall. Du liest deine Projekte, auch wenn alle Computer aus sind, und ein Auftrag an einen, der aus ist, wartet bis zu einer Stunde auf ihn.",
-          "Eine Spec oder Kette starten, eine Spec stoppen oder liefern lassen und dem Agenten einer Mission antworten, auf den Computern, denen du es erlaubst. Für alles andere, etwa um eine Mission zu starten oder zu mergen, nimm den Computer oder kopple das Handy.",
+          "Eine Spec oder Kette starten, eine Spec stoppen oder liefern lassen und dem Agenten einer Mission antworten, auf den Computern, denen du es erlaubst. Für alles andere, etwa um eine Mission zu starten, Ja zu einem Intent zu sagen oder zu mergen, nimm den Computer oder kopple das Handy.",
           "Auch bei geschlossener App. Auf einem iPhone, sobald sie auf dem Home-Bildschirm ist.",
         ],
       },
@@ -382,7 +382,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     demoTitle: "Hier ausprobieren",
     tries: [
       "Merge den Pull Request von Spec #47.",
-      "Antworte ihm und sieh, wie der Intent entsteht.",
+      "Antworte ihm und sag Ja zu seinem Intent.",
       "Drei Specs, ein Pull Request.",
       "Die Spec braucht einen Schlüssel, den nur du anlegen kannst.",
     ],
@@ -401,7 +401,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Responda ao agente",
-        body: "Ele pergunta o que só você pode decidir. Responda da rua e ele continua: o Intent toma forma enquanto você caminha.",
+        body: "Ele pergunta o que só você pode decidir. Responda da rua, leia o Intent em um só cartão e diga sim uma vez.",
         alt: "Uma missão em que o agente faz uma pergunta e espera a resposta.",
       },
       {
@@ -456,7 +456,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "Entre com o GitHub e deixe o celular entrar a partir de um dos seus computadores, se os dois mostrarem as mesmas letras.",
           "Em qualquer lugar. Você lê seus projetos mesmo com todos os computadores desligados, e o que você pede a um computador desligado espera por ele por até uma hora.",
-          "Iniciar uma Spec ou uma cadeia, parar uma Spec ou mandar entregá-la e responder ao agente de uma missão, nos computadores que você permitir. Para o resto, como iniciar uma missão ou fazer merge, use o computador ou pareie o celular.",
+          "Iniciar uma Spec ou uma cadeia, parar uma Spec ou mandar entregá-la e responder ao agente de uma missão, nos computadores que você permitir. Para o resto, como iniciar uma missão, dizer sim a um Intent ou fazer merge, use o computador ou emparelhe o celular.",
           "Também com o app fechado. No iPhone, quando o app está na Tela de Início.",
         ],
       },
@@ -466,7 +466,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     demoTitle: "Experimente aqui",
     tries: [
       "Integre a pull request da Spec #47.",
-      "Responda e veja o Intent aparecer.",
+      "Responda e diga sim ao Intent.",
       "Três Specs, uma pull request.",
       "A Spec precisa de uma chave que só você pode criar.",
     ],
@@ -485,7 +485,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Rispondi all’agente",
-        body: "Chiede ciò che solo tu puoi decidere. Rispondi per strada e va avanti: l’Intent prende forma mentre cammini.",
+        body: "Chiede ciò che solo tu puoi decidere. Rispondi per strada, leggi il suo Intent su una sola scheda e di’ sì una volta.",
         alt: "Una missione in cui l’agente fa una domanda e aspetta la risposta.",
       },
       {
@@ -540,7 +540,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "Accedi con GitHub e fai entrare il telefono da uno dei tuoi computer, se tutti e due mostrano le stesse lettere.",
           "Ovunque. Leggi i tuoi progetti anche con tutti i computer spenti, e ciò che chiedi a uno spento lo aspetta fino a un’ora.",
-          "Avviare una Spec o una catena, fermare una Spec o farla consegnare e rispondere all’agente di una missione, sui computer che autorizzi. Per il resto, come avviare una missione o unire una pull request, usa il computer o abbina il telefono.",
+          "Avviare una Spec o una catena, fermare una Spec o farla consegnare e rispondere all’agente di una missione, sui computer che autorizzi. Per il resto, come avviare una missione, dire sì a un Intent o unire una pull request, usa il computer o associa il telefono.",
           "Anche con l’app chiusa. Su un iPhone, quando è nella schermata Home.",
         ],
       },
@@ -550,7 +550,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     demoTitle: "Provala qui",
     tries: [
       "Unisci la pull request della Spec #47.",
-      "Rispondigli e guarda comparire l’Intent.",
+      "Rispondigli e di’ sì al suo Intent.",
       "Tre Spec, una pull request.",
       "Alla Spec serve una chiave che solo tu puoi creare.",
     ],
@@ -569,7 +569,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "回复代理",
-        body: "只有你能决定的事，它会来问。走在路上回一句，它就继续，Intent 随之成形。",
+        body: "只有你能决定的事，它会来问。走在路上回一句，在一张卡片上读完 Intent，同意一次就行。",
         alt: "任务中，代理提出问题并等待回答。",
       },
       {
@@ -624,7 +624,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "使用 GitHub 登录，然后在你的一台电脑上允许手机进入：两边显示的字母要一样。",
           "任何地方。所有电脑都关着，也能查看项目；向关着的电脑提出的请求，最多会等它一小时。",
-          "在你允许的电脑上启动 Spec 或链、停止 Spec 或让它交付，以及回复任务中的代理。开始任务、合并等其他操作，请使用电脑，或把手机与电脑配对。",
+          "在你允许的电脑上启动 Spec 或链、停止 Spec 或让它交付，以及回复任务中的代理。开始任务、同意 Intent、合并等其他操作，请使用电脑，或把手机与电脑配对。",
           "应用关闭时也能收到。在 iPhone 上，需先添加到主屏幕。",
         ],
       },
@@ -634,7 +634,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     demoTitle: "在这里试试",
     tries: [
       "合并 Spec #47 的拉取请求。",
-      "回复它，看 Intent 出现。",
+      "回复它，然后同意它的 Intent。",
       "三个 Spec，一个拉取请求。",
       "它需要一个只有你能创建的密钥。",
     ],
@@ -653,7 +653,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "エージェントに答える",
-        body: "あなたにしか決められないことを尋ねてきます。外出先で答えれば作業は続き、歩いている間に Intent が形になります。",
+        body: "あなたにしか決められないことを尋ねてきます。外出先で答え、一枚のカードで Intent を読み、一度「はい」と答えるだけです。",
         alt: "エージェントが質問し、答えを待っているミッション。",
       },
       {
@@ -708,7 +708,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "GitHub でサインインし、両方の画面に同じ文字が表示されたら、あなたのコンピューターでスマートフォンを許可します。",
           "どこでも。すべてのコンピューターの電源が切れていてもプロジェクトを読めます。電源が切れているコンピューターへの依頼は、最長1時間待ちます。",
-          "Spec やチェーンの開始、Spec の停止や納品の依頼、ミッションのエージェントへの返答。どれも、あなたが許可したコンピューターでできます。ミッションの開始やマージなど、そのほかのことは、コンピューターで行うか、スマートフォンをペアリングしてください。",
+          "Spec やチェーンの開始、Spec の停止や納品の依頼、ミッションのエージェントへの返答。どれも、あなたが許可したコンピューターでできます。ミッションの開始、Intent の承認、マージなど、そのほかのことは、コンピューターで行うか、スマートフォンをペアリングしてください。",
           "アプリを閉じていても届きます。iPhone では、ホーム画面に追加してからです。",
         ],
       },
@@ -718,7 +718,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     demoTitle: "ここで試す",
     tries: [
       "Spec #47 のプルリクエストをマージ。",
-      "答えると、Intent が現れます。",
+      "答えて、Intent に「はい」と言います。",
       "3つの Spec、1つのプルリクエスト。",
       "あなたにしか作れないキーが必要です。",
     ],
