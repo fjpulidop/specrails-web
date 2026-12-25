@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CircleHelp, GitMerge, Link2, RotateCcw, Smartphone, type LucideIcon } from "lucide-react";
 import { StageScale } from "@/components/StageScale";
 import { DesktopFrame } from "@/components/demos/DesktopFrame";
-import { usePair } from "@/components/demos/pair";
+import { usePair, usePhoneWalk } from "@/components/demos/pair";
 import { PhoneFrame } from "@/components/demos/PhoneFrame";
-import { MOMENT_WALKS, walk } from "@/components/demos/phone-walk";
-import type { StageWindow } from "@/films/hands";
-import { useTheme } from "@/hooks/useTheme";
+import { MOMENT_WALKS } from "@/components/demos/phone-walk";
 import { usePhoneLayout } from "@/hooks/usePhoneLayout";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useTheme } from "@/hooks/useTheme";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { COMPANION_DEMO_COPY } from "@/lib/companion-demo-copy";
 import { companionScreen } from "@/lib/companion-screens";
@@ -21,23 +21,36 @@ import { cn } from "@/lib/utils";
  * other. Four buttons walk the phone to the four moments worth trying, pressing
  * it as a finger would; from there it is the visitor's.
  *
- * On a computer the apps load when the section comes near. On a phone they wait
- * to be asked for, and Desktop works out of sight behind Companion.
+ * On a computer the apps load when the visitor comes near the section. On a phone
+ * they wait to be asked for, and Desktop works out of sight behind Companion.
  */
 
 /** In the order of `COMPANION_COPY.moments`. */
 const ICONS: LucideIcon[] = [GitMerge, CircleHelp, Link2, RotateCcw];
 
-/** True from the moment the element is about to be seen. */
+/**
+ * True from the moment the element is seen, or is about to be by somebody who scrolls. Right under the fold of a page that
+ * has just opened it is not: two apps for whoever stays above would take from the one that they are looking at.
+ */
 function useNear(element: React.RefObject<HTMLElement>, wait: boolean): boolean {
   const [near, setNear] = useState(false);
   useEffect(() => {
     const node = element.current;
     if (!node || near || wait) return;
     if (typeof IntersectionObserver === "undefined") return setNear(true);
-    const sight = new IntersectionObserver(([entry]) => entry?.isIntersecting && setNear(true), { rootMargin: "300px" });
-    sight.observe(node);
-    return () => sight.disconnect();
+    const sights: IntersectionObserver[] = [];
+    const watch = (rootMargin: string) => {
+      const sight = new IntersectionObserver(([entry]) => entry?.isIntersecting && setNear(true), { rootMargin });
+      sight.observe(node);
+      sights.push(sight);
+    };
+    const scrolled = () => watch("600px");
+    watch("0px");
+    window.addEventListener("scroll", scrolled, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("scroll", scrolled);
+      sights.forEach((sight) => sight.disconnect());
+    };
   }, [element, near, wait]);
   return near;
 }
@@ -52,29 +65,9 @@ interface PairProps {
 function Pair({ asked, onWalked, phoneLayout }: PairProps) {
   const { languageId } = useI18n();
   const copy = COMPANION_DEMO_COPY[languageId];
-  const { desktop, phone } = usePair();
-  const [finger, setFinger] = useState<{ x: number; y: number }>();
-  const { frame, ready } = phone;
-  const paired = ready && desktop.ready;
-  const walked = useRef(onWalked);
-  walked.current = onWalked;
-
-  useEffect(() => {
-    const win = frame.current?.contentWindow as StageWindow | null | undefined;
-    if (!asked || !paired || !win) return;
-    const stop = new AbortController();
-    // Whoever touches the phone has it.
-    const taken = (event: Event) => event.isTrusted && stop.abort();
-    win.addEventListener("pointerdown", taken, true);
-    void walk(win, MOMENT_WALKS[asked.moment], { signal: stop.signal, finger: setFinger }).then(() => {
-      win.removeEventListener("pointerdown", taken, true);
-      if (!stop.signal.aborted) walked.current();
-    });
-    return () => {
-      stop.abort();
-      win.removeEventListener("pointerdown", taken, true);
-    };
-  }, [asked, frame, paired]);
+  const pair = usePair();
+  const { desktop, phone } = pair;
+  const finger = usePhoneWalk(pair, useMemo(() => asked && { steps: MOMENT_WALKS[asked.moment] }, [asked]), onWalked);
 
   const computer = <DesktopFrame demo={desktop} title={copy.desktop} className="h-[700px]" />;
   return (
@@ -84,7 +77,7 @@ function Pair({ asked, onWalked, phoneLayout }: PairProps) {
           <div className="w-[1080px]">{computer}</div>
         </div>
       ) : (
-        <div className="hidden min-w-0 md:col-span-2 md:col-start-1 md:row-start-2 md:ml-10 md:block">
+        <div className="col-span-2 col-start-1 row-start-2 ml-10 min-w-0">
           <StageScale from={0}>{computer}</StageScale>
         </div>
       )}
@@ -93,7 +86,7 @@ function Pair({ asked, onWalked, phoneLayout }: PairProps) {
         title={copy.phone}
         bare={phoneLayout}
         finger={finger}
-        className="w-full md:z-10 md:col-start-1 md:row-span-2 md:row-start-1 md:self-end"
+        className={cn("w-full", !phoneLayout && "z-10 col-start-1 row-span-2 row-start-1 self-end")}
       />
     </>
   );
@@ -103,6 +96,7 @@ export function CompanionPair({ className }: { className?: string }) {
   const { languageId } = useI18n();
   const copy = COMPANION_COPY[languageId];
   const phoneLayout = usePhoneLayout();
+  const still = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const near = useNear(box, phoneLayout);
   const [opened, setOpened] = useState(false);
@@ -115,47 +109,55 @@ export function CompanionPair({ className }: { className?: string }) {
     setOpened(true);
     setThere(false);
     setAsked({ moment });
-    if (phoneLayout) box.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    if (phoneLayout) box.current?.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
   };
   const arrived = useCallback(() => setThere(true), []);
 
   return (
-    <div ref={box} className={cn("relative scroll-mt-[5.25rem]", className)}>
-      <div className="flex flex-col gap-4 md:grid md:grid-cols-[17.5rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-6 md:gap-y-6 lg:grid-cols-[16.5rem_minmax(0,1fr)] xl:grid-cols-[18.5rem_minmax(0,1fr)]">
+    <div ref={box} className={cn("relative scroll-mt-[5.25rem]", phoneLayout && "mx-auto w-full max-w-[26rem]", className)}>
+      <div
+        className={
+          phoneLayout
+            ? "flex flex-col gap-4"
+            : "grid grid-cols-[17.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] gap-6 lg:grid-cols-[16.5rem_minmax(0,1fr)] xl:grid-cols-[18.5rem_minmax(0,1fr)]"
+        }
+      >
         {running ? (
           <Pair asked={asked} onWalked={arrived} phoneLayout={phoneLayout} />
         ) : phoneLayout ? (
           <Invitation onOpen={() => setOpened(true)} />
         ) : (
-          <div className="hidden md:col-start-1 md:row-span-2 md:row-start-1 md:block" style={{ aspectRatio: "420 / 892" }} />
+          <div className="col-start-1 row-span-2 row-start-1" style={{ aspectRatio: "420 / 892" }} />
         )}
 
-        <div role="group" aria-labelledby={title} className="min-w-0 max-md:-mx-5 md:col-start-2 md:row-start-1">
-          <p id={title} className="mb-2.5 font-mono text-xs text-muted-foreground max-md:sr-only">
+        <div role="group" aria-labelledby={title} className={cn("min-w-0", phoneLayout ? "-mx-5" : "col-start-2 row-start-1")}>
+          <p id={title} className={cn("mb-2.5 font-mono text-xs text-muted-foreground", phoneLayout && "sr-only")}>
             {copy.demoTitle}
           </p>
-          <ul className="flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 [scrollbar-width:none] md:grid md:grid-cols-2 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+          {/* `relative`: what each button says only to a screen reader stays inside the row, and does not widen the page. */}
+          <ul className={phoneLayout ? "relative flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "grid grid-cols-2 gap-2"}>
             {copy.moments.map((moment, index) => {
               const Icon = ICONS[index];
               const active = asked?.moment === index;
               return (
-                <li key={moment.title} className="flex shrink-0 snap-start md:shrink">
+                <li key={moment.title} className={cn("flex", phoneLayout && "shrink-0 snap-start")}>
                   <button
                     type="button"
                     aria-pressed={active}
                     aria-busy={active && !there}
                     onClick={() => go(index)}
                     className={cn(
-                      "flex min-h-11 w-full items-center gap-1 rounded-full border px-4 text-left transition-colors duration-200 md:min-h-[4.5rem] md:flex-col md:items-stretch md:rounded-xl md:px-3 md:py-2.5",
+                      "flex w-full gap-1 border text-left transition-colors duration-200",
+                      phoneLayout ? "min-h-11 items-center rounded-full px-4" : "min-h-[4.5rem] flex-col items-stretch rounded-xl px-3 py-2.5",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active ? "border-foreground/40 bg-surface-2" : "border-border hover:border-foreground/30 hover:bg-surface-2/60",
                     )}
                   >
-                    <span className="flex w-full items-center gap-2 text-sm font-medium leading-snug text-foreground md:items-start">
-                      <Icon className="h-4 w-4 shrink-0 text-muted-foreground md:mt-0.5" aria-hidden="true" />
-                      <span className="min-w-0 flex-1 text-pretty max-md:whitespace-nowrap">{moment.title}</span>
+                    <span className={cn("flex w-full gap-2 text-sm font-medium leading-snug text-foreground", phoneLayout ? "items-center" : "items-start")}>
+                      <Icon className={cn("h-4 w-4 shrink-0 text-muted-foreground", !phoneLayout && "mt-0.5")} aria-hidden="true" />
+                      <span className={cn("min-w-0 flex-1 text-pretty", phoneLayout && "whitespace-nowrap")}>{moment.title}</span>
                     </span>
-                    <span className="text-pretty text-xs leading-snug text-muted-foreground max-md:sr-only">{copy.tries[index]}</span>
+                    <span className={cn("text-pretty text-xs leading-snug text-muted-foreground", phoneLayout && "sr-only")}>{copy.tries[index]}</span>
                   </button>
                 </li>
               );
