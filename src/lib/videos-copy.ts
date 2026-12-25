@@ -233,7 +233,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep2: { title: "アイデアから Intent へ", summary: "何かを作り始める前に、それが何なのかを二人で決めます。" },
       ep3: { title: "ライブか、レールか", summary: "同じエージェント、同じルール。違うのは、あなたがそこにいるかどうかです。" },
       ep4: { title: "検証、レビュー、納品", summary: "世に出す前に何が成り立っているべきか。そして、その後に何が起きるのか。" },
-      ep5: { title: "チェーン", summary: "ある Spec が、その前の Spec を必要とするとき。" },
+      ep5: { title: "チェーン", summary: "ある Spec が、その前の Spec を必要とするとき。" },
       ep6: { title: "Companion", summary: "同じ仕事を、スマートフォンから。" },
       ep7: { title: "何かが止まったとき", summary: "推測で進むエージェントより、止まって理由を伝えるエージェントのほうが頼りになります。" },
       ep8: { title: "あなたのエージェントから Specrails\u00a0を", summary: "アプリにできることは、別のエージェントからも頼めます。あなたの判断が必要なことは、これまでどおりあなたが決めます。" },
