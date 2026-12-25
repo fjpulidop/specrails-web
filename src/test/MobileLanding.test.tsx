@@ -3,9 +3,10 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Index from "@/pages/Index";
 import { PHONE_QUERY } from "@/hooks/usePhoneLayout";
-import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
+import { CLOUD_COPY } from "@/lib/cloud-copy";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { PHONE_FILMS, PHONE_SCENES } from "@/lib/demo-copy";
+import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { LANDING_COPY } from "@/lib/landing-copy";
 import { MOBILE_COPY } from "@/lib/mobile-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
@@ -51,6 +52,7 @@ describe("the landing on a phone", () => {
     expect(screen.getByRole("heading", { name: m.deskTitle })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /intent/i })).toBeNull();
     expect(screen.getByRole("link", { name: m.tryCompanion })).toHaveAttribute("href", "/companion-app/");
+    for (const link of screen.getAllByRole("link", { name: CLOUD_COPY.en.discover })) expect(link).toHaveAttribute("href", "/cloud");
   });
 
   it("brings the apps only when asked, with Desktop out of sight and out of reach", () => {

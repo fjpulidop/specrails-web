@@ -25,6 +25,9 @@ vi.mock("@/pages/DocPage", () => ({
 vi.mock("@/pages/DocsIndex", () => ({
   default: () => <div data-testid="page-docs-index">DocsIndex</div>,
 }));
+vi.mock("@/pages/CloudPage", () => ({
+  default: () => <div data-testid="page-cloud">CloudPage</div>,
+}));
 // Import App *after* mocks are in place
 import App from "@/App";
 
@@ -40,6 +43,12 @@ describe("App", () => {
   it("renders the Index page at the default route", () => {
     render(<App />);
     expect(screen.getByTestId("page-index")).toBeInTheDocument();
+  });
+
+  it("has a page for Specrails Cloud", async () => {
+    window.history.replaceState(null, "", "/cloud");
+    render(<App />);
+    expect(await screen.findByTestId("page-cloud")).toBeInTheDocument();
   });
 
   it("sends legacy /core links to the start of the guide", async () => {

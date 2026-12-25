@@ -11,6 +11,8 @@ import Index from "@/pages/Index";
 const EXPECTED_SECTION_IDS = [
   "hero",
   "product",
+  "companion",
+  "cloud",
   "specs",
   "engineering",
   "footer",

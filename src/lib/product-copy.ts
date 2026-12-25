@@ -98,6 +98,10 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
         title: "Your agents, your subscriptions",
         body: "Use Claude, Codex or a local model, and pick one per mission or per Spec. Every mission shows how much of your plan you have used.",
       },
+      {
+        title: "Have another computer build it",
+        body: "With Specrails Cloud, launch a Spec from your laptop and let the office computer build it, with its own agents. Each computer does only what you allow it to.",
+      },
     ],
     companionTitle: "Keep the work moving from your phone.",
     companionBody: "Specrails Companion is the phone and tablet app for your own Specrails Desktop. Answer the agent, save an Intent, launch a Spec or a chain, merge what is ready and get going again what stopped, under the same rules and confirmations as Desktop.",
@@ -176,6 +180,10 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
       {
         title: "Tus agentes, tus suscripciones",
         body: "Usa Claude, Codex o un modelo local, y elige uno por misión o por Spec. Cada misión muestra cuánto has gastado de tu plan.",
+      },
+      {
+        title: "Que lo construya otro ordenador",
+        body: "Con Specrails Cloud, lanza una Spec desde el portátil y que la construya el ordenador de la oficina, con sus propios agentes. Cada ordenador hace solo lo que tú le permites.",
       },
     ],
     companionTitle: "Que el trabajo siga avanzando desde tu móvil.",
@@ -256,6 +264,10 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
         title: "Vos agents, vos abonnements",
         body: "Utilisez Claude, Codex ou un modèle local, et choisissez-en un par mission ou par Spec. Chaque mission montre ce que vous avez consommé de votre forfait.",
       },
+      {
+        title: "Confiez la construction à un autre ordinateur",
+        body: "Avec Specrails Cloud, lancez une Spec depuis votre portable et laissez l’ordinateur du bureau la construire, avec ses propres agents. Chaque ordinateur ne fait que ce que vous lui permettez.",
+      },
     ],
     companionTitle: "Faites avancer le travail depuis votre téléphone.",
     companionBody: "Specrails Companion est l’app mobile et tablette de votre propre Specrails Desktop. Répondez à l’agent, enregistrez un Intent, lancez une Spec ou une chaîne, fusionnez ce qui est prêt et relancez ce qui s’est arrêté, avec les mêmes règles et confirmations que sur Desktop.",
@@ -334,6 +346,10 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
       {
         title: "Deine Agenten, deine Abos",
         body: "Nutze Claude, Codex oder ein lokales Modell, je Mission oder je Spec. Jede Mission zeigt, wie viel von deinem Plan verbraucht ist.",
+      },
+      {
+        title: "Überlass das Bauen einem anderen Computer",
+        body: "Mit Specrails Cloud startest du eine Spec am Laptop und lässt sie vom Computer im Büro bauen, mit seinen eigenen Agenten. Jeder Computer macht nur, was du ihm erlaubst.",
       },
     ],
     companionTitle: "Bring die Arbeit vom Handy aus voran.",
@@ -414,6 +430,10 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
         title: "Seus agentes, suas assinaturas",
         body: "Use Claude, Codex ou um modelo local, e escolha um por missão ou por Spec. Cada missão mostra quanto do seu plano já foi usado.",
       },
+      {
+        title: "Deixe outro computador construir",
+        body: "Com o Specrails Cloud, lance uma Spec no portátil e deixe o computador do escritório construí-la, com os agentes dele. Cada computador faz só o que você permite.",
+      },
     ],
     companionTitle: "Faça o trabalho avançar pelo celular.",
     companionBody: "Specrails Companion é o app de celular e tablet para o seu próprio Specrails Desktop. Responda ao agente, salve um Intent, inicie uma Spec ou uma cadeia, faça o merge do que está pronto e retome o que parou, com as mesmas regras e confirmações do Desktop.",
@@ -492,6 +512,10 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
       {
         title: "I tuoi agenti, i tuoi abbonamenti",
         body: "Usa Claude, Codex o un modello locale, uno per missione o per Spec. Ogni missione mostra quanto hai usato del tuo piano.",
+      },
+      {
+        title: "Fallo costruire a un altro computer",
+        body: "Con Specrails Cloud avvii una Spec dal portatile e la fai costruire al computer dell’ufficio, con i suoi agenti. Ogni computer fa solo quello che gli permetti.",
       },
     ],
     companionTitle: "Fai avanzare il lavoro dal telefono.",
@@ -572,6 +596,10 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
         title: "你的代理，你的订阅",
         body: "使用 Claude、Codex 或本地模型，可按任务或 Spec 分别选择。每个任务都会显示套餐已用多少。",
       },
+      {
+        title: "让另一台电脑来构建",
+        body: "有了 Specrails Cloud，你可以在笔记本上启动一个 Spec，让办公室的电脑用它自己的代理来构建。每台电脑只做你允许的事。",
+      },
     ],
     companionTitle: "在手机上，让工作持续推进。",
     companionBody: "Specrails Companion 是你自己的 Specrails Desktop 的手机和平板应用。回复代理、保存 Intent、启动 Spec 或链、合并已就绪的工作、让停下来的继续，规则和确认步骤与 Desktop 完全一致。",
@@ -650,6 +678,10 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
       {
         title: "あなたのエージェント、あなたのサブスクリプション",
         body: "Claude、Codex、ローカルモデルを、ミッションや Spec ごとに選べます。プランの使用量は各ミッションに表示されます。",
+      },
+      {
+        title: "別のコンピューターに任せる",
+        body: "Specrails Cloud なら、ノートパソコンから Spec を開始し、オフィスのコンピューターに、そこにいるエージェントで実装させられます。どのコンピューターも、許可したことだけを行います。",
       },
     ],
     companionTitle: "スマートフォンから、仕事を前へ。",

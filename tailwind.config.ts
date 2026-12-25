@@ -155,6 +155,15 @@ export default {
           "0%": { opacity: "0", transform: "translateY(18px) scale(0.985)" },
           "100%": { opacity: "1", transform: "none" },
         },
+        // Cloud's figure: the mark crosses a stretch of rail, and what it brings is locked away.
+        "rail-run": {
+          "0%": { transform: "translateX(-100%)", animationTimingFunction: "cubic-bezier(0.4, 0.2, 0.5, 0.9)" },
+          "20%, 100%": { transform: "translateX(100%)" },
+        },
+        sealed: {
+          "0%, 26%, 100%": { opacity: "0.55" },
+          "4%, 14%": { opacity: "1" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",

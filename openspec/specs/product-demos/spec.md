@@ -24,7 +24,7 @@ The website SHALL know which scenes the Desktop demo has from the `scenes.json` 
 
 #### Scenario: The released application does not have a scene yet
 - **WHEN** the site is built with a demo that does not have the Cloud scene
-- **THEN** the landing stage has no tab for it, no page links to it, and Learn does not list its film
+- **THEN** the landing stage has no tab for it, no page links to it, Learn does not list its film, and `/cloud` shows a figure in the place of the application
 
 #### Scenario: A release brings the scene
 - **WHEN** the site is built after a release whose demo has it

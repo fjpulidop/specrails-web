@@ -1,8 +1,8 @@
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   CheckCheck,
+  Cloud,
   FileText,
   FolderGit2,
   GitBranch,
@@ -13,51 +13,35 @@ import {
   Network,
   ScanLine,
   SquareTerminal,
+  type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { GuideLink } from "@/components/GuideLink";
+import { PageLink } from "@/components/PageLink";
+import { CLOUD_COPY } from "@/lib/cloud-copy";
+import { DEMO_IDS, type DemoId } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
-import type { DemoId } from "@/lib/demo-copy";
 import { LANDING_COPY } from "@/lib/landing-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 
-const featureIcons = [
-  FolderGit2,
-  MessageSquare,
-  LayoutGrid,
-  GitBranch,
-  SquareTerminal,
-  ScanLine,
-  Monitor,
-  FileText,
-  Network,
-];
-const featureGuides = [
-  "getting-started-multiple-repositories",
-  "missions-steering-and-receipts",
-  "building-verification-review-and-delivery",
-  "insights-spend-and-limits",
-  "missions-browser-and-capture",
-  "missions-mission-windows",
-  "insights-code-explorer",
-  "integrations-mcp-server",
-  "integrations-ai-providers",
+/** In the order of `PRODUCT_COPY.features`: the scene that shows each one, if any, its article, and its page if it has one. */
+const FEATURES: { icon: LucideIcon; scene?: DemoId; guide: string; page?: string }[] = [
+  { icon: FolderGit2, scene: "projects", guide: "getting-started-multiple-repositories" },
+  { icon: MessageSquare, scene: "intent", guide: "missions-steering-and-receipts" },
+  { icon: LayoutGrid, scene: "rails", guide: "building-verification-review-and-delivery" },
+  { icon: GitBranch, scene: "analytics", guide: "insights-spend-and-limits" },
+  { icon: SquareTerminal, guide: "missions-browser-and-capture" },
+  { icon: ScanLine, guide: "missions-mission-windows" },
+  { icon: Monitor, guide: "insights-code-explorer" },
+  { icon: FileText, scene: "mcp", guide: "integrations-mcp-server" },
+  { icon: Network, guide: "integrations-ai-providers" },
+  { icon: Cloud, scene: "cloud", guide: "cloud-ask-another-computer", page: "/cloud" },
 ];
 const stepIcons = [MessageSquare, FileText, Network, CheckCheck];
 
-/** The scene that shows each workflow step and each feature, if any. */
+/** The scene that shows each workflow step. */
 const stepScenes: DemoId[] = ["intent", "intent", "rails", "rails"];
-const featureScenes: (DemoId | null)[] = [
-  "projects",
-  "intent",
-  "rails",
-  "analytics",
-  null,
-  null,
-  null,
-  "mcp",
-  null,
-];
 
 /** Jumps to the live stage with that scene open. */
 function SeeItLive({ scene, label }: { scene: DemoId; label: string }) {
@@ -75,9 +59,10 @@ function SeeItLive({ scene, label }: { scene: DemoId; label: string }) {
 /**
  * The app in one index: the path of a piece of work as a rail of four stops,
  * next to everything that surrounds the agent. Rows are not a brochure: each
- * one opens the matching scene of the app, or its guide.
+ * one opens the matching scene of the app, or its guide. `scenes` are the ones
+ * there is something to see of: a phone has only some.
  */
-export function ProductIndex({ scenes }: { scenes?: readonly DemoId[] }) {
+export function ProductIndex({ scenes = DEMO_IDS }: { scenes?: readonly DemoId[] }) {
   const { languageId } = useI18n();
   const c = PRODUCT_COPY[languageId];
   const l = LANDING_COPY[languageId];
@@ -133,10 +118,7 @@ export function ProductIndex({ scenes }: { scenes?: readonly DemoId[] }) {
           </p>
           <ul className="mt-7 border-t border-border">
             {c.features.map((feature, index) => {
-              const Icon = featureIcons[index];
-              const mapped = featureScenes[index];
-              // A phone has only some of the scenes.
-              const scene = mapped && (!scenes || scenes.includes(mapped)) ? mapped : null;
+              const { icon: Icon, scene, guide, page } = FEATURES[index];
               return (
                 <li
                   key={index}
@@ -148,16 +130,11 @@ export function ProductIndex({ scenes }: { scenes?: readonly DemoId[] }) {
                     <p className="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">
                       {feature.body}
                     </p>
+                    {page && <PageLink to={page}>{CLOUD_COPY[languageId].discover}</PageLink>}
                   </div>
                   <div className="col-start-2 mt-1 flex items-center gap-5 sm:col-start-3 sm:mt-0 sm:flex-col sm:items-end sm:gap-0.5">
-                    {scene && <SeeItLive scene={scene} label={l.showMe} />}
-                    <Link
-                      to={`/docs/${featureGuides[index]}`}
-                      className="inline-flex min-h-11 items-center gap-1 rounded-full text-[13px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
-                    >
-                      {l.guide}
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
+                    {scene && scenes.includes(scene) && <SeeItLive scene={scene} label={l.showMe} />}
+                    <GuideLink to={guide} about={feature.title} />
                   </div>
                 </li>
               );

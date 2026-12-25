@@ -20,8 +20,8 @@ Website and product guide for [Specrails Desktop](https://github.com/fjpulidop/s
 
 ```
 src/
-├── App.tsx            # Routes: /, /download, /companion, /privacy, /learn, /docs/:slug and legacy redirects
-├── pages/             # Index, DownloadPage, CompanionPage, PrivacyPage, VideosPage, DocsLayout, DocsIndex, DocPage, NotFound
+├── App.tsx            # Routes: /, /download, /companion, /cloud, /privacy, /learn, /docs/:slug and legacy redirects
+├── pages/             # Index, DownloadPage, CompanionPage, CloudPage, PrivacyPage, VideosPage, DocsLayout, DocsIndex, DocPage, NotFound
 ├── components/        # Landing sections, Navbar, FooterSection, demos, docs UI
 │   └── ui/            # shadcn/ui primitives
 ├── content/
@@ -74,6 +74,7 @@ Layer-specific conventions are in `.claude/rules/` (loaded conditionally per lay
 
 - Specrails is one app: Specrails Desktop, plus Companion on the phone. Download, source and issue links point to `fjpulidop/specrails-desktop`.
 - Specrails Core (`specrails-core`) is the engine built into Desktop. Mention it only as part of Desktop — never as a product, CLI or package that people install, run or update: no `npx specrails-core` commands, no Core page, no Core-vs-Desktop comparison. Its version and updates live in Desktop Settings → Updates → Specrails Core.
+- Specrails Cloud (`/cloud`) is optional: without it Specrails needs no account and the projects stay on the computer. It builds nothing in the cloud and shares nothing with other people. Say of it only what the apps and its service do, and name computers and phones, never "devices".
 - Requirement: `openspec/specs/product-narrative/spec.md`. `/core` redirects to the guide section "Core is built into Desktop".
 
 ## Warnings
@@ -83,6 +84,7 @@ Layer-specific conventions are in `.claude/rules/` (loaded conditionally per lay
 - `/companion-app/` is published by specrails-companion, not by this repo: never commit a copy of the app, and keep the `companion-app/**` exclude in `release.yml`
 - The demos and the Learn films run the real apps: `desktop-demo/` and `companion-demo/` are downloaded from the latest release of each app at every build (`scripts/demos.mjs`), never committed and never redrawn here. CI rehearses every film in every language before publishing (`npm run test:films`)
 - The site offers only the scenes its Desktop demo has. Ask `hasScene` (`src/lib/demo-scenes.ts`) before showing one, and leave the page complete without it
+- `GuideLink` draws no link to an article the guide does not have yet; `src/test/guide-links.test.tsx` checks the slugs
 - Before changing a Learn film or anything in `src/films/`, read `docs/films.md`
 - No backend — this is a static SPA, do not add server-side code
 - CI enforces 80% coverage — include Vitest tests for new behavior

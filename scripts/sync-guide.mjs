@@ -83,7 +83,7 @@ export async function buildGuideIndex(root) {
   return { revision: GUIDE_REVISION, entries };
 }
 export function buildSitemap(index) {
-  const paths = ['/', '/download', '/companion', '/privacy', '/docs', ...index.entries.map(e => `/docs/${e.slug}`)];
+  const paths = ['/', '/download', '/companion', '/cloud', '/privacy', '/docs', ...index.entries.map(e => `/docs/${e.slug}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>https://specrails.dev${path}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
 export function buildArticleLoaders(index) {

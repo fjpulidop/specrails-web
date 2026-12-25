@@ -42,7 +42,7 @@ describe("Current product journeys", () => {
       expect(links.length).toBeGreaterThan(6);
       for (const link of links)
         expect(
-          getDocBySlug(link.getAttribute("href")!.slice(6), language),
+          getDocBySlug(link.pathname.slice(6), language),
           link.href,
         ).toBeDefined();
       expect(container.querySelectorAll("video")).toHaveLength(0);

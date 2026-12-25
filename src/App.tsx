@@ -24,6 +24,8 @@ const loadPrivacyPage = () => import("./pages/PrivacyPage.tsx");
 const PrivacyPage = lazy(loadPrivacyPage);
 const loadCompanionPage = () => import("./pages/CompanionPage.tsx");
 const CompanionPage = lazy(loadCompanionPage);
+const loadCloudPage = () => import("./pages/CloudPage.tsx");
+const CloudPage = lazy(loadCloudPage);
 const loadVideosPage = () => import("./pages/VideosPage.tsx");
 const VideosPage = lazy(loadVideosPage);
 
@@ -31,6 +33,7 @@ const VideosPage = lazy(loadVideosPage);
 function preloadPage(pathname: string): Promise<unknown> {
   if (pathname === "/download") return loadDownloadPage();
   if (pathname === "/companion") return loadCompanionPage();
+  if (pathname === "/cloud") return loadCloudPage();
   if (pathname === "/privacy") return loadPrivacyPage();
   if (pathname === "/learn" || pathname === "/videos") return loadVideosPage();
   if (pathname === "/docs") return Promise.all([loadDocsLayout(), loadDocsIndex()]);
@@ -69,6 +72,7 @@ const App = () => (
             <Route path="/desktop" element={<Navigate to="/" replace />} />
             <Route path="/download" element={<DownloadPage />} />
             <Route path="/companion" element={<CompanionPage />} />
+            <Route path="/cloud" element={<CloudPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             {/* Learn: the Specrails video series. /videos was its first name. */}
             <Route path="/learn" element={<VideosPage />} />
