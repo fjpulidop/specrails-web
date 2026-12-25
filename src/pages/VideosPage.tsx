@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Clock, Maximize2, Play, RotateCcw, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Loader2, Maximize2, Play, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
 import { EpisodePoster } from "@/components/EpisodePoster";
 import { FilmPlayer } from "@/films/FilmPlayer";
 import { EPISODES, type Episode } from "@/films/episodes";
+import { FILM_UI } from "@/films/film-copy";
+import { wakeSound } from "@/films/sound";
+import { useFullscreen } from "@/hooks/useFullscreen";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSeo } from "@/hooks/useSeo";
 import { useI18n } from "@/lib/i18n";
 import { FEATURED_EPISODE, VIDEOS, VIDEOS_COPY, episodeLabel, type VideoEntry, type VideoId } from "@/lib/videos-copy";
@@ -17,6 +21,8 @@ const AUTOPLAY_SECONDS = 5;
 
 /** The episode shown first. */
 const FEATURED = VIDEOS.find((v) => v.episode === FEATURED_EPISODE) ?? VIDEOS[0];
+
+const PLACE_OF_PLAY = "absolute left-1/2 top-[68%] flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full";
 
 /* A ring that empties as the autoplay countdown runs out. */
 function CountdownRing({ left }: { left: number }) {
@@ -40,8 +46,6 @@ function CountdownRing({ left }: { left: number }) {
   );
 }
 
-type FullscreenTarget = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
-
 export default function VideosPage() {
   const { languageId } = useI18n();
   const c = VIDEOS_COPY[languageId];
@@ -52,11 +56,16 @@ export default function VideosPage() {
   const [selectedId, setSelectedId] = useState<VideoId>(() => (address.has("ep") && VIDEOS.find((v) => String(v.episode) === address.get("ep"))?.id) || FEATURED.id);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [replayKey, setReplayKey] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
+  const playRef = useRef<HTMLButtonElement>(null);
+  const closed = useRef(false);
   const primaryActionRef = useRef<HTMLButtonElement>(null);
+  const full = useFullscreen(playerRef);
+  const still = useReducedMotion();
 
   const selected = VIDEOS.find((v) => v.id === selectedId) ?? FEATURED;
   const sc = c.videos[selected.id];
@@ -65,71 +74,89 @@ export default function VideosPage() {
   const previous = VIDEOS[position - 1];
   const next = VIDEOS[position + 1];
 
-  const selectEpisode = useCallback((id: VideoId) => {
+  const start = useCallback((id: VideoId) => {
     setSelectedId(id);
     setPlaying(true);
     setEnded(false);
+    setFailed(false);
     setCountdown(null);
     setReplayKey((k) => k + 1);
-    sectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   }, []);
 
+  /* Somebody asks for an episode: its sound has to begin in that press, and the whole of it has to be in sight. */
+  const selectEpisode = useCallback(
+    (id: VideoId) => {
+      wakeSound();
+      start(id);
+      sectionRef.current?.scrollIntoView?.({ behavior: still ? "auto" : "smooth", block: "start" });
+    },
+    [start, still],
+  );
+
   const closePlayer = () => {
+    full.leave();
+    closed.current = true;
     setPlaying(false);
     setEnded(false);
     setCountdown(null);
   };
+  /* Who closes it goes on from its poster. */
+  useEffect(() => {
+    if (playing || !closed.current) return;
+    closed.current = false;
+    playRef.current?.focus({ preventScroll: true });
+  }, [playing]);
 
   const replay = () => {
-    setEnded(false);
-    setCountdown(null);
-    setReplayKey((k) => k + 1);
+    wakeSound();
+    start(selected.id);
   };
 
-  /* Start the episode if needed and put the embedded player itself into fullscreen. */
+  /* Start the episode if needed and make its player as big as the screen. */
   const enterFullscreen = () => {
-    if (!playing) setPlaying(true);
-    const el = playerRef.current as FullscreenTarget | null;
-    if (!el) return;
-    try {
-      const request = el.requestFullscreen ?? el.webkitRequestFullscreen;
-      const result = request?.call(el);
-      if (result && typeof (result as Promise<void>).catch === "function") (result as Promise<void>).catch(() => {});
-    } catch {
-      /* fullscreen refused (iframe policy, old browser): the inline player keeps working */
-    }
+    if (!playing) selectEpisode(selected.id);
+    full.toggle();
   };
 
   /* The script of the episode comes when it is asked for. */
   useEffect(() => {
     if (!playing) return;
     let gone = false;
-    void EPISODES[selected.id]().then((loaded) => !gone && setEpisode({ id: selected.id, film: loaded.film, texts: loaded.texts }));
+    EPISODES[selected.id]().then(
+      (loaded) => !gone && setEpisode({ id: selected.id, film: loaded.film, texts: loaded.texts }),
+      () => {
+        if (gone) return;
+        setPlaying(false);
+        setFailed(true);
+      },
+    );
     return () => {
       gone = true;
     };
   }, [playing, selected.id]);
 
-  /* When the episode ends, offer the next one. */
+  /* When the episode ends, offer the next one, and have it ready. */
   const finish = useCallback(() => {
     setEnded(true);
     setCountdown(next ? AUTOPLAY_SECONDS : null);
+    if (next) void EPISODES[next.id]().catch(() => undefined);
   }, [next]);
 
   /* Autoplay countdown; any interaction with the overlay cancels it. */
   useEffect(() => {
     if (countdown === null) return;
     if (countdown <= 0) {
-      if (next) selectEpisode(next.id);
+      // Nobody has asked for it: the page stays where it is.
+      if (next) start(next.id);
       return;
     }
     const id = window.setTimeout(() => setCountdown((n) => (n === null ? null : n - 1)), 1000);
     return () => window.clearTimeout(id);
-  }, [countdown, next, selectEpisode]);
+  }, [countdown, next, start]);
 
   /* Move focus to the main action of the "Up next" overlay. */
   useEffect(() => {
-    if (ended) primaryActionRef.current?.focus();
+    if (ended) primaryActionRef.current?.focus({ preventScroll: true });
   }, [ended]);
 
   const nextTitle = next ? c.videos[next.id].title : undefined;
@@ -145,21 +172,41 @@ export default function VideosPage() {
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{c.intro}</p>
         </header>
 
-        <section ref={sectionRef} aria-labelledby="featured-title" className="mt-12 scroll-mt-28">
+        <section ref={sectionRef} aria-labelledby="featured-title" className="mt-12 scroll-mt-24">
           <div
             ref={playerRef}
-            className="relative aspect-[4/5] overflow-hidden rounded-frame border border-border/70 bg-surface-1 shadow-glow-brand sm:aspect-video"
+            data-film-frame={playing ? "" : undefined}
+            className={cn(
+              "film-frame relative overflow-hidden rounded-frame border border-border/70 bg-surface-1 text-foreground shadow-glow-brand max-sm:portrait:rounded-none max-sm:portrait:border-x-0 max-lg:landscape:rounded-xl",
+              full.on && "rounded-none border-0",
+              full.filling && "fixed inset-0 z-[90] m-0 h-auto w-auto",
+            )}
           >
             {playing ? (
               <>
                 {episode?.id === selected.id ? (
-                  <FilmPlayer key={`${selected.id}-${replayKey}`} film={episode.film} texts={episode.texts} onEnded={finish} className="absolute inset-0" />
-                ) : null}
+                  <FilmPlayer
+                    key={`${selected.id}-${replayKey}`}
+                    film={episode.film}
+                    texts={episode.texts}
+                    onEnded={finish}
+                    fullscreen={full}
+                    className="peer absolute inset-0"
+                  />
+                ) : (
+                  <div className="absolute inset-0">
+                    <EpisodePoster entry={selected} featured />
+                    <span className={PLACE_OF_PLAY}>
+                      <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
+                    </span>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={closePlayer}
                   aria-label={c.close}
-                  className="absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-background/80 text-muted-foreground backdrop-blur hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  // It goes away with the buttons of the player, but never from under the pointer; a finger does not press what it does not see.
+                  className="absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-background/80 text-muted-foreground backdrop-blur transition-opacity duration-300 hover:!opacity-100 hover:text-foreground focus-visible:!opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring peer-data-[idle]:opacity-0 [@media(hover:none)]:peer-data-[idle]:pointer-events-none"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -171,9 +218,9 @@ export default function VideosPage() {
                     onKeyDown={(e) => {
                       if (e.key !== "Enter" && e.key !== " ") setCountdown(null);
                     }}
-                    className="absolute inset-0 z-10 flex items-center justify-center bg-background/85 p-6 backdrop-blur-sm"
+                    className="absolute inset-0 z-10 flex items-center justify-center bg-background p-6 animate-in fade-in duration-500"
                   >
-                    <div className="flex max-w-md flex-col items-center gap-4 text-center">
+                    <div className="flex max-w-2xl flex-col items-center gap-4 text-center">
                       <p className="font-mono text-xs uppercase tracking-[0.18em] text-brand-cyan">{c.upNext}</p>
                       <div aria-live="polite">
                         {next && nextTitle ? (
@@ -249,13 +296,14 @@ export default function VideosPage() {
               </>
             ) : (
               <button
+                ref={playRef}
                 type="button"
-                onClick={() => setPlaying(true)}
+                onClick={() => selectEpisode(selected.id)}
                 aria-label={`${c.play}: ${sc.title}`}
                 className="group absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
                 <EpisodePoster entry={selected} featured />
-                <span className="absolute left-1/2 top-[68%] flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-brand text-background shadow-glow-brand transition-transform group-hover:scale-110">
+                <span className={cn(PLACE_OF_PLAY, "bg-gradient-brand text-background shadow-glow-brand transition-transform group-hover:scale-110")}>
                   <Play className="ml-1 h-7 w-7" fill="currentColor" />
                 </span>
               </button>
@@ -274,6 +322,7 @@ export default function VideosPage() {
               </p>
               <h2 id="featured-title" className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{sc.title}</h2>
               <p className="mt-2 text-muted-foreground">{sc.summary}</p>
+              {failed && <p role="alert" className="mt-3 text-sm text-foreground">{FILM_UI[languageId].failed}</p>}
             </div>
             <button
               type="button"

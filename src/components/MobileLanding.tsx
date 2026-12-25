@@ -6,6 +6,7 @@ import { CLOUD_COMPANION } from "@/components/CompanionWays";
 import { CompanionPair } from "@/components/demos/CompanionPair";
 import { EpisodePoster } from "@/components/EpisodePoster";
 import { EPISODES, type Episode } from "@/films/episodes";
+import { wakeSound } from "@/films/sound";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { PHONE_FILMS as FILMS } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
@@ -131,7 +132,11 @@ function DesktopFilms() {
   const copy = series.videos[entry.id];
   const current = useRef(entry.id);
   current.current = entry.id;
-  const play = () => void EPISODES[entry.id]().then((loaded) => current.current === entry.id && setFilm(loaded));
+  const play = () => {
+    // Its sound has to begin in this press.
+    wakeSound();
+    void EPISODES[entry.id]().then((loaded) => current.current === entry.id && setFilm(loaded));
+  };
 
   return (
     <section ref={ref} id="product" aria-labelledby="desktop-title" className="scroll-mt-16 border-t border-border py-14">

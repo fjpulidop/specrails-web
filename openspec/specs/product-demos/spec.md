@@ -58,6 +58,18 @@ The films of Learn SHALL be scripts that drive the same demo builds, with their 
 - **WHEN** a visitor seeks to a moment of a film
 - **THEN** the applications show what they show at that moment when the film plays from the start
 
+#### Scenario: A slow network
+- **WHEN** a film with the phone opens while the applications are still being downloaded
+- **THEN** it starts once the computer has answered the phone, and a later moment shows the same as on a fast network
+
+#### Scenario: Leaving a film for a moment
+- **WHEN** a visitor pauses a film in the middle of a sentence, presses somewhere else in the page or goes to another program
+- **THEN** the film goes on afterwards with the same story
+
+#### Scenario: A film on a phone
+- **WHEN** a film plays on a phone, upright or on its side
+- **THEN** the whole of its picture is in sight, and the camera comes close enough to read the application
+
 ### Requirement: Every film is rehearsed before it is published
 The publishing build SHALL play every film the site offers in every language of the site on the very files it is going to publish, and MUST publish nothing when a film asks for something that is not on the screen. The rehearsal SHALL say which films it leaves out because the demo does not have their scene.
 

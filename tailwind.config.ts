@@ -164,6 +164,8 @@ export default {
           "0%, 26%, 100%": { opacity: "0.55" },
           "4%, 14%": { opacity: "1" },
         },
+        // A film opening its apps.
+        "film-wait": { from: { transform: "translateX(0)" }, to: { transform: "translateX(100%)" } },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",

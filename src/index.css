@@ -14,9 +14,10 @@
  */
 
 @layer base {
-  /* A film is always in graphite, whatever the site's theme. */
+  /* A film, and what its page puts over it, is always in graphite, whatever the site's theme. */
   :root,
-  [data-film] {
+  [data-film],
+  [data-film-frame] {
     /* ── Surface ladder (dark) — cards step UP from the page ───────────── */
     --surface-0: 0 0% 10%;       /* #1a1a1a  page background (graphite) */
     --surface-1: 0 0% 12%;       /* #1f1f1f  section bands          */
@@ -312,6 +313,32 @@
       radial-gradient(ellipse 90% 60% at 50% -5%, hsl(var(--brand-cyan) / 0.20), transparent 65%),
       radial-gradient(ellipse 50% 40% at 72% 22%, hsl(var(--brand-violet) / 0.12), transparent 58%),
       radial-gradient(ellipse 42% 32% at 26% 30%, hsl(var(--brand-cyan) / 0.06), transparent 52%);
+  }
+
+  /*
+   * The player of Learn: as big as it can be and still be seen whole under the menu, wider than the column
+   * where the screen gives for it. Whoever holds the screen upright gets the tall sheet, from side to side on
+   * a phone, and room for the buttons under it (`STRIP` in FilmPlayer).
+   */
+  .film-frame {
+    --film-screen: 100vh;
+    --film-width: min(90rem, 100vw - 4rem, (var(--film-screen) - 6.5rem) * 16 / 9);
+    width: var(--film-width);
+    margin-inline: calc((100% - var(--film-width)) / 2);
+    aspect-ratio: 16 / 9;
+  }
+  @supports (height: 100svh) {
+    .film-frame { --film-screen: 100svh; }
+  }
+  @media (orientation: landscape) and (max-height: 480px) {
+    .film-frame { --film-width: min(100%, (var(--film-screen) - 5.5rem) * 80 / 37); aspect-ratio: 80 / 37; }
+  }
+  @media (orientation: portrait) {
+    .film-frame { --film-width: min(100%, (var(--film-screen) - 6.5rem - 52px) * 4 / 5); aspect-ratio: auto; padding-bottom: 52px; }
+    .film-frame::before { content: ""; display: block; padding-top: 125%; }
+  }
+  @media (orientation: portrait) and (max-width: 639px) {
+    .film-frame { --film-width: calc(100% + 2.5rem); }
   }
 
   /* On white the glow is a grey smudge. */

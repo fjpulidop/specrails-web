@@ -18,11 +18,11 @@ export interface VideoEntry {
 }
 
 const SERIES: VideoEntry[] = [
-  { id: "ep0", episode: 0, duration: "1:26", scene: "day" },
-  { id: "ep1", episode: 1, duration: "1:08", scene: "projects" },
-  { id: "ep2", episode: 2, duration: "1:38", scene: "idea" },
+  { id: "ep0", episode: 0, duration: "1:31", scene: "day" },
+  { id: "ep1", episode: 1, duration: "1:11", scene: "projects" },
+  { id: "ep2", episode: 2, duration: "1:42", scene: "idea" },
   { id: "ep3", episode: 3, duration: "1:33", scene: "launch" },
-  { id: "ep4", episode: 4, duration: "1:40", scene: "deliver" },
+  { id: "ep4", episode: 4, duration: "1:49", scene: "deliver" },
   { id: "ep5", episode: 5, duration: "1:38", scene: "launch" },
   { id: "ep6", episode: 6, duration: "1:22", scene: "companion" },
   { id: "ep7", episode: 7, duration: "1:07", scene: "rails" },
@@ -150,10 +150,10 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
   pt: {
     nav: "Aprender", seoTitle: "Aprenda Specrails — episódios curtos, um conceito de cada vez",
     eyebrow: "Aprender · série de vídeos", title: "Aprenda Specrails, um conceito de cada vez.",
-    intro: "Episódios curtos e visuais que mostram como o Specrails funciona: da primeira intenção a um pull request revisado.",
+    intro: "Episódios curtos e visuais que mostram como o Specrails funciona: da primeira intenção a um pull request revisto.",
     episode: "Episódio", play: "Reproduzir episódio",
-    fullscreen: "Tela cheia", close: "Fechar player", moreEpisodes: "Mais episódios",
-    upNext: "A seguir", watchNext: "Assistir ao próximo", replay: "Ver de novo", cancel: "Cancelar", allEpisodes: "Todos os episódios",
+    fullscreen: "Ecrã inteiro", close: "Fechar leitor", moreEpisodes: "Mais episódios",
+    upNext: "A seguir", watchNext: "Ver o próximo", replay: "Ver de novo", cancel: "Cancelar", allEpisodes: "Todos os episódios",
     startsIn: "Começa em {n} s", prevEpisode: "Episódio anterior", nextEpisode: "Próximo episódio",
     videos: {
       ep0: { title: "Uma manhã como as outras", summary: "Uma ideia às cinco para as nove. Às dez e um quarto já está lá dentro." },
@@ -178,9 +178,9 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     startsIn: "Inizia tra {n} s", prevEpisode: "Episodio precedente", nextEpisode: "Episodio successivo",
     videos: {
       ep0: { title: "Una mattina qualunque", summary: "Un’idea alle nove meno cinque. Alle dieci e un quarto è già dentro." },
-      ep1: { title: "Aggiungere un progetto", summary: "Un progetto sono i repository che servono a un lavoro. Non occorre sapere quali." },
+      ep1: { title: "Aggiungere un progetto", summary: "Un progetto sono i repository che servono a un lavoro. Non serve che tu sappia quali." },
       ep2: { title: "Dall’idea all’Intent", summary: "Prima di costruire qualcosa, ci si mette d’accordo su che cos’è." },
-      ep3: { title: "Dal vivo o su un rail", summary: "Lo stesso agente, le stesse regole. Cambia solo la Sua presenza." },
+      ep3: { title: "Dal vivo o su un rail", summary: "Lo stesso agente, le stesse regole. Quello che cambia è se ci sei tu." },
       ep4: { title: "Verificare, rivedere, consegnare", summary: "Cosa deve essere vero prima che qualcosa esca, e cosa succede dopo." },
       ep5: { title: "Catene", summary: "Quando una Spec ha bisogno di quella prima." },
       ep6: { title: "Companion", summary: "Lo stesso lavoro, dal telefono." },
@@ -219,7 +219,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     upNext: "次はこちら", watchNext: "次を見る", replay: "もう一度見る", cancel: "キャンセル", allEpisodes: "すべてのエピソード",
     startsIn: "{n}秒後に開始", prevEpisode: "前のエピソード", nextEpisode: "次のエピソード",
     videos: {
-      ep0: { title: "いつもの朝", summary: "9時5分前に浮かんだアイデア。10時15分には、もう取り込まれています。" },
+      ep0: { title: "いつもの朝", summary: "9時5分前に浮かんだアイデア。10時過ぎには、もう取り込まれています。" },
       ep1: { title: "プロジェクトを追加する", summary: "プロジェクトとは、ある仕事に必要なリポジトリの集まりです。どれが必要か、知らなくてもかまいません。" },
       ep2: { title: "アイデアから Intent へ", summary: "何かを作り始める前に、それが何なのかを二人で決めます。" },
       ep3: { title: "ライブか、レールか", summary: "同じエージェント、同じルール。違うのは、あなたがそこにいるかどうかです。" },

@@ -57,6 +57,10 @@ Object.defineProperty(window, "matchMedia", {
   }),
 });
 
+// jsdom plays no sound, and complains about it
+HTMLMediaElement.prototype.play = () => Promise.resolve();
+HTMLMediaElement.prototype.pause = () => undefined;
+
 // jsdom defines window.scrollTo but throws "Not implemented" — override unconditionally
 Object.defineProperty(window, "scrollTo", {
   writable: true,

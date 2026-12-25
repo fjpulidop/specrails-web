@@ -3,7 +3,7 @@ import type { FilmText, FilmTexts } from "@/films/script";
 const en: FilmText = {
   title: "An ordinary morning",
   about: "An idea at five to nine. By a quarter past ten it is in.",
-  close: "She said what she wanted.\nShe was asked before anything mattered.",
+  close: "She said what she wanted.\nShe was asked before anything that mattered.",
   ask: "Our support team copies the customer list by hand every week. Can we let them export it?",
   idea: "Five to nine. Ana says what she needs, in her own words.",
   intent: "The agent reads the code and answers with an Intent: what will change, and how you will know it is done.",
@@ -20,7 +20,7 @@ const en: FilmText = {
 const es: FilmText = {
   title: "Una mañana cualquiera",
   about: "Una idea a las nueve menos cinco. A las diez y cuarto ya está dentro.",
-  close: "Dijo lo que quería.\nLe preguntaron antes de nada importante.",
+  close: "Dijo lo que quería.\nLe preguntaron antes de cada cosa importante.",
   ask: "El equipo de soporte copia a mano la lista de clientes cada semana. ¿Podemos dejar que la exporten?",
   idea: "Las nueve menos cinco. Ana dice lo que necesita, con sus palabras.",
   intent: "El agente lee el código y contesta con un Intent: qué va a cambiar y cómo sabrás que está hecho.",
@@ -31,7 +31,7 @@ const es: FilmText = {
   works: "El agente construye solo, dentro de los límites que ella puso. Cada criterio necesita su prueba.",
   ready: "Algo la espera: está entregada y sus comprobaciones pasan.",
   merge: "Lee lo que ha hecho, y la fusiona.",
-  done: "En el ordenador también está cerrada. Nadie ha tenido que quedarse sentado.",
+  done: "En el ordenador también está cerrada. Nadie ha tenido que quedarse allí sentado.",
 };
 
 const fr: FilmText = {
@@ -46,9 +46,9 @@ const fr: FilmText = {
   launch: "Aujourd’hui, elle ne sera pas à l’ordinateur. Elle la lance sur un rail.",
   leaves: "Et elle s’en va. Le travail reste ; elle l’a aussi dans la poche.",
   works: "L’agent construit seul, dans les limites qu’elle a fixées. Chaque critère exige sa preuve.",
-  ready: "Quelque chose l’attend : elle est livrée, ses vérifications passent.",
+  ready: "Quelque chose l’attend : la Spec est livrée, ses vérifications passent.",
   merge: "Elle lit ce qu’il a fait, et la fusionne.",
-  done: "Sur l’ordinateur aussi, elle est fermée. Personne n’a dû rester assis devant.",
+  done: "Sur l’ordinateur aussi, la Spec est fermée. Personne n’a dû rester assis devant.",
 };
 
 const de: FilmText = {
@@ -59,13 +59,13 @@ const de: FilmText = {
   idea: "Fünf vor neun. Ana sagt, was sie braucht, in ihren Worten.",
   intent: "Der Agent liest den Code und antwortet mit einem Intent: was sich ändert und woran du merkst, dass es fertig ist.",
   agree: "Mit den Kriterien ist sie einverstanden. Die letzte offene Frage überlässt sie dem Agenten.",
-  save: "Ein neuer Leser geht es durch, dann ist es als Spec gespeichert.",
-  launch: "Heute sitzt sie nicht am Computer. Sie startet sie auf einem Rail.",
+  save: "Ein neuer Leser geht alles durch, dann ist es als Spec gespeichert.",
+  launch: "Heute sitzt sie nicht am Computer. Sie startet die Spec auf einem Rail.",
   leaves: "Und sie geht. Die Arbeit bleibt da; in der Tasche hat sie sie trotzdem.",
   works: "Der Agent baut allein, in den Grenzen, die sie gesetzt hat. Jedes Kriterium braucht seinen Nachweis.",
   ready: "Etwas wartet auf sie: geliefert, und die Prüfungen bestehen.",
   merge: "Sie liest, was er getan hat, und mergt.",
-  done: "Auch am Computer ist sie geschlossen. Niemand musste davor sitzen.",
+  done: "Auch am Computer ist die Spec geschlossen. Niemand musste davor sitzen.",
 };
 
 const pt: FilmText = {
@@ -81,7 +81,7 @@ const pt: FilmText = {
   leaves: "E vai-se embora. O trabalho fica; também o leva no bolso.",
   works: "O agente constrói sozinho, dentro dos limites que ela definiu. Cada critério precisa da sua prova.",
   ready: "Algo a espera: está entregue e as suas verificações passam.",
-  merge: "Lê o que ele fez, e integra.",
+  merge: "Lê o que ele fez, e integra-a.",
   done: "No computador também está fechada. Ninguém teve de ficar ali sentado.",
 };
 
@@ -91,7 +91,7 @@ const it: FilmText = {
   close: "Ha detto cosa voleva.\nLe hanno chiesto prima di ogni cosa importante.",
   ask: "Il team di supporto copia a mano l’elenco dei clienti ogni settimana. Possiamo farglielo esportare?",
   idea: "Le nove meno cinque. Ana dice cosa le serve, con parole sue.",
-  intent: "L’agente legge il codice e risponde con un Intent: cosa cambierà, e come si saprà che è fatto.",
+  intent: "L’agente legge il codice e risponde con un Intent: cosa cambierà, e come saprai che è fatto.",
   agree: "È d’accordo con i criteri. L’unico dubbio rimasto lo lascia all’agente.",
   save: "Un lettore nuovo lo rilegge, ed è salvato come Spec.",
   launch: "Oggi non starà davanti al computer. La lancia su un rail.",
@@ -119,15 +119,16 @@ const zh: FilmText = {
   done: "电脑上也已经关闭。没有人需要一直坐在那里。",
 };
 
+/** `\u2060` holds together a word that the browser takes for two when it breaks the line. */
 const ja: FilmText = {
   title: "いつもの朝",
-  about: "9時5分前に浮かんだアイデア。10時15分には、もう取り込まれています。",
+  about: "9時5分前に浮かんだアイデア。10時過ぎには、もう取り込まれています。",
   close: "望みを伝えました。\n大事なことは、必ず先に聞かれました。",
   ask: "サポートチームが毎週、顧客一覧を手作業で写しています。エクスポートできるようにできますか？",
   idea: "9時5分前。アナは必要なことを、自分の言葉で話します。",
-  intent: "エージェントはコードを読み、Intent で答えます。何が変わるのか、何をもって完了とするのか。",
+  intent: "エージェントはコードを読み、Intent で答えます。何が変わるのか、何をもって完了とするのか。",
   agree: "基準には納得しました。残った疑問は一つ。それはエージェントに任せます。",
-  save: "初見の読み手が目を通し、Spec として保存されます。",
+  save: "初見の読み手が目を通し、Spec と\u2060して保存されます。",
   launch: "今日はコンピューターの前にいられません。レールで起動します。",
   leaves: "そして出かけます。仕事はここに残り、ポケットの中にもあります。",
   works: "エージェントは、アナが決めた上限の中で、単独で実装します。どの基準にも証明が必要です。",

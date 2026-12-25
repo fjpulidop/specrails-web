@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StageClock } from "@/films/clock";
-import { APP, Director, type Moment } from "@/films/director";
+import { APP, Director, momentAt, type Moment } from "@/films/director";
 import type { StageWindow } from "@/films/hands";
 import { CLOSE_SECONDS, END_SECONDS, TITLE_SECONDS, actSeconds, readingSeconds, timeline, type Act, type Beat, type Film, type FilmText } from "@/films/script";
 import { layOut } from "./stage";
@@ -8,19 +8,25 @@ import { layOut } from "./stage";
 const text: FilmText = { title: "T", about: "A", close: "C", one: "One line", idea: "Hi", names: "The names" };
 const film = (beats: Beat[]): Film => ({ id: "ep", episode: 0, scene: "idea", from: "2026-12-10T09:00", beats }) as Film;
 
-function stage(beats: Beat[], options: { suggestion?: () => string; resting?: () => boolean } = {}) {
+/** The player's own sizes, unless a test says others: the app as big as it is, and the whole phone. */
+const BOX: { width: number; height: number; scale: number } = { ...APP, scale: 1 };
+const PHONE = { height: 892, above: 63, seen: 892 };
+
+function stage(beats: Beat[], options: { suggestion?: () => string; resting?: () => boolean; box?: () => typeof BOX; seen?: number } = {}) {
   const clock = new StageClock();
   const told: Array<Partial<Moment>> = [];
   const noises: string[] = [];
   const camera = document.createElement("div");
   const marks = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   const cursor = { desktop: document.createElement("div"), phone: document.createElement("div") };
+  const phone = document.createElement("div");
   const terminal = { suggestion: vi.fn(options.suggestion ?? (() => "Launch it")), type: vi.fn(), send: vi.fn(), aim: vi.fn(), answer: vi.fn(), resting: vi.fn(options.resting ?? (() => true)) };
   const made = film(beats);
   const line = timeline(made, { en: text });
-  const director = new Director(made, text, line, clock, { camera, box: APP, cursor, marks, window: () => window as StageWindow, terminal }, { play: (noise) => void noises.push(noise) }, (moment) => void told.push(moment));
+  const set = { camera, box: options.box ?? (() => BOX), phone: () => ({ body: phone, ...PHONE, seen: options.seen ?? PHONE.seen }), cursor, marks, window: () => window as StageWindow, terminal };
+  const director = new Director(made, text, line, clock, set, { play: (noise) => void noises.push(noise) }, (moment) => void told.push(moment));
   director.open();
-  return { clock, told, noises, camera, marks, cursor, terminal, director, line };
+  return { clock, told, noises, camera, marks, cursor, phone, terminal, director, line, film: made };
 }
 
 describe("the time of a film", () => {
@@ -45,11 +51,13 @@ describe("the time of a film", () => {
 describe("the director", () => {
   let restore = () => {};
   beforeEach(() => {
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => window.setTimeout(() => frame(performance.now()), 0));
     restore = layOut(window, `<button id="go" data-at="100 100 80 20">Go</button><input id="field" data-at="100 200 300 20"><p id="words" data-at="100 300 200 20">Words</p>`);
   });
   afterEach(() => {
     restore();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("tells the story: its line, its date, and how it ends", async () => {
@@ -105,6 +113,133 @@ describe("the director", () => {
     expect(marks.childNodes).toHaveLength(0);
   });
 
+  it("goes under each line of a sentence that takes two, and round the whole of it", async () => {
+    vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue({ x: 100, y: 300, width: 200, height: 40 } as DOMRect);
+    vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([{ x: 100, y: 300, width: 200, height: 20 }, { x: 100, y: 320, width: 90, height: 20 }] as unknown as DOMRectList);
+    const { director, line, marks } = stage([{ acts: [{ do: "mark", at: { css: "#words" }, shape: "line" }] }, { acts: [{ do: "mark", at: { css: "#words" } }] }]);
+    const strokes = () => [...marks.querySelectorAll("path")].map((path) => path.getAttribute("d")!);
+    await director.jump(line.beats[0].to - 0.05);
+    expect(strokes()).toEqual([expect.stringMatching(/^M98 324 /), expect.stringMatching(/^M98 344 /)]);
+    await director.jump(line.close - 0.05);
+    expect(strokes()).toHaveLength(1);
+  });
+
+  it("rubs out what it marked when the hand presses or the app scrolls, and not when the hand points", async () => {
+    document.body.insertAdjacentHTML("beforeend", `<p id="far" data-at="100 900 200 20">Far</p>`);
+    document.getElementById("far")!.scrollIntoView = function (this: Element) {
+      this.setAttribute("data-at", "100 400 200 20");
+    };
+    const mark: Act = { do: "mark", at: { css: "#words" } };
+    const { director, line, marks } = stage([
+      { acts: [mark, { do: "point", at: { css: "#go" } }] },
+      { acts: [mark, { do: "press", at: { css: "#go" } }] },
+      { acts: [mark, { do: "look", at: { css: "#far" } }] },
+    ]);
+    const left: number[] = [];
+    for (const { to } of line.beats) {
+      await director.jump(to - 0.05);
+      left.push(marks.childNodes.length);
+    }
+    expect(left).toEqual([1, 0, 0]);
+  });
+
+  it("rings what reaches the edge of the window without leaving it", async () => {
+    document.getElementById("words")!.setAttribute("data-at", `0 300 ${APP.width} 40`);
+    const { director, line, marks } = stage([{ acts: [{ do: "mark", at: { css: "#words" } }] }]);
+    await director.jump(line.close - 0.05);
+    const across = marks.querySelector("path")!.getAttribute("d")!.match(/-?[\d.]+/g)!.map(Number).filter((_, index) => index % 2 === 0);
+    expect(Math.min(...across)).toBeGreaterThan(0);
+    expect(Math.max(...across)).toBeLessThan(APP.width);
+  });
+
+  it("holds the app still until the next line", async () => {
+    const { director, line, clock } = stage([{ acts: [{ do: "wait", seconds: 1 }, { do: "hold" }, { do: "wait", seconds: 5 }] }, { acts: [{ do: "wait", seconds: 1 }] }]);
+    const win = { Date, performance: { now: () => 0 } } as unknown as Window & typeof globalThis;
+    clock.install(win);
+    await director.jump(line.beats[0].to - 0.05);
+    const held = win.performance.now();
+    expect(held).toBeLessThan((TITLE_SECONDS + 1.3) * 1000);
+    await director.jump(line.close);
+    expect(win.performance.now()).toBeGreaterThan(held + 900);
+  });
+
+  it("takes the hand away when there is nothing to press for a while, but not from what it points at", async () => {
+    const { director, line, cursor } = stage([
+      { acts: [{ do: "press", at: { css: "#go" } }, { do: "wait", seconds: 3 }] },
+      { acts: [{ do: "point", at: { css: "#go" } }, { do: "wait", seconds: 3 }] },
+    ]);
+    const shown = async (t: number) => {
+      await director.jump(t);
+      return cursor.desktop.style.opacity;
+    };
+    expect(await shown(TITLE_SECONDS + 1.5)).toBe("1");
+    expect(await shown(TITLE_SECONDS + 2.5)).toBe("0");
+    expect(await shown(line.beats[1].to - 0.05)).toBe("1");
+    expect(await shown(line.close)).toBe("0");
+  });
+
+  it("knows what the picture is at any second before the apps get there", () => {
+    const { film, line } = stage([
+      { say: "one", time: "2026-12-11T08:15", acts: [{ do: "show", view: "both" }] },
+      { say: "names", time: "09:30", acts: [{ do: "wait", seconds: 2 }, { do: "show", view: "desktop" }] },
+    ]);
+    expect(momentAt(film, line, 1)).toEqual({ phase: "title", view: "desktop", say: undefined, time: "2026-12-10T09:00" });
+    expect(momentAt(film, line, line.beats[0].from + 1)).toEqual({ phase: "story", view: "both", say: "one", time: "2026-12-11T08:15" });
+    expect(momentAt(film, line, line.beats[1].from + 1)).toEqual({ phase: "story", view: "both", say: "names", time: "2026-12-11T09:30" });
+    expect(momentAt(film, line, line.close)).toMatchObject({ phase: "close", view: "desktop", say: undefined });
+    expect(momentAt(film, line, line.end).phase).toBe("end");
+  });
+
+  /** How close the camera is, and the first pixel of the app that it takes in. */
+  const seen = (camera: HTMLElement) => {
+    const [, x, scale] = /^translate\((-?[\d.]+)px, .*scale\(([\d.]+)\)$/.exec(camera.style.transform)!.map(Number);
+    return { scale, left: -x / scale };
+  };
+
+  it("keeps looking at the same thing when the picture changes shape, close enough to read it", async () => {
+    let box = BOX;
+    const { director, line, camera } = stage([{ acts: [{ do: "look", at: { css: "#words" }, zoom: 1.2 }] }], { box: () => box });
+    await director.jump(line.close - 0.05);
+    expect(seen(camera).scale).toBeCloseTo(1.2);
+    // A phone held upright.
+    box = { width: 1080, height: 866, scale: 0.36 };
+    director.fit();
+    expect(13 * seen(camera).scale * box.scale).toBeCloseTo(9.5);
+    expect(seen(camera).left).toBeLessThan(100);
+  });
+
+  it("looks at the beginning of a row that does not fit", async () => {
+    document.getElementById("words")!.setAttribute("data-at", "40 300 1100 20");
+    const { director, line, camera } = stage([{ acts: [{ do: "look", at: { css: "#words" }, zoom: 2 }] }]);
+    await director.jump(line.close - 0.05);
+    const { left } = seen(camera);
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThan(40);
+  });
+
+  it("goes up and down the phone where it does not fit whole", async () => {
+    document.body.insertAdjacentHTML("beforeend", `<button id="low" data-at="100 700 80 20">Low</button>`);
+    const beats: Beat[] = [{ acts: [{ do: "press", at: { css: "#low" }, on: "phone" }] }, { acts: [{ do: "look", at: { css: "#go" }, on: "phone" }] }];
+    const { director, line, phone } = stage(beats, { seen: 400 });
+    await director.jump(line.beats[1].from - 0.05);
+    expect(phone.style.transform).toBe("translateY(-492px)");
+    await director.jump(line.close - 0.05);
+    expect(phone.style.transform).toBe("translateY(0px)");
+    const whole = stage(beats);
+    await whole.director.jump(whole.line.close);
+    expect(whole.phone.style.transform).toBe("translateY(0px)");
+  });
+
+  it("ends there when its apps are taken away", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { director, line } = stage([{ acts: [{ do: "press", at: { css: "#never" } }] }, { acts: [{ do: "press", at: { css: "#neither" } }] }]);
+    const going = director.jump(line.close);
+    director.close();
+    await going;
+    expect(director.missing).toEqual([]);
+    expect(error).not.toHaveBeenCalled();
+  });
+
   it("lets the app live until the target is there, and writes down what never came", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     // What never comes is waited for in real seconds: here each look at the clock is one.
@@ -122,6 +257,19 @@ describe("the director", () => {
     expect(pressed).toHaveBeenCalledTimes(1);
     expect(director.missing).toEqual(['desktop: {"css":"#never"}']);
     expect(error).toHaveBeenCalled();
+  });
+
+  it("presses what is there once the page has drawn it, also in a jump", async () => {
+    const pressed: string[] = [];
+    const heard = (event: Event) => void pressed.push((event.target as Element).id);
+    document.body.innerHTML = `<button id="whole" data-at="100 100 300 20">Active, all, done</button>`;
+    document.body.addEventListener("click", heard);
+    // An app hears that something does not fit with a frame of the page, and folds it then.
+    window.requestAnimationFrame(() => (document.body.innerHTML = `<button id="folded" data-at="100 100 80 20">Active</button>`));
+    const { director, line } = stage([{ acts: [{ do: "press", at: { css: "#whole, #folded" } }] }]);
+    await director.jump(line.close);
+    document.body.removeEventListener("click", heard);
+    expect(pressed).toEqual(["folded"]);
   });
 
   it("makes time pass faster, shows the phone, and speaks through the agent's terminal", async () => {

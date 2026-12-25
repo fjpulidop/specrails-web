@@ -10,25 +10,50 @@ const DUCKED = 0.26;
 /** Seconds it takes to go away at the end. */
 const FADE = 3.5;
 
+/*
+ * What sounds, and whether it may: they outlive each film. Safari only lets sound begin in the press that asks
+ * for it, and a film begins some seconds after that, once its apps are open; what was woken then goes on
+ * sounding from film to film.
+ */
+const player: { score?: HTMLAudioElement; context?: AudioContext; muted: boolean } = { muted: false };
+
+/** Called in the very press that asks for a film. */
+export function wakeSound(): void {
+  player.score ??= new Audio();
+  void player.score.play().catch(() => undefined);
+  player.score.pause();
+  if (typeof AudioContext === "undefined") return;
+  player.context ??= new AudioContext();
+  void player.context.resume().catch(() => undefined);
+}
+
 export class FilmSound {
   private context?: AudioContext;
   private master?: GainNode;
   private noise?: AudioBuffer;
-  private readonly score?: HTMLAudioElement;
+  private score?: HTMLAudioElement;
   private wanted = SCORE;
-  muted = false;
 
-  constructor(src?: string) {
-    if (!src) return;
-    this.score = new Audio(src);
-    this.score.preload = "auto";
-    this.score.volume = SCORE;
+  constructor(private readonly src?: string) {}
+
+  get muted(): boolean {
+    return player.muted;
   }
 
-  /** From a press of the person: true when the browser lets it sound. */
+  /** The score starts to come, while the apps open. */
+  open(): void {
+    if (!this.src) return;
+    this.score = player.score ??= new Audio();
+    this.score.src = this.src;
+    this.score.preload = "auto";
+    this.score.volume = SCORE;
+    this.score.muted = this.muted;
+  }
+
+  /** The film goes on, from second `at`: true when the browser lets it sound. */
   async start(at: number): Promise<boolean> {
     if (!this.context && typeof AudioContext !== "undefined") {
-      this.context = new AudioContext();
+      this.context = player.context ??= new AudioContext();
       this.master = this.context.createGain();
       this.master.gain.value = this.muted ? 0 : 0.9;
       this.master.connect(this.context.destination);
@@ -38,14 +63,14 @@ export class FilmSound {
     }
     void this.context?.resume().catch(() => undefined);
     if (!this.score) return true;
-    this.score.muted = this.muted;
     if (Math.abs(this.score.currentTime - at) > 0.25) this.score.currentTime = at;
     if (at >= (this.score.duration || Infinity)) return true;
     try {
       await this.score.play();
       return true;
-    } catch {
-      return false;
+    } catch (error) {
+      // Stopped before it had begun is not held back.
+      return (error as DOMException).name === "AbortError";
     }
   }
 
@@ -55,14 +80,14 @@ export class FilmSound {
   }
 
   close(): void {
-    this.score?.pause();
+    this.stop();
     this.score?.removeAttribute("src");
-    void this.context?.close().catch(() => undefined);
-    this.context = undefined;
+    this.master?.disconnect();
+    this.score = this.context = undefined;
   }
 
   mute(muted: boolean): void {
-    this.muted = muted;
+    player.muted = muted;
     if (this.score) this.score.muted = muted;
     if (this.master) this.master.gain.value = muted ? 0 : 0.9;
   }
