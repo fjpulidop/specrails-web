@@ -27,7 +27,8 @@ const films = only(readdirSync(join(ROOT, "src/films/episodes")).flatMap((file) 
 const languages = only(readdirSync(join(ROOT, "src/content/guide"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name));
 
 async function rehearse(browser, site, film, language) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: language });
+  // With a touch screen, as on a phone: an app that knows of one may do things its own way.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: language, hasTouch: true });
   const wrong = [];
   try {
     const page = await context.newPage();

@@ -95,6 +95,20 @@ describe("the focus of an app in a film", () => {
     expect(told).toEqual([]);
   });
 
+  it("brings no keyboard to a touch screen, and the app makes no room for one", () => {
+    Object.defineProperty(app.navigator, "maxTouchPoints", { configurable: true, get: () => 5 });
+    app.document.body.insertAdjacentHTML("beforeend", '<div id="message" contenteditable tabindex="0"></div><button id="send">Send</button>');
+    lendFocus(app);
+    expect(app.navigator.maxTouchPoints).toBe(0);
+    const modes: Array<string | null> = [];
+    app.HTMLElement.prototype.focus = function () {
+      modes.push(this.getAttribute("inputmode"));
+    };
+    for (const id of ["one", "message", "send"]) app.document.getElementById(id)!.focus();
+    // The browser looks at it when the field gets the focus, not later.
+    expect(modes).toEqual(["none", "none", null]);
+  });
+
   it("leaves a visitor who goes by keyboard where they are", () => {
     lendFocus(app);
     const mute = document.getElementById("mute")!;
