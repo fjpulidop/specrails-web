@@ -1,5 +1,5 @@
 /* Places of the two apps that several films go to. */
-import type { Target } from "@/films/script";
+import type { Act, Target } from "@/films/script";
 
 export const test = (id: string): Target => ({ css: `[data-testid=${id}]` });
 const box = test("agent-composer-box");
@@ -7,8 +7,14 @@ const box = test("agent-composer-box");
 /** In a mission: where one writes, and the button that sends it. */
 export const composer: Target = { css: "[data-testid=agent-composer-box] [contenteditable]" };
 export const send: Target = { key: "agent:send", in: box };
-/** A Spec on the board. */
+/** A Spec on the board: what its card says, where one presses it, and how it stands. */
+export const title = (id: number): Target => ({ css: `[data-ticket-id="${id}"] h3` });
 export const card = (id: number): Target => test(`spec-state-badge-${id}`);
+/** On the board, the closed ones. Where the filter's names do not fit in a row they are in a menu: the first press opens it there, and shows every Spec here. */
+export const closed: Act[] = [
+  { do: "press", at: { css: "[data-testid=specs-status-chip-all], [data-testid=specs-status-more]" } },
+  { do: "press", at: { css: "[data-testid=specs-status-option-done], [data-testid=specs-status-chip-done]" } },
+];
 export const rail = (id: number): Target => ({ css: `[data-testid=spec-rail-row][data-spec-id="${id}"]` });
 export const board: Target = { key: "agent:modeSwitch.board", in: test("ui-mode-switch") };
 export const missions: Target = { key: "agent:modeSwitch.mission", in: test("ui-mode-switch") };

@@ -47,7 +47,7 @@ const fr: FilmText = {
   ask: "Notre équipe support recopie chaque semaine la liste des clients à la main dans des tableurs. On peut leur permettre de l’exporter ?",
   comma: "Virgule. C’est ce qu’attendent nos tableurs.",
   idea: "Ana a une idée. Elle la raconte comme elle la pense.",
-  looks: "L’agent ne construit rien encore. Il regarde d’abord le code.",
+  looks: "L’agent ne construit encore rien. Il regarde d’abord le code.",
   intent: "Et il écrit un Intent : ce qui ne va pas aujourd’hui, et ce qui sera vrai quand ce sera fait.",
   criteria: "Les critères disent à quoi vous le saurez. Chacun, n’importe qui peut le regarder et répondre oui ou non.",
   accept: "L’agent les a rédigés : ils attendent l’accord d’Ana.",
@@ -68,7 +68,7 @@ const de: FilmText = {
   comma: "Komma. Das erwarten unsere Tabellen.",
   idea: "Ana hat eine Idee. Sie erzählt sie so, wie sie sie denkt.",
   looks: "Der Agent baut noch nichts. Erst sieht er sich den Code an.",
-  intent: "Und er schreibt einen Intent: was heute hakt und was wahr sein wird, wenn es fertig ist.",
+  intent: "Und er schreibt einen Intent: was heute hakt und was gilt, wenn es fertig ist.",
   criteria: "Die Kriterien sagen, woran du es merkst. Jedes kann sich jeder ansehen und mit Ja oder Nein beantworten.",
   accept: "Der Agent hat sie formuliert, also warten sie auf Anas Wort.",
   judgement: "Das dritte kann kein Test prüfen. Darüber urteilt sie selbst.",
@@ -109,13 +109,13 @@ const it: FilmText = {
   idea: "Ana ha un’idea. La racconta così come la pensa.",
   looks: "L’agente non costruisce ancora nulla. Prima guarda il codice.",
   intent: "E scrive un Intent: cosa non va oggi, e cosa sarà vero quando sarà fatto.",
-  criteria: "I criteri dicono come si saprà. Ognuno è qualcosa che chiunque può guardare e rispondere sì o no.",
+  criteria: "I criteri dicono come lo saprai. Ognuno è qualcosa che chiunque può guardare e rispondere sì o no.",
   accept: "Li ha scritti l’agente, quindi aspettano la parola di Ana.",
   judgement: "Il terzo non lo può verificare nessun test. Quello lo giudica lei.",
   all: "Con gli altri è d’accordo.",
   reader: "Poi un lettore nuovo, che non era nella conversazione, legge tutto e chiede ciò che non è chiaro.",
   answer: "Ana può rispondere, o lasciar fare all’agente.",
-  repositories: "Dice anche quali repository cambia il lavoro. Li trova l’agente; si possono correggere.",
+  repositories: "Dice anche quali repository cambia il lavoro. Li trova l’agente; tu puoi correggerli.",
   save: "Non manca nulla. Lo salva, e il lettore dà un’ultima occhiata a ciò che è cambiato.",
   saved: "Da qui in poi, l’agente non può spostare il traguardo. Ora si può costruire.",
 };
@@ -140,6 +140,7 @@ const zh: FilmText = {
   saved: "从这里起，代理不能再挪动目标。可以开始构建了。",
 };
 
+/** `\u2060` holds together a word that the browser takes for two when it breaks the line. */
 const ja: FilmText = {
   title: "アイデアから Intent へ",
   about: "何かを作り始める前に、それが何なのかを二人で決めます。",
@@ -148,8 +149,8 @@ const ja: FilmText = {
   comma: "カンマで。うちのスプレッドシートはカンマ区切りです。",
   idea: "アナにアイデアがあります。思ったままに話します。",
   looks: "エージェントは、まだ何も作りません。まずコードを見ます。",
-  intent: "そして Intent を書きます。今は何が問題で、完了したときに何が成り立つのか。",
-  criteria: "基準は、完了したとわかるための目印です。どれも、誰が見ても「はい」か「いいえ」で答えられます。",
+  intent: "そして Intent を書きます。今は何が問題で、完了したときに何が成り立つのか。",
+  criteria: "基準は、完了したとわかるための目印です。どれも、誰が見ても「は\u2060い」か「いいえ」で答えられます。",
   accept: "文面を作ったのはエージェントです。だから、アナの返事を待っています。",
   judgement: "三つ目は、どんなテストでも確かめられません。判断するのはアナです。",
   all: "残りの基準には、納得しています。",
