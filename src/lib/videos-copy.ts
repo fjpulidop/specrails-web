@@ -19,16 +19,16 @@ export interface VideoEntry {
 }
 
 const SERIES: VideoEntry[] = [
-  { id: "ep0", episode: 0, duration: "1:32", scene: "day" },
+  { id: "ep0", episode: 0, duration: "1:30", scene: "day", since: "cloud" },
   { id: "ep1", episode: 1, duration: "1:11", scene: "projects" },
-  { id: "ep2", episode: 2, duration: "1:42", scene: "idea" },
+  { id: "ep2", episode: 2, duration: "1:43", scene: "idea", since: "cloud" },
   { id: "ep3", episode: 3, duration: "1:34", scene: "launch" },
   { id: "ep4", episode: 4, duration: "1:49", scene: "deliver" },
   { id: "ep5", episode: 5, duration: "1:39", scene: "launch" },
-  { id: "ep6", episode: 6, duration: "1:25", scene: "companion" },
+  { id: "ep6", episode: 6, duration: "1:19", scene: "companion", since: "cloud" },
   { id: "ep7", episode: 7, duration: "1:08", scene: "rails" },
-  { id: "ep8", episode: 8, duration: "1:31", scene: "mcp" },
-  { id: "ep9", episode: 9, duration: "1:53", scene: "plugins" },
+  { id: "ep8", episode: 8, duration: "1:35", scene: "mcp", since: "cloud" },
+  { id: "ep9", episode: 9, duration: "1:53", scene: "plugins", since: "cloud" },
   { id: "ep10", episode: 10, duration: "1:56", scene: "cloud" },
 ];
 
@@ -230,7 +230,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
     videos: {
       ep0: { title: "いつもの朝", summary: "9時5分前に浮かんだアイデア。10時過ぎには、もう取り込まれています。" },
       ep1: { title: "プロジェクトを追加する", summary: "プロジェクトとは、ある仕事に必要なリポジトリの集まりです。どれが必要か、知らなくてもかまいません。" },
-      ep2: { title: "アイデアから Intent へ", summary: "何かを作り始める前に、それが何なのかを二人で決めます。" },
+      ep2: { title: "アイデアから Intent へ", summary: "何かを作り始める前に、それが何なのかを二人で決めます。" },
       ep3: { title: "ライブか、レールか", summary: "同じエージェント、同じルール。違うのは、あなたがそこにいるかどうかです。" },
       ep4: { title: "検証、レビュー、納品", summary: "世に出す前に何が成り立っているべきか。そして、その後に何が起きるのか。" },
       ep5: { title: "チェーン", summary: "ある Spec が、その前の Spec を必要とするとき。" },

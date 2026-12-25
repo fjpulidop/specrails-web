@@ -13,7 +13,7 @@ const en: FilmText = {
   closed: "Closed, in the app too.",
   idea: "The agent can start from an idea as well: it opens a mission and lets the project's agent think it through.",
   relay: "And brings back the criteria, to agree on them right there.",
-  build: "She says yes, to the criteria and to the limits.",
+  build: "The yes is hers again. She reads what she is agreeing to, and gives it.",
   rail: "The rest you already know.",
 };
 
@@ -30,7 +30,7 @@ const es: FilmText = {
   closed: "Cerradas, también en la app.",
   idea: "El agente también puede empezar por una idea: abre una misión y deja que el agente del proyecto la piense.",
   relay: "Y trae de vuelta los criterios, para acordarlos ahí mismo.",
-  build: "Ella dice que sí, a los criterios y a los límites.",
+  build: "El sí vuelve a ser suyo. Lee lo que acepta, y dice que sí.",
   rail: "El resto ya lo conoces.",
 };
 
@@ -47,7 +47,7 @@ const fr: FilmText = {
   closed: "Fermées, dans l’app aussi.",
   idea: "Il peut aussi partir d’une idée : il ouvre une mission et laisse l’agent du projet y réfléchir.",
   relay: "Et il rapporte les critères, pour en convenir sur place.",
-  build: "Elle dit oui, aux critères et aux limites.",
+  build: "Le oui lui revient, là encore. Elle lit ce qu’elle accepte, et dit oui.",
   rail: "La suite, vous la connaissez.",
 };
 
@@ -64,7 +64,7 @@ const de: FilmText = {
   closed: "Geschlossen, auch in der App.",
   idea: "Auch eine Idee genügt: Er öffnet eine Mission und lässt den Agenten des Projekts sie durchdenken.",
   relay: "Und bringt die Kriterien zurück, damit man sich gleich hier einigt.",
-  build: "Sie sagt Ja, zu den Kriterien und zu den Grenzen.",
+  build: "Auch dieses Ja ist ihres. Sie liest, wozu sie Ja sagt, und sagt es.",
   rail: "Den Rest kennst du schon.",
 };
 
@@ -81,7 +81,7 @@ const pt: FilmText = {
   closed: "Fechadas, também na app.",
   idea: "O agente também pode começar por uma ideia: abre uma missão e deixa que o agente do projeto a pense.",
   relay: "E traz de volta os critérios, para se chegar a acordo ali mesmo.",
-  build: "Ela diz que sim, aos critérios e aos limites.",
+  build: "O sim volta a ser dela. Lê o que está a aceitar, e diz que sim.",
   rail: "O resto já conhece.",
 };
 
@@ -98,14 +98,14 @@ const it: FilmText = {
   closed: "Chiuse, anche nell’app.",
   idea: "Può anche partire da un’idea: apre una missione e lascia che sia l’agente del progetto a ragionarci.",
   relay: "E riporta i criteri, per concordarli sul posto.",
-  build: "Ana dice di sì, ai criteri e ai limiti.",
+  build: "Anche qui il sì tocca a lei. Legge che cosa accetta, e dice di sì.",
   rail: "Il resto lo conosci già.",
 };
 
 const zh: FilmText = {
   title: "通过你的代理使用 Specrails",
   about: "应用能做的，别的代理都可以让它去做。该由你决定的，仍然由你决定。",
-  close: "哪个代理都可以提要求。\n能点头的只有你。",
+  close: "哪个代理都可以提要求。\n能同意的只有你。",
   terminal: "一个终端，里面是你已经在用的代理。",
   ask: "安娜让它去办一件 Specrails 里的事。",
   real: "这不是副本：链就在应用里启动了。",
@@ -115,24 +115,24 @@ const zh: FilmText = {
   closed: "已关闭，应用里也一样。",
   idea: "也可以从一个想法开始：它会开启一个任务，让项目的代理把事情想清楚。",
   relay: "再把标准带回来，当场就能商定。",
-  build: "她点头同意，标准和上限都同意。",
+  build: "这一次，是否同意还是由她决定。她先看清内容，然后同意。",
   rail: "接下来的，你已经知道了。",
 };
 
 const ja: FilmText = {
   title: "あなたのエージェントから Specrails\u00a0を",
   about: "アプリにできることは、別のエージェントからも頼めます。あなたの判断が必要なことは、これまでどおりあなたが決めます。",
-  close: "頼むのは、どのエージェントにもできます。\n「はい」と言えるのは、あなただけです。",
+  close: "頼むのは、どのエージェントにもできます。\n「は\u2060い」と言えるのは、あなただけです。",
   terminal: "ターミナルに、いつも使っているエージェント。",
-  ask: "アナは、Specrails にあるものについて頼みごとをします。",
+  ask: "アナは、Specrails にあるものについて頼みごとをします。",
   real: "コピーではありません。チェーンはアプリの中で実際に始まります。",
-  tells: "そして、Spec が一つ準備できるたびに知らせてくれます。",
+  tells: "そして、Spec が一つ準備できるたびに知らせてくれます。",
   merge: "マージを頼みます。",
-  yes: "マージには人の判断が必要です。尋ねているのはエージェントではなく Specrails で、答えるのはアナです。",
+  yes: "マージには人の判断が必要です。尋ねているのはエージェントではなく Specrails で、答えるのはアナです。",
   closed: "クローズ済みです。アプリでも同じです。",
   idea: "アイデアから始めることもできます。ミッションを開き、プロジェクトのエージェントに考えてもらいます。",
   relay: "そして基準を持ち帰り、その場で合意できます。",
-  build: "アナは「はい」と答えます。基準にも、上限にも。",
+  build: "ここでも「は\u2060い」と言うのはアナです。何を承認するのかを読んで、答えます。",
   rail: "この先は、もうご存じのとおりです。",
 };
 

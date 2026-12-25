@@ -4,17 +4,21 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CLOUD_COPY } from "@/lib/cloud-copy";
 import { DEMO_COPY } from "@/lib/demo-copy";
+import { PHONE_QUERY } from "@/hooks/usePhoneLayout";
 import { hasScene } from "@/lib/demo-scenes";
 import { LANDING_COPY } from "@/lib/landing-copy";
+import { MOBILE_COPY } from "@/lib/mobile-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 import { VIDEOS_COPY } from "@/lib/videos-copy";
 
 /* The scenes of Desktop 4.2.0, the last that did not say which ones it had. */
 const BEFORE = ["intent", "idea", "day", "deliver", "rails", "launch", "plugins", "projects", "analytics", "mcp", "companion"];
 const LABELS = Object.values(DEMO_COPY.en.tabs).map(({ label }) => label);
+const { matchMedia } = window;
 
 afterEach(async () => {
   await act(async () => cleanup());
+  window.matchMedia = matchMedia;
   vi.unstubAllGlobals();
   vi.resetModules();
 });
@@ -81,5 +85,22 @@ describe("the scenes the demo of the site has", () => {
     const { videos, nextEpisode } = VIDEOS_COPY.en;
     expect(screen.queryByText(videos.ep2.title)).toBeNull();
     expect(screen.getByRole("button", { name: `${nextEpisode}: ${videos.ep3.title}` })).toBeVisible();
+  });
+
+  it("leaves out a film ahead of the app, although the demo from before has the scene it is played on", async () => {
+    await open("VideosPage", "/learn?ep=2", BEFORE);
+    const { videos, play } = VIDEOS_COPY.en;
+    const films = screen.getAllByRole("button", { name: new RegExp(`^${play}: `) }).map((film) => film.getAttribute("aria-label"));
+    expect(films).toEqual((["ep1", "ep3", "ep4", "ep5", "ep7"] as const).map((id) => `${play}: ${videos[id].title}`));
+  });
+
+  it("on a phone, leads only to the films there are", async () => {
+    window.matchMedia = ((query: string) => ({ ...matchMedia(query), matches: query === PHONE_QUERY })) as typeof window.matchMedia;
+    await open("Index", "/#demo-intent", BEFORE);
+    const { videos } = VIDEOS_COPY.en;
+    const films = within(screen.getByRole("group", { name: MOBILE_COPY.en.scenes })).getAllByRole("button");
+    expect(films.map((film) => film.textContent)).toEqual([videos.ep3.title, videos.ep5.title]);
+    expect(hrefs()).toContain("/#demo-rails");
+    expect(hrefs()).not.toContain("/#demo-intent");
   });
 });
