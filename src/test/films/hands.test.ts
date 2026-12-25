@@ -119,6 +119,17 @@ describe("the hands of a film", () => {
     each.mockRestore();
   });
 
+  it("goes no further than what is seen of a line that does not fit", () => {
+    page(`<div style="overflow-x:hidden" data-at="10 0 200 20"><p id="cut" style="overflow-x:visible" data-at="10 0 620 20">It needs the test key of the payment service, and only you can make it</p></div>`);
+    const long = { x: 10, y: 0, width: 620, height: 20 } as DOMRect;
+    const whole = vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue(long);
+    const each = vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([long] as unknown as DOMRectList);
+    expect(hands.ink(win, { css: "#cut" })).toEqual({ x: 10, y: 0, w: 200, h: 20 });
+    expect(hands.lines(win, { css: "#cut" })).toEqual([{ x: 10, y: 0, w: 200, h: 20 }]);
+    whole.mockRestore();
+    each.mockRestore();
+  });
+
   it("waits for a control the app is not letting anyone use", () => {
     page(`<button id="busy" data-at="0 0 100 20" disabled>Saving</button><button id="free" data-at="0 40 100 20">Save</button>`);
     expect(hands.resting(win, { css: "#busy" })).toBe(true);

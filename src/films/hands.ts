@@ -101,10 +101,20 @@ function wordsOf(win: StageWindow, target: Target): { element: Element; range: R
   return { element, range };
 }
 
+/** What is seen of a line of words: the app cuts the end of one that does not fit, and it is measured whole. */
+function seen(win: StageWindow, element: Element, line: Rect): Rect {
+  let box: Element | null = element;
+  while (box && win.getComputedStyle(box).overflowX === "visible") box = box.parentElement;
+  if (!box) return line;
+  const { x, w } = rectOf(box);
+  return { ...line, w: Math.min(line.w, x + w - line.x) };
+}
+
 /** What a pencil would go round: the words of a target rather than the line they are on. */
 export function ink(win: StageWindow, target: Target): Rect | null {
-  const box = wordsOf(win, target)?.range.getBoundingClientRect();
-  return box && box.width > 0 && box.height > 0 ? { x: box.x, y: box.y, w: box.width, h: box.height } : null;
+  const words = wordsOf(win, target);
+  const box = words?.range.getBoundingClientRect();
+  return words && box && box.width > 0 && box.height > 0 ? seen(win, words.element, { x: box.x, y: box.y, w: box.width, h: box.height }) : null;
 }
 
 /** What it would go under: each line of a sentence that takes more than one. */
@@ -121,7 +131,7 @@ export function lines(win: StageWindow, target: Target): Rect[] {
     if (!row) rows.push({ x, y, w, h });
     else Object.assign(row, { x: Math.min(row.x, x), y: Math.min(row.y, y), w: Math.max(row.x + row.w, x + w) - Math.min(row.x, x), h: Math.max(row.y + row.h, y + h) - Math.min(row.y, y) });
   }
-  return rows.length ? rows : [whole];
+  return rows.length ? rows.map((row) => seen(win, words.element, row)) : [whole];
 }
 
 /** Where a person would press it: its centre, or its start when it is a wide field. */
