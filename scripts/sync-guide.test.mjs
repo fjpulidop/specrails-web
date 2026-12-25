@@ -52,7 +52,7 @@ test('imports the guide from Desktop, its only source',async t=>{
 });
 test('check detects stale metadata and sitemap without rewriting either',async t=>{
  const root=await fixture(t);const index=await syncGuide(root);await syncGuide(root,true);
- const sitemap=buildSitemap(index);for(const page of ['companion','cloud'])assert.match(sitemap,new RegExp(`<loc>https://specrails.dev/${page}</loc>`));assert.doesNotMatch(sitemap,/<loc>[^<]*\/(core|agents)<\/loc>/);
+ const sitemap=buildSitemap(index);for(const page of ['companion','cloud','learn'])assert.match(sitemap,new RegExp(`<loc>https://specrails.dev/${page}</loc>`));assert.doesNotMatch(sitemap,/<loc>[^<]*\/(core|agents)<\/loc>/);
  const file=resolve(root,'public/sitemap.xml');await writeFile(file,'old');await assert.rejects(syncGuide(root,true),/Outdated public\/sitemap.xml/);assert.equal(await readFile(file,'utf8'),'old');
 });
 test('the committed guide and sitemap match all current article metadata',async()=>{
