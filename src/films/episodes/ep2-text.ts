@@ -28,7 +28,7 @@ const es: FilmText = {
   intent: "Y escribe un Intent, en una sola tarjeta. Arriba, qué será verdad cuando esté hecho.",
   question: "Lo que solo puede decidir Ana viene con sus respuestas, y con la que elegiría el agente.",
   criteria: "Los criterios dicen cómo lo sabrás. Cualquiera puede mirar cada uno y contestar sí o no.",
-  judgement: "El tercero no lo puede comprobar ninguna prueba. Ese lo juzga ella.",
+  judgement: "El tercero no lo puede comprobar ningún test. Ese lo juzga ella.",
   decisions: "Lo demás lo ha decidido el agente, y dice por qué. Un clic, y se hace de la otra manera.",
   repositories: "El Intent también dice qué repositorios cambia el trabajo. Los encuentra el agente; tú puedes corregir la lista.",
   reader: "Un lector nuevo, que no estuvo en la conversación, ya lo ha leído todo. Lo que preguntó, lo ha resuelto el agente.",

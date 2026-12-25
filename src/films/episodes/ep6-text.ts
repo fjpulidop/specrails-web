@@ -50,16 +50,16 @@ const fr: FilmText = {
 
 const de: FilmText = {
   title: "Companion",
-  about: "Dieselbe Arbeit, vom Handy aus.",
+  about: "Dieselbe Arbeit, vom Telefon aus.",
   close: "Der Schreibtisch ist weit weg.\nDie Arbeit nicht.",
   leaves: "Viertel vor sechs. Ana schließt die Tür ab, nicht die Arbeit.",
   same: "Companion ist keine Kopie: dieselben Missionen, Specs und Rails, auf demselben Computer.",
   question: "Eine Mission wartet auf sie. Der Agent muss etwas wissen, das nur sie entscheiden kann.",
   reply: "Preis von heute, und sag dem Kunden Bescheid",
   answer: "Sie antwortet von unterwegs.",
-  intent: "Damit stellt der Agent den Intent fertig. Die Kriterien liest sie auf dem Handy.",
+  intent: "Damit stellt der Agent den Intent fertig. Die Kriterien liest sie auf dem Telefon.",
   yes: "Ein Ja, und der Agent baut ihn allein, in den Grenzen des Projekts.",
-  both: "Die Arbeit macht der Computer im Büro. Das Handy bittet ihn nur darum.",
+  both: "Die Arbeit macht der Computer im Büro. Das Telefon bittet ihn nur darum.",
   ready: "Vor dem Abendessen ist die Spec geliefert, und ihre Prüfungen sind bestanden.",
   merge: "Ein letzter Blick, und sie mergt.",
 };

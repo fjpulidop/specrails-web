@@ -120,8 +120,8 @@ const pt: FilmText = {
   criterion: "Os espaços antes ou depois do código postal não impedem uma encomenda.",
   yes: "Um sim, e é uma Spec como qualquer outra. Primeiro lê-se o que ela escreveu; depois, o agente constrói-a.",
   follows: "No Jira, o ticket passa sozinho a “Em curso”.",
-  review: "Entregue: “Em revisão”, com a sua pull request ao lado.",
-  merge: "Ela integra-a aqui,",
+  review: "Entregue: “Em revisão”, com o seu pull request ao lado.",
+  merge: "Ela integra-o aqui,",
   done: "e lá fica “Concluído”. Ninguém teve de mover um cartão.",
 };
 

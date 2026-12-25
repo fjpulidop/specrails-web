@@ -57,7 +57,7 @@ export const MOBILE_COPY: Record<LanguageId, MobileCopy> = {
     allFilms: "Voir toute la série",
   },
   de: {
-    lead: "Specrails arbeitet auf deinem Computer. Am Handy entscheidest du mit Companion.",
+    lead: "Specrails arbeitet auf deinem Computer. Vom Telefon aus entscheidest du mit Companion.",
     send: "An meinen Computer senden",
     copied: "Link kopiert",
     tryCompanion: "Companion öffnen",

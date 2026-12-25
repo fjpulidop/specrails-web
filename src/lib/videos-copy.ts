@@ -146,7 +146,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep3: { title: "Live oder auf einem Rail", summary: "Derselbe Agent, dieselben Regeln. Der Unterschied ist, ob du dabei bist." },
       ep4: { title: "Prüfen, reviewen, liefern", summary: "Was stimmen muss, bevor etwas rausgeht, und was danach passiert." },
       ep5: { title: "Ketten", summary: "Wenn eine Spec die davor braucht." },
-      ep6: { title: "Companion", summary: "Dieselbe Arbeit, vom Handy aus." },
+      ep6: { title: "Companion", summary: "Dieselbe Arbeit, vom Telefon aus." },
       ep7: { title: "Wenn etwas stoppt", summary: "Ein Agent, der anhält und sagt, warum, ist mehr wert als einer, der rät." },
       ep8: { title: "Specrails über deinen Agenten", summary: "Was die App kann, kann auch ein anderer Agent anfordern. Was dich braucht, braucht dich weiterhin." },
       ep9: { title: "Plugins und Jira", summary: "Hol die Arbeit dort ab, wo dein Team sie schon aufschreibt." },
@@ -156,7 +156,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
   pt: {
     nav: "Aprender", seoTitle: "Aprenda Specrails — episódios curtos, um conceito de cada vez",
     eyebrow: "Aprender · série de vídeos", title: "Aprenda Specrails, um conceito de cada vez.",
-    intro: "Episódios curtos e visuais que mostram como o Specrails funciona: da primeira intenção a uma pull request revista.",
+    intro: "Episódios curtos e visuais que mostram como o Specrails funciona: da primeira intenção a um pull request revisto.",
     episode: "Episódio", play: "Reproduzir episódio",
     fullscreen: "Ecrã inteiro", close: "Fechar leitor", moreEpisodes: "Mais episódios",
     upNext: "A seguir", watchNext: "Ver o próximo", replay: "Ver de novo", cancel: "Cancelar", allEpisodes: "Todos os episódios",

@@ -84,8 +84,8 @@ const pt: FilmText = {
   order: "São construídas por esta ordem. Pode mudar-se até arrancarem.",
   launch: "Ela lança a cadeia, não cada Spec.",
   one: "Constrói-se a primeira. As outras esperam: partem do que ela deixar feito.",
-  next: "Terminada, verificada e revista. A segunda arranca sozinha, no mesmo ramo.",
-  last: "As três num só ramo, numa só pull request.",
+  next: "Terminada, verificada e revista. A segunda arranca sozinha, no mesmo branch.",
+  last: "As três num só branch, num só pull request.",
   merge: "Assim, há uma só coisa para rever, e uma só para integrar.",
   done: "E fecham-se as três ao mesmo tempo.",
 };

@@ -26,7 +26,7 @@ const es: FilmText = {
   ask: "Pon la fecha en el nombre del archivo",
   ready: "El agente dice que está listo. No basta con eso.",
   proof: "Cada criterio tiene una prueba, y Specrails la ha vuelto a pasar por su cuenta.",
-  judge: "El que ninguna prueba puede comprobar dice dónde mirar, para que lo juzgues tú.",
+  judge: "El que ningún test puede comprobar dice dónde mirar, para que lo juzgues tú.",
   review: "Y otro agente, que no ha escrito nada de esto, ha leído el cambio.",
   deliver: "Ahora sí. Entregar hace el commit y abre una pull request.",
   change: "Un rato después, alguien pide una cosa más. La misma misión, las palabras de siempre.",
@@ -85,14 +85,14 @@ const pt: FilmText = {
   proof: "Cada critério tem uma prova, e o Specrails voltou a executá-la por sua conta.",
   judge: "O que nenhum teste pode verificar diz-lhe para onde olhar, para que o possa julgar.",
   review: "E outro agente, que não escreveu nada disto, leu a alteração.",
-  deliver: "Agora, sim. Entregar faz o commit e abre uma pull request.",
+  deliver: "Agora, sim. Entregar faz o commit e abre um pull request.",
   change: "Pouco depois, alguém pede mais uma coisa. A mesma missão, as palavras de sempre.",
   fixed: "O agente faz a alteração e volta a verificar tudo.",
-  again: "Agora há trabalho que ainda não saiu. Entregue de novo, e junta-se à mesma pull request.",
+  again: "Agora há trabalho que ainda não saiu. Entregue de novo, e junta-se ao mesmo pull request.",
   conflict: "Ao meio-dia, outra pessoa mexeu no mesmo ficheiro. Já não se pode integrar.",
   resolve: "Peça ao agente da Spec que resolva isso. Ele sabe para que servia a alteração dele, por isso ficam as duas.",
   merge: "As verificações voltam a passar. Pode integrá-la a partir daqui.",
-  closed: "Fechada, com as provas, a revisão e a pull request lá dentro.",
+  closed: "Fechada, com as provas, a revisão e o pull request lá dentro.",
 };
 
 const it: FilmText = {

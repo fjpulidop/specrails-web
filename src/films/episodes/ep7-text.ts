@@ -66,7 +66,7 @@ const pt: FilmText = {
   why: "Aqui, uma chave que só você pode criar. O agente escreveu o que podia, e parou.",
   rules: "São as regras da Spec: o que só uma pessoa pode dar, quanto tempo, quanto dinheiro e quantas vezes o agente pode tentar o mesmo.",
   resume: "A Ana cria a chave e retoma a Spec, em direto.",
-  kept: "A Spec continua onde estava: o mesmo ramo, as mesmas decisões, nada feito duas vezes.",
+  kept: "A Spec continua onde estava: o mesmo branch, as mesmas decisões, nada feito duas vezes.",
   ready: "E termina como qualquer outra, com as suas provas.",
 };
 
