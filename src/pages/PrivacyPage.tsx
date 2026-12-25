@@ -69,7 +69,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "If you turn on notices on a phone, what your computers need to send them: for each computer, where and how; and permissions for the next 41 days, each good for about a day. All of it is encrypted, and the server can open none of it.",
             ],
             "Your repositories, the files attached to a mission or a Spec and the values of environment variables are not sent. The names of a mission’s files and of the variables are, and so is whatever you write in a message, a Spec or an instruction: keep passwords and keys out of them.",
-            "The phone keeps its copy encrypted in the browser. Signing out erases it.",
+            "The phone keeps its copy encrypted in the browser. What you write there to your agents is kept on it too, not encrypted, until it reaches your computer. Signing out erases both.",
           ],
         ],
         [
@@ -204,7 +204,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Si activas los avisos en un móvil, lo que tus ordenadores necesitan para enviarlos: para cada ordenador, adónde y cómo; y permisos para los próximos 41 días, cada uno válido durante un día, más o menos. Todo está cifrado, y el servidor no puede abrir nada de ello.",
             ],
             "Tus repositorios, los archivos adjuntos a una misión o a una Spec y los valores de las variables de entorno no se envían. Los nombres de los archivos de una misión y de las variables sí, y también lo que escribas en un mensaje, en una Spec o en unas instrucciones: no pongas en ellos contraseñas ni claves.",
-            "El móvil guarda su copia cifrada en el navegador. Al cerrar sesión se borra.",
+            "El móvil guarda su copia cifrada en el navegador. Lo que escribes en él a tus agentes también se queda ahí, sin cifrar, hasta que llega a tu ordenador. Al cerrar sesión se borra todo.",
           ],
         ],
         [
