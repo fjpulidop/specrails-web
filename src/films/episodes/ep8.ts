@@ -1,13 +1,7 @@
-import { rail, test } from "@/films/episodes/places";
-import type { Act, Film } from "@/films/script";
+import { closed, rail, test } from "@/films/episodes/places";
+import type { Film } from "@/films/script";
 
 export { texts } from "@/films/episodes/ep8-text";
-
-/** The closed ones. Where the filter's names do not fit in a row they are in a menu: its first press opens it there, and shows them all here. */
-const closed: Act[] = [
-  { do: "press", at: { css: "[data-testid=specs-status-chip-all], [data-testid=specs-status-more]" } },
-  { do: "press", at: { css: "[data-testid=specs-status-option-done], [data-testid=specs-status-chip-done]" } },
-];
 
 const chain = test("spec-chain");
 /** As close as the rails can be seen whole beside the terminal. */

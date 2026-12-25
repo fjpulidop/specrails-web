@@ -540,7 +540,8 @@ export function FilmPlayer({ film, texts, onEnded, at = 0, fullscreen, className
             style={{
               ...(upright
                 ? { left: 40, top: 380, width: 640, height: 340, transform: "scale(1.56)" }
-                : { left: sheet.box.x + 22, top: sheet.box.y + 334, width: 520, height: 356, transform: `scale(1.38) translateY(${moment.view === "terminal" ? 0 : 40}px)` }),
+                : // As far from the bottom of the window as from its side: how tall the window is depends on the sheet.
+                  { left: sheet.box.x + 22, top: sheet.box.y + 334, width: 520, height: (sheet.box.height - 334 - 22) / 1.38, transform: `scale(1.38) translateY(${moment.view === "terminal" ? 0 : 40}px)` }),
               opacity: story && moment.view === "terminal" && !loading ? 1 : 0,
               ...shown,
             }}

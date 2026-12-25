@@ -275,6 +275,7 @@ export class Director {
             const win = await this.wait(act.at, "desktop");
             const rect = win && this.bring(win, act.at);
             if (!rect) return;
+            this.keepInView(rect);
             const { shape = "ring" } = act;
             const lines = shape === "line" ? hands.lines(win, act.at) : [];
             this.mark(lines.length ? lines : [hands.ink(win, act.at) ?? rect], shape, act.note ? this.text[act.note] : undefined);

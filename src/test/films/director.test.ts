@@ -208,6 +208,24 @@ describe("the director", () => {
     expect(seen(camera).left).toBeLessThan(100);
   });
 
+  it("goes to what it marks when it is out of the picture, and only then", async () => {
+    document.body.insertAdjacentHTML("beforeend", `<p id="side" data-at="1000 650 100 20">Side</p>`);
+    const { director, line, camera } = stage([
+      { acts: [{ do: "look", at: { css: "#go" }, zoom: 2 }] },
+      { acts: [{ do: "mark", at: { css: "#words" } }] },
+      { acts: [{ do: "mark", at: { css: "#side" } }] },
+    ]);
+    await director.jump(line.beats[0].to - 0.05);
+    const looked = seen(camera);
+    await director.jump(line.beats[1].to - 0.05);
+    expect(seen(camera)).toEqual(looked);
+    await director.jump(line.close - 0.05);
+    const { scale, left } = seen(camera);
+    expect(scale).toBe(looked.scale);
+    expect(left).toBeLessThan(1000);
+    expect(left + APP.width / scale).toBeGreaterThan(1100);
+  });
+
   it("looks at the beginning of a row that does not fit", async () => {
     document.getElementById("words")!.setAttribute("data-at", "40 300 1100 20");
     const { director, line, camera } = stage([{ acts: [{ do: "look", at: { css: "#words" }, zoom: 2 }] }]);

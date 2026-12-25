@@ -356,6 +356,26 @@ describe("FilmPlayer", () => {
     await waitFor(() => expect(status()).toBe("playing"));
   });
 
+  it("keeps the terminal of an agent whole inside the window, also with a phone on its side", async () => {
+    film.scene = "mcp";
+    try {
+      const { player, frame } = await started();
+      const terminal = player.querySelector<HTMLElement>("section[aria-label='Claude Code']")!.parentElement!;
+      const app = frame("Specrails Desktop").closest<HTMLElement>(".overflow-hidden")!;
+      const px = (element: HTMLElement, side: "top" | "height") => parseFloat(element.style[side]);
+      for (const [width, height] of [
+        [1280, 720],
+        [844, 390],
+      ]) {
+        resize(width, height);
+        const scale = Number(/^scale\(([\d.]+)\)/.exec(terminal.style.transform)![1]);
+        expect(px(terminal, "top") + px(terminal, "height") * scale).toBeLessThan(px(app, "top") + px(app, "height"));
+      }
+    } finally {
+      film.scene = "idea";
+    }
+  });
+
   it("on a tall screen puts the line under the window, and turning it does not open the apps again", async () => {
     size = { width: 390, height: 540 };
     const { player, frame, status } = await started();

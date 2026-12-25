@@ -1,18 +1,15 @@
-import { closeSpec, confirmMerge, test } from "@/films/episodes/places";
+import { closeSpec, closed, confirmMerge, test, title } from "@/films/episodes/places";
 import type { Act, Film, Target } from "@/films/script";
 
 export { texts } from "@/films/episodes/ep5-text";
 
-/** A card of the board, and what it says. */
+/** A card of the board, the whole of it. */
 const whole = (id: number): Target => ({ css: `[data-ticket-id="${id}"]` });
-const title = (id: number): Target => ({ css: `[data-ticket-id="${id}"] h3` });
 const chain = test("spec-chain");
 /** From a Spec's card to the question of which chain it goes to. */
 const toChain = (id: number): Act[] => [{ do: "press", at: title(id) }, { do: "press", at: test("spec-panel-more") }, { do: "press", at: test("spec-action-chain") }];
 /** Behind the ones that are in it already. */
 const behind = (id: number): Act[] => [...toChain(id), { do: "press", at: test("chain-add-confirm") }, { do: "wait", seconds: 0.4 }, { do: "key", name: "Escape" }];
-/** The closed ones. Where the filter's names do not fit in a row they are in a menu: its first press opens it there, and shows them all here. */
-const closed: Act[] = [{ do: "press", at: { css: "[data-testid=specs-status-chip-all], [data-testid=specs-status-more]" } }, { do: "press", at: { css: "[data-testid=specs-status-option-done], [data-testid=specs-status-chip-done]" } }];
 
 /** Specs that build on each other: one after another, on one branch, to one pull request. */
 export const film: Film = {
