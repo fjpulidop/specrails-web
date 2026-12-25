@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { resolveConfig } from "vite";
-import { SCENES_BEFORE, SCENES_FILE, demoScenes, sceneOf, scenesFrom } from "./demo-scenes.mjs";
+import { SCENES_BEFORE, SCENES_FILE, demoScenes, scenesFrom, scenesOf } from "./demo-scenes.mjs";
 
 const known = (root) => JSON.parse(demoScenes(root).config().define.__DESKTOP_SCENES__);
 
@@ -47,11 +47,20 @@ test("in development, the site starts again once a demo with other scenes is who
   }
 });
 
-test("every film names a scene that some demo has, so none is left out by mistake", () => {
+test("a film needs the scene it is played on, and the one that came with what it shows", () => {
+  assert.deepEqual(scenesOf('  id: "ep3",\n  scene: "launch",\n'), ["launch"]);
+  assert.deepEqual(scenesOf('  scene: "day",\n  since: "cloud",\n'), ["day", "cloud"]);
+});
+
+test("every film names scenes that some demo has, so none is left out by mistake", () => {
   const folder = new URL("../src/films/episodes/", import.meta.url);
   const films = readdirSync(folder).filter((file) => /^ep\d+\.ts$/.test(file));
   assert.ok(films.length >= 10);
-  for (const film of films) assert.ok([...SCENES_BEFORE, "cloud"].includes(sceneOf(readFileSync(new URL(film, folder), "utf8"))), film);
+  for (const film of films) {
+    const needed = scenesOf(readFileSync(new URL(film, folder), "utf8"));
+    assert.ok(needed.length > 0, film);
+    for (const scene of needed) assert.ok([...SCENES_BEFORE, "cloud"].includes(scene), `${film}: ${scene}`);
+  }
 });
 
 test("the build of the site asks for them", async () => {

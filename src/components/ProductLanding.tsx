@@ -103,7 +103,7 @@ export function ProductIndex({ scenes = DEMO_IDS }: { scenes?: readonly DemoId[]
                     <p className="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">
                       {step.body}
                     </p>
-                    <SeeItLive scene={stepScenes[index]} label={l.showMe} />
+                    {scenes.includes(stepScenes[index]) && <SeeItLive scene={stepScenes[index]} label={l.showMe} />}
                   </div>
                 </li>
               );

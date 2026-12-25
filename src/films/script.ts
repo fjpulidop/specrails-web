@@ -54,6 +54,8 @@ export interface Film {
   episode: number;
   /** The scene of the Desktop demo it happens in. */
   scene: string;
+  /** A scene that came to the demo with what this film shows, when its own was there before. Until the demo has it, the site leaves the film out. */
+  since?: string;
   /** The day the story starts, `YYYY-MM-DDTHH:MM`. */
   from: string;
   view?: View;

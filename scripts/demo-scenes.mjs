@@ -28,8 +28,8 @@ export function scenesFrom(text) {
 /** How long nothing has to arrive for a demo to be whole in its place. */
 const QUIET_MS = 500;
 
-/** The scene a film is played on, as its script says it. */
-export const sceneOf = (script) => /^\s*scene: "([^"]+)"/m.exec(script)?.[1];
+/** The scenes a film needs, as its script says them: the one it is played on, and the one that came with what it shows. */
+export const scenesOf = (script) => [...script.matchAll(/^\s*(?:scene|since): "([^"]+)"/gm)].map(([, scene]) => scene);
 
 /** Tells the site the scenes of the demo in public/. In development it starts again once another demo is there. */
 export function demoScenes(root = ROOT) {

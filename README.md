@@ -76,7 +76,7 @@ npm run dev
 
 The landing, the Companion section and the Learn films run Specrails Desktop and Companion themselves, in demo mode. Each app publishes its demo build with its GitHub release, and every build of the site downloads the latest one to `public/desktop-demo/` and `public/companion-demo/`. There is no version to update here: publishing the site again is enough. A demo built by hand and copied into its folder is left alone; delete the folder to go back to the released one.
 
-The Desktop demo says which scenes it has in `scenes.json`, and the site learns it when it is built (`scripts/demo-scenes.mjs`). A scene the released app does not have yet, and every film played on it, is not offered anywhere: the release that brings it is enough for it to appear.
+The Desktop demo says which scenes it has in `scenes.json`, and the site learns it when it is built (`scripts/demo-scenes.mjs`). A scene the released app does not have yet, and every film that needs it, is not offered anywhere: the release that brings it is enough for it to appear.
 
 The films press buttons of those apps, so before anything is published CI plays all of them in every language on the finished site. When a release of an app moves something a film needs, it fails and names the film, the language and what was missing: fix the script in `src/films/episodes/`. [How the films are made](docs/films.md) explains how to change one.
 

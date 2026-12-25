@@ -11,7 +11,7 @@ it("plays every episode on a scene of the app", () => {
   expect(VIDEOS.map(({ id }) => id)).toEqual([...VIDEO_IDS]);
 });
 
-describe.each(VIDEOS)("episode $episode", ({ id, episode, duration, scene }) => {
+describe.each(VIDEOS)("episode $episode", ({ id, episode, duration, scene, since }) => {
   it("has every word its script names, in every language, and none to spare", async () => {
     const { film, texts } = await EPISODES[id]();
     const named = new Set(["title", "about", "close"]);
@@ -54,7 +54,7 @@ describe.each(VIDEOS)("episode $episode", ({ id, episode, duration, scene }) => 
   it("is announced in Learn as it is", async () => {
     const { film, texts } = await EPISODES[id]();
     expect(duration).toBe(clockTime(timeline(film, texts).length));
-    expect(scene).toBe(film.scene);
+    expect({ scene, since }).toEqual({ scene: film.scene, since: film.since });
     for (const language of LANGUAGE_IDS) expect(VIDEOS_COPY[language].videos[id]).toEqual({ title: texts[language].title, summary: texts[language].about });
   });
 });

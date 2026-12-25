@@ -20,11 +20,15 @@ The website SHALL show Specrails Desktop and Specrails Companion through their o
 - **THEN** the build fails and nothing is published
 
 ### Requirement: The site offers only the scenes its demo has
-The website SHALL know which scenes the Desktop demo has from the `scenes.json` it carries, when the site is built and in development, and SHALL take a demo without that file to have the scenes of Desktop 4.2.0. A scene the demo does not have, and every film played on it, MUST NOT be offered anywhere on the site, and a page about what that scene shows MUST be complete without it.
+The website SHALL know which scenes the Desktop demo has from the `scenes.json` it carries, when the site is built and in development, and SHALL take a demo without that file to have the scenes of Desktop 4.2.0. A scene the demo does not have, and every film that needs it, MUST NOT be offered anywhere on the site, and a page about what that scene shows MUST be complete without it. A film needs the scene it is played on, and also the one it names when what it shows came to the application together with that one.
 
 #### Scenario: The released application does not have a scene yet
 - **WHEN** the site is built with a demo that does not have the Cloud scene
 - **THEN** the landing stage has no tab for it, no page links to it, Learn does not list its film, and `/cloud` shows a figure in the place of the application
+
+#### Scenario: A film ahead of the application, on a scene that was there before
+- **WHEN** the site is built with a demo that has the scene a film is played on and not the one that came with what it shows
+- **THEN** Learn and the landing on a phone leave that film out, and Learn opens on the first one there is
 
 #### Scenario: A release brings the scene
 - **WHEN** the site is built after a release whose demo has it
@@ -75,12 +79,12 @@ The films of Learn SHALL be scripts that drive the same demo builds, with their 
 - **THEN** no keyboard comes over the film, and the application shows the same as on a computer
 
 ### Requirement: Every film is rehearsed before it is published
-The publishing build SHALL play every film the site offers in every language of the site on the very files it is going to publish, and MUST publish nothing when a film asks for something that is not on the screen. The rehearsal SHALL say which films it leaves out because the demo does not have their scene.
+The publishing build SHALL play every film the site offers in every language of the site on the very files it is going to publish, and MUST publish nothing when a film asks for something that is not on the screen. The rehearsal SHALL say which films it leaves out because the demo does not have a scene they need.
 
 #### Scenario: An application renamed a button a film presses
 - **WHEN** the latest demo no longer has it
 - **THEN** the build fails naming the film, the language and what was missing, and the published site stays as it was
 
 #### Scenario: A film ahead of its scene
-- **WHEN** a film is played on a scene the released demo does not have
+- **WHEN** a film needs a scene the released demo does not have
 - **THEN** the rehearsal names the film and the scene, plays the others, and does not fail because of it

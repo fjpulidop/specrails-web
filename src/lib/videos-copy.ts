@@ -13,8 +13,9 @@ export interface VideoEntry {
   id: VideoId;
   episode: number;
   duration: string;
-  /** The scene of the Desktop demo it is played on, as its script says. */
+  /** The scene of the Desktop demo it is played on, and the one that came with what it shows, as its script says. */
   scene: string;
+  since?: string;
 }
 
 const SERIES: VideoEntry[] = [
@@ -32,7 +33,7 @@ const SERIES: VideoEntry[] = [
 ];
 
 /** The episodes this site can play, in series order. */
-export const VIDEOS: VideoEntry[] = SERIES.filter(({ scene }) => hasScene(scene));
+export const VIDEOS: VideoEntry[] = SERIES.filter(({ scene, since = scene }) => hasScene(scene) && hasScene(since));
 
 /** The episode the Learn page opens on: the overview, the series' way in. */
 export const FEATURED_EPISODE = 0;
