@@ -187,11 +187,11 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     waysRows: ["Para empezar", "Dónde funciona", "Qué puedes hacer", "Avisos"],
     ways: [
       {
-        title: "Vinculada con tu Desktop",
+        title: "Emparejada con tu Desktop",
         short: "Una conexión directa y cifrada, sin cuenta. Tu ordenador tiene que estar encendido, con la última versión de Desktop. Los avisos llegan mientras la app está abierta.",
         body: "Móvil y ordenador hablan directamente por un canal cifrado, sin cuenta. Un buzón temporal solo intercambia los datos de conexión.",
         rows: [
-          "Abre Ajustes ▸ Móvil en Desktop, escanea su código QR y deja que tu ordenador lea el código del móvil. Un móvil puede vincularse con varios Desktop.",
+          "Abre Ajustes ▸ Móvil en Desktop, escanea su código QR y deja que tu ordenador lea el código del móvil. Un móvil puede emparejarse con varios Desktop.",
           "En la misma wifi o, fuera de casa, por una red privada como Tailscale. El ordenador tiene que estar encendido, con la última versión de Desktop.",
           "Todo lo que Desktop le permita, fusionar incluido. Al lanzar una Spec en un rail ves su límite de tiempo y de dinero. Lo que no se puede deshacer muestra qué hará y espera tu sí.",
           "Mientras la app está abierta.",
@@ -199,7 +199,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "A través de Specrails Cloud",
-        short: "Entras con tu cuenta y lees, contestas y lanzas desde cualquier sitio. Los avisos llegan también con la app cerrada. Para lo demás, como fusionar, vincula el móvil.",
+        short: "Entras con tu cuenta y lees, contestas y lanzas desde cualquier sitio. Los avisos llegan también con la app cerrada. Para lo demás, como fusionar, empareja el móvil.",
         body: "Entras con tu cuenta y tus proyectos llegan al móvil cifrados por tus ordenadores. El servidor que hay en medio no puede leerlos.",
         rows: [
           "Entra con GitHub y deja entrar al móvil desde uno de tus ordenadores, si los dos enseñan las mismas letras.",
@@ -271,11 +271,11 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     waysRows: ["Pour commencer", "Où ça marche", "Ce que vous pouvez faire", "Notifications"],
     ways: [
       {
-        title: "Associée à votre Desktop",
+        title: "Appairée avec votre Desktop",
         short: "Une connexion directe chiffrée, sans compte. Votre ordinateur doit être allumé, avec la dernière version de Desktop. Les notifications arrivent tant que l’app est ouverte.",
         body: "Téléphone et ordinateur échangent directement par un canal chiffré, sans compte. Une boîte aux lettres éphémère ne transmet que les infos de connexion.",
         rows: [
-          "Ouvrez Paramètres ▸ Mobile dans Desktop, scannez son QR code, puis laissez votre ordinateur lire le code affiché sur le téléphone. Un téléphone peut s’associer à plusieurs Desktop.",
+          "Ouvrez Paramètres ▸ Mobile dans Desktop, scannez son QR code, puis laissez votre ordinateur lire le code affiché sur le téléphone. Un téléphone peut être appairé avec plusieurs Desktop.",
           "Sur le même Wi-Fi ou, hors de chez vous, par un réseau privé comme Tailscale. L’ordinateur doit être allumé, avec la dernière version de Desktop.",
           "Tout ce que Desktop lui permet, y compris fusionner. En lançant une Spec sur un rail, vous voyez sa limite de temps et d’argent. Ce qui ne peut pas être annulé montre ce qui va se passer, puis attend votre accord.",
           "Tant que l’app est ouverte.",
@@ -283,7 +283,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Par Specrails Cloud",
-        short: "Vous vous connectez, et vous lisez, répondez et lancez de partout. Les notifications arrivent aussi quand l’app est fermée. Pour le reste, comme fusionner, associez le téléphone.",
+        short: "Vous vous connectez, et vous lisez, répondez et lancez de partout. Les notifications arrivent aussi quand l’app est fermée. Pour le reste, comme fusionner, appairez le téléphone.",
         body: "Vous vous connectez, et vos projets arrivent sur le téléphone, chiffrés par vos ordinateurs. Le serveur entre les deux ne peut pas les lire.",
         rows: [
           "Connectez-vous avec GitHub et laissez entrer le téléphone depuis l’un de vos ordinateurs, si les deux affichent les mêmes lettres.",
@@ -439,11 +439,11 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     waysRows: ["Para começar", "Onde funciona", "O que você pode fazer", "Notificações"],
     ways: [
       {
-        title: "Pareado com o seu Desktop",
+        title: "Emparelhado com o seu Desktop",
         short: "Uma conexão direta e criptografada, sem conta. Seu computador precisa estar ligado, com a versão mais recente do Desktop. As notificações chegam enquanto o app está aberto.",
         body: "Celular e computador conversam direto por um canal criptografado, sem conta. Uma caixa de correio temporária só troca os dados de conexão.",
         rows: [
-          "Abra Definições ▸ Móvel no Desktop, escaneie o QR code e deixe o computador ler o código mostrado no celular. Um celular pode ser pareado com vários Desktops.",
+          "Abra Definições ▸ Móvel no Desktop, escaneie o QR code e deixe o computador ler o código mostrado no celular. Um celular pode ser emparelhado com vários Desktops.",
           "Na mesma rede Wi-Fi ou, fora de casa, por uma rede privada como o Tailscale. O computador precisa estar ligado, com a versão mais recente do Desktop.",
           "Tudo o que o Desktop permitir, inclusive fazer merge. Ao iniciar uma Spec em um rail, você vê o limite de tempo e de dinheiro dela. O que não pode ser desfeito mostra o que vai fazer e espera o seu sim.",
           "Enquanto o app está aberto.",
@@ -451,7 +451,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Pelo Specrails Cloud",
-        short: "Você entra com sua conta e lê, responde e inicia de qualquer lugar. As notificações chegam também com o app fechado. Para o resto, como fazer merge, pareie o celular.",
+        short: "Você entra com sua conta e lê, responde e inicia de qualquer lugar. As notificações chegam também com o app fechado. Para o resto, como fazer merge, emparelhe o celular.",
         body: "Você entra com sua conta, e seus projetos chegam ao celular criptografados pelos seus computadores. O servidor no meio não consegue lê-los.",
         rows: [
           "Entre com o GitHub e deixe o celular entrar a partir de um dos seus computadores, se os dois mostrarem as mesmas letras.",
@@ -523,11 +523,11 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     waysRows: ["Per iniziare", "Dove funziona", "Che cosa puoi fare", "Notifiche"],
     ways: [
       {
-        title: "Abbinata al tuo Desktop",
+        title: "Associata al tuo Desktop",
         short: "Una connessione diretta e cifrata, senza account. Il tuo computer deve essere acceso, con l’ultima versione di Desktop. Le notifiche arrivano mentre l’app è aperta.",
         body: "Telefono e computer parlano direttamente, su un canale cifrato e senza account. Una casella temporanea scambia solo i dati di connessione.",
         rows: [
-          "Apri Impostazioni ▸ Mobile in Desktop, inquadra il suo codice QR e lascia che il computer legga il codice sul telefono. Un telefono può abbinarsi a più Desktop.",
+          "Apri Impostazioni ▸ Mobile in Desktop, inquadra il suo codice QR e lascia che il computer legga il codice sul telefono. Un telefono può associarsi a più Desktop.",
           "Sulla stessa Wi-Fi o, fuori casa, su una rete privata come Tailscale. Il computer deve essere acceso, con l’ultima versione di Desktop.",
           "Tutto ciò che Desktop le permette, anche unire una pull request. Quando avvii una Spec su un rail vedi il suo limite di tempo e di denaro. Ciò che non si può annullare mostra che cosa farà, poi aspetta il tuo sì.",
           "Mentre l’app è aperta.",
@@ -535,7 +535,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Tramite Specrails Cloud",
-        short: "Accedi, e leggi, rispondi e avvii da ovunque. Le notifiche arrivano anche con l’app chiusa. Per il resto, come unire una pull request, abbina il telefono.",
+        short: "Accedi, e leggi, rispondi e avvii da ovunque. Le notifiche arrivano anche con l’app chiusa. Per il resto, come unire una pull request, associa il telefono.",
         body: "Accedi, e i tuoi progetti arrivano sul telefono cifrati dai tuoi computer. Il server in mezzo non può leggerli.",
         rows: [
           "Accedi con GitHub e fai entrare il telefono da uno dei tuoi computer, se tutti e due mostrano le stesse lettere.",

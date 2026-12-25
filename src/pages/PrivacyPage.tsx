@@ -164,11 +164,11 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     sections: [
       [
         "Espacio local y almacenamiento del dispositivo",
-        "Desktop guarda proyectos, historial de misiones, Specs, resultados y logs de procesos en tu ordenador. Companion conserva localmente la identidad del Desktop vinculado, credenciales del dispositivo y respuestas de lectura en caché. Las versiones nativas usan el llavero del sistema para credenciales; la web usa almacenamiento del navegador respaldado por WebCrypto. Los datos de proyectos en caché también usan preferencias locales o almacenamiento del navegador.",
+        "Desktop guarda proyectos, historial de misiones, Specs, resultados y logs de procesos en tu ordenador. Companion conserva localmente la identidad del Desktop emparejado, credenciales del dispositivo y respuestas de lectura en caché. Las versiones nativas usan el llavero del sistema para credenciales; la web usa almacenamiento del navegador respaldado por WebCrypto. Los datos de proyectos en caché también usan preferencias locales o almacenamiento del navegador.",
       ],
       [
         "Conexiones de Companion",
-        "Un Companion vinculado se conecta a su Desktop mediante WebRTC. Para vincularlo se usa un QR o un código corto. El código corto y la reconexión utilizan un buzón de señalización en specrails.dev para intercambiar descripciones de conexión, incluidos candidatos de red e identificadores de dispositivo. Estos mensajes caducan a los 60 segundos. El tráfico de misiones y proyectos viaja por la conexión cifrada entre dispositivos, no por ese buzón. Ese Desktop debe seguir ejecutándose y ser accesible; no se garantiza la conexión desde cualquier red. La aplicación web de specrails.dev/companion-app carga su motor y algunas tipografías de Google (gstatic.com) y, para escanear un QR, un lector de unpkg.com; ambos reciben esas peticiones, con tu dirección de internet. El Companion de companion.specrails.dev también puede entrar en Specrails Cloud, y entonces no necesita un Desktop vinculado: lo explicamos más abajo, en Specrails Cloud.",
+        "Un Companion emparejado se conecta a su Desktop mediante WebRTC. Para emparejarlo se usa un QR o un código corto. El código corto y la reconexión utilizan un buzón de señalización en specrails.dev para intercambiar descripciones de conexión, incluidos candidatos de red e identificadores de dispositivo. Estos mensajes caducan a los 60 segundos. El tráfico de misiones y proyectos viaja por la conexión cifrada entre dispositivos, no por ese buzón. Ese Desktop debe seguir ejecutándose y ser accesible; no se garantiza la conexión desde cualquier red. La aplicación web de specrails.dev/companion-app carga su motor y algunas tipografías de Google (gstatic.com) y, para escanear un QR, un lector de unpkg.com; ambos reciben esas peticiones, con tu dirección de internet. El Companion de companion.specrails.dev también puede entrar en Specrails Cloud, y entonces no necesita un Desktop emparejado: lo explicamos más abajo, en Specrails Cloud.",
       ],
       [
         "Proveedores de IA e integraciones",
@@ -179,12 +179,12 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
         "La web pública carga Plausible Analytics y tipografías de Google Fonts. Esos servicios reciben las peticiones necesarias para servir sus recursos; el alojamiento también procesa peticiones HTTP. Las descargas, la información de versiones, las actualizaciones y la señalización de Companion requieren red. La web y las aplicaciones instaladas tienen flujos de datos distintos.",
       ],
       [
-        "Cámara y vinculación",
-        "Companion solicita acceso a la cámara para leer los QR de vinculación. Al vincular se concede acceso a un dispositivo concreto. Revisa sus permisos de proyectos en Desktop y revócalo cuando ya no deba conectarse.",
+        "Cámara y emparejamiento",
+        "Companion solicita acceso a la cámara para leer los QR de emparejamiento. Al emparejar se concede acceso a un dispositivo concreto. Revisa sus permisos de proyectos en Desktop y revócalo cuando ya no deba conectarse.",
       ],
       [
         "Tus controles",
-        "Puedes desvincular Companion, revocar dispositivos en Desktop y borrar el almacenamiento del navegador. Revisa y elimina el historial local mediante las funciones correspondientes. Las credenciales y el contenido en caché son categorías distintas: eliminar una credencial no significa que se hayan borrado todos los archivos o registros del navegador. Desvincular un móvil no lo quita de Specrails Cloud, ni al revés: si usas las dos cosas, haz las dos.",
+        "Puedes desemparejar Companion, revocar dispositivos en Desktop y borrar el almacenamiento del navegador. Revisa y elimina el historial local mediante las funciones correspondientes. Las credenciales y el contenido en caché son categorías distintas: eliminar una credencial no significa que se hayan borrado todos los archivos o registros del navegador. Desemparejar un móvil no lo quita de Specrails Cloud, ni al revés: si usas las dos cosas, haz las dos.",
       ],
     ],
     cloud: {
