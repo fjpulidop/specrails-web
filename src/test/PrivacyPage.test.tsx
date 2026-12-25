@@ -66,7 +66,7 @@ describe("PrivacyPage", () => {
   it.each([
     [
       "en",
-      "Last updated: December 24, 2026",
+      "Last updated: December 25, 2026",
       [
         /is optional.*Nothing is sent to it until you sign in/i,
         /GitHub user name and account number.*no permission.*drops GitHub’s token/i,
@@ -86,11 +86,21 @@ describe("PrivacyPage", () => {
         /unlocked computer or phone of yours can read/i,
         /trust the page that serves the app/i,
         /lose every computer and the recovery code, nobody can open.*not even Specrails/i,
+        /turn on notices on a phone.*for each computer, where and how.*permissions for the next 41 days.*encrypted, and the server can open none of it/i,
+        /Which phones have notices on, from which computers, when a phone renews its permissions and for which days/i,
+        /does not see the notices, and nobody tells it when one is sent.*can guess when the first one of a day goes out/i,
+        /are off until you turn them on in Companion/i,
+        /straight from your computer, encrypted.*Apple, Google or Mozilla.*comes from Specrails, the internet address of your computer, when it is sent, to which phone and which ones are about the same thing, but not what they say.*up to 12 hours/i,
+        /with the screen locked too, so they name nothing unless you choose/i,
+        /send notices to a phone: until you turn them off there, or that phone signs out or is removed/i,
+        /Settings ▸ Cloud ▸ Notices in Companion/i,
+        /seen by whoever has it in their hand, without unlocking it/i,
+        /computer that you remove stops sending notices.*until you open Companion on that phone: for up to a day, or for about 41 days with the help of whoever runs the server, and longer if the server also hid.*Turning that computer off.*ends it in any case.*may appear later, if the phone was off/i,
       ],
     ],
     [
       "es",
-      "Última actualización: 24 de diciembre de 2026",
+      "Última actualización: 25 de diciembre de 2026",
       [
         /es opcional.*No se le envía nada hasta que entras/i,
         /nombre de usuario y tu número de cuenta de GitHub.*ningún permiso.*descarta su token/i,
@@ -110,6 +120,16 @@ describe("PrivacyPage", () => {
         /ordenador o un teléfono tuyo desbloqueado puede leer/i,
         /confías también en la página que sirve la app/i,
         /pierdes todos los ordenadores y el código de recuperación, nadie puede abrir.*tampoco Specrails/i,
+        /activas los avisos en un teléfono.*para cada ordenador, adónde y cómo.*permisos para los próximos 41 días.*cifrado, y el servidor no puede abrir nada de ello/i,
+        /Qué teléfonos tienen los avisos activados, de qué ordenadores, cuándo renueva un teléfono sus permisos y para qué días/i,
+        /No ve los avisos, y nadie le dice cuándo sale uno.*Puede suponer cuándo sale el primero de un día/i,
+        /Están desactivados hasta que los activas en Companion/i,
+        /directamente desde tu ordenador, cifrado.*Apple, Google o Mozilla.*viene de Specrails, la dirección de internet de tu ordenador, cuándo se envía, a qué teléfono y cuáles son de la misma cosa, pero no lo que dicen.*hasta 12 horas/i,
+        /también con la pantalla bloqueada, así que no nombran nada, salvo que elijas/i,
+        /enviar avisos a un teléfono: hasta que los desactivas en él, o ese teléfono cierra sesión o lo quitas/i,
+        /Ajustes ▸ Nube ▸ Avisos de Companion/i,
+        /puede verlos quien lo tenga en la mano, sin desbloquearlo/i,
+        /ordenador que quitas deja de enviar avisos.*hasta que abras Companion en ese teléfono: un día como mucho, o unos 41 días con la ayuda de quien lleva el servidor, y más si el servidor también.*Desactivar ese ordenador.*lo corta en cualquier caso.*puede salir más tarde, si el teléfono estaba apagado/i,
       ],
     ],
   ] as const)("says in %s what Specrails Cloud keeps, sees and deletes", (language, updated, facts) => {

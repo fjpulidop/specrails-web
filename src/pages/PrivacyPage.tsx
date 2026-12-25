@@ -25,7 +25,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     title: "Privacy Policy",
     intro:
       "Specrails keeps the development workspace on your computer. Some features connect to external services; this page explains the data involved. Specrails Cloud, which is optional, also keeps an encrypted copy of the projects you put in it.",
-    updated: "Last updated: December 24, 2026",
+    updated: "Last updated: December 25, 2026",
     sections: [
       [
         "Local workspace and device storage",
@@ -66,6 +66,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Your Specs, your missions with everything said in them, your settings and what each computer spends per day. All of it is encrypted before leaving your computer, with keys the server does not have.",
               "Those keys, each copy locked so that only one of your computers or phones, or your recovery code, can open it. The recovery code itself is never sent.",
               "What your computers and phones ask each other, encrypted for the one that receives it.",
+              "If you turn on notices on a phone, what your computers need to send them: for each computer, where and how; and permissions for the next 41 days, each good for about a day. All of it is encrypted, and the server can open none of it.",
             ],
             "Your repositories, the files attached to a mission and the values of environment variables are not sent.",
             "The phone keeps its copy encrypted in the browser. Signing out erases it.",
@@ -79,13 +80,23 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "How many profiles you have, how many pieces each one holds, their size, when they change and which computer changed them.",
               "Which computer is working on something, but not on what.",
               "When one of your computers or phones asks another for something: which ones, when, its size, whether it is urgent and whether it was answered.",
+              "Which phones have notices on, from which computers, when a phone renews its permissions and for which days.",
             ],
+            "It does not see the notices, and nobody tells it when one is sent: they do not go through it. It can guess when the first one of a day goes out, because the computer that sent it then changes one of its encrypted pieces.",
+          ],
+        ],
+        [
+          "Notices on your phone",
+          [
+            "They are off until you turn them on in Companion, on the phone. Then your computers tell it, also with the app closed, when an agent needs you, when one answers what you wrote from the phone, and when a Spec stops or is ready.",
+            "Each notice goes straight from your computer, encrypted for that phone, to the company that delivers the notices of its browser: Apple, Google or Mozilla. That company sees that it comes from Specrails, the internet address of your computer, when it is sent, to which phone and which ones are about the same thing, but not what they say. It may keep one for up to 12 hours while the phone is off.",
+            "The phone shows them with the screen locked too, so they name nothing unless you choose to have names in them.",
           ],
         ],
         [
           "What it is for",
           [
-            "It is used to keep your computers in step, to carry what they ask each other and to show your projects on your phone. It is not sold and not used for advertising. There are no analytics in the service.",
+            "It is used to keep your computers in step, to carry what they ask each other, to show your projects on your phone and, if you turn on notices, so that your computers can send them. It is not sold and not used for advertising. There are no analytics in the service.",
           ],
         ],
         [
@@ -101,6 +112,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
             [
               "Your account and what is in it: while you have the account. An empty account may be deleted to make room when nobody has used it for thirty days, or from an hour after it was created if no computer or phone is signed in to it.",
               "What your computers and phones ask each other: eight days. What is older is deleted little by little, each time one of them asks for something.",
+              "What your computers need to send notices to a phone: until you turn them off there, or that phone signs out or is removed. What is for one computer also goes when you remove that computer.",
               "A computer or phone you removed: its name, system, public key and dates stay in the account, so that what it was doing still has a name. They go with the account.",
               "The daily copies of the database: about five weeks. What you delete takes that long to leave them.",
               "Hostinger also makes its own copies.",
@@ -114,6 +126,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
             [
               "See in the app everything in your profiles, and which computers and phones can read it.",
               "Remove a computer or a phone, or delete a profile, in Settings ▸ Profiles in Desktop.",
+              "Turn the notices of a phone on or off, and choose which computers send them and whether they carry names, in Settings ▸ Cloud ▸ Notices in Companion. On each computer you can also stop the ones it sends to a phone, in Settings ▸ Profiles in Desktop.",
               "Delete the whole account, also in Settings ▸ Profiles in Desktop. Everything kept in the service goes for good, except what is explained above. What is on your computers stays.",
               "Remove Specrails from the authorized apps in your GitHub settings. That alone does not delete your account in Specrails Cloud.",
             ],
@@ -123,7 +136,8 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
         [
           "What encryption does not protect",
           [
-            "Whoever has an unlocked computer or phone of yours can read what you can read there, and ask your computers for what you let it ask. One that you remove keeps what it had already received.",
+            "Whoever has an unlocked computer or phone of yours can read what you can read there, and ask your computers for what you let it ask. One that you remove keeps what it had already received. The notices of a phone can be seen by whoever has it in their hand, without unlocking it.",
+            "A computer that you remove stops sending notices. If somebody tampered with it, it could go on until you open Companion on that phone: for up to a day, or for about 41 days with the help of whoever runs the server, and longer if the server also hid from the phone that you removed it. Turning that computer off in Companion, among its notices, ends it in any case. What it had sent may appear later, if the phone was off.",
             "On the phone you also trust the page that serves the app, companion.specrails.dev. Whoever managed to change that page could read what your phone reads, and ask for what it can ask.",
           ],
         ],
@@ -144,7 +158,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     title: "Política de privacidad",
     intro:
       "Specrails mantiene el espacio de desarrollo en tu ordenador. Algunas funciones se conectan a servicios externos; aquí explicamos los datos que intervienen. Specrails Cloud, que es opcional, guarda además una copia cifrada de los proyectos que pongas en él.",
-    updated: "Última actualización: 24 de diciembre de 2026",
+    updated: "Última actualización: 25 de diciembre de 2026",
     sections: [
       [
         "Espacio local y almacenamiento del dispositivo",
@@ -185,6 +199,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Tus Specs, tus misiones con todo lo que se ha dicho en ellas, tus ajustes y lo que gasta cada ordenador por día. Todo se cifra antes de salir de tu ordenador, con claves que el servidor no tiene.",
               "Esas claves, cada copia cerrada para que solo pueda abrirla uno de tus ordenadores o teléfonos, o tu código de recuperación. El código de recuperación nunca se envía.",
               "Lo que tus ordenadores y teléfonos se piden entre sí, cifrado para el que lo recibe.",
+              "Si activas los avisos en un teléfono, lo que tus ordenadores necesitan para enviarlos: para cada ordenador, adónde y cómo; y permisos para los próximos 41 días, cada uno válido alrededor de un día. Todo está cifrado, y el servidor no puede abrir nada de ello.",
             ],
             "Tus repositorios, los archivos adjuntos a una misión y los valores de las variables de entorno no se envían.",
             "El teléfono guarda su copia cifrada en el navegador. Al cerrar sesión se borra.",
@@ -198,13 +213,23 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Cuántos perfiles tienes, cuántas piezas hay en cada uno, su tamaño, cuándo cambian y qué ordenador las cambió.",
               "Qué ordenador está trabajando en algo, pero no en qué.",
               "Cuándo uno de tus ordenadores o teléfonos le pide algo a otro: cuáles son, a qué hora, su tamaño, si es urgente y si tuvo respuesta.",
+              "Qué teléfonos tienen los avisos activados, de qué ordenadores, cuándo renueva un teléfono sus permisos y para qué días.",
             ],
+            "No ve los avisos, y nadie le dice cuándo sale uno: no pasan por él. Puede suponer cuándo sale el primero de un día, porque el ordenador que lo ha enviado cambia entonces una de sus piezas cifradas.",
+          ],
+        ],
+        [
+          "Avisos en el teléfono",
+          [
+            "Están desactivados hasta que los activas en Companion, en el teléfono. Entonces tus ordenadores le avisan, también con la app cerrada, cuando un agente te necesita, cuando uno contesta a lo que le escribiste desde el teléfono, y cuando una Spec se para o está lista.",
+            "Cada aviso va directamente desde tu ordenador, cifrado para ese teléfono, a la empresa que entrega los avisos de su navegador: Apple, Google o Mozilla. Esa empresa ve que viene de Specrails, la dirección de internet de tu ordenador, cuándo se envía, a qué teléfono y cuáles son de la misma cosa, pero no lo que dicen. Puede guardar uno hasta 12 horas mientras el teléfono está apagado.",
+            "El teléfono los muestra también con la pantalla bloqueada, así que no nombran nada, salvo que elijas que lleven nombres.",
           ],
         ],
         [
           "Para qué se usa",
           [
-            "Se usa para que tus ordenadores vayan a la par, para llevar lo que se piden entre sí y para enseñarte tus proyectos en el teléfono. No se vende ni se usa para publicidad. En el servicio no hay analítica.",
+            "Se usa para que tus ordenadores vayan a la par, para llevar lo que se piden entre sí, para enseñarte tus proyectos en el teléfono y, si activas los avisos, para que tus ordenadores puedan enviarlos. No se vende ni se usa para publicidad. En el servicio no hay analítica.",
           ],
         ],
         [
@@ -220,6 +245,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
             [
               "Tu cuenta y lo que hay en ella: mientras tengas la cuenta. Una cuenta vacía puede borrarse para dejar sitio cuando nadie la ha usado en treinta días, o desde una hora después de crearse si ningún ordenador ni teléfono tiene la sesión iniciada en ella.",
               "Lo que tus ordenadores y teléfonos se piden entre sí: ocho días. Lo más antiguo se va borrando poco a poco, cada vez que uno de ellos pide algo.",
+              "Lo que tus ordenadores necesitan para enviar avisos a un teléfono: hasta que los desactivas en él, o ese teléfono cierra sesión o lo quitas. Lo que es para un ordenador se va también cuando quitas ese ordenador.",
               "Un ordenador o teléfono que has quitado: su nombre, su sistema, su clave pública y sus fechas siguen en la cuenta, para que lo que estaba haciendo conserve un nombre. Se van con la cuenta.",
               "Las copias diarias de la base de datos: unas cinco semanas. Lo que borras tarda ese tiempo en salir de ellas.",
               "Hostinger también hace sus propias copias.",
@@ -233,6 +259,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
             [
               "Ver en la app todo lo que hay en tus perfiles, y qué ordenadores y teléfonos pueden leerlo.",
               "Quitar un ordenador o un teléfono, o borrar un perfil, en Ajustes ▸ Perfiles de Desktop.",
+              "Activar o desactivar los avisos de un teléfono, y elegir qué ordenadores los envían y si llevan nombres, en Ajustes ▸ Nube ▸ Avisos de Companion. En cada ordenador también puedes parar los que él envía a un teléfono, en Ajustes ▸ Perfiles de Desktop.",
               "Borrar la cuenta entera, también en Ajustes ▸ Perfiles de Desktop. Todo lo que guarda el servicio se borra para siempre, salvo lo que se explica arriba. Lo que hay en tus ordenadores se queda.",
               "Quitar Specrails de las aplicaciones autorizadas en los ajustes de GitHub. Eso solo no borra tu cuenta de Specrails Cloud.",
             ],
@@ -242,7 +269,8 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
         [
           "Qué no protege el cifrado",
           [
-            "Quien tenga un ordenador o un teléfono tuyo desbloqueado puede leer lo que tú lees en él, y pedir a tus ordenadores lo que le dejes pedir. Uno que quites conserva lo que ya había recibido.",
+            "Quien tenga un ordenador o un teléfono tuyo desbloqueado puede leer lo que tú lees en él, y pedir a tus ordenadores lo que le dejes pedir. Uno que quites conserva lo que ya había recibido. Los avisos de un teléfono puede verlos quien lo tenga en la mano, sin desbloquearlo.",
+            "Un ordenador que quitas deja de enviar avisos. Si alguien lo manipulara, podría seguir hasta que abras Companion en ese teléfono: un día como mucho, o unos 41 días con la ayuda de quien lleva el servidor, y más si el servidor también le ocultara al teléfono que lo has quitado. Desactivar ese ordenador en Companion, en sus avisos, lo corta en cualquier caso. Lo que ya hubiera enviado puede salir más tarde, si el teléfono estaba apagado.",
             "En el teléfono confías también en la página que sirve la app, companion.specrails.dev. Quien consiguiera cambiar esa página podría leer lo que lee tu teléfono, y pedir lo que él puede pedir.",
           ],
         ],
