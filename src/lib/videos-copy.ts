@@ -24,10 +24,10 @@ const SERIES: VideoEntry[] = [
   { id: "ep3", episode: 3, duration: "1:33", scene: "launch" },
   { id: "ep4", episode: 4, duration: "1:49", scene: "deliver" },
   { id: "ep5", episode: 5, duration: "1:38", scene: "launch" },
-  { id: "ep6", episode: 6, duration: "1:22", scene: "companion" },
-  { id: "ep7", episode: 7, duration: "1:07", scene: "rails" },
-  { id: "ep8", episode: 8, duration: "1:24", scene: "mcp" },
-  { id: "ep9", episode: 9, duration: "1:51", scene: "plugins" },
+  { id: "ep6", episode: 6, duration: "1:25", scene: "companion" },
+  { id: "ep7", episode: 7, duration: "1:08", scene: "rails" },
+  { id: "ep8", episode: 8, duration: "1:31", scene: "mcp" },
+  { id: "ep9", episode: 9, duration: "1:52", scene: "plugins" },
 ];
 
 /** The episodes this site can play, in series order. */
@@ -143,7 +143,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep5: { title: "Ketten", summary: "Wenn eine Spec die davor braucht." },
       ep6: { title: "Companion", summary: "Dieselbe Arbeit, vom Handy aus." },
       ep7: { title: "Wenn etwas stoppt", summary: "Ein Agent, der anhält und sagt, warum, ist mehr wert als einer, der rät." },
-      ep8: { title: "Specrails aus deinem Agenten", summary: "Was die App kann, kann auch ein anderer Agent anfordern. Was dich braucht, braucht dich weiterhin." },
+      ep8: { title: "Specrails über deinen Agenten", summary: "Was die App kann, kann auch ein anderer Agent anfordern. Was dich braucht, braucht dich weiterhin." },
       ep9: { title: "Plugins und Jira", summary: "Hol die Arbeit dort ab, wo dein Team sie schon aufschreibt." },
     },
   },
@@ -182,11 +182,11 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep2: { title: "Dall’idea all’Intent", summary: "Prima di costruire qualcosa, ci si mette d’accordo su che cos’è." },
       ep3: { title: "Dal vivo o su un rail", summary: "Lo stesso agente, le stesse regole. Quello che cambia è se ci sei tu." },
       ep4: { title: "Verificare, rivedere, consegnare", summary: "Cosa deve essere vero prima che qualcosa esca, e cosa succede dopo." },
-      ep5: { title: "Catene", summary: "Quando una Spec ha bisogno di quella prima." },
+      ep5: { title: "Catene", summary: "Quando una Spec ha bisogno della precedente." },
       ep6: { title: "Companion", summary: "Lo stesso lavoro, dal telefono." },
       ep7: { title: "Quando qualcosa si ferma", summary: "Un agente che si ferma e dice perché vale più di uno che tira a indovinare." },
-      ep8: { title: "Specrails dal proprio agente", summary: "Ciò che fa l’app, può chiederlo un altro agente. Ciò che ha bisogno di Lei, ne ha ancora bisogno." },
-      ep9: { title: "Plugin e Jira", summary: "Il lavoro arriva da dove il team già lo scrive." },
+      ep8: { title: "Specrails dal tuo agente", summary: "Ciò che fa l’app, può chiederlo un altro agente. Ciò che ha bisogno di te, ne ha ancora bisogno." },
+      ep9: { title: "Plugin e Jira", summary: "Porta qui il lavoro da dove il tuo team già lo scrive." },
     },
   },
   zh: {
