@@ -377,6 +377,7 @@ export default function PrivacyPage() {
             >
               GitHub
             </a>
+            .
           </p>
           <p className="mt-3 leading-relaxed text-muted-foreground">
             {copy.contactIsPublic}

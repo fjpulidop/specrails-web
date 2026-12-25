@@ -360,7 +360,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       phoneToo: "Também no seu telefone",
       sealed: "Cifrado. Não o conseguimos ler.",
       rows: [
-        { name: "Repetir uma encomenda", here: "Em construção, passo 3 de 5", there: "Em construção no seu portátil" },
+        { name: "Repetir encomenda", here: "Em construção, passo 3 de 5", there: "Em construção no seu portátil" },
         { name: "Página de devoluções", here: "À sua espera", there: "À sua espera no seu portátil" },
         { name: "Avisos de encomendas", here: "1 de 3 Specs pronta", there: "1 de 3 Specs pronta" },
       ],
