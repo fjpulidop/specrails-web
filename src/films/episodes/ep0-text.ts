@@ -63,7 +63,7 @@ const de: FilmText = {
   launch: "Heute sitzt sie nicht am Computer. Sie startet die Spec auf einem Rail.",
   leaves: "Und sie geht. Die Arbeit bleibt da; in der Tasche hat sie sie trotzdem.",
   works: "Der Agent baut allein, in den Grenzen, die sie gesetzt hat. Jedes Kriterium braucht seinen Nachweis.",
-  ready: "Etwas wartet auf sie: geliefert, und die Prüfungen bestehen.",
+  ready: "Etwas wartet auf sie: geliefert, und die Prüfungen sind bestanden.",
   merge: "Sie liest, was er getan hat, und mergt.",
   done: "Auch am Computer ist die Spec geschlossen. Niemand musste davor sitzen.",
 };

@@ -72,7 +72,7 @@ const de: FilmText = {
   again: "Jetzt ist Arbeit da, die noch nicht raus ist. Liefere erneut, und sie kommt in denselben Pull Request.",
   conflict: "Mittags hat jemand anderes dieselbe Datei angefasst. Mergen geht nicht mehr.",
   resolve: "Bitte den Agenten der Spec, das zu lösen. Er weiß, wozu seine Änderung da war, also überleben beide.",
-  merge: "Die Prüfungen bestehen wieder. Du mergst von hier aus.",
+  merge: "Die Prüfungen sind wieder bestanden. Du mergst von hier aus.",
   closed: "Geschlossen, mit Nachweisen, Review und Pull Request darin.",
 };
 
@@ -85,14 +85,14 @@ const pt: FilmText = {
   proof: "Cada critério tem uma prova, e o Specrails voltou a passá-la por sua conta.",
   judge: "O que nenhum teste pode verificar diz-lhe para onde olhar, para que o possa julgar.",
   review: "E outro agente, que não escreveu nada disto, leu a alteração.",
-  deliver: "Agora, sim. Entregar faz o commit e abre um pull request.",
+  deliver: "Agora, sim. Entregar faz o commit e abre uma pull request.",
   change: "Pouco depois, alguém pede mais uma coisa. A mesma missão, as palavras de sempre.",
   fixed: "O agente altera-o e volta a verificar tudo.",
-  again: "Agora há trabalho que ainda não saiu. Entregue de novo, e junta-se ao mesmo pull request.",
+  again: "Agora há trabalho que ainda não saiu. Entregue de novo, e junta-se à mesma pull request.",
   conflict: "Ao meio-dia, outra pessoa mexeu no mesmo ficheiro. Já não se pode integrar.",
   resolve: "Peça ao agente da Spec que o resolva. Ele sabe para que era a sua alteração, por isso sobrevivem as duas.",
   merge: "As verificações voltam a passar. Integra-o a partir daqui.",
-  closed: "Fechada, com as suas provas, a sua revisão e o seu pull request lá dentro.",
+  closed: "Fechada, com as suas provas, a sua revisão e a sua pull request lá dentro.",
 };
 
 const it: FilmText = {

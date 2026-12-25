@@ -411,7 +411,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     notTitle: "O que não faz",
     not: [
       { title: "Construir na nuvem", body: "Quem trabalha são os seus computadores. Um computador desligado, em suspensão ou com o Specrails fechado não constrói nada nem envia notificações." },
-      { title: "Integrar pull requests à distância", body: "Não pode pedir a outro computador que integre um pull request, nem que mude uma definição, uma regra ou um limite. Do telefone, através da nuvem, também não." },
+      { title: "Integrar pull requests à distância", body: "Não pode pedir a outro computador que integre uma pull request, nem que mude uma definição, uma regra ou um limite. Do telefone, através da nuvem, também não." },
       { title: "Partilhar com outras pessoas", body: "Um perfil junta os seus próprios computadores e telefones. Para trabalhar com outras pessoas continua a haver o Git." },
     ],
   },

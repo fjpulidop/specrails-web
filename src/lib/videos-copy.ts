@@ -87,7 +87,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
   es: {
     nav: "Aprende", seoTitle: "Aprende Specrails — episodios cortos, concepto a concepto",
     eyebrow: "Aprende · serie de vídeos", title: "Aprende Specrails, concepto a concepto.",
-    intro: "Episodios cortos y visuales que enseñan cómo funciona Specrails: de la primera intención a un pull request revisado.",
+    intro: "Episodios cortos y visuales que enseñan cómo funciona Specrails: de la primera intención a una pull request revisada.",
     episode: "Episodio", play: "Reproducir episodio",
     fullscreen: "Pantalla completa", close: "Cerrar reproductor", moreEpisodes: "Más episodios",
     upNext: "A continuación", watchNext: "Ver el siguiente", replay: "Volver a ver", cancel: "Cancelar", allEpisodes: "Todos los episodios",
@@ -150,7 +150,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
   pt: {
     nav: "Aprender", seoTitle: "Aprenda Specrails — episódios curtos, um conceito de cada vez",
     eyebrow: "Aprender · série de vídeos", title: "Aprenda Specrails, um conceito de cada vez.",
-    intro: "Episódios curtos e visuais que mostram como o Specrails funciona: da primeira intenção a um pull request revisto.",
+    intro: "Episódios curtos e visuais que mostram como o Specrails funciona: da primeira intenção a uma pull request revista.",
     episode: "Episódio", play: "Reproduzir episódio",
     fullscreen: "Ecrã inteiro", close: "Fechar leitor", moreEpisodes: "Mais episódios",
     upNext: "A seguir", watchNext: "Ver o próximo", replay: "Ver de novo", cancel: "Cancelar", allEpisodes: "Todos os episódios",
