@@ -338,7 +338,13 @@ export class Director {
     if (!win) return null;
     // On the phone, what is further down has to be brought before it can be touched.
     const there = () => this.closed || ((on === "phone" ? hands.reveal(win, target) : hands.find(win, target)) !== null && !hands.resting(win, target));
-    if (there() || (await this.clock.hurry(PATIENCE, there, PACE))) return this.closed ? null : win;
+    const come = async () => there() || (await this.clock.hurry(PATIENCE, there, PACE));
+    let found = await come();
+    if (found && this.fast && !this.closed) {
+      await this.clock.drawn();
+      found = await come();
+    }
+    if (found) return this.closed ? null : win;
     this.missing.push(`${on}: ${JSON.stringify(target)}`);
     console.error("[film] not on the screen", on, target);
     return null;

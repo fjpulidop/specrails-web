@@ -259,13 +259,17 @@ export function FilmPlayer({ film, texts, onEnded, at = 0, fullscreen, className
 
     const windowOf = (stage: Stage) => (gone ? null : ((frames[stage].current?.contentWindow as StageWindow | null) ?? null));
     const post = (stage: Stage, message: DemoMessage) => windowOf(stage)?.postMessage(message, window.location.origin);
-    const opened = { desktop: false, phone: !withPhone };
+    const opened = { desktop: false, phone: !withPhone, link: !withPhone };
     const listen = (event: MessageEvent) => {
       const from = (["desktop", "phone"] as const).find((stage) => event.source === windowOf(stage));
       const message = event.data as DemoMessage | null;
       if (!from || typeof message?.type !== "string") return;
       if (message.type === "specrails-demo:ready") opened[from] = true;
-      if (message.type === "specrails-demo:phone") post(from === "phone" ? "desktop" : "phone", message);
+      if (message.type === "specrails-demo:phone") {
+        post(from === "phone" ? "desktop" : "phone", message);
+        // The computer only downloads what it answers a phone with once there is one.
+        if (from === "desktop") opened.link = true;
+      }
       if (message.type === "specrails-demo:session") {
         sessionNow.current = message.session as AgentSession;
         setSession(sessionNow.current);
@@ -341,7 +345,7 @@ export function FilmPlayer({ film, texts, onEnded, at = 0, fullscreen, className
       },
     };
     const play = async () => {
-      const loaded = () => gone || (opened.desktop && opened.phone);
+      const loaded = () => gone || Object.values(opened).every(Boolean);
       let come = 0;
       let since = performance.now();
       while (!loaded()) {

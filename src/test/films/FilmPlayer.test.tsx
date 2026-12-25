@@ -41,14 +41,18 @@ function show(onEnded = vi.fn()) {
   );
   const player = view.container.querySelector<HTMLElement>("[data-film]")!;
   const frame = (title: string) => view.container.querySelector<HTMLIFrameElement>(`iframe[title="${title}"]`)!;
+  const say = (title: string, data: unknown) => act(() => void window.dispatchEvent(new MessageEvent("message", { data, source: frame(title).contentWindow as Window })));
+  const drawn = () => ["Specrails Desktop", "Specrails Companion"].forEach((title) => say(title, { type: "specrails-demo:ready" }));
+  /** The computer has answered the phone. */
+  const linked = () => say("Specrails Desktop", { type: "specrails-demo:phone", frame: '{"type":"hello"}' });
   const ready = () => {
-    for (const title of ["Specrails Desktop", "Specrails Companion"])
-      act(() => void window.dispatchEvent(new MessageEvent("message", { data: { type: "specrails-demo:ready" }, source: frame(title).contentWindow as Window })));
+    drawn();
+    linked();
   };
   const status = () => player.getAttribute("data-status");
   const becomes = (wanted: string) => waitFor(() => expect(status()).toBe(wanted));
   const clock = () => player.textContent!.match(/0:(\d\d) \/ 0:\d\d/)!;
-  return { ...view, onEnded, player, frame, ready, status, becomes, second: () => Number(clock()[1]) };
+  return { ...view, onEnded, player, frame, drawn, linked, ready, status, becomes, second: () => Number(clock()[1]) };
 }
 
 async function started() {
@@ -129,6 +133,15 @@ describe("FilmPlayer", () => {
     vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     fireEvent(document, new Event("visibilitychange"));
     expect(screen.getByRole("button", { name: ui.play })).toBeVisible();
+  });
+
+  it("does not begin until the computer has answered the phone", async () => {
+    const { drawn, linked, status, becomes } = show();
+    drawn();
+    await run(2000);
+    expect(status()).toBe("loading");
+    linked();
+    await becomes("playing");
   });
 
   it("does not begin while nobody sees it", async () => {

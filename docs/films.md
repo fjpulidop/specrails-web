@@ -180,4 +180,5 @@ Nothing is published meanwhile, and the site stays as it was.
 - **Smooth in Chrome and Safari, full screen too**: the player animates only `transform` and `opacity`.
 - **Sound is optional**: with it blocked or muted, the film goes on.
 - **Film time and app time are apart** (`clock.ts`): both apps take their timers and dates from the page. Never use `Date.now()` or `setTimeout` to wait for an app.
+- **What does not come from the clock does not hurry with it**: an answer from one app to the other, a file, or how big something is, which the browser tells with its frames. A jump gives each of them its time: it walks in short steps, and lets the page draw before the hand touches anything.
 - `window.specrailsFilm` exists only in development and in an automated browser. Its `director.missing` is what the rehearsal reads.

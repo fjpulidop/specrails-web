@@ -51,11 +51,13 @@ describe("the time of a film", () => {
 describe("the director", () => {
   let restore = () => {};
   beforeEach(() => {
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => window.setTimeout(() => frame(performance.now()), 0));
     restore = layOut(window, `<button id="go" data-at="100 100 80 20">Go</button><input id="field" data-at="100 200 300 20"><p id="words" data-at="100 300 200 20">Words</p>`);
   });
   afterEach(() => {
     restore();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("tells the story: its line, its date, and how it ends", async () => {
@@ -255,6 +257,19 @@ describe("the director", () => {
     expect(pressed).toHaveBeenCalledTimes(1);
     expect(director.missing).toEqual(['desktop: {"css":"#never"}']);
     expect(error).toHaveBeenCalled();
+  });
+
+  it("presses what is there once the page has drawn it, also in a jump", async () => {
+    const pressed: string[] = [];
+    const heard = (event: Event) => void pressed.push((event.target as Element).id);
+    document.body.innerHTML = `<button id="whole" data-at="100 100 300 20">Active, all, done</button>`;
+    document.body.addEventListener("click", heard);
+    // An app hears that something does not fit with a frame of the page, and folds it then.
+    window.requestAnimationFrame(() => (document.body.innerHTML = `<button id="folded" data-at="100 100 80 20">Active</button>`));
+    const { director, line } = stage([{ acts: [{ do: "press", at: { css: "#whole, #folded" } }] }]);
+    await director.jump(line.close);
+    document.body.removeEventListener("click", heard);
+    expect(pressed).toEqual(["folded"]);
   });
 
   it("makes time pass faster, shows the phone, and speaks through the agent's terminal", async () => {

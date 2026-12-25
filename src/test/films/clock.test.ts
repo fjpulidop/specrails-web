@@ -75,6 +75,21 @@ describe("the clock of a film", () => {
     expect(await clock.hurry(400, () => false, 20)).toBe(false);
   });
 
+  it("lets what one app has asked the other arrive, before the one who asked gives up on it", async () => {
+    const clock = new StageClock();
+    const win = appWindow();
+    clock.install(win);
+    const heard: string[] = [];
+    win.setTimeout(() => heard.push("given up"), 15_000);
+    // An answer needs a few turns of the page on its way.
+    void (async () => {
+      for (let turns = 0; turns < 8; turns++) await Promise.resolve();
+      heard.push("answered");
+    })();
+    await clock.hurry(20_000);
+    expect(heard).toEqual(["answered", "given up"]);
+  });
+
   it("ends what CSS would have ended when it hurries, and leaves alone what has no end", async () => {
     const clock = new StageClock();
     const short = { effect: { getComputedTiming: () => ({ endTime: 200 }) }, finish: vi.fn() };

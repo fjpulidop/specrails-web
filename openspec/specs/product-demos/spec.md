@@ -47,6 +47,10 @@ The films of Learn SHALL be scripts that drive the same demo builds, with their 
 - **WHEN** a visitor seeks to a moment of a film
 - **THEN** the applications show what they show at that moment when the film plays from the start
 
+#### Scenario: A slow network
+- **WHEN** a film with the phone opens while the applications are still being downloaded
+- **THEN** it starts once the computer has answered the phone, and a later moment shows the same as on a fast network
+
 #### Scenario: Leaving a film for a moment
 - **WHEN** a visitor pauses a film in the middle of a sentence, presses somewhere else in the page or goes to another program
 - **THEN** the film goes on afterwards with the same story
