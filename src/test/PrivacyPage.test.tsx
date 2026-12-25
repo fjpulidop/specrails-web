@@ -129,7 +129,7 @@ describe("PrivacyPage", () => {
         /activas los avisos en un móvil.*para cada ordenador, adónde y cómo.*permisos para los próximos 41 días.*cifrado, y el servidor no puede abrir nada de ello/i,
         /Qué móviles tienen los avisos activados, de qué ordenadores, cuándo renueva un móvil sus permisos y para qué días/i,
         /No ve los avisos, y nadie le dice cuándo sale uno.*Puede deducir cuándo salen algunos, como el primero del día/i,
-        /Están desactivados hasta que los actives en Companion.*una Spec se para o está lista una que se ha construido sola/i,
+        /Están desactivados hasta que los actives en Companion.*una Spec se para o una construida sola está lista/i,
         /directamente desde tu ordenador, cifrado.*Apple, Google o Mozilla.*viene de Specrails, la dirección de internet de tu ordenador, cuándo se envía, a qué móvil y cuáles tratan de lo mismo, pero no lo que dicen.*hasta 12 horas/i,
         /también con la pantalla bloqueada, así que no nombran nada, salvo que elijas/i,
         /enviar avisos a un móvil: hasta que los desactives en él, o ese móvil cierre sesión, o lo quites/i,

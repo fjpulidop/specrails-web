@@ -224,7 +224,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
         [
           "Avisos en el móvil",
           [
-            "Están desactivados hasta que los actives en Companion, en el móvil. Entonces tus ordenadores le avisan, también con la app cerrada, cuando un agente te necesita, cuando uno contesta a lo que le escribiste desde el móvil, y cuando una Spec se para o está lista una que se ha construido sola.",
+            "Están desactivados hasta que los actives en Companion, en el móvil. Entonces tus ordenadores le avisan, también con la app cerrada, cuando un agente te necesita, cuando uno contesta a lo que le escribiste desde el móvil, y cuando una Spec se para o una construida sola está lista.",
             "Cada aviso va directamente desde tu ordenador, cifrado para ese móvil, a la empresa que entrega los avisos de su navegador: Apple, Google o Mozilla. Esa empresa ve que viene de Specrails, la dirección de internet de tu ordenador, cuándo se envía, a qué móvil y cuáles tratan de lo mismo, pero no lo que dicen. Puede guardar uno hasta 12 horas mientras el móvil está apagado.",
             "El móvil los muestra también con la pantalla bloqueada, así que no nombran nada, salvo que elijas que lleven nombres.",
           ],
