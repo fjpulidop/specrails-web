@@ -120,7 +120,7 @@ openspec/                   # OpenSpec specs and change history for this site
 - **Download page** — Installers and checksums read from Desktop's latest GitHub Release, with a link to all releases
 - **Product guide** — In eight languages (English, Spanish, French, German, Portuguese, Italian, Chinese and Japanese), with search and a generated sitemap
 - **Companion** — Product page. The app itself, at `/companion-app/`, is published by [specrails-companion](https://github.com/fjpulidop/specrails-companion)
-- **Specrails Cloud** — What it gives, how it works, what it keeps and what never leaves the computer
+- **Specrails Cloud** — What it gives, how it works, what it keeps and what does not go to it
 - **Agent-readable docs** — `/llms.txt` and `/for-agents/` as static files that need no JavaScript
 - **Light and dark themes, eight interface languages**
 

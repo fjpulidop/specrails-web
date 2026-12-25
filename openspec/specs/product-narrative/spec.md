@@ -34,7 +34,7 @@ The route `/core` SHALL redirect to `/docs/getting-started#core-is-built-into-de
 - **THEN** the site replaces the location with the guide overview anchored at "Core is built into Desktop"
 
 ### Requirement: Specrails Cloud is told as it is
-The website SHALL present Specrails Cloud as a choice: without it Specrails needs no account and the projects stay on the computer. The page `/cloud` SHALL say, in every supported language, what it lets people do, how they come in, what goes to the cloud and what never leaves the computer, what the server sees although it cannot read the projects, and what the cloud does not do, and SHALL link to the privacy notice. The website MUST NOT suggest that anything is built in the cloud, that a computer that is off builds or sends notices, or that a profile is shared with other people.
+The website SHALL present Specrails Cloud as a choice: without it Specrails needs no account and the projects stay on the computer. The page `/cloud` SHALL say, in every supported language, what it lets people do, how they come in, what goes to the cloud and what does not, what the server sees although it cannot read the projects, and what the cloud does not do, and SHALL link to the privacy policy. The website MUST NOT suggest that anything is built in the cloud, that a computer that is off builds or sends notices, or that a profile is shared with other people.
 
 #### Scenario: Somebody who does not want an account
 - **WHEN** a visitor reads about the cloud on the landing or on `/cloud`
@@ -42,7 +42,7 @@ The website SHALL present Specrails Cloud as a choice: without it Specrails need
 
 #### Scenario: Knowing what leaves the computer
 - **WHEN** a visitor wants to know what the cloud keeps
-- **THEN** `/cloud` lists what goes and what stays, and opens the privacy notice at the part about it
+- **THEN** `/cloud` lists what goes and what does not, and opens the privacy policy at the part about it
 
 ### Requirement: Companion is presented with its two ways
 Wherever the website says how Companion connects, it SHALL tell apart its two ways: paired with a Desktop, at `specrails.dev/companion-app/`, with no account and with notices while the application is open; and through Specrails Cloud, at `companion.specrails.dev`, signing in, with notices also when it is closed. What only one of them does, such as merging, SHALL be told apart from what both do.

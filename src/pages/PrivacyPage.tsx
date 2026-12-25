@@ -29,11 +29,11 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     sections: [
       [
         "Local workspace and device storage",
-        "Desktop stores projects, mission history, specs, job results and process logs on your computer. Companion stores a paired Desktop identity, device credentials and cached read responses locally. Native builds use the platform keychain or keystore for credentials; the web app uses WebCrypto-backed browser storage. Cached project data also uses local preferences or browser storage.",
+        "Desktop stores projects, mission history, Specs, build results and process logs on your computer. Companion stores a paired Desktop identity, device credentials and cached read responses locally. Native builds use the platform keychain or keystore for credentials; the web app uses WebCrypto-backed browser storage. Cached project data also uses local preferences or browser storage.",
       ],
       [
         "Companion connections",
-        "A paired Companion connects to its Desktop using WebRTC. Pairing uses a QR code or a short code. Pairing with the short code and reconnecting use a signaling mailbox hosted at specrails.dev to exchange connection descriptions, including network candidates and device identifiers. Mailbox payloads expire after 60 seconds. Mission and project traffic travels over the encrypted peer connection, not through that mailbox. That Desktop must remain running and reachable; connecting from every network is not guaranteed. The web app at specrails.dev/companion-app loads its engine and some fonts from Google (gstatic.com) and, to scan a QR code, a reader from unpkg.com; both receive those requests, with your address. The Companion at companion.specrails.dev can also sign in to Specrails Cloud, and then it needs no paired Desktop: see Specrails Cloud below.",
+        "A paired Companion connects to its Desktop using WebRTC. Pairing uses a QR code or a short code. Pairing with the short code and reconnecting use a signaling mailbox hosted at specrails.dev to exchange connection descriptions, including network candidates and device identifiers. Mailbox payloads expire after 60 seconds. Mission and project traffic travels over the encrypted peer connection, not through that mailbox. That Desktop must remain running and reachable; connecting from every network is not guaranteed. The web app at specrails.dev/companion-app loads its engine and some fonts from Google (gstatic.com) and, to scan a QR code, a reader from unpkg.com; both receive those requests, with your internet address. The Companion at companion.specrails.dev can also sign in to Specrails Cloud, and then it needs no paired Desktop: see Specrails Cloud below.",
       ],
       [
         "AI providers and integrations",
@@ -49,7 +49,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
       ],
       [
         "Your controls",
-        "You can unpair Companion, revoke paired devices in Desktop and clear the app’s browser storage. Review and remove local workspace history through the relevant app features. Credentials and cached project content are separate categories: clearing only a credential is not a claim that every cached file or browser record has been erased. Unpairing a phone does not remove it from Specrails Cloud, nor the other way round: if you use both, do both.",
+        "You can unpair Companion, revoke paired devices in Desktop and clear the app’s browser storage. Review and remove local workspace history through the relevant app features. Credentials and cached project content are separate categories: clearing only a credential does not mean that every cached file or browser record has been erased. Unpairing a phone does not remove it from Specrails Cloud, nor the other way round: if you use both, do both.",
       ],
     ],
     cloud: {
@@ -63,12 +63,12 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
             [
               "Your GitHub user name and account number, only to know who you are. Specrails asks GitHub for no permission and drops GitHub’s token at once.",
               "The name, system and kind of your computers and phones, their public keys, when they came in and when they were last seen. A computer starts with the name it has in its system; you can change it in the app.",
-              "Your Specs, your missions with everything said in them, your settings and what each computer spends per day. All of it is encrypted before leaving your computer, with keys the server does not have.",
+              "The name of each project and the addresses of its repositories; your Specs and how their builds go; your missions, with everything said in them; your settings, and what each computer spends per day. They may quote your code. All of it is encrypted before leaving your computer, with keys the server does not have.",
               "Those keys, each copy locked so that only one of your computers or phones, or your recovery code, can open it. The recovery code itself is never sent.",
               "What your computers and phones ask each other, encrypted for the one that receives it.",
               "If you turn on notices on a phone, what your computers need to send them: for each computer, where and how; and permissions for the next 41 days, each good for about a day. All of it is encrypted, and the server can open none of it.",
             ],
-            "Your repositories, the files attached to a mission and the values of environment variables are not sent.",
+            "Your repositories, the files attached to a mission or a Spec and the values of environment variables are not sent. The names of a mission’s files and of the variables are, and so is whatever you write in a message, a Spec or an instruction: keep passwords and keys out of them.",
             "The phone keeps its copy encrypted in the browser. Signing out erases it.",
           ],
         ],
@@ -78,17 +78,18 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
             "The server cannot read the names of your projects or anything written in them. It does see:",
             [
               "How many profiles you have, how many pieces each one holds, their size, when they change and which computer changed them.",
+              "Whether there is a recovery code, and which computer made it.",
               "Which computer is working on something, but not on what.",
               "When one of your computers or phones asks another for something: which ones, when, its size, whether it is urgent and whether it was answered.",
               "Which phones have notices on, from which computers, when a phone renews its permissions and for which days.",
             ],
-            "It does not see the notices, and nobody tells it when one is sent: they do not go through it. It can guess when the first one of a day goes out, because the computer that sent it then changes one of its encrypted pieces.",
+            "It does not see the notices, and nobody tells it when one is sent: they do not go through it. It can guess when some of them go out, such as the first one of a day, because the computer that sends them then changes one of its encrypted pieces.",
           ],
         ],
         [
           "Notices on your phone",
           [
-            "They are off until you turn them on in Companion, on the phone. Then your computers tell it, also with the app closed, when an agent needs you, when one answers what you wrote from the phone, and when a Spec stops or is ready.",
+            "They are off until you turn them on in Companion, on the phone. Then your computers tell it, even with the app closed, when an agent needs you, when one answers what you wrote from the phone, and when a Spec stops or one built alone is ready.",
             "Each notice goes straight from your computer, encrypted for that phone, to the company that delivers the notices of its browser: Apple, Google or Mozilla. That company sees that it comes from Specrails, the internet address of your computer, when it is sent, to which phone and which ones are about the same thing, but not what they say. It may keep one for up to 12 hours while the phone is off.",
             "The phone shows them with the screen locked too, so they name nothing unless you choose to have names in them.",
           ],
@@ -103,7 +104,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
           "Where it is",
           [
             "The service runs on a server hosted by Hostinger. You sign in with GitHub, and while you do, the service leaves one cookie in your browser, for ten minutes at most.",
-            "To stop abuse, the service counts for some minutes how often somebody signs in, or asks for something, from the same address. The address is only in memory and goes when the server restarts, at the latest: Specrails does not write it down. Hostinger keeps its own access logs.",
+            "To stop abuse, the service counts for some minutes how often somebody signs in, or asks for something, from the same internet address. The address is only in memory and goes when the server restarts, at the latest: Specrails does not write it down. Hostinger keeps its own access logs.",
           ],
         ],
         [
@@ -113,7 +114,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Your account and what is in it: while you have the account. An empty account may be deleted to make room when nobody has used it for thirty days, or from an hour after it was created if no computer or phone is signed in to it.",
               "What your computers and phones ask each other: eight days. What is older is deleted little by little, each time one of them asks for something.",
               "What your computers need to send notices to a phone: until you turn them off there, or that phone signs out or is removed. What is for one computer also goes when you remove that computer.",
-              "A computer or phone you removed: its name, system, public key and dates stay in the account, so that what it was doing still has a name. They go with the account.",
+              "A computer or phone you removed: its name, system, public key and dates stay in the account, so that what it was doing still shows its name. They go with the account.",
               "The daily copies of the database: about five weeks. What you delete takes that long to leave them.",
               "Hostinger also makes its own copies.",
               "After you delete the account: the random number it had here and the date, to delete it again if the service ever goes back to a copy. Nobody deletes that line, but it leads to nobody once the copies are gone. If your GitHub account was invited or blocked by hand, its number also stays in the settings of the service until that is changed.",
@@ -137,7 +138,8 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
           "What encryption does not protect",
           [
             "Whoever has an unlocked computer or phone of yours can read what you can read there, and ask your computers for what you let it ask. One that you remove keeps what it had already received. The notices of a phone can be seen by whoever has it in their hand, without unlocking it.",
-            "A computer that you remove stops sending notices. If somebody tampered with it, it could go on until you open Companion on that phone: for up to a day, or for about 41 days with the help of whoever runs the server, and longer if the server also hid from the phone that you removed it. Turning that computer off in Companion, among its notices, ends it in any case. What it had sent may appear later, if the phone was off.",
+            "A computer that you remove stops sending notices. If somebody tampered with it, it could go on until you open Companion on that phone: for up to a day, or for about 41 days with the help of whoever runs the server, and longer if the server also hid from the phone that you removed it. Turning off that computer’s notices in Companion ends it in any case. What it had sent may appear later, if the phone was off.",
+            "The keys of your profiles are in a file of the .specrails folder of each computer, and that file is not encrypted. The recovery code is in it too until you say you have saved it. Whoever has a copy of that folder, such as a backup, can read your profiles until you remove that computer.",
             "On the phone you also trust the page that serves the app, companion.specrails.dev. Whoever managed to change that page could read what your phone reads, and ask for what it can ask.",
           ],
         ],
@@ -150,7 +152,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
       ],
     },
     contact:
-      "For questions about these data flows, a correction, or an account you can no longer get into, contact the project on GitHub.",
+      "For questions about these data flows, a correction, or an account you can no longer get into, contact the project on",
     contactIsPublic:
       "Anyone can read what you write there: leave out anything private.",
   },
@@ -162,11 +164,11 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     sections: [
       [
         "Espacio local y almacenamiento del dispositivo",
-        "Desktop guarda proyectos, historial de misiones, specs, resultados y logs de procesos en tu ordenador. Companion conserva localmente la identidad del Desktop vinculado, credenciales del dispositivo y respuestas de lectura en caché. Las versiones nativas usan el llavero del sistema para credenciales; la web usa almacenamiento del navegador respaldado por WebCrypto. Los datos de proyectos en caché también usan preferencias locales o almacenamiento del navegador.",
+        "Desktop guarda proyectos, historial de misiones, Specs, resultados y logs de procesos en tu ordenador. Companion conserva localmente la identidad del Desktop vinculado, credenciales del dispositivo y respuestas de lectura en caché. Las versiones nativas usan el llavero del sistema para credenciales; la web usa almacenamiento del navegador respaldado por WebCrypto. Los datos de proyectos en caché también usan preferencias locales o almacenamiento del navegador.",
       ],
       [
         "Conexiones de Companion",
-        "Un Companion vinculado se conecta a su Desktop mediante WebRTC. Para vincularlo se usa un QR o un código corto. El código corto y la reconexión utilizan un buzón de señalización en specrails.dev para intercambiar descripciones de conexión, incluidos candidatos de red e identificadores de dispositivo. Estos mensajes caducan a los 60 segundos. El tráfico de misiones y proyectos viaja por la conexión cifrada entre dispositivos, no por ese buzón. Ese Desktop debe seguir ejecutándose y ser accesible; no se garantiza la conexión desde cualquier red. La aplicación web de specrails.dev/companion-app carga su motor y algunas tipografías de Google (gstatic.com) y, para escanear un QR, un lector de unpkg.com; ambos reciben esas peticiones, con tu dirección. El Companion de companion.specrails.dev también puede entrar en Specrails Cloud, y entonces no necesita un Desktop vinculado: lo explicamos más abajo, en Specrails Cloud.",
+        "Un Companion vinculado se conecta a su Desktop mediante WebRTC. Para vincularlo se usa un QR o un código corto. El código corto y la reconexión utilizan un buzón de señalización en specrails.dev para intercambiar descripciones de conexión, incluidos candidatos de red e identificadores de dispositivo. Estos mensajes caducan a los 60 segundos. El tráfico de misiones y proyectos viaja por la conexión cifrada entre dispositivos, no por ese buzón. Ese Desktop debe seguir ejecutándose y ser accesible; no se garantiza la conexión desde cualquier red. La aplicación web de specrails.dev/companion-app carga su motor y algunas tipografías de Google (gstatic.com) y, para escanear un QR, un lector de unpkg.com; ambos reciben esas peticiones, con tu dirección de internet. El Companion de companion.specrails.dev también puede entrar en Specrails Cloud, y entonces no necesita un Desktop vinculado: lo explicamos más abajo, en Specrails Cloud.",
       ],
       [
         "Proveedores de IA e integraciones",
@@ -182,27 +184,27 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
       ],
       [
         "Tus controles",
-        "Puedes desvincular Companion, revocar dispositivos en Desktop y borrar el almacenamiento del navegador. Revisa y elimina el historial local mediante las funciones correspondientes. Las credenciales y el contenido en caché son categorías distintas: eliminar una credencial no significa que se hayan borrado todos los archivos o registros del navegador. Desvincular un teléfono no lo quita de Specrails Cloud, ni al revés: si usas las dos cosas, haz las dos.",
+        "Puedes desvincular Companion, revocar dispositivos en Desktop y borrar el almacenamiento del navegador. Revisa y elimina el historial local mediante las funciones correspondientes. Las credenciales y el contenido en caché son categorías distintas: eliminar una credencial no significa que se hayan borrado todos los archivos o registros del navegador. Desvincular un móvil no lo quita de Specrails Cloud, ni al revés: si usas las dos cosas, haz las dos.",
       ],
     ],
     cloud: {
       title: "Specrails Cloud",
       intro:
-        "Specrails Cloud es opcional. Mantiene iguales en todos tus ordenadores los proyectos que elijas y te los enseña en el teléfono. No se le envía nada hasta que entras con tu cuenta, y un proyecto solo va allí cuando lo pones en un perfil.",
+        "Specrails Cloud es opcional. Mantiene iguales en todos tus ordenadores los proyectos que elijas y te los enseña en el móvil. No se le envía nada hasta que entres con tu cuenta, y un proyecto solo va allí cuando lo pones en un perfil.",
       parts: [
         [
           "Qué se envía y se guarda",
           [
             [
               "Tu nombre de usuario y tu número de cuenta de GitHub, solo para saber quién eres. Specrails no pide ningún permiso a GitHub y descarta su token al momento.",
-              "El nombre, el sistema y el tipo de tus ordenadores y teléfonos, sus claves públicas, cuándo entraron y cuándo se vieron por última vez. Un ordenador empieza con el nombre que tiene en su sistema; puedes cambiarlo en la app.",
-              "Tus Specs, tus misiones con todo lo que se ha dicho en ellas, tus ajustes y lo que gasta cada ordenador por día. Todo se cifra antes de salir de tu ordenador, con claves que el servidor no tiene.",
-              "Esas claves, cada copia cerrada para que solo pueda abrirla uno de tus ordenadores o teléfonos, o tu código de recuperación. El código de recuperación nunca se envía.",
-              "Lo que tus ordenadores y teléfonos se piden entre sí, cifrado para el que lo recibe.",
-              "Si activas los avisos en un teléfono, lo que tus ordenadores necesitan para enviarlos: para cada ordenador, adónde y cómo; y permisos para los próximos 41 días, cada uno válido alrededor de un día. Todo está cifrado, y el servidor no puede abrir nada de ello.",
+              "El nombre, el sistema y el tipo de tus ordenadores y móviles, sus claves públicas, cuándo entraron y cuándo se vieron por última vez. Un ordenador empieza con el nombre que tiene en su sistema; puedes cambiarlo en la app.",
+              "El nombre de cada proyecto y las direcciones de sus repositorios; tus Specs y cómo va su construcción; tus misiones, con todo lo que se ha dicho en ellas; tus ajustes, y lo que gasta cada ordenador por día. Pueden citar tu código. Todo se cifra antes de salir de tu ordenador, con claves que el servidor no tiene.",
+              "Esas claves, cada copia cerrada para que solo pueda abrirla uno de tus ordenadores o móviles, o tu código de recuperación. El código de recuperación nunca se envía.",
+              "Lo que tus ordenadores y móviles se piden entre sí, cifrado para el que lo recibe.",
+              "Si activas los avisos en un móvil, lo que tus ordenadores necesitan para enviarlos: para cada ordenador, adónde y cómo; y permisos para los próximos 41 días, cada uno válido durante un día, más o menos. Todo está cifrado, y el servidor no puede abrir nada de ello.",
             ],
-            "Tus repositorios, los archivos adjuntos a una misión y los valores de las variables de entorno no se envían.",
-            "El teléfono guarda su copia cifrada en el navegador. Al cerrar sesión se borra.",
+            "Tus repositorios, los archivos adjuntos a una misión o a una Spec y los valores de las variables de entorno no se envían. Los nombres de los archivos de una misión y de las variables sí, y también lo que escribas en un mensaje, en una Spec o en unas instrucciones: no pongas en ellos contraseñas ni claves.",
+            "El móvil guarda su copia cifrada en el navegador. Al cerrar sesión se borra.",
           ],
         ],
         [
@@ -211,42 +213,43 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
             "El servidor no puede leer los nombres de tus proyectos ni nada de lo que hay escrito en ellos. Sí ve:",
             [
               "Cuántos perfiles tienes, cuántas piezas hay en cada uno, su tamaño, cuándo cambian y qué ordenador las cambió.",
+              "Si hay un código de recuperación, y qué ordenador lo creó.",
               "Qué ordenador está trabajando en algo, pero no en qué.",
-              "Cuándo uno de tus ordenadores o teléfonos le pide algo a otro: cuáles son, a qué hora, su tamaño, si es urgente y si tuvo respuesta.",
-              "Qué teléfonos tienen los avisos activados, de qué ordenadores, cuándo renueva un teléfono sus permisos y para qué días.",
+              "Cuándo uno de tus ordenadores o móviles le pide algo a otro: cuáles son, a qué hora, su tamaño, si es urgente y si tuvo respuesta.",
+              "Qué móviles tienen los avisos activados, de qué ordenadores, cuándo renueva un móvil sus permisos y para qué días.",
             ],
-            "No ve los avisos, y nadie le dice cuándo sale uno: no pasan por él. Puede suponer cuándo sale el primero de un día, porque el ordenador que lo ha enviado cambia entonces una de sus piezas cifradas.",
+            "No ve los avisos, y nadie le dice cuándo sale uno: no pasan por él. Puede deducir cuándo salen algunos, como el primero del día, porque el ordenador que los envía cambia entonces una de sus piezas cifradas.",
           ],
         ],
         [
-          "Avisos en el teléfono",
+          "Avisos en el móvil",
           [
-            "Están desactivados hasta que los activas en Companion, en el teléfono. Entonces tus ordenadores le avisan, también con la app cerrada, cuando un agente te necesita, cuando uno contesta a lo que le escribiste desde el teléfono, y cuando una Spec se para o está lista.",
-            "Cada aviso va directamente desde tu ordenador, cifrado para ese teléfono, a la empresa que entrega los avisos de su navegador: Apple, Google o Mozilla. Esa empresa ve que viene de Specrails, la dirección de internet de tu ordenador, cuándo se envía, a qué teléfono y cuáles son de la misma cosa, pero no lo que dicen. Puede guardar uno hasta 12 horas mientras el teléfono está apagado.",
-            "El teléfono los muestra también con la pantalla bloqueada, así que no nombran nada, salvo que elijas que lleven nombres.",
+            "Están desactivados hasta que los actives en Companion, en el móvil. Entonces tus ordenadores le avisan, también con la app cerrada, cuando un agente te necesita, cuando uno contesta a lo que le escribiste desde el móvil, y cuando una Spec se para o está lista una que se ha construido sola.",
+            "Cada aviso va directamente desde tu ordenador, cifrado para ese móvil, a la empresa que entrega los avisos de su navegador: Apple, Google o Mozilla. Esa empresa ve que viene de Specrails, la dirección de internet de tu ordenador, cuándo se envía, a qué móvil y cuáles tratan de lo mismo, pero no lo que dicen. Puede guardar uno hasta 12 horas mientras el móvil está apagado.",
+            "El móvil los muestra también con la pantalla bloqueada, así que no nombran nada, salvo que elijas que lleven nombres.",
           ],
         ],
         [
           "Para qué se usa",
           [
-            "Se usa para que tus ordenadores vayan a la par, para llevar lo que se piden entre sí, para enseñarte tus proyectos en el teléfono y, si activas los avisos, para que tus ordenadores puedan enviarlos. No se vende ni se usa para publicidad. En el servicio no hay analítica.",
+            "Se usa para que tus ordenadores vayan a la par, para llevar lo que se piden entre sí, para enseñarte tus proyectos en el móvil y, si activas los avisos, para que tus ordenadores puedan enviarlos. No se vende ni se usa para publicidad. En el servicio no hay analítica.",
           ],
         ],
         [
           "Dónde está",
           [
             "El servicio funciona en un servidor alojado en Hostinger. Entras con GitHub y, mientras lo haces, el servicio deja una cookie en tu navegador, durante diez minutos como mucho.",
-            "Para frenar abusos, el servicio cuenta durante unos minutos cuántas veces se entra, o se le pide algo, desde la misma dirección. La dirección solo está en memoria y desaparece, como muy tarde, cuando el servidor se reinicia: Specrails no la anota. Hostinger lleva sus propios registros de acceso.",
+            "Para frenar abusos, el servicio cuenta durante unos minutos cuántas veces se entra, o se le pide algo, desde la misma dirección de internet. Esa dirección solo está en memoria y desaparece, como muy tarde, cuando el servidor se reinicia: Specrails no la anota. Hostinger lleva sus propios registros de acceso.",
           ],
         ],
         [
           "Durante cuánto tiempo",
           [
             [
-              "Tu cuenta y lo que hay en ella: mientras tengas la cuenta. Una cuenta vacía puede borrarse para dejar sitio cuando nadie la ha usado en treinta días, o desde una hora después de crearse si ningún ordenador ni teléfono tiene la sesión iniciada en ella.",
-              "Lo que tus ordenadores y teléfonos se piden entre sí: ocho días. Lo más antiguo se va borrando poco a poco, cada vez que uno de ellos pide algo.",
-              "Lo que tus ordenadores necesitan para enviar avisos a un teléfono: hasta que los desactivas en él, o ese teléfono cierra sesión o lo quitas. Lo que es para un ordenador se va también cuando quitas ese ordenador.",
-              "Un ordenador o teléfono que has quitado: su nombre, su sistema, su clave pública y sus fechas siguen en la cuenta, para que lo que estaba haciendo conserve un nombre. Se van con la cuenta.",
+              "Tu cuenta y lo que hay en ella: mientras tengas la cuenta. Una cuenta vacía puede borrarse para dejar sitio cuando nadie la ha usado en treinta días, o desde una hora después de crearse si ningún ordenador ni móvil tiene la sesión iniciada en ella.",
+              "Lo que tus ordenadores y móviles se piden entre sí: ocho días. Lo más antiguo se va borrando poco a poco, cada vez que uno de ellos pide algo.",
+              "Lo que tus ordenadores necesitan para enviar avisos a un móvil: hasta que los desactives en él, o ese móvil cierre sesión, o lo quites. Lo que es para un ordenador se va también cuando quitas ese ordenador.",
+              "Un ordenador o móvil que has quitado: su nombre, su sistema, su clave pública y sus fechas siguen en la cuenta, para que lo que estaba haciendo siga mostrando su nombre. Se van con la cuenta.",
               "Las copias diarias de la base de datos: unas cinco semanas. Lo que borras tarda ese tiempo en salir de ellas.",
               "Hostinger también hace sus propias copias.",
               "Después de borrar la cuenta: el número aleatorio que tenía aquí y la fecha, para volver a borrarla si el servicio vuelve alguna vez a una copia. Esa línea no se borra, pero no lleva a nadie cuando ya no quedan copias. Si tu cuenta de GitHub se invitó o se bloqueó a mano, su número también sigue en los ajustes del servicio hasta que eso cambie.",
@@ -257,11 +260,11 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
           "Qué puedes hacer",
           [
             [
-              "Ver en la app todo lo que hay en tus perfiles, y qué ordenadores y teléfonos pueden leerlo.",
-              "Quitar un ordenador o un teléfono, o borrar un perfil, en Ajustes ▸ Perfiles de Desktop.",
-              "Activar o desactivar los avisos de un teléfono, y elegir qué ordenadores los envían y si llevan nombres, en Ajustes ▸ Nube ▸ Avisos de Companion. En cada ordenador también puedes parar los que él envía a un teléfono, en Ajustes ▸ Perfiles de Desktop.",
+              "Ver en la app todo lo que hay en tus perfiles, y qué ordenadores y móviles pueden leerlo.",
+              "Quitar un ordenador o un móvil, o borrar un perfil, en Ajustes ▸ Perfiles de Desktop.",
+              "Activar o desactivar los avisos de un móvil, y elegir qué ordenadores los envían y si llevan nombres, en Ajustes ▸ Nube ▸ Avisos de Companion. En cada ordenador también puedes parar los que envía a un móvil, en Ajustes ▸ Perfiles de Desktop.",
               "Borrar la cuenta entera, también en Ajustes ▸ Perfiles de Desktop. Todo lo que guarda el servicio se borra para siempre, salvo lo que se explica arriba. Lo que hay en tus ordenadores se queda.",
-              "Quitar Specrails de las aplicaciones autorizadas en los ajustes de GitHub. Eso solo no borra tu cuenta de Specrails Cloud.",
+              "Quitar Specrails de las aplicaciones autorizadas en los ajustes de GitHub. Eso, por sí solo, no borra tu cuenta de Specrails Cloud.",
             ],
             "Si ya no tienes ningún ordenador que pueda entrar, ni el código de recuperación, escribe al proyecto.",
           ],
@@ -269,21 +272,22 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
         [
           "Qué no protege el cifrado",
           [
-            "Quien tenga un ordenador o un teléfono tuyo desbloqueado puede leer lo que tú lees en él, y pedir a tus ordenadores lo que le dejes pedir. Uno que quites conserva lo que ya había recibido. Los avisos de un teléfono puede verlos quien lo tenga en la mano, sin desbloquearlo.",
-            "Un ordenador que quitas deja de enviar avisos. Si alguien lo manipulara, podría seguir hasta que abras Companion en ese teléfono: un día como mucho, o unos 41 días con la ayuda de quien lleva el servidor, y más si el servidor también le ocultara al teléfono que lo has quitado. Desactivar ese ordenador en Companion, en sus avisos, lo corta en cualquier caso. Lo que ya hubiera enviado puede salir más tarde, si el teléfono estaba apagado.",
-            "En el teléfono confías también en la página que sirve la app, companion.specrails.dev. Quien consiguiera cambiar esa página podría leer lo que lee tu teléfono, y pedir lo que él puede pedir.",
+            "Quien tenga un ordenador o un móvil tuyo desbloqueado puede leer lo que tú lees en él, y pedir a tus ordenadores lo que le dejes pedir. Uno que quites conserva lo que ya había recibido. Los avisos de un móvil puede verlos quien lo tenga en la mano, sin desbloquearlo.",
+            "Un ordenador que quitas deja de enviar avisos. Si alguien lo manipulara, podría seguir hasta que abras Companion en ese móvil: un día como mucho, o unos 41 días con la ayuda de quien lleva el servidor, y más si el servidor también le ocultara al móvil que lo has quitado. Desactivar en Companion los avisos de ese ordenador lo corta en cualquier caso. Lo que ya hubiera enviado puede salir más tarde, si el móvil estaba apagado.",
+            "Las claves de tus perfiles están en un archivo de la carpeta .specrails de cada ordenador, y ese archivo no está cifrado. También está en él el código de recuperación hasta que digas que lo has guardado. Quien tenga una copia de esa carpeta, como una copia de seguridad, puede leer tus perfiles hasta que quites ese ordenador.",
+            "En el móvil confías también en la página que sirve la app, companion.specrails.dev. Quien consiguiera cambiar esa página podría leer lo que lee tu móvil, y pedir lo que él puede pedir.",
           ],
         ],
         [
           "Si pierdes tus ordenadores",
           [
-            "Si pierdes todos los ordenadores y el código de recuperación, nadie puede abrir en uno nuevo lo que guarda el servicio, tampoco Specrails. Crea el código en Ajustes ▸ Perfiles y guárdalo donde guardas tus contraseñas.",
+            "Si pierdes todos los ordenadores y el código de recuperación, nadie puede abrir en uno nuevo lo que guarda el servicio, ni siquiera Specrails. Crea el código en Ajustes ▸ Perfiles y guárdalo donde guardas tus contraseñas.",
           ],
         ],
       ],
     },
     contact:
-      "Para consultar estos flujos de datos, pedir una corrección o si ya no puedes entrar en tu cuenta, contacta con el proyecto en GitHub.",
+      "Si tienes preguntas sobre estos flujos de datos, quieres pedir una corrección o ya no puedes entrar en tu cuenta, contacta con el proyecto en",
     contactIsPublic:
       "Cualquiera puede leer lo que escribas allí: no pongas nada privado.",
   },
