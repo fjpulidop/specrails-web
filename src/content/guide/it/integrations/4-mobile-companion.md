@@ -4,6 +4,8 @@
 
 Specrails Companion è l’app per telefono e tablet del tuo Specrails Desktop. Da lì segui e indirizzi le missioni, definisci e salvi Spec, le costruisci dal vivo o le lanci su un rail, rispondi a ciò che ha bisogno di te e tieni d’occhio la spesa. È un telecomando per il tuo Desktop: il lavoro continua a girare sul tuo computer.
 
+Questa pagina spiega come associarla a un computer. Puoi anche [accedere tramite il cloud](../cloud/4-phone-and-notices.md): non c’è nulla da associare, l’app legge i tuoi progetti anche con tutti i computer spenti, e ti avvisa di ciò che ha bisogno di te anche quando è chiusa.
+
 ## Prima di iniziare
 
 - **Usa l’ultimo Specrails Desktop.** L’app richiede un Desktop recente. Con uno più vecchio mostra **Aggiorna Specrails Desktop**: aggiorna Desktop (**Impostazioni ▸ Aggiornamenti**), poi ricontrolla.
@@ -85,11 +87,13 @@ In **Impostazioni ▸ Mobile** su Desktop puoi limitare un dispositivo associato
 
 ## Fuori dal tuo Wi-Fi
 
-Il telefono parla direttamente con il tuo computer, tramite una connessione cifrata. Le tue missioni, Spec e codice non passano mai da un nostro server.
+Un telefono abbinato parla direttamente con il tuo computer, tramite una connessione cifrata. Così le tue missioni, Spec e codice non passano mai da un nostro server.
 
-Solo la riconnessione ne usa uno: quando l’app si riapre, il telefono e Desktop si trovano tramite una piccola casella su specrails.dev. Trasporta i dettagli della connessione (indirizzi di rete e identificatori dei dispositivi), che scadono dopo 60 secondi, e nulla sui tuoi progetti.
+Solo l’associazione con un codice e la riconnessione ne usano uno: il telefono e Desktop si trovano tramite una piccola casella su specrails.dev. Trasporta i dettagli della connessione (indirizzi di rete e identificatori dei dispositivi), che scadono dopo 60 secondi, e nulla sui tuoi progetti.
 
 Sullo stesso Wi-Fi funziona e basta. Fuori casa, metti i due dispositivi sulla stessa rete privata, per esempio con **Tailscale**: installalo sul computer e sul telefono e accedi allo stesso account.
+
+Senza una rete privata, il telefono può comunque leggere i tuoi progetti e chiedere cose ai tuoi computer [tramite il cloud](../cloud/4-phone-and-notices.md).
 
 ## Risoluzione dei problemi
 
@@ -100,6 +104,7 @@ Sullo stesso Wi-Fi funziona e basta. Fuori casa, metti i due dispositivi sulla s
 
 ## Da sapere
 
-- **Solo notifiche locali.** Mentre l’app è aperta, il telefono ti avvisa, in qualsiasi progetto, quando un rail consegna, si ferma (con la regola che l’ha fermato) o chiede di emendare un criterio, e quando qualcosa ha bisogno di te. Mentre è chiusa non riceve nulla.
-- **Tieni Desktop in esecuzione.** L’app parla con un Desktop in esecuzione. Se il tuo computer va in sospensione o Desktop si chiude, gli aggiornamenti in diretta si fermano finché non torna. [Mantieni il computer attivo](../insights/4-background-processes.md) lo evita.
+- **Notifiche mentre l’app è aperta.** Il telefono ti avvisa, in qualsiasi progetto, quando un rail consegna, si ferma (con la regola che l’ha fermato) o chiede di emendare un criterio, e quando qualcosa ha bisogno di te. Una volta chiusa l’app, la sola associazione non ne porta nessuna.
+- **Le notifiche con l’app chiusa** arrivano [tramite il cloud](../cloud/4-phone-and-notices.md#notices), se accedi sul telefono e le attivi.
+- **Tieni Desktop in esecuzione.** Un telefono associato parla con un Desktop in esecuzione. Se il tuo computer va in sospensione o Desktop si chiude, gli aggiornamenti in diretta si fermano finché non torna. [Mantieni il computer attivo](../insights/4-background-processes.md) lo evita.
 - **Sul telefono non gira nulla.** I repository, le sessioni dei provider e il lavoro degli agenti restano sul tuo computer.

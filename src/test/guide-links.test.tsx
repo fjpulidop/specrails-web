@@ -15,8 +15,6 @@ import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
  */
 vi.mock("@/lib/docs-registry", async (original) => ({ ...(await original<typeof import("@/lib/docs-registry")>()), getDocBySlug: vi.fn() }));
 const guide = await vi.importActual<typeof import("@/lib/docs-registry")>("@/lib/docs-registry");
-/** The articles about Cloud come all at once, with the guide of the Desktop that has it. */
-const cloudIsThere = guide.DOCS.some(({ category }) => category === "cloud");
 
 beforeEach(() => void vi.mocked(getDocBySlug).mockReturnValue(guide.DOCS[0]));
 afterEach(async () => void (await act(async () => cleanup())));
@@ -39,7 +37,6 @@ describe("the links to the guide", () => {
     expect(links.size).toBeGreaterThanOrEqual(atLeast);
     for (const link of links) {
       const [slug, heading] = link.split("#");
-      if (slug.startsWith("cloud-") && !cloudIsThere) continue;
       for (const language of LANGUAGE_IDS) {
         const article = guide.getDocBySlug(slug, language);
         expect(article, `${link} in ${language}`).toBeDefined();

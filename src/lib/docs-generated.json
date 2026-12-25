@@ -807,6 +807,7 @@
             "Accept the criteria",
             "Settle the open questions",
             "Check with a fresh reader",
+            "Let Auto Check do it",
             "Save it",
             "A plan of several Specs",
             "Specs without a conversation"
@@ -820,6 +821,7 @@
             "Acepta los criterios",
             "Resuelve las preguntas abiertas",
             "Compruébalo con un lector nuevo",
+            "Deja que lo haga Auto Check",
             "Guárdalo",
             "Un plan de varias Specs",
             "Specs sin conversación"
@@ -833,6 +835,7 @@
             "Accepter les critères",
             "Régler les questions ouvertes",
             "Vérifier avec un lecteur neuf",
+            "Laisser faire Auto Check",
             "L'enregistrer",
             "Un plan de plusieurs Specs",
             "Des Specs sans conversation"
@@ -846,6 +849,7 @@
             "Die Kriterien annehmen",
             "Die offenen Fragen klären",
             "Mit einem neuen Leser prüfen",
+            "Auto Check machen lassen",
             "Ihn speichern",
             "Ein Plan aus mehreren Specs",
             "Specs ohne Gespräch"
@@ -859,6 +863,7 @@
             "Aceitar os critérios",
             "Resolver as perguntas em aberto",
             "Verificar com um leitor novo",
+            "Deixar o Auto Check tratar disso",
             "Guardá-lo",
             "Um plano de várias Specs",
             "Specs sem conversa"
@@ -872,6 +877,7 @@
             "Accettare i criteri",
             "Risolvere le domande aperte",
             "Controllare con un lettore nuovo",
+            "Lascia fare ad Auto Check",
             "Salvarlo",
             "Un piano di più Spec",
             "Spec senza conversazione"
@@ -885,6 +891,7 @@
             "接受标准",
             "解决待解决的问题",
             "让新读者检查",
+            "交给自动检查",
             "保存",
             "由多份 Spec 组成的计划",
             "没有对话的 Spec"
@@ -898,6 +905,7 @@
             "基準を受け入れる",
             "未解決の問いを片付ける",
             "初見の読み手に確認してもらう",
+            "自動チェックに任せる",
             "保存する",
             "複数のSpecからなるプラン",
             "会話のないSpec"
@@ -1342,6 +1350,7 @@
             "What it holds",
             "The Spec panel",
             "What you can do with it",
+            "Its history",
             "Where it is kept"
           ]
         },
@@ -1352,6 +1361,7 @@
             "Qué contiene",
             "El panel de la Spec",
             "Qué puedes hacer con ella",
+            "Su historial",
             "Dónde se guarda"
           ]
         },
@@ -1362,6 +1372,7 @@
             "Ce qu'elle contient",
             "Le panneau de la Spec",
             "Ce que vous pouvez en faire",
+            "Son historique",
             "Où elle est conservée"
           ]
         },
@@ -1372,6 +1383,7 @@
             "Was sie enthält",
             "Das Spec-Panel",
             "Was du damit tun kannst",
+            "Ihr Verlauf",
             "Wo sie aufbewahrt wird"
           ]
         },
@@ -1382,6 +1394,7 @@
             "O que contém",
             "O painel da Spec",
             "O que pode fazer com ela",
+            "O seu histórico",
             "Onde fica guardada"
           ]
         },
@@ -1392,6 +1405,7 @@
             "Cosa contiene",
             "Il pannello della Spec",
             "Cosa puoi farci",
+            "La sua cronologia",
             "Dove viene conservata"
           ]
         },
@@ -1402,6 +1416,7 @@
             "它包含什么",
             "Spec 面板",
             "你可以用它做什么",
+            "它的历史记录",
             "它保存在哪里"
           ]
         },
@@ -1412,6 +1427,7 @@
             "含まれるもの",
             "Specパネル",
             "できること",
+            "履歴",
             "保存場所"
           ]
         }
@@ -1957,6 +1973,526 @@
             "動いたまま残るプロセス",
             "表示される内容",
             "適用される範囲"
+          ]
+        }
+      }
+    },
+    {
+      "key": "cloud/1-profiles.md",
+      "slug": "cloud-profiles",
+      "sourceSlug": "profiles",
+      "category": "cloud",
+      "translations": {
+        "en": {
+          "title": "Cloud profiles",
+          "description": "A cloud profile keeps the projects you choose in step between your computers, and lets you follow them from your phone. It is optional: without one, Specrails needs no account and your projects stay on this computer.",
+          "headings": [
+            "Choose which projects you see",
+            "What goes to the cloud and what does not",
+            "Begin",
+            "Keep a recovery code",
+            "Add another computer",
+            "Good to know"
+          ]
+        },
+        "es": {
+          "title": "Perfiles en la nube",
+          "description": "Un perfil en la nube mantiene al día en todos tus ordenadores los proyectos que elijas, y te deja seguirlos desde el teléfono. Es opcional: sin él, Specrails no necesita ninguna cuenta y tus proyectos se quedan en este ordenador.",
+          "headings": [
+            "Elige qué proyectos ves",
+            "Qué va a la nube y qué no",
+            "Empieza",
+            "Guarda un código de recuperación",
+            "Añade otro ordenador",
+            "Bueno saberlo"
+          ]
+        },
+        "fr": {
+          "title": "Profils dans le cloud",
+          "description": "Un profil dans le cloud garde à jour, sur tous vos ordinateurs, les projets que vous choisissez, et vous permet de les suivre depuis votre téléphone. Il est facultatif : sans lui, Specrails ne demande aucun compte et vos projets restent sur cet ordinateur.",
+          "headings": [
+            "Choisir les projets que vous voyez",
+            "Ce qui va dans le cloud et ce qui n'y va pas",
+            "Commencer",
+            "Garder un code de récupération",
+            "Ajouter un autre ordinateur",
+            "À garder à l'esprit"
+          ]
+        },
+        "de": {
+          "title": "Cloud-Profile",
+          "description": "Ein Cloud-Profil hält die Projekte, die du auswählst, auf allen deinen Computern auf demselben Stand, und du kannst sie vom Telefon aus verfolgen. Es ist freiwillig: Ohne eines braucht Specrails kein Konto, und deine Projekte bleiben auf diesem Computer.",
+          "headings": [
+            "Wählen, welche Projekte du siehst",
+            "Was in die Cloud geht und was nicht",
+            "Anfangen",
+            "Einen Wiederherstellungscode aufbewahren",
+            "Einen weiteren Computer hinzufügen",
+            "Gut zu wissen"
+          ]
+        },
+        "pt": {
+          "title": "Perfis na nuvem",
+          "description": "Um perfil na nuvem mantém em dia, em todos os seus computadores, os projetos que escolher, e permite-lhe acompanhá-los a partir do telefone. É opcional: sem ele, o Specrails não precisa de nenhuma conta e os seus projetos ficam neste computador.",
+          "headings": [
+            "Escolher que projetos vê",
+            "O que vai para a nuvem e o que não vai",
+            "Começar",
+            "Guardar um código de recuperação",
+            "Adicionar outro computador",
+            "Bom saber"
+          ]
+        },
+        "it": {
+          "title": "Profili nel cloud",
+          "description": "Un profilo nel cloud tiene aggiornati su tutti i tuoi computer i progetti che scegli, e ti permette di seguirli dal telefono. È facoltativo: senza, Specrails non richiede nessun account e i tuoi progetti restano su questo computer.",
+          "headings": [
+            "Scegliere quali progetti vedere",
+            "Cosa va nel cloud e cosa no",
+            "Iniziare",
+            "Conservare un codice di recupero",
+            "Aggiungere un altro computer",
+            "Da sapere"
+          ]
+        },
+        "zh": {
+          "title": "云端配置档",
+          "description": "云端配置档让你选定的项目在你的各台电脑之间保持同步，也让你可以用手机跟进它们。它是可选的：不用它，Specrails 就不需要账户，你的项目也只留在这台电脑上。",
+          "headings": [
+            "选择要看哪些项目",
+            "哪些内容会进入云端，哪些不会",
+            "开始使用",
+            "保存恢复码",
+            "添加另一台电脑",
+            "小贴士"
+          ]
+        },
+        "ja": {
+          "title": "クラウドのプロファイル",
+          "description": "クラウドのプロファイルは、選んだプロジェクトを自分のコンピューターの間で最新の状態にそろえ、スマートフォンからも追いかけられるようにします。使うかどうかは自由です。使わなければ、Specrails にアカウントは必要なく、プロジェクトはこのコンピューターに残ります。",
+          "headings": [
+            "表示するプロジェクトを選ぶ",
+            "クラウドに入るもの、入らないもの",
+            "始める",
+            "回復コードを保管する",
+            "別のコンピューターを追加する",
+            "知っておくと便利なこと"
+          ]
+        }
+      }
+    },
+    {
+      "key": "cloud/2-several-computers.md",
+      "slug": "cloud-several-computers",
+      "sourceSlug": "several-computers",
+      "category": "cloud",
+      "translations": {
+        "en": {
+          "title": "Work from several computers",
+          "description": "The computers you let in have the same projects in a profile. What you do on one shows on the others within seconds, while they have Specrails open, and what you began on one can go on in another.",
+          "headings": [
+            "Open the projects on this computer",
+            "See what the others are doing",
+            "Continue here",
+            "Decide between two changes",
+            "Without a connection",
+            "What they spend",
+            "Good to know"
+          ]
+        },
+        "es": {
+          "title": "Trabaja desde varios ordenadores",
+          "description": "Los ordenadores que dejas entrar tienen los mismos proyectos en un perfil. Lo que haces en uno se ve en los demás en segundos, mientras tengan Specrails abierto, y lo que empezaste en uno puede seguir en otro.",
+          "headings": [
+            "Abre los proyectos en este ordenador",
+            "Mira qué hacen los demás",
+            "Sigue aquí",
+            "Decide entre dos cambios",
+            "Sin conexión",
+            "Lo que gastan",
+            "Bueno saberlo"
+          ]
+        },
+        "fr": {
+          "title": "Travailler depuis plusieurs ordinateurs",
+          "description": "Les ordinateurs que vous laissez entrer ont les mêmes projets dans un profil. Ce que vous faites sur l'un se voit sur les autres en quelques secondes, tant que Specrails y est ouvert, et ce que vous avez commencé sur l'un peut continuer sur un autre.",
+          "headings": [
+            "Ouvrir les projets sur cet ordinateur",
+            "Voir ce que font les autres",
+            "Continuer ici",
+            "Trancher entre deux modifications",
+            "Sans connexion",
+            "Ce qu'ils dépensent",
+            "À garder à l'esprit"
+          ]
+        },
+        "de": {
+          "title": "Von mehreren Computern aus arbeiten",
+          "description": "Die Computer, die du hereinlässt, haben in einem Profil dieselben Projekte. Was du auf einem machst, erscheint auf den anderen nach Sekunden, solange Specrails dort offen ist, und was du auf einem begonnen hast, kann auf einem anderen weitergehen.",
+          "headings": [
+            "Die Projekte auf diesem Computer öffnen",
+            "Sehen, was die anderen tun",
+            "Hier weitermachen",
+            "Zwischen zwei Änderungen entscheiden",
+            "Ohne Verbindung",
+            "Was sie ausgeben",
+            "Gut zu wissen"
+          ]
+        },
+        "pt": {
+          "title": "Trabalhar a partir de vários computadores",
+          "description": "Os computadores que deixar entrar têm os mesmos projetos num perfil. O que faz num vê-se nos outros em segundos, enquanto tiverem o Specrails aberto, e o que começou num pode continuar noutro.",
+          "headings": [
+            "Abrir os projetos neste computador",
+            "Ver o que os outros estão a fazer",
+            "Continuar aqui",
+            "Decidir entre duas alterações",
+            "Sem ligação",
+            "O que gastam",
+            "Bom saber"
+          ]
+        },
+        "it": {
+          "title": "Lavorare da più computer",
+          "description": "I computer che fai entrare hanno gli stessi progetti in un profilo. Ciò che fai su uno si vede sugli altri in pochi secondi, finché hanno Specrails aperto, e ciò che hai iniziato su uno può proseguire su un altro.",
+          "headings": [
+            "Aprire i progetti su questo computer",
+            "Vedere cosa fanno gli altri",
+            "Continuare qui",
+            "Decidere tra due modifiche",
+            "Senza connessione",
+            "Quanto spendono",
+            "Da sapere"
+          ]
+        },
+        "zh": {
+          "title": "在多台电脑上工作",
+          "description": "你允许进入的电脑，在同一个配置档中有相同的项目。你在一台上做的事，几秒内就会显示在其他打开了 Specrails 的电脑上；在一台上开始的工作，也可以在另一台上继续。",
+          "headings": [
+            "在这台电脑上打开项目",
+            "查看其他电脑在做什么",
+            "在这里继续",
+            "在两处更改之间做决定",
+            "没有连接时",
+            "它们的支出",
+            "小贴士"
+          ]
+        },
+        "ja": {
+          "title": "複数のコンピューターで作業する",
+          "description": "許可したコンピューターでは、プロファイルに同じプロジェクトが並びます。1 台で行ったことは、Specrails を開いているほかのコンピューターに数秒で表示され、1 台で始めたことを別のコンピューターで続けられます。",
+          "headings": [
+            "このコンピューターでプロジェクトを開く",
+            "ほかのコンピューターの様子を見る",
+            "ここで続ける",
+            "2 つの変更のどちらかを選ぶ",
+            "接続がないとき",
+            "それぞれの支出",
+            "知っておくと便利なこと"
+          ]
+        }
+      }
+    },
+    {
+      "key": "cloud/3-ask-another-computer.md",
+      "slug": "cloud-ask-another-computer",
+      "sourceSlug": "ask-another-computer",
+      "category": "cloud",
+      "translations": {
+        "en": {
+          "title": "Ask another computer to build",
+          "description": "You can be at one computer and have another one of yours do the work: you ask from the laptop, and the one at home builds. It works with its own agents, and what it spends counts there.",
+          "headings": [
+            "Turn it on there",
+            "Choose where to build",
+            "What you can ask",
+            "What you cannot ask",
+            "When that computer does not answer",
+            "Good to know"
+          ]
+        },
+        "es": {
+          "title": "Pide a otro ordenador que construya",
+          "description": "Puedes estar en un ordenador y que el trabajo lo haga otro de los tuyos: lo pides desde el portátil y construye el de casa. Trabaja con sus propios agentes, y lo que gasta cuenta allí.",
+          "headings": [
+            "Actívalo allí",
+            "Elige dónde construir",
+            "Qué puedes pedir",
+            "Qué no puedes pedir",
+            "Cuando ese ordenador no contesta",
+            "Bueno saberlo"
+          ]
+        },
+        "fr": {
+          "title": "Demander à un autre ordinateur de construire",
+          "description": "Vous pouvez être devant un ordinateur et laisser un autre des vôtres faire le travail : vous demandez depuis le portable, et celui de la maison construit. Il travaille avec ses propres agents, et ce qu'il dépense compte là-bas.",
+          "headings": [
+            "L'activer là-bas",
+            "Choisir où construire",
+            "Ce que vous pouvez demander",
+            "Ce que vous ne pouvez pas demander",
+            "Quand l'autre ordinateur ne répond pas",
+            "À garder à l'esprit"
+          ]
+        },
+        "de": {
+          "title": "Einen anderen Computer bauen lassen",
+          "description": "Du kannst an einem Computer sitzen und die Arbeit einen anderen von deinen machen lassen: Du gibst den Auftrag am Laptop, und der Computer zu Hause baut. Er arbeitet mit seinen eigenen Agenten, und was er ausgibt, zählt dort.",
+          "headings": [
+            "Es dort einschalten",
+            "Wählen, wo gebaut wird",
+            "Welche Aufträge du geben kannst",
+            "Welche Aufträge nicht gehen",
+            "Wenn jener Computer nicht antwortet",
+            "Gut zu wissen"
+          ]
+        },
+        "pt": {
+          "title": "Pedir a outro computador que construa",
+          "description": "Pode estar num computador e deixar o trabalho a outro dos seus: pede no portátil, e o de casa constrói. Trabalha com os seus próprios agentes, e o que gasta conta lá.",
+          "headings": [
+            "Ativá-lo lá",
+            "Escolher onde construir",
+            "O que pode pedir",
+            "O que não pode pedir",
+            "Quando esse computador não responde",
+            "Bom saber"
+          ]
+        },
+        "it": {
+          "title": "Chiedere a un altro computer di costruire",
+          "description": "Puoi stare a un computer e far fare il lavoro a un altro dei tuoi: lo chiedi dal portatile, e quello di casa costruisce. Lavora con i suoi agenti, e ciò che spende conta lì.",
+          "headings": [
+            "Attivarlo lì",
+            "Scegliere dove costruire",
+            "Cosa puoi chiedere",
+            "Cosa non puoi chiedere",
+            "Quando quel computer non risponde",
+            "Da sapere"
+          ]
+        },
+        "zh": {
+          "title": "让另一台电脑来构建",
+          "description": "你可以坐在一台电脑前，让你的另一台电脑来干活：你在笔记本上提出请求，家里的那台来构建。它用自己的代理工作，花费计入那台电脑。",
+          "headings": [
+            "在那台电脑上开启",
+            "选择在哪里构建",
+            "你可以请求什么",
+            "你不能请求什么",
+            "当那台电脑没有响应时",
+            "小贴士"
+          ]
+        },
+        "ja": {
+          "title": "別のコンピューターに実装を頼む",
+          "description": "1 台のコンピューターの前にいながら、別のコンピューターに作業を任せられます。ノートパソコンから頼むと、自宅のコンピューターが実装します。作業するのはそのコンピューターのエージェントで、支出もそこに数えられます。",
+          "headings": [
+            "そのコンピューターでオンにする",
+            "どこで実装するかを選ぶ",
+            "頼めること",
+            "頼めないこと",
+            "そのコンピューターが応答しないとき",
+            "知っておくと便利なこと"
+          ]
+        }
+      }
+    },
+    {
+      "key": "cloud/4-phone-and-notices.md",
+      "slug": "cloud-phone-and-notices",
+      "sourceSlug": "phone-and-notices",
+      "category": "cloud",
+      "translations": {
+        "en": {
+          "title": "Your phone through the cloud",
+          "description": "With your projects in a cloud profile, Specrails Companion reads them with every computer off, and tells you when an agent needs you even with the app closed. You sign in: there is nothing to pair, and no Wi-Fi to share.",
+          "headings": [
+            "Sign in",
+            "What you can do from it",
+            "Turn on notices",
+            "When no notice comes",
+            "Good to know"
+          ]
+        },
+        "es": {
+          "title": "Tu teléfono a través de la nube",
+          "description": "Con tus proyectos en un perfil en la nube, Specrails Companion los lee aunque todos los ordenadores estén apagados, y te avisa cuando un agente te necesita aunque la app esté cerrada. Entras con tu cuenta: no hay nada que emparejar ni hace falta la misma Wi-Fi.",
+          "headings": [
+            "Entra",
+            "Qué puedes hacer desde él",
+            "Activa los avisos",
+            "Cuando no llega ningún aviso",
+            "Bueno saberlo"
+          ]
+        },
+        "fr": {
+          "title": "Votre téléphone par le cloud",
+          "description": "Avec vos projets dans un profil dans le cloud, Specrails Companion les lit même quand tous vos ordinateurs sont éteints, et vous prévient quand un agent a besoin de vous, même si l'app est fermée. Il suffit de vous connecter à votre compte : il n'y a rien à appairer, et pas besoin du même Wi-Fi.",
+          "headings": [
+            "Se connecter",
+            "Ce que vous pouvez faire depuis le téléphone",
+            "Activer les notifications",
+            "Quand aucune notification n'arrive",
+            "À garder à l'esprit"
+          ]
+        },
+        "de": {
+          "title": "Dein Telefon über die Cloud",
+          "description": "Sind deine Projekte in einem Cloud-Profil, liest Specrails Companion sie auch dann, wenn alle Computer aus sind, und sagt dir Bescheid, wenn ein Agent dich braucht, selbst bei geschlossener App. Du meldest dich einfach an: Es gibt nichts zu koppeln, und du brauchst nicht dasselbe WLAN.",
+          "headings": [
+            "Anmelden",
+            "Was du vom Telefon aus tun kannst",
+            "Benachrichtigungen einschalten",
+            "Wenn keine Benachrichtigung kommt",
+            "Gut zu wissen"
+          ]
+        },
+        "pt": {
+          "title": "O seu telefone através da nuvem",
+          "description": "Com os seus projetos num perfil na nuvem, o Specrails Companion lê-os mesmo com todos os computadores desligados, e avisa-o quando um agente precisa de si mesmo com a app fechada. Basta entrar com a sua conta: não há nada para emparelhar, nem é precisa a mesma rede Wi-Fi.",
+          "headings": [
+            "Entrar",
+            "O que pode fazer a partir dele",
+            "Ativar as notificações",
+            "Quando não chega nenhuma notificação",
+            "Bom saber"
+          ]
+        },
+        "it": {
+          "title": "Il tuo telefono tramite il cloud",
+          "description": "Con i tuoi progetti in un profilo nel cloud, Specrails Companion li legge anche con tutti i computer spenti, e ti avvisa quando un agente ha bisogno di te anche con l’app chiusa. Basta accedere con il tuo account: non c’è nulla da associare, e non serve lo stesso Wi-Fi.",
+          "headings": [
+            "Accedere",
+            "Cosa puoi fare dal telefono",
+            "Attivare le notifiche",
+            "Quando non arriva nessuna notifica",
+            "Da sapere"
+          ]
+        },
+        "zh": {
+          "title": "通过云端使用手机",
+          "description": "把项目放进云端配置档后，即使所有电脑都关着，Specrails Companion 也能读取它们；即使应用已关闭，代理需要你时它也会通知你。你只需登录：不用配对，也不用连同一个 Wi-Fi。",
+          "headings": [
+            "登录",
+            "你可以在手机上做什么",
+            "开启通知",
+            "收不到通知时",
+            "小贴士"
+          ]
+        },
+        "ja": {
+          "title": "クラウド経由のスマートフォン",
+          "description": "プロジェクトをクラウドのプロファイルに入れると、Specrails Companion は、すべてのコンピューターの電源が切れていてもプロジェクトを読めます。アプリを閉じていても、エージェントがあなたを必要とすると知らせます。必要なのはサインインだけです。ペアリングも、同じ Wi-Fi も要りません。",
+          "headings": [
+            "サインインする",
+            "スマートフォンからできること",
+            "通知をオンにする",
+            "通知が届かないとき",
+            "知っておくと便利なこと"
+          ]
+        }
+      }
+    },
+    {
+      "key": "cloud/5-keys-and-account.md",
+      "slug": "cloud-keys-and-account",
+      "sourceSlug": "keys-and-account",
+      "category": "cloud",
+      "translations": {
+        "en": {
+          "title": "What the cloud keeps, and how to leave",
+          "description": "Specrails Cloud keeps an encrypted copy of what is in your profiles. This page says what it holds and for how long, who has the keys, and how to take out a computer, a project or everything.",
+          "headings": [
+            "What it keeps",
+            "Keys and letters",
+            "Remove a computer or a phone",
+            "Leave, in part or altogether",
+            "Delete the account",
+            "Good to know"
+          ]
+        },
+        "es": {
+          "title": "Qué guarda la nube, y cómo dejarla",
+          "description": "Specrails Cloud guarda una copia cifrada de lo que hay en tus perfiles. Esta página dice qué guarda y durante cuánto tiempo, quién tiene las claves y cómo sacar un ordenador, un proyecto o todo.",
+          "headings": [
+            "Qué guarda",
+            "Claves y letras",
+            "Quita un ordenador o un teléfono",
+            "Déjala, en parte o del todo",
+            "Borra la cuenta",
+            "Bueno saberlo"
+          ]
+        },
+        "fr": {
+          "title": "Ce que garde le cloud, et comment le quitter",
+          "description": "Specrails Cloud garde une copie chiffrée de ce que contiennent vos profils. Cette page dit ce qu'il garde et pendant combien de temps, qui a les clés, et comment en sortir un ordinateur, un projet ou tout.",
+          "headings": [
+            "Ce qu'il garde",
+            "Clés et lettres",
+            "Retirer un ordinateur ou un téléphone",
+            "Partir, en partie ou tout à fait",
+            "Supprimer le compte",
+            "À garder à l'esprit"
+          ]
+        },
+        "de": {
+          "title": "Was die Cloud aufbewahrt und wie du sie verlässt",
+          "description": "Specrails Cloud bewahrt eine verschlüsselte Kopie dessen auf, was in deinen Profilen ist. Diese Seite sagt, was sie aufbewahrt und wie lange, wer die Schlüssel hat und wie du einen Computer, ein Projekt oder alles herausnimmst.",
+          "headings": [
+            "Was sie aufbewahrt",
+            "Schlüssel und Buchstaben",
+            "Einen Computer oder ein Telefon entfernen",
+            "Die Cloud verlassen, teilweise oder ganz",
+            "Das Konto löschen",
+            "Gut zu wissen"
+          ]
+        },
+        "pt": {
+          "title": "O que a nuvem guarda, e como sair dela",
+          "description": "O Specrails Cloud guarda uma cópia cifrada do que está nos seus perfis. Esta página diz o que guarda e durante quanto tempo, quem tem as chaves, e como tirar de lá um computador, um projeto ou tudo.",
+          "headings": [
+            "O que guarda",
+            "Chaves e letras",
+            "Retirar um computador ou um telefone",
+            "Sair, em parte ou por completo",
+            "Eliminar a conta",
+            "Bom saber"
+          ]
+        },
+        "it": {
+          "title": "Cosa conserva il cloud, e come uscirne",
+          "description": "Specrails Cloud tiene una copia cifrata di ciò che c’è nei tuoi profili. Questa pagina dice che cosa conserva e per quanto tempo, chi ha le chiavi, e come togliere un computer, un progetto o tutto.",
+          "headings": [
+            "Cosa conserva",
+            "Chiavi e lettere",
+            "Rimuovere un computer o un telefono",
+            "Uscirne, in parte o del tutto",
+            "Eliminare l’account",
+            "Da sapere"
+          ]
+        },
+        "zh": {
+          "title": "云端保存什么，以及如何离开",
+          "description": "Specrails Cloud 会保存一份你的配置档内容的加密副本。本页说明它保存什么、保存多久、谁有密钥，以及如何移出一台电脑、一个项目或全部内容。",
+          "headings": [
+            "它保存什么",
+            "密钥和字母",
+            "移除电脑或手机",
+            "部分或完全离开",
+            "删除账户",
+            "小贴士"
+          ]
+        },
+        "ja": {
+          "title": "クラウドが保管するものと、やめる方法",
+          "description": "Specrails Cloud は、プロファイルの中身を暗号化したコピーを保管します。このページでは、何をいつまで保管するか、鍵を持っているのは誰か、そしてコンピューター、プロジェクト、すべてを取り除く方法を説明します。",
+          "headings": [
+            "保管するもの",
+            "鍵と文字",
+            "コンピューターやスマートフォンを外す",
+            "一部またはすべてをやめる",
+            "アカウントを削除する",
+            "知っておくと便利なこと"
           ]
         }
       }
@@ -2921,7 +3457,7 @@
       "translations": {
         "en": {
           "title": "Choose a theme",
-          "description": "Open Settings ▸ Appearance to choose how Specrails looks. A theme applies at once, to every project, and is remembered on this computer.",
+          "description": "Open Settings ▸ Appearance to choose how Specrails looks. A theme applies at once, to every project, and is remembered.",
           "headings": [
             "Pick a theme",
             "Light or dark with your computer",
@@ -2930,7 +3466,7 @@
         },
         "es": {
           "title": "Elige un tema",
-          "description": "Abre Ajustes ▸ Apariencia para elegir el aspecto de Specrails. Un tema se aplica al momento, a todos los proyectos, y se recuerda en este ordenador.",
+          "description": "Abre Ajustes ▸ Apariencia para elegir el aspecto de Specrails. Un tema se aplica al momento, a todos los proyectos, y se recuerda.",
           "headings": [
             "Elige un tema",
             "Claro u oscuro según tu ordenador",
@@ -2939,7 +3475,7 @@
         },
         "fr": {
           "title": "Choisir un thème",
-          "description": "Ouvrez Paramètres ▸ Apparence pour choisir l'aspect de Specrails. Un thème s'applique aussitôt, à tous les projets, et il est mémorisé sur cet ordinateur.",
+          "description": "Ouvrez Paramètres ▸ Apparence pour choisir l'aspect de Specrails. Un thème s'applique aussitôt, à tous les projets, et il est mémorisé.",
           "headings": [
             "Choisir un thème",
             "Clair ou sombre avec votre ordinateur",
@@ -2948,7 +3484,7 @@
         },
         "de": {
           "title": "Ein Theme wählen",
-          "description": "Öffne Einstellungen ▸ Darstellung, um zu wählen, wie Specrails aussieht. Ein Theme gilt sofort für jedes Projekt und wird auf diesem Computer gemerkt.",
+          "description": "Öffne Einstellungen ▸ Darstellung, um zu wählen, wie Specrails aussieht. Ein Theme gilt sofort für jedes Projekt und bleibt gespeichert.",
           "headings": [
             "Ein Theme auswählen",
             "Hell oder dunkel mit deinem Computer",
@@ -2957,7 +3493,7 @@
         },
         "pt": {
           "title": "Escolher um tema",
-          "description": "Abra Definições ▸ Aparência para escolher o aspeto do Specrails. Um tema aplica-se de imediato, a todos os projetos, e fica memorizado neste computador.",
+          "description": "Abra Definições ▸ Aparência para escolher o aspeto do Specrails. Um tema aplica-se de imediato, a todos os projetos, e fica memorizado.",
           "headings": [
             "Escolher um tema",
             "Claro ou escuro com o seu computador",
@@ -2966,7 +3502,7 @@
         },
         "it": {
           "title": "Scegliere un tema",
-          "description": "Apri Impostazioni ▸ Aspetto per scegliere l’aspetto di Specrails. Un tema si applica subito, a ogni progetto, e viene ricordato su questo computer.",
+          "description": "Apri Impostazioni ▸ Aspetto per scegliere l’aspetto di Specrails. Un tema si applica subito, a ogni progetto, e viene ricordato.",
           "headings": [
             "Scegliere un tema",
             "Chiaro o scuro in base al computer",
@@ -2975,7 +3511,7 @@
         },
         "zh": {
           "title": "选择主题",
-          "description": "打开设置 ▸ 外观选择 Specrails 的外观。主题会立即应用于每个项目，并记在这台电脑上。",
+          "description": "打开设置 ▸ 外观选择 Specrails 的外观。主题会立即应用于每个项目，并会被记住。",
           "headings": [
             "选一个主题",
             "跟随电脑切换浅色或深色",
@@ -2984,7 +3520,7 @@
         },
         "ja": {
           "title": "テーマを選ぶ",
-          "description": "設定 ▸ 外観 を開いて、Specrails の見た目を選びます。テーマはすぐに、すべてのプロジェクトに適用され、このコンピューターに記憶されます。",
+          "description": "設定 ▸ 外観 を開いて、Specrails の見た目を選びます。テーマはすぐに、すべてのプロジェクトに適用され、記憶されます。",
           "headings": [
             "テーマを選ぶ",
             "コンピューターに合わせたライトとダーク",

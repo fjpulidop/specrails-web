@@ -5,7 +5,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 
 export const GUIDE_REVISION = 'intent-spec-v2';
 export const GUIDE_LANGUAGES = ['en', 'es', 'fr', 'de', 'pt', 'it', 'zh', 'ja'];
-export const GUIDE_CATEGORIES = ['getting-started', 'missions', 'specs', 'building', 'insights', 'integrations', 'settings'];
+export const GUIDE_CATEGORIES = ['getting-started', 'missions', 'specs', 'building', 'cloud', 'insights', 'integrations', 'settings'];
 const marker = `<!-- guide-revision: ${GUIDE_REVISION} -->`;
 export function guideSlug(category, sourceSlug) {
   return category === 'getting-started' && sourceSlug === 'what-is-specrails' ? 'getting-started' : `${category}-${sourceSlug}`;

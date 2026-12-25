@@ -18,8 +18,8 @@ vi.mock('@/lib/docs-generated.json', async original => {
   return { default: data };
 });
 describe("docs-registry", () => {
-  it("has 41 English guide entries", () => {
-    expect(DOCS).toHaveLength(41);
+  it("has 46 English guide entries", () => {
+    expect(DOCS).toHaveLength(46);
   });
 
   it("getDocBySlug returns correct entry", () => {
@@ -71,10 +71,15 @@ describe("docs-registry", () => {
     expect(searchDocs('unfindable-xyz')).toEqual([]);
     expect(searchDocs('  ', 'es')).toEqual(getDocs('es'));
   });
+  it("finds the pages of a section by its name in each language", () => {
+    for (const [words, language] of [['cloud','en'],['nube','es'],['クラウド','ja']] as const) {
+      expect(searchDocs(words, language).filter(({ category }) => category === 'cloud')).toHaveLength(5);
+    }
+  });
 
   it("returns localized entries", () => {
     const spanishDocs = getDocs("es");
-    expect(spanishDocs).toHaveLength(41);
+    expect(spanishDocs).toHaveLength(46);
     expect(getDocBySlug("getting-started", "es")?.title).toBe("Qué es Specrails");
   });
 

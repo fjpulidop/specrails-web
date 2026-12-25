@@ -36,7 +36,7 @@ specrails-web/
 
 ## Editing the guide
 
-The product guide lives in `src/content/guide/<language>/<category>/<n>-<slug>.md` for eight languages. Every article starts with `<!-- guide-revision: mission-first-v1 -->`: articles without it are not published, and English and Spanish articles without it fail the build. Keep the same file names in every language, link other articles as `/docs/<slug>`, and use the exact UI labels Specrails Desktop shows in that language. After adding, renaming or removing an article, run `npm run docs:sync` and commit the regenerated index, loaders and sitemap; `npm run docs:check` verifies them. See `src/content/guide/README.md`.
+The product guide is written once, in Specrails Desktop's `docs/guide/<language>/<category>/<n>-<slug>.md`, for eight languages. What is in `src/content/guide/` is a copy, and the next import would undo a change made in it. Change the article there, with the same file name in every language and the exact UI labels Specrails Desktop shows in that language. Then run `npm run docs:sync -- --desktop-source <Desktop checkout>` here and commit the articles with the regenerated index, loaders and sitemap; `npm run docs:check` verifies them. See `src/content/guide/README.md`.
 
 ## Running Tests
 
