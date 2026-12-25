@@ -52,7 +52,7 @@ test('imports the guide from Desktop, its only source',async t=>{
 });
 test('check detects stale metadata and sitemap without rewriting either',async t=>{
  const root=await fixture(t);const index=await syncGuide(root);await syncGuide(root,true);
- const sitemap=buildSitemap(index);assert.match(sitemap,/<loc>https:\/\/specrails.dev\/companion<\/loc>/);assert.doesNotMatch(sitemap,/<loc>[^<]*\/(core|agents)<\/loc>/);
+ const sitemap=buildSitemap(index);for(const page of ['companion','cloud'])assert.match(sitemap,new RegExp(`<loc>https://specrails.dev/${page}</loc>`));assert.doesNotMatch(sitemap,/<loc>[^<]*\/(core|agents)<\/loc>/);
  const file=resolve(root,'public/sitemap.xml');await writeFile(file,'old');await assert.rejects(syncGuide(root,true),/Outdated public\/sitemap.xml/);assert.equal(await readFile(file,'utf8'),'old');
 });
 test('the committed guide and sitemap match all current article metadata',async()=>{
@@ -73,6 +73,7 @@ test('publishes static agent runbooks without unrelated content and detects body
  assert.match(index, /https:\/\/specrails.dev\/for-agents\/mcp.md/);
  assert.match(index, /Specrails Core \(the `specrails-core` package\) is the engine built into Desktop, not a standalone product/);
  assert.match(index, /Do not tell people to install `specrails-core` or run `npx specrails-core`/);
+ assert.match(index, /needs no account\. Specrails Cloud is optional/);
  const html = await readFile(resolve(root, 'public/for-agents/index.html'), 'utf8');
  assert.doesNotMatch(html, /<script/i);
  assert.match(html, /href="\/for-agents\/mcp.md"/);

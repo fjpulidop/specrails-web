@@ -48,6 +48,7 @@ const Navbar = () => {
     { label: copy.workflow, href: "/#specs" },
     { label: VIDEOS_COPY[languageId].nav, href: "/learn", route: true },
     { label: "Companion", href: "/#companion" },
+    { label: "Cloud", href: "/cloud", route: true },
   ];
 
   return (
@@ -81,15 +82,15 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop nav — tidy groups + single gradient CTA */}
-        <div className="hidden lg:flex items-center gap-1 lg:gap-2">
+        <div className="hidden lg:flex items-center gap-1 xl:gap-2">
           {/* Product story */}
           {sectionLinks.map((l) =>
             l.route ? (
-              <Link key={l.href} to={l.href} className={cn(navLinkClass, "px-2")}>
+              <Link key={l.href} to={l.href} className={cn(navLinkClass, "whitespace-nowrap px-1.5 xl:px-2")}>
                 {l.label}
               </Link>
             ) : (
-              <a key={l.href} href={l.href} className={cn(navLinkClass, "px-2")}>
+              <a key={l.href} href={l.href} className={cn(navLinkClass, "whitespace-nowrap px-1.5 xl:px-2")}>
                 {l.label}
               </a>
             ),

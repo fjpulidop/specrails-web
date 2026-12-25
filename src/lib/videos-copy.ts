@@ -1,3 +1,4 @@
+import { hasScene } from "@/lib/demo-scenes";
 import type { LanguageId } from "@/lib/i18n";
 
 /**
@@ -12,21 +13,25 @@ export interface VideoEntry {
   id: VideoId;
   episode: number;
   duration: string;
+  /** The scene of the Desktop demo it is played on, as its script says. */
+  scene: string;
 }
 
-/** In series order. */
-export const VIDEOS: VideoEntry[] = [
-  { id: "ep0", episode: 0, duration: "1:26" },
-  { id: "ep1", episode: 1, duration: "1:08" },
-  { id: "ep2", episode: 2, duration: "1:38" },
-  { id: "ep3", episode: 3, duration: "1:33" },
-  { id: "ep4", episode: 4, duration: "1:40" },
-  { id: "ep5", episode: 5, duration: "1:38" },
-  { id: "ep6", episode: 6, duration: "1:22" },
-  { id: "ep7", episode: 7, duration: "1:07" },
-  { id: "ep8", episode: 8, duration: "1:24" },
-  { id: "ep9", episode: 9, duration: "1:51" },
+const SERIES: VideoEntry[] = [
+  { id: "ep0", episode: 0, duration: "1:26", scene: "day" },
+  { id: "ep1", episode: 1, duration: "1:08", scene: "projects" },
+  { id: "ep2", episode: 2, duration: "1:38", scene: "idea" },
+  { id: "ep3", episode: 3, duration: "1:33", scene: "launch" },
+  { id: "ep4", episode: 4, duration: "1:40", scene: "deliver" },
+  { id: "ep5", episode: 5, duration: "1:38", scene: "launch" },
+  { id: "ep6", episode: 6, duration: "1:22", scene: "companion" },
+  { id: "ep7", episode: 7, duration: "1:07", scene: "rails" },
+  { id: "ep8", episode: 8, duration: "1:24", scene: "mcp" },
+  { id: "ep9", episode: 9, duration: "1:51", scene: "plugins" },
 ];
+
+/** The episodes this site can play, in series order. */
+export const VIDEOS: VideoEntry[] = SERIES.filter(({ scene }) => hasScene(scene));
 
 /** The episode the Learn page opens on: the overview, the series' way in. */
 export const FEATURED_EPISODE = 0;

@@ -61,8 +61,9 @@ export default function VideosPage() {
   const selected = VIDEOS.find((v) => v.id === selectedId) ?? FEATURED;
   const sc = c.videos[selected.id];
   const [episode, setEpisode] = useState<Episode & { id: VideoId }>();
-  const previous = VIDEOS.find((v) => v.episode === selected.episode - 1);
-  const next = VIDEOS.find((v) => v.episode === selected.episode + 1);
+  const position = VIDEOS.indexOf(selected);
+  const previous = VIDEOS[position - 1];
+  const next = VIDEOS[position + 1];
 
   const selectEpisode = useCallback((id: VideoId) => {
     setSelectedId(id);

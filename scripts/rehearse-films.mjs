@@ -9,14 +9,17 @@
  *   … --shots                                        leaves a picture of each beat in .cache/films/<film>-<language>/
  *   … --site=http://localhost:8080                   on the running dev server, to try a script without building
  *
+ * A film whose scene is not in the demo of the site is not on the site either: it is left out, and it says so.
+ *
  * How the films are written: docs/films.md
  */
-import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { preview } from "vite";
+import { SCENES_FILE, sceneOf, scenesFrom } from "./demo-scenes.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const wanted = process.argv.slice(2);
@@ -75,8 +78,11 @@ for (const page of running ? [] : ["index.html", "desktop-demo/demo.html", "comp
   }
 const server = running ? undefined : await preview({ root: ROOT, logLevel: "error", preview: { host: "127.0.0.1", port: 8096, strictPort: false } });
 const site = running ?? server.resolvedUrls.local[0];
+const scenes = scenesFrom(await fetch(`${site}${SCENES_FILE}`).then((answer) => answer.text()));
+const waiting = films.map((film) => ({ film, scene: sceneOf(readFileSync(join(ROOT, "src/films/episodes", `${film}.ts`), "utf8")) })).filter(({ scene }) => !scenes.includes(scene));
+if (waiting.length) console.log(`Not played, this demo does not have their scene: ${waiting.map(({ film, scene }) => `${film} (${scene})`).join(", ")}`);
 const browser = await chromium.launch();
-const showings = films.flatMap((film) => languages.map((language) => ({ film, language })));
+const showings = films.filter((name) => !waiting.some(({ film }) => film === name)).flatMap((film) => languages.map((language) => ({ film, language })));
 const total = showings.length;
 let failures = 0;
 const started = Date.now();

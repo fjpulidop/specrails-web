@@ -6,6 +6,7 @@ import FooterSection from "@/components/FooterSection";
 import LandingStage from "@/components/LandingStage";
 import MobileLanding from "@/components/MobileLanding";
 import { usePhoneLayout } from "@/hooks/usePhoneLayout";
+import { CloudSection } from "@/components/CloudSection";
 import CompanionSection from "@/components/CompanionSection";
 import { DocumentationShowcase, ProductIndex } from "@/components/ProductLanding";
 import { PHONE_SCENES } from "@/lib/demo-copy";
@@ -55,6 +56,7 @@ export default function Index() {
             <CompanionSection />
           </>
         )}
+        <CloudSection />
         <ProductIndex scenes={phone ? PHONE_SCENES : undefined} />
         <DocumentationShowcase />
       </main>

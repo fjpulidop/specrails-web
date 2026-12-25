@@ -1,20 +1,19 @@
-import { Component, Suspense, useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowDown,
   ArrowRight,
   BarChart3,
+  Cloud,
   Compass,
   FolderPlus,
   LayoutGrid,
   MousePointerClick,
-  RotateCcw,
   Smartphone,
   Terminal,
 } from "lucide-react";
-import { StageScale } from "@/components/StageScale";
 import { Button } from "@/components/ui/button";
-import { StageScene } from "@/components/demos/StageScene";
+import { RestartScene, SceneWindow } from "@/components/SceneWindow";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { DEMO_COPY, DEMO_IDS, type DemoId } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
@@ -26,8 +25,8 @@ import { cn } from "@/lib/utils";
  * The landing opens on the product itself: a short headline and, right under
  * it, Specrails Desktop at full width, running for real over sample data. The
  * scenes follow the path of a piece of work — an intent, the rails — and then
- * what surrounds it: projects, what it cost, driving it from another agent, and
- * the phone.
+ * what surrounds it: projects, what it cost, driving it from another agent, the
+ * phone and the other computers.
  *
  * The app of a scene is asked for once the page has loaded, so it never competes
  * with it. Restart remounts a scene, which starts it over. `#demo-<id>` opens a
@@ -40,22 +39,8 @@ const ICONS: Record<DemoId, ComponentType<{ className?: string }>> = {
   analytics: BarChart3,
   mcp: Terminal,
   companion: Smartphone,
+  cloud: Cloud,
 };
-
-/**
- * A scene that fails must not take the page (and its headline) down with it:
- * the stage shows a quiet placeholder and the other scenes keep working.
- * (React only offers error boundaries as classes.)
- */
-class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
 
 const isScene = (value: string): value is DemoId => (DEMO_IDS as readonly string[]).includes(value);
 
@@ -116,20 +101,7 @@ export function LandingStage() {
     select(DEMO_IDS[target], true);
   };
 
-  const restartButton = (className: string) => (
-    <button
-      type="button"
-      onClick={() => setRun((n) => n + 1)}
-      aria-label={demos.restart}
-      title={demos.restart}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        className,
-      )}
-    >
-      <RotateCcw className="h-4 w-4" aria-hidden="true" />
-    </button>
-  );
+  const restart = () => setRun((n) => n + 1);
 
   return (
     <section id="hero" aria-labelledby="hero-title" className="mx-auto max-w-6xl pb-16 pt-[5.25rem] sm:pb-24 sm:pt-[5.75rem]">
@@ -238,7 +210,7 @@ export function LandingStage() {
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
-            {restartButton("h-8 w-8 hover:bg-surface-2")}
+            <RestartScene onRestart={restart} className="h-8 w-8 hover:bg-surface-2" />
           </div>
         </div>
 
@@ -248,29 +220,7 @@ export function LandingStage() {
           aria-labelledby={`demo-tab-${active}`}
           className="mt-3 motion-safe:animate-[stage-rise_700ms_cubic-bezier(0.22,1,0.36,1)_both] short:col-start-2 short:row-span-2 short:row-start-2 short:mt-0 short:[--stage-fit:clamp(380px,calc(100svh-17.75rem),600px)]"
         >
-            <StageScale>
-              <Suspense
-                fallback={
-                  <div className="flex h-[577px] items-center justify-center rounded-[14px] border border-border/60 bg-surface-1 text-sm text-muted-foreground md:h-[557px] lg:h-[calc(clamp(520px,calc(100svh-24rem),680px)+37px)] short:h-[calc(var(--stage-h)+37px)]">
-                    {demos.loading}
-                  </div>
-                }
-              >
-                <SceneBoundary
-                  key={`${active}-${run}`}
-                  fallback={
-                    <div className="flex aspect-[4/5] items-center justify-center rounded-[14px] border border-border/60 bg-surface-1 text-sm text-muted-foreground sm:aspect-[16/10]">
-                      <button type="button" onClick={() => setRun((n) => n + 1)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 hover:text-foreground">
-                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                        {demos.restart}
-                      </button>
-                    </div>
-                  }
-                >
-                  <StageScene id={active} />
-                </SceneBoundary>
-              </Suspense>
-            </StageScale>
+          <SceneWindow id={active} run={run} onRestart={restart} />
 
           <div className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start short:mt-3 short:block">
             <div className="short:flex short:flex-col-reverse short:gap-1">
@@ -298,7 +248,7 @@ export function LandingStage() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
-              {restartButton("h-11 w-11 border border-border")}
+              <RestartScene onRestart={restart} className="h-11 w-11 border border-border" />
             </div>
             <p className="text-xs text-muted-foreground lg:col-start-2 lg:row-start-1 lg:max-w-[16rem] lg:text-right short:hidden">{demos.note}</p>
           </div>

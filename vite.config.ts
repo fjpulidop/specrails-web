@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import fs from "fs";
 import { componentTagger } from "lovable-tagger";
+import { demoScenes } from "./scripts/demo-scenes.mjs";
 
 // The Companion app is published by its own repository; locally, its links open the live one.
 function companionEntryPlugin(): Plugin {
@@ -55,6 +56,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     companionEntryPlugin(),
+    demoScenes(),
     react(),
     mode === "development" && componentTagger(),
     copy404Plugin(),

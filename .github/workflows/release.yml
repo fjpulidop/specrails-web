@@ -183,7 +183,7 @@ jobs:
             exit 1
           fi
           echo "Pairing mailbox answers"
-          for page in companion learn download docs; do
+          for page in companion cloud learn download docs; do
             STATUS=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 15 --retry 3 "$SITE_URL/$page")
             if [ "$STATUS" -ne 200 ]; then
               echo "::error::Smoke test failed — $SITE_URL/$page returned HTTP $STATUS"

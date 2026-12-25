@@ -1,7 +1,7 @@
 # product-narrative Specification
 
 ## Purpose
-Define how specrails.dev presents Specrails: Specrails Desktop, plus Companion, is the product people install, and Specrails Core is the engine built into Desktop rather than a separate package or CLI. These requirements cover every place a visitor or an agent can meet Core on the site — the guide, the download page, legacy links, the agent index — and keep the repository from following Core releases.
+Define how specrails.dev presents Specrails: Specrails Desktop, plus Companion, is the product people install, Specrails Core is the engine built into Desktop rather than a separate package or CLI, and Specrails Cloud is an optional part of Desktop and Companion. These requirements cover every place a visitor or an agent can meet Core on the site — the guide, the download page, legacy links, the agent index — keep the repository from following Core releases, and say how the cloud and the two ways of using Companion are told.
 
 ## Requirements
 ### Requirement: Desktop is the only Specrails software people install
@@ -33,8 +33,33 @@ The route `/core` SHALL redirect to `/docs/getting-started#core-is-built-into-de
 - **WHEN** a visitor opens `https://specrails.dev/core`
 - **THEN** the site replaces the location with the guide overview anchored at "Core is built into Desktop"
 
+### Requirement: Specrails Cloud is told as it is
+The website SHALL present Specrails Cloud as a choice: without it Specrails needs no account and the projects stay on the computer. The page `/cloud` SHALL say, in every supported language, what it lets people do, how they come in, what goes to the cloud and what never leaves the computer, what the server sees although it cannot read the projects, and what the cloud does not do, and SHALL link to the privacy notice. The website MUST NOT suggest that anything is built in the cloud, that a computer that is off builds or sends notices, or that a profile is shared with other people.
+
+#### Scenario: Somebody who does not want an account
+- **WHEN** a visitor reads about the cloud on the landing or on `/cloud`
+- **THEN** they learn that it is optional and what happens without it
+
+#### Scenario: Knowing what leaves the computer
+- **WHEN** a visitor wants to know what the cloud keeps
+- **THEN** `/cloud` lists what goes and what stays, and opens the privacy notice at the part about it
+
+### Requirement: Companion is presented with its two ways
+Wherever the website says how Companion connects, it SHALL tell apart its two ways: paired with a Desktop, at `specrails.dev/companion-app/`, with no account and with notices while the application is open; and through Specrails Cloud, at `companion.specrails.dev`, signing in, with notices also when it is closed. What only one of them does, such as merging, SHALL be told apart from what both do.
+
+#### Scenario: Choosing how to use Companion
+- **WHEN** a visitor opens `/companion`
+- **THEN** they can compare, for each way, how to begin, where it works, what it can do and when notices arrive, and open the application at the address of the one they choose
+
+### Requirement: Links to the guide lead somewhere
+A page of the website SHALL link to an article only when the guide has it, and the tests MUST fail when a page names an article, or a heading of one, that is not there. Articles that a coming Desktop release brings are excepted until the guide has them.
+
+#### Scenario: An article that is not there yet
+- **WHEN** a page names an article that the guide on the site does not have
+- **THEN** the page shows no link to it
+
 ### Requirement: The agent index states the product facts
-`/llms.txt` SHALL state that Specrails Desktop is the only Specrails software to install, that Specrails Core (the `specrails-core` package) is the engine built into Desktop, and that agents must not suggest installing `specrails-core` or running `npx specrails-core`. It SHALL keep linking to the MCP connection runbooks.
+`/llms.txt` SHALL state that Specrails Desktop is the only Specrails software to install, that Specrails Core (the `specrails-core` package) is the engine built into Desktop, and that agents must not suggest installing `specrails-core` or running `npx specrails-core`. It SHALL state that Specrails needs no account and that Specrails Cloud is optional. It SHALL keep linking to the MCP connection runbooks.
 
 #### Scenario: An agent reads llms.txt
 - **WHEN** an agent fetches `/llms.txt`

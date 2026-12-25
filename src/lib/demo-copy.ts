@@ -1,10 +1,19 @@
+import { hasScene } from "@/lib/demo-scenes";
 import type { LanguageId } from "@/lib/i18n";
+import { VIDEOS } from "@/lib/videos-copy";
 
 /** The scenes of the landing stage, in tab order: the path of a piece of work, then what surrounds it. */
-export const DEMO_IDS = ["intent", "rails", "projects", "analytics", "mcp", "companion"] as const;
-export type DemoId = (typeof DEMO_IDS)[number];
-/** The ones there is something for on a phone: a film, or the app itself. */
-export const PHONE_SCENES = ["intent", "rails", "companion"] as const satisfies readonly DemoId[];
+const SCENES = ["intent", "rails", "projects", "analytics", "mcp", "companion", "cloud"] as const;
+export type DemoId = (typeof SCENES)[number];
+/** The ones the demo of this site has. */
+export const DEMO_IDS: readonly DemoId[] = SCENES.filter(hasScene);
+
+/** What a phone, where Desktop does not fit, shows of the stage: the films that stand for a scene. */
+export const PHONE_FILMS = ([["intent", 2], ["rails", 3], ["chains", 5], ["cloud", 10]] as const).flatMap(([name, episode]) =>
+  VIDEOS.filter((entry) => entry.episode === episode).map((entry) => ({ name, entry })),
+);
+/** The scenes there is something for on a phone: a film, or the app itself. */
+export const PHONE_SCENES: readonly DemoId[] = DEMO_IDS.filter((id) => id === "companion" || PHONE_FILMS.some(({ name }) => name === id));
 
 export interface DemoTabCopy {
   label: string;
@@ -39,6 +48,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
       analytics: { label: "Analytics", title: "Know what it cost", body: "Spending by project, Spec and mission, for every agent you use, and the limits you put on it.", hint: "Change the period and open a project to see where it went." },
       mcp: { label: "MCP", title: "Drive it from your agent", body: "Claude or Codex use Specrails over MCP: they write Specs, launch them and ask you before anything that needs your yes.", hint: "Pick a request in the terminal and watch it happen in the app." },
       companion: { label: "Companion", title: "The same work, from your phone", body: "Your phone, paired with your computer. Answer the agent, launch a Spec or merge from wherever you are.", hint: "Answer the mission on the phone and watch Desktop follow, or the other way round." },
+      cloud: { label: "Cloud", title: "The same work, on every computer", body: "See what each of your computers is building, take up a mission where you are, or ask another one to build.", hint: "Open a Spec that the other computer is building, then its conversation. Write to its agent, or press “Continue here”." },
     },
   },
   es: {
@@ -54,6 +64,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
       analytics: { label: "Analítica", title: "Sabe lo que ha costado", body: "El gasto por proyecto, Spec y misión, de cada agente que usas, y los límites que le pones.", hint: "Cambia el periodo y abre un proyecto para ver en qué se fue." },
       mcp: { label: "MCP", title: "Contrólalo desde tu agente", body: "Claude o Codex usan Specrails por MCP: escriben Specs, las lanzan y te preguntan antes de lo que necesita tu sí.", hint: "Elige una petición en la terminal y mira cómo ocurre en la aplicación." },
       companion: { label: "Companion", title: "El mismo trabajo, desde el móvil", body: "Tu móvil, vinculado a tu ordenador. Contesta al agente, lanza una Spec o fusiona desde donde estés.", hint: "Contesta a la misión en el móvil y mira cómo Desktop le sigue, o al revés." },
+      cloud: { label: "Cloud", title: "El mismo trabajo, en todos tus ordenadores", body: "Mira qué construye cada uno de tus ordenadores, sigue una misión donde estés o pídele a otro que construya.", hint: "Abre una Spec que esté construyendo el otro ordenador y luego su conversación. Escribe a su agente o pulsa «Seguir aquí»." },
     },
   },
   fr: {
@@ -69,6 +80,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
       analytics: { label: "Analytique", title: "Sachez ce que cela a coûté", body: "Les dépenses par projet, Spec et mission, pour chaque agent utilisé, et les limites que vous leur fixez.", hint: "Changez la période et ouvrez un projet pour voir où elles sont allées." },
       mcp: { label: "MCP", title: "Pilotez-le depuis votre agent", body: "Claude ou Codex utilisent Specrails via MCP : ils écrivent des Specs, les lancent et vous demandent avant ce qui exige votre accord.", hint: "Choisissez une demande dans le terminal et regardez-la se faire dans l’application." },
       companion: { label: "Companion", title: "Le même travail, depuis le téléphone", body: "Votre téléphone, associé à votre ordinateur. Répondez à l’agent, lancez une Spec ou fusionnez où que vous soyez.", hint: "Répondez à la mission sur le téléphone et regardez Desktop suivre, ou l’inverse." },
+      cloud: { label: "Cloud", title: "Le même travail, sur tous vos ordinateurs", body: "Voyez ce que construit chacun de vos ordinateurs, reprenez une mission là où vous êtes ou demandez à un autre de construire.", hint: "Ouvrez une Spec que l’autre ordinateur construit, puis sa conversation. Écrivez à son agent ou cliquez sur « Continuer ici »." },
     },
   },
   de: {
@@ -84,6 +96,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
       analytics: { label: "Analysen", title: "Wissen, was es gekostet hat", body: "Die Ausgaben nach Projekt, Spec und Mission, für jeden Agenten, und die Limits, die du setzt.", hint: "Ändere den Zeitraum und öffne ein Projekt, um zu sehen, wofür sie waren." },
       mcp: { label: "MCP", title: "Steuere es aus deinem Agenten", body: "Claude oder Codex nutzen Specrails über MCP: Sie schreiben Specs, starten sie und fragen dich, bevor etwas dein Ja braucht.", hint: "Wähle eine Anfrage im Terminal und sieh zu, wie sie in der App passiert." },
       companion: { label: "Companion", title: "Dieselbe Arbeit, vom Handy aus", body: "Dein Handy, gekoppelt mit deinem Computer. Antworte dem Agenten, starte eine Spec oder merge, wo immer du bist.", hint: "Beantworte die Mission am Handy und sieh zu, wie Desktop folgt, oder umgekehrt." },
+      cloud: { label: "Cloud", title: "Dieselbe Arbeit, auf jedem deiner Computer", body: "Sieh, was jeder deiner Computer baut, mach mit einer Mission da weiter, wo du bist, oder lass einen anderen bauen.", hint: "Öffne eine Spec, die der andere Computer baut, und dann ihre Unterhaltung. Schreib dem Agenten oder drück auf „Hier weitermachen“." },
     },
   },
   pt: {
@@ -99,6 +112,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
       analytics: { label: "Análises", title: "Saiba quanto custou", body: "O gasto por projeto, Spec e missão, de cada agente que você usa, e os limites que você define.", hint: "Mude o período e abra um projeto para ver para onde foi." },
       mcp: { label: "MCP", title: "Controle pelo seu agente", body: "Claude ou Codex usam o Specrails via MCP: escrevem Specs, iniciam e perguntam antes do que precisa do seu sim.", hint: "Escolha um pedido no terminal e veja acontecer no aplicativo." },
       companion: { label: "Companion", title: "O mesmo trabalho, pelo celular", body: "Seu celular, vinculado ao seu computador. Responda ao agente, inicie uma Spec ou faça o merge de onde estiver.", hint: "Responda à missão no celular e veja o Desktop acompanhar, ou o contrário." },
+      cloud: { label: "Cloud", title: "O mesmo trabalho, em todos os seus computadores", body: "Veja o que cada um dos seus computadores constrói, continue uma missão onde estiver ou peça a outro que construa.", hint: "Abra uma Spec em construção no outro computador e depois a conversa dela. Escreva ao agente ou clique em “Continuar aqui”." },
     },
   },
   it: {
@@ -114,6 +128,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
       analytics: { label: "Analisi", title: "Sapere quanto è costato", body: "La spesa per progetto, Spec e missione, per ogni agente che usi, e i limiti che imposti.", hint: "Cambia il periodo e apri un progetto per vedere dove è andata." },
       mcp: { label: "MCP", title: "Guidalo dal tuo agente", body: "Claude o Codex usano Specrails via MCP: scrivono Spec, le avviano e ti chiedono prima di ciò che ha bisogno del tuo sì.", hint: "Scegli una richiesta nel terminale e guardala accadere nell’app." },
       companion: { label: "Companion", title: "Lo stesso lavoro, dal telefono", body: "Il tuo telefono, abbinato al tuo computer. Rispondi all’agente, avvia una Spec o fai il merge da dove sei.", hint: "Rispondi alla missione sul telefono e guarda Desktop seguirlo, o viceversa." },
+      cloud: { label: "Cloud", title: "Lo stesso lavoro, su tutti i tuoi computer", body: "Guarda che cosa costruisce ognuno dei tuoi computer, riprendi una missione dove sei o chiedi a un altro di costruire.", hint: "Apri una Spec che l’altro computer sta costruendo, poi la sua conversazione. Scrivi al suo agente o premi “Continua qui”." },
     },
   },
   zh: {
@@ -129,6 +144,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
       analytics: { label: "分析", title: "清楚花了多少", body: "按项目、Spec 和任务查看每个代理的花费，以及你设定的限额。", hint: "切换时间范围，打开一个项目，看看花在了哪里。" },
       mcp: { label: "MCP", title: "从你的代理驾驭它", body: "Claude 或 Codex 通过 MCP 使用 Specrails：编写 Spec、启动构建，需要你点头的事会先问你。", hint: "在终端里选一个请求，看它在应用中发生。" },
       companion: { label: "Companion", title: "同一份工作，在手机上继续", body: "你的手机与电脑配对。无论身在何处，都能回复代理、启动 Spec 或合并。", hint: "在手机上回复任务，看 Desktop 同步变化，反过来也可以。" },
+      cloud: { label: "Cloud", title: "同一份工作，在每台电脑上继续", body: "看看每台电脑正在构建什么，在你所在的地方接着做任务，或者让另一台电脑来构建。", hint: "打开另一台电脑正在构建的 Spec，再打开它的对话。写给它的代理，或点击“在这里继续”。" },
     },
   },
   ja: {
@@ -144,6 +160,7 @@ export const DEMO_COPY: Record<LanguageId, DemoCopy> = {
       analytics: { label: "分析", title: "いくらかかったかが分かる", body: "使っているエージェントごとに、プロジェクト、Spec、ミッション別の支出と、設定した上限を確認できます。", hint: "期間を変え、プロジェクトを開いて内訳を見る。" },
       mcp: { label: "MCP", title: "あなたのエージェントから操作", body: "Claude や Codex が MCP で Specrails を使います。Spec を書いて起動し、承認が必要なことは先に尋ねます。", hint: "ターミナルで依頼を選び、アプリで起きることを見る。" },
       companion: { label: "Companion", title: "同じ仕事を、スマートフォンから", body: "パソコンとペアリングしたスマートフォン。どこからでもエージェントに答え、Spec を起動し、マージできます。", hint: "スマートフォンでミッションに答え、Desktop が追従する様子を見る。その逆も。" },
+      cloud: { label: "Cloud", title: "同じ仕事を、どのコンピューターでも", body: "それぞれのコンピューターが何を実装しているかを確かめ、今いる場所でミッションを続け、別の1台に実装を頼めます。", hint: "別のコンピューターで実装中の Spec を開き、次にその会話を開く。エージェントに書くか、「ここで続ける」を押す。" },
     },
   },
 };

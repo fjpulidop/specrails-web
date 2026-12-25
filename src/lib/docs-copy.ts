@@ -26,15 +26,15 @@ const copy: Record<LanguageId, DocsCopy> = {
 };
 export function getDocsCopy(language: LanguageId) { return copy[language]; }
 // The same sections, order and names as Desktop's guide (server/docs-router.ts).
-export const CATEGORY_ORDER = ['getting-started', 'missions', 'specs', 'building', 'insights', 'integrations', 'settings'];
+export const CATEGORY_ORDER = ['getting-started', 'missions', 'specs', 'building', 'cloud', 'insights', 'integrations', 'settings'];
 const categories: Record<LanguageId, string[]> = {
- en:['Getting started','Missions','Specs','Building','Files and processes','Integrations','Settings'],
- es:['Primeros pasos','Misiones','Specs','Construir','Archivos y procesos','Integraciones','Ajustes'],
- fr:['Bien démarrer','Missions','Specs','Construire','Fichiers et processus','Intégrations','Réglages'],
- de:['Erste Schritte','Missionen','Specs','Bauen','Dateien und Prozesse','Integrationen','Einstellungen'],
- pt:['Primeiros passos','Missões','Specs','Construir','Ficheiros e processos','Integrações','Definições'],
- it:['Primi passi','Missioni','Spec','Costruire','File e processi','Integrazioni','Impostazioni'],
- zh:['入门','任务','规格','构建','文件与进程','集成','设置'],
- ja:['はじめに','ミッション','スペック','構築','ファイルとプロセス','連携','設定'],
+ en:['Getting started','Missions','Specs','Building','Cloud','Files and processes','Integrations','Settings'],
+ es:['Primeros pasos','Misiones','Specs','Construir','En la nube','Archivos y procesos','Integraciones','Ajustes'],
+ fr:['Bien démarrer','Missions','Specs','Construire','Dans le cloud','Fichiers et processus','Intégrations','Réglages'],
+ de:['Erste Schritte','Missionen','Specs','Bauen','Cloud','Dateien und Prozesse','Integrationen','Einstellungen'],
+ pt:['Primeiros passos','Missões','Specs','Construir','Na nuvem','Ficheiros e processos','Integrações','Definições'],
+ it:['Primi passi','Missioni','Spec','Costruire','Nel cloud','File e processi','Integrazioni','Impostazioni'],
+ zh:['入门','任务','规格','构建','云端','文件与进程','集成','设置'],
+ ja:['はじめに','ミッション','スペック','構築','クラウド','ファイルとプロセス','連携','設定'],
 };
 export function categoryLabel(category: string, language: LanguageId) { return categories[language][CATEGORY_ORDER.indexOf(category)] ?? category; }

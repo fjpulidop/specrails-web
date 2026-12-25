@@ -12,6 +12,7 @@ export default function FooterSection() {
     { label: content.nav.product, to: "/#product" },
     { label: c.workflow, to: "/#specs" },
     { label: "Companion", to: "/companion-app/" },
+    { label: "Cloud", to: "/cloud" },
     { label: content.nav.docs, to: "/docs" },
   ];
   return (
