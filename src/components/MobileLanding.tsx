@@ -6,11 +6,12 @@ import { CompanionPair } from "@/components/demos/CompanionPair";
 import { EpisodePoster } from "@/components/EpisodePoster";
 import { EPISODES, type Episode } from "@/films/episodes";
 import { COMPANION_COPY } from "@/lib/companion-copy";
+import { PHONE_FILMS as FILMS } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
 import { MOBILE_COPY } from "@/lib/mobile-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
-import { VIDEOS, VIDEOS_COPY } from "@/lib/videos-copy";
+import { VIDEOS_COPY } from "@/lib/videos-copy";
 
 /*
  * The landing on a phone. Nobody can install Desktop here, so the page opens
@@ -97,8 +98,7 @@ function CompanionHero() {
 // It weighs what a scene weighs: it comes when somebody presses play.
 const FilmPlayer = lazy(() => import("@/films/FilmPlayer").then((module) => ({ default: module.FilmPlayer })));
 
-/** The films that show Desktop to who cannot open it here, and the scene of the stage each one stands for. */
-const FILMS = (["intent", "rails", "chains"] as const).map((name, index) => ({ name, entry: VIDEOS.find(({ episode }) => episode === [2, 3, 5][index])! }));
+/** Desktop in short films, for who cannot open it here. */
 function DesktopFilms() {
   const { languageId } = useI18n();
   const { hash } = useLocation();

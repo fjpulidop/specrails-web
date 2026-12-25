@@ -30,7 +30,7 @@ src/
 ├── hooks/             # useReleaseManifest, useSeo, useTheme, usePhoneLayout, ...
 ├── lib/               # Per-language copy, i18n, docs registry and generated guide index
 └── test/              # Vitest suites
-scripts/               # Guide/agent-doc generators, audit gate, demo builds (demos.mjs), Companion pictures
+scripts/               # Guide/agent-doc generators, audit gate, demo builds and their scenes (demos.mjs, demo-scenes.mjs), Companion pictures
 public/                # Static assets, pictures of Companion per language, llms.txt, for-agents/
 docs/                  # Contributor notes (films, release verification)
 openspec/              # Specs and change history
@@ -81,7 +81,8 @@ Layer-specific conventions are in `.claude/rules/` (loaded conditionally per lay
 - Colors come from the theme's CSS custom properties, in both light and dark themes
 - shadcn/ui components must be used where applicable — no custom reimplementations
 - `/companion-app/` is published by specrails-companion, not by this repo: never commit a copy of the app, and keep the `companion-app/**` exclude in `release.yml`
-- The demos and the Learn films run the real apps: `desktop-demo/` and `companion-demo/` are downloaded from the latest release of each app at every build (`scripts/demos.mjs`), never committed and never redrawn here. CI rehearses the ten films in every language before publishing (`npm run test:films`)
+- The demos and the Learn films run the real apps: `desktop-demo/` and `companion-demo/` are downloaded from the latest release of each app at every build (`scripts/demos.mjs`), never committed and never redrawn here. CI rehearses every film in every language before publishing (`npm run test:films`)
+- The site offers only the scenes its Desktop demo has. Ask `hasScene` (`src/lib/demo-scenes.ts`) before showing one, and leave the page complete without it
 - Before changing a Learn film or anything in `src/films/`, read `docs/films.md`
 - No backend — this is a static SPA, do not add server-side code
 - CI enforces 80% coverage — include Vitest tests for new behavior

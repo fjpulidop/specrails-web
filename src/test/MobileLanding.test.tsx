@@ -5,7 +5,7 @@ import Index from "@/pages/Index";
 import { PHONE_QUERY } from "@/hooks/usePhoneLayout";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { COMPANION_COPY } from "@/lib/companion-copy";
-import { PHONE_SCENES } from "@/lib/demo-copy";
+import { PHONE_FILMS, PHONE_SCENES } from "@/lib/demo-copy";
 import { LANDING_COPY } from "@/lib/landing-copy";
 import { MOBILE_COPY } from "@/lib/mobile-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
@@ -74,8 +74,8 @@ describe("the landing on a phone", () => {
   it("shows Desktop in short films, and sends only to the scenes it has", () => {
     show("/#demo-rails");
     const films = within(screen.getByRole("group", { name: MOBILE_COPY.en.scenes })).getAllByRole("button");
-    expect(films).toHaveLength(3);
-    expect(films.map((film) => film.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
+    expect(films.map((film) => film.textContent)).toEqual(PHONE_FILMS.map(({ entry }) => VIDEOS_COPY.en.videos[entry.id].title));
+    expect(films.map((film) => film.getAttribute("aria-pressed"))).toEqual(PHONE_FILMS.map(({ name }) => String(name === "rails")));
     const title = films[1].textContent!;
     expect(screen.getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `${VIDEOS_COPY.en.play}: ${title}` })).toBeInTheDocument();

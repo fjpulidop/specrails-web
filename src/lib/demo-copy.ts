@@ -1,10 +1,19 @@
+import { hasScene } from "@/lib/demo-scenes";
 import type { LanguageId } from "@/lib/i18n";
+import { VIDEOS } from "@/lib/videos-copy";
 
 /** The scenes of the landing stage, in tab order: the path of a piece of work, then what surrounds it. */
-export const DEMO_IDS = ["intent", "rails", "projects", "analytics", "mcp", "companion"] as const;
-export type DemoId = (typeof DEMO_IDS)[number];
-/** The ones there is something for on a phone: a film, or the app itself. */
-export const PHONE_SCENES = ["intent", "rails", "companion"] as const satisfies readonly DemoId[];
+const SCENES = ["intent", "rails", "projects", "analytics", "mcp", "companion"] as const;
+export type DemoId = (typeof SCENES)[number];
+/** The ones the demo of this site has. */
+export const DEMO_IDS: readonly DemoId[] = SCENES.filter(hasScene);
+
+/** What a phone, where Desktop does not fit, shows of the stage: the films that stand for a scene. */
+export const PHONE_FILMS = ([["intent", 2], ["rails", 3], ["chains", 5]] as const).flatMap(([name, episode]) =>
+  VIDEOS.filter((entry) => entry.episode === episode).map((entry) => ({ name, entry })),
+);
+/** The scenes there is something for on a phone: a film, or the app itself. */
+export const PHONE_SCENES: readonly DemoId[] = DEMO_IDS.filter((id) => id === "companion" || PHONE_FILMS.some(({ name }) => name === id));
 
 export interface DemoTabCopy {
   label: string;

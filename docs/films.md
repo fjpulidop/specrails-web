@@ -13,7 +13,7 @@ It has two consequences:
 
 | Piece | Where |
 |---|---|
-| The ten scripts | `src/films/episodes/epN.ts` |
+| The scripts, one per film | `src/films/episodes/epN.ts` |
 | Their words, in eight languages | `src/films/episodes/epN-text.ts` |
 | Targets that several films share | `src/films/episodes/places.ts` |
 | The language of the scripts, and how long things take | `src/films/script.ts` |
@@ -21,7 +21,7 @@ It has two consequences:
 | Finding and pressing things in the apps | `src/films/hands.ts` |
 | The time the apps live in | `src/films/clock.ts` |
 | The player | `src/films/FilmPlayer.tsx` |
-| The list of episodes in Learn, with title, summary and length | `src/lib/videos-copy.ts` |
+| The list of episodes in Learn, with title, summary, length and scene | `src/lib/videos-copy.ts` |
 | Scores | `public/scores/score-N.m4a` |
 | The rehearsal | `scripts/rehearse-films.mjs` |
 
@@ -105,7 +105,7 @@ If what you need has no name, add a `data-testid` (or a `ValueKey`) in the app's
 - Short sentences about the person and what happens, not about the button. The picture already shows the button.
 - Translate the meaning, not the words. The names of things in the app are written as that language's app writes them.
 - `close` may have two lines (`\n`): then it has two in every language.
-- `title` and `about` are repeated in `src/lib/videos-copy.ts`, and so is the length of the film. The test says what they should be.
+- `title` and `about` are repeated in `src/lib/videos-copy.ts`, and so are the length of the film and its `scene`. The test says what they should be.
 - No names of third-party products beyond the providers and tools the app itself connects to. Sample data is generic.
 
 ## What the app shows
@@ -126,6 +126,8 @@ node scripts/build-web.mjs --channel demo --out build/companion-demo   # copy to
 
 Delete the folder afterwards to go back to the released one. Neither is ever committed. Order matters: the change in the app has to be merged **and released** before the film that needs it can pass here, because CI always takes the latest release.
 
+A **new scene** is the exception: its film can be here first. The Desktop demo lists its scenes in `scenes.json`, the site knows them when it is built (`scripts/demo-scenes.mjs`), and a film whose `scene` is not in the list is left out of Learn, of the landing on a phone and of the rehearsal, which says so. It appears by itself with the release that brings the scene.
+
 ## When the rehearsal fails in CI
 
 ```text
@@ -145,9 +147,9 @@ Nothing is published meanwhile, and the site stays as it was.
 
 1. Choose its scene, or write one in Desktop.
 2. Write `epN.ts` and `epN-text.ts`. Start from the one most like it: `ep5` for the board, `ep6` for the phone, `ep8` for the terminal.
-3. Add it to `src/films/episodes/index.ts`, and to `VIDEO_IDS`, `VIDEOS` and `VIDEOS_COPY` in `src/lib/videos-copy.ts`.
-4. Give it a score in `public/scores/`, with its real length in `music.seconds`. The ten in use are recorded-piano pieces made outside this repository, so ask the owner for a new one, or reuse one that is long enough.
-5. Tests and the rehearsal find it by themselves.
+3. Add it to `src/films/episodes/index.ts`, and to `VIDEO_IDS`, `SERIES` (with its `scene`) and `VIDEOS_COPY` in `src/lib/videos-copy.ts`.
+4. Give it a score in `public/scores/`, with its real length in `music.seconds`. Those in use are recorded-piano pieces made outside this repository, so ask the owner for a new one, or reuse one that is long enough.
+5. Tests and the rehearsal find it by themselves. If its scene is new, add it to the scenes the tests know, in `vitest.config.ts`.
 
 ## Do not break
 
