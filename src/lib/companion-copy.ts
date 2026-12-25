@@ -65,17 +65,17 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Answer the agent",
-        body: "It asks what only you can decide. Answer from the street and it goes on: the Intent takes shape while you walk.",
+        body: "It asks what only you can decide. Answer from wherever you are and it goes on: the Intent takes shape while you walk.",
         alt: "A mission in which the agent asks a question and waits for the answer.",
       },
       {
         title: "Launch a chain",
-        body: "Several Specs, one after another, on one branch and to one pull request. Launch it and follow each step.",
+        body: "Several Specs, one after another, on one branch and in one pull request. Launch it and follow each step.",
         alt: "The rails of a project: a chain of three Specs ready to launch.",
       },
       {
-        title: "Get going what stopped",
-        body: "See why it stopped, in plain words, and choose: go on alone, go on with you, or drop it. The work so far is kept.",
+        title: "Pick up what stopped",
+        body: "See why it stopped, in plain words, and choose: let it go on alone, go on with it yourself, or drop it. The work so far is kept.",
         alt: "A Spec that stopped, with its reason and what can be done with it.",
       },
     ],
@@ -83,7 +83,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     more: [
       {
         title: "The board",
-        body: "Every Spec of a project with where it stands: saved, building, stopped, delivered.",
+        body: "Every Spec of a project and where it stands: saved, building, stopped, delivered.",
         alt: "The board of a project, with its Specs and the state of each one.",
       },
       {
@@ -104,12 +104,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     ways: [
       {
         title: "Paired with your Desktop",
-        short: "An encrypted direct connection, with no account. Your computer stays on, with the latest Desktop. Notices arrive while the app is open.",
+        short: "An encrypted direct connection, with no account. Your computer has to be on, with the latest Desktop. Notices arrive while the app is open.",
         body: "Phone and computer talk straight to each other over an encrypted channel, with no account. A short-lived mailbox only swaps connection details.",
         rows: [
-          "Open Settings ▸ Mobile in Desktop, scan its QR code, then let your computer read the code on the phone. One phone can pair several Desktops.",
+          "Open Settings ▸ Mobile in Desktop, scan its QR code, then let your computer read the code on the phone. One phone can pair with several Desktops.",
           "On the same Wi-Fi or, away from home, over a private network such as Tailscale. The computer has to be on, with the latest Desktop.",
-          "Everything Desktop allows it, merging included. Anything that spends or can’t be undone shows what it will do and what it costs, then waits for your yes.",
+          "Everything Desktop allows it, merging included. When you launch a Spec on a rail you see its limit of time and money. What can’t be undone shows what it will do, then waits for your yes.",
           "While the app is open.",
         ],
       },
@@ -119,7 +119,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         body: "You sign in, and your projects reach the phone encrypted by your computers. The server in between cannot read them.",
         rows: [
           "Sign in with GitHub and let the phone in from one of your computers, if both show the same letters.",
-          "Anywhere. You read your projects even with every computer off, and what you ask one that is off waits for it for up to an hour.",
+          "Anywhere. You read your projects even with every computer off, and what you ask of one that is off waits for it for up to an hour.",
           "Launch a Spec or a chain, stop a Spec or have it delivered, and answer the agent of a mission, on the computers you allow. For the rest, such as starting a mission or merging, use the computer or pair the phone.",
           "With the app closed too. On an iPhone, once it is on the Home Screen.",
         ],
@@ -154,12 +154,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Lanza una cadena",
-        body: "Varias Specs, una detrás de otra, en una rama y hasta una pull request. Lánzala y sigue cada paso.",
+        body: "Varias Specs, una detrás de otra, en una misma rama y en una sola pull request. Lánzala y sigue cada paso.",
         alt: "Los rails de un proyecto: una cadena de tres Specs lista para lanzarse.",
       },
       {
         title: "Retoma lo que se paró",
-        body: "Mira por qué se paró, en palabras claras, y elige: seguir sola, seguir contigo o descartarla. El trabajo hecho se conserva.",
+        body: "Mira por qué se paró, en palabras claras, y elige: que siga sola, que siga contigo o descartarla. El trabajo hecho se conserva.",
         alt: "Una Spec que se paró, con su motivo y lo que se puede hacer con ella.",
       },
     ],
@@ -176,9 +176,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Resultados de búsqueda: las misiones y Specs que coinciden.",
       },
       {
-        title: "Analítica",
+        title: "Analíticas",
         body: "Lo que ha gastado el proyecto, en qué Specs y misiones, y lo cerca que están sus límites.",
-        alt: "Analítica de un proyecto, con su gasto.",
+        alt: "Analíticas de un proyecto, con su gasto.",
       },
     ],
     tablet: "En tablet: la lista junto a la conversación, dos misiones lado a lado, archivos junto al diff y atajos de teclado.",
@@ -188,12 +188,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     ways: [
       {
         title: "Vinculada con tu Desktop",
-        short: "Una conexión directa y cifrada, sin cuenta. Tu ordenador sigue encendido, con la última versión de Desktop. Los avisos llegan mientras la app está abierta.",
-        body: "Móvil y ordenador hablan directamente por un canal cifrado, sin cuenta. Un buzón de vida corta solo intercambia los datos de conexión.",
+        short: "Una conexión directa y cifrada, sin cuenta. Tu ordenador tiene que estar encendido, con la última versión de Desktop. Los avisos llegan mientras la app está abierta.",
+        body: "Móvil y ordenador hablan directamente por un canal cifrado, sin cuenta. Un buzón temporal solo intercambia los datos de conexión.",
         rows: [
-          "Abre Ajustes ▸ Móvil en Desktop, escanea su código QR y deja que tu ordenador lea el código del móvil. Un móvil puede vincular varios Desktop.",
+          "Abre Ajustes ▸ Móvil en Desktop, escanea su código QR y deja que tu ordenador lea el código del móvil. Un móvil puede vincularse con varios Desktop.",
           "En la misma wifi o, fuera de casa, por una red privada como Tailscale. El ordenador tiene que estar encendido, con la última versión de Desktop.",
-          "Todo lo que Desktop le permita, fusionar incluido. Lo que gasta o no se puede deshacer muestra qué hará y cuánto cuesta, y espera tu sí.",
+          "Todo lo que Desktop le permita, fusionar incluido. Al lanzar una Spec en un rail ves su límite de tiempo y de dinero. Lo que no se puede deshacer muestra qué hará y espera tu sí.",
           "Mientras la app está abierta.",
         ],
       },
@@ -202,7 +202,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         short: "Entras con tu cuenta y lees, contestas y lanzas desde cualquier sitio. Los avisos llegan también con la app cerrada. Para lo demás, como fusionar, vincula el móvil.",
         body: "Entras con tu cuenta y tus proyectos llegan al móvil cifrados por tus ordenadores. El servidor que hay en medio no puede leerlos.",
         rows: [
-          "Entra con GitHub y deja pasar al móvil desde uno de tus ordenadores, si los dos enseñan las mismas letras.",
+          "Entra con GitHub y deja entrar al móvil desde uno de tus ordenadores, si los dos enseñan las mismas letras.",
           "En cualquier sitio. Lees tus proyectos aunque todos los ordenadores estén apagados, y lo que le pides a uno apagado lo espera hasta una hora.",
           "Lanzar una Spec o una cadena, parar una Spec o mandar que se entregue, y contestar al agente de una misión, en los ordenadores que tú permitas. Para lo demás, como iniciar una misión o fusionar, usa el ordenador o vincula el móvil.",
           "También con la app cerrada. En un iPhone, cuando está en la pantalla de inicio.",
@@ -238,12 +238,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Lancer une chaîne",
-        body: "Plusieurs Specs à la suite, sur une branche et vers une seule pull request. Lancez-la et suivez chaque étape.",
+        body: "Plusieurs Specs à la suite, sur une même branche et dans une seule pull request. Lancez-la et suivez chaque étape.",
         alt: "Les rails d’un projet : une chaîne de trois Specs prête à être lancée.",
       },
       {
         title: "Relancer ce qui s’est arrêté",
-        body: "Voyez pourquoi elle s’est arrêtée, en clair, et choisissez : continuer seule, continuer avec vous ou l’abandonner. Le travail fait est conservé.",
+        body: "Voyez pourquoi la Spec s’est arrêtée, en clair, et choisissez : la laisser continuer seule, la reprendre en direct ou l’abandonner. Le travail fait est conservé.",
         alt: "Une Spec arrêtée, avec sa raison et ce qu’on peut en faire.",
       },
     ],
@@ -260,9 +260,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Résultats de recherche : les missions et Specs correspondantes.",
       },
       {
-        title: "Analyses",
-        body: "Ce que le projet a dépensé, sur quelles Specs et missions, et la proximité de ses limites.",
-        alt: "Analytique d’un projet, avec ses dépenses.",
+        title: "Statistiques",
+        body: "Ce que le projet a dépensé, pour quelles Specs et missions, et s’il approche de ses limites.",
+        alt: "Statistiques d’un projet, avec ses dépenses.",
       },
     ],
     tablet: "Sur tablette : la liste à côté de la conversation, deux missions côte à côte, les fichiers à côté du diff et des raccourcis clavier.",
@@ -272,12 +272,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     ways: [
       {
         title: "Associée à votre Desktop",
-        short: "Une connexion directe chiffrée, sans compte. Votre ordinateur reste allumé, avec la dernière version de Desktop. Les notifications arrivent tant que l’app est ouverte.",
+        short: "Une connexion directe chiffrée, sans compte. Votre ordinateur doit être allumé, avec la dernière version de Desktop. Les notifications arrivent tant que l’app est ouverte.",
         body: "Téléphone et ordinateur échangent directement par un canal chiffré, sans compte. Une boîte aux lettres éphémère ne transmet que les infos de connexion.",
         rows: [
           "Ouvrez Paramètres ▸ Mobile dans Desktop, scannez son QR code, puis laissez votre ordinateur lire le code affiché sur le téléphone. Un téléphone peut s’associer à plusieurs Desktop.",
           "Sur le même Wi-Fi ou, hors de chez vous, par un réseau privé comme Tailscale. L’ordinateur doit être allumé, avec la dernière version de Desktop.",
-          "Tout ce que Desktop lui permet, y compris fusionner. Ce qui coûte ou ne peut pas être annulé montre ce qui va se passer et le coût, puis attend votre accord.",
+          "Tout ce que Desktop lui permet, y compris fusionner. En lançant une Spec sur un rail, vous voyez sa limite de temps et d’argent. Ce qui ne peut pas être annulé montre ce qui va se passer, puis attend votre accord.",
           "Tant que l’app est ouverte.",
         ],
       },
@@ -287,7 +287,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         body: "Vous vous connectez, et vos projets arrivent sur le téléphone, chiffrés par vos ordinateurs. Le serveur entre les deux ne peut pas les lire.",
         rows: [
           "Connectez-vous avec GitHub et laissez entrer le téléphone depuis l’un de vos ordinateurs, si les deux affichent les mêmes lettres.",
-          "Partout. Vous lisez vos projets même quand tous vos ordinateurs sont éteints, et ce que vous demandez à un ordinateur éteint l’attend jusqu’à une heure.",
+          "Partout. Vous lisez vos projets même quand tous vos ordinateurs sont éteints, et ce que vous demandez à un ordinateur éteint l’attend pendant une heure au plus.",
           "Lancer une Spec ou une chaîne, arrêter une Spec ou la faire livrer, et répondre à l’agent d’une mission, sur les ordinateurs que vous autorisez. Pour le reste, comme lancer une mission ou fusionner, utilisez l’ordinateur ou associez le téléphone.",
           "Même quand l’app est fermée. Sur un iPhone, une fois qu’elle est sur l’écran d’accueil.",
         ],
@@ -300,7 +300,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "Fusionnez la pull request de la Spec #47.",
       "Répondez-lui et voyez apparaître l’Intent.",
       "Trois Specs, une pull request.",
-      "Elle a besoin d’une clé que vous seul pouvez créer.",
+      "La Spec a besoin d’une clé que vous seul pouvez créer.",
     ],
   },
   de: {
@@ -312,8 +312,8 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     moments: [
       {
         title: "Mergen, was bereit ist",
-        body: "Die Spec mit dem Beleg für jedes Kriterium, dem Review und dem Pull Request. Merge sie oder bitte um eine Änderung, mit zwei Tipps.",
-        alt: "Eine gelieferte Spec: ihre Kriterien mit Beleg und der Button, der ihren Pull Request mergt.",
+        body: "Die Spec mit dem Nachweis für jedes Kriterium, dem Review und dem Pull Request. Merge sie oder bitte um eine Änderung, mit zwei Tipps.",
+        alt: "Eine gelieferte Spec: ihre Kriterien mit Nachweis und der Button, der ihren Pull Request mergt.",
       },
       {
         title: "Dem Agenten antworten",
@@ -322,12 +322,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Eine Kette starten",
-        body: "Mehrere Specs nacheinander, auf einem Branch und zu einem Pull Request. Starte sie und verfolge jeden Schritt.",
+        body: "Mehrere Specs nacheinander, auf einem Branch und mit einem Pull Request. Starte sie und verfolge jeden Schritt.",
         alt: "Die Rails eines Projekts: eine Kette aus drei Specs, bereit zum Start.",
       },
       {
         title: "Weiterbringen, was gestoppt hat",
-        body: "Sieh in klaren Worten, warum sie gestoppt hat, und wähle: allein weiter, mit dir weiter oder verwerfen. Die bisherige Arbeit bleibt.",
+        body: "Sieh in klaren Worten, warum die Spec gestoppt hat, und wähle: allein weiter, mit dir weiter oder verwerfen. Die bisherige Arbeit bleibt.",
         alt: "Eine gestoppte Spec mit ihrem Grund und dem, was man mit ihr tun kann.",
       },
     ],
@@ -350,18 +350,18 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
     ],
     tablet: "Auf dem Tablet: Liste neben dem Gespräch, zwei Missionen nebeneinander, Dateien neben dem Diff und Tastenkürzel.",
-    waysTitle: "Zwei Wege, sie zu nutzen",
+    waysTitle: "Zwei Wege, Companion zu nutzen",
     waysBody: "Es ist dieselbe App, und gearbeitet wird immer auf deinen Computern. Nimm den einen Weg, den anderen oder beide zugleich.",
-    waysRows: ["So fängst du an", "Wo es geht", "Was du tun kannst", "Benachrichtigungen"],
+    waysRows: ["So fängst du an", "Wo es funktioniert", "Was du tun kannst", "Benachrichtigungen"],
     ways: [
       {
         title: "Mit deinem Desktop gekoppelt",
-        short: "Eine verschlüsselte Direktverbindung, ohne Konto. Dein Computer bleibt eingeschaltet und hat die neueste Desktop-Version. Benachrichtigungen kommen, solange die App offen ist.",
+        short: "Eine verschlüsselte Direktverbindung, ohne Konto. Dein Computer muss eingeschaltet sein und die neueste Desktop-Version haben. Benachrichtigungen kommen, solange die App offen ist.",
         body: "Handy und Computer sprechen direkt miteinander, über einen verschlüsselten Kanal und ohne Konto. Ein kurzlebiges Postfach tauscht nur Verbindungsdaten aus.",
         rows: [
-          "Öffne in Desktop Einstellungen ▸ Mobil, scanne den QR-Code und lass deinen Computer den Code auf dem Handy lesen. Ein Handy kann mehrere Desktops koppeln.",
+          "Öffne in Desktop Einstellungen ▸ Mobil, scanne den QR-Code und lass deinen Computer den Code auf dem Handy lesen. Ein Handy lässt sich mit mehreren Desktops koppeln.",
           "Im selben WLAN oder, unterwegs, über ein privates Netz wie Tailscale. Der Computer muss eingeschaltet sein und die neueste Desktop-Version haben.",
-          "Alles, was Desktop ihm erlaubt, auch mergen. Was Geld kostet oder sich nicht rückgängig machen lässt, zeigt vorher Wirkung und Kosten und wartet auf dein Ja.",
+          "Alles, was Desktop dem Handy erlaubt, auch Mergen. Startest du eine Spec auf einem Rail, siehst du ihr Limit für Zeit und Geld. Was sich nicht rückgängig machen lässt, zeigt vorher, was passiert, und wartet auf dein Ja.",
           "Solange die App offen ist.",
         ],
       },
@@ -371,7 +371,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         body: "Du meldest dich an, und deine Projekte kommen von deinen Computern verschlüsselt aufs Handy. Der Server dazwischen kann sie nicht lesen.",
         rows: [
           "Melde dich mit GitHub an und lass das Handy an einem deiner Computer herein, wenn beide dieselben Buchstaben zeigen.",
-          "Überall. Du liest deine Projekte, auch wenn alle Computer aus sind, und was du von einem verlangst, der aus ist, wartet bis zu einer Stunde auf ihn.",
+          "Überall. Du liest deine Projekte, auch wenn alle Computer aus sind, und ein Auftrag an einen, der aus ist, wartet bis zu einer Stunde auf ihn.",
           "Eine Spec oder Kette starten, eine Spec stoppen oder liefern lassen und dem Agenten einer Mission antworten, auf den Computern, denen du es erlaubst. Für alles andere, etwa um eine Mission zu starten oder zu mergen, nimm den Computer oder kopple das Handy.",
           "Auch bei geschlossener App. Auf einem iPhone, sobald sie auf dem Home-Bildschirm ist.",
         ],
@@ -384,7 +384,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       "Merge den Pull Request von Spec #47.",
       "Antworte ihm und sieh, wie der Intent entsteht.",
       "Drei Specs, ein Pull Request.",
-      "Sie braucht einen Schlüssel, den nur du anlegen kannst.",
+      "Die Spec braucht einen Schlüssel, den nur du anlegen kannst.",
     ],
   },
   pt: {
@@ -406,12 +406,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Inicie uma cadeia",
-        body: "Várias Specs, uma após a outra, em uma branch e até uma pull request. Inicie e acompanhe cada passo.",
+        body: "Várias Specs, uma após a outra, em uma só branch e com uma única pull request. Inicie e acompanhe cada passo.",
         alt: "Os rails de um projeto: uma cadeia de três Specs pronta para iniciar.",
       },
       {
         title: "Retome o que parou",
-        body: "Veja por que parou, em palavras claras, e escolha: seguir sozinha, seguir com você ou descartar. O trabalho feito é mantido.",
+        body: "Veja por que a Spec parou, em palavras claras, e escolha: seguir sozinha, seguir com você ou descartar. O trabalho feito é mantido.",
         alt: "Uma Spec que parou, com o motivo e o que se pode fazer com ela.",
       },
     ],
@@ -428,9 +428,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Resultados da busca: as missões e Specs que correspondem.",
       },
       {
-        title: "Análises",
+        title: "Estatísticas",
         body: "Quanto o projeto gastou, em quais Specs e missões, e quão perto estão os limites.",
-        alt: "Análises de um projeto, com seu gasto.",
+        alt: "Estatísticas de um projeto, com seu gasto.",
       },
     ],
     tablet: "No tablet: a lista ao lado da conversa, duas missões lado a lado, arquivos ao lado do diff e atalhos de teclado.",
@@ -440,12 +440,12 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     ways: [
       {
         title: "Pareado com o seu Desktop",
-        short: "Uma conexão direta e criptografada, sem conta. Seu computador fica ligado, com a versão mais recente do Desktop. As notificações chegam enquanto o app está aberto.",
-        body: "Celular e computador conversam direto por um canal criptografado, sem conta. Uma caixa postal temporária só troca os dados de conexão.",
+        short: "Uma conexão direta e criptografada, sem conta. Seu computador precisa estar ligado, com a versão mais recente do Desktop. As notificações chegam enquanto o app está aberto.",
+        body: "Celular e computador conversam direto por um canal criptografado, sem conta. Uma caixa de correio temporária só troca os dados de conexão.",
         rows: [
-          "Abra Definições ▸ Móvel no Desktop, escaneie o QR code e deixe o computador ler o código mostrado no celular. Um celular pode parear vários Desktops.",
-          "Na mesma Wi-Fi ou, fora de casa, por uma rede privada como o Tailscale. O computador precisa estar ligado, com a versão mais recente do Desktop.",
-          "Tudo o que o Desktop permitir, inclusive fazer merge. O que gasta ou não pode ser desfeito mostra o que vai fazer e quanto custa, e espera o seu sim.",
+          "Abra Definições ▸ Móvel no Desktop, escaneie o QR code e deixe o computador ler o código mostrado no celular. Um celular pode ser pareado com vários Desktops.",
+          "Na mesma rede Wi-Fi ou, fora de casa, por uma rede privada como o Tailscale. O computador precisa estar ligado, com a versão mais recente do Desktop.",
+          "Tudo o que o Desktop permitir, inclusive fazer merge. Ao iniciar uma Spec em um rail, você vê o limite de tempo e de dinheiro dela. O que não pode ser desfeito mostra o que vai fazer e espera o seu sim.",
           "Enquanto o app está aberto.",
         ],
       },
@@ -455,9 +455,9 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         body: "Você entra com sua conta, e seus projetos chegam ao celular criptografados pelos seus computadores. O servidor no meio não consegue lê-los.",
         rows: [
           "Entre com o GitHub e deixe o celular entrar a partir de um dos seus computadores, se os dois mostrarem as mesmas letras.",
-          "Em qualquer lugar. Você lê seus projetos mesmo com todos os computadores desligados, e o que pede a um desligado espera por ele por até uma hora.",
+          "Em qualquer lugar. Você lê seus projetos mesmo com todos os computadores desligados, e o que você pede a um computador desligado espera por ele por até uma hora.",
           "Iniciar uma Spec ou uma cadeia, parar uma Spec ou mandar entregá-la e responder ao agente de uma missão, nos computadores que você permitir. Para o resto, como iniciar uma missão ou fazer merge, use o computador ou pareie o celular.",
-          "Também com o app fechado. No iPhone, quando ele está na Tela de Início.",
+          "Também com o app fechado. No iPhone, quando o app está na Tela de Início.",
         ],
       },
     ],
@@ -465,23 +465,23 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     signIn: "Entrar no Specrails Cloud",
     demoTitle: "Experimente aqui",
     tries: [
-      "Faça o merge da pull request da Spec #47.",
+      "Integre a pull request da Spec #47.",
       "Responda e veja o Intent aparecer.",
       "Três Specs, uma pull request.",
-      "Ela precisa de uma chave que só você pode criar.",
+      "A Spec precisa de uma chave que só você pode criar.",
     ],
   },
   it: {
-    hero: "Rispondi, avvia e fai il merge anche dal telefono.",
+    hero: "Rispondi, avvia e unisci anche dal telefono.",
     discover: "Scopri Companion",
     caption: "Desktop fa il lavoro. Tu decidi dal telefono.",
     screensTitle: "Cosa fai dal telefono",
     screensNote: "Schermate reali di Companion, dati di esempio.",
     moments: [
       {
-        title: "Fai il merge di ciò che è pronto",
-        body: "La Spec con la prova di ogni criterio, la revisione e la pull request. Fai il merge, o chiedi una modifica, in due tocchi.",
-        alt: "Una Spec consegnata: i criteri con la loro prova e il pulsante che fa il merge della pull request.",
+        title: "Unisci ciò che è pronto",
+        body: "La Spec con la prova di ogni criterio, la revisione e la pull request. Uniscila, o chiedi una modifica, in due tocchi.",
+        alt: "Una Spec consegnata: i criteri con la loro prova e il pulsante che unisce la pull request.",
       },
       {
         title: "Rispondi all’agente",
@@ -490,31 +490,31 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "Avvia una catena",
-        body: "Più Spec, una dopo l’altra, su un branch e fino a una pull request. Avviala e segui ogni passo.",
+        body: "Più Spec, una dopo l’altra, su un solo branch e in una sola pull request. Avviala e segui ogni passo.",
         alt: "I rail di un progetto: una catena di tre Spec pronta a partire.",
       },
       {
         title: "Fai ripartire ciò che si è fermato",
-        body: "Vedi perché si è fermata, in parole chiare, e scegli: continuare da sola, con te, o scartarla. Il lavoro fatto resta.",
+        body: "Vedi perché la Spec si è fermata, in parole chiare, e scegli: lasciarla continuare da sola, riprenderla dal vivo o scartarla. Il lavoro fatto resta.",
         alt: "Una Spec che si è fermata, con il motivo e ciò che se ne può fare.",
       },
     ],
     moreTitle: "E il resto dei tuoi progetti",
     more: [
       {
-        title: "La bacheca",
+        title: "La Board",
         body: "Tutte le Spec di un progetto e a che punto sono: salvata, in costruzione, ferma, consegnata.",
-        alt: "La bacheca di un progetto, con le Spec e lo stato di ciascuna.",
+        alt: "La Board di un progetto, con le Spec e lo stato di ciascuna.",
       },
       {
         title: "Cerca ovunque",
-        body: "Le missioni e ciò che vi è stato detto, Spec, file e progetti, dal menu.",
+        body: "Le missioni e ciò che si è detto, Spec, file e progetti, dal menu.",
         alt: "Risultati della ricerca: le missioni e le Spec corrispondenti.",
       },
       {
-        title: "Analisi",
+        title: "Statistiche",
         body: "Quanto ha speso il progetto, in quali Spec e missioni, e quanto sono vicini i limiti.",
-        alt: "Analisi di un progetto, con la sua spesa.",
+        alt: "Statistiche di un progetto, con la sua spesa.",
       },
     ],
     tablet: "Su tablet: l’elenco accanto alla conversazione, due missioni affiancate, i file accanto al diff e scorciatoie da tastiera.",
@@ -524,35 +524,35 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     ways: [
       {
         title: "Abbinata al tuo Desktop",
-        short: "Una connessione diretta e cifrata, senza account. Il tuo computer resta acceso, con l’ultima versione di Desktop. Le notifiche arrivano mentre l’app è aperta.",
+        short: "Una connessione diretta e cifrata, senza account. Il tuo computer deve essere acceso, con l’ultima versione di Desktop. Le notifiche arrivano mentre l’app è aperta.",
         body: "Telefono e computer parlano direttamente, su un canale cifrato e senza account. Una casella temporanea scambia solo i dati di connessione.",
         rows: [
-          "Apri Impostazioni ▸ Mobile in Desktop, inquadra il suo codice QR e lascia che il computer legga il codice sul telefono. Un telefono può abbinare più Desktop.",
+          "Apri Impostazioni ▸ Mobile in Desktop, inquadra il suo codice QR e lascia che il computer legga il codice sul telefono. Un telefono può abbinarsi a più Desktop.",
           "Sulla stessa Wi-Fi o, fuori casa, su una rete privata come Tailscale. Il computer deve essere acceso, con l’ultima versione di Desktop.",
-          "Tutto ciò che Desktop le permette, merge compreso. Ciò che spende o non si può annullare mostra che cosa farà e quanto costa, poi aspetta il tuo sì.",
+          "Tutto ciò che Desktop le permette, anche unire una pull request. Quando avvii una Spec su un rail vedi il suo limite di tempo e di denaro. Ciò che non si può annullare mostra che cosa farà, poi aspetta il tuo sì.",
           "Mentre l’app è aperta.",
         ],
       },
       {
         title: "Tramite Specrails Cloud",
-        short: "Accedi, e leggi, rispondi e avvii da ovunque. Le notifiche arrivano anche con l’app chiusa. Per il resto, come il merge, abbina il telefono.",
+        short: "Accedi, e leggi, rispondi e avvii da ovunque. Le notifiche arrivano anche con l’app chiusa. Per il resto, come unire una pull request, abbina il telefono.",
         body: "Accedi, e i tuoi progetti arrivano sul telefono cifrati dai tuoi computer. Il server in mezzo non può leggerli.",
         rows: [
           "Accedi con GitHub e fai entrare il telefono da uno dei tuoi computer, se tutti e due mostrano le stesse lettere.",
           "Ovunque. Leggi i tuoi progetti anche con tutti i computer spenti, e ciò che chiedi a uno spento lo aspetta fino a un’ora.",
-          "Avviare una Spec o una catena, fermare una Spec o farla consegnare e rispondere all’agente di una missione, sui computer che autorizzi. Per il resto, come avviare una missione o fare il merge, usa il computer o abbina il telefono.",
+          "Avviare una Spec o una catena, fermare una Spec o farla consegnare e rispondere all’agente di una missione, sui computer che autorizzi. Per il resto, come avviare una missione o unire una pull request, usa il computer o abbina il telefono.",
           "Anche con l’app chiusa. Su un iPhone, quando è nella schermata Home.",
         ],
       },
     ],
     appDemo: "Vuoi solo dare un’occhiata? L’app ha una demo con dati di esempio.",
     signIn: "Accedi a Specrails Cloud",
-    demoTitle: "Provalo qui",
+    demoTitle: "Provala qui",
     tries: [
-      "Fai il merge della pull request della Spec #47.",
+      "Unisci la pull request della Spec #47.",
       "Rispondigli e guarda comparire l’Intent.",
       "Tre Spec, una pull request.",
-      "Le serve una chiave che solo tu puoi creare.",
+      "Alla Spec serve una chiave che solo tu puoi creare.",
     ],
   },
   zh: {
@@ -597,7 +597,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "分析",
-        body: "项目花了多少、花在哪些 Spec 和任务上，以及离限额还有多远。",
+        body: "项目花了多少、花在哪些 Spec 和任务上，以及离上限还有多远。",
         alt: "项目分析与花费。",
       },
     ],
@@ -608,23 +608,23 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     ways: [
       {
         title: "与你的 Desktop 配对",
-        short: "加密直连，无需账号。电脑需保持开启，并使用最新版 Desktop。应用打开时才会收到通知。",
-        body: "手机与电脑通过加密通道直接通信，无需账号。短时有效的信箱只交换连接信息。",
+        short: "加密直连，无需账户。电脑需保持开启，并使用最新版 Desktop。应用打开时才会收到通知。",
+        body: "手机与电脑通过加密通道直接通信，无需账户。短时有效的信箱只交换连接信息。",
         rows: [
           "在 Desktop 中打开 设置 ▸ 移动端，扫描其二维码，再让电脑读取手机上显示的码。一部手机可以配对多台 Desktop。",
           "在同一 Wi-Fi 下；外出时，可使用 Tailscale 等私有网络。电脑需要开着，并使用最新版 Desktop。",
-          "Desktop 允许的一切，包括合并。凡是会产生费用或无法撤销的操作，都会先说明将做什么、花费多少，并等待你确认。",
+          "Desktop 允许的一切，包括合并。在 Rail 上启动 Spec 时，你会看到它的时间和花费上限。无法撤销的操作会先说明将做什么，并等待你确认。",
           "应用打开时。",
         ],
       },
       {
         title: "通过 Specrails Cloud",
-        short: "登录后，在任何地方都能查看、回复和启动。应用关闭时也能收到通知。合并等其他操作，需要与手机配对。",
+        short: "登录后，在任何地方都能查看、回复和启动。应用关闭时也能收到通知。合并等其他操作，需要把手机与电脑配对。",
         body: "登录后，你的项目由你的电脑加密后传到手机，中间的服务器无法读取。",
         rows: [
           "使用 GitHub 登录，然后在你的一台电脑上允许手机进入：两边显示的字母要一样。",
           "任何地方。所有电脑都关着，也能查看项目；向关着的电脑提出的请求，最多会等它一小时。",
-          "在你允许的电脑上启动 Spec 或链、停止 Spec 或让它交付，以及回复任务中的代理。开始任务、合并等其他操作，请使用电脑或与手机配对。",
+          "在你允许的电脑上启动 Spec 或链、停止 Spec 或让它交付，以及回复任务中的代理。开始任务、合并等其他操作，请使用电脑，或把手机与电脑配对。",
           "应用关闭时也能收到。在 iPhone 上，需先添加到主屏幕。",
         ],
       },
@@ -671,7 +671,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     more: [
       {
         title: "ボード",
-        body: "プロジェクトのすべての Spec と、その状態。保存済み、構築中、停止、納品済み。",
+        body: "プロジェクトのすべての Spec と、その状態。保存済み、実装中、停止、納品済み。",
         alt: "プロジェクトのボード。Spec とそれぞれの状態。",
       },
       {
@@ -681,7 +681,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       },
       {
         title: "分析",
-        body: "プロジェクトの支出、どの Spec やミッションに使ったか、上限までの近さ。",
+        body: "プロジェクトの支出、どの Spec やミッションに使ったか、上限まであとどれくらいか。",
         alt: "プロジェクトの分析と支出。",
       },
     ],
@@ -697,7 +697,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         rows: [
           "Desktop の 設定 ▸ モバイル を開いて QR コードを読み取り、スマートフォンに表示されたコードをコンピューターに読ませます。1台のスマートフォンで複数の Desktop とペアリングできます。",
           "同じ Wi-Fi か、外出先では Tailscale などのプライベートネットワーク。コンピューターは起動したまま、最新の Desktop が必要です。",
-          "マージを含め、Desktop が許可していることすべて。費用がかかる操作や取り消せない操作は、内容とコストを示してから承認を待ちます。",
+          "マージを含め、Desktop が許可していることすべて。レールで Spec を起動するときは、時間と費用の上限が表示されます。取り消せない操作は、内容を示してから承認を待ちます。",
           "アプリを開いている間。",
         ],
       },
@@ -707,7 +707,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         body: "サインインすると、あなたのコンピューターが暗号化したプロジェクトがスマートフォンに届きます。間にあるサーバーは中身を読めません。",
         rows: [
           "GitHub でサインインし、両方の画面に同じ文字が表示されたら、あなたのコンピューターでスマートフォンを許可します。",
-          "どこでも。すべてのコンピューターの電源が切れていてもプロジェクトを読めます。電源が切れているコンピューターへの頼みごとは、最長1時間待ちます。",
+          "どこでも。すべてのコンピューターの電源が切れていてもプロジェクトを読めます。電源が切れているコンピューターへの依頼は、最長1時間待ちます。",
           "Spec やチェーンの開始、Spec の停止や納品の依頼、ミッションのエージェントへの返答。どれも、あなたが許可したコンピューターでできます。ミッションの開始やマージなど、そのほかのことは、コンピューターで行うか、スマートフォンをペアリングしてください。",
           "アプリを閉じていても届きます。iPhone では、ホーム画面に追加してからです。",
         ],

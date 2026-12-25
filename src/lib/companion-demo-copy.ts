@@ -11,7 +11,7 @@ export const COMPANION_DEMO_COPY: Record<LanguageId, CompanionDemoCopy> = {
   es: { phone: "la app en un móvil", desktop: "vinculado con el móvil" },
   fr: { phone: "l’app sur un téléphone", desktop: "associé au téléphone" },
   de: { phone: "die App auf einem Handy", desktop: "mit dem Handy gekoppelt" },
-  pt: { phone: "o app em um celular", desktop: "vinculado ao celular" },
+  pt: { phone: "o app em um celular", desktop: "pareado com o celular" },
   it: { phone: "l’app su un telefono", desktop: "abbinato al telefono" },
   zh: { phone: "手机上的应用", desktop: "已与手机配对" },
   ja: { phone: "スマートフォン上のアプリ", desktop: "スマートフォンとペアリング済み" },

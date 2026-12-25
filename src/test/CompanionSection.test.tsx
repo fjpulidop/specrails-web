@@ -70,7 +70,7 @@ describe("Companion copy", () => {
 
   it("stays honest about its two ways", () => {
     const [paired, cloud] = COMPANION_COPY.en.ways;
-    for (const word of [/encrypted/i, /no account/i, /stays on/i, /latest/i, /while the app is open/i]) expect(paired.short).toMatch(word);
+    for (const word of [/encrypted/i, /no account/i, /has to be on/i, /latest/i, /while the app is open/i]) expect(paired.short).toMatch(word);
     // The pitch speaks of merging, and through the cloud nobody can.
     for (const word of [/sign in/i, /with the app closed/i, /merging, pair the phone/i]) expect(cloud.short).toMatch(word);
     expect(paired.rows.join(" ")).toMatch(/private network such as Tailscale/);

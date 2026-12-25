@@ -17,7 +17,7 @@ describe("DocsIndex", () => {
   it("renders the documentation header heading", () => {
     renderDocsIndex();
     expect(
-      screen.getByRole("heading", { level: 1, name: /build your first mission/i }),
+      screen.getByRole("heading", { level: 1, name: /start your first mission/i }),
     ).toBeInTheDocument();
     expect(screen.getByText("Documentation")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /connect claude or codex/i })).toHaveAttribute("href", "/for-agents/index.html");
