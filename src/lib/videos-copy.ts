@@ -6,7 +6,7 @@ import type { LanguageId } from "@/lib/i18n";
  * (`src/films/episodes`), loaded when it is played; its title and summary are its own, repeated
  * here so the page can name every episode without loading them (`videos-copy.test.ts` compares).
  */
-export const VIDEO_IDS = ["ep0", "ep1", "ep2", "ep3", "ep4", "ep5", "ep6", "ep7", "ep8", "ep9"] as const;
+export const VIDEO_IDS = ["ep0", "ep1", "ep2", "ep3", "ep4", "ep5", "ep6", "ep7", "ep8", "ep9", "ep10"] as const;
 export type VideoId = (typeof VIDEO_IDS)[number];
 
 export interface VideoEntry {
@@ -28,6 +28,7 @@ const SERIES: VideoEntry[] = [
   { id: "ep7", episode: 7, duration: "1:08", scene: "rails" },
   { id: "ep8", episode: 8, duration: "1:31", scene: "mcp" },
   { id: "ep9", episode: 9, duration: "1:53", scene: "plugins" },
+  { id: "ep10", episode: 10, duration: "1:56", scene: "cloud" },
 ];
 
 /** The episodes this site can play, in series order. */
@@ -82,6 +83,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep7: { title: "When something stops", summary: "An agent that stops and says why is worth more than one that guesses." },
       ep8: { title: "Specrails from your agent", summary: "Whatever the app does, another agent can ask for. Whatever needs you, still does." },
       ep9: { title: "Plugins and Jira", summary: "Bring the work from where your team already writes it down." },
+      ep10: { title: "Specrails Cloud", summary: "The same work, from any of your computers." },
     },
   },
   es: {
@@ -103,6 +105,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep7: { title: "Cuando algo se para", summary: "Un agente que se para, y dice por qué, vale más que uno que adivina." },
       ep8: { title: "Specrails desde tu agente", summary: "Lo que hace la app, lo puede pedir otro agente. Lo que te necesita a ti, te sigue necesitando." },
       ep9: { title: "Plugins y Jira", summary: "Trae el trabajo desde donde tu equipo ya lo apunta." },
+      ep10: { title: "Specrails Cloud", summary: "El mismo trabajo, desde cualquiera de tus ordenadores." },
     },
   },
   fr: {
@@ -124,6 +127,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep7: { title: "Quand quelque chose s’arrête", summary: "Un agent qui s’arrête et dit pourquoi vaut mieux qu’un agent qui devine." },
       ep8: { title: "Specrails depuis votre agent", summary: "Ce que fait l’app, un autre agent peut le demander. Ce qui exige votre accord l’exige toujours." },
       ep9: { title: "Plugins et Jira", summary: "Faites venir le travail de là où votre équipe l’écrit déjà." },
+      ep10: { title: "Specrails Cloud", summary: "Le même travail, depuis n’importe lequel de vos ordinateurs." },
     },
   },
   de: {
@@ -145,6 +149,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep7: { title: "Wenn etwas stoppt", summary: "Ein Agent, der anhält und sagt, warum, ist mehr wert als einer, der rät." },
       ep8: { title: "Specrails über deinen Agenten", summary: "Was die App kann, kann auch ein anderer Agent anfordern. Was dich braucht, braucht dich weiterhin." },
       ep9: { title: "Plugins und Jira", summary: "Hol die Arbeit dort ab, wo dein Team sie schon aufschreibt." },
+      ep10: { title: "Specrails Cloud", summary: "Dieselbe Arbeit, von jedem deiner Computer aus." },
     },
   },
   pt: {
@@ -166,6 +171,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep7: { title: "Quando algo fica parado", summary: "Um agente que para e diz porquê vale mais do que um que adivinha." },
       ep8: { title: "Specrails a partir do seu agente", summary: "O que a app faz, outro agente pode pedir. O que precisa de si, continua a precisar." },
       ep9: { title: "Plugins e Jira", summary: "Traga o trabalho de onde a sua equipa já o escreve." },
+      ep10: { title: "Specrails Cloud", summary: "O mesmo trabalho, a partir de qualquer um dos seus computadores." },
     },
   },
   it: {
@@ -187,6 +193,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep7: { title: "Quando qualcosa si ferma", summary: "Un agente che si ferma e dice perché vale più di uno che tira a indovinare." },
       ep8: { title: "Specrails dal tuo agente", summary: "Ciò che fa l’app può chiederlo anche un altro agente. Ciò che richiede il tuo sì lo richiede ancora." },
       ep9: { title: "Plugin e Jira", summary: "Porta qui il lavoro da dove il tuo team già lo scrive." },
+      ep10: { title: "Specrails Cloud", summary: "Lo stesso lavoro, da uno qualsiasi dei tuoi computer." },
     },
   },
   zh: {
@@ -208,6 +215,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep7: { title: "当工作停下来时", summary: "会停下来说明原因的代理，胜过一个靠猜的代理。" },
       ep8: { title: "通过你的代理使用 Specrails", summary: "应用能做的，别的代理都可以让它去做。该由你决定的，仍然由你决定。" },
       ep9: { title: "插件与 Jira", summary: "你的团队把工作写在哪里，就从哪里带过来。" },
+      ep10: { title: "Specrails Cloud", summary: "同一份工作，在你的任何一台电脑上都能继续。" },
     },
   },
   ja: {
@@ -229,6 +237,7 @@ export const VIDEOS_COPY: Record<LanguageId, VideosCopy> = {
       ep7: { title: "何かが止まったとき", summary: "推測で進むエージェントより、止まって理由を伝えるエージェントのほうが頼りになります。" },
       ep8: { title: "あなたのエージェントから Specrails\u00a0を", summary: "アプリにできることは、別のエージェントからも頼めます。あなたの判断が必要なことは、これまでどおりあなたが決めます。" },
       ep9: { title: "プラグインと Jira", summary: "チームがいつも仕事を書いている場所から、そのまま持ってきます。" },
+      ep10: { title: "Specrails Cloud", summary: "同じ仕事を、どのコンピューターからでも。" },
     },
   },
 };
