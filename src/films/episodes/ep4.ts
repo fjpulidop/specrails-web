@@ -3,8 +3,10 @@ import type { Film, Target } from "@/films/script";
 
 export { texts } from "@/films/episodes/ep4-text";
 
-/** What the panel of the Spec says of a criterion: the criterion, how it stands, and with what. */
-const criterion = (id: string, nth: number): Target => ({ css: `[data-criterion-id=${id}] p`, nth });
+/** A criterion in the panel of the Spec, how it stands, and what the agent says of it, which is the last thing there. */
+const criterion = (id: string): Target => ({ css: `[data-criterion-id=${id}]` });
+const stands = (id: string, how: "verified" | "judgement"): Target => ({ key: `specPanel:criteria.standing.${how}`, in: criterion(id) });
+const said = (id: string): Target => ({ css: "p", nth: -1, in: criterion(id) });
 const says = (id: string): Target => ({ css: `[data-testid=${id}] p`, nth: 0 });
 /** How many, beside the heading of a part of the panel. */
 const counts = (id: string): Target => ({ css: `[data-testid=${id}] h3 + span` });
@@ -21,8 +23,8 @@ export const film: Film = {
   music: { src: "/scores/score-4.m4a", seconds: 155.57 },
   beats: [
     { say: "ready", acts: [{ do: "wait", seconds: 0.8 }, { do: "look", at: test("spec-task-deliver"), zoom: 1.3 }, { do: "wait", seconds: 0.6 }, { do: "mark", at: says("spec-task-deliver"), shape: "line" }] },
-    { say: "proof", acts: [{ do: "look", at: test("spec-criteria"), zoom: 1.3 }, { do: "wait", seconds: 1 }, { do: "mark", at: criterion("C1", 1), shape: "line" }, { do: "wait", seconds: 0.4 }, { do: "mark", at: criterion("C2", 1), shape: "line" }] },
-    { say: "judge", acts: [{ do: "wait", seconds: 0.4 }, { do: "mark", at: criterion("C3", 1), shape: "line" }, { do: "wait", seconds: 1 }, { do: "mark", at: criterion("C3", 2), shape: "line" }] },
+    { say: "proof", acts: [{ do: "look", at: test("spec-criteria"), zoom: 1.3 }, { do: "wait", seconds: 1 }, { do: "mark", at: stands("C1", "verified"), shape: "line" }, { do: "wait", seconds: 0.4 }, { do: "mark", at: stands("C2", "verified"), shape: "line" }] },
+    { say: "judge", acts: [{ do: "wait", seconds: 0.4 }, { do: "mark", at: stands("C3", "judgement"), shape: "line" }, { do: "wait", seconds: 1 }, { do: "mark", at: said("C3"), shape: "line" }] },
     { say: "review", acts: [{ do: "look", at: test("spec-review"), zoom: 1.3 }, { do: "wait", seconds: 1.2 }, { do: "mark", at: { css: "[data-testid=spec-review] p span", nth: -1 }, shape: "line" }] },
     { say: "deliver", time: "11:23", acts: [{ do: "press", at: test("spec-deliver") }, { do: "pass", app: 4, seconds: 2.5 }, { do: "look", at: test("spec-merge"), zoom: 1.3 }, { do: "wait", seconds: 0.6 }, { do: "mark", at: test("spec-panel-pr"), shape: "line" }] },
     { say: "change", time: "11:40", acts: [{ do: "look", at: composer, zoom: 1.3 }, { do: "write", at: composer, text: "ask", seconds: 3.4 }, { do: "press", at: send }, { do: "wait", seconds: 0.6 }, { do: "hold" }] },
