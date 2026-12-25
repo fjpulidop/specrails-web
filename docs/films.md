@@ -130,7 +130,7 @@ On a small screen the camera comes closer than the script says, so that the word
 - **Keys:** space, `←` and `→` from line to line, `↑` and `↓` on the bar, `Home`, `End`, `m` for the sound, `f` for the full screen.
 - **Another moment:** a later one is reached with the apps that are open; for an earlier one they open again. Its picture is known at once (`momentAt`), and the apps get there behind a curtain.
 - **The sound** has to begin in the very press that asks for a film, or Safari holds it back: whoever starts one calls `wakeSound()` there.
-- **The focus:** the browser has only one, and it goes with the visitor. Each app of a film has its own (`focus.ts`), so that a pause in the middle of a sentence does not finish it. A visitor who goes by keyboard keeps their place.
+- **The focus:** the browser has only one, and it goes with the visitor. Each app of a film has its own (`focus.ts`), so that a pause in the middle of a sentence does not finish it. A visitor who goes by keyboard keeps their place. On a touch screen it brings no keyboard, and the apps do not know there is one: the hand of the film writes.
 
 ## What the app shows
 

@@ -70,6 +70,10 @@ The films of Learn SHALL be scripts that drive the same demo builds, with their 
 - **WHEN** a film plays on a phone, upright or on its side
 - **THEN** the whole of its picture is in sight, and the camera comes close enough to read the application
 
+#### Scenario: A film that writes, on a touch screen
+- **WHEN** the hand of a film writes in a field of an application
+- **THEN** no keyboard comes over the film, and the application shows the same as on a computer
+
 ### Requirement: Every film is rehearsed before it is published
 The publishing build SHALL play every film the site offers in every language of the site on the very files it is going to publish, and MUST publish nothing when a film asks for something that is not on the screen. The rehearsal SHALL say which films it leaves out because the demo does not have their scene.
 
