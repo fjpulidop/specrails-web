@@ -14,15 +14,15 @@ const en: FilmText = {
   fixed: "The agent changes it and runs everything again.",
   again: "Now there is work that has not gone out. Deliver again, and it joins the same pull request.",
   conflict: "By noon, someone else has touched the same file. It no longer merges.",
-  resolve: "Ask its agent to resolve it. It knows what its change was for, so both survive.",
+  resolve: "Ask the Spec's agent to resolve it. It knows what its change was for, so both survive.",
   merge: "The checks pass again. You merge it from here.",
   closed: "Closed, with its proof, its review and its pull request inside.",
 };
 
 const es: FilmText = {
   title: "Verificar, revisar y entregar",
-  about: "Qué tiene que ser verdad antes de que nada salga, y qué pasa después.",
-  close: "Nada sale solo por confianza.\nTodo se puede cambiar todavía.",
+  about: "Qué tiene que ser verdad antes de que salga nada, y qué pasa después.",
+  close: "Nada sale sin demostrarse.\nTodo se puede cambiar todavía.",
   ask: "Pon la fecha en el nombre del archivo",
   ready: "El agente dice que está listo. No basta con eso.",
   proof: "Cada criterio tiene una prueba, y Specrails la ha vuelto a pasar por su cuenta.",
@@ -33,14 +33,14 @@ const es: FilmText = {
   fixed: "El agente lo cambia y lo vuelve a pasar todo.",
   again: "Ahora hay trabajo que no ha salido. Entrega de nuevo, y se suma a la misma pull request.",
   conflict: "A mediodía, otra persona ha tocado el mismo archivo. Ya no se puede fusionar.",
-  resolve: "Pídele a su agente que lo resuelva. Sabe para qué era su cambio, así que sobreviven los dos.",
+  resolve: "Pídele al agente de la Spec que lo resuelva. Sabe para qué era su cambio, así que sobreviven los dos.",
   merge: "Las comprobaciones vuelven a pasar. La fusionas desde aquí.",
   closed: "Cerrada, con sus pruebas, su revisión y su pull request dentro.",
 };
 
 const fr: FilmText = {
   title: "Vérifier, relire, livrer",
-  about: "Ce qui doit être vrai avant que rien ne sorte, et ce qui se passe après.",
+  about: "Ce qui doit être vrai avant toute livraison, et ce qui se passe après.",
   close: "Rien ne sort sur parole.\nTout peut encore changer.",
   ask: "Mets la date dans le nom du fichier",
   ready: "L’agent dit que c’est prêt. Cela ne suffit pas.",
@@ -52,7 +52,7 @@ const fr: FilmText = {
   fixed: "L’agent fait la modification et relance tout.",
   again: "Il y a du travail qui n’est pas encore sorti. Livrez à nouveau, et il rejoint la même pull request.",
   conflict: "À midi, quelqu’un d’autre a touché au même fichier. La fusion n’est plus possible.",
-  resolve: "Demandez à son agent de résoudre le conflit. Il sait à quoi servait son changement : les deux survivent.",
+  resolve: "Demandez à l’agent de la Spec de résoudre le conflit. Il sait à quoi servait son changement : les deux survivent.",
   merge: "Les vérifications passent de nouveau. Vous la fusionnez d’ici.",
   closed: "Fermée, avec ses preuves, sa revue et sa pull request à l’intérieur.",
 };
@@ -71,7 +71,7 @@ const de: FilmText = {
   fixed: "Der Agent ändert es und prüft alles noch einmal.",
   again: "Jetzt ist Arbeit da, die noch nicht raus ist. Liefere erneut, und sie kommt in denselben Pull Request.",
   conflict: "Mittags hat jemand anderes dieselbe Datei angefasst. Mergen geht nicht mehr.",
-  resolve: "Bitte den Agenten der Spec, das zu lösen. Er weiß, wozu seine Änderung da war, also überleben beide.",
+  resolve: "Bitte den Agenten der Spec, das zu lösen. Er weiß, wozu seine Änderung da war, also bleiben beide erhalten.",
   merge: "Die Prüfungen sind wieder bestanden. Du mergst von hier aus.",
   closed: "Geschlossen, mit Nachweisen, Review und Pull Request darin.",
 };
@@ -82,17 +82,17 @@ const pt: FilmText = {
   close: "Nada sai só por confiança.\nTudo ainda pode mudar.",
   ask: "Ponha a data no nome do ficheiro",
   ready: "O agente diz que está pronto. Isso não chega.",
-  proof: "Cada critério tem uma prova, e o Specrails voltou a passá-la por sua conta.",
+  proof: "Cada critério tem uma prova, e o Specrails voltou a executá-la por sua conta.",
   judge: "O que nenhum teste pode verificar diz-lhe para onde olhar, para que o possa julgar.",
   review: "E outro agente, que não escreveu nada disto, leu a alteração.",
   deliver: "Agora, sim. Entregar faz o commit e abre uma pull request.",
   change: "Pouco depois, alguém pede mais uma coisa. A mesma missão, as palavras de sempre.",
-  fixed: "O agente altera-o e volta a verificar tudo.",
+  fixed: "O agente faz a alteração e volta a verificar tudo.",
   again: "Agora há trabalho que ainda não saiu. Entregue de novo, e junta-se à mesma pull request.",
   conflict: "Ao meio-dia, outra pessoa mexeu no mesmo ficheiro. Já não se pode integrar.",
-  resolve: "Peça ao agente da Spec que o resolva. Ele sabe para que era a sua alteração, por isso sobrevivem as duas.",
-  merge: "As verificações voltam a passar. Integra-o a partir daqui.",
-  closed: "Fechada, com as suas provas, a sua revisão e a sua pull request lá dentro.",
+  resolve: "Peça ao agente da Spec que resolva isso. Ele sabe para que servia a alteração dele, por isso ficam as duas.",
+  merge: "As verificações voltam a passar. Pode integrá-la a partir daqui.",
+  closed: "Fechada, com as provas, a revisão e a pull request lá dentro.",
 };
 
 const it: FilmText = {
@@ -109,7 +109,7 @@ const it: FilmText = {
   fixed: "L’agente fa la modifica e ricontrolla tutto da capo.",
   again: "Ora c’è lavoro che non è uscito. Consegna di nuovo, e si aggiunge alla stessa pull request.",
   conflict: "A mezzogiorno, qualcun altro ha toccato lo stesso file. Non si può più unire.",
-  resolve: "Chiedi al suo agente di risolverlo. Sa a cosa serviva la sua modifica, così si salvano entrambe.",
+  resolve: "Chiedi all’agente della Spec di risolvere il conflitto. Sa a cosa serviva la sua modifica, così si salvano entrambe.",
   merge: "I controlli passano di nuovo. La unisci da qui.",
   closed: "Chiusa, con le sue prove, la sua revisione e la sua pull request dentro.",
 };
@@ -128,7 +128,7 @@ const zh: FilmText = {
   fixed: "代理改好，再把所有检查重新过一遍。",
   again: "现在有了还没送出的工作。再次交付，它就会加入同一个拉取请求。",
   conflict: "到了中午，有人改了同一个文件。它没法合并了。",
-  resolve: "让它的代理来解决。它知道这次更改是为了什么，所以两边的改动都能保留。",
+  resolve: "让这个 Spec 的代理来解决。它知道这次更改是为了什么，所以两边的改动都能保留。",
   merge: "检查又通过了。你就在这里合并。",
   closed: "已关闭。证明、评审和拉取请求，都在里面。",
 };
