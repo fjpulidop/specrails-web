@@ -30,7 +30,7 @@ export const CATEGORY_ORDER = ['getting-started', 'missions', 'specs', 'building
 const categories: Record<LanguageId, string[]> = {
  en:['Getting started','Missions','Specs','Building','Cloud','Files and processes','Integrations','Settings'],
  es:['Primeros pasos','Misiones','Specs','Construir','En la nube','Archivos y procesos','Integraciones','Ajustes'],
- fr:['Bien démarrer','Missions','Specs','Construire','Dans le cloud','Fichiers et processus','Intégrations','Réglages'],
+ fr:['Bien démarrer','Missions','Specs','Construire','Dans le cloud','Fichiers et processus','Intégrations','Paramètres'],
  de:['Erste Schritte','Missionen','Specs','Bauen','Cloud','Dateien und Prozesse','Integrationen','Einstellungen'],
  pt:['Primeiros passos','Missões','Specs','Construir','Na nuvem','Ficheiros e processos','Integrações','Definições'],
  it:['Primi passi','Missioni','Spec','Costruire','Nel cloud','File e processi','Integrazioni','Impostazioni'],

@@ -25,7 +25,7 @@ A project that is already in a cloud profile is not added again: [open it from i
 
 Specrails checks the required tools first. If something essential is missing, the button stays off and **More info** shows how to install it.
 
-The project appears in the sidebar at once, and missions work right away. If preparing the project fails, its row says **Workspace setup failed — click to retry**.
+The project appears in the sidebar at once, and missions work right away.
 
 Adding a project does not change your repository. Specrails keeps its own files outside it; see [where your data lives](../settings/4-where-your-data-lives.md).
 
@@ -35,7 +35,7 @@ Choose **New project**, give it a **Name**, choose **Where to create it** and, i
 
 ## Change it later
 
-Open **Project settings ▸ General ▸ Project workspaces and context folders** to add, edit or detach folders and choose each repository's integration branch. A folder without Git is **Context only**: agents can read it, but no Spec can change it.
+Open **Project settings ▸ General ▸ Repositories and folders** to add, edit or detach folders and choose each repository's integration branch. A folder without Git is **Context only**: agents can read it, but no Spec can change it.
 
 ## Several projects on one repository
 

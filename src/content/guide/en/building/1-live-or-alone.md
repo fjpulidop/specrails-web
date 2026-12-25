@@ -6,17 +6,17 @@ One agent builds a Spec, from start to delivery, in the Spec's own conversation.
 
 ## Live
 
-Choose **Build it live** on a saved Spec. You stay in the conversation (the panel says **With you**) and the agent asks you before it:
+Choose **Build it now**, on the Intent or on a saved Spec. You stay in the conversation (the panel says **With you**) and the agent asks you before it:
 
 - amends a criterion,
 - fixes something outside the Spec,
 - opens the pull request: when everything passes, **Everything passes. Deliver it?** waits for your **Deliver**.
 
-It asks about doubts that would change the result. There is no limit on time or spend by default: you are watching.
+It asks about doubts that would change the result. What you ask for along the way goes into the Spec in your own words, and is shown to be met like the rest. There is no limit on time or spend by default: you are watching.
 
 ## Alone, on a rail
 
-Choose **Launch on a rail…**. The dialog shows the Spec's **limit** first (the most time the agent may work and the most it may spend) and the other rules under **More rules**. **Launch** starts it (the panel says **On a rail**).
+Choose **Leave it to build alone**. An Intent goes straight to a rail with the project's rules; **Limits…** shows them to you first. On a saved Spec, **Leave it to build alone…** opens the dialog: the Spec's **limit** (the most time the agent may work and the most it may spend) and the other rules under **More rules**. **Launch** starts it (the panel says **On a rail**).
 
 If you have more than one computer and the project is in a cloud profile, the dialog also has **Where**: this computer or [another one of yours](../cloud/3-ask-another-computer.md#where).
 
@@ -25,6 +25,7 @@ Nobody is present, so the agent does not ask: it decides and records why, fixes 
 - A turn that ends without a delivery: it tells the agent to go on.
 - Most of the limit used: it tells the agent to get to a delivery.
 - The same failure again and again: first a warning to change approach, then a stop.
+- The agent cannot work at all (its provider asks you to sign in, or its program does not start): it stops after two or three tries, and the Spec tells you why.
 - The provider's usage limit, a lost connection or a used-up [spending limit](../insights/1-spend-and-limits.md#daily-budget): it waits and resumes. Waiting time does not count.
 - The app restarts: the rail resumes.
 - After the delivery, the pull request's checks fail or it no longer merges cleanly: it wakes the agent to fix them.

@@ -6,7 +6,7 @@ Analytics shows where your AI spend goes and lets you set limits on it.
 
 ## Read the Analytics page
 
-A project's **Analytics** page counts every AI call in that project: building Specs (the agent, the fresh reader and the reviewer), the missions pinned to the project, and code explanations. Missions with no project pinned are counted only in the all-projects view.
+A project's **Analytics** page counts every AI call in that project: building Specs (the agent, Auto Check and the reviewer), the missions pinned to the project, and code explanations. Missions with no project pinned are counted only in the all-projects view.
 
 From top to bottom you find:
 
@@ -14,7 +14,7 @@ From top to bottom you find:
 - **Where the money went** and **Daily timeline**.
 - **By provider** and **Models**.
 - **Spend limits**.
-- **Top specs**: the most expensive ones.
+- **Top Specs**: the most expensive ones.
 - **All invocations**: every AI call, one per row.
 
 Filter by period, category and engine at the top. The export menu downloads a summary or every row, as CSV or JSON, with the same filters. What a Spec has spent also shows in its panel, against its own limit. For every project together, choose **All-projects analytics** in the title bar.
@@ -27,7 +27,7 @@ An unavailable amount is not a free call. Estimated cost (engines that do not re
 
 Open a project's **Analytics** and go to **Spend limits**. Set **daily, weekly and monthly** limits for this project, and for the whole app. They follow your local time. Leave a box empty for no limit. The lower of the project and app-wide limits applies. **Settings ▸ Advanced** also shows the app-wide daily limit.
 
-Limits count on [each computer separately](../cloud/2-several-computers.md#spending), also for a project in a cloud profile.
+Limits count on [each computer separately](../cloud/2-several-computers.md#spending), even for a project in a cloud profile.
 
 While a limit is used up:
 
