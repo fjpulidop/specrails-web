@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
           test "$current_sha" = "$GITHUB_SHA" || { echo "::error::main advanced after validation; use the next verified run"; exit 1; }
-      - uses: googleapis/release-please-action@16a9c90856f42705d54a6fda1823352bdc62cf38  # v4.4.0
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071  # v4.4.1
         id: release
         with:
           release-type: node
@@ -127,7 +127,7 @@ jobs:
       # which a list of one's own replaces. Never use dangerous-clean-slate: it
       # deletes excluded files too. (scripts/product-assets.test.mjs checks this.)
       - name: Deploy to Hostinger via FTP
-        uses: SamKirkland/FTP-Deploy-Action@a51268f67f6605236975928ae28b0f7e9971d50a  # v4.3.6
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287  # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
