@@ -6,7 +6,7 @@ const en: FilmText = {
   close: "Your team keeps its board.\nYou get the Specs.",
   plugins: "Plugins live beside your projects.",
   two: "Some are for the whole computer. Others, for one project.",
-  jira: "Ana's team works in Jira. She connects this project to theirs.",
+  jira: "Ana’s team works in Jira. She connects this project to theirs.",
   site: "https://my-shop.atlassian.net",
   email: "ana@example.com",
   token: "a-token-only-ana-has",

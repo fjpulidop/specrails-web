@@ -112,6 +112,7 @@ If what you need has no name, add a `data-testid` (or a `ValueKey`) in the app's
 - Translate the meaning, not the words. The names of things in the app are written as that language's app writes them.
 - `close` may have two lines (`\n`): then it has two in every language.
 - French and Japanese have spaces that do not break: before `:`, `;` and `?` in one, between a Latin word and its particle in the other (`Spec を`). Look at how the lines of a new text break.
+- The apostrophe is the curly one (`l’agent`), as on the pages. A test finds the others.
 - `title` and `about` are repeated in `src/lib/videos-copy.ts`, and so are the length of the film, its `scene` and its `since`. The test says what they should be.
 - No names of third-party products beyond the providers and tools the app itself connects to. Sample data is generic.
 

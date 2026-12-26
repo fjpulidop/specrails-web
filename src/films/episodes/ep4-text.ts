@@ -14,7 +14,7 @@ const en: FilmText = {
   fixed: "The agent changes it and runs everything again.",
   again: "Now there is work that has not gone out. Deliver again, and it joins the same pull request.",
   conflict: "By noon, someone else has touched the same file. It no longer merges.",
-  resolve: "Ask the Spec's agent to resolve it. It knows what its change was for, so both survive.",
+  resolve: "Ask the Spec’s agent to resolve it. It knows what its change was for, so both survive.",
   merge: "The checks pass again. You merge it from here.",
   closed: "Closed, with its proof, its review and its pull request inside.",
 };

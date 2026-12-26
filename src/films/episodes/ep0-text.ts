@@ -10,7 +10,7 @@ const en: FilmText = {
   answer: "One thing only she can decide. She answers it; the rest of the card already says what she wants.",
   yes: "Today she will not be at the computer. One yes makes it a Spec, and she leaves it to the agent.",
   leaves: "And she leaves. The work stays; it is also in her pocket.",
-  works: "The agent builds alone, inside the project's limits. Every criterion needs its proof.",
+  works: "The agent builds alone, inside the project’s limits. Every criterion needs its proof.",
   ready: "Something waits for her: the Spec is delivered, and its checks pass.",
   merge: "She reads what the agent did, and merges it.",
   done: "On the computer it is closed too. Nobody had to be sitting there.",

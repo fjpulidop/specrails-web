@@ -9,6 +9,7 @@ import {
   loadDocContent,
   searchDocs,
 } from "@/lib/docs-registry";
+import { shownMarks } from "@/lib/marks";
 
 // Every article is translated now: drop one French translation so the English fallback stays covered.
 vi.mock('@/lib/docs-generated.json', async original => {
@@ -49,7 +50,7 @@ describe("docs-registry", () => {
   it("loads complete current English and Spanish guides on demand", async () => {
     for (const language of ['en','es'] as const) for (const doc of getDocs(language)) {
       expect(doc.isFallback).toBe(false);
-      expect(await loadDocContent(doc)).toContain(`# ${doc.title}`);
+      expect(shownMarks(language, await loadDocContent(doc))).toContain(`# ${doc.title}`);
     }
   });
   it("does not serve a stale translation as current", async () => {
@@ -60,7 +61,7 @@ describe("docs-registry", () => {
       for (const slug of ['getting-started','missions-first-mission','building-verification-review-and-delivery']) {
         const translated = getDocBySlug(slug, language)!;
         expect(translated.isFallback).toBe(false);
-        expect(await loadDocContent(translated)).toContain(`# ${translated.title}`);
+        expect(shownMarks(language, await loadDocContent(translated))).toContain(`# ${translated.title}`);
       }
     }
   });
@@ -70,6 +71,11 @@ describe("docs-registry", () => {
     expect(searchDocs('processes')[0].title.toLowerCase()).toContain('processes');
     expect(searchDocs('unfindable-xyz')).toEqual([]);
     expect(searchDocs('  ', 'es')).toEqual(getDocs('es'));
+  });
+  it("finds a page with either apostrophe, whichever its title was typed with", () => {
+    for (const [words, language] of [["l'intent", "fr"], ["l’intent", "fr"], ["dall'intent", "it"], ["dall’intent", "it"]] as const) {
+      expect(searchDocs(words, language)[0].slug).toBe("missions-from-intent-to-spec");
+    }
   });
   it("finds the pages of a section by its name in each language", () => {
     for (const [words, language] of [['cloud','en'],['nube','es'],['クラウド','ja']] as const) {

@@ -3,7 +3,7 @@ import type { FilmText, FilmTexts } from "@/films/script";
 const en: FilmText = {
   title: "Specrails Cloud",
   about: "The same work, from any of your computers.",
-  close: "The work is not the computer's.\nIt is yours.",
+  close: "The work is not the computer’s.\nIt is yours.",
   arrives: "Ten past nine. Ana gets to the office. Her laptop has stayed at home, working.",
   same: "The project is in a cloud profile. What she began at home this morning is here too.",
   where: "Each card says which computer is building it.",

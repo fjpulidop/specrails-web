@@ -9,7 +9,7 @@ const en: FilmText = {
   fresh: "The map does not exist anywhere yet, so it proposes a new repository.",
   approve: "She can untick, rename or move them. Then she approves.",
   ready: "They are cloned, the project is there, and the mission goes on inside it.",
-  intent: "From here on, each Intent says which of the project's repositories it changes.",
+  intent: "From here on, each Intent says which of the project’s repositories it changes.",
   folder: "If the code is already on your computer, add its folder yourself.",
   settings: "Everything else can wait. The agent finds out how the project is tested.",
   path: "/Users/ana/code/newsletter",

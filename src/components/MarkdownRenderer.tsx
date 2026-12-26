@@ -11,7 +11,7 @@ import type { Components } from "react-markdown";
 import type { Element, Root, RootContent } from "hast";
 import { CopyButton } from "@/components/CopyButton";
 import { resolveDocHref, type DocEntry } from "@/lib/docs-registry";
-import { keepMarks } from "@/lib/marks";
+import { shownMarks } from "@/lib/marks";
 import { cn } from "@/lib/utils";
 
 interface MarkdownRendererProps {
@@ -35,10 +35,10 @@ function rehypeHeadingAnchors() {
   };
 }
 
-/** `keepMarks` in what an article says, and never in its code. The anchors are made before, from the text as it is written. */
-function rehypeKeepMarks(language: LanguageId) {
+/** `shownMarks` in what an article says, and never in its code. The anchors are made before, from the text as it is written. */
+function rehypeShownMarks(language: LanguageId) {
   const inText = (node: Root | RootContent) => {
-    if (node.type === "text") node.value = keepMarks(language, node.value);
+    if (node.type === "text") node.value = shownMarks(language, node.value);
     else if ("children" in node && !(node.type === "element" && node.tagName === "code")) node.children.forEach(inText);
   };
   return inText;
@@ -302,7 +302,7 @@ export function MarkdownRenderer({ content, doc }: MarkdownRendererProps): JSX.E
     <div className="docs-prose [&_h2]:scroll-mt-36 [&_h3]:scroll-mt-36 [&_h4]:scroll-mt-36 lg:[&_h2]:scroll-mt-24 lg:[&_h3]:scroll-mt-24 lg:[&_h4]:scroll-mt-24">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeHeadingAnchors, rehypeSlug, [rehypeKeepMarks, doc?.contentLanguage ?? languageId], rehypeHighlight]}
+        rehypePlugins={[rehypeHeadingAnchors, rehypeSlug, [rehypeShownMarks, doc?.contentLanguage ?? languageId], rehypeHighlight]}
         components={components}
         urlTransform={(url) => defaultUrlTransform(resolveDocHref(url, doc))}
       >
