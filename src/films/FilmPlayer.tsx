@@ -112,6 +112,8 @@ type Status = "loading" | "playing" | "paused" | "ended";
 interface Showing {
   /** Takes them to second `t`; false when it is behind them, and they have to be opened again. */
   go: (t: number) => boolean;
+  /** Goes on frame by frame for as long as the film plays. Stopped, it asks the page for none. */
+  roll: () => void;
 }
 
 export interface FilmPlayerProps {
@@ -336,12 +338,28 @@ export function FilmPlayer({ film, texts, onEnded, at = 0, fullscreen, className
       setMoment(momentAt(film, line, target));
       become({ status: now.current.going ? "playing" : "paused" });
     };
+    let last: number | undefined;
+    const frame = (at: number) => {
+      const ms = Math.min(100, at - (last ?? at));
+      const plays = !gone && now.current.status === "playing";
+      last = plays ? at : undefined;
+      request = plays ? requestAnimationFrame(frame) : 0;
+      if (!plays) return;
+      const t = Math.min(line.length, second.current + ms / 1000);
+      show(t);
+      played.frame(t, ms);
+      sound.settle(t, played.writing, ms, line.length - t);
+      if (t >= line.length) become({ status: "ended", going: false });
+    };
     showing.current = {
       go: (t) => {
         if (open && t < Math.max(target, played.second)) return false;
         target = t;
         if (open && !onItsWay) void arrive();
         return true;
+      },
+      roll: () => {
+        if (!request) request = requestAnimationFrame(frame);
       },
     };
     const play = async () => {
@@ -362,20 +380,6 @@ export function FilmPlayer({ film, texts, onEnded, at = 0, fullscreen, className
       await clock.hurry(1200);
       open = true;
       await arrive();
-      let last = performance.now();
-      const frame = (at: number) => {
-        if (gone) return;
-        request = requestAnimationFrame(frame);
-        const ms = Math.min(100, at - last);
-        last = at;
-        if (now.current.status !== "playing") return;
-        const t = Math.min(line.length, second.current + ms / 1000);
-        show(t);
-        played.frame(t, ms);
-        sound.settle(t, played.writing, ms, line.length - t);
-        if (t >= line.length) become({ status: "ended", going: false });
-      };
-      if (!gone) request = requestAnimationFrame(frame);
     };
     become({ status: "loading" });
     show(second.current);
@@ -399,10 +403,11 @@ export function FilmPlayer({ film, texts, onEnded, at = 0, fullscreen, className
     const clock = (window as ClockHost).specrailsDemoClock;
     if (status === "playing") {
       clock?.hold(false);
+      showing.current?.roll();
       void sound.start(second.current).then((sounds) => setSilent(!sounds));
       return;
     }
-    if (status === "paused") clock?.hold(true);
+    if (status !== "loading") clock?.hold(true);
     sound.stop();
     if (status === "ended") onEnded?.();
     // The one who listens may change without the film ending again.

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FilmPlayer } from "@/films/FilmPlayer";
+import { StageClock } from "@/films/clock";
 import { FILM_UI } from "@/films/film-copy";
 import { CLOSE_SECONDS, END_SECONDS, TITLE_SECONDS, type Film, type FilmTexts } from "@/films/script";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
@@ -133,6 +134,32 @@ describe("FilmPlayer", () => {
     vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     fireEvent(document, new Event("visibilitychange"));
     expect(screen.getByRole("button", { name: ui.play })).toBeVisible();
+  });
+
+  it("leaves the page and its apps at rest while it is stopped, and once it has ended", async () => {
+    const hold = vi.spyOn(StageClock.prototype, "hold");
+    const { second, status, becomes } = await started();
+    await run(1500);
+    expect(frames).toHaveLength(1);
+    expect(hold).toHaveBeenLastCalledWith(false);
+    key(" ");
+    await run(200);
+    expect(frames).toHaveLength(0);
+    expect(hold).toHaveBeenLastCalledWith(true);
+    const stopped = second();
+    key(" ");
+    // However long it was stopped, it goes on from there.
+    now += 60_000;
+    await run(200);
+    expect(second()).toBe(stopped);
+    await run(2000);
+    expect(second()).toBe(stopped + 2);
+    key("End");
+    await becomes("playing");
+    await run((CLOSE_SECONDS + END_SECONDS + 1) * 1000);
+    expect(status()).toBe("ended");
+    expect(frames).toHaveLength(0);
+    expect(hold).toHaveBeenLastCalledWith(true);
   });
 
   it("does not begin until the computer has answered the phone", async () => {
