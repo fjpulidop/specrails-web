@@ -332,7 +332,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "Dein Code. Er geht weiter über Git, wie immer",
       "Schlüssel und Anmeldungen von Claude, Codex und deinen anderen Anbietern",
       "Die Werte deiner Umgebungsvariablen. Nur ihre Namen gehen mit",
-      "Angehängte Dateien. Bei denen einer Mission gehen die Namen mit, und ihre Bilder laufen nur verschlüsselt durch, wenn dein Handy sie anfordert",
+      "Angehängte Dateien. Bei denen einer Mission gehen die Namen mit, und ihre Bilder laufen nur verschlüsselt durch, wenn dein Telefon sie anfordert",
       "Was deine Prüfungen und Nachweise ausgeben",
     ],
     sees: "Unser Server kann deine Projekte nicht lesen, nicht einmal ihre Namen. Er sieht aber deinen GitHub-Namen, wie deine Computer und Telefone heißen, welcher Computer gerade arbeitet, wie viel gespeichert ist und wann sich etwas ändert, wann sie einander um etwas bitten und welche Telefone Benachrichtigungen bekommen.",
