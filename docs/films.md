@@ -13,15 +13,16 @@ It has two consequences:
 
 | Piece | Where |
 |---|---|
-| The ten scripts | `src/films/episodes/epN.ts` |
+| The scripts, one per film | `src/films/episodes/epN.ts` |
 | Their words, in eight languages | `src/films/episodes/epN-text.ts` |
 | Targets that several films share | `src/films/episodes/places.ts` |
 | The language of the scripts, and how long things take | `src/films/script.ts` |
 | Who plays them: hand, camera, pencil | `src/films/director.ts` |
 | Finding and pressing things in the apps | `src/films/hands.ts` |
-| The time the apps live in | `src/films/clock.ts` |
-| The player | `src/films/FilmPlayer.tsx` |
-| The list of episodes in Learn, with title, summary and length | `src/lib/videos-copy.ts` |
+| The time the apps live in, and the focus each one has | `src/films/clock.ts`, `src/films/focus.ts` |
+| The player, its buttons and its sound | `src/films/FilmPlayer.tsx`, `src/films/FilmControls.tsx`, `src/films/sound.ts` |
+| Full screen, or the whole window where there is none | `src/hooks/useFullscreen.ts` |
+| The list of episodes in Learn, with title, summary, length and scenes | `src/lib/videos-copy.ts` |
 | Scores | `public/scores/score-N.m4a` |
 | The rehearsal | `scripts/rehearse-films.mjs` |
 
@@ -43,7 +44,7 @@ npx vitest run src/test/films src/test/VideosPage.test.tsx
 npm run build && npm run test:films                              # all films, all languages, as CI does
 ```
 
-And play the film once in the browser at its own pace, with sound.
+And play the film once in the browser at its own pace, with sound. It is seen in three shapes (see [the player](#the-player)): look at it on a phone too, upright and on its side.
 
 ## A script
 
@@ -69,10 +70,11 @@ A **beat** is one line in the margin (`say`, a name in the texts) and what the p
 | `write` | Writes a line of the film's texts, or that very text, in a field, in `seconds` |
 | `key` | Presses a key where the focus is |
 | `scroll` | Brings a target into view |
-| `look` | The camera goes to a target, or back to `"all"` |
-| `mark` | A pencil ring or line, with an optional `note` from the texts |
+| `look` | The camera goes to a target, or back to `"all"`. On the phone, to what is used of it where it does not fit whole |
+| `mark` | A pencil ring, or a line under each row of a sentence, with an optional `note` from the texts. The camera goes to what is out of the picture, and steps back from what does not fit in it. An earlier mark that would be left half out is rubbed out |
 | `wait` | The film and the app go on |
 | `pass` | The app lives `app` seconds in `seconds` of film: for work that takes long |
+| `hold` | The app stands still until the next line |
 | `show` | `"desktop"`, `"both"` (with the phone) or `"terminal"` (another agent, through MCP) |
 | `ask`, `answer`, `settle` | At the terminal: writes what the agent suggests, answers what it asks, waits for it to finish |
 
@@ -81,6 +83,10 @@ A **beat** is one line in the margin (`say`, a name in the texts) and what the p
 ### Timing
 
 You do not time the beats. Each lasts what its acts take, or what its line takes to be read in the slowest of the eight languages, so the film is the same in all of them. What the score leaves free is shared out as breathing room, up to 20 %. A film must fit in its score: a test fails when it does not. If a film becomes too long, shorten lines first.
+
+What the app does by itself does not wait for the line. When a line speaks of what is on the screen and the app is about to write more under it, put a `hold` before the `mark`: otherwise the page moves and the pencil ends up through a sentence.
+
+A mark goes away with the next line, when the hand presses something and when the app scrolls. The hand goes away too when it has nothing to press for a while: nobody leaves the pointer over what there is to read.
 
 Never add a `wait` to give the app time to get ready: the director makes the app live until the target is there and enabled, and gives a screen that is still downloading up to nine real seconds. A `wait` is for the viewer's eye.
 
@@ -92,7 +98,7 @@ By order of preference:
 2. `{ key: "specPanel:merge.action" }`: a label, by its key in Desktop's locales. Never write the label itself: it would work in one language.
 3. `{ css: "…" }`: only when neither exists.
 
-`in` looks inside another target, and `nth` picks one of several (`-1` is the last). Put what two films use in `places.ts`.
+`in` looks inside another target, and `nth` picks one of several (`-1` is the last). A label that is a common word needs its `in`: in Japanese and Chinese, for one, something else on the screen says "repository" too, and the rehearsal cannot tell that the pencil went there. Put what two films use in `places.ts`.
 
 In **Companion** there is no CSS: `key` is the `ValueKey` of a widget (`spec-build-alone`) or a key of its translations.
 
@@ -105,8 +111,27 @@ If what you need has no name, add a `data-testid` (or a `ValueKey`) in the app's
 - Short sentences about the person and what happens, not about the button. The picture already shows the button.
 - Translate the meaning, not the words. The names of things in the app are written as that language's app writes them.
 - `close` may have two lines (`\n`): then it has two in every language.
-- `title` and `about` are repeated in `src/lib/videos-copy.ts`, and so is the length of the film. The test says what they should be.
+- French and Japanese have spaces that do not break: before `:`, `;` and `?` in one, between a Latin word and its particle in the other (`Spec を`). Look at how the lines of a new text break.
+- The apostrophe is the curly one (`l’agent`), as on the pages. A test finds the others.
+- `title` and `about` are repeated in `src/lib/videos-copy.ts`, and so are the length of the film, its `scene` and its `since`. The test says what they should be.
 - No names of third-party products beyond the providers and tools the app itself connects to. Sample data is generic.
+
+## The player
+
+The page puts one sheet on the screen and makes it as big as it fits. It has three shapes, in `SHEETS` (`FilmPlayer.tsx`):
+
+| Shape | When | Where the line is |
+|---|---|---|
+| `wide` | A computer, a tablet on its side | In the margin |
+| `low` | A phone on its side | In the margin, with everything closer |
+| `tall` | Whatever is held upright | Under the window, and the buttons under the picture |
+
+On a small screen the camera comes closer than the script says, so that the words of the app can still be read. A script does not know about any of this: frame what the line speaks of, and the player does the rest.
+
+- **Keys:** space, `←` and `→` from line to line, `↑` and `↓` on the bar, `Home`, `End`, `m` for the sound, `f` for the full screen.
+- **Another moment:** a later one is reached with the apps that are open; for an earlier one they open again. Its picture is known at once (`momentAt`), and the apps get there behind a curtain.
+- **The sound** has to begin in the very press that asks for a film, or Safari holds it back: whoever starts one calls `wakeSound()` there.
+- **The focus:** the browser has only one, and it goes with the visitor. Each app of a film has its own (`focus.ts`), so that a pause in the middle of a sentence does not finish it. A visitor who goes by keyboard keeps their place. On a touch screen it brings no keyboard, and the apps do not know there is one: the hand of the film writes.
 
 ## What the app shows
 
@@ -125,6 +150,10 @@ node scripts/build-web.mjs --channel demo --out build/companion-demo   # copy to
 ```
 
 Delete the folder afterwards to go back to the released one. Neither is ever committed. Order matters: the change in the app has to be merged **and released** before the film that needs it can pass here, because CI always takes the latest release.
+
+A **new scene** is the exception: its film can be here first. The Desktop demo lists its scenes in `scenes.json`, the site knows them when it is built (`scripts/demo-scenes.mjs`), and a film whose `scene` is not in the list is left out of Learn, of the landing on a phone and of the rehearsal, which says so. It appears by itself with the release that brings the scene.
+
+The same goes for a film that shows something new **on a scene that was there before**: it says in `since` the name of a scene that comes to the demo in the same release, and waits for that one too. To try it before, put the demo of that app here by hand.
 
 ## When the rehearsal fails in CI
 
@@ -145,14 +174,16 @@ Nothing is published meanwhile, and the site stays as it was.
 
 1. Choose its scene, or write one in Desktop.
 2. Write `epN.ts` and `epN-text.ts`. Start from the one most like it: `ep5` for the board, `ep6` for the phone, `ep8` for the terminal.
-3. Add it to `src/films/episodes/index.ts`, and to `VIDEO_IDS`, `VIDEOS` and `VIDEOS_COPY` in `src/lib/videos-copy.ts`.
-4. Give it a score in `public/scores/`, with its real length in `music.seconds`. The ten in use are recorded-piano pieces made outside this repository, so ask the owner for a new one, or reuse one that is long enough.
-5. Tests and the rehearsal find it by themselves.
+3. Add it to `src/films/episodes/index.ts`, and to `VIDEO_IDS`, `SERIES` (with its `scene`, and its `since` if it has one) and `VIDEOS_COPY` in `src/lib/videos-copy.ts`.
+4. Give it a score in `public/scores/`, with its real length in `music.seconds`. Those in use are recorded-piano pieces made outside this repository, so ask the owner for a new one, or reuse one that is long enough.
+5. Tests and the rehearsal find it by themselves. If its scene is new, add it to the scenes the tests know, in `vitest.config.ts`.
 
 ## Do not break
 
-- **The page never moves and never loses the keyboard** because of a film: Desktop's demo takes care of it (`stay-inside.ts`, `quiet-focus.ts`).
+- **The page never moves and never loses the keyboard** because of a film: Desktop's demo (`stay-inside.ts`, `quiet-focus.ts`) and `focus.ts` take care of it.
+- **What the visitor does never changes the story:** pause, search, turn the phone or go to another program in the middle of anything, and the film goes on the same.
 - **Smooth in Chrome and Safari, full screen too**: the player animates only `transform` and `opacity`.
 - **Sound is optional**: with it blocked or muted, the film goes on.
 - **Film time and app time are apart** (`clock.ts`): both apps take their timers and dates from the page. Never use `Date.now()` or `setTimeout` to wait for an app.
+- **What does not come from the clock does not hurry with it**: an answer from one app to the other, a file, or how big something is, which the browser tells with its frames. A jump gives each of them its time: it walks in short steps, and lets the page draw before the hand touches anything.
 - `window.specrailsFilm` exists only in development and in an automated browser. Its `director.missing` is what the rehearsal reads.

@@ -92,12 +92,42 @@ describe("the hands of a film", () => {
   });
 
   it("goes round the words of a line, and round the whole of a control", () => {
-    page(`<p id="line" data-at="0 0 600 20">shop-web</p><button id="go" data-at="0 40 100 20">Go</button><div id="row" data-at="0 80 600 20"><button data-at="0 80 20 20">x</button>shop</div>`);
+    page(`<p id="line" data-at="0 0 600 20">shop-web</p><button id="go" data-at="0 40 100 20">Go</button><div id="row" data-at="0 80 600 20"><button data-at="0 80 20 20">x</button>shop</div><label id="tick" data-at="0 120 600 20"><input type="checkbox">shop-web</label><button id="choice" aria-pressed="true" data-at="0 160 80 24">For you to judge</button>`);
     const words = vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue({ x: 0, y: 0, width: 62, height: 20 } as DOMRect);
     expect(hands.ink(win, { css: "#line" })).toEqual({ x: 0, y: 0, w: 62, h: 20 });
     expect(hands.ink(win, { css: "#go" })).toBeNull();
     expect(hands.ink(win, { css: "#row" })).toBeNull();
+    // A row that can be ticked is read too, and so is one choice of several.
+    expect(hands.ink(win, { css: "#tick" })).toEqual({ x: 0, y: 0, w: 62, h: 20 });
+    expect(hands.ink(win, { css: "#choice" })).toEqual({ x: 0, y: 0, w: 62, h: 20 });
     words.mockRestore();
+  });
+
+  it("tells the lines of a sentence, and takes a list for one thing", () => {
+    page(`<p id="sentence" data-at="0 0 300 40">It is ready to go out in <code style="display:inline">main</code>.</p><div id="list" data-at="0 40 300 40"><p>One</p><p>Another</p></div><button id="go" data-at="0 80 100 20">Go</button>`);
+    const whole = vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue({ x: 0, y: 0, width: 300, height: 40 } as DOMRect);
+    const each = vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([
+      { x: 0, y: 0, width: 200, height: 20 },
+      { x: 200, y: 2, width: 100, height: 16 },
+      { x: 0, y: 20, width: 80, height: 20 },
+      { x: 80, y: 20, width: 0, height: 20 },
+    ] as unknown as DOMRectList);
+    expect(hands.lines(win, { css: "#sentence" })).toEqual([{ x: 0, y: 0, w: 300, h: 20 }, { x: 0, y: 20, w: 80, h: 20 }]);
+    expect(hands.lines(win, { css: "#list" })).toEqual([{ x: 0, y: 0, w: 300, h: 40 }]);
+    expect(hands.lines(win, { css: "#go" })).toEqual([]);
+    whole.mockRestore();
+    each.mockRestore();
+  });
+
+  it("goes no further than what is seen of a line that does not fit", () => {
+    page(`<div style="overflow-x:hidden" data-at="10 0 200 20"><p id="cut" style="overflow-x:visible" data-at="10 0 620 20">It needs the test key of the payment service, and only you can make it</p></div>`);
+    const long = { x: 10, y: 0, width: 620, height: 20 } as DOMRect;
+    const whole = vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue(long);
+    const each = vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([long] as unknown as DOMRectList);
+    expect(hands.ink(win, { css: "#cut" })).toEqual({ x: 10, y: 0, w: 200, h: 20 });
+    expect(hands.lines(win, { css: "#cut" })).toEqual([{ x: 10, y: 0, w: 200, h: 20 }]);
+    whole.mockRestore();
+    each.mockRestore();
   });
 
   it("waits for a control the app is not letting anyone use", () => {

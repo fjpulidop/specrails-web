@@ -38,8 +38,12 @@ it("shows a whole window a little further away when there is less room than it n
   expect(outer.style.height).toBe("");
 });
 
-it("leaves a narrow stage to the app's own layout, unless it is asked for", () => {
-  expect(show(500).inner.style.transform).toBe("");
+it("makes the window narrower, not smaller, where its text could no longer be read, unless it is asked for", () => {
+  const { inner } = show(600);
+  expect(inner.style.transform).toBe(`scale(${800 / 1080})`);
+  expect(inner.style.width).toBe("810px");
   cleanup();
-  expect(show(540, 0).inner.style.transform).toBe("scale(0.5)");
+  const whole = show(540, 0).inner;
+  expect(whole.style.transform).toBe("scale(0.5)");
+  expect(whole.style.width).toBe("1080px");
 });

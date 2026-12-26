@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { BatteryFull, Signal, Wifi } from "lucide-react";
-import { DEMO_COPY } from "@/lib/demo-copy";
+import { DemoWait } from "@/components/demos/DemoWait";
 import { DEMO_SANDBOX, type AppDemo } from "@/components/demos/DesktopFrame";
 import { useTheme } from "@/hooks/useTheme";
-import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /*
@@ -27,8 +26,8 @@ export interface PhoneFrameProps {
   className?: string;
 }
 
-export function PhoneFrame({ demo: { frame, src, ready }, title, bare = false, finger, className }: PhoneFrameProps) {
-  const { languageId } = useI18n();
+export function PhoneFrame({ demo, title, bare = false, finger, className }: PhoneFrameProps) {
+  const { frame, src, ready, run } = demo;
   const theme = useTheme();
   const place = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
@@ -71,7 +70,7 @@ export function PhoneFrame({ demo: { frame, src, ready }, title, bare = false, f
           {src && (
             <iframe
               ref={frame}
-              key={src}
+              key={`${src} ${run}`}
               src={src}
               sandbox={DEMO_SANDBOX}
               title={`Specrails Companion: ${title}`}
@@ -79,11 +78,7 @@ export function PhoneFrame({ demo: { frame, src, ready }, title, bare = false, f
               style={{ height: app }}
             />
           )}
-          {!ready && (
-            <p role="status" className="absolute inset-0 flex items-center justify-center text-[17px] text-companion-muted">
-              {DEMO_COPY[languageId].loading}
-            </p>
-          )}
+          {!ready && <DemoWait demo={demo} className="text-[17px] text-companion-muted" />}
           {finger && (
             <span
               className="pointer-events-none absolute left-0 top-0 h-[44px] w-[44px]"

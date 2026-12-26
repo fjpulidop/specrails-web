@@ -6,7 +6,15 @@ class Mouse extends RealMouseEvent {
   }
 }
 Range.prototype.getBoundingClientRect ??= () => ({ x: 0, y: 0, width: 0, height: 0 }) as DOMRect;
-Object.assign(window, { MouseEvent: Mouse, PointerEvent: class extends Mouse {} });
+Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList;
+class Pointer extends Mouse {
+  readonly pointerType: string;
+  constructor(type: string, init: PointerEventInit = {}) {
+    super(type, init);
+    this.pointerType = init.pointerType ?? "";
+  }
+}
+Object.assign(window, { MouseEvent: Mouse, PointerEvent: Pointer });
 
 /** jsdom draws nothing: an element is where its `data-at="x y w h"` says, and it is hit there. */
 export function layOut(win: Window & typeof globalThis, html: string): () => void {

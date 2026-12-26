@@ -48,6 +48,7 @@ describe("Navbar", () => {
       "href",
       "/#companion",
     );
+    expect(screen.getByRole("link", { name: /^cloud$/i })).toHaveAttribute("href", "/cloud");
   });
 
   it("does not render legacy Core or Hub nav links", () => {

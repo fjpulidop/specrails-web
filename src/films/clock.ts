@@ -8,6 +8,8 @@ type Job = { id: number; at: number; every?: number; run: () => void };
 type DemoWindow = Window & typeof globalThis;
 
 const FRAME = 16;
+/** The apps live no more than this at once: what one has asked the other has to arrive before the one who asked gives up on it. */
+const STEP = 50;
 /** How long a transition of the apps takes, more or less. */
 const CATCH_UP = 200;
 
@@ -107,6 +109,14 @@ export class StageClock {
     if (ended) await pageFrame();
   }
 
+  /**
+   * The page has drawn the apps as they are now. Only then do they hear how big each thing is, and a panel folds
+   * what does not fit: an app that hurries can live seconds between one frame and the next.
+   */
+  async drawn(): Promise<void> {
+    for (let frames = 0; frames < 2; frames++) await new Promise<void>((resolve) => void window.requestAnimationFrame(() => resolve()));
+  }
+
   private due(until: number): Job | undefined {
     let next: Job | undefined;
     for (const job of this.jobs.values()) if (job.at <= until && (!next || job.at < next.at || (job.at === next.at && job.id < next.id))) next = job;
@@ -165,8 +175,8 @@ export class StageClock {
           continue;
         }
         if (this.now - this.caughtUp >= CATCH_UP) await this.catchUp();
-        const next = this.due(end);
-        const until = Math.min(end, Math.max(next?.at ?? this.now + 50, this.now + FRAME));
+        const next = this.due(this.now + STEP);
+        const until = Math.min(end, Math.max(next?.at ?? this.now + STEP, this.now + FRAME));
         this.runDue(until);
         this.now = until;
         this.frame();

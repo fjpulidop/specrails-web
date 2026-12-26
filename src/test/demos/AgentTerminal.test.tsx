@@ -104,5 +104,7 @@ describe("the terminal beside the app", () => {
     expect(field()).toHaveValue("Launch");
     expect(field()).toHaveAttribute("readonly");
     expect(screen.queryByRole("button", { name: ASK })).toBeNull();
+    // Nor invites to press what is not there.
+    expect(screen.queryByText(copy.empty)).toBeNull();
   });
 });

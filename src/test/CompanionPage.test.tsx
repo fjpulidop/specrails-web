@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import CompanionPage from "@/pages/CompanionPage";
@@ -25,17 +25,25 @@ describe("CompanionPage", () => {
     expect(document.title).toContain("Specrails Companion");
   });
 
-  it("adds the rest of the app and how it works", () => {
+  it("adds the rest of the app and the two ways of using it", () => {
     renderPage();
     const copy = COMPANION_COPY.en;
     expect(screen.getByRole("heading", { level: 3, name: copy.moreTitle })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: copy.howTitle })).toBeInTheDocument();
     for (const item of [...copy.moments, ...copy.more]) {
       expect(screen.getByAltText(item.alt)).toBeInTheDocument();
     }
-    for (const item of copy.how) expect(screen.getByText(item.title)).toBeInTheDocument();
     expect(screen.getByText(copy.tablet)).toBeInTheDocument();
-    expect(screen.getByText(/Tailscale/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: copy.waysTitle })).toBeInTheDocument();
+    const open = [
+      { name: PRODUCT_COPY.en.companionCta, href: "/companion-app/" },
+      { name: copy.signIn, href: "https://companion.specrails.dev" },
+    ];
+    copy.ways.forEach(({ title, rows }, index) => {
+      const way = within(screen.getByRole("region", { name: title }));
+      expect(way.getAllByRole("term").map((question) => question.textContent)).toEqual(copy.waysRows);
+      expect(way.getAllByRole("definition").map((answer) => answer.textContent)).toEqual(rows);
+      expect(way.getByRole("link", { name: open[index].name })).toHaveAttribute("href", open[index].href);
+    });
   });
 
   it("points both CTAs at the app and the guide", () => {

@@ -1,6 +1,7 @@
 import type { LanguageId } from "@/lib/i18n";
 import index from "@/lib/docs-generated.json";
 import { categoryLabel } from "@/lib/docs-copy";
+import { shownMarks } from "@/lib/marks";
 
 interface Translation { title: string; description: string; headings: string[] }
 interface GuideSpec { key: string; slug: string; sourceSlug: string; category: string; translations: Partial<Record<LanguageId, Translation>> }
@@ -18,8 +19,9 @@ export function getDocs(language: LanguageId = 'en'): DocEntry[] {
   const cached = docsCache.get(language); if (cached) return cached;
   const docs = GUIDE_SPECS.map(spec => {
     const contentLanguage = spec.translations[language] ? language : 'en';
-    const metadata = spec.translations[contentLanguage]!;
-    return { key: spec.key, slug: spec.slug, sourceSlug: spec.sourceSlug, category: spec.category, ...metadata,
+    const { title, description, headings } = spec.translations[contentLanguage]!;
+    return { key: spec.key, slug: spec.slug, sourceSlug: spec.sourceSlug, category: spec.category, headings,
+      title: shownMarks(contentLanguage, title), description: shownMarks(contentLanguage, description),
       section: categoryLabel(spec.category, language), language, contentLanguage, isFallback: contentLanguage !== language };
   });
   docsCache.set(language, docs); return docs;
@@ -35,7 +37,8 @@ export async function loadDocContent(doc: DocEntry): Promise<string> {
   const { loadArticle } = await import('./docs-content');
   return loadArticle(doc);
 }
-function normalizeSearch(value: string) { return value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim(); }
+/** Without accents and with the apostrophe of the keyboard: whoever searches types that one, and a text may have the curly one. */
+function normalizeSearch(value: string) { return value.normalize('NFKD').replace(/\p{M}/gu, '').replace(/\u2019/g, "'").toLocaleLowerCase().trim(); }
 export function searchDocs(query: string, language: LanguageId = 'en'): DocEntry[] {
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
   const docs = getDocs(language); if (!terms.length) return docs;

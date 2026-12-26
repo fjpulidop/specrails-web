@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import VideosPage from "@/pages/VideosPage";
 import { EPISODES } from "@/films/episodes";
+import { FILM_UI } from "@/films/film-copy";
 import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { FEATURED_EPISODE, VIDEOS, VIDEOS_COPY } from "@/lib/videos-copy";
 
@@ -88,6 +89,26 @@ describe("VideosPage", () => {
     expect(screen.getByRole("heading", { level: 2, name: en.videos.ep1.title })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: en.close }));
     expect(film()).toBeNull();
+    // Whoever used the keyboard goes on from the poster of the same episode.
+    expect(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep1.title}` })).toHaveFocus();
+  });
+
+  it("lets the sound begin in the press that asks for an episode", () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: `${en.play}: ${en.videos.ep0.title}` }));
+    expect(play).toHaveBeenCalled();
+  });
+
+  it("says so when an episode does not come, with its poster still there to ask again", async () => {
+    vi.spyOn(EPISODES, "ep2").mockRejectedValueOnce(new Error("no connection"));
+    renderPage();
+    await playEpisode("ep2");
+    expect(film()).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(FILM_UI.en.failed);
+    await playEpisode("ep2");
+    expect(film()).toBe("ep2");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("puts the player into fullscreen", async () => {
@@ -99,6 +120,17 @@ describe("VideosPage", () => {
     expect(film()).toBe("ep0");
     expect(request).toHaveBeenCalledTimes(1);
     delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
+  });
+
+  it("fills the window where the browser has no full screen to give, and closing it leaves the page as it was", async () => {
+    renderPage();
+    await playEpisode("ep0");
+    fireEvent.click(screen.getByRole("button", { name: en.fullscreen }));
+    const frame = document.querySelector("[data-film-frame]")!;
+    expect(frame).toHaveClass("fixed");
+    fireEvent.click(screen.getByRole("button", { name: en.close }));
+    expect(document.querySelector(".fixed.z-\\[90\\]")).toBeNull();
+    expect(document.documentElement.style.overflow).toBe("");
   });
 
   it("offers the next episode when one ends and starts it after the countdown", async () => {
@@ -115,6 +147,20 @@ describe("VideosPage", () => {
     await load();
     expect(film()).toBe("ep1");
     expect(screen.queryByRole("region", { name: en.upNext })).toBeNull();
+  });
+
+  it("takes the page to the player when somebody asks for an episode, and not when the next one comes by itself", async () => {
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+    renderPage();
+    await playEpisode("ep3");
+    expect(scroll).toHaveBeenCalledTimes(1);
+    vi.useFakeTimers();
+    end();
+    tick(5);
+    vi.useRealTimers();
+    await load();
+    expect(film()).toBe("ep4");
+    expect(scroll).toHaveBeenCalledTimes(1);
   });
 
   it("does not go on by itself once the viewer cancels or touches what it offers", async () => {

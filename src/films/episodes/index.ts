@@ -17,4 +17,5 @@ export const EPISODES: Record<string, () => Promise<Episode>> = {
   ep7: () => import("@/films/episodes/ep7"),
   ep8: () => import("@/films/episodes/ep8"),
   ep9: () => import("@/films/episodes/ep9"),
+  ep10: () => import("@/films/episodes/ep10"),
 };

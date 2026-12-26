@@ -199,7 +199,7 @@ export function AgentTerminal({
             </span>
           </div>
         </div>
-        {lines.length === 0 && <p className="text-app-muted">{t.empty}</p>}
+        {lines.length === 0 && typed === undefined && <p className="text-app-muted">{t.empty}</p>}
         {lines.map((line) => (
           <Line key={line.id} line={line} onAnswer={onAnswer} aimed={line === last ? aimed : undefined} />
         ))}

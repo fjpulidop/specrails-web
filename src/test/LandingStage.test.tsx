@@ -3,8 +3,10 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { LandingStage } from "@/components/LandingStage";
 import { ProductIndex } from "@/components/ProductLanding";
-import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
+import { CLOUD_COPY } from "@/lib/cloud-copy";
 import { DEMO_COPY, DEMO_IDS, type DemoId } from "@/lib/demo-copy";
+import { getDocBySlug } from "@/lib/docs-registry";
+import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { LANDING_COPY } from "@/lib/landing-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 
@@ -50,8 +52,8 @@ describe("LandingStage", () => {
     fireEvent.keyDown(tab("projects"), { key: "ArrowRight" });
     expect(tab("analytics")).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(tab("analytics"), { key: "End" });
-    expect(tab("companion")).toHaveAttribute("aria-selected", "true");
-    fireEvent.keyDown(tab("companion"), { key: "ArrowRight" });
+    expect(tab("cloud")).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tab("cloud"), { key: "ArrowRight" });
     expect(tab("intent")).toHaveAttribute("aria-selected", "true");
     fireEvent.click(screen.getAllByRole("button", { name: new RegExp(`^${LANDING_COPY.en.next}`) })[0]);
     expect(tab("rails")).toHaveAttribute("aria-selected", "true");
@@ -64,13 +66,16 @@ describe("LandingStage", () => {
     expect(screen.queryAllByTitle(/^Specrails Companion/)).toHaveLength(id === "companion" ? 1 : 0);
   });
 
-  it("lists the app in an index whose rows open a scene or a guide", () => {
+  it("lists the app in an index whose rows open a scene, a page or a guide", () => {
     renderStage();
     const index = screen.getByRole("heading", { name: LANDING_COPY.en.indexTitle }).closest("section")!;
     const live = within(index).getAllByRole("link", { name: LANDING_COPY.en.showMe });
     expect(live.length).toBeGreaterThanOrEqual(8);
     for (const link of live) expect(DEMO_IDS.map((id) => `/#demo-${id}`)).toContain(link.getAttribute("href"));
-    expect(within(index).getAllByRole("link", { name: LANDING_COPY.en.guide })).toHaveLength(PRODUCT_COPY.en.features.length);
+    // Desktop's guide brings the article about Cloud with it: until it is here, that row has only its page.
+    const guides = within(index).getAllByRole("link", { name: new RegExp(`^${LANDING_COPY.en.guide} `) });
+    expect(guides).toHaveLength(PRODUCT_COPY.en.features.length - (getDocBySlug("cloud-ask-another-computer") ? 0 : 1));
+    expect(within(index).getByRole("link", { name: CLOUD_COPY.en.discover })).toHaveAttribute("href", "/cloud");
     expect(within(index).getAllByRole("listitem").length).toBe(PRODUCT_COPY.en.steps.length + PRODUCT_COPY.en.features.length);
   });
 

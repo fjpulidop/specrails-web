@@ -9,14 +9,17 @@
  *   … --shots                                        leaves a picture of each beat in .cache/films/<film>-<language>/
  *   … --site=http://localhost:8080                   on the running dev server, to try a script without building
  *
+ * A film that needs a scene the demo of the site does not have is not on the site either: it is left out, and it says so.
+ *
  * How the films are written: docs/films.md
  */
-import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { preview } from "vite";
+import { SCENES_FILE, scenesFrom, scenesOf } from "./demo-scenes.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const wanted = process.argv.slice(2);
@@ -27,7 +30,8 @@ const films = only(readdirSync(join(ROOT, "src/films/episodes")).flatMap((file) 
 const languages = only(readdirSync(join(ROOT, "src/content/guide"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name));
 
 async function rehearse(browser, site, film, language) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: language });
+  // With a touch screen, as on a phone: an app that knows of one may do things its own way.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: language, hasTouch: true });
   const wrong = [];
   try {
     const page = await context.newPage();
@@ -75,8 +79,13 @@ for (const page of running ? [] : ["index.html", "desktop-demo/demo.html", "comp
   }
 const server = running ? undefined : await preview({ root: ROOT, logLevel: "error", preview: { host: "127.0.0.1", port: 8096, strictPort: false } });
 const site = running ?? server.resolvedUrls.local[0];
+const scenes = scenesFrom(await fetch(`${site}${SCENES_FILE}`).then((answer) => answer.text()));
+const waiting = films
+  .map((film) => ({ film, scene: scenesOf(readFileSync(join(ROOT, "src/films/episodes", `${film}.ts`), "utf8")).find((needed) => !scenes.includes(needed)) }))
+  .filter(({ scene }) => scene);
+if (waiting.length) console.log(`Not played, this demo does not have the scene they need: ${waiting.map(({ film, scene }) => `${film} (${scene})`).join(", ")}`);
 const browser = await chromium.launch();
-const showings = films.flatMap((film) => languages.map((language) => ({ film, language })));
+const showings = films.filter((name) => !waiting.some(({ film }) => film === name)).flatMap((film) => languages.map((language) => ({ film, language })));
 const total = showings.length;
 let failures = 0;
 const started = Date.now();

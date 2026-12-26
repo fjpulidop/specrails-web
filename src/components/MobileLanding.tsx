@@ -2,15 +2,18 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check, Play, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CLOUD_COMPANION } from "@/components/CompanionWays";
 import { CompanionPair } from "@/components/demos/CompanionPair";
 import { EpisodePoster } from "@/components/EpisodePoster";
 import { EPISODES, type Episode } from "@/films/episodes";
+import { wakeSound } from "@/films/sound";
 import { COMPANION_COPY } from "@/lib/companion-copy";
+import { PHONE_FILMS as FILMS } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
 import { MOBILE_COPY } from "@/lib/mobile-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
-import { VIDEOS, VIDEOS_COPY } from "@/lib/videos-copy";
+import { VIDEOS_COPY } from "@/lib/videos-copy";
 
 /*
  * The landing on a phone. Nobody can install Desktop here, so the page opens
@@ -86,6 +89,10 @@ function CompanionHero() {
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </Button>
+        <a href={CLOUD_COMPANION} className="inline-flex min-h-11 items-center justify-center gap-1.5 text-sm underline-offset-4 hover:underline">
+          {companion.signIn}
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
         <Link to="/companion" className="inline-flex min-h-11 items-center justify-center text-sm text-muted-foreground underline-offset-4 hover:underline">
           {companion.discover}
         </Link>
@@ -97,8 +104,7 @@ function CompanionHero() {
 // It weighs what a scene weighs: it comes when somebody presses play.
 const FilmPlayer = lazy(() => import("@/films/FilmPlayer").then((module) => ({ default: module.FilmPlayer })));
 
-/** The films that show Desktop to who cannot open it here, and the scene of the stage each one stands for. */
-const FILMS = (["intent", "rails", "chains"] as const).map((name, index) => ({ name, entry: VIDEOS.find(({ episode }) => episode === [2, 3, 5][index])! }));
+/** Desktop in short films, for who cannot open it here. */
 function DesktopFilms() {
   const { languageId } = useI18n();
   const { hash } = useLocation();
@@ -126,7 +132,11 @@ function DesktopFilms() {
   const copy = series.videos[entry.id];
   const current = useRef(entry.id);
   current.current = entry.id;
-  const play = () => void EPISODES[entry.id]().then((loaded) => current.current === entry.id && setFilm(loaded));
+  const play = () => {
+    // Its sound has to begin in this press.
+    wakeSound();
+    void EPISODES[entry.id]().then((loaded) => current.current === entry.id && setFilm(loaded));
+  };
 
   return (
     <section ref={ref} id="product" aria-labelledby="desktop-title" className="scroll-mt-16 border-t border-border py-14">

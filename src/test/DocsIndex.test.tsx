@@ -3,7 +3,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import DocsIndex from "@/pages/DocsIndex";
+import { getDocsCopy } from "@/lib/docs-copy";
 import { DOCS } from "@/lib/docs-registry";
+import { LANGUAGE_IDS } from "@/lib/i18n";
 
 function renderDocsIndex() {
   return render(
@@ -17,10 +19,18 @@ describe("DocsIndex", () => {
   it("renders the documentation header heading", () => {
     renderDocsIndex();
     expect(
-      screen.getByRole("heading", { level: 1, name: /build your first mission/i }),
+      screen.getByRole("heading", { level: 1, name: /start your first mission/i }),
     ).toBeInTheDocument();
     expect(screen.getByText("Documentation")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /connect claude or codex/i })).toHaveAttribute("href", "/for-agents/index.html");
+  });
+
+  it("says in the reader's own language what is for agents", () => {
+    const said = LANGUAGE_IDS.map((language) => {
+      const { agents, connect } = getDocsCopy(language);
+      return `${agents} ${connect}`;
+    });
+    expect(new Set(said).size).toBe(LANGUAGE_IDS.length);
   });
 
   it("filters guides and restores the index when search is cleared", async () => {

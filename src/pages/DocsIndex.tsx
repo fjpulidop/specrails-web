@@ -23,9 +23,9 @@ export default function DocsIndex() {
       })}</div>
     </header>
     <section className="mt-8 rounded-xl border border-border/60 bg-surface-1 p-5">
-      <h2 className="text-balance text-xl font-semibold">{languageId === 'es' ? 'Exclusivamente para agentes' : 'For agents only'}</h2>
+      <h2 className="text-balance text-xl font-semibold">{copy.agents}</h2>
       <a href="/for-agents/index.html" className="mt-2 inline-block text-brand-cyan underline focus-visible:ring-2 focus-visible:ring-brand-cyan">
-        {languageId === 'es' ? 'Conectar Claude o Codex al MCP de Specrails' : 'Connect Claude or Codex to Specrails MCP'}
+        {copy.connect}
       </a>
     </section>
     <div className="my-8 max-w-xl"><DocsSearch value={query} onChange={setQuery} /></div>
@@ -36,7 +36,7 @@ export default function DocsIndex() {
       return <section key={category}>
         {category !== 'search' && <h2 className="text-balance mb-4 text-xl font-semibold">{categoryLabel(category,languageId)}</h2>}
         <div className="grid gap-3 xl:grid-cols-2">{entries.map(doc => <Link key={doc.slug} to={`/docs/${doc.slug}`} className="group flex items-start gap-4 rounded-xl border border-border/50 bg-surface-1/50 p-5 transition-colors hover:border-brand-cyan/60 hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-brand-cyan">
-          <div className="min-w-0 flex-1"><span lang={doc.contentLanguage} className="font-medium group-hover:text-brand-cyan">{doc.title}</span><p lang={doc.contentLanguage} className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{doc.description}</p>{doc.isFallback && <span className="mt-2 block text-xs text-brand-cyan">{copy.english}</span>}</div>
+          <div className="min-w-0 flex-1"><span lang={doc.contentLanguage} className="block text-balance font-medium [word-break:auto-phrase] group-hover:text-brand-cyan">{doc.title}</span><p lang={doc.contentLanguage} className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{doc.description}</p>{doc.isFallback && <span className="mt-2 block text-xs text-brand-cyan">{copy.english}</span>}</div>
           <ArrowRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
         </Link>)}</div>
       </section>;

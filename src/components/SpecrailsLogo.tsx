@@ -1,10 +1,12 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 
 /** Native size of the mark (matches brand/specrails-mark.svg). */
 const VIEW_W = 372;
 const VIEW_H = 84;
+/** How many times the arrow goes round before it rests. */
+const TURNS = 3;
 
 /**
  * The canonical Specrails mark: a flat white pill with a negative-space arrow
@@ -13,7 +15,9 @@ const VIEW_H = 84;
  * with an accessible label ("Specrails") on the wrapping link.
  *
  * `animated` makes the arrow travel through the pill, exit right and re-enter
- * from the left (seamless loop). It stays still under prefers-reduced-motion.
+ * from the left: a few turns when the mark appears, and again when the pointer
+ * comes to it. Between them it rests, because moving it paints it anew on every
+ * frame for as long as a page is open. It stays still under prefers-reduced-motion.
  */
 export function SpecrailsLogo({
   height = 40,
@@ -29,6 +33,7 @@ export function SpecrailsLogo({
   const cutId = `${id}cut`;
   const reducedMotion = useReducedMotion();
   const animate = animated && !reducedMotion;
+  const travel = useRef<SVGAnimateTransformElement>(null);
 
   return (
     <svg
@@ -39,6 +44,7 @@ export function SpecrailsLogo({
       focusable="false"
       className={cn("block", className)}
       data-animated={animate ? "true" : undefined}
+      onPointerEnter={() => travel.current?.beginElement()}
     >
       <defs>
         <mask id={cutId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H}>
@@ -52,6 +58,7 @@ export function SpecrailsLogo({
           >
             {animate && (
               <animateTransform
+                ref={travel}
                 attributeName="transform"
                 type="translate"
                 values="0 0;220 0;-260 0;0 0;0 0"
@@ -59,7 +66,8 @@ export function SpecrailsLogo({
                 calcMode="spline"
                 keySplines="0.6 0 1 0.5;0 0 1 1;0 0.5 0.35 1;0 0 1 1"
                 dur="3.4s"
-                repeatCount="indefinite"
+                repeatCount={TURNS}
+                restart="whenNotActive"
               />
             )}
           </polyline>

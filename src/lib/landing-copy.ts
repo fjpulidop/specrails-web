@@ -17,7 +17,7 @@ export const LANDING_COPY: Record<LanguageId, LandingCopy> = {
   es: { scenes: "Escenas de la aplicación", next: "Siguiente", showMe: "Verlo en vivo", guide: "Guía", indexTitle: "Todo lo que rodea al agente" },
   fr: { scenes: "Scènes de l’application", next: "Suivant", showMe: "Voir en direct", guide: "Guide", indexTitle: "Tout ce qui entoure l’agent" },
   de: { scenes: "Szenen der App", next: "Weiter", showMe: "Live ansehen", guide: "Anleitung", indexTitle: "Alles rund um den Agenten" },
-  pt: { scenes: "Cenas do aplicativo", next: "Seguinte", showMe: "Ver ao vivo", guide: "Guia", indexTitle: "Tudo o que rodeia o agente" },
+  pt: { scenes: "Cenas do aplicativo", next: "Próxima", showMe: "Ver ao vivo", guide: "Guia", indexTitle: "Tudo o que rodeia o agente" },
   it: { scenes: "Scene dell’app", next: "Avanti", showMe: "Guardala dal vivo", guide: "Guida", indexTitle: "Tutto ciò che circonda l’agente" },
   zh: { scenes: "应用场景", next: "下一个", showMe: "现场查看", guide: "指南", indexTitle: "围绕代理的一切" },
   ja: { scenes: "アプリのシーン", next: "次へ", showMe: "ライブで見る", guide: "ガイド", indexTitle: "エージェントを取り巻くすべて" },

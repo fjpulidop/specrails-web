@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { SpecrailsLogo } from "@/components/SpecrailsLogo";
 
 function mockReducedMotion(reduce: boolean) {
@@ -71,14 +71,25 @@ describe("SpecrailsLogo", () => {
     expect(container.querySelector("animateTransform")).toBeNull();
   });
 
-  it("animates the arrow when animated and motion is allowed", () => {
+  it("moves the arrow a few turns when animated and motion is allowed, and then rests", () => {
     mockReducedMotion(false);
     const { container } = render(<SpecrailsLogo animated />);
 
     const anim = container.querySelector("animateTransform");
-    expect(anim).not.toBeNull();
-    expect(anim).toHaveAttribute("repeatCount", "indefinite");
+    expect(Number(anim?.getAttribute("repeatCount"))).toBeGreaterThan(0);
+    expect(anim?.getAttribute("values")).toMatch(/^0 0;.*;0 0$/);
     expect(container.querySelector("svg")).toHaveAttribute("data-animated", "true");
+  });
+
+  it("moves again when the pointer comes to it, without cutting a turn short", () => {
+    mockReducedMotion(false);
+    const { container } = render(<SpecrailsLogo animated />);
+    const begin = vi.fn();
+    Object.assign(container.querySelector("animateTransform")!, { beginElement: begin });
+
+    fireEvent.pointerEnter(container.querySelector("svg")!);
+    expect(begin).toHaveBeenCalledOnce();
+    expect(container.querySelector("animateTransform")).toHaveAttribute("restart", "whenNotActive");
   });
 
   it("stays still under prefers-reduced-motion", () => {

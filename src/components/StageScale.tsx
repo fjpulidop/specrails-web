@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 
 /** The width a Desktop window is laid out at before it is scaled to the stage. */
 const APP_WIDTH = 1080;
-/** Narrower stages (tablets, phones) use the app's own responsive layout. */
-const MIN_WIDTH = 800;
+/** In less room than this (tablets) the window gets narrower, not smaller: its text is there to be read. */
+const MIN_ROOM = 800;
 
 /**
  * Draws the app as a Desktop window seen from a little further away: it is
@@ -12,7 +12,7 @@ const MIN_WIDTH = 800;
  * A transform (not `zoom`) keeps coordinates consistent across browsers; the
  * outer box takes the scaled height.
  */
-export function StageScale({ children, from = MIN_WIDTH }: { children: ReactNode; from?: number }) {
+export function StageScale({ children, from = MIN_ROOM }: { children: ReactNode; from?: number }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ scale: number; width: number; height: number } | null>(null);
@@ -23,10 +23,11 @@ export function StageScale({ children, from = MIN_WIDTH }: { children: ReactNode
     if (!frame || !content || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const room = frame.clientWidth;
-      if (room < from || room >= APP_WIDTH) return setBox(null);
-      const scale = room / APP_WIDTH;
+      if (!room || room >= APP_WIDTH) return setBox(null);
+      const scale = Math.max(room, from) / APP_WIDTH;
+      const width = room / scale;
       const height = Math.ceil(content.offsetHeight * scale);
-      setBox((now) => (now && now.scale === scale && now.height === height ? now : { scale, width: APP_WIDTH, height }));
+      setBox((now) => (now && now.width === width && now.height === height ? now : { scale, width, height }));
     };
     measure();
     const observer = new ResizeObserver(measure);

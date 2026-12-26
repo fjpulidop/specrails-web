@@ -44,7 +44,7 @@ export default function McpScene() {
       <div
         onPointerDown={() => setFront("terminal")}
         onFocus={() => setFront("terminal")}
-        className={cn("md:absolute md:bottom-0 md:left-0 md:h-[62%] md:w-[44%]", !ready && "opacity-0", "transition-opacity duration-300")}
+        className={cn("md:absolute md:bottom-0 md:left-0 md:h-[62%] md:w-[44%]", !ready && "invisible opacity-0", "transition-opacity duration-300")}
       >
         <AgentTerminal session={session} onPrompt={prompt} onAnswer={answer} className="h-[340px] shadow-2xl shadow-black/40 md:h-full" />
       </div>

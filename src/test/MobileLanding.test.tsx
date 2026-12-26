@@ -3,9 +3,10 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Index from "@/pages/Index";
 import { PHONE_QUERY } from "@/hooks/usePhoneLayout";
-import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
+import { CLOUD_COPY } from "@/lib/cloud-copy";
 import { COMPANION_COPY } from "@/lib/companion-copy";
-import { PHONE_SCENES } from "@/lib/demo-copy";
+import { PHONE_FILMS, PHONE_SCENES } from "@/lib/demo-copy";
+import { I18nProvider, LANGUAGE_IDS } from "@/lib/i18n";
 import { LANDING_COPY } from "@/lib/landing-copy";
 import { MOBILE_COPY } from "@/lib/mobile-copy";
 import { PRODUCT_COPY } from "@/lib/product-copy";
@@ -51,6 +52,8 @@ describe("the landing on a phone", () => {
     expect(screen.getByRole("heading", { name: m.deskTitle })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /intent/i })).toBeNull();
     expect(screen.getByRole("link", { name: m.tryCompanion })).toHaveAttribute("href", "/companion-app/");
+    expect(screen.getByRole("link", { name: COMPANION_COPY.en.signIn })).toHaveAttribute("href", "https://companion.specrails.dev");
+    for (const link of screen.getAllByRole("link", { name: CLOUD_COPY.en.discover })) expect(link).toHaveAttribute("href", "/cloud");
   });
 
   it("brings the apps only when asked, with Desktop out of sight and out of reach", () => {
@@ -74,8 +77,8 @@ describe("the landing on a phone", () => {
   it("shows Desktop in short films, and sends only to the scenes it has", () => {
     show("/#demo-rails");
     const films = within(screen.getByRole("group", { name: MOBILE_COPY.en.scenes })).getAllByRole("button");
-    expect(films).toHaveLength(3);
-    expect(films.map((film) => film.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
+    expect(films.map((film) => film.textContent)).toEqual(PHONE_FILMS.map(({ entry }) => VIDEOS_COPY.en.videos[entry.id].title));
+    expect(films.map((film) => film.getAttribute("aria-pressed"))).toEqual(PHONE_FILMS.map(({ name }) => String(name === "rails")));
     const title = films[1].textContent!;
     expect(screen.getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `${VIDEOS_COPY.en.play}: ${title}` })).toBeInTheDocument();
@@ -83,6 +86,15 @@ describe("the landing on a phone", () => {
     const targets = screen.getAllByRole("link", { name: LANDING_COPY.en.showMe }).map((a) => a.getAttribute("href"));
     expect(targets.length).toBeGreaterThan(0);
     for (const href of targets) expect(PHONE_SCENES.map((id) => `/#demo-${id}`)).toContain(href);
+  });
+
+  it("lets the sound of a film begin in the press that asks for it", async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    show();
+    const [first] = within(screen.getByRole("group", { name: MOBILE_COPY.en.scenes })).getAllByRole("button");
+    fireEvent.click(screen.getByRole("button", { name: `${VIDEOS_COPY.en.play}: ${first.textContent}` }));
+    expect(play).toHaveBeenCalled();
+    play.mockRestore();
   });
 
   it("copies the link where there is no share sheet", async () => {

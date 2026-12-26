@@ -3,6 +3,8 @@
   <url><loc>https://specrails.dev/</loc></url>
   <url><loc>https://specrails.dev/download</loc></url>
   <url><loc>https://specrails.dev/companion</loc></url>
+  <url><loc>https://specrails.dev/cloud</loc></url>
+  <url><loc>https://specrails.dev/learn</loc></url>
   <url><loc>https://specrails.dev/privacy</loc></url>
   <url><loc>https://specrails.dev/docs</loc></url>
   <url><loc>https://specrails.dev/docs/getting-started</loc></url>
@@ -27,6 +29,11 @@
   <url><loc>https://specrails.dev/docs/building-chains</loc></url>
   <url><loc>https://specrails.dev/docs/building-checkouts-and-ports</loc></url>
   <url><loc>https://specrails.dev/docs/building-agent-safety-policy</loc></url>
+  <url><loc>https://specrails.dev/docs/cloud-profiles</loc></url>
+  <url><loc>https://specrails.dev/docs/cloud-several-computers</loc></url>
+  <url><loc>https://specrails.dev/docs/cloud-ask-another-computer</loc></url>
+  <url><loc>https://specrails.dev/docs/cloud-phone-and-notices</loc></url>
+  <url><loc>https://specrails.dev/docs/cloud-keys-and-account</loc></url>
   <url><loc>https://specrails.dev/docs/insights-spend-and-limits</loc></url>
   <url><loc>https://specrails.dev/docs/insights-the-integrated-terminal</loc></url>
   <url><loc>https://specrails.dev/docs/insights-code-explorer</loc></url>

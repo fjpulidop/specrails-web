@@ -19,7 +19,7 @@
     "test:coverage": "vitest run --coverage --maxWorkers=2",
     "docs:sync": "node scripts/sync-guide.mjs",
     "docs:check": "node scripts/sync-guide.mjs --check",
-    "test:docs-sync": "node --test scripts/sync-guide.test.mjs scripts/audit-gate.test.mjs scripts/demos.test.mjs scripts/retry-upload.test.mjs",
+    "test:docs-sync": "node --test scripts/sync-guide.test.mjs scripts/audit-gate.test.mjs scripts/demos.test.mjs scripts/demo-scenes.test.mjs scripts/retry-upload.test.mjs",
     "test:companion-signal": "node --test scripts/companion-signal.test.mjs",
     "test:films": "node scripts/rehearse-films.mjs",
     "audit:gate": "node scripts/audit-gate.mjs",

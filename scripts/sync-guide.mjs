@@ -5,7 +5,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 
 export const GUIDE_REVISION = 'intent-spec-v2';
 export const GUIDE_LANGUAGES = ['en', 'es', 'fr', 'de', 'pt', 'it', 'zh', 'ja'];
-export const GUIDE_CATEGORIES = ['getting-started', 'missions', 'specs', 'building', 'insights', 'integrations', 'settings'];
+export const GUIDE_CATEGORIES = ['getting-started', 'missions', 'specs', 'building', 'cloud', 'insights', 'integrations', 'settings'];
 const marker = `<!-- guide-revision: ${GUIDE_REVISION} -->`;
 export function guideSlug(category, sourceSlug) {
   return category === 'getting-started' && sourceSlug === 'what-is-specrails' ? 'getting-started' : `${category}-${sourceSlug}`;
@@ -83,7 +83,7 @@ export async function buildGuideIndex(root) {
   return { revision: GUIDE_REVISION, entries };
 }
 export function buildSitemap(index) {
-  const paths = ['/', '/download', '/companion', '/privacy', '/docs', ...index.entries.map(e => `/docs/${e.slug}`)];
+  const paths = ['/', '/download', '/companion', '/cloud', '/learn', '/privacy', '/docs', ...index.entries.map(e => `/docs/${e.slug}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>https://specrails.dev${path}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
 export function buildArticleLoaders(index) {

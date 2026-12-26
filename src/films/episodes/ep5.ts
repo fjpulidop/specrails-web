@@ -1,7 +1,15 @@
-import { card, closeSpec, confirmMerge, test } from "@/films/episodes/places";
-import type { Film } from "@/films/script";
+import { closeSpec, closed, confirmMerge, test, title } from "@/films/episodes/places";
+import type { Act, Film, Target } from "@/films/script";
 
 export { texts } from "@/films/episodes/ep5-text";
+
+/** A card of the board, the whole of it. */
+const whole = (id: number): Target => ({ css: `[data-ticket-id="${id}"]` });
+const chain = test("spec-chain");
+/** From a Spec's card to the question of which chain it goes to. */
+const toChain = (id: number): Act[] => [{ do: "press", at: title(id) }, { do: "press", at: test("spec-panel-more") }, { do: "press", at: test("spec-action-chain") }];
+/** Behind the ones that are in it already. */
+const behind = (id: number): Act[] => [...toChain(id), { do: "press", at: test("chain-add-confirm") }, { do: "wait", seconds: 0.4 }, { do: "key", name: "Escape" }];
 
 /** Specs that build on each other: one after another, on one branch, to one pull request. */
 export const film: Film = {
@@ -11,17 +19,17 @@ export const film: Film = {
   from: "2026-12-17T12:10",
   music: { src: "/scores/score-5.m4a", seconds: 129.4 },
   beats: [
-    { say: "three", acts: [{ do: "look", at: card(52), zoom: 1.2 }, { do: "point", at: card(51) }, { do: "wait", seconds: 0.4 }, { do: "point", at: card(52) }, { do: "wait", seconds: 0.4 }, { do: "point", at: card(53) }] },
-    { say: "first", acts: [{ do: "look", at: "all" }, { do: "press", at: card(51) }, { do: "wait", seconds: 0.5 }, { do: "press", at: test("spec-panel-more") }, { do: "wait", seconds: 0.3 }, { do: "press", at: test("spec-action-chain") }, { do: "wait", seconds: 0.4 }] },
-    { say: "name", acts: [{ do: "write", at: test("chain-add-name"), text: "chain", seconds: 1.8 }, { do: "press", at: test("chain-add-confirm") }, { do: "wait", seconds: 0.9 }, { do: "press", at: closeSpec }, { do: "wait", seconds: 0.4 }] },
-    { say: "rest", acts: [{ do: "press", at: card(52) }, { do: "wait", seconds: 0.5 }, { do: "press", at: test("spec-panel-more") }, { do: "wait", seconds: 0.3 }, { do: "press", at: test("spec-action-chain") }, { do: "wait", seconds: 0.4 }, { do: "press", at: test("chain-add-confirm") }, { do: "wait", seconds: 0.9 }, { do: "press", at: closeSpec }, { do: "wait", seconds: 0.4 }] },
-    { acts: [{ do: "press", at: card(53) }, { do: "wait", seconds: 0.5 }, { do: "press", at: test("spec-panel-more") }, { do: "wait", seconds: 0.3 }, { do: "press", at: test("spec-action-chain") }, { do: "wait", seconds: 0.4 }, { do: "press", at: test("chain-add-confirm") }, { do: "wait", seconds: 0.9 }, { do: "press", at: closeSpec }, { do: "wait", seconds: 0.4 }] },
-    { say: "order", acts: [{ do: "look", at: test("spec-chain"), zoom: 1.35 }] },
-    { say: "launch", time: "12:14", acts: [{ do: "press", at: test("chain-launch") }, { do: "wait", seconds: 1.2 }, { do: "press", at: test("chain-launch-confirm") }] },
-    { say: "one", acts: [{ do: "look", at: test("spec-chain"), zoom: 1.35 }, { do: "pass", app: 14, seconds: 5 }] },
-    { say: "next", time: "12:51", acts: [{ do: "pass", app: 26, seconds: 6 }] },
-    { say: "last", time: "13:40", acts: [{ do: "pass", app: 40, seconds: 5 }] },
-    { say: "merge", time: "13:52", acts: [{ do: "press", at: { css: "[data-testid=spec-chain] [data-testid=spec-merge-action][data-action=merge]" } }, { do: "wait", seconds: 1 }, { do: "press", at: confirmMerge }, { do: "pass", app: 3, seconds: 1.5 }] },
-    { say: "done", acts: [{ do: "look", at: "all" }] },
+    { say: "three", acts: [{ do: "scroll", at: title(51) }, { do: "look", at: title(52), zoom: 1.3 }, { do: "wait", seconds: 0.3 }, { do: "point", at: whole(51) }, { do: "wait", seconds: 0.5 }, { do: "point", at: whole(52) }, { do: "wait", seconds: 0.5 }, { do: "point", at: whole(53) }] },
+    { say: "first", acts: [{ do: "look", at: "all" }, ...toChain(51), { do: "wait", seconds: 0.3 }, { do: "look", at: test("chain-add-dialog"), zoom: 1.6 }] },
+    { say: "name", acts: [{ do: "write", at: test("chain-add-name"), text: "chain", seconds: 1.8 }, { do: "press", at: test("chain-add-confirm") }, { do: "look", at: "all" }, { do: "wait", seconds: 0.3 }, { do: "press", at: closeSpec }, { do: "look", at: chain, zoom: 1.35 }, { do: "wait", seconds: 1.2 }] },
+    { say: "rest", acts: [{ do: "look", at: "all" }, ...behind(52)] },
+    { say: "rest", acts: behind(53) },
+    { say: "order", acts: [{ do: "look", at: chain, zoom: 1.35 }, { do: "wait", seconds: 1.8 }, { do: "press", at: test("chain-member-more-52") }, { do: "wait", seconds: 1.8 }, { do: "key", name: "Escape" }] },
+    { say: "launch", time: "12:14", acts: [{ do: "press", at: test("chain-launch") }, { do: "wait", seconds: 0.2 }, { do: "look", at: test("chain-launch-dialog"), zoom: 1.4 }, { do: "wait", seconds: 2 }, { do: "press", at: test("chain-launch-confirm") }, { do: "look", at: chain, zoom: 1.35 }] },
+    { say: "one", acts: [{ do: "wait", seconds: 5 }] },
+    { say: "next", time: "12:51", acts: [{ do: "pass", app: 18, seconds: 4.5 }, { do: "mark", at: test("chain-note") }] },
+    { say: "last", time: "13:40", acts: [{ do: "pass", app: 44, seconds: 4.5 }, { do: "mark", at: test("chain-pr"), shape: "line" }] },
+    { say: "merge", time: "13:52", acts: [{ do: "press", at: { css: "[data-testid=spec-chain] [data-testid=spec-merge-action][data-action=merge]" } }, { do: "wait", seconds: 0.2 }, { do: "look", at: test("spec-merge-confirm"), zoom: 1.6 }, { do: "wait", seconds: 1.4 }, { do: "press", at: confirmMerge }, { do: "look", at: "all" }, { do: "pass", app: 3, seconds: 1.2 }] },
+    { say: "done", acts: [...closed, { do: "look", at: title(52), zoom: 1.3 }, { do: "wait", seconds: 1.4 }] },
   ],
 };
