@@ -17,7 +17,6 @@ interface PrivacyCopy {
     parts: [title: string, blocks: Block[]][];
   };
   contact: string;
-  contactIsPublic: string;
 }
 
 const COPY: Record<"en" | "es", PrivacyCopy> = {
@@ -103,7 +102,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
         [
           "Where it is",
           [
-            "The service runs on a server hosted by Hostinger. You sign in with GitHub, and while you do, the service leaves one cookie in your browser, for ten minutes at most.",
+            "The service runs on a server of Hostinger in Manchester, United Kingdom. You sign in with GitHub, and while you do, the service leaves one cookie in your browser, for ten minutes at most.",
             "To stop abuse, the service counts for some minutes how often somebody signs in, or asks for something, from the same internet address. The address is only in memory and goes when the server restarts, at the latest: Specrails does not write it down. Hostinger keeps its own access logs.",
           ],
         ],
@@ -116,7 +115,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "What your computers need to send notices to a phone: until you turn them off there, or that phone signs out or is removed. What is for one computer also goes when you remove that computer.",
               "A computer or phone you removed: its name, system, public key and dates stay in the account, so that what it was doing still shows its name. They go with the account.",
               "The daily copies of the database: about five weeks. What you delete takes that long to leave them.",
-              "Hostinger also makes its own copies.",
+              "Hostinger also makes its own copies. It says that it keeps the daily ones for seven days and the weekly ones for six weeks.",
               "After you delete the account: the random number it had here and the date, to delete it again if the service ever goes back to a copy. Nobody deletes that line, but it leads to nobody once the copies are gone. If your GitHub account was invited or blocked by hand, its number also stays in the settings of the service until that is changed.",
             ],
           ],
@@ -131,7 +130,14 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Delete the whole account, also in Settings ▸ Profiles in Desktop. Everything kept in the service goes for good, except what is explained above. What is on your computers stays.",
               "Remove Specrails from the authorized apps in your GitHub settings. That alone does not delete your account in Specrails Cloud.",
             ],
-            "If you no longer have any computer that can get in, nor the recovery code, write to the project.",
+            "If you no longer have any computer that can get in, nor the recovery code, write to info@specrails.dev.",
+          ],
+        ],
+        [
+          "Who is responsible, and your rights",
+          [
+            "Javier Pulido is responsible for this data and answers at info@specrails.dev. It is used to give you the service you ask for when you sign in, and to keep that service safe.",
+            "You can ask for a copy of your data, to have it corrected or deleted, to limit or object to its use, or to take it elsewhere. What is encrypted can only be read on your own computers and phones. You can also complain to the data protection authority of your country; in Spain, the Agencia Española de Protección de Datos.",
           ],
         ],
         [
@@ -152,9 +158,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
       ],
     },
     contact:
-      "For questions about these data flows, a correction, or an account you can no longer get into, contact the project on",
-    contactIsPublic:
-      "Anyone can read what you write there: leave out anything private.",
+      "For questions about these data flows, a correction, or an account you can no longer get into, write to",
   },
   es: {
     title: "Política de privacidad",
@@ -238,7 +242,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
         [
           "Dónde está",
           [
-            "El servicio funciona en un servidor alojado en Hostinger. Entras con GitHub y, mientras lo haces, el servicio deja una cookie en tu navegador, durante diez minutos como mucho.",
+            "El servicio funciona en un servidor de Hostinger en Mánchester, Reino Unido. Entras con GitHub y, mientras lo haces, el servicio deja una cookie en tu navegador, durante diez minutos como mucho.",
             "Para frenar abusos, el servicio cuenta durante unos minutos cuántas veces se entra, o se le pide algo, desde la misma dirección de internet. Esa dirección solo está en memoria y desaparece, como muy tarde, cuando el servidor se reinicia: Specrails no la anota. Hostinger lleva sus propios registros de acceso.",
           ],
         ],
@@ -251,7 +255,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Lo que tus ordenadores necesitan para enviar avisos a un móvil: hasta que los desactives en él, o ese móvil cierre sesión, o lo quites. Lo que es para un ordenador se va también cuando quitas ese ordenador.",
               "Un ordenador o móvil que has quitado: su nombre, su sistema, su clave pública y sus fechas siguen en la cuenta, para que lo que estaba haciendo siga mostrando su nombre. Se van con la cuenta.",
               "Las copias diarias de la base de datos: unas cinco semanas. Lo que borras tarda ese tiempo en salir de ellas.",
-              "Hostinger también hace sus propias copias.",
+              "Hostinger también hace sus propias copias. Dice que guarda las diarias siete días y las semanales seis semanas.",
               "Después de borrar la cuenta: el número aleatorio que tenía aquí y la fecha, para volver a borrarla si el servicio vuelve alguna vez a una copia. Esa línea no se borra, pero no lleva a nadie cuando ya no quedan copias. Si tu cuenta de GitHub se invitó o se bloqueó a mano, su número también sigue en los ajustes del servicio hasta que eso cambie.",
             ],
           ],
@@ -266,7 +270,14 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Borrar la cuenta entera, también en Ajustes ▸ Perfiles de Desktop. Todo lo que guarda el servicio se borra para siempre, salvo lo que se explica arriba. Lo que hay en tus ordenadores se queda.",
               "Quitar Specrails de las aplicaciones autorizadas en los ajustes de GitHub. Eso, por sí solo, no borra tu cuenta de Specrails Cloud.",
             ],
-            "Si ya no tienes ningún ordenador que pueda entrar, ni el código de recuperación, escribe al proyecto.",
+            "Si ya no tienes ningún ordenador que pueda entrar, ni el código de recuperación, escribe a info@specrails.dev.",
+          ],
+        ],
+        [
+          "Quién responde y qué derechos tienes",
+          [
+            "El responsable de estos datos es Javier Pulido, que contesta en info@specrails.dev. Se usan para darte el servicio que pides al entrar con tu cuenta y para mantenerlo seguro.",
+            "Puedes pedir una copia de tus datos, que se corrijan o se borren, que se limite su uso, oponerte a él o llevártelos a otro sitio. Lo que está cifrado solo se puede leer en tus ordenadores y móviles. También puedes reclamar ante la autoridad de protección de datos de tu país; en España, la Agencia Española de Protección de Datos.",
           ],
         ],
         [
@@ -287,9 +298,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
       ],
     },
     contact:
-      "Si tienes preguntas sobre estos flujos de datos, quieres pedir una corrección o ya no puedes entrar en tu cuenta, contacta con el proyecto en",
-    contactIsPublic:
-      "Cualquiera puede leer lo que escribas allí: no pongas nada privado.",
+      "Si tienes preguntas sobre estos flujos de datos, quieres pedir una corrección o ya no puedes entrar en tu cuenta, escribe a",
   },
 };
 const fallbackNotice = {
@@ -372,15 +381,12 @@ export default function PrivacyPage() {
           <p className="mt-10 leading-relaxed text-muted-foreground">
             {copy.contact}{" "}
             <a
-              href="https://github.com/fjpulidop/specrails-desktop"
+              href="mailto:info@specrails.dev"
               className="text-brand-cyan underline underline-offset-4"
             >
-              GitHub
+              info@specrails.dev
             </a>
             .
-          </p>
-          <p className="mt-3 leading-relaxed text-muted-foreground">
-            {copy.contactIsPublic}
           </p>
         </article>
       </main>
