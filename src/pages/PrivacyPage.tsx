@@ -25,11 +25,11 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     title: "Privacy Policy",
     intro:
       "Specrails keeps the development workspace on your computer. Some features connect to external services; this page explains the data involved. Specrails Cloud, which is optional, also keeps an encrypted copy of the projects you put in it.",
-    updated: "Last updated: December 25, 2026",
+    updated: "Last updated: December 26, 2026",
     sections: [
       [
         "Local workspace and device storage",
-        "Desktop stores projects, mission history, Specs, build results and process logs on your computer. Companion stores a paired Desktop identity, device credentials and cached read responses locally. Native builds use the platform keychain or keystore for credentials; the web app uses WebCrypto-backed browser storage. Cached project data also uses local preferences or browser storage.",
+        "Desktop stores projects, mission history, Specs, build results and process logs on your computer. Companion stores a paired Desktop identity, device credentials and cached read responses locally. What you write on it to your agents is kept there too, not encrypted, until it is sent or you unpair the phone. Native builds use the platform keychain or keystore for credentials; the web app uses WebCrypto-backed browser storage. Cached project data also uses local preferences or browser storage.",
       ],
       [
         "Companion connections",
@@ -160,11 +160,11 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     title: "Política de privacidad",
     intro:
       "Specrails mantiene el espacio de desarrollo en tu ordenador. Algunas funciones se conectan a servicios externos; aquí explicamos los datos que intervienen. Specrails Cloud, que es opcional, guarda además una copia cifrada de los proyectos que pongas en él.",
-    updated: "Última actualización: 25 de diciembre de 2026",
+    updated: "Última actualización: 26 de diciembre de 2026",
     sections: [
       [
         "Espacio local y almacenamiento del dispositivo",
-        "Desktop guarda proyectos, historial de misiones, Specs, resultados y logs de procesos en tu ordenador. Companion conserva localmente la identidad del Desktop emparejado, credenciales del dispositivo y respuestas de lectura en caché. Las versiones nativas usan el llavero del sistema para credenciales; la web usa almacenamiento del navegador respaldado por WebCrypto. Los datos de proyectos en caché también usan preferencias locales o almacenamiento del navegador.",
+        "Desktop guarda proyectos, historial de misiones, Specs, resultados y logs de procesos en tu ordenador. Companion conserva localmente la identidad del Desktop emparejado, credenciales del dispositivo y respuestas de lectura en caché. Lo que escribes en él a tus agentes también se queda ahí, sin cifrar, hasta que se envía o desemparejas el móvil. Las versiones nativas usan el llavero del sistema para credenciales; la web usa almacenamiento del navegador respaldado por WebCrypto. Los datos de proyectos en caché también usan preferencias locales o almacenamiento del navegador.",
       ],
       [
         "Conexiones de Companion",

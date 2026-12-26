@@ -66,7 +66,7 @@ describe("PrivacyPage", () => {
   it.each([
     [
       "en",
-      "Last updated: December 25, 2026",
+      "Last updated: December 26, 2026",
       [
         /is optional.*Nothing is sent to it until you sign in/i,
         /GitHub user name and account number.*no permission.*drops GitHub’s token/i,
@@ -104,7 +104,7 @@ describe("PrivacyPage", () => {
     ],
     [
       "es",
-      "Última actualización: 25 de diciembre de 2026",
+      "Última actualización: 26 de diciembre de 2026",
       [
         /es opcional.*No se le envía nada hasta que entres/i,
         /nombre de usuario y tu número de cuenta de GitHub.*ningún permiso.*descarta su token/i,
@@ -176,6 +176,14 @@ describe("PrivacyPage", () => {
         /companion\.specrails\.dev can also sign in to Specrails Cloud, and then it needs no paired Desktop/i,
       ),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["en", /What you write on it to your agents is kept there too, not encrypted, until it is sent or you unpair the phone/i],
+    ["es", /Lo que escribes en él a tus agentes también se queda ahí, sin cifrar, hasta que se envía o desemparejas el móvil/i],
+  ] as const)("says in %s what stays on a paired phone", (language, fact) => {
+    renderPrivacyPage(language);
+    expect(screen.getByText(fact)).toBeInTheDocument();
   });
 
   it.each([
