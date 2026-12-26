@@ -298,7 +298,8 @@ describe("FilmPlayer", () => {
     const listen = vi.fn();
     app.contentWindow!.addEventListener = listen;
     fireEvent.load(app);
-    const typed = listen.mock.calls.find(([type]) => type === "keydown")![1] as (event: unknown) => void;
+    // The simulated page listens to the keys as well, with options of its own: the player's is the one that says `true`.
+    const typed = listen.mock.calls.find(([type, , capture]) => type === "keydown" && capture === true)![1] as (event: unknown) => void;
     const event = { key: "m", code: "KeyM", isTrusted: true, stopImmediatePropagation: vi.fn(), preventDefault: vi.fn() };
     act(() => typed(event));
     expect(screen.getByRole("button", { name: ui.mute })).toHaveAttribute("aria-pressed", "true");
@@ -324,7 +325,8 @@ describe("FilmPlayer", () => {
     page.write('<button></button><input type="radio"><input type="checkbox"><input type="number"><input><textarea></textarea>');
     fireEvent.load(app);
     const [rule] = page.styleSheets[page.styleSheets.length - 1].cssRules;
-    const { selectorText } = rule as CSSStyleRule;
+    // Whom the rule is about. When a focus is visible is for each browser to say, and the simulated page has its own idea.
+    const selectorText = (rule as CSSStyleRule).selectorText.replace(/:focus-visible/g, ":focus");
     const quiet = [...page.querySelectorAll<HTMLElement>("button, input, textarea")].filter((element) => {
       element.focus();
       return element.matches(selectorText);
