@@ -23,3 +23,5 @@ export const closeSpec: Target = test("ticket-modal-close");
 export const confirmMerge: Target = { key: "specPanel:merge.action", in: test("spec-merge-confirm") };
 /** The panel of a Spec beside its mission, folded or not. */
 export const panel: Target = test("spec-panel");
+/** Opens that panel over the conversation where the app has left it folded. Where it is open already, the press falls on its title and does nothing. */
+export const unfold = { do: "press", at: { css: "[data-testid=mission-run-strip-panel] [data-testid=spec-panel-title], [data-testid=mission-run-strip-toggle][aria-expanded=false]" } } satisfies Act;

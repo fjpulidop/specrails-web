@@ -1,4 +1,4 @@
-import { rail, test } from "@/films/episodes/places";
+import { rail, test, unfold } from "@/films/episodes/places";
 import type { Film, Target } from "@/films/script";
 
 export { texts } from "@/films/episodes/ep7-text";
@@ -25,6 +25,6 @@ export const film: Film = {
     { say: "rules", acts: [{ do: "look", at: test("spec-rules"), zoom: 1.4 }, { do: "wait", seconds: 1.4 }, { do: "mark", at: rule("personOnly"), shape: "line" }, { do: "wait", seconds: 1.4 }, { do: "mark", at: rule("budget"), shape: "line" }, { do: "wait", seconds: 1.6 }, { do: "mark", at: rule("noProgress"), shape: "line" }] },
     { say: "resume", time: "16:24", acts: [{ do: "look", at: stopped, zoom: 1.4 }, { do: "wait", seconds: 0.2 }, { do: "press", at: test("spec-stopped-resume") }, { do: "wait", seconds: 0.6 }, { do: "press", at: test("spec-panel-open-conversation") }, { do: "wait", seconds: 0.2 }, { do: "look", at: mission }, { do: "point", at: test("agent-composer-box") }] },
     { say: "kept", acts: [{ do: "pass", app: 0.8, seconds: 1.6 }, { do: "mark", at: branch(mission), shape: "line" }, { do: "pass", app: 1, seconds: 3 }] },
-    { say: "ready", time: "16:52", acts: [{ do: "pass", app: 24, seconds: 1.6 }, { do: "scroll", at: { css: "[data-testid=spec-criterion]", nth: 1 } }, { do: "wait", seconds: 0.8 }, { do: "mark", at: test("mission-run-strip-meta"), shape: "line" }, { do: "wait", seconds: 0.6 }] },
+    { say: "ready", time: "16:52", acts: [{ do: "pass", app: 24, seconds: 1.6 }, unfold, { do: "scroll", at: { css: "[data-testid=spec-criterion]", nth: 1 } }, { do: "wait", seconds: 0.8 }, { do: "mark", at: test("mission-run-strip-meta"), shape: "line" }, { do: "wait", seconds: 0.6 }] },
   ],
 };
