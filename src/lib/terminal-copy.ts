@@ -35,7 +35,7 @@ export const TERMINAL_COPY: Record<LanguageId, TerminalCopy> = {
     working: "Procesando…",
   },
   fr: {
-    demo: "Démo interactive : Claude Code pilote Specrails via son serveur MCP",
+    demo: "Démo interactive : Claude Code pilote Specrails via son serveur MCP",
     log: "Sortie de Claude Code",
     input: "Prompt pour Claude Code",
     suggestions: "Essayez un prompt",

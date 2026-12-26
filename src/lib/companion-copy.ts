@@ -229,7 +229,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "Fusionner ce qui est prêt",
         body: "La Spec avec la preuve de chaque critère, sa revue et la pull request. Fusionnez-la, ou demandez un changement, en deux gestes.",
-        alt: "Une Spec livrée : ses critères avec leur preuve et le bouton qui fusionne sa pull request.",
+        alt: "Une Spec livrée : ses critères avec leur preuve et le bouton qui fusionne sa pull request.",
       },
       {
         title: "Répondre à l’agent",
@@ -239,11 +239,11 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
       {
         title: "Lancer une chaîne",
         body: "Plusieurs Specs à la suite, sur une même branche et dans une seule pull request. Lancez-la et suivez chaque étape.",
-        alt: "Les rails d’un projet : une chaîne de trois Specs prête à être lancée.",
+        alt: "Les rails d’un projet : une chaîne de trois Specs prête à être lancée.",
       },
       {
         title: "Relancer ce qui s’est arrêté",
-        body: "Voyez pourquoi la Spec s’est arrêtée, en clair, et choisissez : la laisser continuer seule, la reprendre en direct ou l’abandonner. Le travail fait est conservé.",
+        body: "Voyez pourquoi la Spec s’est arrêtée, en clair, et choisissez : la laisser continuer seule, la reprendre en direct ou l’abandonner. Le travail fait est conservé.",
         alt: "Une Spec arrêtée, avec sa raison et ce qu’on peut en faire.",
       },
     ],
@@ -251,13 +251,13 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
     more: [
       {
         title: "Le tableau",
-        body: "Toutes les Specs d’un projet et leur état : enregistrée, en construction, arrêtée, livrée.",
+        body: "Toutes les Specs d’un projet et leur état : enregistrée, en construction, arrêtée, livrée.",
         alt: "Le tableau d’un projet, avec ses Specs et l’état de chacune.",
       },
       {
         title: "Tout rechercher",
         body: "Les missions et ce qui s’y est dit, les Specs, les fichiers et les projets, depuis le menu.",
-        alt: "Résultats de recherche : les missions et Specs correspondantes.",
+        alt: "Résultats de recherche : les missions et Specs correspondantes.",
       },
       {
         title: "Statistiques",
@@ -265,7 +265,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         alt: "Statistiques d’un projet, avec ses dépenses.",
       },
     ],
-    tablet: "Sur tablette : la liste à côté de la conversation, deux missions côte à côte, les fichiers à côté du diff et des raccourcis clavier.",
+    tablet: "Sur tablette : la liste à côté de la conversation, deux missions côte à côte, les fichiers à côté du diff et des raccourcis clavier.",
     waysTitle: "Deux façons de l’utiliser",
     waysBody: "C’est la même app, et le travail se fait toujours sur vos ordinateurs. Utilisez l’une, l’autre ou les deux à la fois.",
     waysRows: ["Pour commencer", "Où ça marche", "Ce que vous pouvez faire", "Notifications"],
@@ -293,7 +293,7 @@ export const COMPANION_COPY: Record<LanguageId, CompanionCopy> = {
         ],
       },
     ],
-    appDemo: "Juste pour voir ? L’app propose une démo avec des données d’exemple.",
+    appDemo: "Juste pour voir ? L’app propose une démo avec des données d’exemple.",
     signIn: "Se connecter à Specrails Cloud",
     demoTitle: "Essayez ici",
     tries: [

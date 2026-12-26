@@ -212,11 +212,11 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
       },
       {
         title: "Dites oui une fois",
-        body: "L’agent écrit un Intent sur une seule carte : ce qui sera vrai quand ce sera fait, et ce qu’il a décidé pour vous. Changez ce que vous voulez ; un oui en fait une Spec.",
+        body: "L’agent écrit un Intent sur une seule carte : ce qui sera vrai quand ce sera fait, et ce qu’il a décidé pour vous. Changez ce que vous voulez ; un oui en fait une Spec.",
       },
       {
         title: "Construisez-la en direct ou sur un rail",
-        body: "Suivez l’agent et guidez-le, ou laissez-le travailler seul. Enchaînez des Specs : elles se suivent sur une même branche.",
+        body: "Suivez l’agent et guidez-le, ou laissez-le travailler seul. Enchaînez des Specs : elles se suivent sur une même branche.",
       },
       {
         title: "Relisez et fusionnez",
@@ -239,7 +239,7 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
       },
       {
         title: "Sachez ce que cela a coûté",
-        body: "Les dépenses par projet, Spec et mission. Fixez une limite par jour, semaine ou mois : une fois atteinte, rien de nouveau ne démarre.",
+        body: "Les dépenses par projet, Spec et mission. Fixez une limite par jour, semaine ou mois : une fois atteinte, rien de nouveau ne démarre.",
       },
       {
         title: "Montrez votre intention",
@@ -271,7 +271,7 @@ export const PRODUCT_COPY: Record<LanguageId, ProductCopy> = {
     companionCta: "Ouvrir Companion",
     docsTitle: "Comprenez la méthode. Adaptez-la.",
     docsBody: "Des guides pour votre première mission, la construction en direct ou sur un rail, les chaînes, la livraison et le mobile.",
-    closing: "Quelle sera votre prochaine mission ?",
+    closing: "Quelle sera votre prochaine mission ?",
     local: "Open source. Espace local. Vos abonnements aux agents.",
   },
   de: {

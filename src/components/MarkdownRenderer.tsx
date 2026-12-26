@@ -1,21 +1,22 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import { getDocsCopy, type DocsCopy } from "@/lib/docs-copy";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type LanguageId } from "@/lib/i18n";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
 import { Link } from "react-router-dom";
 import { Info, Lightbulb, AlertTriangle, Link2 } from "lucide-react";
 import type { Components } from "react-markdown";
-import type { Element, Root } from "hast";
+import type { Element, Root, RootContent } from "hast";
 import { CopyButton } from "@/components/CopyButton";
 import { resolveDocHref, type DocEntry } from "@/lib/docs-registry";
+import { keepMarks } from "@/lib/marks";
 import { cn } from "@/lib/utils";
 
 interface MarkdownRendererProps {
   content: string;
-  doc?: Pick<DocEntry, "category" | "sourceSlug">;
+  doc?: Pick<DocEntry, "category" | "sourceSlug"> & Partial<Pick<DocEntry, "contentLanguage">>;
 }
 
 /** A heading may carry a fixed anchor, `## Title {#anchor}`: it becomes the id and leaves the title. */
@@ -32,6 +33,15 @@ function rehypeHeadingAnchors() {
       node.properties.id = match[1].toLowerCase();
     }
   };
+}
+
+/** `keepMarks` in what an article says, and never in its code. The anchors are made before, from the text as it is written. */
+function rehypeKeepMarks(language: LanguageId) {
+  const inText = (node: Root | RootContent) => {
+    if (node.type === "text") node.value = keepMarks(language, node.value);
+    else if ("children" in node && !(node.type === "element" && node.tagName === "code")) node.children.forEach(inText);
+  };
+  return inText;
 }
 
 /** Recursively flatten React children into plain text (for copy + slugs). */
@@ -292,7 +302,7 @@ export function MarkdownRenderer({ content, doc }: MarkdownRendererProps): JSX.E
     <div className="docs-prose [&_h2]:scroll-mt-36 [&_h3]:scroll-mt-36 [&_h4]:scroll-mt-36 lg:[&_h2]:scroll-mt-24 lg:[&_h3]:scroll-mt-24 lg:[&_h4]:scroll-mt-24">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeHeadingAnchors, rehypeSlug, rehypeHighlight]}
+        rehypePlugins={[rehypeHeadingAnchors, rehypeSlug, [rehypeKeepMarks, doc?.contentLanguage ?? languageId], rehypeHighlight]}
         components={components}
         urlTransform={(url) => defaultUrlTransform(resolveDocHref(url, doc))}
       >

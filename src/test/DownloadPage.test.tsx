@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, getDefaultNormalizer, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import DownloadPage from "@/pages/DownloadPage";
@@ -123,14 +123,16 @@ describe("DownloadPage", () => {
     state = { status: "ready", manifest: release };
     render(view());
     const copy = DOWNLOAD_COPY[language];
+    // With the spaces as they are written: some of them do not break.
+    const words = (text: string) => screen.getByText(text, { normalizer: getDefaultNormalizer({ collapseWhitespace: false }) });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(copy.title);
     expect(screen.getByRole("heading", { name: copy.platforms })).toBeVisible();
-    expect(screen.getByText(copy.architecture)).toBeVisible();
-    expect(screen.getByText(copy.macHint)).toBeVisible();
-    expect(screen.getByText(copy.x64Hint)).toBeVisible();
-    expect(screen.getByText(copy.armHint)).toBeVisible();
-    expect(screen.getByText(copy.missing)).toBeVisible();
-    expect(screen.getByText(copy.included)).toBeVisible();
+    expect(words(copy.architecture)).toBeVisible();
+    expect(words(copy.macHint)).toBeVisible();
+    expect(words(copy.x64Hint)).toBeVisible();
+    expect(words(copy.armHint)).toBeVisible();
+    expect(words(copy.missing)).toBeVisible();
+    expect(words(copy.included)).toBeVisible();
     expect(platform("macOS · Apple Silicon").getByRole("link", { name: `${copy.download}: macOS · Apple Silicon` })).toHaveAttribute("href", mac.url);
     expect(platform("Windows · ARM64").getByRole("link", { name: `${copy.viewReleases}: Windows · ARM64` })).toHaveAttribute("href", releases);
     expect(screen.getByRole("link", { name: copy.support })).toBeVisible();
