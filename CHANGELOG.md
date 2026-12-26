@@ -1,5 +1,65 @@
 # Changelog
 
+## [1.25.0](https://github.com/fjpulidop/specrails-web/compare/v1.24.3...v1.25.0) (2026-12-26)
+
+
+### Features
+
+* **cloud:** Specrails Cloud has its page, and its place on the landing ([8abb811](https://github.com/fjpulidop/specrails-web/commit/8abb811bd5b10016695b82ec7263a14d6b3dad49))
+* **companion:** tell apart its two ways, paired and through the cloud ([0848425](https://github.com/fjpulidop/specrails-web/commit/0848425b7d56914b4bef181cb3b281da87f940e7))
+* **demos:** offer only the scenes the Desktop demo has ([2ac0d47](https://github.com/fjpulidop/specrails-web/commit/2ac0d47209aa712ea9a0bd3437e2ad48e6da9473))
+* **demos:** the phone goes to the mission that waits, and comes when it is near ([fd789a7](https://github.com/fjpulidop/specrails-web/commit/fd789a7345811c82d600ac9da1d544308ff9a664))
+* **learn:** a film about Specrails Cloud ([593f5aa](https://github.com/fjpulidop/specrails-web/commit/593f5aa3397060e059fb99460e586a8722b63abe))
+* **learn:** a film waits for the release that brings what it shows ([3fb5e6b](https://github.com/fjpulidop/specrails-web/commit/3fb5e6b1ae955e0186776e825df1415876b705d3))
+* **learn:** films fit every screen, and nothing a visitor does breaks them ([0205d95](https://github.com/fjpulidop/specrails-web/commit/0205d9594543bfd238f864587f2f639f2602afc9))
+* **learn:** the films tell the new way from an idea to a Spec ([2018c0a](https://github.com/fjpulidop/specrails-web/commit/2018c0a8b05c84ae5fc0bc4dfe6eee382a2b976c))
+* Specrails Cloud on the site, the new way from an idea to a Spec, and the films of both ([2e4f045](https://github.com/fjpulidop/specrails-web/commit/2e4f04537268d89513f8d3f5363ef7b1cead26ac))
+
+
+### Bug Fixes
+
+* **cloud:** a Portuguese name that fits, and a sentence that ends ([93cd6eb](https://github.com/fjpulidop/specrails-web/commit/93cd6eb276b973e8c93130ebe634d2e14615eab2))
+* **cloud:** the Cloud page and the privacy page say only what the apps do ([ec559e4](https://github.com/fjpulidop/specrails-web/commit/ec559e47a0a3b2071a3f00a0490b10d8163234b7))
+* **companion:** the pair fits a phone, upright and on its side ([1f876df](https://github.com/fjpulidop/specrails-web/commit/1f876df312f41058246e0ddc4f0a81cfe68c39cf))
+* **copy:** in French, no line begins with a mark ([c1ccaf3](https://github.com/fjpulidop/specrails-web/commit/c1ccaf399ff38f2dec37a958ec189991863c8a44))
+* **copy:** pairing a phone has the name that the apps give it ([1caa462](https://github.com/fjpulidop/specrails-web/commit/1caa462c50d4a40712a7d8a5b5b34b677a56b89f))
+* **copy:** say what the guide of Desktop says now of two things ([badd2b3](https://github.com/fjpulidop/specrails-web/commit/badd2b3d4d712a310006b084c560aabb5d95cd41))
+* **copy:** the hint of Analytics says what happens, and one gender for a pull request ([9bcc9d5](https://github.com/fjpulidop/specrails-web/commit/9bcc9d5df9b03845ccf6a63ee3ff0de4408f37a9))
+* **copy:** the pages in each language as a native would write them ([b86336e](https://github.com/fjpulidop/specrails-web/commit/b86336e8489f1c2191182fb33fbfddff64556d99))
+* **copy:** the pages tell the new way from an idea to a Spec ([7a75e96](https://github.com/fjpulidop/specrails-web/commit/7a75e96b923087e66bcfe2eb13c5ff853b0a2927))
+* **copy:** what the pages name has the name that the apps give it ([6f1fd90](https://github.com/fjpulidop/specrails-web/commit/6f1fd90cff7ca00e8e3a6105cad4292a532902ba))
+* **demos:** a demo that does not come says so, and can be started again ([eb0a403](https://github.com/fjpulidop/specrails-web/commit/eb0a403bc4071a16aef06d8a70aa201c87cb0488))
+* **demos:** on a tablet the app is drawn as a whole window, not at full size ([9aecb97](https://github.com/fjpulidop/specrails-web/commit/9aecb971284abe04a5dab07d981daf370355b351))
+* **docs:** say in the reader's language what is for agents ([e33a9ce](https://github.com/fjpulidop/specrails-web/commit/e33a9cef353406728f7e62540b180f78ce12e1b7))
+* **docs:** show one apostrophe, and find a page with either ([dfe3428](https://github.com/fjpulidop/specrails-web/commit/dfe3428d66e2dd8d98d5697c2ff3bf0c6b420f5b))
+* **docs:** show whole what the search of the guide says ([2b6be90](https://github.com/fjpulidop/specrails-web/commit/2b6be903ac7524ea1afdc212a35a262dc3f7030d))
+* **docs:** the guide begins under its header ([4f204eb](https://github.com/fjpulidop/specrails-web/commit/4f204ebf9ba7e28a16d532cdf9d064850e34550b))
+* **learn:** a film opens the panel of a Spec where the app leaves it folded ([6250aac](https://github.com/fjpulidop/specrails-web/commit/6250aacb1b3ed37718195d8d450356506dce2b45))
+* **learn:** a film writes on a touch screen as it does on a computer ([f0399bd](https://github.com/fjpulidop/specrails-web/commit/f0399bdb99d87d48149b482ed857f26e79c9a3f8))
+* **learn:** a Japanese particle stays with the Latin word before it ([0642da9](https://github.com/fjpulidop/specrails-web/commit/0642da925b60d0b3bc18296ddf1e31bc4048a870))
+* **learn:** a jump through a film does not get ahead of the apps ([8037f80](https://github.com/fjpulidop/specrails-web/commit/8037f80fbe59f4da8e14a163fedf258aeca6f79b))
+* **learn:** film 4 underlines the lines it speaks of ([423fbd8](https://github.com/fjpulidop/specrails-web/commit/423fbd8bd9b226ac1040e3ab0d392a20611f484c))
+* **learn:** no ring round what the hand of a film has chosen ([9ee065c](https://github.com/fjpulidop/specrails-web/commit/9ee065c31699c16d183a385947fa675cf1549d11))
+* **learn:** the bar of the player keeps the finger that searches ([b7431fa](https://github.com/fjpulidop/specrails-web/commit/b7431fabebb3575e3fb1ef0a4a670c3dc2def2bb))
+* **learn:** the first five films show what their lines say, when they say it ([5ddd20b](https://github.com/fjpulidop/specrails-web/commit/5ddd20b996d0bd059a53ad232d4895dc326b36e9))
+* **learn:** the last five films show what their lines say, when they say it ([0ddff88](https://github.com/fjpulidop/specrails-web/commit/0ddff88ce63f181d4c5f08b6c791dd15e5778e3a))
+* **learn:** the pencil stops where the app cuts a sentence ([f95d004](https://github.com/fjpulidop/specrails-web/commit/f95d00492c76a6d1661c31da9d0de33278cafbf9))
+* **learn:** the words of the films, heard once and understood ([7461e16](https://github.com/fjpulidop/specrails-web/commit/7461e16d2ecccbdd0633b62bccb4b3438d65a8cc))
+* **learn:** what a film marks is seen whole on a phone ([b1cca2e](https://github.com/fjpulidop/specrails-web/commit/b1cca2e9660a86509e22a39db3cbca32a4233814))
+* **learn:** what a line speaks of is whole in the picture, on a phone too ([578eb67](https://github.com/fjpulidop/specrails-web/commit/578eb670fdecc14cfc303f95461ff2b37e18bcac))
+* **privacy:** say in Spanish which Spec is told as ready ([dedb1d4](https://github.com/fjpulidop/specrails-web/commit/dedb1d4cf544b77c481a42c5c2fe87ad95c75c40))
+* **privacy:** say that what is half written stays on a paired phone too ([c83114f](https://github.com/fjpulidop/specrails-web/commit/c83114f996e59172851954b9c4c19bbc43e89c5a))
+* **privacy:** say what the phone keeps of what is written on it ([80201a4](https://github.com/fjpulidop/specrails-web/commit/80201a49b87c34a9480e0ce1370e817bd3be6a5b))
+* **seo:** Learn is in the sitemap ([3eedc0b](https://github.com/fjpulidop/specrails-web/commit/3eedc0b673cc320569af4da225e76b303b99431d))
+* **site:** Japanese titles break where a phrase ends ([ae4a028](https://github.com/fjpulidop/specrails-web/commit/ae4a0284441bff12ceadcad0b9aa36988beda1bb))
+* **site:** open every page at its top, or at the part its address names ([5dcf5ba](https://github.com/fjpulidop/specrails-web/commit/5dcf5ba65233671abcbbe1c5e0f5c3bcbef77b33))
+
+
+### Performance Improvements
+
+* a page that nobody touches rests ([5afdabb](https://github.com/fjpulidop/specrails-web/commit/5afdabb1c40c12876688918cd3a671ae17c4320c))
+* **learn:** a film that is stopped, or has ended, rests ([aa21b00](https://github.com/fjpulidop/specrails-web/commit/aa21b0075ac32959312f861a17c715876c6b162b))
+
 ## [1.24.3](https://github.com/fjpulidop/specrails-web/compare/v1.24.2...v1.24.3) (2026-12-22)
 
 
