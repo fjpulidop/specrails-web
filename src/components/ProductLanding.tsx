@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { GuideLink } from "@/components/GuideLink";
 import { PageLink } from "@/components/PageLink";
+import { CloudSoon } from "@/components/CloudSoon";
 import { CLOUD_COPY } from "@/lib/cloud-copy";
 import { DEMO_IDS, type DemoId } from "@/lib/demo-copy";
 import { useI18n } from "@/lib/i18n";
@@ -126,7 +127,7 @@ export function ProductIndex({ scenes = DEMO_IDS }: { scenes?: readonly DemoId[]
                 >
                   <Icon className="mt-0.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   <div className="min-w-0">
-                    <h3 className="text-pretty font-medium">{feature.title}</h3>
+                    <h3 className="text-pretty font-medium">{feature.title}{scene === "cloud" && <> <CloudSoon /></>}</h3>
                     <p className="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">
                       {feature.body}
                     </p>

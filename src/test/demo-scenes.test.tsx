@@ -67,7 +67,7 @@ describe("the scenes the demo of the site has", () => {
     expectTabs(LABELS.filter((label) => label !== "Cloud"));
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Intent");
     expect(hrefs()).not.toContain("/#demo-cloud");
-    const row = screen.getByRole("heading", { name: PRODUCT_COPY.en.features[9].title }).closest("li")!;
+    const row = screen.getByRole("heading", { name: `${PRODUCT_COPY.en.features[9].title} ${CLOUD_COPY.en.soon}` }).closest("li")!;
     expect(within(row).queryByRole("link", { name: LANDING_COPY.en.showMe })).toBeNull();
     expect(within(row).getByRole("link", { name: CLOUD_COPY.en.discover })).toHaveAttribute("href", "/cloud");
   });
