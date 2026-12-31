@@ -32,7 +32,7 @@ O que não vai:
 
 - **O seu código.** Vive no seu repositório e passa de um computador para outro com o Git, como sempre. O que uma missão cita dele vai com as mensagens.
 - **As suas chaves e sessões** do Claude, do Codex e dos outros fornecedores, nem os valores das variáveis de ambiente. Das variáveis só vão os nomes.
-- **Os ficheiros anexados.** Dos de uma missão, os outros computadores veem os nomes; dos de uma Spec, nada.
+- **Os ficheiros anexados.** Dos de uma missão, os outros computadores veem os nomes; dos de uma Spec, nada. O telemóvel pode pedir as imagens de uma missão: o computador que as tem envia-as cifradas, e são apagadas da nuvem quando chegam ou, no máximo, numa hora.
 - **O que mostram as suas verificações e provas.** Os outros computadores veem se passaram.
 - **Os projetos de Local**, nem as missões sem projeto.
 
@@ -43,7 +43,7 @@ O que não vai:
 3. No perfil novo, escolha **Mover um projeto para aqui…**. A janela diz o que vai e o que fica. **Mover para o perfil** coloca-o lá.
 4. Crie o seu código de recuperação, como explica a secção seguinte.
 
-Os lugares são limitados. Se não restar nenhum, o Specrails diz-lho e continua a trabalhar neste computador como antes.
+O Specrails Cloud ainda não está aberto a todos: por agora, só podem entrar as contas do GitHub com convite. Se a sua não o tiver, o Specrails diz-lho e continua a trabalhar neste computador como antes.
 
 ## Guardar um código de recuperação {#recovery-code}
 

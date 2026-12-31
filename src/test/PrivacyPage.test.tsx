@@ -46,21 +46,19 @@ describe("PrivacyPage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("links contact to the Specrails desktop repository", () => {
-    renderPrivacyPage();
-
-    expect(
-      screen
-        .getAllByRole("link", { name: "GitHub" })
-        .some(
-          (link) =>
-            link.getAttribute("href") ===
-            "https://github.com/fjpulidop/specrails-desktop",
-        ),
-    ).toBe(true);
-    expect(
-      screen.getByText(/Anyone can read what you write there/i),
-    ).toBeInTheDocument();
+  it("says who is responsible, where the server is and where to write", () => {
+    for (const [language, facts] of [
+      ["en", [/Javier Pulido is responsible/, /Manchester, United Kingdom/, /data protection authority/]],
+      ["es", [/responsable de estos datos es Javier Pulido/, /Mánchester, Reino Unido/, /Agencia Española de Protección de Datos/]],
+    ] as const) {
+      const { unmount } = renderPrivacyPage(language);
+      for (const fact of facts)
+        expect(within(cloud()).getByText(fact)).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: "info@specrails.dev" }),
+      ).toHaveAttribute("href", "mailto:info@specrails.dev");
+      unmount();
+    }
   });
 
   it.each([
@@ -76,7 +74,7 @@ describe("PrivacyPage", () => {
         /Whether there is a recovery code/i,
         /how many pieces each one holds, their size, when they change and which computer changed them/i,
         /not sold and not used for advertising.*no analytics in the service/i,
-        /hosted by Hostinger/i,
+        /server of Hostinger in Manchester/i,
         /signs in, or asks for something, from the same internet address.*address is only in memory.*does not write it down.*own access logs/i,
         /After you delete the account: the random number it had here and the date/i,
         /ask each other: eight days/i,
@@ -84,7 +82,7 @@ describe("PrivacyPage", () => {
         /daily copies of the database: about five weeks/i,
         /Delete the whole account, also in Settings ▸ Profiles in Desktop.*What is on your computers stays/i,
         /authorized apps in your GitHub settings/i,
-        /no longer have any computer that can get in.*write to the project/i,
+        /no longer have any computer that can get in.*write to info@specrails\.dev/i,
         /unlocked computer or phone of yours can read/i,
         /keys of your profiles are in a file.*not encrypted.*copy of that folder.*until you remove that computer/i,
         /trust the page that serves the app/i,
@@ -114,7 +112,7 @@ describe("PrivacyPage", () => {
         /Si hay un código de recuperación/i,
         /cuántas piezas hay en cada uno, su tamaño, cuándo cambian y qué ordenador las cambió/i,
         /No se vende ni se usa para publicidad.*no hay analítica/i,
-        /alojado en Hostinger/i,
+        /servidor de Hostinger en Mánchester/i,
         /se entra, o se le pide algo, desde la misma dirección de internet.*dirección solo está en memoria.*no la anota.*registros de acceso/i,
         /Después de borrar la cuenta: el número aleatorio que tenía aquí y la fecha/i,
         /se piden entre sí: ocho días/i,
@@ -122,7 +120,7 @@ describe("PrivacyPage", () => {
         /copias diarias de la base de datos: unas cinco semanas/i,
         /Borrar la cuenta entera, también en Ajustes ▸ Perfiles de Desktop.*Lo que hay en tus ordenadores se queda/i,
         /aplicaciones autorizadas en los ajustes de GitHub/i,
-        /no tienes ningún ordenador que pueda entrar.*escribe al proyecto/i,
+        /no tienes ningún ordenador que pueda entrar.*escribe a info@specrails\.dev/i,
         /ordenador o un móvil tuyo desbloqueado puede leer/i,
         /claves de tus perfiles están en un archivo.*no está cifrado.*copia de esa carpeta.*hasta que quites ese ordenador/i,
         /confías también en la página que sirve la app/i,

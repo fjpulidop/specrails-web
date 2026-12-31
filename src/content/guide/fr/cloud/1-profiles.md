@@ -32,7 +32,7 @@ Ce qui n'y va pas :
 
 - **Votre code.** Il vit dans votre dépôt et passe d'un ordinateur à l'autre avec Git, comme toujours. Ce qu'une mission en cite part avec ses messages.
 - **Vos clés et vos connexions** à Claude, Codex et aux autres fournisseurs, et les valeurs des variables d'environnement. Seuls les noms des variables y vont.
-- **Les fichiers joints.** De ceux d'une mission, les autres ordinateurs voient les noms ; de ceux d'une Spec, rien.
+- **Les fichiers joints.** De ceux d'une mission, les autres ordinateurs voient les noms ; de ceux d'une Spec, rien. Le téléphone peut demander les images d'une mission : l'ordinateur qui les a les lui envoie chiffrées, et elles sont effacées du cloud à leur arrivée, ou au plus tard dans l'heure.
 - **Ce qu'affichent vos vérifications et vos preuves.** Les autres ordinateurs voient si elles sont passées.
 - **Les projets de Local** et les missions sans projet.
 
@@ -43,7 +43,7 @@ Ce qui n'y va pas :
 3. Dans le nouveau profil, choisissez **Déplacer un projet ici…**. La fenêtre indique ce qui part et ce qui reste. **Déplacer vers le profil** l'y place.
 4. Créez votre code de récupération, comme l'explique la section suivante.
 
-Les places sont limitées. S'il n'en reste aucune, Specrails vous le dit et continue de fonctionner sur cet ordinateur comme avant.
+Specrails Cloud n'est pas encore ouvert à tous : pour l'instant, seuls les comptes GitHub invités peuvent se connecter. Si le vôtre ne l'est pas, Specrails vous le dit et continue de fonctionner sur cet ordinateur comme avant.
 
 ## Garder un code de récupération {#recovery-code}
 

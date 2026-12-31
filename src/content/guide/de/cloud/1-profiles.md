@@ -32,7 +32,7 @@ Was nicht mitgeht:
 
 - **Dein Code.** Er liegt in deinem Repository und kommt mit Git von einem Computer zum anderen, wie immer. Was eine Mission daraus zitiert, geht mit ihren Nachrichten mit.
 - **Deine Schlüssel und Anmeldungen** bei Claude, Codex und den anderen Anbietern und die Werte von Umgebungsvariablen. Nur die Namen der Variablen gehen mit.
-- **Angehängte Dateien.** Von denen einer Mission sehen die anderen Computer die Namen, von denen einer Spec nichts.
+- **Angehängte Dateien.** Von denen einer Mission sehen die anderen Computer die Namen, von denen einer Spec nichts. Das Telefon kann die Bilder einer Mission anfordern: Der Computer, der sie hat, schickt sie verschlüsselt, und sie werden aus der Cloud gelöscht, sobald sie ankommen, spätestens nach einer Stunde.
 - **Was deine Prüfungen und Nachweise ausgeben.** Die anderen Computer sehen, ob sie bestanden haben.
 - **Projekte unter Lokal** und Missionen ohne Projekt.
 
@@ -43,7 +43,7 @@ Was nicht mitgeht:
 3. Wähle im neuen Profil **Projekt hierher verschieben…**. Das Fenster sagt, was mitgeht und was bleibt. **Ins Profil verschieben** legt es dort ab.
 4. Erstelle deinen Wiederherstellungscode, wie der nächste Abschnitt erklärt.
 
-Die Plätze sind begrenzt. Ist keiner mehr frei, sagt Specrails es dir und arbeitet auf diesem Computer weiter wie bisher.
+Specrails Cloud ist noch nicht für alle offen: Vorerst können sich nur eingeladene GitHub-Konten anmelden. Ist deines nicht eingeladen, sagt Specrails es dir und arbeitet auf diesem Computer weiter wie bisher.
 
 ## Einen Wiederherstellungscode aufbewahren {#recovery-code}
 

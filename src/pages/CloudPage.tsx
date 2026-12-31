@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CloudFigure } from "@/components/CloudFigure";
+import { CloudSoon } from "@/components/CloudSoon";
 import FooterSection from "@/components/FooterSection";
 import { GuideLink } from "@/components/GuideLink";
 import Navbar from "@/components/Navbar";
@@ -93,7 +94,8 @@ function Hero({ running }: { running: boolean }) {
           <div className={cn(running && "short:col-span-2 short:mb-6")}>
             <p className={cn("mb-4 flex items-center gap-2.5 text-sm font-medium", running && "short:mb-3")}>
               <SpecrailsLogo height={13} />
-              Cloud
+              Cloud{" "}
+              <CloudSoon />
             </p>
             <h1 id="cloud-title" className={cn("text-balance break-keep text-[clamp(2.1rem,3.9vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.035em]", running && "short:text-[clamp(2.1rem,3vw,2.6rem)] short:leading-[1.15] short:tracking-[-0.022em]")}>
               <span className={cn("lg:block", running && "short:inline")}>{c.title}</span> <span className={cn("text-muted-foreground lg:block", running && "short:inline")}>{c.accent}</span>
@@ -116,7 +118,7 @@ function Hero({ running }: { running: boolean }) {
                 {c.film}
               </Link>
             )}
-            <p className="text-[13px] text-muted-foreground">{c.places}</p>
+            <p className="text-[13px] text-muted-foreground">{c.invited}</p>
           </div>
         </div>
         <div className={cn("mt-8 motion-safe:animate-[stage-rise_700ms_cubic-bezier(0.22,1,0.36,1)_both]", running ? "short:col-start-2 short:row-span-2 short:row-start-2 short:mt-0 short:[--stage-fit:clamp(380px,calc(100svh-17.75rem),600px)]" : "sm:mt-12")}>

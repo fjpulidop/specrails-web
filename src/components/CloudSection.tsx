@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CloudFigure } from "@/components/CloudFigure";
+import { CloudSoon } from "@/components/CloudSoon";
 import { SpecrailsLogo } from "@/components/SpecrailsLogo";
 import { CLOUD_COPY } from "@/lib/cloud-copy";
 import { useI18n } from "@/lib/i18n";
@@ -18,7 +19,8 @@ export function CloudSection() {
       <div className="min-w-0 xl:self-end">
         <p className="mb-6 flex items-center gap-2.5 text-sm font-medium">
           <SpecrailsLogo height={13} />
-          Cloud
+          Cloud{" "}
+          <CloudSoon />
         </p>
         <h2 id="cloud-heading" className="text-balance break-keep text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           {c.title} <span className="text-muted-foreground">{c.accent}</span>

@@ -1,5 +1,6 @@
 import { ArrowUpRight, Cloud, QrCode, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CloudSoon } from "@/components/CloudSoon";
 import { GuideLink } from "@/components/GuideLink";
 import { COMPANION_COPY } from "@/lib/companion-copy";
 import { useI18n } from "@/lib/i18n";
@@ -26,7 +27,7 @@ export function CompanionWaysNote({ className }: { className?: string }) {
           <div key={address} className="mt-3 flex items-start gap-2.5 text-pretty text-xs leading-relaxed text-muted-foreground">
             <Icon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden="true" />
             <div className="min-w-0">
-              <dt className="mr-1.5 inline font-medium text-foreground">{title}</dt>
+              <dt className="mr-1.5 inline font-medium text-foreground">{title}{href === CLOUD_COMPANION && <> <CloudSoon className="px-1.5 py-0 text-[11px]" /></>}</dt>
               <dd className="inline">
                 {short}{" "}
                 {href === CLOUD_COMPANION && (
@@ -64,7 +65,8 @@ export function CompanionWays() {
               <div>
                 <h4 id={`companion-way-${index}`} className="flex items-center gap-2.5 text-pretty break-keep text-lg font-semibold tracking-tight">
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {title}
+                  {title}{" "}
+                  {href === CLOUD_COMPANION && <CloudSoon />}
                 </h4>
                 <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{body}</p>
               </div>

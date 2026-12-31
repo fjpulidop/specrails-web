@@ -34,7 +34,10 @@ export interface CloudCopy {
   body: string;
   /** Nobody needs it to use Specrails. */
   choice: string;
-  places: string;
+  /** Beside its name, while it is not open to everybody. */
+  soon: string;
+  /** Who gets in meanwhile. */
+  invited: string;
   /** Link to the page from elsewhere. */
   discover: string;
   /** Link to its film of the Learn series. */
@@ -70,7 +73,8 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Go on from another.",
     body: "Sign in, choose your projects and open them on each of your computers: you have their Specs, missions and settings there, and you follow them from your phone. Your projects are encrypted before they leave, and only the computers and phones you let in can read them.",
     choice: "It is up to you. Without the cloud, your projects stay on your computer, with no account.",
-    places: "Places are limited.",
+    soon: "Coming soon",
+    invited: "Cloud is by invitation only, for now.",
     discover: "Discover Cloud",
     film: "Watch the film",
     figure: {
@@ -122,7 +126,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "Your code. It still travels with Git, as always",
       "The keys and sign-ins of Claude, Codex and your other providers",
       "The values of your environment variables. Only their names go",
-      "Attached files. Of those in a mission, only the names go",
+      "Attached files. Of those in a mission the names go, and its pictures only pass through, encrypted, when your phone asks for them",
       "What your checks and proofs print",
     ],
     sees: "Our server cannot read your projects, not even their names. It does see your GitHub name, what your computers and phones are called, which one is working, how much is stored and when it changes, when one asks another for something and which phones get notices.",
@@ -140,7 +144,8 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Sigue en otro.",
     body: "Entra con tu cuenta, elige tus proyectos y ábrelos en cada uno de tus ordenadores: tendrás allí sus Specs, sus misiones y sus ajustes, y los seguirás desde el móvil. Tus proyectos se cifran antes de salir, y solo pueden leerlos los ordenadores y móviles que dejas entrar.",
     choice: "Tú eliges. Sin la nube, tus proyectos se quedan en tu ordenador y no hace falta ninguna cuenta.",
-    places: "Las plazas son limitadas.",
+    soon: "Próximamente",
+    invited: "Cloud, de momento, solo con invitación.",
     discover: "Descubrir Cloud",
     film: "Ver la película",
     figure: {
@@ -192,7 +197,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "Tu código. Sigue viajando con Git, como siempre",
       "Las claves y sesiones de Claude, Codex y tus otros proveedores",
       "Los valores de tus variables de entorno. Solo van sus nombres",
-      "Los archivos adjuntos. De los de una misión solo van los nombres",
+      "Los archivos adjuntos. De los de una misión van los nombres, y sus imágenes solo pasan, cifradas, cuando tu móvil las pide",
       "La salida de tus comprobaciones y pruebas",
     ],
     sees: "Nuestro servidor no puede leer tus proyectos, ni siquiera sus nombres. Sí ve tu nombre de GitHub, cómo se llaman tus ordenadores y móviles, cuál está trabajando, cuánto hay guardado y cuándo cambia, cuándo uno le pide algo a otro y qué móviles reciben avisos.",
@@ -210,7 +215,8 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Continuez sur un autre.",
     body: "Connectez-vous, choisissez vos projets et ouvrez-les sur chacun de vos ordinateurs : vous y retrouvez leurs Specs, leurs missions et leurs paramètres, et vous les suivez depuis votre téléphone. Vos projets sont chiffrés avant de partir, et seuls les ordinateurs et téléphones que vous laissez entrer peuvent les lire.",
     choice: "C’est vous qui choisissez. Sans le cloud, vos projets restent sur votre ordinateur, sans aucun compte.",
-    places: "Les places sont limitées.",
+    soon: "Bientôt disponible",
+    invited: "Cloud est sur invitation uniquement, pour l’instant.",
     discover: "Découvrir Cloud",
     film: "Voir le film",
     figure: {
@@ -262,7 +268,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "Votre code. Il continue de voyager avec Git, comme toujours",
       "Les clés et les connexions de Claude, de Codex et de vos autres fournisseurs",
       "Les valeurs de vos variables d’environnement. Seuls leurs noms partent",
-      "Les fichiers joints. De ceux d’une mission, seuls les noms partent",
+      "Les fichiers joints. De ceux d’une mission, les noms partent, et ses images ne font que passer, chiffrées, quand votre téléphone les demande",
       "Ce qu’affichent vos vérifications et vos preuves",
     ],
     sees: "Notre serveur ne peut pas lire vos projets, pas même leurs noms. Il voit en revanche votre nom GitHub, comment s’appellent vos ordinateurs et téléphones, lequel travaille, la place que prend ce qui est gardé et quand cela change, quand l’un demande quelque chose à un autre et quels téléphones reçoivent des notifications.",
@@ -280,7 +286,8 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Mach am anderen weiter.",
     body: "Melde dich an, wähle deine Projekte und öffne sie auf jedem deiner Computer: Deren Specs, Missionen und Einstellungen hast du dann auch dort, und vom Telefon aus bleibst du dran. Deine Projekte werden verschlüsselt, bevor sie deinen Computer verlassen, und nur die Computer und Telefone, die du hereinlässt, können sie lesen.",
     choice: "Du entscheidest. Ohne die Cloud bleiben deine Projekte auf deinem Computer, ganz ohne Konto.",
-    places: "Die Plätze sind begrenzt.",
+    soon: "Demnächst",
+    invited: "Cloud gibt es vorerst nur auf Einladung.",
     discover: "Cloud entdecken",
     film: "Den Film ansehen",
     figure: {
@@ -332,7 +339,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "Dein Code. Er geht weiter über Git, wie immer",
       "Schlüssel und Anmeldungen von Claude, Codex und deinen anderen Anbietern",
       "Die Werte deiner Umgebungsvariablen. Nur ihre Namen gehen mit",
-      "Angehängte Dateien. Bei denen einer Mission gehen nur die Namen mit",
+      "Angehängte Dateien. Bei denen einer Mission gehen die Namen mit, und ihre Bilder laufen nur verschlüsselt durch, wenn dein Telefon sie anfordert",
       "Was deine Prüfungen und Nachweise ausgeben",
     ],
     sees: "Unser Server kann deine Projekte nicht lesen, nicht einmal ihre Namen. Er sieht aber deinen GitHub-Namen, wie deine Computer und Telefone heißen, welcher Computer gerade arbeitet, wie viel gespeichert ist und wann sich etwas ändert, wann sie einander um etwas bitten und welche Telefone Benachrichtigungen bekommen.",
@@ -350,7 +357,8 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Continue noutro.",
     body: "Entre com a sua conta, escolha os seus projetos e abra-os em cada um dos seus computadores: terá lá as Specs, as missões e as definições deles, e pode acompanhá-los pelo telemóvel. Os seus projetos são cifrados antes de sair, e só os conseguem ler os computadores e telemóveis que deixar entrar.",
     choice: "A escolha é sua. Sem a nuvem, os seus projetos ficam no seu computador e não é preciso nenhuma conta.",
-    places: "Os lugares são limitados.",
+    soon: "Em breve",
+    invited: "O Cloud, por agora, é só por convite.",
     discover: "Conhecer o Cloud",
     film: "Ver o filme",
     figure: {
@@ -402,7 +410,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "O seu código. Continua a passar pelo Git, como sempre",
       "As chaves e as sessões do Claude, do Codex e dos seus outros fornecedores",
       "Os valores das variáveis de ambiente. Só vão os nomes",
-      "Os ficheiros anexados. Dos de uma missão, só vão os nomes",
+      "Os ficheiros anexados. Dos de uma missão vão os nomes, e as imagens só passam, cifradas, quando o seu telemóvel as pede",
       "O que as suas verificações e provas mostram",
     ],
     sees: "O nosso servidor não consegue ler os seus projetos, nem sequer os nomes deles. O que vê é o seu nome no GitHub, como se chamam os seus computadores e telemóveis, qual está a trabalhar, quanto está guardado e quando algo muda, quando um pede algo a outro e que telemóveis recebem notificações.",
@@ -420,7 +428,8 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "Continua su un altro.",
     body: "Accedi, scegli i tuoi progetti e aprili su ognuno dei tuoi computer: ci trovi le loro Spec, le missioni e le impostazioni, e li segui dal telefono. I tuoi progetti vengono cifrati prima di uscire, e possono leggerli solo i computer e i telefoni che fai entrare.",
     choice: "Decidi tu. Senza il cloud, i tuoi progetti restano sul tuo computer, senza alcun account.",
-    places: "I posti sono limitati.",
+    soon: "In arrivo",
+    invited: "Cloud, per ora, è solo su invito.",
     discover: "Scopri Cloud",
     film: "Guarda il filmato",
     figure: {
@@ -472,7 +481,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "Il tuo codice. Continua a viaggiare con Git, come sempre",
       "Le chiavi e gli accessi di Claude, Codex e degli altri tuoi provider",
       "I valori delle variabili d’ambiente. Partono solo i nomi",
-      "I file allegati. Di quelli di una missione partono solo i nomi",
+      "I file allegati. Di quelli di una missione partono i nomi, e le sue immagini passano soltanto, cifrate, quando il telefono le chiede",
       "Ciò che mostrano a schermo i tuoi controlli e le tue prove",
     ],
     sees: "Il nostro server non può leggere i tuoi progetti, nemmeno i loro nomi. Vede però il tuo nome su GitHub, come si chiamano i tuoi computer e telefoni, quale sta lavorando, quanto è conservato e quando qualcosa cambia, quando uno chiede qualcosa a un altro e quali telefoni ricevono notifiche.",
@@ -490,7 +499,8 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "在另一台上继续。",
     body: "登录，选择你的项目，再在你的每台电脑上打开：它们的 Spec、任务和设置就都在那里，你还可以用手机跟进。你的项目在离开电脑前都会加密，只有你允许进入的电脑和手机能读取。",
     choice: "用不用由你决定。不用云端时，你的项目都留在你的电脑上，也不需要账户。",
-    places: "名额有限。",
+    soon: "即将推出",
+    invited: "Cloud 目前仅限受邀用户使用。",
     discover: "了解 Cloud",
     film: "观看短片",
     figure: {
@@ -542,7 +552,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "你的代码。它仍像往常一样通过 Git 传递",
       "Claude、Codex 和其他提供商的密钥和登录信息",
       "环境变量的值。只上传名称",
-      "附加的文件。任务中的文件只上传名称",
+      "附加的文件。任务中的文件会上传名称，其中的图片只在手机索取时加密传送，不会留存",
       "检查和证明输出的内容",
     ],
     sees: "我们的服务器无法读取你的项目，连名称也不行。它能看到你的 GitHub 名称、电脑和手机的名称、哪台电脑正在工作、存放了多少内容、何时发生变化、何时向彼此提出请求，以及哪些手机接收通知。",
@@ -560,7 +570,8 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
     accent: "別の1台で続ける。",
     body: "サインインしてプロジェクトを選び、それぞれのコンピューターで開きます。Spec、ミッション、設定がそこにも揃い、スマートフォンからも見守れます。プロジェクトはコンピューターを出る前に暗号化され、読めるのはあなたが許可したコンピューターとスマートフォンだけです。",
     choice: "使うかどうかは自由です。クラウドを使わなければ、プロジェクトはあなたのコンピューターに残り、アカウントも要りません。",
-    places: "利用できる枠には限りがあります。",
+    soon: "近日公開",
+    invited: "Cloud は今のところ、招待された方のみ利用できます。",
     discover: "Cloud を知る",
     film: "映像を見る",
     figure: {
@@ -612,7 +623,7 @@ export const CLOUD_COPY: Record<LanguageId, CloudCopy> = {
       "あなたのコード。これまでどおり Git でやり取りします",
       "Claude、Codex、そのほかのプロバイダーのキーとサインイン情報",
       "環境変数の値。送られるのは名前だけです",
-      "添付ファイル。ミッションに添付したものは、名前だけが送られます",
+      "添付ファイル。ミッションに添付したものは名前が送られ、画像はスマートフォンが求めたときに暗号化されて通過するだけです",
       "チェックや証明が出力した内容",
     ],
     sees: "私たちのサーバーは、あなたのプロジェクトを読めません。名前さえ読めません。見えるのは、あなたの GitHub の名前、コンピューターとスマートフォンの名前、どれが作業中か、保管している量、いつ変わったか、互いにいつ何かを頼んだか、そしてどのスマートフォンが通知を受け取るかです。",

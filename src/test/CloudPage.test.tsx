@@ -49,6 +49,13 @@ describe("CloudPage", () => {
     expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(expect.arrayContaining(["/download", "/companion"]));
   });
 
+  it("says that it is not open to everybody yet", () => {
+    show();
+    const hero = screen.getByRole("heading", { level: 1 }).closest("section")!;
+    expect(within(hero).getByText(c.soon)).toBeInTheDocument();
+    expect(within(hero).getByText(c.invited)).toBeInTheDocument();
+  });
+
   it("puts the figure in the place of the app on a phone, where Desktop does not fit", () => {
     window.matchMedia = ((query: string) => ({ ...original(query), matches: query === PHONE_QUERY })) as typeof window.matchMedia;
     const { container } = show();
