@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.26.0](https://github.com/fjpulidop/specrails-web/compare/v1.25.0...v1.26.0) (2026-12-31)
+
+
+### Features
+
+* **cloud:** mark Cloud as coming soon, and say in the privacy notice who answers for it ([39fb382](https://github.com/fjpulidop/specrails-web/commit/39fb38282fed3aadada58be3f0ab87a4f4dd56fd))
+* **cloud:** say that Cloud is coming soon, by invitation for now ([c98030b](https://github.com/fjpulidop/specrails-web/commit/c98030b8f851a8b100b9c67d443fa68a45cb4bbc))
+* **privacy:** say who answers for Specrails Cloud, where it runs and how to write ([19cf0d0](https://github.com/fjpulidop/specrails-web/commit/19cf0d062f823c2606959937e7bed884e6cbed96))
+
+
+### Bug Fixes
+
+* **deps:** take js-yaml 4.3.3, which closes GHSA-2xrw-5p2q-h55j ([14d17d0](https://github.com/fjpulidop/specrails-web/commit/14d17d0c435eca3d722e75689e0b431808972984))
+* **deps:** take js-yaml 4.3.3, which closes GHSA-2xrw-5p2q-h55j ([57c10d2](https://github.com/fjpulidop/specrails-web/commit/57c10d231c82b3c7b74d5d7210ffb721c40cc7df))
+
 ## [1.25.0](https://github.com/fjpulidop/specrails-web/compare/v1.24.3...v1.25.0) (2026-12-26)
 
 
