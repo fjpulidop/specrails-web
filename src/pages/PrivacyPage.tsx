@@ -24,7 +24,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     title: "Privacy Policy",
     intro:
       "Specrails keeps the development workspace on your computer. Some features connect to external services; this page explains the data involved. Specrails Cloud, which is optional, also keeps an encrypted copy of the projects you put in it.",
-    updated: "Last updated: December 26, 2026",
+    updated: "Last updated: January 1, 2027",
     sections: [
       [
         "Local workspace and device storage",
@@ -84,6 +84,14 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Which phones have notices on, from which computers, when a phone renews its permissions and for which days.",
             ],
             "It does not see the notices, and nobody tells it when one is sent: they do not go through it. It can guess when some of them go out, such as the first one of a day, because the computer that sends them then changes one of its encrypted pieces.",
+          ],
+        ],
+        [
+          "When your phone and your computer talk directly",
+          [
+            "While Companion is open and one of your computers that accepts what it asks is on, the two can find each other through the service, with encrypted messages that it cannot read, and then talk directly over an encrypted connection. What goes over it does not pass through the service. When it is not possible, or it ends, everything goes on through the service.",
+            "To find each other, each one asks a public server of Cloudflare, stun.cloudflare.com, which internet address it has. Cloudflare sees that address and when it is asked. It is not told who you are or what you use it for, and nothing of your projects goes through it.",
+            "Your phone and your computer are then told the address of each other. When the connection ends, the computer erases it and only notes whether it worked and how long it took.",
           ],
         ],
         [
@@ -165,7 +173,7 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
     title: "Política de privacidad",
     intro:
       "Specrails mantiene el espacio de desarrollo en tu ordenador. Algunas funciones se conectan a servicios externos; aquí explicamos los datos que intervienen. Specrails Cloud, que es opcional, guarda además una copia cifrada de los proyectos que pongas en él.",
-    updated: "Última actualización: 26 de diciembre de 2026",
+    updated: "Última actualización: 1 de enero de 2027",
     sections: [
       [
         "Espacio local y almacenamiento del dispositivo",
@@ -225,6 +233,14 @@ const COPY: Record<"en" | "es", PrivacyCopy> = {
               "Qué móviles tienen los avisos activados, de qué ordenadores, cuándo renueva un móvil sus permisos y para qué días.",
             ],
             "No ve los avisos, y nadie le dice cuándo sale uno: no pasan por él. Puede deducir cuándo salen algunos, como el primero del día, porque el ordenador que los envía cambia entonces una de sus piezas cifradas.",
+          ],
+        ],
+        [
+          "Cuando el móvil y el ordenador hablan directamente",
+          [
+            "Mientras Companion está abierta y está encendido uno de tus ordenadores que acepta lo que le pide, los dos pueden encontrarse a través del servicio, con mensajes cifrados que él no puede leer, y hablar luego directamente por una conexión cifrada. Lo que va por ella no pasa por el servicio. Si no es posible, o se corta, todo sigue a través del servicio.",
+            "Para encontrarse, cada uno pregunta a un servidor público de Cloudflare, stun.cloudflare.com, qué dirección de internet tiene. Cloudflare ve esa dirección y cuándo se le pregunta. No se le dice quién eres ni para qué es, y nada de tus proyectos pasa por él.",
+            "El móvil y el ordenador reciben entonces la dirección del otro. Cuando la conexión acaba, el ordenador la borra y solo apunta si funcionó y cuánto tardó.",
           ],
         ],
         [

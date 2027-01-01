@@ -64,7 +64,7 @@ describe("PrivacyPage", () => {
   it.each([
     [
       "en",
-      "Last updated: December 26, 2026",
+      "Last updated: January 1, 2027",
       [
         /is optional.*Nothing is sent to it until you sign in/i,
         /GitHub user name and account number.*no permission.*drops GitHub’s token/i,
@@ -91,6 +91,9 @@ describe("PrivacyPage", () => {
         /keeps its copy encrypted in the browser.*write there to your agents.*not encrypted, until it reaches your computer.*Signing out erases both/i,
         /Which phones have notices on, from which computers, when a phone renews its permissions and for which days/i,
         /does not see the notices, and nobody tells it when one is sent.*can guess when some of them go out, such as the first one of a day/i,
+        /talk directly over an encrypted connection.*does not pass through the service/i,
+        /public server of Cloudflare, stun\.cloudflare\.com.*sees that address and when it is asked.*nothing of your projects goes through it/i,
+        /connection ends, the computer erases it.*whether it worked and how long it took/i,
         /are off until you turn them on in Companion.*when a Spec stops or one built alone is ready/i,
         /straight from your computer, encrypted.*Apple, Google or Mozilla.*comes from Specrails, the internet address of your computer, when it is sent, to which phone and which ones are about the same thing, but not what they say.*up to 12 hours/i,
         /with the screen locked too, so they name nothing unless you choose/i,
@@ -102,7 +105,7 @@ describe("PrivacyPage", () => {
     ],
     [
       "es",
-      "Última actualización: 26 de diciembre de 2026",
+      "Última actualización: 1 de enero de 2027",
       [
         /es opcional.*No se le envía nada hasta que entres/i,
         /nombre de usuario y tu número de cuenta de GitHub.*ningún permiso.*descarta su token/i,
@@ -129,6 +132,9 @@ describe("PrivacyPage", () => {
         /guarda su copia cifrada en el navegador.*escribes en él a tus agentes.*sin cifrar, hasta que llega a tu ordenador.*Al cerrar sesión se borra todo/i,
         /Qué móviles tienen los avisos activados, de qué ordenadores, cuándo renueva un móvil sus permisos y para qué días/i,
         /No ve los avisos, y nadie le dice cuándo sale uno.*Puede deducir cuándo salen algunos, como el primero del día/i,
+        /hablar luego directamente por una conexión cifrada.*no pasa por el servicio/i,
+        /servidor público de Cloudflare, stun\.cloudflare\.com.*ve esa dirección y cuándo se le pregunta.*nada de tus proyectos pasa por él/i,
+        /conexión acaba, el ordenador la borra.*si funcionó y cuánto tardó/i,
         /Están desactivados hasta que los actives en Companion.*una Spec se para o una construida sola está lista/i,
         /directamente desde tu ordenador, cifrado.*Apple, Google o Mozilla.*viene de Specrails, la dirección de internet de tu ordenador, cuándo se envía, a qué móvil y cuáles tratan de lo mismo, pero no lo que dicen.*hasta 12 horas/i,
         /también con la pantalla bloqueada, así que no nombran nada, salvo que elijas/i,
